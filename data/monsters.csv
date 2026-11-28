@@ -1,3 +1,3 @@
-id,name,element,rarity,base_hp,base_atk,base_def,base_spd,skill_id
-emberpup,Emberpup,fire,common,120,18,10,12,ember_bite
-tidalisk,Tidalisk,water,rare,150,14,16,9,tidal_wave
+id,element,rarity,lineage,role,hp,atk,def,spd,passive_id,ultimate_id
+ember_fox,flame,common,totem_beast,blade,3000,250,120,105,ember_fox_passive,ember_fox_ultimate
+tide_sprite,tide,rare,sylph,support,3200,150,140,110,tide_sprite_passive,tide_sprite_ultimate

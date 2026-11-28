@@ -1,5 +1,5 @@
-id,name,element,rarity,base_hp,base_atk,base_def,base_spd,skill_id
-okmon,Okmon,fire,common,100,10,10,10,ember_bite
-badhp,Badhp,fire,common,beaucoup,10,10,10,ember_bite
-okmon,Doublon,water,rare,100,10,10,10,tidal_wave
-short,Short,fire
+id,element,rarity,lineage,role,hp,atk,def,spd,passive_id,ultimate_id
+okmon,flame,common,drac,blade,100,10,10,10,ember_fox_passive,ember_fox_ultimate
+badhp,flame,common,drac,blade,beaucoup,10,10,10,ember_fox_passive,ember_fox_ultimate
+okmon,tide,rare,sylph,support,100,10,10,10,ember_fox_passive,ember_fox_ultimate
+short,flame,common

@@ -1,0 +1,149 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/kenney_panel.png" id="1_pscce"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/kenney_panel_pressed.png" id="2_36xj7"]
+[ext_resource type="FontFile" path="res://assets/fonts/PixelifySans.ttf" id="3_g5ror"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_d4osj"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 11.0
+texture = ExtResource("1_pscce")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 7.0
+modulate_color = Color(0.14901961, 0.16862746, 0.26666668, 1)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_gbib7"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_krtx0"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 11.0
+texture = ExtResource("1_pscce")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 7.0
+modulate_color = Color(0.22745098, 0.26666668, 0.4, 1)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ho37m"]
+content_margin_left = 12.0
+content_margin_top = 11.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+texture = ExtResource("2_36xj7")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 4.0
+modulate_color = Color(0.22745098, 0.26666668, 0.4, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qjcco"]
+bg_color = Color(0.89411765, 0.6509804, 0.44705883, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_v4asb"]
+bg_color = Color(0.24313726, 0.5372549, 0.28235295, 1)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ehcm8"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 11.0
+texture = ExtResource("1_pscce")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 7.0
+modulate_color = Color(0.14901961, 0.16862746, 0.26666668, 1)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_8m0ti"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 11.0
+texture = ExtResource("1_pscce")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 7.0
+modulate_color = Color(0.14901961, 0.16862746, 0.26666668, 1)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_peghj"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_bw3ba"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 11.0
+texture = ExtResource("1_pscce")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 7.0
+modulate_color = Color(0.96862745, 0.4627451, 0.13333334, 1)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_lf5pb"]
+content_margin_left = 12.0
+content_margin_top = 11.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+texture = ExtResource("2_36xj7")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 4.0
+modulate_color = Color(0.96862745, 0.4627451, 0.13333334, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rot1d"]
+bg_color = Color(0.22745098, 0.26666668, 0.4, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vau6o"]
+bg_color = Color(0.24313726, 0.5372549, 0.28235295, 1)
+
+[resource]
+default_font = ExtResource("3_g5ror")
+default_font_size = 16
+Button/colors/font_color = Color(0.7529412, 0.79607844, 0.8627451, 1)
+Button/colors/font_disabled_color = Color(0.54509807, 0.60784316, 0.7058824, 1)
+Button/colors/font_focus_color = Color(0.7529412, 0.79607844, 0.8627451, 1)
+Button/colors/font_hover_color = Color(0.7529412, 0.79607844, 0.8627451, 1)
+Button/colors/font_hover_pressed_color = Color(0.7529412, 0.79607844, 0.8627451, 1)
+Button/colors/font_pressed_color = Color(0.7529412, 0.79607844, 0.8627451, 1)
+Button/styles/disabled = SubResource("StyleBoxTexture_d4osj")
+Button/styles/focus = SubResource("StyleBoxEmpty_gbib7")
+Button/styles/hover = SubResource("StyleBoxTexture_krtx0")
+Button/styles/hover_pressed = SubResource("StyleBoxTexture_ho37m")
+Button/styles/normal = SubResource("StyleBoxTexture_krtx0")
+Button/styles/pressed = SubResource("StyleBoxTexture_ho37m")
+EnergyBar/base_type = &"ProgressBar"
+EnergyBar/styles/fill = SubResource("StyleBoxFlat_qjcco")
+HpBar/base_type = &"ProgressBar"
+HpBar/styles/fill = SubResource("StyleBoxFlat_v4asb")
+Label/colors/font_color = Color(0.7529412, 0.79607844, 0.8627451, 1)
+Panel/styles/panel = SubResource("StyleBoxTexture_ehcm8")
+PanelContainer/styles/panel = SubResource("StyleBoxTexture_ehcm8")
+PrimaryButton/base_type = &"Button"
+PrimaryButton/colors/font_color = Color(0.09411765, 0.078431375, 0.14509805, 1)
+PrimaryButton/colors/font_disabled_color = Color(0.54509807, 0.60784316, 0.7058824, 1)
+PrimaryButton/colors/font_focus_color = Color(0.09411765, 0.078431375, 0.14509805, 1)
+PrimaryButton/colors/font_hover_color = Color(0.09411765, 0.078431375, 0.14509805, 1)
+PrimaryButton/colors/font_hover_pressed_color = Color(0.09411765, 0.078431375, 0.14509805, 1)
+PrimaryButton/colors/font_pressed_color = Color(0.09411765, 0.078431375, 0.14509805, 1)
+PrimaryButton/styles/disabled = SubResource("StyleBoxTexture_8m0ti")
+PrimaryButton/styles/focus = SubResource("StyleBoxEmpty_peghj")
+PrimaryButton/styles/hover = SubResource("StyleBoxTexture_bw3ba")
+PrimaryButton/styles/hover_pressed = SubResource("StyleBoxTexture_lf5pb")
+PrimaryButton/styles/normal = SubResource("StyleBoxTexture_bw3ba")
+PrimaryButton/styles/pressed = SubResource("StyleBoxTexture_lf5pb")
+ProgressBar/constants/outline_size = 0
+ProgressBar/styles/background = SubResource("StyleBoxFlat_rot1d")
+ProgressBar/styles/fill = SubResource("StyleBoxFlat_vau6o")
+SmallLabel/base_type = &"Label"
+SmallLabel/colors/font_color = Color(0.54509807, 0.60784316, 0.7058824, 1)
+SmallLabel/font_sizes/font_size = 12
+TitleLabel/base_type = &"Label"
+TitleLabel/font_sizes/font_size = 24

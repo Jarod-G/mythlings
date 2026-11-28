@@ -1,0 +1,14 @@
+# Local folders written by the Supabase CLI (3.4.0): never committed.
+# `supabase link` / branches
+.branches
+# CLI cache, `supabase start` secrets (start-secrets/…/docker.env)
+.temp
+# Studio SQL snippets saved locally
+snippets
+
+# Local env files (Edge Functions secrets, dotenvx)
+.env
+.env.*
+!.env.example
+functions/.env
+.env.keys
