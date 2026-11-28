@@ -1,0 +1,25 @@
+{
+	"version": 1,
+	"mode": "tower",
+	"seed": 20261128,
+	"teams": {
+		"player": [
+			{"monster_id": "ember_fox", "level": 5, "row": 0, "col": 0},
+			{"monster_id": "granite_ram", "level": 5, "row": 0, "col": 1,
+				"orders": {"target": "closest", "ultimate": "asap"}},
+			{"monster_id": "lantern_wisp", "level": 5, "row": 1, "col": 0,
+				"orders": {"target": "weakest", "ultimate": "asap"}},
+			{"monster_id": "tide_sprite", "level": 5, "row": 1, "col": 1,
+				"orders": {"target": "closest", "ultimate": "ally_below_30"}},
+			{"monster_id": "storm_hare", "level": 5, "row": 0, "col": 2,
+				"orders": {"target": "weakest"}}
+		],
+		"enemy": [
+			{"monster_id": "hollow_moth", "level": 1, "row": 0, "col": 0},
+			{"monster_id": "hollow_moth", "level": 1, "row": 0, "col": 1},
+			{"monster_id": "hollow_crab", "level": 1, "row": 0, "col": 2},
+			{"monster_id": "hollow_wisp", "level": 1, "row": 1, "col": 0},
+			{"monster_id": "hollow_owl", "level": 1, "row": 1, "col": 2}
+		]
+	}
+}
