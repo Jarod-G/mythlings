@@ -1,0 +1,29 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gut:
+    name: GUT tests (headless)
+    runs-on: ubuntu-24.04
+    # Same exact Godot version as the team (see CLAUDE.md).
+    container:
+      image: barichello/godot-ci:4.7.2
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Import the project (registers class_name)
+        run: godot --headless --import
+
+      - name: Run the GUT tests
+        # Non-zero exit code when a test fails: the job fails.
+        run: godot --headless -s addons/gut/gut_cmdln.gd -gexit
