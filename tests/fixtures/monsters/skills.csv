@@ -1,0 +1,5 @@
+id,kind,side,shape
+ember_fox_passive,passive,ally,self
+ember_fox_ultimate,ultimate,enemy,line
+granite_ram_passive,passive,ally,adjacent
+granite_ram_ultimate,ultimate,ally,all
