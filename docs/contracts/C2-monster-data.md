@@ -1,0 +1,125 @@
+# C2 — Monster data and asset naming
+
+| | |
+| --- | --- |
+| Owner | `jarod` (data) |
+| Consumers | `quentin` (placeholders E2-3, placement E2-2, Grimoire E7-3, monster screen E7-4, sprite pipeline E8-2, sprites E8-4) |
+| Version | 1 |
+| Status | Draft — frozen once approved by Quentin's agent (see `docs/AGENTS.md`) |
+
+This contract fixes the columns of `data/monsters.csv` and `data/skills.csv`, the closed value sets they use,
+the identifier rules, and how monster sprites and element icons are named.
+
+The CSVs currently in `data/` are placeholders from the project setup. E1-1 (#7) migrates them and
+`DataLoader.SCHEMAS` to this contract; E3-1 (#13) fills them.
+
+## 1. Identifiers
+
+- Every `id` (monster, skill, closed-set value) is ASCII `snake_case`: `^[a-z][a-z0-9_]*$`, unique in its
+  table.
+- **An id is never renamed once published** (merged to `main`): saves, scores, sprites and replays point to it.
+  A removed monster keeps its id reserved.
+- Ids are in English. **Display names and texts are in French**, in the `name`, `description` and `lore`
+  columns. Code never shows an id to the player.
+
+## 2. Closed value sets
+
+Columns that take a closed value use the ids below. The French names are those of the GDD glossary.
+
+| Set | Id → French name |
+| --- | --- |
+| Element (8) | `flame` Flamme · `tide` Marée · `sylve` Sylve · `rock` Roche · `storm` Orage · `frost` Givre · `light` Lumière · `mist` Brume |
+| Rarity (4) | `common` Commun · `rare` Rare · `epic` Épique · `legendary` Légendaire |
+| Lineage (6) | `totem_beast` Bêtes Totems · `colossus` Colosses · `wandering_spirit` Esprits Errants · `sylph` Sylphes · `drac` Dracs · `hollow` Creux |
+| Role (6) | `guardian` Gardien · `blade` Lame · `arcanist` Arcaniste · `support` Soutien · `binder` Entraveur · `stalker` Traqueur |
+| Skill kind (2) | `passive` · `ultimate` |
+| Skill shape (7) | `single` · `line` · `column` · `cross` · `adjacent` · `all` · `self` |
+| Skill side (2) | `enemy` · `ally` |
+
+Adding a value to a set is a contract change (new contract PR).
+
+## 3. `data/monsters.csv`
+
+One row per monster.
+
+| Column | Type | Required | Allowed values / meaning |
+| --- | --- | --- | --- |
+| `id` | string | yes | Identifier (§1). |
+| `name` | string | yes | French display name. |
+| `element` | string | yes | Element id (§2). |
+| `rarity` | string | yes | Rarity id (§2). Only changes how hard the monster is to obtain. |
+| `lineage` | string | yes | Lineage id (§2). |
+| `role` | string | yes | Role id (§2). |
+| `hp` | int | yes | Reference HP, > 0. |
+| `atk` | int | yes | Reference attack, ≥ 0. |
+| `def` | int | yes | Reference defence, ≥ 0. |
+| `spd` | int | yes | Reference speed, > 0. |
+| `passive_id` | string | yes | Id of a `skills.csv` row with `kind` = `passive`. |
+| `ultimate_id` | string | yes | Id of a `skills.csv` row with `kind` = `ultimate`. |
+| `myth` | string | no (may be empty) | Snake_case id of the myth the monster comes from. Two adjacent monsters with the same `myth` form a hidden link (E3-5). Never shown as such in game. |
+| `description` | string | no (may be empty) | Short French text for the monster sheet (filled by E3-3). |
+| `lore` | string | no (may be empty) | French Grimoire entry (filled by E3-3). |
+
+`hp`, `atk`, `def` and `spd` are the values the power budget is computed on
+(`HP/10 + ATK + 1.5 × DEF + 2 × SPD`, `docs/GDD.md` §7). How they scale with level, awakening and relics is
+a core rule (E4-2, E4-4), not part of this contract: the UI reads the computed stats from the core, never
+recomputes them from the CSV.
+
+## 4. `data/skills.csv`
+
+One row per skill (a passive or an ultimate). This file holds what the UI shows; the effect parameters
+(damage ratio, heal, shield, stun duration…) live in a core-internal file, `data/skill_effects.csv`, defined
+by E1-6 (#12). The UI never reads that file.
+
+| Column | Type | Required | Allowed values / meaning |
+| --- | --- | --- | --- |
+| `id` | string | yes | Identifier (§1). Convention: `<monster_id>_passive`, `<monster_id>_ultimate`. |
+| `name` | string | yes | French display name. |
+| `kind` | string | yes | `passive` or `ultimate`. |
+| `side` | string | yes | `enemy` or `ally`: which side the skill affects. A self-only skill uses `ally` + `self`. |
+| `shape` | string | yes | Shape id (§2). The area to highlight; for a passive, the area of its effect. |
+| `description` | string | yes | French text shown to the player. |
+
+## 5. Data rules
+
+- Every column of a CSV is declared in `DataLoader.SCHEMAS` with its type; an unknown or missing column is a
+  load error (`DataLoader.errors`).
+- Every CSV has a `.csv.import` with `importer="keep"`.
+- Encoding UTF-8, comma separator, header on the first line, text containing a comma in double quotes.
+- An empty optional value is an empty string (never `null` or `-`).
+
+## 6. Assets
+
+### Monster sprites
+
+```
+assets/sprites/monster_<id>_<anim>.png
+```
+
+- `<id>`: the monster's `id` in `monsters.csv`.
+- `<anim>`, closed list:
+
+| `<anim>` | When | Loops |
+| --- | --- | --- |
+| `idle` | standing | yes |
+| `attack` | basic attack (`action` event of C1) | no |
+| `cast` | ultimate (`ultimate` event of C1) | no |
+| `hit` | damage taken (`damage` event of C1) | no |
+| `ko` | death (`death` event of C1) | no, holds the last frame |
+
+- One PNG per animation: a **horizontal strip of 48 × 48 px frames**, no spacing, no margin. Frame count =
+  image width / 48.
+- Transparent background, imported with the Nearest filter (`docs/GDD.md` §9).
+- Frame rate and orientation are set by the sprite pipeline (E8-2) and the style guide (E8-1).
+- Until sprites exist (E8-4), the display uses placeholders (E2-3); a missing file is not an error.
+
+Example: `assets/sprites/monster_ember_fox_idle.png` (192 × 48, 4 frames).
+
+### Element icons
+
+```
+assets/sprites/icon_element_<element>.png
+```
+
+- `<element>`: an element id (§2). 16 × 16 px, one frame, transparent background.
+- 8 files, one per element. Example: `assets/sprites/icon_element_frost.png`.
