@@ -13,7 +13,8 @@ Full GDD, in French (the reference for design intent): https://claude.ai/artifac
 Read before any story:
 
 - [`docs/GDD.md`](docs/GDD.md): condensed game design for agents (numbers, rules). It is the working spec.
-  A design decision it does not cover → `question:human`, never decided alone.
+  When it is silent, agents decide small details themselves and note them under "Decisions taken" in
+  the PR; choices that change the game for the player go to `question:human` (see `docs/AGENTS.md`).
 - [`docs/AGENTS.md`](docs/AGENTS.md): two-agent work protocol (GitHub as the only channel,
   labels, `/next` session cycle, rules).
 - [`docs/EPICS.md`](docs/EPICS.md): epics, user stories and points per milestone.

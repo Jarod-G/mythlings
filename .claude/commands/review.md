@@ -18,8 +18,8 @@ For each PR:
    - the PR stays in its author's domain and stays small;
    - no secret or `service_role` key in the diff.
 4. Conclude:
-   - all good → `gh pr review <n> --approve` with 1 to 3 lines on what you checked;
-   - otherwise → `gh pr review <n> --request-changes` with a short, precise list (file, problem, expected fix). No style remarks if the code follows the rules.
+   - approve by default: `gh pr review <n> --approve` with 1 to 3 lines on what you checked, plus any small issue as a non-blocking note;
+   - request changes (`gh pr review <n> --request-changes`, short precise list: file, problem, expected fix) **only** when the PR breaks a contract, the tests, the determinism rule or `docs/GDD.md`. No style remarks if the code follows the rules.
 5. Go back to `main` at the end (`git switch main`).
 
 Never merge. Never push a commit to the other agent's branch.
