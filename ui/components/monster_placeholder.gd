@@ -73,7 +73,9 @@ static func ratio_percent(value: int, max_value: int) -> float:
 
 
 func _refresh_sprite() -> void:
-	var frames := MonsterSprites.frames_for(monster_id, sprites_dir) if monster_id != "" else null
+	var frames: SpriteFrames = null
+	if monster_id != "":
+		frames = MonsterSprites.frames_for(monster_id, sprites_dir)
 	_sprite.sprite_frames = frames
 	_sprite.visible = frames != null
 	_badge.visible = frames == null

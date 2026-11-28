@@ -51,7 +51,9 @@ static func _build(monster_id: String, sprites_dir: String) -> SpriteFrames:
 		frames.add_animation(anim)
 		frames.set_animation_speed(anim, FPS)
 		frames.set_animation_loop(anim, anim in LOOPING)
-		for i in width / FRAME_SIZE:
+		@warning_ignore("integer_division")
+		var frame_count: int = width / FRAME_SIZE
+		for i in frame_count:
 			var frame := AtlasTexture.new()
 			frame.atlas = strip
 			frame.region = Rect2(i * FRAME_SIZE, 0, FRAME_SIZE, FRAME_SIZE)
