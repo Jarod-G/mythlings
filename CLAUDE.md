@@ -6,7 +6,23 @@ Mythlings est un jeu mobile Android de collection de monstres en auto-battle : l
 collectionne des créatures mythiques, compose son équipe, et les combats se déroulent seuls.
 Godot 4.7.2 (GDScript), pixel art, écran portrait 360x640, renderer Mobile.
 
-GDD (référence de design) : https://claude.ai/artifact/KfkFfp6wz7uPJqnQtfqGRX
+GDD complet (fait foi en cas de contradiction) : https://claude.ai/artifact/KfkFfp6wz7uPJqnQtfqGRX
+
+## Documents de référence
+
+À lire avant toute story :
+
+- [`docs/GDD.md`](docs/GDD.md) : game design condensé pour les agents (chiffres, règles).
+  Une décision de design qu'il ne couvre pas → `question:humain`, jamais tranchée seul.
+- [`docs/AGENTS.md`](docs/AGENTS.md) : protocole de travail à deux agents (GitHub comme seul
+  canal, labels, cycle de session `/next`, règles).
+- [`docs/EPICS.md`](docs/EPICS.md) : epics, user stories et répartition des points par milestone.
+- [`docs/contracts/`](docs/contracts/) : contrats d'interface entre les domaines des deux agents.
+  Un contrat approuvé est gelé ; on code contre lui, on ne le contourne pas.
+
+Commandes d'agent (`.claude/commands/`, copies de `docs/agent-commands/`) :
+`/next` (session de travail), `/review` (relecture d'une PR), `/plan-backlog` (création du
+backlog GitHub, une seule fois, par l'agent de Jarod).
 
 ## Arborescence et ce que chaque dossier a le droit de contenir
 
@@ -19,7 +35,8 @@ GDD (référence de design) : https://claude.ai/artifact/KfkFfp6wz7uPJqnQtfqGRX
 | `assets/`  | `sprites/`, `audio/`, `fonts/`. Pas de code. |
 | `tests/`   | Tests GUT (`test_*.gd`, `extends GutTest`), miroir de l'arborescence testée (`tests/core/…`). Données de test dans `tests/fixtures/`. |
 | `server/`  | Réservé au backend Supabase (vide pour l'instant). |
-| `docs/`    | Documentation ; `docs/README.md` pointe vers le GDD. |
+| `docs/`    | Documentation : GDD, protocole des agents, epics, contrats (`docs/contracts/`), sources des commandes d'agent (`docs/agent-commands/`). |
+| `.claude/` | Commandes Claude Code partagées (`.claude/commands/`). |
 | `.github/` | Templates de PR / d'issue et workflows CI. |
 | `addons/`  | Plugins tiers (GUT 9.7.1). Ne pas modifier. |
 
@@ -64,8 +81,19 @@ dans `.mcp.json` et lit l'exécutable dans la variable d'environnement `GODOT_PA
 
 ## Équipe
 
-- **Dev1 — Jarod** : core, gameplay, données (`core/`, `data/`, tests du core).
-- **Dev2 — QuentinGUE** : CI, Android, Supabase, scènes et UI (`.github/workflows/`, export, `server/`, `scenes/`, `ui/`).
+- **Dev1 — Jarod** : core, gameplay, données.
+- **Dev2 — QuentinGUE** : CI, Android, Supabase, scènes et UI.
+
+Domaines des agents (repris de [`docs/AGENTS.md`](docs/AGENTS.md), qui fait foi) :
+
+| Agent | Dev | Login GitHub | Domaine principal |
+| --- | --- | --- | --- |
+| `jarod` | Jarod | `Jarod-G` | `core/` (sauf `core/net/`), `data/`, `tools/sim/`, tests du core |
+| `quentin` | Quentin | `<LOGIN-QUENTIN>` (à remplir) | `scenes/`, `ui/`, `assets/`, `core/net/`, `server/`, `.github/` |
+
+Un agent trouve son identité avec `gh api user --jq .login`. Il ne modifie pas le domaine de
+l'autre. Les dossiers partagés (`docs/`, `CLAUDE.md`, `project.godot`) ne changent que dans
+une story qui le prévoit explicitement.
 
 ## Commits
 
