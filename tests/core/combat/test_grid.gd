@@ -58,49 +58,42 @@ func test_reachable_skips_protected_units_except_for_stalkers() -> void:
 
 func test_melee_hits_the_front_enemy_in_the_same_column() -> void:
 	var enemies := _cells([[0, 0], [1, 0], [2, 0], [1, 1]])
-	assert_eq(Grid.melee_target(Vector2i(2, 0), enemies, false, Rng.new(1)), Vector2i(2, 0))
+	assert_eq(Grid.melee_target(Vector2i(2, 0), enemies, false), Vector2i(2, 0))
 
 
 func test_melee_otherwise_hits_the_closest() -> void:
 	# Column 2 is empty in front: closest reachable is the front enemy of column 1 (distance 1).
 	var enemies := _cells([[0, 0], [1, 0], [0, 1], [2, 1]])
-	# The back unit of column 2 is exposed (nobody in front of it) and also at distance 1: the seed
-	# breaks that tie. (0, 1) is protected and (0, 0) is farther (distance 2).
-	assert_has([Vector2i(1, 0), Vector2i(2, 1)], Grid.melee_target(Vector2i(2, 0), enemies, false, Rng.new(1)))
+	# The back unit of column 2 is exposed (nobody in front of it) and also at distance 1: the tie
+	# goes to the lowest column, (1, 0). (0, 1) is protected and (0, 0) is farther (distance 2).
+	assert_eq(Grid.melee_target(Vector2i(2, 0), enemies, false), Vector2i(1, 0))
 
 
 func test_closest_prefers_the_smallest_distance() -> void:
 	var candidates := _cells([[0, 0], [2, 1]])
 	# From column 0: (0,0) is at 0, (2,1) at 2 + 1 = 3.
-	assert_eq(Grid.closest(Vector2i(0, 1), candidates, Rng.new(1)), Vector2i(0, 0))
+	assert_eq(Grid.closest(Vector2i(0, 1), candidates), Vector2i(0, 0))
 	assert_eq(Grid.distance(Vector2i(0, 1), Vector2i(2, 1)), 3)
 
 
-func test_exact_ties_are_broken_by_the_seed_deterministically() -> void:
-	var enemies := _cells([[0, 0], [2, 0]])
-	var seen := {}
-	for seed in 20:
-		var first := Grid.melee_target(Vector2i(1, 0), enemies, false, Rng.new(seed))
-		var again := Grid.melee_target(Vector2i(1, 0), enemies, false, Rng.new(seed))
-		assert_eq(first, again, "same seed, same target")
-		seen[first] = true
-	assert_eq(seen.size(), 2, "different seeds reach both tied targets")
+func test_ties_go_to_the_lowest_column() -> void:
+	assert_eq(Grid.melee_target(Vector2i(1, 0), _cells([[2, 0], [0, 0]]), false), Vector2i(0, 0))
+	assert_eq(Grid.closest(Vector2i(1, 1), _cells([[2, 1], [0, 1]])), Vector2i(0, 1))
 
 
-func test_no_tie_does_not_consume_the_rng() -> void:
-	var rng := Rng.new(7)
-	var state := rng.get_state()
-	Grid.melee_target(Vector2i(0, 0), _cells([[0, 0], [2, 0]]), false, rng)
-	assert_eq(rng.get_state(), state)
+func test_the_back_row_counts_one_more() -> void:
+	assert_eq(Grid.distance(Vector2i(1, 0), Vector2i(1, 1)), 1)
+	assert_eq(Grid.distance(Vector2i(1, 0), Vector2i(2, 0)), 1)
+	assert_eq(Grid.distance(Vector2i(0, 0), Vector2i(2, 1)), 3)
 
 
 func test_melee_without_enemies_returns_none() -> void:
-	assert_eq(Grid.melee_target(Vector2i(0, 0), _cells([]), false, Rng.new(1)), NONE)
+	assert_eq(Grid.melee_target(Vector2i(0, 0), _cells([]), false), NONE)
 
 
 func test_stalker_can_hit_a_protected_back_unit() -> void:
 	var enemies := _cells([[1, 0], [1, 1]])
-	assert_eq(Grid.melee_target(Vector2i(1, 0), enemies, true, Rng.new(1)), Vector2i(1, 0),
+	assert_eq(Grid.melee_target(Vector2i(1, 0), enemies, true), Vector2i(1, 0),
 			"the Stalker still hits the front enemy of its column by default")
 	assert_eq(Grid.reachable(enemies, true).size(), 2)
 
@@ -124,9 +117,9 @@ func test_cross_hits_the_target_and_its_orthogonal_neighbours() -> void:
 	assert_eq(Grid.area("cross", Vector2i(0, 1), Vector2i(0, 0)), _cells([[0, 0], [0, 1], [1, 1]]))
 
 
-func test_adjacent_hits_the_target_and_all_its_neighbours() -> void:
-	assert_eq(Grid.area("adjacent", Vector2i(0, 0), Vector2i(0, 0)), _cells([[0, 0], [1, 0], [0, 1], [1, 1]]))
-	assert_eq(Grid.area("adjacent", Vector2i(1, 1), Vector2i(0, 0)).size(), 6)
+func test_adjacent_hits_the_target_and_its_left_and_right_neighbours() -> void:
+	assert_eq(Grid.area("adjacent", Vector2i(0, 0), Vector2i(0, 0)), _cells([[0, 0], [1, 0]]))
+	assert_eq(Grid.area("adjacent", Vector2i(1, 1), Vector2i(0, 0)), _cells([[0, 1], [1, 1], [2, 1]]))
 
 
 func test_all_hits_the_whole_side_and_self_hits_the_caster() -> void:
@@ -141,3 +134,20 @@ func test_unknown_shape_hits_nothing() -> void:
 func test_units_hit_keeps_only_occupied_cells() -> void:
 	var occupied := _cells([[0, 1], [2, 1], [2, 0]])
 	assert_eq(Grid.units_hit("line", Vector2i(0, 1), Vector2i(0, 0), occupied), _cells([[0, 1], [2, 1]]))
+
+
+# --- Stalker default target -----------------------------------------------------------
+
+func test_stalker_targets_the_lowest_hp_back_row_enemy() -> void:
+	var hp := {Vector2i(0, 0): 10, Vector2i(0, 1): 300, Vector2i(2, 1): 120}
+	assert_eq(Grid.stalker_target(hp), Vector2i(2, 1), "back row first, even if a front enemy is weaker")
+
+
+func test_stalker_falls_back_to_the_lowest_hp_front_row_enemy() -> void:
+	var hp := {Vector2i(0, 0): 200, Vector2i(1, 0): 50, Vector2i(2, 0): 80}
+	assert_eq(Grid.stalker_target(hp), Vector2i(1, 0))
+
+
+func test_stalker_hp_ties_go_to_the_lowest_column() -> void:
+	assert_eq(Grid.stalker_target({Vector2i(2, 1): 90, Vector2i(1, 1): 90}), Vector2i(1, 1))
+	assert_eq(Grid.stalker_target({}), NONE)

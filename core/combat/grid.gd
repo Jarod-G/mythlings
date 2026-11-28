@@ -4,8 +4,8 @@ extends RefCounted
 ##
 ## A cell is `Vector2i(col, row)`: `col` 0..2 from left to right as seen by the player (columns
 ## face each other across the sides, contract C1 §1), `row` 0 = front, 1 = back.
-## Open design points (protection per column, "closest", shapes, Stalker default) are asked
-## on #8; the rules below are the proposals written there.
+## Protection, "closest", the area shapes and the Stalker default target are human decisions
+## posted on #8. Every rule is deterministic: no randomness is needed here.
 
 const ROWS := 2
 const COLS := 3
@@ -55,35 +55,45 @@ static func reachable(enemy_cells: Array[Vector2i], ignores_protection: bool) ->
 	return result
 
 
-## Distance from an attacker to an enemy cell: column gap + target row (#8, point 2).
+## Distance from an attacker to an enemy cell: column difference, + 1 if the target is in the back
+## row (#8, point 2).
 static func distance(from: Vector2i, to: Vector2i) -> int:
 	return absi(from.x - to.x) + to.y
 
 
-## The candidate at the smallest distance. Exact ties are broken by `rng` (GDD §5), which is
-## only used when there is a tie. NONE when there is no candidate.
-static func closest(from: Vector2i, candidates: Array[Vector2i], rng: Rng) -> Vector2i:
-	if candidates.is_empty():
-		return NONE
-	var best: Array[Vector2i] = []
-	var best_distance := -1
-	for cell in _sorted(candidates):
-		var d := distance(from, cell)
-		if best_distance == -1 or d < best_distance:
-			best = [cell]
-			best_distance = d
-		elif d == best_distance:
-			best.append(cell)
-	return best[0] if best.size() == 1 else rng.pick(best)
+## The candidate at the smallest distance; ties go to the lowest column index (#8, point 2).
+## NONE when there is no candidate.
+static func closest(from: Vector2i, candidates: Array[Vector2i]) -> Vector2i:
+	var best := NONE
+	for cell in candidates:
+		if best == NONE or _closer(from, cell, best):
+			best = cell
+	return best
 
 
 ## Melee target: the front enemy in the attacker's column, otherwise the closest reachable one.
-static func melee_target(attacker: Vector2i, enemy_cells: Array[Vector2i], ignores_protection: bool,
-		rng: Rng) -> Vector2i:
+static func melee_target(attacker: Vector2i, enemy_cells: Array[Vector2i], ignores_protection: bool) -> Vector2i:
 	var facing := Vector2i(attacker.x, FRONT)
 	if facing in enemy_cells:
 		return facing
-	return closest(attacker, reachable(enemy_cells, ignores_protection), rng)
+	return closest(attacker, reachable(enemy_cells, ignores_protection))
+
+
+## Stalker default target (#8, point 4): the lowest-HP back-row enemy, otherwise the lowest-HP
+## front-row enemy. `enemy_hp` maps each living enemy cell to its current HP. HP ties go to the
+## lowest column index, like "closest". NONE when there is no enemy.
+static func stalker_target(enemy_hp: Dictionary) -> Vector2i:
+	for row in [BACK, FRONT]:
+		var best := NONE
+		for cell: Vector2i in enemy_hp:
+			if cell.y != row:
+				continue
+			if best == NONE or enemy_hp[cell] < enemy_hp[best] \
+					or (enemy_hp[cell] == enemy_hp[best] and cell.x < best.x):
+				best = cell
+		if best != NONE:
+			return best
+	return NONE
 
 
 ## Cells covered by an area `shape` (#8, point 3), centred on `target`; `self` covers the
@@ -103,7 +113,7 @@ static func area(shape: String, target: Vector2i, caster: Vector2i) -> Array[Vec
 			"cross":
 				hit = gap.x + gap.y <= 1
 			"adjacent":
-				hit = gap.x <= 1 and gap.y <= 1
+				hit = gap.y == 0 and gap.x <= 1
 			"all":
 				hit = true
 			"self":
@@ -135,6 +145,17 @@ static func _validate_team(cells: Array[Vector2i], size_min: int, size_max: int)
 			errors.append("cell %s is taken twice" % cell)
 		used[cell] = true
 	return errors
+
+
+## True when `a` is closer to `from` than `b`: smaller distance, then lower column, then front row.
+static func _closer(from: Vector2i, a: Vector2i, b: Vector2i) -> bool:
+	var da := distance(from, a)
+	var db := distance(from, b)
+	if da != db:
+		return da < db
+	if a.x != b.x:
+		return a.x < b.x
+	return a.y < b.y
 
 
 ## Front row first, then left to right: a fixed order, so results never depend on input order.
