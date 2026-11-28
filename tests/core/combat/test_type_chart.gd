@@ -14,8 +14,8 @@ const EXPECTED := [
 	". . . . A D . .",  # rock:   > storm, < frost
 	". . . D . A . .",  # storm:  > frost, < rock
 	". . . A D . . .",  # frost:  > rock, < storm
-	". . . . . . . A",  # light:  > mist (#10 question: mutual)
-	". . . . . . A .",  # mist:   > light (#10 question: mutual)
+	". . . . . . . A",  # light:  > mist (#10: mutual, +25 % each way)
+	". . . . . . A .",  # mist:   > light (#10: mutual, +25 % each way)
 ]
 
 var loader: DataLoader

@@ -2,7 +2,7 @@ class_name TypeChart
 extends RefCounted
 ## Element matchups (GDD §4): primal triangle Flame > Sylve > Tide > Flame, celestial triangle
 ## Rock > Storm > Frost > Rock, neutral between the triangles; Light and Mist fight each other
-## (mutual advantage, proposal asked on #10) and are neutral against everything else.
+## (mutual advantage, human decision on #10) and are neutral against everything else.
 ## Multipliers are read from `balance.csv`.
 
 const ADVANTAGE := "advantage"
