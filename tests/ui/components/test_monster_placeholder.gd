@@ -63,11 +63,11 @@ func test_placeholder_scene_wires_badge_and_bars() -> void:
 	add_child_autofree(placeholder)
 	placeholder.set_hp(60, 240)
 	placeholder.set_energy(100, 100)
-	assert_eq(placeholder.get_node("Badge").element_id, "frost")
+	assert_eq(placeholder.get_node("Body/Badge").element_id, "frost")
 	assert_almost_eq(placeholder.get_hp_percent(), 25.0, 0.001)
 	assert_almost_eq(placeholder.get_energy_percent(), 100.0, 0.001)
 	placeholder.element_id = "mist"
-	assert_eq(placeholder.get_node("Badge").element_id, "mist")
+	assert_eq(placeholder.get_node("Body/Badge").element_id, "mist")
 
 
 func test_unknown_element_does_not_crash() -> void:
