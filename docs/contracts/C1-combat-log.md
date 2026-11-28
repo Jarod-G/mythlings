@@ -17,7 +17,7 @@ from JSON are `float`: compare with `int(...)` where an integer is expected.
 
 Validator: `core/combat/combat_log_validator.gd` (`CombatLogValidator.validate_input(input)` and
 `.validate_log(combat_log, input, time_limit)`) checks everything this document says, including that HP,
-shield and energy add up. Either side can use it in its tests.
+shield and energy add up and that every status expires with a `remove`. Either side can use it in its tests.
 
 Example: [`tests/fixtures/combat/c1_example_input.json`](../../tests/fixtures/combat/c1_example_input.json)
 and [`c1_example_log.json`](../../tests/fixtures/combat/c1_example_log.json), copied at the end of this
@@ -107,7 +107,12 @@ one the unit spawned on (units do not move in version 1).
    `status` events, then the `energy` events, then the `death` events it caused.
 5. A KO unit never acts, and no effect targets it after its `death`. Its statuses end silently with it, and
    it does not gain `hit_taken` energy from the blow that KOs it.
-6. Exactly one `end` event, last.
+6. **Status expiry**: a status that reaches the end of its `duration` (at `t` of its `apply` + `duration`)
+   gets a `status` event with `op: "remove"`, `actor: null` and the `cause` of its `apply`, at that `t`. Removals
+   due at a given `t` come before every other event at that `t`. A `remove` always follows an `apply` of the
+   same status on the same unit, and never comes after its expiry (it may come earlier, when a skill ends it).
+   Exceptions: no `remove` on KO (rule 5), and none for a status still running at `end`.
+7. Exactly one `end` event, last.
 
 The replay scene can group events by `t` and animate each group as one beat.
 
@@ -115,7 +120,7 @@ The replay scene can group events by `t` and animate each group as one beat.
 
 | `type` | `actor` | `targets` | Extra keys |
 | --- | --- | --- | --- |
-| `spawn` | the unit | `[]` | `monster_id`, `level`, `hp`, `max_hp` (equal at spawn), `energy`, `shield` |
+| `spawn` | the unit | `[]` | `monster_id`, `level`, `hp`, `max_hp` (equal at spawn), `energy`, `max_energy`, `shield` |
 | `action` | attacker | chosen target(s) | none: a **basic attack** starts, its effects follow |
 | `ultimate` | caster | chosen target(s) | `skill_id`: an **ultimate** starts, its effects follow |
 | `damage` | source or `null` | 1 unit | `cause`, `amount`, `absorbed`, `hp`, `shield`, `effectiveness` |
@@ -139,7 +144,7 @@ Values:
 - `heal.amount`: HP actually restored; `hp` never above `max_hp`.
 - `shield.amount`: shield added; `shield` is the new total.
 - `energy.delta`: signed change (`+25` basic attack, `+10` hit taken, `-100` at cast, negative for a drain);
-  `energy` is the new total, never below 0 nor above the maximum.
+  `energy` is the new total, from 0 to the unit's `max_energy` (given by its `spawn`, read from `data/`).
 
 Closed value sets (version 1):
 
@@ -175,7 +180,7 @@ New statuses (and Titan phase changes, M3) are added by a contract PR.
 
 A short tower fight: the player's level 5 team beats five level 1 Hollows in 3 simulated seconds. It uses
 all 10 event types: a lineage shield and starting energy at `t = 0`, a shield absorbing a hit, a Stalker
-reaching the back row, a passive heal, an area ultimate with a stun, and the energy reset at cast.
+reaching the back row, a passive heal, an area ultimate with a stun that then expires, and the energy reset at cast.
 Monster ids and numbers are illustrative, not balance data.
 
 ### Input (`tests/fixtures/combat/c1_example_input.json`)
@@ -215,25 +220,25 @@ Monster ids and numbers are illustrative, not balance data.
 	"version": 1,
 	"events": [
 		{"t": 0.0, "type": "spawn", "actor": {"uid": "p0", "side": "player", "row": 0, "col": 0}, "targets": [],
-			"monster_id": "ember_fox", "level": 5, "hp": 300, "max_hp": 300, "energy": 0, "shield": 0},
+			"monster_id": "ember_fox", "level": 5, "hp": 300, "max_hp": 300, "energy": 0, "max_energy": 100, "shield": 0},
 		{"t": 0.0, "type": "spawn", "actor": {"uid": "p1", "side": "player", "row": 0, "col": 1}, "targets": [],
-			"monster_id": "granite_ram", "level": 5, "hp": 400, "max_hp": 400, "energy": 0, "shield": 0},
+			"monster_id": "granite_ram", "level": 5, "hp": 400, "max_hp": 400, "energy": 0, "max_energy": 100, "shield": 0},
 		{"t": 0.0, "type": "spawn", "actor": {"uid": "p2", "side": "player", "row": 1, "col": 0}, "targets": [],
-			"monster_id": "lantern_wisp", "level": 5, "hp": 220, "max_hp": 220, "energy": 0, "shield": 0},
+			"monster_id": "lantern_wisp", "level": 5, "hp": 220, "max_hp": 220, "energy": 0, "max_energy": 100, "shield": 0},
 		{"t": 0.0, "type": "spawn", "actor": {"uid": "p3", "side": "player", "row": 1, "col": 1}, "targets": [],
-			"monster_id": "tide_sprite", "level": 5, "hp": 260, "max_hp": 260, "energy": 0, "shield": 0},
+			"monster_id": "tide_sprite", "level": 5, "hp": 260, "max_hp": 260, "energy": 0, "max_energy": 100, "shield": 0},
 		{"t": 0.0, "type": "spawn", "actor": {"uid": "p4", "side": "player", "row": 0, "col": 2}, "targets": [],
-			"monster_id": "storm_hare", "level": 5, "hp": 280, "max_hp": 280, "energy": 0, "shield": 0},
+			"monster_id": "storm_hare", "level": 5, "hp": 280, "max_hp": 280, "energy": 0, "max_energy": 100, "shield": 0},
 		{"t": 0.0, "type": "spawn", "actor": {"uid": "e0", "side": "enemy", "row": 0, "col": 0}, "targets": [],
-			"monster_id": "hollow_moth", "level": 1, "hp": 60, "max_hp": 60, "energy": 0, "shield": 0},
+			"monster_id": "hollow_moth", "level": 1, "hp": 60, "max_hp": 60, "energy": 0, "max_energy": 100, "shield": 0},
 		{"t": 0.0, "type": "spawn", "actor": {"uid": "e1", "side": "enemy", "row": 0, "col": 1}, "targets": [],
-			"monster_id": "hollow_moth", "level": 1, "hp": 80, "max_hp": 80, "energy": 0, "shield": 0},
+			"monster_id": "hollow_moth", "level": 1, "hp": 80, "max_hp": 80, "energy": 0, "max_energy": 100, "shield": 0},
 		{"t": 0.0, "type": "spawn", "actor": {"uid": "e2", "side": "enemy", "row": 0, "col": 2}, "targets": [],
-			"monster_id": "hollow_crab", "level": 1, "hp": 60, "max_hp": 60, "energy": 0, "shield": 0},
+			"monster_id": "hollow_crab", "level": 1, "hp": 60, "max_hp": 60, "energy": 0, "max_energy": 100, "shield": 0},
 		{"t": 0.0, "type": "spawn", "actor": {"uid": "e3", "side": "enemy", "row": 1, "col": 0}, "targets": [],
-			"monster_id": "hollow_wisp", "level": 1, "hp": 50, "max_hp": 50, "energy": 0, "shield": 0},
+			"monster_id": "hollow_wisp", "level": 1, "hp": 50, "max_hp": 50, "energy": 0, "max_energy": 100, "shield": 0},
 		{"t": 0.0, "type": "spawn", "actor": {"uid": "e4", "side": "enemy", "row": 1, "col": 2}, "targets": [],
-			"monster_id": "hollow_owl", "level": 1, "hp": 50, "max_hp": 50, "energy": 0, "shield": 0},
+			"monster_id": "hollow_owl", "level": 1, "hp": 50, "max_hp": 50, "energy": 0, "max_energy": 100, "shield": 0},
 
 		{"t": 0.0, "type": "shield", "actor": null, "targets": [{"uid": "p1", "side": "player", "row": 0, "col": 1}],
 			"cause": "lineage", "amount": 60, "shield": 60},
@@ -373,7 +378,7 @@ Monster ids and numbers are illustrative, not balance data.
 			"cause": "ultimate", "amount": 45, "absorbed": 0, "hp": 5, "shield": 0, "effectiveness": "neutral"},
 		{"t": 2.6, "type": "status", "actor": {"uid": "p4", "side": "player", "row": 0, "col": 2},
 			"targets": [{"uid": "e4", "side": "enemy", "row": 1, "col": 2}],
-			"cause": "ultimate", "status": "stun", "op": "apply", "duration": 1.5},
+			"cause": "ultimate", "status": "stun", "op": "apply", "duration": 0.3},
 		{"t": 2.6, "type": "energy", "actor": {"uid": "p4", "side": "player", "row": 0, "col": 2},
 			"targets": [{"uid": "p4", "side": "player", "row": 0, "col": 2}],
 			"reason": "ultimate_cast", "delta": -100, "energy": 0},
@@ -382,6 +387,9 @@ Monster ids and numbers are illustrative, not balance data.
 			"reason": "hit_taken", "delta": 10, "energy": 35},
 		{"t": 2.6, "type": "death", "actor": {"uid": "e1", "side": "enemy", "row": 0, "col": 1}, "targets": [],
 			"by": "p4"},
+
+		{"t": 2.9, "type": "status", "actor": null, "targets": [{"uid": "e4", "side": "enemy", "row": 1, "col": 2}],
+			"cause": "ultimate", "status": "stun", "op": "remove"},
 
 		{"t": 3.0, "type": "action", "actor": {"uid": "p0", "side": "player", "row": 0, "col": 0},
 			"targets": [{"uid": "e4", "side": "enemy", "row": 1, "col": 2}]},

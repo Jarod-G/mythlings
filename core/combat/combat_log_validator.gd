@@ -4,8 +4,8 @@ extends RefCounted
 ## (`docs/contracts/C1-combat-log.md`).
 ##
 ## Both methods return the list of violations; an empty list means "valid".
-## The log check replays HP, shield and energy from the `spawn` events, so it
-## also catches arithmetic that does not add up.
+## The log check replays HP, shield, energy and statuses from the `spawn` events, so
+## it also catches arithmetic that does not add up and statuses that never expire.
 
 const VERSION := 1
 const MODES: Array[String] = ["tower", "boss"]
@@ -17,6 +17,7 @@ const ULTIMATE_ORDERS: Array[String] = ["asap", "boss_below_50", "ally_below_30"
 const ROWS := 2
 const COLS := 3
 const PLAYER_TEAM_SIZE := 5
+const TIME_EPSILON := 0.0001
 
 const EVENT_TYPES: Array[String] = [
 	"spawn", "action", "damage", "heal", "shield", "status", "energy", "ultimate", "death", "end",
@@ -33,7 +34,7 @@ const END_REASONS: Array[String] = ["all_ko", "time_limit", "scoring_end"]
 
 ## Extra keys each event type must carry, on top of `t`, `type`, `actor`, `targets`.
 const REQUIRED_KEYS := {
-	"spawn": ["monster_id", "level", "hp", "max_hp", "energy", "shield"],
+	"spawn": ["monster_id", "level", "hp", "max_hp", "energy", "max_energy", "shield"],
 	"action": [],
 	"ultimate": ["skill_id"],
 	"damage": ["cause", "amount", "absorbed", "hp", "shield", "effectiveness"],
@@ -84,7 +85,7 @@ func validate_log(combat_log: Dictionary, input: Dictionary, time_limit: float) 
 		return errors
 
 	var expected_spawns := _expected_spawns(input)
-	var units := {}  # uid -> {cell, hp, max_hp, shield, energy, alive}
+	var units := {}  # uid -> {cell, hp, max_hp, shield, energy, max_energy, statuses, alive}
 	var last_t := 0.0
 	var ended := false
 	for i in events.size():
@@ -113,6 +114,8 @@ func validate_log(combat_log: Dictionary, input: Dictionary, time_limit: float) 
 			refs_ok = _check_ref(errors, where, ref, units) and refs_ok
 		if not refs_ok:
 			continue
+		if not (type == "status" and event.get("op") == "remove"):
+			_check_expiries(errors, where, units, t)
 		if type == "end":
 			ended = true
 			_check_end(errors, where, event, units, input)
@@ -251,10 +254,13 @@ func _apply_spawn(errors: PackedStringArray, where: String, event: Dictionary,
 		errors.append("%s: spawn of %s differs from the input" % [where, uid])
 	if event["hp"] != event["max_hp"]:
 		errors.append("%s: %s must spawn at full HP" % [where, uid])
+	if int(event["max_energy"]) <= 0 or int(event["energy"]) < 0 or int(event["energy"]) > int(event["max_energy"]):
+		errors.append("%s: %s must spawn with 0 <= energy <= max_energy" % [where, uid])
 	units[uid] = {
 		"cell": {"side": spec["side"], "row": spec["row"], "col": spec["col"]},
 		"hp": int(event["hp"]), "max_hp": int(event["max_hp"]),
-		"shield": int(event["shield"]), "energy": int(event["energy"]), "alive": true,
+		"shield": int(event["shield"]), "energy": int(event["energy"]),
+		"max_energy": int(event["max_energy"]), "statuses": {}, "alive": true,
 	}
 
 
@@ -265,6 +271,7 @@ func _apply_effect(errors: PackedStringArray, where: String, event: Dictionary, 
 		if dead["hp"] != 0 or not dead["alive"]:
 			errors.append("%s: death of a unit that is not at 0 HP" % where)
 		dead["alive"] = false
+		dead["statuses"].clear()  # statuses end silently on KO
 		return
 	if event["actor"] != null and not units[event["actor"]["uid"]]["alive"] and type in ["action", "ultimate"]:
 		errors.append("%s: a KO unit acts" % where)
@@ -295,12 +302,12 @@ func _apply_effect(errors: PackedStringArray, where: String, event: Dictionary, 
 		"status":
 			if not event["status"] in STATUSES or not event["op"] in STATUS_OPS:
 				errors.append("%s: unknown status or op" % where)
-			if event["op"] == "apply" and not event.has("duration"):
-				errors.append("%s: status apply needs a duration" % where)
+				return
+			_apply_status(errors, where, event, target)
 		"energy":
 			if not event["reason"] in ENERGY_REASONS:
 				errors.append("%s: unknown energy reason %s" % [where, str(event["reason"])])
-			var energy := maxi(0, target["energy"] + int(event["delta"]))
+			var energy := clampi(target["energy"] + int(event["delta"]), 0, target["max_energy"])
 			_expect(errors, where, "energy", energy, event["energy"])
 			target["energy"] = energy
 
@@ -339,3 +346,30 @@ func _expect(errors: PackedStringArray, where: String, key: String, expected: in
 
 func _is_integer(value: Variant) -> bool:
 	return value is int or (value is float and is_equal_approx(value, roundf(value)))
+
+
+func _apply_status(errors: PackedStringArray, where: String, event: Dictionary, target: Dictionary) -> void:
+	var status: Variant = event["status"]
+	var t: float = event["t"]
+	if event["op"] == "apply":
+		if not (event.get("duration") is float or event.get("duration") is int) or event["duration"] <= 0:
+			errors.append("%s: status apply needs a positive duration" % where)
+			return
+		target["statuses"][status] = t + float(event["duration"])
+		return
+	if not target["statuses"].has(status):
+		errors.append("%s: remove of %s that is not active" % [where, str(status)])
+		return
+	if t > target["statuses"][status] + TIME_EPSILON:
+		errors.append("%s: %s removed after its expiry" % [where, str(status)])
+	target["statuses"].erase(status)
+
+
+## A status due to expire at or before `t` must have its `remove` before any other event at `t`.
+func _check_expiries(errors: PackedStringArray, where: String, units: Dictionary, t: float) -> void:
+	for uid: String in units:
+		var statuses: Dictionary = units[uid]["statuses"]
+		for status: Variant in statuses.keys():
+			if statuses[status] <= t + TIME_EPSILON:
+				errors.append("%s: %s on %s expired at %.2f without a remove" % [where, str(status), uid, statuses[status]])
+				statuses.erase(status)

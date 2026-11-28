@@ -143,3 +143,55 @@ func test_boss_mode_end_needs_a_score() -> void:
 	assert_gt(validator.validate_log(combat_log, input, TIME_LIMIT).size(), 0)
 	combat_log["events"].back()["score"] = 360
 	assert_eq(validator.validate_log(combat_log, input, TIME_LIMIT), PackedStringArray())
+
+
+# --- energy maximum and status expiry ----------------------------------------
+
+func _status_index(op: String) -> int:
+	var events: Array = combat_log["events"]
+	for i in events.size():
+		if events[i]["type"] == "status" and events[i]["op"] == op:
+			return i
+	return -1
+
+
+func test_spawn_needs_a_max_energy() -> void:
+	combat_log["events"][0].erase("max_energy")
+	assert_gt(validator.validate_log(combat_log, input, TIME_LIMIT).size(), 0)
+
+
+func test_energy_never_goes_above_max_energy() -> void:
+	for i in 10:
+		combat_log["events"][i]["max_energy"] = 50
+	assert_gt(validator.validate_log(combat_log, input, TIME_LIMIT).size(), 0)
+
+
+func test_example_shows_a_status_expiring() -> void:
+	var apply: Dictionary = combat_log["events"][_status_index("apply")]
+	var remove: Dictionary = combat_log["events"][_status_index("remove")]
+	assert_almost_eq(float(remove["t"]), float(apply["t"]) + float(apply["duration"]), 0.0001)
+	assert_eq(remove["actor"], null)
+
+
+func test_log_rejects_a_status_that_expires_without_remove() -> void:
+	combat_log["events"].remove_at(_status_index("remove"))
+	assert_gt(validator.validate_log(combat_log, input, TIME_LIMIT).size(), 0)
+
+
+func test_log_rejects_a_remove_without_apply() -> void:
+	var events: Array = combat_log["events"]
+	var apply_index := _status_index("apply")
+	events[apply_index] = events[apply_index].duplicate()
+	events[apply_index]["status"] = "slow"
+	assert_gt(validator.validate_log(combat_log, input, TIME_LIMIT).size(), 0)
+
+
+func test_log_rejects_a_remove_after_the_expiry() -> void:
+	combat_log["events"][_status_index("apply")]["duration"] = 0.1
+	assert_gt(validator.validate_log(combat_log, input, TIME_LIMIT).size(), 0)
+
+
+func test_a_status_on_a_ko_unit_ends_silently() -> void:
+	combat_log["events"].remove_at(_status_index("remove"))
+	combat_log["events"][_status_index("apply")]["duration"] = 1.5
+	assert_eq(validator.validate_log(combat_log, input, TIME_LIMIT), PackedStringArray())
