@@ -1,0 +1,148 @@
+class_name PlacementScreen
+extends Control
+## Placement screen (E2-2): the player puts 5 monsters on the 2×3 grid one-handed (GDD §8 Mobile).
+## Front and back rows sit on two bands; a bench below holds the monsters not placed yet.
+## Drag & drop (preview above the finger, snapped to the cell) or tap-tap (tap a monster, then a
+## cell); Undo reverts the last move. Confirm hands the C1 `teams.player` units to the caller.
+## Display only: the state lives in PlacementBoard, the rules in the core.
+
+## Emitted on Confirm with the C1 `teams.player` units (5 units, one empty cell).
+signal team_confirmed(team: Array[Dictionary])
+
+## Touch targets (GDD §8: ≥ 48 × 48 dp, ≥ 8 dp apart).
+const CELL_SIZE := Vector2(96, 88)
+const BENCH_SLOT_SIZE := Vector2(56, 56)
+const GAP := 8
+
+var board := PlacementBoard.new()
+
+var _elements := {}
+var _cells := {}  # Vector2i(row, col) -> PlacementSlot
+var _bench: Array[PlacementSlot] = []
+var _selected := -1  # roster index picked by a first tap, or -1
+
+@onready var _front_row: HBoxContainer = %FrontRow
+@onready var _back_row: HBoxContainer = %BackRow
+@onready var _bench_row: HBoxContainer = %BenchRow
+@onready var _undo_button: Button = %UndoButton
+@onready var _confirm_button: Button = %ConfirmButton
+
+
+func _ready() -> void:
+	%FrontLabel.text = tr("ui.placement.front")
+	%BackLabel.text = tr("ui.placement.back")
+	_undo_button.text = tr("ui.placement.undo")
+	_confirm_button.text = tr("ui.placement.confirm")
+	for row_box: HBoxContainer in [_front_row, _back_row, _bench_row]:
+		row_box.add_theme_constant_override("separation", GAP)
+	for row in CombatLogValidator.ROWS:
+		for col in CombatLogValidator.COLS:
+			var cell := _make_slot(row, col, CELL_SIZE)
+			(_front_row if row == 0 else _back_row).add_child(cell)
+			_cells[Vector2i(row, col)] = cell
+	_undo_button.pressed.connect(undo)
+	_confirm_button.pressed.connect(confirm)
+	_refresh()
+
+
+## Starts a placement with `roster` (C1 units without a cell, e.g. {"monster_id", "level"}).
+## `elements` maps monster_id -> element id, for the badges.
+func setup(roster: Array[Dictionary], elements: Dictionary = {}) -> void:
+	board = PlacementBoard.new(roster)
+	_elements = elements
+	_selected = -1
+	for slot in _bench:
+		slot.queue_free()
+	_bench.clear()
+	for i in roster.size():
+		var slot := _make_slot(-1, i, BENCH_SLOT_SIZE)
+		_bench_row.add_child(slot)
+		_bench.append(slot)
+	_refresh()
+
+
+func get_cell(row: int, col: int) -> PlacementSlot:
+	return _cells.get(Vector2i(row, col))
+
+
+func get_bench_slot(index: int) -> PlacementSlot:
+	return _bench[index]
+
+
+func get_undo_button() -> Button:
+	return _undo_button
+
+
+func get_confirm_button() -> Button:
+	return _confirm_button
+
+
+## Roster index picked by a first tap, or -1.
+func get_selected() -> int:
+	return _selected
+
+
+## Tap-tap: the first tap picks a monster, the second one puts it on a cell (or back on the bench).
+func tap(slot: PlacementSlot) -> void:
+	if _selected == -1:
+		if slot.index >= 0:
+			_selected = slot.index
+		_refresh()
+		return
+	var picked := _selected
+	_selected = -1
+	if slot.index == picked:
+		pass  # second tap on the same monster: cancel the selection
+	elif slot.is_bench():
+		board.remove(picked)
+	else:
+		board.place(picked, slot.row, slot.col)
+	_refresh()
+
+
+## Drag & drop: monster `index` dropped on `slot`.
+func drop(slot: PlacementSlot, index: int) -> void:
+	_selected = -1
+	if slot.is_bench():
+		board.remove(index)
+	else:
+		board.place(index, slot.row, slot.col)
+	_refresh()
+
+
+func undo() -> void:
+	_selected = -1
+	board.undo()
+	_refresh()
+
+
+func confirm() -> void:
+	if board.is_complete():
+		team_confirmed.emit(board.to_team())
+
+
+func _make_slot(row: int, col: int, min_size: Vector2) -> PlacementSlot:
+	var slot := PlacementSlot.new(row, col, min_size)
+	slot.tapped.connect(tap)
+	slot.dropped.connect(drop)
+	return slot
+
+
+func _refresh() -> void:
+	if not is_node_ready():
+		return
+	for cell: Vector2i in _cells:
+		var index := board.monster_at(cell.x, cell.y)
+		_show(_cells[cell], index)
+	for i in _bench.size():
+		_show(_bench[i], -1 if board.is_placed(i) else i)
+	_undo_button.disabled = not board.can_undo()
+	_confirm_button.disabled = not board.is_complete()
+
+
+func _show(slot: PlacementSlot, index: int) -> void:
+	var element := ""
+	if index >= 0:
+		element = _elements.get(board.roster[index].get("monster_id", ""), "")
+	slot.show_monster(index, element)
+	slot.set_selected(index >= 0 and index == _selected)
