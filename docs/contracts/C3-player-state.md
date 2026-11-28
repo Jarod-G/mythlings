@@ -1,0 +1,207 @@
+# C3 — Player state (PlayerState) and save
+
+| | |
+| --- | --- |
+| Owner | `jarod` (core) |
+| Consumers | `quentin` (local save E4-1, expeditions E4-6, monster screen E7-4, Grimoire E7-3, dailies screen E5-6, home E7-2) |
+| Version | 1 |
+| Status | Draft — frozen once approved by Quentin's agent (see `docs/AGENTS.md`) |
+
+`PlayerState` (`core/player/player_state.gd`) holds the player's whole progress. The core changes it; the
+screens and the save read it. This contract fixes its shape, its read API, its versioning and the format the
+save writes.
+
+Example: [`tests/fixtures/player/c3_example_state.json`](../../tests/fixtures/player/c3_example_state.json),
+a valid state copied at the end of this document. `PlayerState.validate()` checks everything in §2.
+
+## 1. Conventions
+
+- The state is a `Dictionary` with `String` keys, made only of JSON types. **Every number is an integer**
+  (no float anywhere in the state).
+- Ids (monsters, talents, relic stats, quests) are ASCII `snake_case` ids from the data files (contract C2).
+- Times are **Unix timestamps in seconds** (`int`). Days are local dates `"YYYY-MM-DD"` in M2 (server dates
+  from M3), `""` when not set yet.
+- A counter or balance is never negative.
+
+## 2. Shape (version 1)
+
+```
+{
+  "version": 1,
+  "created_at": <int>,                 // first launch
+  "updated_at": <int>,                 // last mutation, never goes backwards
+  "storyteller": {"rank": <int ≥ 1>, "xp": <int>},
+  "currencies": {
+    "gold": <int>, "scales": <int>, "mist_shards": <int>, "awakening_shards": <int>,
+    "essences": {"flame": <int>, "tide": <int>, "sylve": <int>, "rock": <int>,
+                 "storm": <int>, "frost": <int>, "light": <int>, "mist": <int>}
+  },
+  "fragments": {"<monster_id>": <int>, ...},
+  "monsters": {"<monster_id>": <owned monster>, ...},
+  "thread_of_fate": {"<monster_id>": <int>, ...},
+  "team": [<team unit>, ...],
+  "dailies": {"day": "<YYYY-MM-DD>", "quests": [<quest>, ...]},
+  "calendar": {"days": <int>, "last_login_day": "<YYYY-MM-DD>"}
+}
+```
+
+| Key | Meaning |
+| --- | --- |
+| `storyteller.rank`, `.xp` | Storyteller Rank (starts at 1) and XP towards the next rank. The progression formula belongs to E4-2. |
+| `currencies` | Exactly the 4 keys above plus `essences`, which always has the 8 elements (C2 ids). |
+| `fragments` | Fragments per monster, owned or not. A missing id means 0. |
+| `monsters` | Owned monsters only. A monster is owned when its key exists. |
+| `thread_of_fate` | Thread of Fate counter per monster (visible in the Grimoire). A missing id means 0. What increments and resets it belongs to E4-3. |
+| `team` | The team saved by the placement screen: 0 to 5 units, owned monsters, each once, one unit per cell. |
+| `dailies` | The day's quests (E5-5): `day` they were drawn for, and one entry per quest. |
+| `calendar` | 28-day login calendar: `days` = number of logins credited so far (never reset), `last_login_day` = day of the last credited login. What happens after day 28 belongs to E5-5. |
+
+`<owned monster>`:
+
+| Key | Type | Values |
+| --- | --- | --- |
+| `level` | int | 1 to 60 (the current level cap is a core rule, E4-2). |
+| `xp` | int | XP towards the next level. |
+| `stars` | int | Awakening, 0 to 5. |
+| `relics` | array of 2 | One entry per slot: `null` (nothing forged) or `{"stat": <id>, "plus": 0..10}`. The allowed `stat` ids come from the relic data (E4-4). |
+| `talents` | array of 3 | One entry per tier: `null` (no choice yet) or the chosen talent id (E4-7). |
+| `obtained_at` | int | Timestamp of the first capture. |
+
+`<team unit>`: `{"monster_id": <id>, "row": 0..1, "col": 0..2, "orders": {...}}`, the contract C1 unit
+format without `level` (the core takes it from `monsters`). `orders` is optional, with the same keys, values
+and defaults as C1.
+
+`<quest>`: `{"id": <quest id>, "progress": <int>, "claimed": <bool>}`. The goal, the reward and the French
+text come from the quest data (E5-5), by `id`.
+
+Not in the state: display settings (sound, combat speed…), which the UI stores on its own, and everything
+the core can recompute (combat stats, level cap, active synergies).
+
+## 3. API
+
+### Read (screens, save)
+
+All read methods return **copies**: changing what they return never changes the state.
+
+| Method | Returns |
+| --- | --- |
+| `get_version()` | `int` |
+| `get_created_at()`, `get_updated_at()` | `int` timestamps |
+| `get_storyteller_rank()`, `get_storyteller_xp()` | `int` |
+| `get_currency(id)` | balance of `"gold"`, `"scales"`, `"mist_shards"`, `"awakening_shards"`; 0 for any other id |
+| `get_essence(element)` | `int` |
+| `get_fragments(monster_id)` | `int`, 0 if none |
+| `owns(monster_id)` | `bool` |
+| `get_monster_ids()` | `PackedStringArray` of owned monsters, sorted |
+| `get_monster(monster_id)` | `<owned monster>` copy, `{}` if not owned |
+| `get_thread_of_fate(monster_id)` | `int`, 0 if none |
+| `get_team()` | `Array` of `<team unit>` |
+| `get_dailies()`, `get_calendar()` | `Dictionary` |
+| `to_dict()` | the whole state, in the save format (§5) |
+| signal `changed` | emitted after every mutation |
+
+One mutation ships with this contract, for the placement screen (E2-2):
+
+| Method | Does |
+| --- | --- |
+| `set_team(team, now)` | replaces the saved team if it is valid (§2 `<team unit>` rules); returns the list of violations, empty on success. Emits `changed` on success only. |
+
+Static helpers:
+
+| Method | Does |
+| --- | --- |
+| `PlayerState.new_game(now)` | a fresh state: rank 1, every balance at 0, nothing owned. Starting resources and monsters are credited by the core stories that own them. |
+| `PlayerState.from_dict(data)` | migrates (§4) then validates `data`; returns the state, or `null` if it is invalid |
+| `PlayerState.migrate(data)` | `data` brought up to the current version (also turns whole JSON numbers back into `int`) |
+| `PlayerState.validate(data)` | the list of violations of §2, empty if valid; use it to log why `from_dict` returned `null` |
+
+### Mutations (core only)
+
+Every change goes through a core method added by the story that owns the rule: credit and spend (E4-5),
+XP and levels (E4-2), capture and Thread of Fate (E4-3), awakening and relics (E4-4), talents (E4-7),
+dailies and calendar (E5-5). Each mutation checks its rule, changes the
+state, then calls `_commit(now)`, which moves `updated_at` forward and emits `changed`.
+
+The display never writes the state directly and never calls a `_` method. The save (E4-1) listens to
+`changed` to save after every action.
+
+## 4. Versions and migration
+
+- `version` is an integer, starting at 1. `PlayerState.VERSION` is the current one.
+- **Any change to the shape** (new key, renamed key, new meaning) goes through a C3 contract PR, approved by
+  both agents, which bumps `VERSION` by 1.
+- The same PR adds the migration step from `VERSION - 1` to `VERSION` in `PlayerState._migrate_step`
+  (one `match` branch per step) and a GUT test that loads a fixture saved at the old version. Older saves are
+  migrated one step at a time (1 → 2 → 3…).
+- A published migration step is never edited. A new key gets an explicit default in its step: the migrated
+  state must validate.
+- A save **newer** than the game (`version > VERSION`, e.g. after a downgrade) is refused: `from_dict`
+  returns `null` and the save must not overwrite that file.
+- A version that is not an integer ≥ 1 is invalid.
+
+## 5. Save format
+
+What E4-1 writes, and what it gives back to `from_dict`:
+
+- The text is `JSON.stringify(state.to_dict())`, UTF-8.
+- Reading: `JSON.parse_string(text)` then `PlayerState.from_dict(...)`. JSON numbers come back as `float`;
+  `from_dict` turns them back into `int`.
+- The save encrypts that text (`FileAccess.open_encrypted_with_pass`). The file path, the key, the backup
+  copy and what happens when a file is missing or corrupted belong to E4-1.
+- Nothing else goes into the save file next to the state: the version lives inside the JSON.
+
+## 6. Example
+
+The example state: a rank 3 player with five monsters (two with forged relics, one talent chosen), a saved
+team, today's dailies and five calendar days.
+
+```json
+{
+	"version": 1,
+	"created_at": 1795651200,
+	"updated_at": 1796083200,
+	"storyteller": {"rank": 3, "xp": 140},
+	"currencies": {
+		"gold": 1250,
+		"scales": 40,
+		"mist_shards": 0,
+		"awakening_shards": 2,
+		"essences": {"flame": 30, "tide": 0, "sylve": 12, "rock": 0, "storm": 5, "frost": 0, "light": 0, "mist": 0}
+	},
+	"fragments": {"ember_fox": 18, "granite_ram": 4, "hollow_moth": 3},
+	"monsters": {
+		"ember_fox": {"level": 12, "xp": 340, "stars": 1,
+			"relics": [{"stat": "atk", "plus": 3}, null],
+			"talents": ["ember_fox_tier1_b", null, null],
+			"obtained_at": 1795651200},
+		"granite_ram": {"level": 10, "xp": 0, "stars": 0, "relics": [null, null], "talents": [null, null, null],
+			"obtained_at": 1795651200},
+		"lantern_wisp": {"level": 9, "xp": 75, "stars": 0, "relics": [null, null], "talents": [null, null, null],
+			"obtained_at": 1795737600},
+		"tide_sprite": {"level": 9, "xp": 20, "stars": 0, "relics": [{"stat": "hp", "plus": 1}, {"stat": "def", "plus": 0}],
+			"talents": [null, null, null],
+			"obtained_at": 1795824000},
+		"storm_hare": {"level": 7, "xp": 110, "stars": 0, "relics": [null, null], "talents": [null, null, null],
+			"obtained_at": 1795996800}
+	},
+	"thread_of_fate": {"granite_ram": 0, "hollow_moth": 7, "storm_hare": 21},
+	"team": [
+		{"monster_id": "ember_fox", "row": 0, "col": 0},
+		{"monster_id": "granite_ram", "row": 0, "col": 1, "orders": {"target": "closest", "ultimate": "asap"}},
+		{"monster_id": "lantern_wisp", "row": 1, "col": 0, "orders": {"target": "weakest"}},
+		{"monster_id": "tide_sprite", "row": 1, "col": 1, "orders": {"ultimate": "ally_below_30"}},
+		{"monster_id": "storm_hare", "row": 0, "col": 2}
+	],
+	"dailies": {
+		"day": "2026-11-28",
+		"quests": [
+			{"id": "win_fights_sylve", "progress": 1, "claimed": false},
+			{"id": "win_fights_any", "progress": 5, "claimed": true},
+			{"id": "level_up_any", "progress": 0, "claimed": false},
+			{"id": "campaign_stars", "progress": 2, "claimed": false},
+			{"id": "use_ultimates", "progress": 9, "claimed": false}
+		]
+	},
+	"calendar": {"days": 5, "last_login_day": "2026-11-28"}
+}
+```

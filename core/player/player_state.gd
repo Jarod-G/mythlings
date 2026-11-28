@@ -1,0 +1,389 @@
+class_name PlayerState
+extends RefCounted
+## The player's whole progress, per contract C3 (`docs/contracts/C3-player-state.md`).
+##
+## Read API: the `get_*` / `owns` methods and `to_dict()`. They always return copies, so a caller
+## can never change the state through them. Mutations are core methods added by the stories that
+## own each rule (economy, levels, captures…); each one ends with `_commit(now)`, which emits
+## `changed` so the save (E4-1) and the screens can react.
+
+## Emitted after every mutation.
+signal changed
+
+## Current version of the state shape. Bump it, with a migration, in a contract PR (C3 §4).
+const VERSION := 1
+
+const CURRENCIES: Array[String] = ["gold", "scales", "mist_shards", "awakening_shards"]
+const ELEMENTS: Array[String] = ["flame", "tide", "sylve", "rock", "storm", "frost", "light", "mist"]
+## Contract ranges (GDD §6), not balance values.
+const LEVEL_MIN := 1
+const LEVEL_MAX := 60
+const STARS_MAX := 5
+const RELIC_SLOTS := 2
+const RELIC_PLUS_MAX := 10
+const TALENT_TIERS := 3
+const TEAM_SIZE_MAX := 5
+const GRID_ROWS := 2
+const GRID_COLS := 3
+## Pre-combat orders, same sets as contract C1 §2.
+const TARGET_ORDERS: Array[String] = ["closest", "weakest", "back_row", "support"]
+const ULTIMATE_ORDERS: Array[String] = ["asap", "boss_below_50", "ally_below_30"]
+
+var _data: Dictionary
+
+
+func _init(data: Dictionary) -> void:
+	_data = data
+
+
+## A fresh state for a new player. Starting resources are credited by the economy (E4-5).
+static func new_game(now: int) -> PlayerState:
+	var essences := {}
+	for element in ELEMENTS:
+		essences[element] = 0
+	var currencies := {"essences": essences}
+	for currency in CURRENCIES:
+		currencies[currency] = 0
+	return PlayerState.new({
+		"version": VERSION,
+		"created_at": now,
+		"updated_at": now,
+		"storyteller": {"rank": 1, "xp": 0},
+		"currencies": currencies,
+		"fragments": {},
+		"monsters": {},
+		"thread_of_fate": {},
+		"team": [],
+		"dailies": {"day": "", "quests": []},
+		"calendar": {"days": 0, "last_login_day": ""},
+	})
+
+
+## Migrates then validates `data` (for example parsed from the save). Returns null if invalid:
+## call `validate(migrate(data))` to get the reasons.
+static func from_dict(data: Dictionary) -> PlayerState:
+	var migrated := migrate(data)
+	if not validate(migrated).is_empty():
+		return null
+	return PlayerState.new(migrated)
+
+
+## Brings `data` up to VERSION, one step at a time. JSON numbers that are whole become int.
+## A version that is not an int, below 1 or above VERSION is left as is (validate() rejects it).
+static func migrate(data: Dictionary) -> Dictionary:
+	var migrated: Dictionary = _normalize(data.duplicate(true))
+	var version: Variant = migrated.get("version")
+	if not version is int or version < 1 or version > VERSION:
+		return migrated
+	while migrated["version"] < VERSION:
+		migrated = _migrate_step(migrated)
+	return migrated
+
+
+## Every way `data` breaks contract C3. Empty means valid.
+static func validate(data: Dictionary) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	var version: Variant = data.get("version")
+	if not version is int:
+		errors.append("version must be an integer")
+	elif version > VERSION:
+		errors.append("version %d is newer than this game (%d): refused" % [version, VERSION])
+	elif version != VERSION:
+		errors.append("version %d is not migrated to %d" % [version, VERSION])
+	_check_count(errors, "created_at", data.get("created_at"))
+	_check_count(errors, "updated_at", data.get("updated_at"))
+	if data.get("updated_at") is int and data.get("created_at") is int and data["updated_at"] < data["created_at"]:
+		errors.append("updated_at is before created_at")
+
+	var storyteller: Dictionary = _section(errors, data, "storyteller", TYPE_DICTIONARY)
+	if not storyteller.is_empty():
+		_check_range(errors, "storyteller.rank", storyteller.get("rank"), 1, -1)
+		_check_count(errors, "storyteller.xp", storyteller.get("xp"))
+
+	var currencies: Dictionary = _section(errors, data, "currencies", TYPE_DICTIONARY)
+	if not currencies.is_empty():
+		_check_keys(errors, "currencies", currencies, CURRENCIES + ["essences"])
+		for currency in CURRENCIES:
+			_check_count(errors, "currencies." + currency, currencies.get(currency))
+		var essences: Variant = currencies.get("essences")
+		if essences is Dictionary:
+			_check_keys(errors, "currencies.essences", essences, ELEMENTS)
+			for element in ELEMENTS:
+				_check_count(errors, "currencies.essences." + element, essences.get(element))
+		else:
+			errors.append("currencies.essences must be an object")
+
+	for section in ["fragments", "thread_of_fate"]:
+		var counters: Dictionary = _section(errors, data, section, TYPE_DICTIONARY)
+		for id: Variant in counters:
+			_check_id(errors, section, id)
+			_check_count(errors, "%s.%s" % [section, id], counters[id])
+
+	var monsters: Dictionary = _section(errors, data, "monsters", TYPE_DICTIONARY)
+	for id: Variant in monsters:
+		_check_id(errors, "monsters", id)
+		_check_monster(errors, "monsters.%s" % id, monsters[id])
+
+	_check_team(errors, _section(errors, data, "team", TYPE_ARRAY), monsters)
+
+	var dailies: Dictionary = _section(errors, data, "dailies", TYPE_DICTIONARY)
+	if not dailies.is_empty():
+		_check_day(errors, "dailies.day", dailies.get("day"))
+		var quests: Variant = dailies.get("quests")
+		if not quests is Array:
+			errors.append("dailies.quests must be an array")
+		else:
+			for i in quests.size():
+				var quest: Variant = quests[i]
+				var where := "dailies.quests[%d]" % i
+				if not quest is Dictionary:
+					errors.append("%s must be an object" % where)
+					continue
+				_check_id(errors, where + ".id", quest.get("id"))
+				_check_count(errors, where + ".progress", quest.get("progress"))
+				if not quest.get("claimed") is bool:
+					errors.append("%s.claimed must be a bool" % where)
+
+	var calendar: Dictionary = _section(errors, data, "calendar", TYPE_DICTIONARY)
+	if not calendar.is_empty():
+		_check_count(errors, "calendar.days", calendar.get("days"))
+		_check_day(errors, "calendar.last_login_day", calendar.get("last_login_day"))
+	return errors
+
+
+# --- read API ----------------------------------------------------------------
+
+func get_version() -> int:
+	return _data["version"]
+
+
+func get_created_at() -> int:
+	return _data["created_at"]
+
+
+func get_updated_at() -> int:
+	return _data["updated_at"]
+
+
+func get_storyteller_rank() -> int:
+	return _data["storyteller"]["rank"]
+
+
+func get_storyteller_xp() -> int:
+	return _data["storyteller"]["xp"]
+
+
+## Balance of "gold", "scales", "mist_shards" or "awakening_shards" (0 for an unknown id).
+func get_currency(currency: String) -> int:
+	return _data["currencies"].get(currency, 0) if currency in CURRENCIES else 0
+
+
+func get_essence(element: String) -> int:
+	return _data["currencies"]["essences"].get(element, 0)
+
+
+func get_fragments(monster_id: String) -> int:
+	return _data["fragments"].get(monster_id, 0)
+
+
+func owns(monster_id: String) -> bool:
+	return _data["monsters"].has(monster_id)
+
+
+## Owned monster ids, sorted.
+func get_monster_ids() -> PackedStringArray:
+	var ids := PackedStringArray(_data["monsters"].keys())
+	ids.sort()
+	return ids
+
+
+## Copy of an owned monster ({level, xp, stars, relics, talents, obtained_at}), {} if not owned.
+func get_monster(monster_id: String) -> Dictionary:
+	return _data["monsters"].get(monster_id, {}).duplicate(true)
+
+
+func get_thread_of_fate(monster_id: String) -> int:
+	return _data["thread_of_fate"].get(monster_id, 0)
+
+
+## Copy of the saved team: up to 5 {monster_id, row, col, orders?}, contract C1 unit format without level.
+func get_team() -> Array:
+	return _data["team"].duplicate(true)
+
+
+func get_dailies() -> Dictionary:
+	return _data["dailies"].duplicate(true)
+
+
+func get_calendar() -> Dictionary:
+	return _data["calendar"].duplicate(true)
+
+
+## Copy of the whole state, in the save format (C3 §5).
+func to_dict() -> Dictionary:
+	return _data.duplicate(true)
+
+
+# --- mutations ---------------------------------------------------------------
+
+## Replaces the saved team (placement screen). Returns the violations; the team is only changed
+## when the list is empty.
+func set_team(team: Array, now: int) -> PackedStringArray:
+	var candidate: Array = _normalize(team.duplicate(true))
+	var errors: PackedStringArray = []
+	_check_team(errors, candidate, _data["monsters"])
+	if errors.is_empty():
+		_data["team"] = candidate
+		_commit(now)
+	return errors
+
+
+# --- for core mutations ------------------------------------------------------
+
+## To call at the end of every core mutation.
+func _commit(now: int) -> void:
+	_data["updated_at"] = maxi(now, _data["updated_at"])
+	changed.emit()
+
+
+# --- internals ---------------------------------------------------------------
+
+## One migration step, from `data.version` to `data.version + 1`. Add one `match` branch per
+## version bump; never edit an existing branch (C3 §4).
+static func _migrate_step(data: Dictionary) -> Dictionary:
+	match data["version"]:
+		_:
+			push_error("PlayerState: no migration from version %d" % data["version"])
+			data["version"] = VERSION
+	return data
+
+
+static func _normalize(value: Variant) -> Variant:
+	if value is float and is_equal_approx(value, roundf(value)) and absf(value) < 9.0e15:
+		return int(value)
+	if value is Dictionary:
+		for key: Variant in value:
+			value[key] = _normalize(value[key])
+	elif value is Array:
+		for i in value.size():
+			value[i] = _normalize(value[i])
+	return value
+
+
+static func _section(errors: PackedStringArray, data: Dictionary, key: String, type: int) -> Variant:
+	var value: Variant = data.get(key)
+	if typeof(value) != type:
+		errors.append("%s missing or not an %s" % [key, "object" if type == TYPE_DICTIONARY else "array"])
+		return {} if type == TYPE_DICTIONARY else []
+	return value
+
+
+static func _check_monster(errors: PackedStringArray, where: String, monster: Variant) -> void:
+	if not monster is Dictionary:
+		errors.append("%s must be an object" % where)
+		return
+	_check_keys(errors, where, monster, ["level", "xp", "stars", "relics", "talents", "obtained_at"])
+	_check_range(errors, where + ".level", monster.get("level"), LEVEL_MIN, LEVEL_MAX)
+	_check_count(errors, where + ".xp", monster.get("xp"))
+	_check_range(errors, where + ".stars", monster.get("stars"), 0, STARS_MAX)
+	_check_count(errors, where + ".obtained_at", monster.get("obtained_at"))
+	var relics: Variant = monster.get("relics")
+	if not relics is Array or relics.size() != RELIC_SLOTS:
+		errors.append("%s.relics must have %d slots" % [where, RELIC_SLOTS])
+	else:
+		for i in RELIC_SLOTS:
+			var relic: Variant = relics[i]
+			if relic == null:
+				continue
+			if not relic is Dictionary:
+				errors.append("%s.relics[%d] must be null or an object" % [where, i])
+				continue
+			_check_id(errors, "%s.relics[%d].stat" % [where, i], relic.get("stat"))
+			_check_range(errors, "%s.relics[%d].plus" % [where, i], relic.get("plus"), 0, RELIC_PLUS_MAX)
+	var talents: Variant = monster.get("talents")
+	if not talents is Array or talents.size() != TALENT_TIERS:
+		errors.append("%s.talents must have %d tiers" % [where, TALENT_TIERS])
+	else:
+		for i in TALENT_TIERS:
+			if talents[i] != null:
+				_check_id(errors, "%s.talents[%d]" % [where, i], talents[i])
+
+
+static func _check_team(errors: PackedStringArray, team: Array, monsters: Dictionary) -> void:
+	if team.size() > TEAM_SIZE_MAX:
+		errors.append("team has more than %d units" % TEAM_SIZE_MAX)
+	var cells := {}
+	var ids := {}
+	for i in team.size():
+		var unit: Variant = team[i]
+		var where := "team[%d]" % i
+		if not unit is Dictionary:
+			errors.append("%s must be an object" % where)
+			continue
+		var id: Variant = unit.get("monster_id")
+		if not monsters.has(id):
+			errors.append("%s: monster %s is not owned" % [where, str(id)])
+		elif ids.has(id):
+			errors.append("%s: monster %s is placed twice" % [where, str(id)])
+		ids[id] = true
+		var row: Variant = unit.get("row")
+		var col: Variant = unit.get("col")
+		if not row is int or not col is int or row < 0 or row >= GRID_ROWS or col < 0 or col >= GRID_COLS:
+			errors.append("%s: cell out of the 2x3 grid" % where)
+		else:
+			var cell := "%d,%d" % [row, col]
+			if cells.has(cell):
+				errors.append("%s: cell %s already taken" % [where, cell])
+			cells[cell] = true
+		var orders: Variant = unit.get("orders", {})
+		if not orders is Dictionary:
+			errors.append("%s.orders must be an object" % where)
+		else:
+			if orders.has("target") and not orders["target"] in TARGET_ORDERS:
+				errors.append("%s: unknown target order" % where)
+			if orders.has("ultimate") and not orders["ultimate"] in ULTIMATE_ORDERS:
+				errors.append("%s: unknown ultimate order" % where)
+
+
+static func _check_keys(errors: PackedStringArray, where: String, value: Dictionary, expected: Array) -> void:
+	for key: Variant in expected:
+		if not value.has(key):
+			errors.append("%s.%s missing" % [where, key])
+	for key: Variant in value:
+		if not key in expected:
+			errors.append("%s.%s is not in the contract" % [where, key])
+
+
+static func _check_count(errors: PackedStringArray, where: String, value: Variant) -> void:
+	_check_range(errors, where, value, 0, -1)
+
+
+## Integer in [low, high]; high = -1 means no upper bound.
+static func _check_range(errors: PackedStringArray, where: String, value: Variant, low: int, high: int) -> void:
+	if not value is int or value < low or (high >= 0 and value > high):
+		errors.append("%s must be an integer in [%d, %s]" % [where, low, "∞" if high < 0 else str(high)])
+
+
+static func _check_id(errors: PackedStringArray, where: String, value: Variant) -> void:
+	if not value is String or not _is_snake_case(value):
+		errors.append("%s: %s is not a snake_case id" % [where, str(value)])
+
+
+static func _check_day(errors: PackedStringArray, where: String, value: Variant) -> void:
+	if not value is String:
+		errors.append("%s must be a string" % where)
+		return
+	if value.is_empty():
+		return
+	var parts: PackedStringArray = value.split("-")
+	if value.length() != 10 or parts.size() != 3 or not (parts[0] + parts[1] + parts[2]).is_valid_int():
+		errors.append("%s: %s is not YYYY-MM-DD" % [where, value])
+
+
+static func _is_snake_case(value: String) -> bool:
+	if value.is_empty() or not value[0] in "abcdefghijklmnopqrstuvwxyz":
+		return false
+	for character in value:
+		if not character in "abcdefghijklmnopqrstuvwxyz0123456789_":
+			return false
+	return true

@@ -1,0 +1,48 @@
+{
+	"version": 1,
+	"created_at": 1795651200,
+	"updated_at": 1796083200,
+	"storyteller": {"rank": 3, "xp": 140},
+	"currencies": {
+		"gold": 1250,
+		"scales": 40,
+		"mist_shards": 0,
+		"awakening_shards": 2,
+		"essences": {"flame": 30, "tide": 0, "sylve": 12, "rock": 0, "storm": 5, "frost": 0, "light": 0, "mist": 0}
+	},
+	"fragments": {"ember_fox": 18, "granite_ram": 4, "hollow_moth": 3},
+	"monsters": {
+		"ember_fox": {"level": 12, "xp": 340, "stars": 1,
+			"relics": [{"stat": "atk", "plus": 3}, null],
+			"talents": ["ember_fox_tier1_b", null, null],
+			"obtained_at": 1795651200},
+		"granite_ram": {"level": 10, "xp": 0, "stars": 0, "relics": [null, null], "talents": [null, null, null],
+			"obtained_at": 1795651200},
+		"lantern_wisp": {"level": 9, "xp": 75, "stars": 0, "relics": [null, null], "talents": [null, null, null],
+			"obtained_at": 1795737600},
+		"tide_sprite": {"level": 9, "xp": 20, "stars": 0, "relics": [{"stat": "hp", "plus": 1}, {"stat": "def", "plus": 0}],
+			"talents": [null, null, null],
+			"obtained_at": 1795824000},
+		"storm_hare": {"level": 7, "xp": 110, "stars": 0, "relics": [null, null], "talents": [null, null, null],
+			"obtained_at": 1795996800}
+	},
+	"thread_of_fate": {"granite_ram": 0, "hollow_moth": 7, "storm_hare": 21},
+	"team": [
+		{"monster_id": "ember_fox", "row": 0, "col": 0},
+		{"monster_id": "granite_ram", "row": 0, "col": 1, "orders": {"target": "closest", "ultimate": "asap"}},
+		{"monster_id": "lantern_wisp", "row": 1, "col": 0, "orders": {"target": "weakest"}},
+		{"monster_id": "tide_sprite", "row": 1, "col": 1, "orders": {"ultimate": "ally_below_30"}},
+		{"monster_id": "storm_hare", "row": 0, "col": 2}
+	],
+	"dailies": {
+		"day": "2026-11-28",
+		"quests": [
+			{"id": "win_fights_sylve", "progress": 1, "claimed": false},
+			{"id": "win_fights_any", "progress": 5, "claimed": true},
+			{"id": "level_up_any", "progress": 0, "claimed": false},
+			{"id": "campaign_stars", "progress": 2, "claimed": false},
+			{"id": "use_ultimates", "progress": 9, "claimed": false}
+		]
+	},
+	"calendar": {"days": 5, "last_login_day": "2026-11-28"}
+}
