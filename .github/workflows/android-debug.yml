@@ -1,0 +1,63 @@
+name: Android APK (debug)
+
+on:
+  pull_request:
+
+concurrency:
+  group: android-debug-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: 4.7.2
+
+jobs:
+  apk-debug:
+    name: Build debug APK
+    runs-on: ubuntu-24.04
+    container:
+      image: barichello/godot-ci:4.7.2
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Godot (export templates and editor settings)
+        # In a container job, HOME is not /root: move what the image preinstalled.
+        run: |
+          if [ "$HOME" != "/root" ]; then
+            mkdir -p ~/.local/share/godot/export_templates ~/.config
+            mv /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable ~/.local/share/godot/export_templates/
+            mv /root/.config/godot ~/.config/godot
+          fi
+
+      - name: Generate a throwaway debug keystore
+        # No secret in the repo: the keystore is created here, for this job only.
+        run: |
+          KEYSTORE="$RUNNER_TEMP/debug.keystore"
+          keytool -genkeypair -v -keystore "$KEYSTORE" -alias androiddebugkey \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass android -keypass android \
+            -dname "CN=Android Debug,O=Android,C=US"
+          {
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$KEYSTORE"
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey"
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android"
+          } >> "$GITHUB_ENV"
+
+      - name: Import the project
+        run: godot --headless --import
+
+      - name: Export the debug APK
+        run: |
+          mkdir -p build/android
+          godot --headless --export-debug "Android" build/android/mythlings-debug.apk
+          test -s build/android/mythlings-debug.apk
+          ls -lh build/android
+
+      - name: Upload the APK as an artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mythlings-debug-pr${{ github.event.pull_request.number }}
+          path: build/android/mythlings-debug.apk
+          if-no-files-found: error
+          retention-days: 14
