@@ -1,3 +1,11 @@
 id,value,description
 starting_gold,500,Or donné au nouveau joueur.
 summon_cost_gems,100,Coût en gemmes d'une invocation simple.
+level_xp_base,100,XP needed from level n to n + 1 = base x growth^n (GDD 6 / E4-2).
+level_xp_growth,1.12,Growth of the XP needed per level (GDD E4-2: 1.12).
+level_gold_base,20,Gold paid from level n to n + 1 = base x growth^n (proposal on #22).
+level_gold_growth,1.12,Growth of the gold cost per level (proposal on #22).
+level_cap_start,30,Level cap at launch (GDD 6).
+level_cap_weekly_step,2,Level cap gained each week after launch (GDD 6).
+storyteller_xp_base,100,Storyteller XP from rank r to r + 1 = base x growth^r (proposal on #22).
+storyteller_xp_growth,1.1,Growth of the Storyteller XP per rank (proposal on #22).

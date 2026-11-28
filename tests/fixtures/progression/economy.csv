@@ -1,0 +1,9 @@
+id,value,description
+level_xp_base,10,XP base.
+level_xp_growth,2,XP growth.
+level_gold_base,5,Gold base.
+level_gold_growth,3,Gold growth.
+level_cap_start,4,Cap at launch.
+level_cap_weekly_step,1,Cap per week.
+storyteller_xp_base,50,Rank XP base.
+storyteller_xp_growth,1,Rank XP growth.

@@ -256,6 +256,58 @@ func mark_expeditions_collected(now: int) -> void:
 	_data["expeditions"]["last_collected_at"] = maxi(_data["expeditions"]["last_collected_at"], now)
 	_commit(now)
 
+
+## Adds `amount` XP to an owned monster (fights, expeditions E4-6). XP is kept until the level-up
+## is paid with `level_up`. Returns false, with no change, for an unknown monster or amount <= 0.
+func add_monster_xp(monster_id: String, amount: int, now: int) -> bool:
+	if not owns(monster_id) or amount <= 0:
+		return false
+	_data["monsters"][monster_id]["xp"] += amount
+	_commit(now)
+	return true
+
+
+## Raises an owned monster by one level, paying the XP and gold of `leveling` (E4-2). `cap` is the
+## current level cap (`Leveling.level_cap`). Returns the reasons it was refused; nothing changes
+## unless the list is empty.
+func level_up(monster_id: String, leveling: Leveling, cap: int, now: int) -> PackedStringArray:
+	if not owns(monster_id):
+		return PackedStringArray(["unknown monster \"%s\"" % monster_id])
+	var monster: Dictionary = _data["monsters"][monster_id]
+	var level: int = monster["level"]
+	if level >= mini(cap, LEVEL_MAX):
+		return PackedStringArray(["level %d is at the level cap %d" % [level, mini(cap, LEVEL_MAX)]])
+	var errors: PackedStringArray = []
+	var xp_cost := leveling.xp_to_next(level)
+	var gold_cost := leveling.gold_to_next(level)
+	if monster["xp"] < xp_cost:
+		errors.append("not enough xp: %d of %d" % [monster["xp"], xp_cost])
+	if _data["currencies"]["gold"] < gold_cost:
+		errors.append("not enough gold: %d of %d" % [_data["currencies"]["gold"], gold_cost])
+	if not errors.is_empty():
+		return errors
+	monster["xp"] -= xp_cost
+	monster["level"] = level + 1
+	_data["currencies"]["gold"] -= gold_cost
+	_commit(now)
+	return errors
+
+
+## Adds Storyteller XP and raises the rank as many times as it allows; the rest carries over.
+## Returns the number of ranks gained (0, with no change, when amount <= 0).
+func add_storyteller_xp(amount: int, leveling: Leveling, now: int) -> int:
+	if amount <= 0:
+		return 0
+	var storyteller: Dictionary = _data["storyteller"]
+	storyteller["xp"] += amount
+	var gained := 0
+	while storyteller["xp"] >= leveling.rank_xp_to_next(storyteller["rank"]):
+		storyteller["xp"] -= leveling.rank_xp_to_next(storyteller["rank"])
+		storyteller["rank"] += 1
+		gained += 1
+	_commit(now)
+	return gained
+
 # --- for core mutations ------------------------------------------------------
 
 ## To call at the end of every core mutation.
