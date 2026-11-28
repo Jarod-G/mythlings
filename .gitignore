@@ -1,0 +1,24 @@
+# Godot 4
+.godot/
+
+# Exports et builds
+export/
+build/
+builds/
+*.apk
+*.aab
+*.idsig
+export_credentials.cfg
+
+# Secrets (Supabase, keystores…)
+config/env.cfg
+.env
+.env.*
+*.keystore
+*.jks
+
+# Fichiers OS / éditeurs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

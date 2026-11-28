@@ -1,0 +1,154 @@
+class_name DataLoader
+extends RefCounted
+## Charge les CSV de data/ en dictionnaires typés.
+##
+## Chaque table est un Dictionary[String, Dictionary] indexé par la colonne `id`.
+## Chaque ligne est un Dictionary dont les valeurs sont converties selon SCHEMAS.
+## Les erreurs (colonne manquante, valeur mal typée, id en double…) sont
+## collectées dans `errors` ; une ligne invalide est ignorée.
+
+const DATA_DIR := "res://data/"
+
+## Type attendu de chaque colonne, par table. Toute colonne d'un CSV doit y figurer.
+const SCHEMAS := {
+	"monsters": {
+		"id": TYPE_STRING,
+		"name": TYPE_STRING,
+		"element": TYPE_STRING,
+		"rarity": TYPE_STRING,
+		"base_hp": TYPE_INT,
+		"base_atk": TYPE_INT,
+		"base_def": TYPE_INT,
+		"base_spd": TYPE_INT,
+		"skill_id": TYPE_STRING,
+	},
+	"skills": {
+		"id": TYPE_STRING,
+		"name": TYPE_STRING,
+		"element": TYPE_STRING,
+		"power": TYPE_FLOAT,
+		"cooldown": TYPE_INT,
+		"target": TYPE_STRING,
+		"description": TYPE_STRING,
+	},
+	"enemies": {
+		"id": TYPE_STRING,
+		"name": TYPE_STRING,
+		"element": TYPE_STRING,
+		"stage": TYPE_INT,
+		"hp": TYPE_INT,
+		"atk": TYPE_INT,
+		"def": TYPE_INT,
+		"spd": TYPE_INT,
+		"skill_id": TYPE_STRING,
+		"is_boss": TYPE_BOOL,
+	},
+	"economy": {
+		"id": TYPE_STRING,
+		"value": TYPE_FLOAT,
+		"description": TYPE_STRING,
+	},
+}
+
+var errors: PackedStringArray = []
+
+
+## Charge toutes les tables connues. Clé : nom de table ("monsters", …).
+func load_all(data_dir: String = DATA_DIR) -> Dictionary[String, Dictionary]:
+	var tables: Dictionary[String, Dictionary] = {}
+	for table_name: String in SCHEMAS:
+		tables[table_name] = load_table(table_name, data_dir)
+	return tables
+
+
+## Charge `<data_dir>/<table_name>.csv` avec le schéma de SCHEMAS.
+func load_table(table_name: String, data_dir: String = DATA_DIR) -> Dictionary[String, Dictionary]:
+	if not SCHEMAS.has(table_name):
+		errors.append("Table inconnue : %s" % table_name)
+		return {}
+	return parse_file(data_dir.path_join(table_name + ".csv"), SCHEMAS[table_name])
+
+
+## Lit un CSV quelconque selon `schema` (nom de colonne -> TYPE_*).
+func parse_file(path: String, schema: Dictionary) -> Dictionary[String, Dictionary]:
+	var rows: Dictionary[String, Dictionary] = {}
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		errors.append("%s : impossible d'ouvrir le fichier (%s)" % [path, error_string(FileAccess.get_open_error())])
+		return rows
+
+	var header := file.get_csv_line()
+	if not _check_header(path, header, schema):
+		return rows
+
+	var line_number := 1
+	while not file.eof_reached():
+		var fields := file.get_csv_line()
+		line_number += 1
+		if fields.size() == 1 and fields[0].strip_edges().is_empty():
+			continue  # ligne vide (souvent la dernière)
+		if fields.size() != header.size():
+			errors.append("%s:%d : %d colonnes au lieu de %d" % [path, line_number, fields.size(), header.size()])
+			continue
+		var row := _parse_row(path, line_number, header, fields, schema)
+		if row.is_empty():
+			continue
+		var id: String = row["id"]
+		if rows.has(id):
+			errors.append("%s:%d : id en double « %s »" % [path, line_number, id])
+			continue
+		rows[id] = row
+	return rows
+
+
+func _check_header(path: String, header: PackedStringArray, schema: Dictionary) -> bool:
+	var ok := true
+	if not "id" in header:
+		errors.append("%s : colonne « id » absente" % path)
+		ok = false
+	for column in header:
+		if not schema.has(column):
+			errors.append("%s : colonne inconnue « %s »" % [path, column])
+			ok = false
+	for column: String in schema:
+		if not column in header:
+			errors.append("%s : colonne manquante « %s »" % [path, column])
+			ok = false
+	return ok
+
+
+func _parse_row(path: String, line_number: int, header: PackedStringArray,
+		fields: PackedStringArray, schema: Dictionary) -> Dictionary:
+	var row := {}
+	for i in header.size():
+		var column := header[i]
+		var raw := fields[i].strip_edges()
+		var parsed: Variant = _convert(raw, schema[column])
+		if parsed == null:
+			errors.append("%s:%d : « %s » n'est pas un %s valide (colonne %s)"
+					% [path, line_number, raw, type_string(schema[column]), column])
+			return {}
+		row[column] = parsed
+	if (row["id"] as String).is_empty():
+		errors.append("%s:%d : id vide" % [path, line_number])
+		return {}
+	return row
+
+
+## Renvoie la valeur convertie, ou null si `raw` n'est pas du type attendu.
+func _convert(raw: String, type: int) -> Variant:
+	match type:
+		TYPE_STRING:
+			return raw
+		TYPE_INT:
+			return raw.to_int() if raw.is_valid_int() else null
+		TYPE_FLOAT:
+			return raw.to_float() if raw.is_valid_float() else null
+		TYPE_BOOL:
+			var lower := raw.to_lower()
+			if lower == "true":
+				return true
+			if lower == "false":
+				return false
+			return null
+	return null

@@ -1,0 +1,3 @@
+id,name,element,rarity,base_hp,base_atk,base_def,base_spd,skill_id
+emberpup,Emberpup,fire,common,120,18,10,12,ember_bite
+tidalisk,Tidalisk,water,rare,150,14,16,9,tidal_wave

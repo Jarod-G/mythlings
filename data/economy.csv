@@ -1,0 +1,3 @@
+id,value,description
+starting_gold,500,Or donné au nouveau joueur.
+summon_cost_gems,100,Coût en gemmes d'une invocation simple.

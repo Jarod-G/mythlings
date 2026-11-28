@@ -1,0 +1,3 @@
+id,name,element,power,cooldown,target,description
+ember_bite,Morsure ardente,fire,1.2,2,single_enemy,Morsure enflammée sur une cible.
+tidal_wave,Raz-de-marée,water,0.8,4,all_enemies,Vague qui frappe tous les ennemis.
