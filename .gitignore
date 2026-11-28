@@ -1,5 +1,7 @@
 # Godot 4
 .godot/
+# Generated from data/i18n/strings.csv on import
+*.translation
 
 # Exports et builds
 export/

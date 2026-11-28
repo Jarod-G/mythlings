@@ -27,6 +27,11 @@ window/handheld/orientation=1
 
 enabled=PackedStringArray("res://addons/gut/plugin.cfg")
 
+[internationalization]
+
+locale/translations=PackedStringArray("res://data/i18n/strings.fr.translation")
+locale/fallback="fr"
+
 [rendering]
 
 textures/canvas_textures/default_texture_filter=0

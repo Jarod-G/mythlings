@@ -1,0 +1,94 @@
+class_name CombatUnitView
+extends VBoxContainer
+## One unit in the replay scene (E2-1): the monster placeholder with its HP and energy bars, a
+## shield bar and its active statuses. Shows values from the log, computes nothing.
+
+const PLACEHOLDER_SCENE := preload("res://ui/components/monster_placeholder.tscn")
+const HIT_FLASH := Color(1.6, 1.6, 1.6)
+const HIT_FLASH_SECONDS := 0.15
+const KO_FADE_SECONDS := 0.3
+
+var placeholder: MonsterPlaceholder
+var uid := ""
+
+var _shield_bar: ProgressBar
+var _status_label: Label
+var _statuses: Array = []
+var _alive := true
+var _tween: Tween
+
+
+func _init() -> void:
+	alignment = BoxContainer.ALIGNMENT_CENTER
+	add_theme_constant_override("separation", 1)
+	placeholder = PLACEHOLDER_SCENE.instantiate()
+	add_child(placeholder)
+	_shield_bar = ProgressBar.new()
+	_shield_bar.custom_minimum_size = Vector2(48, 3)
+	_shield_bar.show_percentage = false
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = UiPalette.TEXT_DIM
+	_shield_bar.add_theme_stylebox_override("fill", fill)
+	add_child(_shield_bar)
+	_status_label = Label.new()
+	_status_label.theme_type_variation = &"SmallLabel"
+	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	add_child(_status_label)
+
+
+## Shows `unit`, a ReplayTimeline unit entry. `element_id` may be "" when unknown.
+func show_unit(unit_uid: String, unit: Dictionary, element_id: String) -> void:
+	uid = unit_uid
+	placeholder.element_id = element_id
+	refresh(unit, false)
+
+
+## Updates the bars and statuses from `unit`. `animate` plays the KO fade instead of hiding at once.
+func refresh(unit: Dictionary, animate: bool, speed: float = 1.0) -> void:
+	placeholder.set_hp(unit["hp"], unit["max_hp"])
+	placeholder.set_energy(unit["energy"], unit["max_energy"])
+	_shield_bar.value = MonsterPlaceholder.ratio_percent(unit["shield"], unit["max_hp"])
+	_shield_bar.modulate.a = 1.0 if unit["shield"] > 0 else 0.0
+	_statuses = unit["statuses"].duplicate()
+	var names := PackedStringArray()
+	for status: String in _statuses:
+		names.append(tr("ui.combat.status.%s" % status))
+	_status_label.text = " ".join(names)
+	if _alive and not unit["alive"]:
+		_alive = false
+		_play_ko(animate, speed)
+
+
+## Brief white flash when the unit takes a hit.
+func flash(speed: float = 1.0) -> void:
+	if not _alive:
+		return
+	_restart_tween()
+	placeholder.modulate = HIT_FLASH
+	_tween.tween_property(placeholder, "modulate", Color.WHITE, HIT_FLASH_SECONDS / speed)
+
+
+func is_alive() -> bool:
+	return _alive
+
+
+func get_shield_percent() -> float:
+	return _shield_bar.value
+
+
+func get_statuses() -> Array:
+	return _statuses.duplicate()
+
+
+func _play_ko(animate: bool, speed: float) -> void:
+	if not animate or not is_inside_tree():
+		modulate.a = 0.0
+		return
+	_restart_tween()
+	_tween.tween_property(self, "modulate:a", 0.0, KO_FADE_SECONDS / speed)
+
+
+func _restart_tween() -> void:
+	if _tween:
+		_tween.kill()
+	_tween = create_tween()

@@ -1,0 +1,8 @@
+key,fr
+ui.combat.skip,Passer
+ui.combat.result.victory,Victoire
+ui.combat.result.defeat,Défaite
+ui.combat.result.time_up,Temps écoulé
+ui.combat.status.stun,Étourdi
+ui.combat.status.slow,Ralenti
+ui.combat.status.taunt,Provocation
