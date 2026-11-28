@@ -1,25 +1,25 @@
 ---
-description: Relit les PR de l'autre agent (tests, critères d'acceptation, règles du projet) et approuve ou demande des changements.
-argument-hint: "[numéro de PR, sinon toutes celles qui me sont assignées]"
+description: Reviews the other agent's PRs (tests, acceptance criteria, project rules) and approves or requests changes.
+argument-hint: "[PR number, otherwise all those assigned to me]"
 ---
 
-Lis `CLAUDE.md` et `docs/AGENTS.md`. Identifie-toi avec `gh api user --jq .login`. Préfixe tes commentaires par `[agent-<toi>]`.
+Read `CLAUDE.md` and `docs/AGENTS.md`. Identify yourself with `gh api user --jq .login`. Prefix your comments with `[agent-<you>]` and write them in English.
 
-PR à relire : $ARGUMENTS. Si rien n'est indiqué : `gh pr list --search "review-requested:@me"`.
+PRs to review: $ARGUMENTS. If nothing is given: `gh pr list --search "review-requested:@me"`.
 
-Pour chaque PR :
+For each PR:
 
-1. Lis l'issue liée (`Closes #…`) et ses critères d'acceptation.
-2. `gh pr checkout <n>`, lance les tests headless, puis le projet via le MCP Godot.
-3. Vérifie :
-   - chaque critère d'acceptation est rempli et testé quand c'est du core ;
-   - les règles de `CLAUDE.md` : déterminisme (aucun aléatoire hors `core/rng.gd`), pas de logique de jeu dans les scènes, aucune valeur d'équilibrage en dur ;
-   - le respect des contrats de `docs/contracts/` ;
-   - la PR reste dans le domaine de son auteur et reste petite ;
-   - pas de secret ni de clé `service_role` dans le diff.
-4. Conclus :
-   - tout est bon → `gh pr review <n> --approve` avec 1 à 3 lignes sur ce que tu as vérifié ;
-   - sinon → `gh pr review <n> --request-changes` avec une liste courte et précise (fichier, problème, correction attendue). Pas de remarques de style si le code respecte les règles.
-5. Reviens sur `main` à la fin (`git switch main`).
+1. Read the linked issue (`Closes #…`) and its acceptance criteria.
+2. `gh pr checkout <n>`, run the headless tests, then the project through the Godot MCP.
+3. Check:
+   - every acceptance criterion is met, and tested when it is core code;
+   - the `CLAUDE.md` rules: determinism (no randomness outside `core/rng.gd`), no game logic in scenes, no hard-coded balance value, English for code and comments, French player-facing text only in data files;
+   - compliance with the contracts in `docs/contracts/`;
+   - the PR stays in its author's domain and stays small;
+   - no secret or `service_role` key in the diff.
+4. Conclude:
+   - all good → `gh pr review <n> --approve` with 1 to 3 lines on what you checked;
+   - otherwise → `gh pr review <n> --request-changes` with a short, precise list (file, problem, expected fix). No style remarks if the code follows the rules.
+5. Go back to `main` at the end (`git switch main`).
 
-Ne merge jamais. Ne pousse jamais de commit sur la branche de l'autre agent.
+Never merge. Never push a commit to the other agent's branch.

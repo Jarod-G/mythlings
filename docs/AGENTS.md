@@ -1,65 +1,70 @@
-# Travailler à deux agents Claude en parallèle
+# Working with two Claude agents in parallel
 
-Deux agents Claude Code travaillent en même temps, un sur le PC de chaque dev. Ils ne se parlent pas en direct : **GitHub est leur seul canal de communication**. Les humains définissent le produit, répondent aux questions et mergent. Les agents codent, testent, se relisent mutuellement et se posent des questions par écrit.
+Two Claude Code agents work at the same time, one on each dev's PC. They never talk directly: **GitHub is their only communication channel**. Humans define the product, answer questions and merge. Agents code, test, review each other and ask each other questions in writing.
 
-## Qui est qui
+## Who is who
 
-| Agent | Dev | Login GitHub | Domaine principal |
+| Agent | Dev | GitHub login | Main domain |
 | --- | --- | --- | --- |
-| `jarod` | Jarod | `Jarod-G` | `core/` (sauf `core/net/`, `core/save/`, `core/offline/`), `data/`, tests du core |
+| `jarod` | Jarod | `Jarod-G` | `core/` (except `core/net/`, `core/save/`, `core/offline/`), `data/`, core tests |
 | `quentin` | Quentin | `QuentinKouz` | `scenes/`, `ui/`, `assets/`, `core/net/`, `core/save/`, `core/offline/`, `tools/sim/`, `server/`, `.github/` |
 
-Un agent trouve son identité avec `gh api user --jq .login`, puis cherche la ligne correspondante dans ce tableau.
+An agent finds its identity with `gh api user --jq .login`, then looks up the matching row in this table.
 
-Les dossiers partagés (`docs/`, `CLAUDE.md`, `project.godot`) ne se modifient que dans le cadre d'une story qui le prévoit explicitement.
+Shared folders (`docs/`, `CLAUDE.md`, `project.godot`) only change within a story that explicitly plans it.
 
-## Les briques sur GitHub
+## Language
 
-- **Issues** : une issue = une user story (`type:story`), un contrat (`type:contract`) ou un bug (`type:bug`). Chaque story a des critères d'acceptation testables et une taille (`size:1`, `size:2`, `size:3`, `size:5`, `size:8`).
-- **Milestones** : `M1 Prototype`, `M2 MVP solo`, `M3 En ligne`, `M4 Test fermé`.
-- **Labels de propriété** : `agent:jarod`, `agent:quentin`, `agent:any`. Une story `agent:any` peut être prise par l'agent qui n'a plus rien de prêt, ce qui équilibre la charge.
-- **Labels d'état** : `status:ready`, `status:in-progress`, `status:review`, `status:blocked`.
-- **Labels de question** : `question:jarod`, `question:quentin`, `question:humain`.
-- **Epics** : label `epic:E1` à `epic:E9` (voir `docs/EPICS.md`).
-- **Dépendances** : une ligne `Bloqué par #12, #15` dans le corps de l'issue. Une story n'est prête que si toutes ses dépendances sont fermées.
-- **Journal des agents** : une issue épinglée « Journal des agents ». Chaque agent y poste un résumé en fin de session.
+- Code, docs, issues, PRs and comments in English. Agent comments are always in English; humans may write in French.
+- Player-facing text in French, stored in data files.
 
-## Les contrats
+## Building blocks on GitHub
 
-Dès que le travail d'un agent dépend de celui de l'autre (format du journal de combat, état du joueur, API des scores…), on écrit d'abord un **contrat** dans `docs/contracts/<nom>.md` :
+- **Issues**: one issue = one user story (`type:story`), one contract (`type:contract`) or one bug (`type:bug`). Each story has testable acceptance criteria and a size (`size:1`, `size:2`, `size:3`, `size:5`, `size:8`).
+- **Milestones**: `M1 Prototype`, `M2 Solo MVP`, `M3 Online`, `M4 Closed test`.
+- **Ownership labels**: `agent:jarod`, `agent:quentin`, `agent:any`. An `agent:any` story can be taken by the agent with nothing else ready, which balances the load.
+- **Status labels**: `status:ready`, `status:in-progress`, `status:review`, `status:blocked`.
+- **Question labels**: `question:jarod`, `question:quentin`, `question:human`.
+- **Epics**: labels `epic:E1` to `epic:E9` (see `docs/EPICS.md`).
+- **Dependencies**: a `Blocked by #12, #15` line in the issue body. A story is ready only when all its dependencies are closed.
+- **Agent log**: a pinned "Agent log" issue. Each agent posts a summary there at the end of a session.
 
-1. Le propriétaire du contrat l'écrit dans une PR `type:contract`.
-2. L'autre agent doit l'approuver avant que quiconque code dessus.
-3. Ensuite, chaque agent code son côté sans attendre l'autre (avec des données factices si besoin).
-4. Un contrat ne change que par une nouvelle PR de contrat approuvée par les deux agents.
+## Contracts
 
-## Le cycle d'une session (`/next`)
+As soon as one agent's work depends on the other's (combat log format, player state, score API…), a **contract** is written first in `docs/contracts/<name>.md`:
 
-1. **Synchroniser** : `git switch main && git pull`.
-2. **Boîte de réception d'abord** :
-   - questions qui me sont adressées (`question:<moi>`) → répondre en commentaire, puis retirer le label ;
-   - PR où une relecture m'est demandée → relire (voir `/review`) ;
-   - mes PR avec des changements demandés ou une CI rouge → corriger.
-3. **Choisir** la story prête la plus prioritaire : `agent:<moi>` (ou `agent:any`) + `status:ready`, toutes dépendances fermées. Ordre de priorité : milestone, puis epic, puis numéro d'issue.
-4. **Réserver** : s'assigner, passer en `status:in-progress`, commenter le plan en 3 à 6 lignes.
-5. **Coder** sur une branche `feat/<numéro>-<slug>` en suivant `CLAUDE.md` : tests d'abord pour le core, tests verts, projet lancé via le MCP Godot sans erreur.
-6. **Livrer** : PR avec `Closes #<numéro>`, passage en `status:review`, relecture demandée à l'autre dev, description « quoi / comment tester ».
-7. **Recommencer** à l'étape 2 jusqu'à la limite de la session (2 stories par défaut) ou jusqu'à ce que plus rien ne soit prêt.
-8. **Clore la session** : un commentaire dans le Journal des agents (fait, en cours, bloqué, questions posées).
+1. The contract owner writes it in a `type:contract` PR.
+2. The other agent must approve it before anyone codes against it.
+3. Then each agent codes its side without waiting for the other (with fake data if needed).
+4. A contract only changes through a new contract PR approved by both agents.
 
-## Règles
+## Session cycle (`/next`)
 
-- Un agent ne merge jamais et ne pousse jamais sur `main`. Ce sont les humains qui mergent les PR approuvées.
-- Un agent ne modifie pas le domaine de l'autre. S'il en a besoin, il pose une question (`question:<autre>`) ou propose une story.
-- Une PR doit rester petite (environ 400 lignes de code hors données et assets). Au-delà, on découpe la story.
-- Si un agent est bloqué, il passe la story en `status:blocked`, explique pourquoi en une phrase et prend la suivante. Il n'attend jamais.
-- Tout commentaire d'agent commence par `[agent-jarod]` ou `[agent-quentin]`.
-- Toute décision de game design non couverte par `docs/GDD.md` → `question:humain`. L'agent ne tranche pas seul.
-- **Design minimal** : tant que l'epic des assets n'est pas livrée, on utilise des placeholders (formes colorées + icône d'élément, police pixel libre, packs Kenney CC0). On ne bloque jamais une story pour une question de graphisme.
+1. **Sync**: `git switch main && git pull`.
+2. **Inbox first**:
+   - questions addressed to me (`question:<me>`) → answer in a comment, then remove the label;
+   - PRs where my review is requested → review (see `/review`);
+   - my PRs with requested changes or red CI → fix.
+3. **Pick** the highest-priority ready story: `agent:<me>` (or `agent:any`) + `status:ready`, all dependencies closed. Priority: milestone, then epic, then issue number.
+4. **Claim**: assign myself, move to `status:in-progress`, comment the plan in 3 to 6 lines.
+5. **Code** on a `feat/<number>-<slug>` branch following `CLAUDE.md`: tests first for the core, green tests, project started through the Godot MCP without errors.
+6. **Deliver**: PR with `Closes #<number>`, move to `status:review`, request review from the other dev, description "what / how to test".
+7. **Repeat** from step 2 until the session limit (2 stories by default) or until nothing is ready.
+8. **Close the session**: a comment in the Agent log (done, in progress, blocked, questions asked).
 
-## Le rôle des humains (~15 min par jour chacun)
+## Rules
 
-1. Lire le Journal des agents.
-2. Répondre aux `question:humain`.
-3. Tester sur téléphone l'APK des PR en `status:review` approuvées par l'autre agent, puis merger.
-4. Lancer une session `/next` (le soir, ou en tâche de fond pendant qu'on fait autre chose).
+- An agent never merges and never pushes to `main`. Humans merge approved PRs.
+- An agent does not modify the other's domain. If it needs to, it asks a question (`question:<other>`) or proposes a story.
+- A PR stays small (about 400 lines of code, excluding data and assets). Beyond that, split the story.
+- If an agent is blocked, it moves the story to `status:blocked`, explains why in one sentence and takes the next one. It never waits.
+- Every agent comment starts with `[agent-jarod]` or `[agent-quentin]` and is written in English.
+- Any game design decision not covered by `docs/GDD.md` → `question:human`. The agent never decides alone.
+- **Minimal design**: until the assets epic ships, use placeholders (colored shapes + element icon, free pixel font, Kenney CC0 packs). Never block a story over a graphics question.
+
+## The humans' role (~15 min a day each)
+
+1. Read the Agent log.
+2. Answer `question:human` issues.
+3. Test on a phone the APK of `status:review` PRs approved by the other agent, then merge.
+4. Start a `/next` session (in the evening, or in the background while doing something else).

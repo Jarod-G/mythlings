@@ -1,5 +1,5 @@
-# Contrats entre agents
+# Contracts between agents
 
-Un fichier par contrat (`C1-journal-de-combat.md`, etc.). Un contrat décrit une interface partagée entre le domaine de Jarod et celui de Quentin.
+One file per contract (`C1-combat-log.md`, etc.). A contract describes an interface shared between Jarod's domain and Quentin's.
 
-Il est écrit par son propriétaire, approuvé par l'autre agent, puis gelé. Il ne change ensuite que par une PR `type:contract` approuvée par les deux. Voir `docs/AGENTS.md`.
+It is written by its owner, approved by the other agent, then frozen. After that it only changes through a `type:contract` PR approved by both. See `docs/AGENTS.md`.

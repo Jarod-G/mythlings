@@ -1,43 +1,43 @@
 # Mythlings
 
-Collectionne des créatures mythiques, compose ton équipe et regarde-la se battre seule.
-Un jeu mobile Android d'auto-battle en pixel art, jouable d'une main en portrait.
-Fais évoluer tes Mythlings, débloque leurs compétences et grimpe d'étage en étage.
+Collect mythical creatures, build your team and watch it fight on its own.
+An Android pixel-art auto-battle game, playable one-handed in portrait.
+Level up your Mythlings, unlock their skills and climb floor after floor.
 
-Game Design Document : https://claude.ai/artifact/KfkFfp6wz7uPJqnQtfqGRX
+Game Design Document (French): https://claude.ai/artifact/KfkFfp6wz7uPJqnQtfqGRX
 
-## Prérequis
+## Requirements
 
-- [Godot 4.7.2](https://godotengine.org/download/archive/) (version standard, pas .NET)
+- [Godot 4.7.2](https://godotengine.org/download/archive/) (standard build, not .NET)
 - Git
-- Pour les commandes ci-dessous, l'exécutable Godot accessible sous le nom `godot`.
-  Sous Windows, utilisez la version `_console.exe` (elle affiche la sortie dans le terminal),
-  par exemple via un alias :
+- For the commands below, the Godot executable available as `godot`.
+  On Windows, use the `_console.exe` build (it prints output to the terminal),
+  for example through an alias:
   ```powershell
-  Set-Alias godot "C:/chemin/vers/Godot_v4.7.2-stable_win64_console.exe"
+  Set-Alias godot "C:/path/to/Godot_v4.7.2-stable_win64_console.exe"
   ```
 
-Le framework de tests [GUT](https://github.com/bitwes/Gut) 9.7.1 est inclus dans `addons/gut`.
+The [GUT](https://github.com/bitwes/Gut) 9.7.1 test framework is bundled in `addons/gut`.
 
-## Lancer le jeu
+## Run the game
 
 ```sh
-godot --path .          # lance le jeu
-godot -e --path .       # ouvre l'éditeur
+godot --path .          # runs the game
+godot -e --path .       # opens the editor
 ```
 
-Ou ouvrez `project.godot` depuis le gestionnaire de projets de Godot, puis F5.
+Or open `project.godot` from the Godot project manager, then press F5.
 
-## Lancer les tests
+## Run the tests
 
 ```sh
-godot --headless --import                              # une fois, après un clone
+godot --headless --import                              # once, after a clone
 godot --headless -s addons/gut/gut_cmdln.gd -gexit
 ```
 
-La configuration est dans `.gutconfig.json` (tous les `test_*.gd` sous `tests/`).
-Le code de sortie est 0 si tous les tests passent.
+Configuration lives in `.gutconfig.json` (every `test_*.gd` under `tests/`).
+The exit code is 0 when all tests pass.
 
-## Contribuer
+## Contributing
 
-Voir [CONTRIBUTING.md](CONTRIBUTING.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md).

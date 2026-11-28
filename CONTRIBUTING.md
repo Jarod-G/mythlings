@@ -1,47 +1,48 @@
-# Contribuer à Mythlings
+# Contributing to Mythlings
 
 ## Branches
 
-On ne pousse jamais directement sur `main`. Chaque travail part d'une branche à jour depuis `main` :
+Never push directly to `main`. All work starts from a branch up to date with `main`:
 
-| Préfixe   | Usage                                   | Exemple                    |
-|-----------|-----------------------------------------|----------------------------|
-| `feat/…`  | nouvelle fonctionnalité / user story    | `feat/combat-tour-par-tour` |
-| `fix/…`   | correction de bug                       | `fix/crash-invocation`      |
-| `chore/…` | outillage, CI, dépendances, rangement   | `chore/maj-gut`             |
+| Prefix    | Use                                    | Example                  |
+|-----------|----------------------------------------|--------------------------|
+| `feat/…`  | new feature / user story               | `feat/turn-based-combat` |
+| `fix/…`   | bug fix                                | `fix/summon-crash`       |
+| `chore/…` | tooling, CI, dependencies, cleanup     | `chore/update-gut`       |
 
-Une PR par user story.
+One PR per user story.
 
 ## Commits
 
-On suit [Conventional Commits](https://www.conventionalcommits.org/fr/) :
+We follow [Conventional Commits](https://www.conventionalcommits.org/), in English:
 
 ```
-<type>(<portée optionnelle>): <description à l'impératif>
+<type>(<optional scope>): <imperative description>
 ```
 
-Types courants : `feat`, `fix`, `chore`, `test`, `docs`, `refactor`, `perf`, `ci`.
+Common types: `feat`, `fix`, `chore`, `test`, `docs`, `refactor`, `perf`, `ci`.
 
-Exemples :
+Examples:
 
 ```
-feat(combat): ajoute le calcul des dégâts élémentaires
-fix(data): corrige le type de la colonne cooldown
-test(rng): vérifie la reprise d'une suite depuis un état sauvegardé
+feat(combat): add elemental damage calculation
+fix(data): fix the cooldown column type
+test(rng): check resuming a sequence from a saved state
 ```
 
 ## Pull requests
 
-1. Lancez les tests en local, ils doivent être verts :
+1. Run the tests locally, they must be green:
    `godot --headless -s addons/gut/gut_cmdln.gd -gexit`
-2. Ouvrez une PR vers `main` en remplissant le template (quoi, pourquoi, comment tester, captures).
-3. Il faut **1 review approuvée de l'autre dev** avant de fusionner.
-4. Les tests doivent être verts sur la PR.
+2. Open a PR to `main` and fill in the template (what, why, how to test, screenshots).
+3. **1 approved review from the other dev** is required before merging.
+4. Tests must be green on the PR.
 
-## Règles de code
+## Code rules
 
-- Le combat est déterministe : aucun `randf()` / `randi()` / `shuffle()` / `pick_random()`
-  hors de `core/rng.gd`. Passez un `Rng` seedé.
-- `core/` ne contient que de la simulation pure (`RefCounted`, aucun nœud, aucune scène).
-- Pas de logique de jeu dans `scenes/` ou `ui/` : elles affichent l'état du core.
-- Toute valeur d'équilibrage vient de `data/*.csv`.
+- Combat is deterministic: no `randf()` / `randi()` / `shuffle()` / `pick_random()`
+  outside `core/rng.gd`. Pass a seeded `Rng`.
+- `core/` holds pure simulation only (`RefCounted`, no nodes, no scenes).
+- No game logic in `scenes/` or `ui/`: they display core state.
+- Every balance value comes from `data/*.csv`.
+- Code, docs, issues, PRs and comments in English. Player-facing text in French, stored in data files.

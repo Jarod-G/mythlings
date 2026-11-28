@@ -1,206 +1,232 @@
-# Mythlings — Game Design (spec pour les agents)
+# Mythlings — Game Design (spec for agents)
 
-> Version de travail du GDD, condensée pour les agents. Le GDD complet et à jour, avec ses schémas, est ici : https://claude.ai/artifact/KfkFfp6wz7uPJqnQtfqGRX
-> En cas de contradiction, c'est le GDD complet qui fait foi. Une question ouverte = label `question:humain` sur une issue, pas de décision prise seul.
+> This English file is the **working spec** for agents, condensed from the full GDD.
+> The full GDD, in French, with its diagrams, remains the **reference for design intent**: https://claude.ai/artifact/KfkFfp6wz7uPJqnQtfqGRX
+> If they contradict each other, the French GDD wins. An open question = `question:human` label on an issue, never decided alone.
+> Player-facing names stay in French in the game: see the glossary at the end.
 
-## 1. Piliers
+## 1. Pillars
 
-- Aucune puissance ne s'achète. Pas de monétisation en V1 (cosmétiques au maximum, plus tard).
-- En end game, le savoir bat les stats : les modes classés « Équilibré » normalisent les stats.
-- Rattrapable en 3 à 4 mois de jeu régulier, pas en une semaine.
-- Pas d'énergie bloquante, pas de streak punitive, pas de pop-up d'achat.
-- Sessions de 5 à 15 min, portrait, à une main, hors-ligne sauf envoi des scores.
-- Zéro coût serveur : tout tourne sur le téléphone, Supabase gratuit ne stocke que profils, scores et snapshots.
+- No power can be bought. No monetization in V1 (cosmetics at most, later).
+- In the end game, knowledge beats stats: "Balanced" ranked modes normalize stats.
+- Catch-up possible in 3 to 4 months of regular play, not in a week.
+- No blocking energy, no punishing streak, no purchase pop-up.
+- 5 to 15 min sessions, portrait, one-handed, offline except score submission.
+- Zero server cost: everything runs on the phone; free Supabase only stores profiles, scores and snapshots.
 
-## 2. Boucle et modes
+## 2. Loop and modes
 
-Farmer (zones, expéditions) → Récolter (captures, fragments, essences) → Monter (niveau, éveil, reliques) → Se tester (Puits, Écho, Titan) → les paliers débloquent la suite.
+Farm (zones, expeditions) → Harvest (captures, fragments, essences) → Grow (level, awakening, relics) → Test yourself (Well, Echo, Titan) → milestones unlock what comes next.
 
-| Mode | Session | Fréquence | Rapporte |
+| Mode | Session | Frequency | Rewards |
 | --- | --- | --- | --- |
-| Expéditions (hors-ligne) | 10 s | À chaque ouverture, 8 h max | XP, or, essences ; utilise les monstres du banc |
-| Campagne (farm) | 1 à 3 min | À volonté | Captures des monstres de la zone, fragments, reliques |
-| Quêtes quotidiennes | ~10 min | 1/jour | Écailles, éclats d'éveil |
-| Écho du jour (boss quotidien) | 1 à 2 min | 3 essais/jour | Essences de l'élément du jour, classement du jour |
-| Titan de la semaine (boss hebdo) | ~2 min | 3 essais/jour, cumulables jusqu'à 6 | Classement, reliques uniques, titres |
-| Puits de l'Oubli (tour infinie) | 1 à 3 min/étage | À volonté | Paliers tous les 10 étages, classement |
+| Expeditions (offline) | 10 s | Each time the game opens, 8 h max | XP, gold, essences; uses bench monsters |
+| Campaign (farm) | 1 to 3 min | Unlimited | Captures of the zone's monsters, fragments, relics |
+| Daily quests | ~10 min | 1/day | Scales, awakening shards |
+| Daily Echo (daily boss) | 1 to 2 min | 3 attempts/day | Essences of the element of the day, daily leaderboard |
+| Titan of the week (weekly boss) | ~2 min | 3 attempts/day, stackable up to 6 | Leaderboard, unique relics, titles |
+| Well of Oblivion (endless tower) | 1 to 3 min/floor | Unlimited | Milestone rewards every 10 floors, leaderboard |
 
-Déblocages : campagne et expéditions dès le début ; quêtes au Rang de Conteur 3 ; Puits au rang 5 ; Écho au rang 10 ; Titan après le chapitre 1 ; modes Équilibrés et Puits de saison après le chapitre 3.
+Unlocks: campaign and expeditions from the start; quests at Storyteller Rank 3; Well at rank 5; Echo at rank 10; Titan after chapter 1; Balanced modes and seasonal Well after chapter 3.
 
-### Campagne
-- 6 régions × 20 niveaux ; chaque niveau a sa liste de monstres capturables.
-- Balayage (résultat direct) d'un niveau à 3 étoiles, limité à 30 par jour.
+### Campaign
+- 6 regions × 20 levels; each level has its own list of capturable monsters.
+- Sweep (instant result) of a 3-star level, limited to 30 per day.
 
-### Quotidien
-- 5 quêtes tirées d'un pool qui pousse à varier (« gagne 3 combats avec un Sylve »).
-- Écho du jour : l'élément change chaque jour.
-- Calendrier de connexion sur 28 jours, n'avance que quand on se connecte, ne se remet jamais à zéro.
+### Daily
+- 5 quests drawn from a pool that encourages variety ("win 3 fights with a Sylve").
+- Daily Echo: the element changes every day.
+- 28-day login calendar: only advances when you log in, never resets.
 
-### Titan de la semaine
-- 6 Titans en rotation, un affixe de Brume par semaine (pool d'au moins 8 affixes).
-- 3 phases (à 66 % et 33 % des PV).
-- Score retenu = meilleur essai de la semaine (pas la somme).
-- Deux classements : Libre et Équilibré (stats normalisées).
-- Récompenses : paliers de dégâts garantis + percentiles (top 1, 5, 10, 25, 50 %).
+### Titan of the week
+- 6 Titans in rotation, one Mist affix per week (pool of at least 8 affixes).
+- 3 phases (at 66 % and 33 % HP).
+- Kept score = best attempt of the week (not the sum).
+- Two leaderboards: Free and Balanced (normalized stats).
+- Rewards: guaranteed damage tiers + percentiles (top 1, 5, 10, 25, 50 %).
 
-### Puits de l'Oubli
-- Étages 1 à 100 conçus à la main (énigmes de placement), puis générés depuis une graine commune.
-- Gardien + récompense tous les 10 étages.
-- Classement : étage atteint, puis puissance d'équipe la plus faible.
-- Puits de saison mensuel : modificateurs, stats équilibrées, classement remis à zéro.
+### Well of Oblivion
+- Floors 1 to 100 hand-designed (placement puzzles), then generated from a shared seed.
+- Guardian + reward every 10 floors.
+- Leaderboard: floor reached, then lowest team power.
+- Monthly seasonal Well: modifiers, balanced stats, leaderboard reset.
 
-### Top 100 qui tourne
-1. Récompenses de prestige (titre, cadre, aura). Ressources ≤ palier top 1 % + 20 %. Jamais de monstre ou relique exclusifs.
-2. Usure des légendes : les 5 monstres de l'équipe classée top 100 sont « épuisés » pour le Titan suivant (même règle d'un mois sur l'autre pour le Puits de saison). Question ouverte : 5 monstres ou seulement les 2 plus gros dégâts.
-3. Équipes et replays du top 100 publiés au reset, pas pendant la semaine.
-4. Combinaison Titan + affixe rare (48 combinaisons minimum).
-5. Première entrée dans le top 100 : Éclats de Brume ×2.
-6. Départage : puissance d'équipe la plus faible, puis le moins d'essais.
+### Rotating top 100
+1. Prestige rewards (title, frame, aura). Resources ≤ top 1 % tier + 20 %. Never exclusive monsters or relics.
+2. Legend fatigue: the 5 monsters of the team ranked top 100 are "exhausted" for the next Titan (same rule month to month for the seasonal Well). Open question: 5 monsters or only the top 2 damage dealers.
+3. Top 100 teams and replays published at reset, not during the week.
+4. Titan + rare affix combination (48 combinations minimum).
+5. First entry in the top 100: Mist Shards ×2.
+6. Tie-break: lowest team power, then fewest attempts.
 
-## 3. Univers
+## 3. World
 
-Les Mythlings sont de petits esprits nés des histoires humaines. Oubliés, ils deviennent des Creux (versions sombres, corrompues par la Brume Creuse). Le joueur est un Conteur qui les consigne dans son Grimoire. Mignon en surface, mélancolique en dessous. Dialogues légers, entrées du Grimoire sombres et poétiques.
+Mythlings are small spirits born from human stories. Forgotten, they become Hollows (dark versions, corrupted by the Hollow Mist). The player is a Storyteller who records them in their Grimoire. Cute on the surface, melancholic underneath. Light dialogue, dark and poetic Grimoire entries.
 
-| Région | Élément | Inspiration |
+| Region | Element | Inspiration |
 | --- | --- | --- |
-| Les Dunes d'Ambre | Flamme | Mythes solaires égyptiens |
-| L'Archipel Profond | Marée | Mythes grecs de la mer |
-| La Forêt des Mille Lanternes | Sylve | Folklore japonais (yōkai) |
-| Les Forges de Granit | Roche | Mythes nordiques |
-| Les Pics Hurlants | Orage | Mythes slaves |
-| La Toundra Muette | Givre | Mythes du Grand Nord |
+| Amber Dunes | Flame | Egyptian solar myths |
+| Deep Archipelago | Tide | Greek sea myths |
+| Forest of a Thousand Lanterns | Sylve | Japanese folklore (yōkai) |
+| Granite Forges | Rock | Norse myths |
+| Howling Peaks | Storm | Slavic myths |
+| Silent Tundra | Frost | Far North myths |
 
-6 chapitres, chacun conclu par le Titan de la région. Twist : la Brume est un Mythling, Léthé, le mythe de l'oubli. Le Puits est une descente dans la Brume. Les Échos sont des fragments de Titans.
+6 chapters, each ending with the region's Titan. Twist: the Mist is a Mythling, Lethe, the myth of oblivion. The Well is a descent into the Mist. Echoes are fragments of Titans.
 
-## 4. Monstres
+## 4. Monsters
 
-Chaque monstre : Élément + Lignée + Rôle + passif + ultime. Équipe de 5. La rareté ne change que la difficulté d'obtention : même budget de puissance au niveau max.
+Each monster: Element + Lineage + Role + passive + ultimate. Team of 5. Rarity only changes how hard it is to obtain: same power budget at max level.
 
-### Éléments
-- Triangle primal : Flamme > Sylve > Marée > Flamme.
-- Triangle céleste : Roche > Orage > Givre > Roche.
-- Lumière et Brume se battent mutuellement, neutres face au reste. Les Creux sont de Brume.
-- Avantage +25 % de dégâts infligés, désavantage −20 %, neutre entre les triangles.
+### Elements
+- Primal triangle: Flame > Sylve > Tide > Flame.
+- Celestial triangle: Rock > Storm > Frost > Rock.
+- Light and Mist fight each other, neutral against everything else. Hollows are Mist.
+- Advantage +25 % damage dealt, disadvantage −20 %, neutral between triangles.
 
-### Lignées (bonus à 2 et à 4)
-| Lignée | Bonus à 2 | Bonus à 4 |
+### Lineages (bonuses at 2 and 4)
+| Lineage | Bonus at 2 | Bonus at 4 |
 | --- | --- | --- |
-| Bêtes Totems | +8 % d'attaque par Bête vivante | Les Bêtes frappent la même cible ensemble |
-| Colosses | Bouclier de 15 % des PV au début | Bouclier rechargé à mi-combat |
-| Esprits Errants | Premier coup reçu annulé | Esquive aussi le premier contrôle |
-| Sylphes | Soins +20 % | Soins en trop → boucliers |
-| Dracs | +30 énergie au départ | Ultime suivant −25 % de coût |
-| Creux | Vol de vie 10 % | Chaque Creux affaiblit les soins ennemis |
+| Totem Beasts | +8 % attack per living Beast | Beasts hit the same target together |
+| Colossi | Shield of 15 % HP at start | Shield recharged at mid-fight |
+| Wandering Spirits | First hit taken is cancelled | Also dodges the first crowd control |
+| Sylphs | Heals +20 % | Overheal → shields |
+| Dracs | +30 energy at start | Next ultimate costs −25 % |
+| Hollows | 10 % lifesteal | Each Hollow weakens enemy heals |
 
-### Rôles
-Gardien (avant, encaisse, provoque) · Lame (avant, mêlée) · Arcaniste (arrière, distance, zones ligne/colonne/croix) · Soutien (arrière, soins, boucliers) · Entraveur (arrière, étourdit, ralentit, vole de l'énergie) · Traqueur (saute sur la ligne arrière).
+### Roles
+Guardian (front, tanks, taunts) · Blade (front, melee) · Arcanist (back, ranged, line/column/cross areas) · Support (back, heals, shields) · Binder (back, stuns, slows, drains energy) · Stalker (jumps onto the back row).
 
-### Liens cachés
-Paires d'un même mythe adjacentes sur la grille : petit bonus + lore commun. Non listés en jeu.
+### Hidden links
+Pairs from the same myth adjacent on the grid: small bonus + shared lore. Not listed in game.
 
-### Contenu
-MVP 24 monstres (4 par élément) ; lancement 36 + versions Creux ; puis 4 à 6 par mois.
+### Content
+MVP 24 monsters (4 per element); launch 36 + Hollow versions; then 4 to 6 per month.
 
 ## 5. Combat (auto-battle + placement)
 
-- Déterministe : même entrée → même résultat. Pas de critique ni d'esquive aléatoires. La seed ne sert qu'à départager les égalités exactes.
-- Grille 2 rangées × 3 colonnes par camp, 5 monstres, une case vide.
-- Mêlée : frappe l'ennemi avant de la même colonne, sinon le plus proche. La rangée arrière est protégée tant que quelqu'un tient devant (sauf Traqueurs et certaines zones).
-- Formes de zone : ligne, colonne, croix, adjacent.
-- Vitesse → jauge d'action. Attaque de base +25 énergie, coup reçu +10. À 100, ultime automatique.
-- Durée max 60 s simulées : défaite (tour) ou fin du score (boss).
-- Lecture x1, x2, x4, bouton « résultat direct » pour un combat déjà gagné.
-- Ordres pré-combat par monstre : priorité de cible (plus proche, plus faible, ligne arrière, Soutien ennemi) et timing d'ultime (dès que possible, ou déclencheur : boss < 50 %, allié < 30 %).
-- Le core produit un **journal de combat** (liste d'événements) ; l'affichage ne fait que le rejouer.
+- Deterministic: same input → same result. No random crits or dodges. The seed only breaks exact ties.
+- Grid of 2 rows × 3 columns per side, 5 monsters, one empty cell.
+- Melee: hits the front enemy in the same column, otherwise the closest. The back row is protected while someone stands in front (except Stalkers and some areas).
+- Area shapes: line, column, cross, adjacent.
+- Speed → action gauge. Basic attack +25 energy, hit taken +10. At 100, automatic ultimate.
+- Max duration 60 simulated s: defeat (tower) or end of scoring (boss).
+- Playback x1, x2, x4, "skip to result" button for an already won fight.
+- Pre-combat orders per monster: target priority (closest, weakest, back row, enemy Support) and ultimate timing (as soon as possible, or trigger: boss < 50 %, ally < 30 %).
+- The core produces a **combat log** (list of events); the display only replays it.
 
-## 6. Progression et économie
+## 6. Progression and economy
 
-| Source | Plage | Comment | Plafond |
+| Source | Range | How | Cap |
 | --- | --- | --- | --- |
-| Niveau | 1 à 60 | XP + or | Rang de Conteur et plafond hebdo |
-| Éveil | 0 à 5 étoiles | Fragments du monstre | 5 étoiles |
-| Reliques | 2 emplacements, +0 à +10 | Forgées, stats choisies (pas de hasard) | +10 |
-| Talents | 3 paliers | 1 choix parmi 3 (alternatives, pas bonus) | — |
+| Level | 1 to 60 | XP + gold | Storyteller Rank and weekly cap |
+| Awakening | 0 to 5 stars | The monster's fragments | 5 stars |
+| Relics | 2 slots, +0 to +10 | Forged, chosen stats (no randomness) | +10 |
+| Talents | 3 tiers | 1 choice out of 3 (alternatives, not bonuses) | — |
 
-| Monnaie | Source | Usage |
+| Currency | Source | Use |
 | --- | --- | --- |
-| Or | Partout | Niveaux, forge |
-| Essences (une par élément) | Écho, expéditions | Éveil, talents |
-| Fragments (par monstre) | Tous les combats, doublons | XP et éveil (pas la capture) |
-| Écailles | Quêtes, Titan | Boutique de rattrapage |
-| Éclats de Brume | Titan, Puits | Reliques uniques, Creux |
+| Gold | Everywhere | Levels, forge |
+| Essences (one per element) | Echo, expeditions | Awakening, talents |
+| Fragments (per monster) | All fights, duplicates | XP and awakening (not capture) |
+| Scales | Quests, Titan | Catch-up shop |
+| Mist Shards | Titan, Well | Unique relics, Hollows |
 
 ### Capture
-| Rareté | Chance par victoire | Moyenne | Garanti à |
+| Rarity | Chance per win | Average | Guaranteed at |
 | --- | --- | --- | --- |
-| Commun | 10 % | 10 combats | 30 |
+| Common | 10 % | 10 fights | 30 |
 | Rare | 4 % | 25 | 75 |
-| Épique | 1,5 % | ~67 | 200 |
-| Légendaire | 0,5 % | 200 | 600 |
+| Epic | 1.5 % | ~67 | 200 |
+| Legendary | 0.5 % | 200 | 600 |
 
-- Légendaires uniquement aux niveaux Gardiens et étages Gardiens du Puits.
-- Fil du destin : compteur visible par monstre, capture garantie à 3× la moyenne.
-- Doublon → fragments du monstre. Le Vent des Anciens n'augmente pas les captures.
+- Legendaries only on Guardian levels and Guardian floors of the Well.
+- Thread of Fate: visible counter per monster, capture guaranteed at 3× the average.
+- Duplicate → fragments of that monster. Wind of the Ancients does not increase captures.
 
-### Rendement dégressif (question ouverte)
-Après ~90 min de farm par jour : gains à 50 %, puis 25 % après 3 h, jamais 0. Les quotidiennes ne sont jamais réduites.
+### Diminishing returns (open question)
+After ~90 min of farming per day: gains at 50 %, then 25 % after 3 h, never 0. Dailies are never reduced.
 
-### Rattrapage
-1. Plafond de niveau 30 au lancement, +2 par semaine jusqu'à 60.
-2. Vent des Anciens (XP et or) selon l'écart au rang de référence (médiane des actifs) : >20 rangs ×2,5 ; 10–20 ×1,75 ; 5–10 ×1,25 ; <5 rien.
-3. Niveaux 20 rangs ou plus sous le plafond : −30 % de coût.
-4. Monstres d'event capturables ensuite dans une zone permanente.
-5. Modes Équilibrés dès le chapitre 3.
+### Catch-up
+1. Level cap 30 at launch, +2 per week up to 60.
+2. Wind of the Ancients (XP and gold) based on the gap to the reference rank (median of active players): >20 ranks ×2.5; 10–20 ×1.75; 5–10 ×1.25; <5 nothing.
+3. Levels 20 or more ranks below the cap: −30 % cost.
+4. Event monsters capturable later in a permanent zone.
+5. Balanced modes from chapter 3.
 
-Cibles : ~95 % de la puissance max en ~3 mois (1 h 30/jour), 4–5 mois (45 min/jour), 7–8 mois (20 min/jour).
+Targets: ~95 % of max power in ~3 months (1 h 30/day), 4–5 months (45 min/day), 7–8 months (20 min/day).
 
-## 7. Équilibrage
+## 7. Balancing
 
 ```
-Budget = PV/10 + ATK + 1,5 × DEF + 2 × VIT + Valeur du kit = 1000 ± 3 %
-XP(n) = 100 × 1,12^n
+Budget = HP/10 + ATK + 1.5 × DEF + 2 × SPD + Kit value = 1000 ± 3 %
+XP(n) = 100 × 1.12^n
 ```
 
-- Données dans `data/*.csv`, jamais en dur.
-- Simulateur headless : taux de victoire, impact (avec/sans), dégâts aux boss. Hors de [45 %, 55 %] → à revoir.
-- Recherche génétique de compo dominante par boss/affixe.
-- Télémétrie : alerte si un monstre est dans > 40 % du top 100 Équilibré.
-- Patch mensuel, plus de buffs que de nerfs, remboursement total 2 semaines après une modif.
-- Toute stratégie a un contre ; immunités totales réservées aux affixes ; aucun bonus seul > +30 %.
+- Data in `data/*.csv`, never hard-coded.
+- Headless simulator: win rate, impact (with/without), boss damage. Outside [45 %, 55 %] → to rework.
+- Genetic search for the dominant team per boss/affix.
+- Telemetry: alert if a monster is in > 40 % of the Balanced top 100.
+- Monthly patch, more buffs than nerfs, full refund 2 weeks after a change.
+- Every strategy has a counter; full immunities reserved for affixes; no single bonus > +30 %.
 
 ## 8. UI/UX
 
 ### Gestalt
-- Similarité : un élément = une couleur + une icône + une forme de cadre, partout, et ces couleurs ne servent à rien d'autre.
-- Proximité : synergies actives à côté de la grille ; stats collées au portrait.
-- Région commune : une carte par mode à l'accueil ; rangées avant/arrière sur deux bandes distinctes.
-- Clôture : silhouettes grises des monstres non obtenus ; barres de synergie segmentées (2/4).
-- Continuité : Puits = chemin vertical continu ; types en cercles fléchés.
-- Destin commun : monstres d'une synergie active qui pulsent ensemble ; lien caché = fil lumineux.
-- Figure/fond : monstres saturés sur décor désaturé ; fenêtres sur fond assombri.
-- Prägnanz : une info principale et un bouton principal par écran ; chiffres arrondis (12,4 k).
+- Similarity: one element = one color + one icon + one frame shape, everywhere, and those colors are used for nothing else.
+- Proximity: active synergies next to the grid; stats right next to the portrait.
+- Common region: one card per mode on the home screen; front/back rows on two distinct bands.
+- Closure: grey silhouettes for monsters not yet obtained; segmented synergy bars (2/4).
+- Continuity: Well = continuous vertical path; types shown as arrowed circles.
+- Common fate: monsters of an active synergy pulse together; hidden link = glowing thread.
+- Figure/ground: saturated monsters on desaturated backgrounds; windows on a dimmed background.
+- Prägnanz: one main piece of info and one main button per screen; rounded numbers (12.4k).
 
 ### Mobile
-1. Fat finger : cibles ≥ 48 × 48 dp, espacées de ≥ 8 dp ; drag & drop avec le monstre affiché au-dessus du doigt et aimanté à la case ; alternative tap-tap ; annuler ; maintien appuyé pour les actions définitives.
-2. Petit écran : une info principale, détail sur appui long, icônes plutôt que texte, police ≥ 12 sp.
-3. Une main : barre de navigation en bas (5 onglets max : Accueil, Équipe, Grimoire, Puits, Boss), bouton principal en bas au centre, rien d'important en haut.
-4. Interruptions : sauvegarde après chaque action, combat recalculable, jouable sans son (visuel + vibration), notifications sur demande.
-5. Ressources : hors-ligne d'abord, file d'envoi des scores, 30 fps menus / 60 fps combat, APK < 100 Mo.
-- Accessibilité : jamais la couleur seule.
+1. Fat finger: targets ≥ 48 × 48 dp, spaced ≥ 8 dp; drag & drop with the monster shown above the finger and snapped to the cell; tap-tap alternative; undo; long press for irreversible actions.
+2. Small screen: one main piece of info, details on long press, icons rather than text, font ≥ 12 sp.
+3. One hand: navigation bar at the bottom (5 tabs max: Home, Team, Grimoire, Well, Boss), main button at the bottom center, nothing important at the top.
+4. Interruptions: save after every action, recomputable fights, playable without sound (visuals + vibration), notifications on request.
+5. Resources: offline first, score upload queue, 30 fps menus / 60 fps combat, APK < 100 MB.
+- Accessibility: never color alone.
 
-## 9. Technique
+## 9. Technical
 
-- Godot 4 (GDScript), Android d'abord, portrait 360×640, pixel art 48×48 (icônes 16×16), filtre Nearest.
-- `core/` : simulation pure (RefCounted, aucun nœud), seule source d'aléatoire `core/rng.gd`.
-- Sauvegarde locale chiffrée (`FileAccess.open_encrypted_with_pass`). Gains hors-ligne calculés avec l'heure serveur.
-- Supabase Free : auth anonyme (Google plus tard), RLS, tables `players`, `team_snapshots`, `scores`, `config`. Écriture des scores uniquement via l'Edge Function `submit_score` (V1 : vraisemblance ; V2 : re-simulation TypeScript avec combats de référence). Tâche GitHub Actions hebdo : rotation Titan/affixe, plafond, rang de référence, purge des scores quotidiens > 30 jours.
-- Appels Supabase en REST via `HTTPRequest`, sans addon.
+- Godot 4 (GDScript), Android first, portrait 360×640, 48×48 pixel art (16×16 icons), Nearest filter.
+- `core/`: pure simulation (RefCounted, no nodes), only randomness source `core/rng.gd`.
+- Encrypted local save (`FileAccess.open_encrypted_with_pass`). Offline gains computed with server time.
+- Supabase Free: anonymous auth (Google later), RLS, tables `players`, `team_snapshots`, `scores`, `config`. Scores written only through the `submit_score` Edge Function (V1: plausibility; V2: TypeScript re-simulation with reference fights). Weekly GitHub Actions job: Titan/affix rotation, cap, reference rank, purge of daily scores > 30 days.
+- Supabase calls over REST via `HTTPRequest`, no addon.
 
 ## 10. Roadmap
 
-1. Prototype de combat — passage : un combat se regarde avec plaisir en x1, et changer un placement change le résultat.
-2. MVP solo (24 monstres, 2 régions, expéditions, Puits 1–50, quotidiennes, sauvegarde, simulateur) — passage : 5 potes jouent une semaine et reviennent d'eux-mêmes.
-3. En ligne (auth, classements Puits/Écho/Titan, vraisemblance) — passage : une semaine de Titan sans score aberrant.
-4. Test fermé Google Play (12 testeurs, 14 jours) — passage : aucun monstre > 55 % de victoire.
-5. Lancement (6 régions, 36 monstres, rattrapage).
-6. V2 (Creux, Équilibrés, Puits de saison, re-simulation serveur, sauvegarde cloud, arène PvP async peut-être).
+1. Combat prototype — exit: a fight is fun to watch at x1, and changing a placement changes the result.
+2. Solo MVP (24 monsters, 2 regions, expeditions, Well 1–50, dailies, save, simulator) — exit: 5 friends play for a week and come back on their own.
+3. Online (auth, Well/Echo/Titan leaderboards, plausibility) — exit: one Titan week without an aberrant score.
+4. Google Play closed test (12 testers, 14 days) — exit: no monster > 55 % win rate.
+5. Launch (6 regions, 36 monsters, catch-up).
+6. V2 (Hollows, Balanced modes, seasonal Well, server re-simulation, cloud save, maybe async PvP arena).
+
+## Glossary (working term → French in-game name)
+
+Player-facing text stays in French. Use these names in data files and UI.
+
+| English | French | English | French |
+| --- | --- | --- | --- |
+| Storyteller | Conteur | Storyteller Rank | Rang de Conteur |
+| Grimoire | Grimoire | Hollows / Hollow Mist | Creux / Brume Creuse |
+| Well of Oblivion | Puits de l'Oubli | Daily Echo | Écho du jour |
+| Titan of the week | Titan de la semaine | Thread of Fate | Fil du destin |
+| Wind of the Ancients | Vent des Anciens | Legend fatigue | Usure des légendes |
+| Gold | Or | Essences | Essences |
+| Fragments (per monster) | Fragments | Scales | Écailles |
+| Mist Shards | Éclats de Brume | Awakening shards | Éclats d'éveil |
+| Free / Balanced | Libre / Équilibré | Lethe | Léthé |
+| Flame, Tide, Sylve | Flamme, Marée, Sylve | Rock, Storm, Frost | Roche, Orage, Givre |
+| Light, Mist | Lumière, Brume | Totem Beasts | Bêtes Totems |
+| Colossi | Colosses | Wandering Spirits | Esprits Errants |
+| Sylphs | Sylphes | Dracs | Dracs |
+| Guardian, Blade, Arcanist | Gardien, Lame, Arcaniste | Support, Binder, Stalker | Soutien, Entraveur, Traqueur |
+| Amber Dunes | Les Dunes d'Ambre | Deep Archipelago | L'Archipel Profond |
+| Forest of a Thousand Lanterns | La Forêt des Mille Lanternes | Granite Forges | Les Forges de Granit |
+| Howling Peaks | Les Pics Hurlants | Silent Tundra | La Toundra Muette |

@@ -1,22 +1,22 @@
-## Quoi
+## What
 
-<!-- Ce que change cette PR, en quelques lignes. Lien vers la user story : Closes #… -->
+<!-- What this PR changes, in a few lines. Link to the user story: Closes #… -->
 
-## Pourquoi
+## Why
 
-<!-- Le besoin ou le problème résolu. -->
+<!-- The need or problem solved. -->
 
-## Comment tester
+## How to test
 
-<!-- Étapes pour vérifier à la main, en plus des tests automatiques. -->
+<!-- Steps to check by hand, on top of the automated tests. -->
 
 1.
 2.
 
-- [ ] Les tests passent : `godot --headless -s addons/gut/gut_cmdln.gd -gexit`
-- [ ] Aucun `randf()` / `randi()` hors de `core/rng.gd`
-- [ ] Aucune valeur d'équilibrage en dur (tout vient de `data/*.csv`)
+- [ ] Tests pass: `godot --headless -s addons/gut/gut_cmdln.gd -gexit`
+- [ ] No `randf()` / `randi()` outside `core/rng.gd`
+- [ ] No hard-coded balance value (everything comes from `data/*.csv`)
 
-## Captures
+## Screenshots
 
-<!-- Captures d'écran ou vidéo si la PR touche l'affichage. Sinon : « Sans objet ». -->
+<!-- Screenshots or video if the PR touches the display. Otherwise: "N/A". -->

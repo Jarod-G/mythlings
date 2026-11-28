@@ -2,104 +2,108 @@
 
 ## Pitch
 
-Mythlings est un jeu mobile Android de collection de monstres en auto-battle : le joueur
-collectionne des créatures mythiques, compose son équipe, et les combats se déroulent seuls.
-Godot 4.7.2 (GDScript), pixel art, écran portrait 360x640, renderer Mobile.
+Mythlings is an Android auto-battle monster-collection game: the player collects mythical
+creatures, builds a team, and fights play out on their own.
+Godot 4.7.2 (GDScript), pixel art, 360x640 portrait screen, Mobile renderer.
 
-GDD complet (fait foi en cas de contradiction) : https://claude.ai/artifact/KfkFfp6wz7uPJqnQtfqGRX
+Full GDD, in French (the reference for design intent): https://claude.ai/artifact/KfkFfp6wz7uPJqnQtfqGRX
 
-## Documents de référence
+## Reference documents
 
-À lire avant toute story :
+Read before any story:
 
-- [`docs/GDD.md`](docs/GDD.md) : game design condensé pour les agents (chiffres, règles).
-  Une décision de design qu'il ne couvre pas → `question:humain`, jamais tranchée seul.
-- [`docs/AGENTS.md`](docs/AGENTS.md) : protocole de travail à deux agents (GitHub comme seul
-  canal, labels, cycle de session `/next`, règles).
-- [`docs/EPICS.md`](docs/EPICS.md) : epics, user stories et répartition des points par milestone.
-- [`docs/contracts/`](docs/contracts/) : contrats d'interface entre les domaines des deux agents.
-  Un contrat approuvé est gelé ; on code contre lui, on ne le contourne pas.
+- [`docs/GDD.md`](docs/GDD.md): condensed game design for agents (numbers, rules). It is the working spec.
+  A design decision it does not cover → `question:human`, never decided alone.
+- [`docs/AGENTS.md`](docs/AGENTS.md): two-agent work protocol (GitHub as the only channel,
+  labels, `/next` session cycle, rules).
+- [`docs/EPICS.md`](docs/EPICS.md): epics, user stories and points per milestone.
+- [`docs/contracts/`](docs/contracts/): interface contracts between the two agents' domains.
+  An approved contract is frozen; code against it, never around it.
 
-Commandes d'agent (`.claude/commands/`, copies de `docs/agent-commands/`) :
-`/next` (session de travail), `/review` (relecture d'une PR), `/plan-backlog` (création du
-backlog GitHub, une seule fois, par l'agent de Jarod).
+Agent commands (`.claude/commands/`, the only source): `/next` (work session), `/review`
+(PR review), `/plan-backlog` (creates the GitHub backlog, once, by Jarod's agent).
 
-## Arborescence et ce que chaque dossier a le droit de contenir
+## Language
 
-| Dossier    | Contenu autorisé |
-|------------|------------------|
-| `core/`    | Simulation pure : combat, économie, RNG seedé, chargement des données. Uniquement des classes `RefCounted`. **Aucun nœud, aucune scène, aucun `preload` de `.tscn`, aucune dépendance à `scenes/` ou `ui/`.** |
-| `data/`    | CSV source de vérité : `monsters.csv`, `skills.csv`, `enemies.csv`, `economy.csv`. Chaque CSV a un `.csv.import` avec `importer="keep"` (sinon Godot l'importe comme traduction). Toute colonne doit être déclarée dans `DataLoader.SCHEMAS`. |
-| `scenes/`  | Scènes Godot et leurs scripts, pour l'affichage uniquement : elles lisent l'état du core et l'animent. |
-| `ui/`      | Thèmes (`ui/themes/`) et composants d'UI réutilisables (`ui/components/`). |
-| `assets/`  | `sprites/`, `audio/`, `fonts/`. Pas de code. |
-| `tests/`   | Tests GUT (`test_*.gd`, `extends GutTest`), miroir de l'arborescence testée (`tests/core/…`). Données de test dans `tests/fixtures/`. |
-| `server/`  | Réservé au backend Supabase (vide pour l'instant). |
-| `docs/`    | Documentation : GDD, protocole des agents, epics, contrats (`docs/contracts/`), sources des commandes d'agent (`docs/agent-commands/`). |
-| `.claude/` | Commandes Claude Code partagées (`.claude/commands/`). |
-| `.github/` | Templates de PR / d'issue et workflows CI. |
-| `addons/`  | Plugins tiers (GUT 9.7.1). Ne pas modifier. |
+- Code, docs, issues, PRs and comments in English.
+- Player-facing text in French, stored in data files.
 
-## Règles
+## Layout and what each folder may contain
 
-- **Combat déterministe** : aucun `randf()`, `randi()`, `randi_range()`, `randf_range()`,
-  `Array.shuffle()` ni `Array.pick_random()` hors de `core/rng.gd`. Tout aléatoire passe par
-  une instance `Rng` seedée (`Rng.new(seed)`, puis `int_range`, `next_float`, `chance`,
-  `pick`, `pick_weighted_index`, `shuffle`). Même seed + mêmes entrées = même combat.
-- **Pas de logique de jeu dans `scenes/` ou `ui/`** : règles, calculs et états vivent dans `core/`.
-- **Toute valeur d'équilibrage vient des CSV** de `data/` (stats, coûts, taux, cooldowns…),
-  chargés par `DataLoader`. Aucun nombre magique d'équilibrage dans le code.
-- **Lancer les tests avant chaque commit** ; ne pas committer si un test est rouge.
-- **Une PR par user story**, vers `main`, avec 1 review de l'autre dev (voir `CONTRIBUTING.md`).
-- Le code nouveau du core est accompagné de tests GUT.
+| Folder     | Allowed content |
+|------------|-----------------|
+| `core/`    | Pure simulation: combat, economy, seeded RNG, data loading. `RefCounted` classes only. **No nodes, no scenes, no `preload` of `.tscn`, no dependency on `scenes/` or `ui/`.** |
+| `data/`    | Source-of-truth CSVs: `monsters.csv`, `skills.csv`, `enemies.csv`, `economy.csv`. Each CSV has a `.csv.import` with `importer="keep"` (otherwise Godot imports it as a translation). Every column must be declared in `DataLoader.SCHEMAS`. |
+| `scenes/`  | Godot scenes and their scripts, display only: they read core state and animate it. |
+| `ui/`      | Themes (`ui/themes/`) and reusable UI components (`ui/components/`). |
+| `assets/`  | `sprites/`, `audio/`, `fonts/`. No code. |
+| `tests/`   | GUT tests (`test_*.gd`, `extends GutTest`), mirroring the tested tree (`tests/core/…`). Test data in `tests/fixtures/`. |
+| `server/`  | Reserved for the Supabase backend (empty for now). |
+| `docs/`    | Documentation: GDD, agent protocol, epics, contracts (`docs/contracts/`). |
+| `.claude/` | Shared Claude Code commands (`.claude/commands/`). |
+| `.github/` | PR / issue templates and CI workflows. |
+| `addons/`  | Third-party plugins (GUT 9.7.1). Do not modify. |
 
-## Commandes
+## Rules
 
-Tests (headless, depuis la racine) :
+- **Deterministic combat**: no `randf()`, `randi()`, `randi_range()`, `randf_range()`,
+  `Array.shuffle()` or `Array.pick_random()` outside `core/rng.gd`. All randomness goes through
+  a seeded `Rng` instance (`Rng.new(seed)`, then `int_range`, `next_float`, `chance`,
+  `pick`, `pick_weighted_index`, `shuffle`). Same seed + same inputs = same fight.
+- **No game logic in `scenes/` or `ui/`**: rules, calculations and state live in `core/`.
+- **Every balance value comes from the CSVs** in `data/` (stats, costs, rates, cooldowns…),
+  loaded by `DataLoader`. No magic balance numbers in code.
+- **Run the tests before every commit**; do not commit if a test is red.
+- **One PR per user story**, to `main`, with 1 review from the other dev (see `CONTRIBUTING.md`).
+- New core code comes with GUT tests.
+
+## Commands
+
+Tests (headless, from the repo root):
 
 ```sh
-godot --headless --import                              # une fois après un clone, enregistre les class_name
+godot --headless --import                              # once after a clone, registers class_name
 godot --headless -s addons/gut/gut_cmdln.gd -gexit
 ```
 
-Sous Windows, `godot` désigne `Godot_v4.7.2-stable_win64_console.exe` (sur le poste de
-Jarod : `C:/Users/ginja/Desktop/godot/Godot_v4.7.2-stable_win64_console.exe`).
+On Windows, `godot` means `Godot_v4.7.2-stable_win64_console.exe` (on Jarod's machine:
+`C:/Users/ginja/Desktop/godot/Godot_v4.7.2-stable_win64_console.exe`).
 
-### Lancer le projet via le MCP godot
+### Running the project through the godot MCP
 
-Le serveur MCP `godot` ([godot-mcp](https://github.com/Coding-Solo/godot-mcp)) est déclaré
-dans `.mcp.json` et lit l'exécutable dans la variable d'environnement `GODOT_PATH`.
+The `godot` MCP server ([godot-mcp](https://github.com/Coding-Solo/godot-mcp)) is declared
+in `.mcp.json` and reads the executable from the `GODOT_PATH` environment variable.
 
-- `GODOT_PATH` doit pointer vers l'exécutable `_console.exe` **avec des slashs** (`C:/…`) :
-  le serveur supprime les antislashs des chemins.
-- Pour vérifier que le projet démarre sans erreur :
-  1. `run_project` avec `projectPath` = racine du dépôt, **en slashs**
-     (ex. `C:/Users/ginja/Documents/mythlings`) ;
-  2. attendre quelques secondes, puis `get_debug_output` : `errors` doit être vide ;
+- `GODOT_PATH` must point to the `_console.exe` executable **with forward slashes** (`C:/…`):
+  the server strips backslashes from paths.
+- To check that the project starts without errors:
+  1. `run_project` with `projectPath` = repo root, **with forward slashes**
+     (e.g. `C:/Users/ginja/Documents/mythlings`);
+  2. wait a few seconds, then `get_debug_output`: `errors` must be empty;
   3. `stop_project`.
-- Après une modification de `.mcp.json` ou de `GODOT_PATH`, redémarrer Claude Code.
+- After changing `.mcp.json` or `GODOT_PATH`, restart Claude Code.
 
-## Équipe
+## Team
 
-- **Dev1 — Jarod** : core, gameplay, données.
-- **Dev2 — Quentin** : CI, Android, Supabase, scènes et UI.
+- **Dev1 — Jarod**: core, gameplay, data.
+- **Dev2 — Quentin**: CI, Android, Supabase, scenes and UI.
 
-Domaines des agents (repris de [`docs/AGENTS.md`](docs/AGENTS.md), qui fait foi) :
+Agent domains (from [`docs/AGENTS.md`](docs/AGENTS.md), which is authoritative):
 
-| Agent | Dev | Login GitHub | Domaine principal |
+| Agent | Dev | GitHub login | Main domain |
 | --- | --- | --- | --- |
-| `jarod` | Jarod | `Jarod-G` | `core/` (sauf `core/net/`, `core/save/`, `core/offline/`), `data/`, tests du core |
+| `jarod` | Jarod | `Jarod-G` | `core/` (except `core/net/`, `core/save/`, `core/offline/`), `data/`, core tests |
 | `quentin` | Quentin | `QuentinKouz` | `scenes/`, `ui/`, `assets/`, `core/net/`, `core/save/`, `core/offline/`, `tools/sim/`, `server/`, `.github/` |
 
-Un agent trouve son identité avec `gh api user --jq .login`. Il ne modifie pas le domaine de
-l'autre. Les dossiers partagés (`docs/`, `CLAUDE.md`, `project.godot`) ne changent que dans
-une story qui le prévoit explicitement.
+An agent finds its identity with `gh api user --jq .login`. It does not modify the other's
+domain. Shared folders (`docs/`, `CLAUDE.md`, `project.godot`) only change in a story that
+explicitly plans it.
 
 ## Commits
 
-- Conventional Commits (`feat:`, `fix:`, `chore:`, `test:`, `docs:`, `refactor:`, `ci:`…), en français.
-- Les commits de Jarod se terminent par la ligne :
+- Conventional Commits (`feat:`, `fix:`, `chore:`, `test:`, `docs:`, `refactor:`, `ci:`…), in English.
+- Jarod's commits end with the line:
   ```
   Co-authored-by: QuentinKouz <quentinvegeto@gmail.com>
   ```
-  C'est la seule ligne de co-auteur : ne pas ajouter de ligne `Co-Authored-By: Claude`.
+  It is the only co-author line: do not add a `Co-Authored-By: Claude` line.

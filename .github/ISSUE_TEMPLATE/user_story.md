@@ -1,16 +1,16 @@
 ---
 name: User story
-about: Une fonctionnalité vue du joueur (une PR par user story)
+about: A feature seen from the player's side (one PR per user story)
 title: "[US] "
-labels: user-story
+labels: type:story
 assignees: ""
 ---
 
-**En tant que** <!-- type de joueur -->
-**je veux** <!-- action ou fonctionnalité -->
-**afin de** <!-- bénéfice -->
+**As a** <!-- kind of player -->
+**I want** <!-- action or feature -->
+**so that** <!-- benefit -->
 
-## Critères d'acceptation
+## Acceptance criteria
 
 - [ ]
 - [ ]
@@ -18,4 +18,4 @@ assignees: ""
 
 ## Notes
 
-<!-- Lien vers la section du GDD, données CSV concernées, maquettes… -->
+<!-- Link to the GDD section, CSV data involved, mockups… -->

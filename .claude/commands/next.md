@@ -1,39 +1,39 @@
 ---
-description: Session de travail autonome — traite la boîte de réception, puis prend et livre les prochaines stories prêtes.
-argument-hint: "[nombre de stories, 2 par défaut]"
+description: Autonomous work session — handles the inbox, then picks up and delivers the next ready stories.
+argument-hint: "[number of stories, 2 by default]"
 ---
 
-Lis `CLAUDE.md` et `docs/AGENTS.md`, puis suis exactement le cycle de session décrit dans `docs/AGENTS.md`.
+Read `CLAUDE.md` and `docs/AGENTS.md`, then follow exactly the session cycle described in `docs/AGENTS.md`.
 
-Nombre maximum de stories à livrer dans cette session : $ARGUMENTS (2 si rien n'est indiqué).
+Maximum number of stories to deliver this session: $ARGUMENTS (2 if nothing is given).
 
-Repères :
+Guidelines:
 
-1. **Identité** : `gh api user --jq .login`, puis trouve ton agent (`jarod` ou `quentin`) et l'autre dev dans `docs/AGENTS.md`. Préfixe chacun de tes commentaires GitHub par `[agent-<toi>]`.
+1. **Identity**: `gh api user --jq .login`, then find your agent (`jarod` or `quentin`) and the other dev in `docs/AGENTS.md`. Prefix each of your GitHub comments with `[agent-<you>]` and write them in English.
 
-2. **Synchronisation** : `git switch main && git pull`. S'il reste des modifications locales non commitées, arrête-toi et demande-moi quoi en faire.
+2. **Sync**: `git switch main && git pull`. If uncommitted local changes remain, stop and ask me what to do with them.
 
-3. **Boîte de réception**, avant toute nouvelle story :
-   - `gh issue list --label question:<toi>` → réponds en commentaire, puis retire le label ;
-   - `gh pr list --search "review-requested:@me"` → relis chaque PR en suivant `.claude/commands/review.md` ;
-   - `gh pr list --author @me` → corrige les PR avec une CI rouge ou des changements demandés ;
-   - mets à `status:ready` les stories dont toutes les dépendances (`Bloqué par #…`) viennent d'être fermées.
+3. **Inbox**, before any new story:
+   - `gh issue list --label question:<you>` → answer in a comment, then remove the label;
+   - `gh pr list --search "review-requested:@me"` → review each PR following `.claude/commands/review.md`;
+   - `gh pr list --author @me` → fix PRs with red CI or requested changes;
+   - set `status:ready` on stories whose dependencies (`Blocked by #…`) have all just been closed.
 
-4. **Choix de la story** : `gh issue list --label status:ready --label agent:<toi>`, puis `agent:any` s'il n'y a rien. Prends la plus prioritaire (milestone, puis epic, puis numéro le plus bas) dont toutes les dépendances sont fermées. Si rien n'est prêt, dis-le dans le Journal des agents et passe à la fin.
+4. **Pick a story**: `gh issue list --label status:ready --label agent:<you>`, then `agent:any` if there is nothing. Take the highest-priority one (milestone, then epic, then lowest number) whose dependencies are all closed. If nothing is ready, say so in the Agent log and go to the end.
 
-5. **Réservation** : `gh issue edit <n> --add-assignee @me --add-label status:in-progress --remove-label status:ready`, puis un commentaire avec ton plan en 3 à 6 lignes.
+5. **Claim**: `gh issue edit <n> --add-assignee @me --add-label status:in-progress --remove-label status:ready`, then a comment with your plan in 3 to 6 lines.
 
-6. **Réalisation** sur `feat/<n>-<slug>` :
-   - pour le core, écris d'abord les tests qui traduisent les critères d'acceptation ;
-   - reste dans ton domaine. S'il te manque quelque chose chez l'autre, pose une question avec `question:<autre>` et travaille avec des données factices ;
-   - tests headless verts, puis lance le projet via le MCP Godot et corrige toute erreur ;
-   - coche dans l'issue les critères d'acceptation remplis.
+6. **Build** on `feat/<n>-<slug>`:
+   - for the core, write the tests that express the acceptance criteria first;
+   - stay in your domain. If you need something from the other side, ask with `question:<other>` and work with fake data;
+   - green headless tests, then run the project through the Godot MCP and fix any error;
+   - tick the acceptance criteria met in the issue.
 
-7. **Livraison** : commit(s) en Conventional Commits, push, puis
-   `gh pr create --fill --body "Closes #<n>…"` avec « quoi / comment tester », relecture demandée à l'autre dev (`--reviewer <login>`). Passe l'issue en `status:review`.
+7. **Deliver**: commit(s) in Conventional Commits (English), push, then
+   `gh pr create --fill --body "Closes #<n>…"` with "what / how to test", review requested from the other dev (`--reviewer <login>`). Move the issue to `status:review`.
 
-8. **Boucle** : retourne à l'étape 3 tant que la limite de stories n'est pas atteinte.
+8. **Loop**: go back to step 3 until the story limit is reached.
 
-9. **Fin de session** : un commentaire dans le Journal des agents (livré, en cours, bloqué, questions posées), puis le même résumé ici en 5 lignes maximum.
+9. **End of session**: a comment in the Agent log (delivered, in progress, blocked, questions asked), then the same summary here in 5 lines max.
 
-Interdits : merger, pousser sur `main`, modifier le domaine de l'autre agent, trancher seul une question de game design (→ `question:humain`).
+Forbidden: merging, pushing to `main`, modifying the other agent's domain, deciding a game design question alone (→ `question:human`).
