@@ -10,10 +10,22 @@ theme = ExtResource("3_theme")
 theme_override_constants/separation = 2
 script = ExtResource("1_script")
 
-[node name="Badge" type="Control" parent="."]
+[node name="Body" type="Control" parent="."]
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
+
+[node name="Badge" type="Control" parent="Body"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 script = ExtResource("2_badge")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="Body"]
+visible = false
+position = Vector2(24, 24)
 
 [node name="HpBar" type="ProgressBar" parent="."]
 custom_minimum_size = Vector2(48, 4)

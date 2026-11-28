@@ -1,9 +1,10 @@
 @tool
 class_name MonsterPlaceholder
 extends VBoxContainer
-## Placeholder for a monster until the sprites exist (E8-4): element badge, HP bar and
-## energy bar. The bars show the ratio current / max as 0 to 100; the values come from the
-## combat log (contract C1 `hp` / `max_hp`, `energy` / `max_energy`). Display only.
+## A monster on screen: its animated sprite when `monster_<id>_idle.png` exists (E8-2),
+## otherwise the element badge (E2-3), above an HP bar and an energy bar. The bars show the
+## ratio current / max as 0 to 100; the values come from the combat log (contract C1 `hp` /
+## `max_hp`, `energy` / `max_energy`). Display only.
 
 @export var element_id := "":
 	set(value):
@@ -11,13 +12,24 @@ extends VBoxContainer
 		if is_node_ready():
 			_badge.element_id = value
 
-@onready var _badge: ElementBadge = $Badge
+@export var monster_id := "":
+	set(value):
+		monster_id = value
+		if is_node_ready():
+			_refresh_sprite()
+
+## Folder the sprite strips are read from (tests point it at fixtures).
+var sprites_dir := MonsterSprites.SPRITES_DIR
+
+@onready var _badge: ElementBadge = $Body/Badge
+@onready var _sprite: AnimatedSprite2D = $Body/Sprite
 @onready var _hp_bar: ProgressBar = $HpBar
 @onready var _energy_bar: ProgressBar = $EnergyBar
 
 
 func _ready() -> void:
 	_badge.element_id = element_id
+	_refresh_sprite()
 
 
 func set_hp(hp: int, max_hp: int) -> void:
@@ -36,8 +48,34 @@ func get_energy_percent() -> float:
 	return _energy_bar.value
 
 
+## True when the real sprite is shown, false when the element badge is.
+func has_sprite() -> bool:
+	return _sprite.visible
+
+
+## Plays a C2 animation (`attack`, `cast`, `hit`, `ko`…); falls back to `idle` when the
+## monster has no strip for it. Does nothing on the badge.
+func play(anim: String) -> void:
+	if not has_sprite():
+		return
+	_sprite.play(anim if _sprite.sprite_frames.has_animation(anim) else "idle")
+
+
+func get_animation() -> String:
+	return _sprite.animation if has_sprite() else ""
+
+
 ## `value / max_value` as 0 to 100, clamped; 0 when `max_value` is not positive.
 static func ratio_percent(value: int, max_value: int) -> float:
 	if max_value <= 0:
 		return 0.0
 	return clampf(100.0 * value / max_value, 0.0, 100.0)
+
+
+func _refresh_sprite() -> void:
+	var frames := MonsterSprites.frames_for(monster_id, sprites_dir) if monster_id != "" else null
+	_sprite.sprite_frames = frames
+	_sprite.visible = frames != null
+	_badge.visible = frames == null
+	if frames:
+		_sprite.play("idle")
