@@ -22,12 +22,17 @@ this contract and not in code.
 | `mode` | Game mode | `period` | Example | Kept score |
 | --- | --- | --- | --- | --- |
 | `well` | Well of Oblivion | `all` (V1: one endless leaderboard) | `all` | best floor reached |
-| `echo` | Daily Echo | the day, `YYYY-MM-DD` | `2026-11-28` | best of the day's attempts |
-| `titan_free` | Titan of the week, Free | ISO week, `YYYY-Www` | `2026-W48` | best attempt of the week |
-| `titan_balanced` | Titan of the week, Balanced | ISO week, `YYYY-Www` | `2026-W48` | best attempt of the week |
+| `echo` | Daily Echo | the game day, `YYYY-MM-DD` | `2026-11-28` | best of the day's 3 attempts (GDD §2) |
+| `titan_free` | Titan of the week, Free | ISO week of the game day, `YYYY-Www` | `2026-W48` | best attempt of the week |
+| `titan_balanced` | Titan of the week, Balanced | ISO week of the game day, `YYYY-Www` | `2026-W48` | best attempt of the week |
 
-- Periods follow **server time** (E6-4), in UTC. The reset hour of a day or week is a `config` value
-  (`period_reset_utc_hour`), not part of this contract.
+- Resets follow GDD §2: every day at **04:00 Europe/Paris**, every Monday at 04:00 Europe/Paris for the week.
+  The **game day** of an instant is the date, in Europe/Paris local time, of that instant minus 4 hours. Its
+  ISO week gives the week key, so a week starts on Monday at 04:00.
+- Europe/Paris is UTC+1, or UTC+2 from the last Sunday of March at 01:00 UTC to the last Sunday of October at
+  01:00 UTC (EU rule). The reset is therefore at 03:00 UTC in winter and 02:00 UTC in summer.
+- The instant used is **server time** (E6-4), never the phone's clock. The server computes the current
+  period the same way, with the `Europe/Paris` time zone of the database.
 - The seasonal Well (`well_season`, period `YYYY-MM`) is V2 and will come through a new contract PR.
 - One player has **one row per mode and period** in a leaderboard: their best score, with the team, power
   and attempt count of that best score.
@@ -190,18 +195,25 @@ or `ok` = false when there is none.
   request is sent.
 - Offline or on error, the last cached value is shown, with its `cached_at` time.
 - An `accepted` submission invalidates the cache of its `(mode, period)`.
-- The cache is kept on disk, so the last leaderboard shows after a restart without network.
+- The cache is kept on disk in `user://net/leaderboard_cache.json`, so the last leaderboard shows after a
+  restart without network.
 
 ### Offline upload queue
 
-- `ScoreService.submit` always goes through a queue saved on disk with the local save. It never fails and
-  never waits for the network.
+- `ScoreService.submit` always goes through a queue saved on disk in `user://net/score_queue.json`. It never
+  fails and never waits for the network.
 - The queue is sent in order (oldest first) on game start, when the network comes back, and after each new
   submission.
 - Retries follow §5. Backoff after a network or server error: 30 s, then doubled, capped at 10 min.
 - The queue holds at most 50 submissions; beyond that, the oldest one is dropped.
 - A submission is sent to the period written in it, even after the period has changed; the server decides
   (`period_closed`).
+
+### Files
+
+The queue and the cache are **separate files** under `user://net/`, written and read only by `core/net/`
+(plain JSON, UTF-8). They are **not part of `PlayerState`** (contract C3) nor of its encrypted save file.
+Losing them loses no progress: at worst, queued submissions are lost and leaderboards are fetched again.
 
 ## 8. Server side (for information)
 
