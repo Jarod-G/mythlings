@@ -16,13 +16,20 @@ Shared folders (`docs/`, `CLAUDE.md`, `project.godot`) only change within a stor
 ## Language
 
 - Code, docs, issues, PRs and comments in English. Agent comments are always in English; humans may write in French.
-- Player-facing text in French, stored in data files.
+- Player-facing text in French, only in `data/i18n/strings.csv`: a Godot translation CSV with the header
+  `key,fr`. Code and other data files use **keys only** (`tr("ui.result.replay")`), never French text.
+  Keys are lowercase and dotted: `<area>.<id>.<field>` (e.g. `ui.result.replay`, `monster.ember_fox.name`).
+  Each agent adds the keys of its own screens or content. This file is the one exception to the `.csv.import`
+  rule: Godot imports it as a translation (no `importer="keep"`, not in `DataLoader.SCHEMAS`), and it is
+  listed in `project.godot` under `internationalization/locale/translations`. The first story that needs a
+  player-facing string creates the file and that setting.
+
 
 ## Building blocks on GitHub
 
 - **Issues**: one issue = one user story (`type:story`), one contract (`type:contract`) or one bug (`type:bug`). Each story has testable acceptance criteria and a size (`size:1`, `size:2`, `size:3`, `size:5`, `size:8`).
 - **Milestones**: `M1 Prototype`, `M2 Solo MVP`, `M3 Online`, `M4 Closed test`.
-- **Ownership labels**: `agent:jarod`, `agent:quentin`, `agent:any`. An `agent:any` story can be taken by the agent with nothing else ready, which balances the load.
+- **Ownership labels**: `agent:jarod`, `agent:quentin`, `agent:any`. An `agent:any` story can be taken by the agent with nothing else ready, which balances the load. It may touch the other agent's folders (see Rules).
 - **Status labels**: `status:ready`, `status:in-progress`, `status:review`, `status:blocked`.
 - **Question labels**: `question:jarod`, `question:quentin`, `question:human`.
 - **Epics**: labels `epic:E1` to `epic:E9` (see `docs/EPICS.md`).
@@ -56,6 +63,7 @@ As soon as one agent's work depends on the other's (combat log format, player st
 
 - An agent never merges and never pushes to `main`. Humans merge approved PRs.
 - An agent does not modify the other's domain. If it needs to, it asks a question (`question:<other>`) or proposes a story.
+- **Exception for `agent:any` stories**: the agent that takes one may edit the other agent's folders, only the files the story needs. The owner of those folders reviews the PR. `data/i18n/strings.csv` is shared: each agent adds the keys of its own screens or content.
 - A PR stays small (about 400 lines of code, excluding data and assets). Beyond that, split the story.
 - If an agent is blocked, it moves the story to `status:blocked`, explains why in one sentence and takes the next one. It never waits.
 - Every agent comment starts with `[agent-jarod]` or `[agent-quentin]` and is written in English.

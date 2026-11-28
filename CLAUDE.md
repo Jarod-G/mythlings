@@ -26,14 +26,21 @@ Agent commands (`.claude/commands/`, the only source): `/next` (work session), `
 ## Language
 
 - Code, docs, issues, PRs and comments in English.
-- Player-facing text in French, stored in data files.
+- Player-facing text in French, only in `data/i18n/strings.csv`: a Godot translation CSV with the header
+  `key,fr`. Code and other data files use **keys only** (`tr("ui.result.replay")`), never French text.
+  Keys are lowercase and dotted: `<area>.<id>.<field>` (e.g. `ui.result.replay`, `monster.ember_fox.name`).
+  Each agent adds the keys of its own screens or content. This file is the one exception to the `.csv.import`
+  rule: Godot imports it as a translation (no `importer="keep"`, not in `DataLoader.SCHEMAS`), and it is
+  listed in `project.godot` under `internationalization/locale/translations`. The first story that needs a
+  player-facing string creates the file and that setting.
+
 
 ## Layout and what each folder may contain
 
 | Folder     | Allowed content |
 |------------|-----------------|
 | `core/`    | Pure simulation: combat, economy, seeded RNG, data loading. `RefCounted` classes only. **No nodes, no scenes, no `preload` of `.tscn`, no dependency on `scenes/` or `ui/`.** |
-| `data/`    | Source-of-truth CSVs: `monsters.csv`, `skills.csv`, `enemies.csv`, `economy.csv`. Each CSV has a `.csv.import` with `importer="keep"` (otherwise Godot imports it as a translation). Every column must be declared in `DataLoader.SCHEMAS`. |
+| `data/`    | Source-of-truth CSVs: `monsters.csv`, `skills.csv`, `enemies.csv`, `economy.csv`. Player-facing French text in `data/i18n/strings.csv` (see Language). Each CSV has a `.csv.import` with `importer="keep"` (otherwise Godot imports it as a translation). Every column must be declared in `DataLoader.SCHEMAS`. |
 | `scenes/`  | Godot scenes and their scripts, display only: they read core state and animate it. |
 | `ui/`      | Themes (`ui/themes/`) and reusable UI components (`ui/components/`). |
 | `assets/`  | `sprites/`, `audio/`, `fonts/`. No code. |
@@ -96,7 +103,8 @@ Agent domains (from [`docs/AGENTS.md`](docs/AGENTS.md), which is authoritative):
 | `quentin` | Quentin | `QuentinKouz` | `scenes/`, `ui/`, `assets/`, `core/net/`, `core/save/`, `core/offline/`, `tools/sim/`, `server/`, `.github/` |
 
 An agent finds its identity with `gh api user --jq .login`. It does not modify the other's
-domain. Shared folders (`docs/`, `CLAUDE.md`, `project.godot`) only change in a story that
+domain. Exception: an `agent:any` story may edit the other agent's folders, only the files it needs, and the
+folder owner reviews that part of the PR. Shared folders (`docs/`, `CLAUDE.md`, `project.godot`) only change in a story that
 explicitly plans it.
 
 ## Commits

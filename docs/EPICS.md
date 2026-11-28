@@ -7,10 +7,10 @@ The reference backlog. The `/plan-backlog` command turns it into GitHub issues. 
 | Milestone | Jarod (pts) | Quentin (pts) | any (pts) |
 | --- | --- | --- | --- |
 | M1 Prototype | 32 | 25 | 2 |
-| M2 Solo MVP | 38 | 37 | 7 |
+| M2 Solo MVP | 38 | 43 | 7 |
 | M3 Online | 22 | 19 | 3 |
 | M4 Closed test | 3 | 5 | 2 |
-| **Total** | **95** | **86** | **14** |
+| **Total** | **95** | **92** | **14** |
 
 ## Epics
 
@@ -47,12 +47,12 @@ The reference backlog. The `/plan-backlog` command turns it into GitHub issues. 
 | E1-6 | Data-driven effect engine (damage, heal, shield, stun, taunt, energy drain) | jarod | 8 | E1-3 |
 | E1-7 | Lineage synergies (bonuses at 2 and 4) | jarod | 3 | E1-3 |
 | E3-1 | 6 prototype monsters in the CSVs, within the power budget | jarod | 2 | E1-6 |
-| E2-1 | Combat scene that replays the log (x1, x2, x4, skip to result) | quentin | 5 | C1 |
-| E2-2 | Placement screen: drag above the finger, snapping, tap-tap, undo, targets ≥ 48 dp | quentin | 5 | C2 |
+| E2-1 | Combat scene that replays the log (x1, x2, x4, skip to result) | quentin | 5 | C1, E2-3 |
+| E2-2 | Placement screen: drag above the finger, snapping, tap-tap, undo, targets ≥ 48 dp | quentin | 5 | C1, C2, E2-3 |
 | E2-3 | Visual placeholders: colored shape + element icon, HP and energy bars | quentin | 2 | C2 |
-| E2-4 | Result screen + replay button | quentin | 2 | E2-1 |
-| E2-5 | Pre-combat orders UI | quentin | 2 | C1 |
-| E7-1 | Minimal flow: home → placement → combat → result | quentin | 3 | E2-4 |
+| E2-4 | Result screen + replay button | quentin | 2 | E1-3, E2-1 |
+| E2-5 | Pre-combat orders UI | quentin | 2 | C1, E2-2 |
+| E7-1 | Minimal flow: home → placement → combat → result | quentin | 3 | E1-3, E1-5, E2-2, E2-4, E2-5 |
 | E8-1 | Visual style guide: Lospec palette, free pixel font, Godot theme from a Kenney UI pack | quentin | 3 | — |
 | E9-1 | Headless mass simulator (N fights, CSV export) | quentin | 3 | E1-3 |
 
@@ -77,10 +77,13 @@ The reference backlog. The `/plan-backlog` command turns it into GitHub issues. 
 | E5-6 | Dailies and calendar screen | quentin | 2 | E5-5 |
 | E7-2 | 5-tab navigation bar + card-based home | quentin | 3 | E7-1 |
 | E7-3 | Grimoire: grid, silhouettes, monster sheet, visible Thread of Fate | quentin | 5 | C3 |
-| E7-4 | Monster screen: level, awakening, relics, talents | quentin | 5 | E4-4, E4-7 |
+| E7-4 | Monster screen: level + awakening | quentin | 3 | E4-4 |
+| E7-6 | Monster screen: relics + talents | quentin | 3 | E4-4, E4-7 |
+| E7-5 | Team screen: pick 5, bench | quentin | 3 | C3 |
 | E8-2 | Sprite import pipeline to SpriteFrames | quentin | 2 | C2 |
-| E8-3 | Shaders: hit flash, KO dissolve, synergy glow, Hollow palette | quentin | 3 | E2-1 |
+| E8-3 | Shaders: hit flash, KO dissolve, synergy glow, Hollow palette | quentin | 3 | E2-1, E1-7, E3-5 |
 | E8-4 | Sprite integration for the 24 monsters (PixelLab generation done by a human) | quentin | 5 | E8-2 |
+| E8-5 | SFX, music, vibration + sound/vibration toggles | quentin | 2 | — |
 | E3-3 | Grimoire texts and descriptions for the 24 monsters | any | 2 | E3-2 |
 | E5-5 | Daily quests and 28-day calendar (logic) | any | 3 | C3 |
 | E3-5 | Hidden links (adjacent pairs, bonus + lore) | any | 2 | E1-7 |
@@ -95,18 +98,18 @@ The reference backlog. The `/plan-backlog` command turns it into GitHub issues. 
 | E6-9 | Catch-up: weekly cap, Wind of the Ancients, reduced costs | jarod | 3 | E6-4 |
 | E9-4 | Genetic search for the dominant team per boss and affix | jarod | 5 | E6-7, E9-1 |
 | E6-1 | Anonymous auth and player profile | quentin | 3 | C4 |
-| E6-2 | `submit_score` Edge Function + plausibility check + rate limit | quentin | 5 | C4 |
-| E6-3 | Leaderboard screen: top 100, my rank, 5 min cache | quentin | 3 | C4 |
-| E6-4 | Server time and `config` (cap, reference rank) wired into the game | quentin | 2 | E6-1 |
-| E6-5 | Weekly GitHub Actions job: Titan/affix rotation, purge, keep project active | quentin | 2 | C4 |
+| E6-2 | `submit_score` Edge Function + plausibility check + rate limit | quentin | 5 | C4, E6-1 |
+| E6-3 | Leaderboard screen: top 100, my rank, 5 min cache | quentin | 3 | C4, E6-1, E6-2 |
+| E6-4 | Server time and `config` (cap, reference rank) wired into the game | quentin | 2 | E4-6, E5-5, E6-1 |
+| E6-5 | Weekly GitHub Actions job: Titan/affix rotation, purge, keep project active | quentin | 2 | C4, E6-7 |
 | E9-5 | Telemetry: monster usage rate in the top 100 | quentin | 2 | E6-3 |
-| E6-10 | Boss screen (Echo and Titan) | any | 3 | E6-6 |
+| E6-10 | Boss screen (Echo and Titan) | any | 3 | E6-6, E6-7 |
 
 ## M4 Closed test
 
 | ID | Story | Agent | Size | Depends on |
 | --- | --- | --- | --- | --- |
 | E9-8 | Balance patch #1 from telemetry | jarod | 3 | E9-5 |
-| E9-6 | Play Store listing, icon, screenshots | quentin | 2 | — |
+| E9-6 | Play Store listing, icon, screenshots | quentin | 2 | E8-1, E8-4 |
 | E9-7 | Signed release export + closed test rollout | quentin | 3 | E9-6 |
 | E3-4 | Story dialogue for chapters 1 and 2 | any | 2 | E3-2 |
