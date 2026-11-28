@@ -25,84 +25,97 @@ theme_override_constants/margin_top = 16
 theme_override_constants/margin_right = 16
 theme_override_constants/margin_bottom = 16
 
-[node name="Content" type="VBoxContainer" parent="Margin"]
+[node name="Scroll" type="ScrollContainer" parent="Margin"]
 layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Content" type="VBoxContainer" parent="Margin/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
 theme_override_constants/separation = 12
 
-[node name="Title" type="Label" parent="Margin/Content"]
+[node name="Title" type="Label" parent="Margin/Scroll/Content"]
 layout_mode = 2
 theme_type_variation = &"TitleLabel"
 text = "Style guide"
 
-[node name="ElementsTitle" type="Label" parent="Margin/Content"]
+[node name="ElementsTitle" type="Label" parent="Margin/Scroll/Content"]
 layout_mode = 2
 text = "Elements (reserved)"
 
-[node name="Elements" type="GridContainer" parent="Margin/Content"]
+[node name="Elements" type="GridContainer" parent="Margin/Scroll/Content"]
 unique_name_in_owner = true
 layout_mode = 2
 columns = 4
 
-[node name="UiTitle" type="Label" parent="Margin/Content"]
+[node name="Placeholders" type="GridContainer" parent="Margin/Scroll/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 8
+columns = 4
+
+[node name="UiTitle" type="Label" parent="Margin/Scroll/Content"]
 layout_mode = 2
 text = "Interface"
 
-[node name="UiColors" type="GridContainer" parent="Margin/Content"]
+[node name="UiColors" type="GridContainer" parent="Margin/Scroll/Content"]
 unique_name_in_owner = true
 layout_mode = 2
 columns = 4
 
-[node name="Panel" type="PanelContainer" parent="Margin/Content"]
+[node name="Panel" type="PanelContainer" parent="Margin/Scroll/Content"]
 layout_mode = 2
 
-[node name="Text" type="VBoxContainer" parent="Margin/Content/Panel"]
+[node name="Text" type="VBoxContainer" parent="Margin/Scroll/Content/Panel"]
 layout_mode = 2
 
-[node name="Default" type="Label" parent="Margin/Content/Panel/Text"]
+[node name="Default" type="Label" parent="Margin/Scroll/Content/Panel/Text"]
 layout_mode = 2
 text = "16 px: éèêàçù «Œ» 0123456789"
 
-[node name="Small" type="Label" parent="Margin/Content/Panel/Text"]
+[node name="Small" type="Label" parent="Margin/Scroll/Content/Panel/Text"]
 layout_mode = 2
 theme_type_variation = &"SmallLabel"
 text = "12 px: details, 12.4k"
 
-[node name="Hp" type="ProgressBar" parent="Margin/Content"]
+[node name="Hp" type="ProgressBar" parent="Margin/Scroll/Content"]
 custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
 theme_type_variation = &"HpBar"
 value = 70.0
 show_percentage = false
 
-[node name="Energy" type="ProgressBar" parent="Margin/Content"]
+[node name="Energy" type="ProgressBar" parent="Margin/Scroll/Content"]
 custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
 theme_type_variation = &"EnergyBar"
 value = 40.0
 show_percentage = false
 
-[node name="Buttons" type="HBoxContainer" parent="Margin/Content"]
+[node name="Buttons" type="HBoxContainer" parent="Margin/Scroll/Content"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Button" type="Button" parent="Margin/Content/Buttons"]
+[node name="Button" type="Button" parent="Margin/Scroll/Content/Buttons"]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Button"
 
-[node name="Disabled" type="Button" parent="Margin/Content/Buttons"]
+[node name="Disabled" type="Button" parent="Margin/Scroll/Content/Buttons"]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 size_flags_horizontal = 3
 disabled = true
 text = "Disabled"
 
-[node name="Spacer" type="Control" parent="Margin/Content"]
+[node name="Spacer" type="Control" parent="Margin/Scroll/Content"]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="Primary" type="Button" parent="Margin/Content"]
+[node name="Primary" type="Button" parent="Margin/Scroll/Content"]
 custom_minimum_size = Vector2(160, 48)
 layout_mode = 2
 size_flags_horizontal = 4
