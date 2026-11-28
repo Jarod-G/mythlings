@@ -1,0 +1,29 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://ui/components/monster_placeholder.gd" id="1_script"]
+[ext_resource type="Script" path="res://ui/components/element_badge.gd" id="2_badge"]
+[ext_resource type="Theme" path="res://ui/themes/main_theme.tres" id="3_theme"]
+
+[node name="MonsterPlaceholder" type="VBoxContainer"]
+custom_minimum_size = Vector2(48, 0)
+theme = ExtResource("3_theme")
+theme_override_constants/separation = 2
+script = ExtResource("1_script")
+
+[node name="Badge" type="Control" parent="."]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+script = ExtResource("2_badge")
+
+[node name="HpBar" type="ProgressBar" parent="."]
+custom_minimum_size = Vector2(48, 4)
+layout_mode = 2
+theme_type_variation = &"HpBar"
+value = 100.0
+show_percentage = false
+
+[node name="EnergyBar" type="ProgressBar" parent="."]
+custom_minimum_size = Vector2(48, 3)
+layout_mode = 2
+theme_type_variation = &"EnergyBar"
+show_percentage = false

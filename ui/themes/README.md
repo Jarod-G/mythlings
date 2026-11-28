@@ -78,6 +78,27 @@ godot --headless -s res://ui/themes/build_theme.gd
 
 `tests/ui/test_ui_theme.gd` fails if the `.tres` is out of date.
 
+## Element placeholders (E2-3)
+
+Until the sprites exist, a monster is a `ui/components/monster_placeholder.tscn`: an `ElementBadge`
+(frame + icon) above an HP bar and an energy bar. An element is always shown by three things together:
+its color, its 16×16 icon (`assets/sprites/icon_element_<element>.png`, contract C2) and its frame shape.
+
+| Element | Frame shape | Icon |
+| --- | --- | --- |
+| `flame` | triangle | flame |
+| `tide` | circle | waves |
+| `sylve` | pentagon | leaf |
+| `rock` | square | boulder |
+| `storm` | diamond | lightning bolt |
+| `frost` | hexagon | snowflake |
+| `light` | 8-point star | sun |
+| `mist` | shield | cloud |
+
+Each icon uses its element color, the outline `#181425` and shades that are not element colors (checked
+by `tests/ui/components/test_monster_placeholder.gd`). The bars take `set_hp(hp, max_hp)` and
+`set_energy(energy, max_energy)` straight from the combat log (C1) and show the ratio from 0 to 100.
+
 ## Pixel art
 
 - Nearest filter: project setting `rendering/textures/canvas_textures/default_texture_filter = Nearest`
