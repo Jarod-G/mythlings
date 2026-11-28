@@ -14,7 +14,8 @@ extends RefCounted
 ##
 ## Out of scope here: skill effects (E1-6) and pre-combat orders (E1-5). Until E1-6, an ultimate
 ## aimed at enemies deals one basic hit to every unit of its area (C2 shape), and an ultimate aimed
-## at allies has no effect yet. Levels are carried into the log but do not scale stats (E4-2).
+## at allies has no effect yet. A level scales HP, ATK and DEF
+## (`stat_growth_per_level`), never SPD.
 
 const BALANCE_IDS := {
 	"tick": "combat_tick",
@@ -24,6 +25,7 @@ const BALANCE_IDS := {
 	"energy_hit": "energy_per_hit_taken",
 	"defense_constant": "damage_defense_constant",
 	"damage_min": "damage_min",
+	"stat_growth": "stat_growth_per_level",
 }
 const STALKER_ROLE := "stalker"
 const OFFENSIVE_SIDE := "enemy"
@@ -40,6 +42,7 @@ var energy_basic := 0
 var energy_hit := 0
 var defense_constant := 0.0
 var damage_min := 0
+var stat_growth := 0.0
 
 var _loader: DataLoader
 var _catalog: MonsterCatalog
@@ -261,11 +264,12 @@ func _build_units(input: Dictionary) -> Array[CombatUnit]:
 			var definition := _definition(spec.get("source", "monsters"), spec["monster_id"])
 			if definition == null:
 				continue
-			var unit := CombatUnit.new(definition, _catalog.energy_max)
+			var level := int(spec["level"])
+			var unit := CombatUnit.new(definition.at_level(level, stat_growth), _catalog.energy_max)
 			unit.uid = "%s%d" % [CombatLogValidator.UID_PREFIX[side], i]
 			unit.side = side
 			unit.cell = Vector2i(int(spec["col"]), int(spec["row"]))
-			unit.level = int(spec["level"])
+			unit.level = level
 			units.append(unit)
 	return units
 

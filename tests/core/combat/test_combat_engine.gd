@@ -92,6 +92,31 @@ func test_spawns_come_first_with_full_hp_and_energy_max_from_data() -> void:
 	assert_eq(spawns[5]["monster_id"], "hollow_a")
 
 
+# --- levels ------------------------------------------------------------------------
+
+func test_levels_scale_hp_atk_and_def_but_not_spd() -> void:
+	var input := _regular_fight()
+	input["teams"]["player"][0]["level"] = 11  # blade_a x 1.5
+	input["teams"]["enemy"][0]["level"] = 3  # hollow_a x 1.1
+	var engine := _engine()
+	var combat_log := engine.simulate(input)
+	_assert_valid(engine, input, combat_log)
+	var spawns := _of_type(combat_log, "spawn")
+	assert_eq([spawns[0]["hp"], spawns[1]["hp"], spawns[5]["hp"]], [1500, 1500, 770])
+	var first: Dictionary = _of_type(combat_log, "action")[0]
+	assert_almost_eq(float(first["t"]), 0.9, 0.0001, "SPD does not scale")
+	# 200 x 1.5 ATK against hollow_a DEF 30 x 1.1: 300 x 300 / 333 = 270, mist/flame neutral.
+	assert_eq(first["actor"]["uid"], "p0")
+	assert_eq(first["targets"][0]["uid"], "e0")
+	assert_eq(_of_type(combat_log, "damage")[0]["amount"], 270)
+
+
+func test_level_growth_comes_from_data() -> void:
+	var input := _regular_fight()
+	input["teams"]["player"][0]["level"] = 11  # x 2 with 0.1 per level
+	assert_eq(_of_type(_engine("balance_alt.csv").simulate(input), "spawn")[0]["hp"], 2000)
+
+
 # --- action gauge ----------------------------------------------------------------
 
 func test_the_fastest_unit_acts_first() -> void:
@@ -246,7 +271,7 @@ func test_missing_balance_values_are_errors() -> void:
 		tables[table] = loader.parse_file(FIXTURES + table + ".csv", DataLoader.SCHEMAS[table])
 	tables["balance"] = {}
 	CombatEngine.new(loader, tables)
-	for id: String in ["combat_tick", "combat_time_limit", "energy_per_basic_attack", "energy_per_hit_taken"]:
+	for id: String in ["combat_tick", "combat_time_limit", "energy_per_basic_attack", "energy_per_hit_taken", "stat_growth_per_level"]:
 		assert_true(Array(loader.errors).any(func(e: String) -> bool: return e.contains(id)), id)
 
 
