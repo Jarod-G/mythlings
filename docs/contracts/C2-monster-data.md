@@ -7,8 +7,9 @@
 | Version | 1 |
 | Status | Draft — frozen once approved by Quentin's agent (see `docs/AGENTS.md`) |
 
-This contract fixes the columns of `data/monsters.csv` and `data/skills.csv`, the closed value sets they use,
-the identifier rules, and how monster sprites and element icons are named.
+This contract fixes the columns of `data/monsters.csv` and `data/skills.csv`, the display columns of
+`data/enemies.csv`, the closed value sets they use, the identifier rules, and how monster sprites and element
+icons are named.
 
 The CSVs currently in `data/` are placeholders from the project setup. E1-1 (#7) migrates them and
 `DataLoader.SCHEMAS` to this contract; E3-1 (#13) fills them.
@@ -17,6 +18,8 @@ The CSVs currently in `data/` are placeholders from the project setup. E1-1 (#7)
 
 - Every `id` (monster, skill, closed-set value) is ASCII `snake_case`: `^[a-z][a-z0-9_]*$`, unique in its
   table.
+- **Monster and enemy ids share one namespace**: an id is unique across `monsters.csv` and `enemies.csv`. The
+  `monster_id` of a contract C1 `spawn` event is therefore enough to find the row, whichever file it is in.
 - **An id is never renamed once published** (merged to `main`): saves, scores, sprites and replays point to it.
   A removed monster keeps its id reserved.
 - Ids are in English. **Display names and texts are in French**, in the `name`, `description` and `lore`
@@ -56,7 +59,6 @@ One row per monster.
 | `spd` | int | yes | Reference speed, > 0. |
 | `passive_id` | string | yes | Id of a `skills.csv` row with `kind` = `passive`. |
 | `ultimate_id` | string | yes | Id of a `skills.csv` row with `kind` = `ultimate`. |
-| `myth` | string | no (may be empty) | Snake_case id of the myth the monster comes from. Two adjacent monsters with the same `myth` form a hidden link (E3-5). Never shown as such in game. |
 | `description` | string | no (may be empty) | Short French text for the monster sheet (filled by E3-3). |
 | `lore` | string | no (may be empty) | French Grimoire entry (filled by E3-3). |
 
@@ -65,7 +67,26 @@ One row per monster.
 a core rule (E4-2, E4-4), not part of this contract: the UI reads the computed stats from the core, never
 recomputes them from the CSV.
 
-## 4. `data/skills.csv`
+Hidden links (pairs of monsters from the same myth, E3-5 #63) live in their own core-internal CSV defined by
+that story, not in `monsters.csv`.
+
+## 4. `data/enemies.csv`
+
+One row per enemy that is not a collectable monster (for example bosses). An opponent that is also a
+collectable monster uses its `monsters.csv` row. Only the columns the display reads are
+part of this contract; stats, phases and other combat columns are core-internal and added by the stories that
+need them (E5, E6).
+
+| Column | Type | Required | Allowed values / meaning |
+| --- | --- | --- | --- |
+| `id` | string | yes | Identifier (§1), unique across `monsters.csv` and `enemies.csv`. |
+| `name` | string | yes | French display name. |
+| `element` | string | yes | Element id (§2). |
+| `lineage` | string | yes | Lineage id (§2). |
+| `role` | string | yes | Role id (§2). |
+| `description` | string | no (may be empty) | Short French text. |
+
+## 5. `data/skills.csv`
 
 One row per skill (a passive or an ultimate). This file holds what the UI shows; the effect parameters
 (damage ratio, heal, shield, stun duration…) live in a core-internal file, `data/skill_effects.csv`, defined
@@ -80,7 +101,7 @@ by E1-6 (#12). The UI never reads that file.
 | `shape` | string | yes | Shape id (§2). The area to highlight; for a passive, the area of its effect. |
 | `description` | string | yes | French text shown to the player. |
 
-## 5. Data rules
+## 6. Data rules
 
 - Every column of a CSV is declared in `DataLoader.SCHEMAS` with its type; an unknown or missing column is a
   load error (`DataLoader.errors`).
@@ -88,7 +109,7 @@ by E1-6 (#12). The UI never reads that file.
 - Encoding UTF-8, comma separator, header on the first line, text containing a comma in double quotes.
 - An empty optional value is an empty string (never `null` or `-`).
 
-## 6. Assets
+## 7. Assets
 
 ### Monster sprites
 
@@ -96,7 +117,8 @@ by E1-6 (#12). The UI never reads that file.
 assets/sprites/monster_<id>_<anim>.png
 ```
 
-- `<id>`: the monster's `id` in `monsters.csv`.
+- `<id>`: the `id` in `monsters.csv` or `enemies.csv`. Enemies use the same pattern and the same
+  animation list.
 - `<anim>`, closed list:
 
 | `<anim>` | When | Loops |
