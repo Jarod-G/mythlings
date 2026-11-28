@@ -44,5 +44,6 @@
 			{"id": "use_ultimates", "progress": 9, "claimed": false}
 		]
 	},
-	"calendar": {"days": 5, "last_login_day": "2026-11-28"}
+	"calendar": {"days": 5, "last_login_day": "2026-11-28"},
+	"expeditions": {"last_collected_at": 1796076000}
 }

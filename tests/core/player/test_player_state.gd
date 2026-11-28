@@ -193,3 +193,31 @@ func test_set_team_refuses_an_invalid_team_and_keeps_the_old_one() -> void:
 	assert_eq(errors.size(), 1)
 	assert_eq(state.get_team().size(), 5)
 	assert_signal_not_emitted(state, "changed")
+
+
+# --- expeditions -------------------------------------------------------------
+
+func test_new_game_starts_expeditions_now() -> void:
+	assert_eq(PlayerState.new_game(NOW).get_expeditions_last_collected_at(), NOW)
+
+
+func test_mark_expeditions_collected_moves_forward_and_emits_changed() -> void:
+	var state := PlayerState.from_dict(example)
+	watch_signals(state)
+	state.mark_expeditions_collected(NOW + 3600)
+	assert_eq(state.get_expeditions_last_collected_at(), NOW + 3600)
+	assert_signal_emitted(state, "changed")
+
+
+func test_mark_expeditions_collected_never_goes_back() -> void:
+	var state := PlayerState.from_dict(example)
+	state.mark_expeditions_collected(NOW + 3600)
+	state.mark_expeditions_collected(NOW - 86400)  # clock set backwards
+	assert_eq(state.get_expeditions_last_collected_at(), NOW + 3600)
+
+
+func test_rejects_missing_or_negative_expeditions() -> void:
+	example["expeditions"]["last_collected_at"] = -1
+	assert_eq(_errors(example).size(), 1)
+	example.erase("expeditions")
+	assert_eq(_errors(example).size(), 1)

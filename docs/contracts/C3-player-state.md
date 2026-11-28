@@ -19,8 +19,9 @@ a valid state copied at the end of this document. `PlayerState.validate()` check
 - The state is a `Dictionary` with `String` keys, made only of JSON types. **Every number is an integer**
   (no float anywhere in the state).
 - Ids (monsters, talents, relic stats, quests) are ASCII `snake_case` ids from the data files (contract C2).
-- Times are **Unix timestamps in seconds** (`int`). Days are local dates `"YYYY-MM-DD"` in M2 (server dates
-  from M3), `""` when not set yet.
+- Times are **Unix timestamps in seconds** (`int`). A day is a **game day** `"YYYY-MM-DD"`: the date, in
+  Europe/Paris local time, of the instant minus 4 hours (daily reset at 04:00 Europe/Paris, GDD §2; same rule
+  as C4 §1). `""` when not set yet. The instant comes from the phone clock in M2 and from server time from M3.
 - A counter or balance is never negative.
 
 ## 2. Shape (version 1)
@@ -41,7 +42,8 @@ a valid state copied at the end of this document. `PlayerState.validate()` check
   "thread_of_fate": {"<monster_id>": <int>, ...},
   "team": [<team unit>, ...],
   "dailies": {"day": "<YYYY-MM-DD>", "quests": [<quest>, ...]},
-  "calendar": {"days": <int>, "last_login_day": "<YYYY-MM-DD>"}
+  "calendar": {"days": <int>, "last_login_day": "<YYYY-MM-DD>"},
+  "expeditions": {"last_collected_at": <int>}
 }
 ```
 
@@ -55,6 +57,7 @@ a valid state copied at the end of this document. `PlayerState.validate()` check
 | `team` | The team saved by the placement screen: 0 to 5 units, owned monsters, each once, one unit per cell. |
 | `dailies` | The day's quests (E5-5): `day` they were drawn for, and one entry per quest. |
 | `calendar` | 28-day login calendar: `days` = number of logins credited so far (never reset), `last_login_day` = day of the last credited login. What happens after day 28 belongs to E5-5. |
+| `expeditions` | `last_collected_at`: when the expedition gains were last collected (E4-6). `new_game` sets it to `now`, so the very first launch gives nothing. The bench is not stored: it is the owned monsters that are not in `team`. |
 
 `<owned monster>`:
 
@@ -97,14 +100,16 @@ All read methods return **copies**: changing what they return never changes the 
 | `get_thread_of_fate(monster_id)` | `int`, 0 if none |
 | `get_team()` | `Array` of `<team unit>` |
 | `get_dailies()`, `get_calendar()` | `Dictionary` |
+| `get_expeditions_last_collected_at()` | `int` timestamp |
 | `to_dict()` | the whole state, in the save format (§5) |
 | signal `changed` | emitted after every mutation |
 
-One mutation ships with this contract, for the placement screen (E2-2):
+Two mutations ship with this contract, for the placement screen (E2-2) and expeditions (E4-6):
 
 | Method | Does |
 | --- | --- |
 | `set_team(team, now)` | replaces the saved team if it is valid (§2 `<team unit>` rules); returns the list of violations, empty on success. Emits `changed` on success only. |
+| `mark_expeditions_collected(now)` | sets `last_collected_at` to `max(last_collected_at, now)` and emits `changed`. With elapsed time = `clamp(now − last_collected_at, 0, cap)`, a clock set backwards gives 0 and the same hours are never collected twice. |
 
 Static helpers:
 
@@ -122,7 +127,9 @@ XP and levels (E4-2), capture and Thread of Fate (E4-3), awakening and relics (E
 dailies and calendar (E5-5). Each mutation checks its rule, changes the
 state, then calls `_commit(now)`, which moves `updated_at` forward and emits `changed`.
 
-The display never writes the state directly and never calls a `_` method. The save (E4-1) listens to
+Expeditions (E4-6, `core/offline/`) compute the gains and credit them **only** through the core credit methods
+of E4-5 (currencies) and E4-2 (monster XP), then call `mark_expeditions_collected`; they never write the
+state. The display never writes the state directly and never calls a `_` method. The save (E4-1) listens to
 `changed` to save after every action.
 
 ## 4. Versions and migration
@@ -202,6 +209,7 @@ team, today's dailies and five calendar days.
 			{"id": "use_ultimates", "progress": 9, "claimed": false}
 		]
 	},
-	"calendar": {"days": 5, "last_login_day": "2026-11-28"}
+	"calendar": {"days": 5, "last_login_day": "2026-11-28"},
+	"expeditions": {"last_collected_at": 1796076000}
 }
 ```

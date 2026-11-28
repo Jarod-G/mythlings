@@ -56,6 +56,7 @@ static func new_game(now: int) -> PlayerState:
 		"team": [],
 		"dailies": {"day": "", "quests": []},
 		"calendar": {"days": 0, "last_login_day": ""},
+		"expeditions": {"last_collected_at": now},
 	})
 
 
@@ -148,6 +149,11 @@ static func validate(data: Dictionary) -> PackedStringArray:
 	if not calendar.is_empty():
 		_check_count(errors, "calendar.days", calendar.get("days"))
 		_check_day(errors, "calendar.last_login_day", calendar.get("last_login_day"))
+
+	var expeditions: Dictionary = _section(errors, data, "expeditions", TYPE_DICTIONARY)
+	if not expeditions.is_empty():
+		_check_keys(errors, "expeditions", expeditions, ["last_collected_at"])
+		_check_count(errors, "expeditions.last_collected_at", expeditions.get("last_collected_at"))
 	return errors
 
 
@@ -219,6 +225,11 @@ func get_calendar() -> Dictionary:
 	return _data["calendar"].duplicate(true)
 
 
+## When the expedition gains were last collected (E4-6). Elapsed time = now minus this, clamped.
+func get_expeditions_last_collected_at() -> int:
+	return _data["expeditions"]["last_collected_at"]
+
+
 ## Copy of the whole state, in the save format (C3 §5).
 func to_dict() -> Dictionary:
 	return _data.duplicate(true)
@@ -237,6 +248,13 @@ func set_team(team: Array, now: int) -> PackedStringArray:
 		_commit(now)
 	return errors
 
+
+
+## Marks the expedition gains as collected at `now` (E4-6). Never moves backwards, so a clock set
+## back gives no elapsed time and the same hours can never be collected twice.
+func mark_expeditions_collected(now: int) -> void:
+	_data["expeditions"]["last_collected_at"] = maxi(_data["expeditions"]["last_collected_at"], now)
+	_commit(now)
 
 # --- for core mutations ------------------------------------------------------
 
