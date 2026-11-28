@@ -6,11 +6,11 @@ Le backlog de référence. La commande `/plan-backlog` le transforme en issues G
 
 | Milestone | Jarod (pts) | Quentin (pts) | any (pts) |
 | --- | --- | --- | --- |
-| M1 Prototype | 29 | 25 | 2 |
-| M2 MVP solo | 35 | 37 | 5 |
+| M1 Prototype | 32 | 25 | 2 |
+| M2 MVP solo | 38 | 37 | 7 |
 | M3 En ligne | 22 | 19 | 3 |
 | M4 Test fermé | 3 | 5 | 2 |
-| **Total** | **89** | **86** | **12** |
+| **Total** | **95** | **86** | **14** |
 
 ## Epics
 
@@ -30,7 +30,7 @@ Le backlog de référence. La commande `/plan-backlog` le transforme en issues G
 
 | ID | Contrat | Propriétaire | Taille | Milestone | Contenu minimal |
 | --- | --- | --- | --- | --- | --- |
-| C1 | Journal de combat | jarod | 2 | M1 | Liste ordonnée d'événements horodatés (temps simulé) : `spawn`, `action`, `damage`, `heal`, `shield`, `status`, `energy`, `ultimate`, `death`, `end`. Chaque événement : acteur, cible(s), valeurs, case de grille. |
+| C1 | Entrée et journal de combat | jarod | 2 | M1 | Entrée : équipe de 5, placement sur la grille 2×3, ordres pré-combat par monstre. Journal : liste ordonnée d'événements horodatés (temps simulé) : `spawn`, `action`, `damage`, `heal`, `shield`, `status`, `energy`, `ultimate`, `death`, `end`. Chaque événement : acteur, cible(s), valeurs, case de grille. |
 | C2 | Données monstres et nommage des assets | jarod | 1 | M1 | Colonnes de `monsters.csv` et `skills.csv`, identifiants, et nommage `assets/sprites/monster_<id>_<anim>.png`. |
 | C3 | État du joueur (PlayerState) et sauvegarde | jarod | 2 | M2 | Structure de l'état (collection, niveaux, monnaies, compteurs de capture, quotidiennes), versionnage, API de lecture pour l'UI. |
 | C4 | API scores et classements | quentin | 2 | M3 | Payload envoyé à `submit_score`, réponses, lecture du top 100 et de « mon rang », règles de cache. |
@@ -45,12 +45,13 @@ Le backlog de référence. La commande `/plan-backlog` le transforme en issues G
 | E1-4 | Table des types (deux triangles, Lumière/Brume) et multiplicateurs | any | 2 | E1-1 |
 | E1-5 | Ordres pré-combat (priorité de cible, timing d'ultime) côté core | jarod | 3 | E1-3 |
 | E1-6 | Moteur d'effets piloté par les données (dégâts, soin, bouclier, étourdir, provocation, vol d'énergie) | jarod | 8 | E1-3 |
+| E1-7 | Synergies de lignées (bonus à 2 et à 4) | jarod | 3 | E1-3 |
 | E3-1 | 6 monstres de prototype dans les CSV, au budget de puissance | jarod | 2 | E1-6 |
 | E2-1 | Scène de combat qui rejoue le journal (x1, x2, x4, résultat direct) | quentin | 5 | C1 |
 | E2-2 | Écran de placement : drag au-dessus du doigt, aimantation, tap-tap, annuler, cibles ≥ 48 dp | quentin | 5 | C2 |
 | E2-3 | Placeholders visuels : forme colorée + icône d'élément, barres de PV et d'énergie | quentin | 2 | C2 |
 | E2-4 | Écran de résultat + bouton rejouer | quentin | 2 | E2-1 |
-| E2-5 | UI des ordres pré-combat | quentin | 2 | E2-2 |
+| E2-5 | UI des ordres pré-combat | quentin | 2 | C1 |
 | E7-1 | Enchaînement minimal : accueil → placement → combat → résultat | quentin | 3 | E2-4 |
 | E8-1 | Charte visuelle : palette Lospec, police pixel libre, thème Godot à partir d'un pack UI Kenney | quentin | 3 | — |
 | E9-1 | Simulateur headless de masse (N combats, export CSV) | quentin | 3 | E1-3 |
@@ -63,6 +64,7 @@ Le backlog de référence. La commande `/plan-backlog` le transforme en issues G
 | E4-3 | Capture par drop, Fil du destin, doublons → fragments | jarod | 3 | C3, E1-3 |
 | E4-4 | Éveil (étoiles) et reliques forgées | jarod | 5 | E4-2 |
 | E4-5 | Monnaies et `economy.csv` | jarod | 2 | C3 |
+| E4-7 | Talents (3 paliers, 1 choix parmi 3) | jarod | 3 | C3 |
 | E3-2 | Les 24 monstres du MVP (stats + kits) dans les CSV | jarod | 5 | E1-6 |
 | E5-1 | Campagne : 2 régions × 20 niveaux (données), étoiles, balayage limité à 30/jour | jarod | 5 | E4-3 |
 | E5-3 | Puits : étages 1 à 50 conçus à la main + Gardiens | jarod | 5 | E3-2 |
@@ -75,12 +77,13 @@ Le backlog de référence. La commande `/plan-backlog` le transforme en issues G
 | E5-6 | Écran des quotidiennes et du calendrier | quentin | 2 | E5-5 |
 | E7-2 | Barre de navigation 5 onglets + accueil en cartes | quentin | 3 | E7-1 |
 | E7-3 | Grimoire : grille, silhouettes, fiche monstre, Fil du destin visible | quentin | 5 | C3 |
-| E7-4 | Écran monstre : niveau, éveil, reliques, talents | quentin | 5 | E4-4 |
+| E7-4 | Écran monstre : niveau, éveil, reliques, talents | quentin | 5 | E4-4, E4-7 |
 | E8-2 | Pipeline d'import des sprites vers SpriteFrames | quentin | 2 | C2 |
 | E8-3 | Shaders : flash au coup, dissolution au KO, lueur de synergie, palette des Creux | quentin | 3 | E2-1 |
 | E8-4 | Intégration des sprites des 24 monstres (génération PixelLab faite par un humain) | quentin | 5 | E8-2 |
 | E3-3 | Textes du Grimoire et descriptions des 24 monstres | any | 2 | E3-2 |
 | E5-5 | Quêtes quotidiennes et calendrier 28 jours (logique) | any | 3 | C3 |
+| E3-5 | Liens cachés (paires adjacentes, bonus + lore) | any | 2 | E1-7 |
 
 ## M3 En ligne
 

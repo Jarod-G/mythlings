@@ -82,14 +82,14 @@ dans `.mcp.json` et lit l'exécutable dans la variable d'environnement `GODOT_PA
 ## Équipe
 
 - **Dev1 — Jarod** : core, gameplay, données.
-- **Dev2 — QuentinGUE** : CI, Android, Supabase, scènes et UI.
+- **Dev2 — Quentin** : CI, Android, Supabase, scènes et UI.
 
 Domaines des agents (repris de [`docs/AGENTS.md`](docs/AGENTS.md), qui fait foi) :
 
 | Agent | Dev | Login GitHub | Domaine principal |
 | --- | --- | --- | --- |
-| `jarod` | Jarod | `Jarod-G` | `core/` (sauf `core/net/`), `data/`, `tools/sim/`, tests du core |
-| `quentin` | Quentin | `<LOGIN-QUENTIN>` (à remplir) | `scenes/`, `ui/`, `assets/`, `core/net/`, `server/`, `.github/` |
+| `jarod` | Jarod | `Jarod-G` | `core/` (sauf `core/net/`, `core/save/`, `core/offline/`), `data/`, tests du core |
+| `quentin` | Quentin | `QuentinKouz` | `scenes/`, `ui/`, `assets/`, `core/net/`, `core/save/`, `core/offline/`, `tools/sim/`, `server/`, `.github/` |
 
 Un agent trouve son identité avec `gh api user --jq .login`. Il ne modifie pas le domaine de
 l'autre. Les dossiers partagés (`docs/`, `CLAUDE.md`, `project.godot`) ne changent que dans

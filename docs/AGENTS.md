@@ -6,8 +6,8 @@ Deux agents Claude Code travaillent en même temps, un sur le PC de chaque dev. 
 
 | Agent | Dev | Login GitHub | Domaine principal |
 | --- | --- | --- | --- |
-| `jarod` | Jarod | `Jarod-G` | `core/` (sauf `core/net/`), `data/`, `tools/sim/`, tests du core |
-| `quentin` | Quentin | `<LOGIN-QUENTIN>` (à remplir) | `scenes/`, `ui/`, `assets/`, `core/net/`, `server/`, `.github/` |
+| `jarod` | Jarod | `Jarod-G` | `core/` (sauf `core/net/`, `core/save/`, `core/offline/`), `data/`, tests du core |
+| `quentin` | Quentin | `QuentinKouz` | `scenes/`, `ui/`, `assets/`, `core/net/`, `core/save/`, `core/offline/`, `tools/sim/`, `server/`, `.github/` |
 
 Un agent trouve son identité avec `gh api user --jq .login`, puis cherche la ligne correspondante dans ce tableau.
 
