@@ -40,3 +40,17 @@ func _init(row: Dictionary) -> void:
 ## `balance.csv` by MonsterCatalog: {"hp", "atk", "def", "spd"} -> float.
 func budget_without_kit(weights: Dictionary) -> float:
 	return hp * weights["hp"] + atk * weights["atk"] + def * weights["def"] + spd * weights["spd"]
+
+
+## A definition from an `enemies.csv` row (contract C2): enemies have no rarity and no kit, so
+## they never cast an ultimate.
+static func from_enemy(row: Dictionary) -> MonsterDef:
+	var full := row.duplicate()
+	full["rarity"] = ""
+	full["passive_id"] = ""
+	full["ultimate_id"] = ""
+	return MonsterDef.new(full)
+
+
+func has_ultimate() -> bool:
+	return ultimate_id != ""

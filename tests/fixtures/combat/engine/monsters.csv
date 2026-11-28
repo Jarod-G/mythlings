@@ -1,0 +1,8 @@
+id,element,rarity,lineage,role,hp,atk,def,spd,passive_id,ultimate_id
+blade_a,flame,common,totem_beast,blade,1000,200,50,120,blade_a_passive,blade_a_ultimate
+guard_b,rock,common,colossus,guardian,1500,100,150,80,guard_b_passive,guard_b_ultimate
+stalker_c,storm,common,drac,stalker,800,180,40,110,stalker_c_passive,stalker_c_ultimate
+support_d,tide,common,sylph,support,900,90,60,100,support_d_passive,support_d_ultimate
+arc_e,light,common,wandering_spirit,arcanist,850,170,50,90,arc_e_passive,arc_e_ultimate
+twin,mist,common,totem_beast,blade,1000,150,50,100,twin_passive,twin_ultimate
+wall,frost,common,colossus,guardian,100000,1,1000,50,wall_passive,wall_ultimate

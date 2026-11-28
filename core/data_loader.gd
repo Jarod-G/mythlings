@@ -144,9 +144,13 @@ func _convert(raw: String, type: int) -> Variant:
 		TYPE_STRING:
 			return raw
 		TYPE_INT:
-			return raw.to_int() if raw.is_valid_int() else null
+			if raw.is_valid_int():
+				return raw.to_int()
+			return null
 		TYPE_FLOAT:
-			return raw.to_float() if raw.is_valid_float() else null
+			if raw.is_valid_float():
+				return raw.to_float()
+			return null
 		TYPE_BOOL:
 			var lower := raw.to_lower()
 			if lower == "true":
