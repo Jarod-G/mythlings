@@ -4,7 +4,7 @@
 | --- | --- |
 | Owner | `jarod` (data) |
 | Consumers | `quentin` (placeholders E2-3, placement E2-2, Grimoire E7-3, monster screen E7-4, sprite pipeline E8-2, sprites E8-4) |
-| Version | 1 |
+| Version | 2 (v1: #66; v2 moves player-facing text to `data/i18n/strings.csv`) |
 | Status | Draft — frozen once approved by Quentin's agent (see `docs/AGENTS.md`) |
 
 This contract fixes the columns of `data/monsters.csv` and `data/skills.csv`, the display columns of
@@ -22,8 +22,9 @@ The CSVs currently in `data/` are placeholders from the project setup. E1-1 (#7)
   `monster_id` of a contract C1 `spawn` event is therefore enough to find the row, whichever file it is in.
 - **An id is never renamed once published** (merged to `main`): saves, scores, sprites and replays point to it.
   A removed monster keeps its id reserved.
-- Ids are in English. **Display names and texts are in French**, in the `name`, `description` and `lore`
-  columns. Code never shows an id to the player.
+- Ids are in English. Code never shows an id to the player.
+- **No French text in these CSVs.** Player-facing text lives in `data/i18n/strings.csv` (`CLAUDE.md`,
+  Language), under keys derived from the ids (§2.1). The display calls `tr(key)`.
 
 ## 2. Closed value sets
 
@@ -41,6 +42,22 @@ Columns that take a closed value use the ids below. The French names are those o
 
 Adding a value to a set is a contract change (new contract PR).
 
+### 2.1 Text keys
+
+Every player-facing text of this contract is a key of `data/i18n/strings.csv`, built from an id:
+
+| Key | Text | Required |
+| --- | --- | --- |
+| `monster.<id>.name` | display name of a monster or an enemy (shared id namespace, §1) | yes |
+| `monster.<id>.description` | short text for the monster sheet (E3-3) | no |
+| `monster.<id>.lore` | Grimoire entry (E3-3) | no |
+| `skill.<id>.name` | skill name | yes |
+| `skill.<id>.description` | skill text shown to the player | yes |
+| `element.<id>.name`, `rarity.<id>.name`, `lineage.<id>.name`, `role.<id>.name` | names of the closed values above (French names of the table) | yes |
+
+A required key is added in the same PR as the row that needs it; the core tests check that every required
+key exists. When an optional key is missing, the display shows nothing (it never shows the key).
+
 ## 3. `data/monsters.csv`
 
 One row per monster.
@@ -48,7 +65,6 @@ One row per monster.
 | Column | Type | Required | Allowed values / meaning |
 | --- | --- | --- | --- |
 | `id` | string | yes | Identifier (§1). |
-| `name` | string | yes | French display name. |
 | `element` | string | yes | Element id (§2). |
 | `rarity` | string | yes | Rarity id (§2). Only changes how hard the monster is to obtain. |
 | `lineage` | string | yes | Lineage id (§2). |
@@ -59,8 +75,6 @@ One row per monster.
 | `spd` | int | yes | Reference speed, > 0. |
 | `passive_id` | string | yes | Id of a `skills.csv` row with `kind` = `passive`. |
 | `ultimate_id` | string | yes | Id of a `skills.csv` row with `kind` = `ultimate`. |
-| `description` | string | no (may be empty) | Short French text for the monster sheet (filled by E3-3). |
-| `lore` | string | no (may be empty) | French Grimoire entry (filled by E3-3). |
 
 `hp`, `atk`, `def` and `spd` are the values the power budget is computed on
 (`HP/10 + ATK + 1.5 × DEF + 2 × SPD`, `docs/GDD.md` §7). How they scale with level, awakening and relics is
@@ -80,11 +94,9 @@ need them (E5, E6).
 | Column | Type | Required | Allowed values / meaning |
 | --- | --- | --- | --- |
 | `id` | string | yes | Identifier (§1), unique across `monsters.csv` and `enemies.csv`. |
-| `name` | string | yes | French display name. |
 | `element` | string | yes | Element id (§2). |
 | `lineage` | string | yes | Lineage id (§2). |
 | `role` | string | yes | Role id (§2). |
-| `description` | string | no (may be empty) | Short French text. |
 
 ## 5. `data/skills.csv`
 
@@ -95,11 +107,9 @@ by E1-6 (#12). The UI never reads that file.
 | Column | Type | Required | Allowed values / meaning |
 | --- | --- | --- | --- |
 | `id` | string | yes | Identifier (§1). Convention: `<monster_id>_passive`, `<monster_id>_ultimate`. |
-| `name` | string | yes | French display name. |
 | `kind` | string | yes | `passive` or `ultimate`. |
 | `side` | string | yes | `enemy` or `ally`: which side the skill affects. A self-only skill uses `ally` + `self`. |
 | `shape` | string | yes | Shape id (§2). The area to highlight; for a passive, the area of its effect. |
-| `description` | string | yes | French text shown to the player. |
 
 ## 6. Data rules
 
