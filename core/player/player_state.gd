@@ -267,16 +267,38 @@ func add_monster_xp(monster_id: String, amount: int, now: int) -> bool:
 	return true
 
 
-## Raises an owned monster by one level, paying the XP and gold of `leveling` (E4-2). `cap` is the
-## current level cap (`Leveling.level_cap`). Returns the reasons it was refused; nothing changes
-## unless the list is empty.
-func level_up(monster_id: String, leveling: Leveling, cap: int, now: int) -> PackedStringArray:
+## The XP of a won fight: `monster_xp` maps each rewarded monster id to its XP. Each monster gets
+## its XP and the Storyteller gets the team total, even for a monster at its level cap. Returns the
+## reasons it was refused; nothing changes unless the list is empty.
+func grant_win_xp(monster_xp: Dictionary, leveling: Leveling, now: int) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	if monster_xp.is_empty():
+		errors.append("no monster to reward")
+	for monster_id: String in monster_xp:
+		if not owns(monster_id) or monster_xp[monster_id] <= 0:
+			errors.append("cannot give %d xp to \"%s\"" % [monster_xp[monster_id], monster_id])
+	if not errors.is_empty():
+		return errors
+	var total := 0
+	for monster_id: String in monster_xp:
+		_data["monsters"][monster_id]["xp"] += monster_xp[monster_id]
+		total += monster_xp[monster_id]
+	_gain_storyteller_xp(total, leveling)
+	_commit(now)
+	return errors
+
+
+## Raises an owned monster by one level, paying the XP and gold of `leveling` (E4-2). `weekly_cap`
+## comes from `Leveling.level_cap`; the Storyteller Rank may cap lower (`Leveling.max_level`).
+## Returns the reasons it was refused; nothing changes unless the list is empty.
+func level_up(monster_id: String, leveling: Leveling, weekly_cap: int, now: int) -> PackedStringArray:
 	if not owns(monster_id):
 		return PackedStringArray(["unknown monster \"%s\"" % monster_id])
 	var monster: Dictionary = _data["monsters"][monster_id]
 	var level: int = monster["level"]
-	if level >= mini(cap, LEVEL_MAX):
-		return PackedStringArray(["level %d is at the level cap %d" % [level, mini(cap, LEVEL_MAX)]])
+	var cap := leveling.max_level(weekly_cap, get_storyteller_rank())
+	if level >= cap:
+		return PackedStringArray(["level %d is at the level cap %d" % [level, cap]])
 	var errors: PackedStringArray = []
 	var xp_cost := leveling.xp_to_next(level)
 	var gold_cost := leveling.gold_to_next(level)
@@ -293,18 +315,12 @@ func level_up(monster_id: String, leveling: Leveling, cap: int, now: int) -> Pac
 	return errors
 
 
-## Adds Storyteller XP and raises the rank as many times as it allows; the rest carries over.
-## Returns the number of ranks gained (0, with no change, when amount <= 0).
+## Adds Storyteller XP (quest rewards, E5-5) and raises the rank as many times as it allows; the
+## rest carries over. Returns the number of ranks gained (0, with no change, when amount <= 0).
 func add_storyteller_xp(amount: int, leveling: Leveling, now: int) -> int:
 	if amount <= 0:
 		return 0
-	var storyteller: Dictionary = _data["storyteller"]
-	storyteller["xp"] += amount
-	var gained := 0
-	while storyteller["xp"] >= leveling.rank_xp_to_next(storyteller["rank"]):
-		storyteller["xp"] -= leveling.rank_xp_to_next(storyteller["rank"])
-		storyteller["rank"] += 1
-		gained += 1
+	var gained := _gain_storyteller_xp(amount, leveling)
 	_commit(now)
 	return gained
 
@@ -317,6 +333,17 @@ func _commit(now: int) -> void:
 
 
 # --- internals ---------------------------------------------------------------
+
+func _gain_storyteller_xp(amount: int, leveling: Leveling) -> int:
+	var storyteller: Dictionary = _data["storyteller"]
+	storyteller["xp"] += amount
+	var gained := 0
+	while storyteller["xp"] >= leveling.rank_xp_to_next(storyteller["rank"]):
+		storyteller["xp"] -= leveling.rank_xp_to_next(storyteller["rank"])
+		storyteller["rank"] += 1
+		gained += 1
+	return gained
+
 
 ## One migration step, from `data.version` to `data.version + 1`. Add one `match` branch per
 ## version bump; never edit an existing branch (C3 §4).

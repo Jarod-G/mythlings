@@ -1,4 +1,13 @@
 id,value,description
+level_xp_base,100,XP needed from level n to n + 1 = base x growth^n (GDD 6 / E4-2).
+level_xp_growth,1.12,Growth of the XP needed per level (GDD E4-2: 1.12).
+level_gold_base,20,Gold paid from level n to n + 1 = base x growth^n (decision on #22).
+level_gold_growth,1.12,Growth of the gold cost per level (decision on #22).
+level_cap_start,30,Weekly level cap at launch (GDD 6).
+level_cap_weekly_step,2,Weekly level cap gained each week after launch (GDD 6).
+level_cap_rank_offset,10,Max monster level = min(weekly cap; offset + Storyteller Rank) (decision on #22).
+storyteller_xp_base,200,Storyteller XP from rank r to r + 1 = base x growth^r (decision on #22).
+storyteller_xp_growth,1.1,Growth of the Storyteller XP per rank (decision on #22).
 budget_weight_hp,0.1,Power budget weight of one HP point (GDD 7: HP/10).
 budget_weight_atk,1,Power budget weight of one ATK point.
 budget_weight_def,1.5,Power budget weight of one DEF point.
