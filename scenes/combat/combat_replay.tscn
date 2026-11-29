@@ -1,0 +1,130 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/combat/combat_replay.gd" id="1_script"]
+[ext_resource type="Theme" path="res://ui/themes/main_theme.tres" id="2_theme"]
+
+[node name="CombatReplay" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_script")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0941176, 0.0784314, 0.145098, 1)
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="Layout" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TopBar" type="HBoxContainer" parent="Margin/Layout"]
+layout_mode = 2
+
+[node name="SpeedButton" type="Button" parent="Margin/Layout/TopBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 48)
+layout_mode = 2
+text = "x1"
+
+[node name="Spacer" type="Control" parent="Margin/Layout/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="SkipButton" type="Button" parent="Margin/Layout/TopBar"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+
+[node name="EnemyGrid" type="GridContainer" parent="Margin/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 4
+columns = 3
+
+[node name="Cell0" type="CenterContainer" parent="Margin/Layout/EnemyGrid"]
+custom_minimum_size = Vector2(100, 96)
+layout_mode = 2
+
+[node name="Cell1" type="CenterContainer" parent="Margin/Layout/EnemyGrid"]
+custom_minimum_size = Vector2(100, 96)
+layout_mode = 2
+
+[node name="Cell2" type="CenterContainer" parent="Margin/Layout/EnemyGrid"]
+custom_minimum_size = Vector2(100, 96)
+layout_mode = 2
+
+[node name="Cell3" type="CenterContainer" parent="Margin/Layout/EnemyGrid"]
+custom_minimum_size = Vector2(100, 96)
+layout_mode = 2
+
+[node name="Cell4" type="CenterContainer" parent="Margin/Layout/EnemyGrid"]
+custom_minimum_size = Vector2(100, 96)
+layout_mode = 2
+
+[node name="Cell5" type="CenterContainer" parent="Margin/Layout/EnemyGrid"]
+custom_minimum_size = Vector2(100, 96)
+layout_mode = 2
+
+[node name="ResultLabel" type="Label" parent="Margin/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"TitleLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PlayerGrid" type="GridContainer" parent="Margin/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 4
+columns = 3
+
+[node name="Cell0" type="CenterContainer" parent="Margin/Layout/PlayerGrid"]
+custom_minimum_size = Vector2(100, 96)
+layout_mode = 2
+
+[node name="Cell1" type="CenterContainer" parent="Margin/Layout/PlayerGrid"]
+custom_minimum_size = Vector2(100, 96)
+layout_mode = 2
+
+[node name="Cell2" type="CenterContainer" parent="Margin/Layout/PlayerGrid"]
+custom_minimum_size = Vector2(100, 96)
+layout_mode = 2
+
+[node name="Cell3" type="CenterContainer" parent="Margin/Layout/PlayerGrid"]
+custom_minimum_size = Vector2(100, 96)
+layout_mode = 2
+
+[node name="Cell4" type="CenterContainer" parent="Margin/Layout/PlayerGrid"]
+custom_minimum_size = Vector2(100, 96)
+layout_mode = 2
+
+[node name="Cell5" type="CenterContainer" parent="Margin/Layout/PlayerGrid"]
+custom_minimum_size = Vector2(100, 96)
+layout_mode = 2
