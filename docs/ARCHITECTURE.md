@@ -53,6 +53,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `net/player_account.gd` | `PlayerAccount` | Owner: quentin. Anonymous Supabase account: sign up, session on disk, refresh, profile row. Takes its transport. |
 | `net/score_service.gd` | `ScoreService` | Owner: quentin. Ranked scores to `submit_score` through a queue saved on disk (C4 §4–7). |
 | `net/leaderboard_cache.gd` | `LeaderboardCache` | Owner: quentin. Last leaderboard reads on disk, fresh for 5 minutes; used by `ScoreService.fetch_top` / `fetch_my_rank`. |
+| `net/titan_ranks.gd` | `TitanRanks` | Owner: quentin. Claims finished Titan weeks with the server rank (`my_rank`) through `Titan.claim_rank`. |
 | `net/update_check.gd` | `UpdateCheck` | Owner: quentin. Test builds: is a newer APK published (`build_info.json` against the release `version.json`)? |
 | `net/pseudo_rules.gd` | `PseudoRules` | Owner: quentin. What a player name may be (`pseudo_blocklist.csv`), as the server checks it. |
 | `net/player_profile.gd` | `PlayerProfile` | Owner: quentin. The leaderboard name, kept on the phone and sent to `players.pseudo`. |

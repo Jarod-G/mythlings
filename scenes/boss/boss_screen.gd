@@ -20,6 +20,9 @@ var _titan: Titan
 var _unlocks: UnlockRules
 var _state: PlayerState
 var _cards := {}  # boss -> {"info": Label, "button": Button}
+## A rank reward is being claimed: no Titan fight before it is.
+var _claiming := false
+var _rewards := PackedStringArray()
 
 @onready var _title: Label = %Title
 @onready var _hint: Label = %Hint
@@ -50,11 +53,43 @@ func show_state(state: PlayerState) -> void:
 	var complete := state.get_team().size() == CombatLogValidator.PLAYER_TEAM_SIZE
 	_show_card(ECHO, _echo_text(day), _echo.is_open(state) and _echo.attempts_left(state, day) > 0
 			and complete)
-	_show_card(TITAN, _titan_text(day), _titan.is_open(state)
+	_show_card(TITAN, _titan_text(day), not _claiming and _titan.is_open(state)
 			and _titan.attempts_left(state, day) > 0 and complete)
+	%Rewards.text = "\n".join(_rewards)
+	%Rewards.visible = not _rewards.is_empty()
 	_hint.text = "" if complete else (tr("ui.well.need_team")
 			% CombatLogValidator.PLAYER_TEAM_SIZE)
 	_hint.visible = not complete
+
+
+## Holds the Titan button while the finished weeks are claimed.
+func set_claiming(claiming: bool) -> void:
+	_claiming = claiming
+	if _state:
+		show_state(_state)
+
+
+## Tells the rank rewards just paid (entries of `TitanRanks.claim`).
+func show_rewards(paid: Array[Dictionary]) -> void:
+	for entry in paid:
+		_rewards.append(tr("ui.boss.rank_reward") % [entry["rank"], entry["total"],
+				entry["scales"], entry["mist_shards"]])
+	if _state:
+		show_state(_state)
+
+
+## The monsters that cannot fight the Titan today.
+func exhausted() -> PackedStringArray:
+	return _titan.exhausted(_state, GameDay.of(clock.call()))
+
+
+## The rules of the Titan, to claim its ranks with.
+func get_titan_rules() -> Titan:
+	return _titan
+
+
+func get_rewards_text() -> String:
+	return %Rewards.text
 
 
 ## One attempt against `boss` with `team` (C1 units). Returns the result of `Echo.fight` or
@@ -122,4 +157,8 @@ func _titan_text(day: String) -> String:
 	var progress := _state.get_titan()
 	var best: int = progress["best"] if progress["week"] == Titan.week_of(day) else 0
 	lines.append(tr("ui.boss.best") % NumberFormat.compact(best))
+	var tired := Array(_titan.exhausted(_state, day))
+	if not tired.is_empty():
+		lines.append(tr("ui.boss.exhausted") % ", ".join(tired.map(
+				func(id: String) -> String: return tr("monster.%s.name" % id))))
 	return "\n".join(lines)

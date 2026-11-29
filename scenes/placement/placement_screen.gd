@@ -13,6 +13,7 @@ signal team_confirmed(team: Array[Dictionary])
 const CELL_SIZE := Vector2(96, 88)
 const BENCH_SLOT_SIZE := Vector2(56, 56)
 const GAP := 8
+const EXHAUSTED_TINT := Color(1, 1, 1, 0.35)
 
 var board := PlacementBoard.new()
 
@@ -50,9 +51,11 @@ func _ready() -> void:
 
 
 ## Starts a placement with `roster` (C1 units without a cell, e.g. {"monster_id", "level"}).
-## `elements` maps monster_id -> element id, for the badges.
-func setup(roster: Array[Dictionary], elements: Dictionary = {}) -> void:
-	board = PlacementBoard.new(roster)
+## `elements` maps monster_id -> element id, for the badges. The `exhausted` monsters (E6-11) are
+## greyed on the bench and cannot be placed.
+func setup(roster: Array[Dictionary], elements: Dictionary = {},
+		exhausted: PackedStringArray = []) -> void:
+	board = PlacementBoard.new(roster, exhausted)
 	_elements = elements
 	_selected = -1
 	for slot in _bench:
@@ -62,6 +65,11 @@ func setup(roster: Array[Dictionary], elements: Dictionary = {}) -> void:
 		var slot := _make_slot(-1, i, BENCH_SLOT_SIZE)
 		_bench_row.add_child(slot)
 		_bench.append(slot)
+		if board.is_blocked(i):
+			slot.modulate = EXHAUSTED_TINT
+	var tired := range(roster.size()).any(board.is_blocked)
+	%Notice.visible = tired
+	%Notice.text = tr("ui.placement.exhausted") if tired else ""
 	_refresh()
 
 
@@ -71,6 +79,10 @@ func get_cell(row: int, col: int) -> PlacementSlot:
 
 func get_bench_slot(index: int) -> PlacementSlot:
 	return _bench[index]
+
+
+func get_notice_text() -> String:
+	return %Notice.text
 
 
 func get_undo_button() -> Button:
@@ -107,7 +119,7 @@ func set_order(key: String, value: String) -> void:
 ## Tap-tap: the first tap picks a monster, the second one puts it on a cell (or back on the bench).
 func tap(slot: PlacementSlot) -> void:
 	if _selected == -1:
-		if slot.index >= 0:
+		if slot.index >= 0 and not board.is_blocked(slot.index):
 			_selected = slot.index
 		_refresh()
 		return
