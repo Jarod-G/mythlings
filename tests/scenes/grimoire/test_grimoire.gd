@@ -75,7 +75,9 @@ func test_the_sheet_of_an_owned_monster() -> void:
 	assert_true(sheet.are_skills_shown())
 	assert_eq(sheet.get_passive_button().text, "Passif : Pelage ardent")
 	assert_string_starts_with(sheet.get_ultimate_button().text, "Ultime : ")
-	assert_eq(sheet.get_story_text(), "Un renard dont la queue garde la chaleur des vieux contes.")
+	assert_eq(sheet.get_subtitle_text(), "Un renard dont la queue garde la chaleur des vieux contes.")
+	assert_eq(sheet.get_story_text(), tr("monster.ember_fox.grimoire"))
+	assert_string_starts_with(sheet.get_story_text(), "Les anciens")
 	assert_false(sheet.get_portrait().is_silhouette())
 
 

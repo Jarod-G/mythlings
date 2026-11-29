@@ -200,6 +200,7 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | Stats on a sheet are the monster's current ones (level, awakening, relics, stat talents), computed by the core in fight order. | #37 |
 | A skill's description shows when its button is held; a monster without a Grimoire text yet shows a blank page line. | #37 |
 | Numbers are exact below 10 000, then rounded to one decimal with k, M, B. | #37 |
+| The sheet shows the description as a subtitle under the name and the Grimoire entry in the body, both only once owned. | #156 |
 
 ## Team screen
 
