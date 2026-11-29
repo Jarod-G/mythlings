@@ -13,6 +13,12 @@ const SOURCE: PackedStringArray = [
 	"262b44", "181425", "ff0044", "68386c", "b55088", "f6757a", "e8b796", "c28569",
 ]
 
+## The interface colors of palette A (human choice, E10-14), outside Endesga 32.
+const PALETTE_A: PackedStringArray = [
+	"1c1714", "2b211c", "3a2c24", "6b5646", "c9b89a", "f6ead2", "e8a33d", "3a2417", "6f9a5b",
+	"24331d", "f3d08a", "120e0c", "d4566a", "c9a35b", "4a1a22",
+]
+
 ## One reserved color per element id (ids from contract C2).
 const ELEMENTS := {
 	"flame": Color("e43b44"),
@@ -26,30 +32,31 @@ const ELEMENTS := {
 }
 
 ## Interface colors. None of them is an element color.
-const BACKGROUND := Color("181425")
-const PANEL := Color("262b44")
-const PANEL_LIGHT := Color("3a4466")
-const MUTED := Color("5a6988")
-const TEXT_DIM := Color("8b9bb4")
-const TEXT := Color("c0cbdc")
-## Jewel buttons (E10-11): amethyst primary, sapphire secondary, moss confirm, crimson danger.
-const PRIMARY := Color("68386c")
-const PRIMARY_TEXT := Color("ead4aa")
-const SECONDARY := Color("124e89")
-const CONFIRM := Color("265c42")
-const DEEP := Color("193c3e")
+const BACKGROUND := Color("1c1714")
+const PANEL := Color("2b211c")
+const PANEL_LIGHT := Color("3a2c24")
+const MUTED := Color("6b5646")
+const TEXT_DIM := Color("c9b89a")
+const TEXT := Color("f6ead2")
+## Palette A "Candle and moss" (E10-14): amber primary, moss secondary and confirm, rose danger.
+const PRIMARY := Color("e8a33d")
+const PRIMARY_TEXT := Color("3a2417")
+const SECONDARY := Color("6f9a5b")
+const CONFIRM := Color("6f9a5b")
+const DEEP := Color("24331d")
 ## Rewards, titles and highlights.
-const GOLD := Color("e4a672")
+const GOLD := Color("f3d08a")
 ## Dark stroke around buttons and text.
-const OUTLINE := Color("181425")
+const OUTLINE := Color("120e0c")
 const HP := Color("3e8948")
 const ENERGY := Color("e4a672")
-const DANGER := Color("a22633")
+const DANGER := Color("d4566a")
 ## Grimoire frames (E10-1): candle-gold border, parchment accent, dark edges under buttons.
-const FRAME := Color("c28569")
-const PARCHMENT := Color("ead4aa")
-const EDGE := Color("3e2731")
-const PRIMARY_EDGE := Color("3e2731")
+const FRAME := Color("c9a35b")
+const PARCHMENT := Color("f6ead2")
+const EDGE := Color("3a2417")
+const PRIMARY_EDGE := Color("3a2417")
+const DANGER_EDGE := Color("4a1a22")
 ## Combat effects (E8-3): the synergy pulse and the tint of a Hollow.
 const GLOW := Color("fee761")
 const HOLLOW := Color("68386c")
@@ -73,6 +80,7 @@ const UI := {
 	"parchment": PARCHMENT,
 	"edge": EDGE,
 	"primary_edge": PRIMARY_EDGE,
+	"danger_edge": DANGER_EDGE,
 	"secondary": SECONDARY,
 	"confirm": CONFIRM,
 	"deep": DEEP,
