@@ -11,7 +11,7 @@ extends RefCounted
 signal changed
 
 ## Current version of the state shape. Bump it, with a migration, in a contract PR (C3 §4).
-const VERSION := 1
+const VERSION := 2
 
 const CURRENCIES: Array[String] = ["gold", "scales", "mist_shards", "awakening_shards"]
 const ELEMENTS: Array[String] = ["flame", "tide", "sylve", "rock", "storm", "frost", "light", "mist"]
@@ -19,6 +19,7 @@ const ELEMENTS: Array[String] = ["flame", "tide", "sylve", "rock", "storm", "fro
 const LEVEL_MIN := 1
 const LEVEL_MAX := 60
 const STARS_MAX := 5
+const LEVEL_STARS_MAX := 3
 const RELIC_SLOTS := 2
 const RELIC_PLUS_MAX := 10
 const TALENT_TIERS := 3
@@ -57,6 +58,8 @@ static func new_game(now: int) -> PlayerState:
 		"dailies": {"day": "", "quests": []},
 		"calendar": {"days": 0, "last_login_day": ""},
 		"expeditions": {"last_collected_at": now},
+		"campaign": _new_campaign(),
+		"well": {"floor": 0},
 	})
 
 
@@ -154,6 +157,15 @@ static func validate(data: Dictionary) -> PackedStringArray:
 	if not expeditions.is_empty():
 		_check_keys(errors, "expeditions", expeditions, ["last_collected_at"])
 		_check_count(errors, "expeditions.last_collected_at", expeditions.get("last_collected_at"))
+
+	# Checked even when empty: an empty object lacks the keys the read API needs.
+	var campaign: Dictionary = _section(errors, data, "campaign", TYPE_DICTIONARY)
+	if data.get("campaign") is Dictionary:
+		_check_campaign(errors, campaign)
+	var well: Dictionary = _section(errors, data, "well", TYPE_DICTIONARY)
+	if data.get("well") is Dictionary:
+		_check_keys(errors, "well", well, ["floor"])
+		_check_count(errors, "well.floor", well.get("floor"))
 	return errors
 
 
@@ -228,6 +240,27 @@ func get_calendar() -> Dictionary:
 ## When the expedition gains were last collected (E4-6). Elapsed time = now minus this, clamped.
 func get_expeditions_last_collected_at() -> int:
 	return _data["expeditions"]["last_collected_at"]
+
+
+## Best stars of a campaign level (E5-1), 0 if it was never won.
+func get_level_stars(level_id: String) -> int:
+	return _data["campaign"]["stars"].get(level_id, 0)
+
+
+## Copy of the won campaign levels: level id -> best stars.
+func get_campaign_stars() -> Dictionary:
+	return _data["campaign"]["stars"].duplicate()
+
+
+## Sweeps already used on the game day `day` ("YYYY-MM-DD"). The stored count belongs to one day.
+func get_sweeps_used(day: String) -> int:
+	var sweeps: Dictionary = _data["campaign"]["sweeps"]
+	return sweeps["count"] if sweeps["day"] == day else 0
+
+
+## Highest Well of Oblivion floor cleared (E5-3), 0 before the first one.
+func get_well_floor() -> int:
+	return _data["well"]["floor"]
 
 
 ## Copy of the whole state, in the save format (C3 §5).
@@ -552,6 +585,10 @@ func _gain_storyteller_xp(amount: int, leveling: Leveling) -> int:
 ## version bump; never edit an existing branch (C3 §4).
 static func _migrate_step(data: Dictionary) -> Dictionary:
 	match data["version"]:
+		1:
+			data["campaign"] = _new_campaign()
+			data["well"] = {"floor": 0}
+			data["version"] = 2
 		_:
 			push_error("PlayerState: no migration from version %d" % data["version"])
 			data["version"] = VERSION
@@ -574,7 +611,9 @@ static func _section(errors: PackedStringArray, data: Dictionary, key: String, t
 	var value: Variant = data.get(key)
 	if typeof(value) != type:
 		errors.append("%s missing or not an %s" % [key, "object" if type == TYPE_DICTIONARY else "array"])
-		return {} if type == TYPE_DICTIONARY else []
+		if type == TYPE_DICTIONARY:
+			return {}
+		return []
 	return value
 
 
@@ -643,6 +682,28 @@ static func _check_team(errors: PackedStringArray, team: Array, monsters: Dictio
 				errors.append("%s: unknown target order" % where)
 			if orders.has("ultimate") and not orders["ultimate"] in ULTIMATE_ORDERS:
 				errors.append("%s: unknown ultimate order" % where)
+
+
+static func _new_campaign() -> Dictionary:
+	return {"stars": {}, "sweeps": {"day": "", "count": 0}}
+
+
+static func _check_campaign(errors: PackedStringArray, campaign: Dictionary) -> void:
+	_check_keys(errors, "campaign", campaign, ["stars", "sweeps"])
+	var stars: Variant = campaign.get("stars")
+	if not stars is Dictionary:
+		errors.append("campaign.stars must be an object")
+	else:
+		for id: Variant in stars:
+			_check_id(errors, "campaign.stars", id)
+			_check_range(errors, "campaign.stars.%s" % id, stars[id], 1, LEVEL_STARS_MAX)
+	var sweeps: Variant = campaign.get("sweeps")
+	if not sweeps is Dictionary:
+		errors.append("campaign.sweeps must be an object")
+		return
+	_check_keys(errors, "campaign.sweeps", sweeps, ["day", "count"])
+	_check_day(errors, "campaign.sweeps.day", sweeps.get("day"))
+	_check_count(errors, "campaign.sweeps.count", sweeps.get("count"))
 
 
 static func _check_keys(errors: PackedStringArray, where: String, value: Dictionary, expected: Array) -> void:

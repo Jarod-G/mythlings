@@ -1,5 +1,5 @@
 {
-	"version": 1,
+	"version": 2,
 	"created_at": 1795651200,
 	"updated_at": 1796083200,
 	"storyteller": {"rank": 3, "xp": 140},
@@ -45,5 +45,7 @@
 		]
 	},
 	"calendar": {"days": 5, "last_login_day": "2026-11-28"},
-	"expeditions": {"last_collected_at": 1796076000}
+	"expeditions": {"last_collected_at": 1796076000},
+	"campaign": {"stars": {"dunes_01": 3, "dunes_02": 1}, "sweeps": {"day": "2026-11-28", "count": 4}},
+	"well": {"floor": 12}
 }
