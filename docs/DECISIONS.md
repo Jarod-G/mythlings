@@ -44,6 +44,8 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | Shields stack with no cap and never expire. Stun: no gauge gain, no action, no ultimate; gauge and energy kept. | #90 |
 | Taunt draws basic attacks and ultimate aim from enemies that can reach the taunter, and beats the unit's target order. | #90 |
 | Reapplying a status only refreshes it if it then lasts longer; durations rounded to whole ticks. | #90 |
+| One `hit_taken` energy gain per damaged unit per action; drains apply after it. | #90 |
+| Start-of-fight passives resolve fastest owner first. | #90 |
 
 ## Progression and economy
 

@@ -18,7 +18,7 @@ func before_each() -> void:
 
 func _engine(balance_file := "balance.csv") -> CombatEngine:
 	var tables := {}
-	for table: String in ["monsters", "skills", "enemies"]:
+	for table: String in ["monsters", "skills", "skill_effects", "enemies"]:
 		tables[table] = loader.parse_file(FIXTURES + table + ".csv", DataLoader.SCHEMAS[table])
 	tables["balance"] = loader.parse_file(FIXTURES + balance_file, DataLoader.SCHEMAS["balance"])
 	return CombatEngine.new(loader, tables)
