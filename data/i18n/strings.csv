@@ -75,3 +75,93 @@ ui.placement.confirm,Combattre
 ui.settings.sound,Sons
 ui.settings.music,Musique
 ui.settings.vibration,Vibrations
+monster.scarab_ward.name,Scarabée Solaire
+monster.sun_cobra.name,Uræus Ardent
+monster.bennu_phoenix.name,Phénix Bénou
+monster.reef_hippocamp.name,Hippocampe des Récifs
+monster.abyss_scylla.name,Scylla des Abysses
+monster.lerna_hydra.name,Hydre de Lerne
+monster.tanuki_drummer.name,Tanuki Tambour
+monster.kodama_sprout.name,Kodama
+monster.dvergr_smith.name,Forgeron Dvergr
+monster.draugr_warrior.name,Draugr
+monster.fafnir_wyrm.name,Fáfnir
+monster.likho_one_eye.name,Likho Borgne
+monster.stribog_gust.name,Souffle de Stribog
+monster.zmey_gorynych.name,Zmeï Gorynytch
+monster.tupilaq.name,Tupilaq
+monster.amarok_wolf.name,Loup Amarok
+monster.aurora_spirit.name,Esprit des Aurores
+monster.tornit_giant.name,Géant Tornit
+skill.scarab_ward_passive.name,Carapace solaire
+skill.scarab_ward_passive.description,"Commence le combat avec un bouclier sur lui et ses voisins."
+skill.scarab_ward_ultimate.name,Disque de Rê
+skill.scarab_ward_ultimate.description,"Provoque les ennemis et se protège d'un grand bouclier."
+skill.sun_cobra_passive.name,Morsure brûlante
+skill.sun_cobra_passive.description,"Chaque attaque retire un peu d'énergie à la cible."
+skill.sun_cobra_ultimate.name,Œil de Rê
+skill.sun_cobra_ultimate.description,"Blesse et étourdit longuement un ennemi."
+skill.bennu_phoenix_passive.name,Plume de renaissance
+skill.bennu_phoenix_passive.description,"Chaque attaque soigne l'allié le plus blessé."
+skill.bennu_phoenix_ultimate.name,Aube nouvelle
+skill.bennu_phoenix_ultimate.description,"Soigne toute l'équipe et lui donne un bouclier."
+skill.reef_hippocamp_passive.name,Ressac
+skill.reef_hippocamp_passive.description,"Chaque attaque éclabousse la ligne visée."
+skill.reef_hippocamp_ultimate.name,Charge des vagues
+skill.reef_hippocamp_ultimate.description,"Blesse une colonne ennemie."
+skill.abyss_scylla_passive.name,Gueules multiples
+skill.abyss_scylla_passive.description,"Chaque attaque mord une seconde fois."
+skill.abyss_scylla_ultimate.name,Tourbillon vorace
+skill.abyss_scylla_ultimate.description,"Blesse une zone en croix."
+skill.lerna_hydra_passive.name,Têtes menaçantes
+skill.lerna_hydra_passive.description,"Provoque les ennemis au début du combat."
+skill.lerna_hydra_ultimate.name,Têtes renaissantes
+skill.lerna_hydra_ultimate.description,"Blesse des ennemis voisins et se soigne."
+skill.tanuki_drummer_passive.name,Ventre tambour
+skill.tanuki_drummer_passive.description,"Provoque les ennemis au début du combat."
+skill.tanuki_drummer_ultimate.name,Roulement de tambour
+skill.tanuki_drummer_ultimate.description,"Étourdit des ennemis voisins."
+skill.kodama_sprout_passive.name,Bénédiction sylvestre
+skill.kodama_sprout_passive.description,"Commence le combat avec un bouclier pour toute l'équipe."
+skill.kodama_sprout_ultimate.name,Murmure de la forêt
+skill.kodama_sprout_ultimate.description,"Soigne fortement les alliés en croix."
+skill.dvergr_smith_passive.name,Rivets de fortune
+skill.dvergr_smith_passive.description,"Chaque attaque protège l'allié le plus blessé."
+skill.dvergr_smith_ultimate.name,Forge runique
+skill.dvergr_smith_ultimate.description,"Donne un bouclier à toute l'équipe."
+skill.draugr_warrior_passive.name,Chair de tombeau
+skill.draugr_warrior_passive.description,"Commence le combat avec un bouclier."
+skill.draugr_warrior_ultimate.name,Hache des tertres
+skill.draugr_warrior_ultimate.description,"Frappe très fort un seul ennemi."
+skill.fafnir_wyrm_passive.name,Souffle venimeux
+skill.fafnir_wyrm_passive.description,"Chaque attaque éclabousse la colonne visée."
+skill.fafnir_wyrm_ultimate.name,Fureur du trésor
+skill.fafnir_wyrm_ultimate.description,"Blesse une ligne ennemie."
+skill.likho_one_eye_passive.name,Mauvais œil
+skill.likho_one_eye_passive.description,"Chaque attaque retire un peu d'énergie à la cible."
+skill.likho_one_eye_ultimate.name,Malheur soudain
+skill.likho_one_eye_ultimate.description,"Frappe et étourdit un ennemi."
+skill.stribog_gust_passive.name,Vent contraire
+skill.stribog_gust_passive.description,"Chaque attaque retire un peu d'énergie à la cible."
+skill.stribog_gust_ultimate.name,Bourrasque
+skill.stribog_gust_ultimate.description,"Blesse et étourdit une ligne ennemie."
+skill.zmey_gorynych_passive.name,Trois haleines
+skill.zmey_gorynych_passive.description,"Chaque attaque éclabousse la cible et ses voisins."
+skill.zmey_gorynych_ultimate.name,Tempête de flammes
+skill.zmey_gorynych_ultimate.description,"Blesse tous les ennemis."
+skill.tupilaq_passive.name,Sort rampant
+skill.tupilaq_passive.description,"Chaque attaque retire un peu d'énergie à la cible."
+skill.tupilaq_ultimate.name,Malédiction polaire
+skill.tupilaq_ultimate.description,"Blesse tous les ennemis et leur retire de l'énergie."
+skill.amarok_wolf_passive.name,Crocs jumeaux
+skill.amarok_wolf_passive.description,"Chaque attaque mord une seconde fois."
+skill.amarok_wolf_ultimate.name,Traque blanche
+skill.amarok_wolf_ultimate.description,"Blesse une colonne ennemie."
+skill.aurora_spirit_passive.name,Reflets glacés
+skill.aurora_spirit_passive.description,"Chaque attaque éclabousse la cible et ses voisins."
+skill.aurora_spirit_ultimate.name,Voile boréal
+skill.aurora_spirit_ultimate.description,"Blesse et étourdit une zone en croix."
+skill.tornit_giant_passive.name,Peau de glacier
+skill.tornit_giant_passive.description,"Commence le combat avec un bouclier."
+skill.tornit_giant_ultimate.name,Poing de banquise
+skill.tornit_giant_ultimate.description,"Blesse des ennemis voisins."
