@@ -34,6 +34,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `progression/team_power.gd` | `TeamPower` | Power of a team for the leaderboards. |
 | `capture/capture_rules.gd` | `CaptureRules` | Capture rates, guarantees, duplicate fragments. |
 | `echo/echo.gd` | `Echo` | Daily Echo: boss of the game day, rank gate, attempts, 60 s score, essences, C4 submission. |
+| `daily/dailies.gd` | `Dailies` | Daily quest draw, progress from fights, claims, and the login calendar. |
 | `campaign/campaign.gd` | `Campaign` | Campaign levels, level order, stars, rewards and captures of a win, sweeps. Builds the fight from the saved team and applies it to `PlayerState`. |
 | `well/well.gd` | `Well` | Well floors: rank gate, next floor, fixed seed per floor, Guardian rewards and captures. |
 | `combat/enemy_team.gd` | `EnemyTeam` | Parses an enemy team written in a CSV cell. |
@@ -61,6 +62,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `mode_unlocks.csv` | Storyteller Rank and campaign chapter needed by each mode. |
 | `echo_bosses.csv` | The Daily Echo bosses in rotation order: level, essences per attempt. |
 | `hidden_links.csv` | Hidden link pairs and their shield. |
+| `quests.csv`, `calendar.csv` | Daily quest pool and rewards; the 28 day login calendar. |
 | `starter_team.csv` | The new player's monsters and their cells. |
 | `sim_profiles.csv` | Play profiles and catch-up targets of the economy simulator. |
 | `campaign_levels.csv` | Campaign levels: region, enemy team, capture list, rewards. |

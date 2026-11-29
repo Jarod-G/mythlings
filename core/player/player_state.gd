@@ -622,6 +622,60 @@ func record_echo_attempt(day: String, score: int, element: String, essences: int
 	return true
 
 
+## Replaces the quests with the ones drawn for the game day `day` (E5-5). False, with no change,
+## unless `day` is later than the drawn day and the ids are valid.
+func set_daily_quests(day: String, quest_ids: PackedStringArray, now: int) -> bool:
+	if not is_day(day) or day <= _data["dailies"]["day"]:
+		return false
+	var quests := []
+	for id in quest_ids:
+		if not _is_snake_case(id):
+			return false
+		quests.append({"id": id, "progress": 0, "claimed": false})
+	_data["dailies"] = {"day": day, "quests": quests}
+	_commit(now)
+	return true
+
+
+## Adds progress to a quest of the day, up to `goal`. False, with no change, for a quest that is
+## not drawn or nothing to add.
+func add_quest_progress(quest_id: String, amount: int, goal: int, now: int) -> bool:
+	var quest := _quest(quest_id)
+	if quest.is_empty() or amount <= 0 or quest["progress"] >= goal:
+		return false
+	quest["progress"] = mini(quest["progress"] + amount, goal)
+	_commit(now)
+	return true
+
+
+## Marks a finished quest claimed and pays it (scales, awakening shards, Storyteller XP). False,
+## with no change, when it is not drawn, not finished, already claimed or a reward is negative.
+func claim_quest(quest_id: String, goal: int, scales: int, shards: int, xp: int,
+		leveling: Leveling, now: int) -> bool:
+	var quest := _quest(quest_id)
+	if quest.is_empty() or quest["claimed"] or quest["progress"] < goal \
+			or scales < 0 or shards < 0 or xp < 0:
+		return false
+	quest["claimed"] = true
+	_data["currencies"]["scales"] += scales
+	_data["currencies"]["awakening_shards"] += shards
+	_gain_storyteller_xp(xp, leveling)
+	_commit(now)
+	return true
+
+
+## Credits the login of the game day `day` on the calendar. False, with no change, unless `day` is
+## later than the last login day.
+func credit_login(day: String, scales: int, shards: int, now: int) -> bool:
+	if not is_day(day) or day <= _data["calendar"]["last_login_day"] or scales < 0 or shards < 0:
+		return false
+	_data["calendar"] = {"days": _data["calendar"]["days"] + 1, "last_login_day": day}
+	_data["currencies"]["scales"] += scales
+	_data["currencies"]["awakening_shards"] += shards
+	_commit(now)
+	return true
+
+
 # --- for core mutations ------------------------------------------------------
 
 ## To call at the end of every core mutation.
@@ -634,6 +688,14 @@ func _commit(now: int) -> void:
 
 
 # --- internals ---------------------------------------------------------------
+
+## The quest entry of the day (the stored one, not a copy), {} if not drawn.
+func _quest(quest_id: String) -> Dictionary:
+	for quest: Dictionary in _data["dailies"]["quests"]:
+		if quest["id"] == quest_id:
+			return quest
+	return {}
+
 
 func _check_slot(monster_id: String, slot: int) -> PackedStringArray:
 	if not owns(monster_id):

@@ -61,6 +61,21 @@ monster.storm_hare.description,Il bondit sur l'arrière-garde plus vite que le t
 monster.storm_hare.grimoire,"Il court entre deux éclairs pour que son nom ne retombe pas à terre. Le jour où il s'arrêtera, l'orage l'oubliera."
 monster.hollow_slime.name,Gelée Creuse
 monster.cinder_titan.name,Titan de Cendres
+quest.flawless.name,Gagne 2 combats sans aucun KO
+quest.ultimates.name,Lance 10 ultimes
+quest.win_any.name,Gagne 5 combats
+quest.win_arcanist.name,Gagne 3 combats avec un Arcaniste
+quest.win_binder.name,Gagne 3 combats avec un Entraveur
+quest.win_blade.name,Gagne 3 combats avec une Lame
+quest.win_flame.name,Gagne 3 combats avec un monstre Flamme
+quest.win_frost.name,Gagne 3 combats avec un monstre Givre
+quest.win_guardian.name,Gagne 3 combats avec un Gardien
+quest.win_rock.name,Gagne 3 combats avec un monstre Roche
+quest.win_stalker.name,Gagne 3 combats avec un Traqueur
+quest.win_storm.name,Gagne 3 combats avec un monstre Orage
+quest.win_support.name,Gagne 3 combats avec un Soutien
+quest.win_sylve.name,Gagne 3 combats avec un monstre Sylve
+quest.win_tide.name,Gagne 3 combats avec un monstre Marée
 skill.ember_fox_passive.name,Pelage ardent
 skill.ember_fox_passive.description,Commence le combat avec un bouclier.
 skill.ember_fox_ultimate.name,Vague de braises
