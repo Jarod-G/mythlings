@@ -7,6 +7,8 @@ extends Control
 signal play_requested
 ## The player tapped the open card of the daily quests.
 signal quests_requested
+## The player wants to change their name.
+signal name_requested
 
 ## The modes shown, in card order.
 const MODES: Array[String] = ["campaign", "expeditions", "quests", "echo", "titan", "well"]
@@ -33,6 +35,7 @@ func _ready() -> void:
 		_cards_box.add_child(card)
 		_cards[mode] = card
 	_cards["quests"].tapped.connect(func() -> void: quests_requested.emit())
+	%NameButton.pressed.connect(func() -> void: name_requested.emit())
 	close_settings()
 
 
@@ -55,6 +58,16 @@ func show_progress(rank: int, chapters_done: int) -> void:
 		else:
 			status = tr("ui.home.soon")
 		_cards[mode].show_mode(tr("ui.mode.%s" % mode), status, locked)
+
+
+## The player's name in the settings; the button stays hidden until one is given.
+func show_player_name(pseudo: String) -> void:
+	%NameButton.text = tr("ui.name.button") % pseudo
+	%NameButton.show()
+
+
+func get_name_button() -> Button:
+	return %NameButton
 
 
 func is_settings_open() -> bool:

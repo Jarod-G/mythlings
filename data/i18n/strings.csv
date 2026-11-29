@@ -342,6 +342,15 @@ ui.monster.tier_level,Niveau %d requis
 ui.monster.percent,%s %%
 ui.monster.chosen,choisi
 ui.monster.already,Ce talent est déjà choisi.
+ui.name.title,Nom de conteur
+ui.name.info,Il s'affiche dans les classements.
+ui.name.button,Nom : %s
+ui.name.confirm,Valider
+ui.name.later,Plus tard
+ui.name.error_length,Entre 3 et 16 caractères.
+ui.name.error_characters,"Lettres, chiffres, espaces, - et _ seulement."
+ui.name.error_blocked,Ce nom n'est pas autorisé.
+ui.name.error_server,"Le serveur a refusé ce nom, choisissez-en un autre."
 ui.nav.home,Accueil
 ui.nav.team,Équipe
 ui.nav.grimoire,Grimoire
