@@ -113,6 +113,7 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | C3 version 2 stores the best stars per campaign level, the sweeps used on one game day, and the highest Well floor cleared; a version 1 save migrates with empty progress. | #27 |
 | C3 version 3 stores the Echo attempts and best score of one game day, and the Titan week, attempts, best score and attempt stock; a version 2 save migrates with them empty. | #44 |
 | C3 version 4 adds a Balanced Titan section and, in both, the damage tiers paid this week and the last week whose rank reward was paid; a version 3 save migrates with them empty. | #45 |
+| C3 version 5 adds `legends`: the monsters exhausted for one Titan week (2 per leaderboard) and the week of the first top 100 entry; a version 4 save migrates with them empty. | #46, #189 |
 
 ## Campaign
 

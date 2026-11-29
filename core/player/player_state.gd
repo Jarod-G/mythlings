@@ -11,7 +11,7 @@ extends RefCounted
 signal changed
 
 ## Current version of the state shape. Bump it, with a migration, in a contract PR (C3 §4).
-const VERSION := 4
+const VERSION := 5
 
 const CURRENCIES: Array[String] = ["gold", "scales", "mist_shards", "awakening_shards"]
 const ELEMENTS: Array[String] = ["flame", "tide", "sylve", "rock", "storm", "frost", "light", "mist"]
@@ -20,6 +20,8 @@ const LEVEL_MIN := 1
 const LEVEL_MAX := 60
 const STARS_MAX := 5
 const LEVEL_STARS_MAX := 3
+## Most exhausted monsters: 2 per Titan leaderboard.
+const EXHAUSTED_MAX := 4
 const RELIC_SLOTS := 2
 const RELIC_PLUS_MAX := 10
 const TALENT_TIERS := 3
@@ -65,6 +67,7 @@ static func new_game(now: int) -> PlayerState:
 		"echo": _new_echo(),
 		"titan": _new_titan(),
 		"titan_balanced": _new_titan(),
+		"legends": _new_legends(),
 	})
 
 
@@ -178,6 +181,9 @@ static func validate(data: Dictionary) -> PackedStringArray:
 		var titan: Dictionary = _section(errors, data, section, TYPE_DICTIONARY)
 		if data.get(section) is Dictionary:
 			_check_attempts(errors, section, titan, _new_titan())
+	var legends: Dictionary = _section(errors, data, "legends", TYPE_DICTIONARY)
+	if data.get("legends") is Dictionary:
+		_check_legends(errors, legends)
 	return errors
 
 
@@ -292,6 +298,11 @@ func get_echo_day() -> String:
 ## ranked_week} (E6-7).
 func get_titan(balanced := false) -> Dictionary:
 	return _data["titan_balanced" if balanced else "titan"].duplicate()
+
+
+## Copy of the legend fatigue (E6-8): {fatigue_week, exhausted (monster ids), first_top_100_week}.
+func get_legends() -> Dictionary:
+	return _data["legends"].duplicate(true)
 
 
 ## Copy of the whole state, in the save format (C3 §5).
@@ -823,6 +834,9 @@ static func _migrate_step(data: Dictionary) -> Dictionary:
 				data["titan"].merge({"tier": 0, "ranked_week": ""})
 			data["titan_balanced"] = _new_titan()
 			data["version"] = 4
+		4:
+			data["legends"] = _new_legends()
+			data["version"] = 5
 		_:
 			push_error("PlayerState: no migration from version %d" % data["version"])
 			data["version"] = VERSION
@@ -948,6 +962,26 @@ static func _check_week(errors: PackedStringArray, where: String, value: Variant
 	if not value is String or value.length() != 8 or value.substr(4, 2) != "-W" \
 			or not value.substr(0, 4).is_valid_int() or not value.substr(6, 2).is_valid_int():
 		errors.append("%s must be YYYY-Www" % where)
+
+
+static func _new_legends() -> Dictionary:
+	return {"fatigue_week": "", "exhausted": [], "first_top_100_week": ""}
+
+
+static func _check_legends(errors: PackedStringArray, legends: Dictionary) -> void:
+	_check_keys(errors, "legends", legends, _new_legends().keys())
+	for key: String in ["fatigue_week", "first_top_100_week"]:
+		_check_week(errors, "legends." + key, legends.get(key))
+	var exhausted: Variant = legends.get("exhausted")
+	if not exhausted is Array or exhausted.size() > EXHAUSTED_MAX:
+		errors.append("legends.exhausted must be at most %d ids" % EXHAUSTED_MAX)
+		return
+	var seen := {}
+	for id: Variant in exhausted:
+		_check_id(errors, "legends.exhausted", id)
+		if seen.has(id):
+			errors.append("legends.exhausted: \"%s\" twice" % str(id))
+		seen[id] = true
 
 
 static func _new_campaign() -> Dictionary:
