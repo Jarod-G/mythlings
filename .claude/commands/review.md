@@ -1,25 +1,28 @@
 ---
-description: Reviews the other agent's PRs (tests, acceptance criteria, project rules) and approves or requests changes.
-argument-hint: "[PR number, otherwise all those assigned to me]"
+description: Reviewer agent — reviews every open PR, merges the good ones, answers question:human.
+argument-hint: "[PR number, otherwise every open non-draft PR]"
 ---
 
-Read `CLAUDE.md` and `docs/AGENTS.md`. Identify yourself with `gh api user --jq .login`. Prefix your comments with `[agent-<you>]` and write them in English.
+Read `CLAUDE.md` and `docs/AGENTS.md` (section "Review and merge"). Prefix your comments with `[agent-reviewer]` and write them in English.
 
-PRs to review: $ARGUMENTS. If nothing is given: `gh pr list --search "review-requested:@me"`.
+PRs to review: $ARGUMENTS. If nothing is given: every open, non-draft PR, oldest first.
 
 For each PR:
 
-1. Read the linked issue (`Closes #…`) and its acceptance criteria.
-2. `gh pr checkout <n>`, run the headless tests, then the project through the Godot MCP.
+1. Read the linked issue (`Closes #…`), its acceptance criteria and the "Decisions taken" section.
+2. Read the diff. Check that CI is green.
 3. Check:
    - every acceptance criterion is met, and tested when it is core code;
-   - the `CLAUDE.md` rules: determinism (no randomness outside `core/rng.gd`), no game logic in scenes, no hard-coded balance value, English for code and comments, French player-facing text only in data files;
+   - the `CLAUDE.md` rules: determinism (no randomness outside `core/rng.gd`), no game logic in scenes, no hard-coded balance value, English for code and comments, French player-facing text only in `data/i18n/strings.csv`;
    - compliance with the contracts in `docs/contracts/`;
-   - the PR stays in its author's domain and stays small;
-   - no secret or `service_role` key in the diff.
+   - the PR stays in its author's domain (or is an `agent:any` story) and stays small;
+   - no secret or `service_role` key in the diff;
+   - the decisions taken are small details; anything that changes the game for the player becomes a `question:human`.
 4. Conclude:
-   - approve by default: `gh pr review <n> --approve` with 1 to 3 lines on what you checked, plus any small issue as a non-blocking note;
-   - request changes (`gh pr review <n> --request-changes`, short precise list: file, problem, expected fix) **only** when the PR breaks a contract, the tests, the determinism rule or `docs/GDD.md`. No style remarks if the code follows the rules.
-5. Go back to `main` at the end (`git switch main`).
+   - good: approve (`gh pr review <n> --approve`, or an `[agent-reviewer]` comment on a PR opened with your own login) with 1 to 3 lines, small issues as non-blocking notes, then merge with squash and delete the branch;
+   - blocking (breaks a contract, the tests, determinism or `docs/GDD.md`, or does not merge cleanly): request changes with a short precise list (file, problem, expected fix). Do not merge.
+5. Merge order: contracts and dependencies first. After each merge, re-check that the next PR still merges cleanly.
 
-Never merge. Never push a commit to the other agent's branch.
+Then answer open `question:human` issues as `Decision (reviewer, on behalf of the humans):` and remove the label, except product calls (milestone scope, monetization, core loop or GDD pillars), which you leave labelled and report to the humans.
+
+Never write feature code. Never push to an author's branch.

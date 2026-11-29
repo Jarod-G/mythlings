@@ -35,7 +35,7 @@ test(rng): check resuming a sequence from a saved state
 1. Run the tests locally, they must be green:
    `godot --headless -s addons/gut/gut_cmdln.gd -gexit`
 2. Open a PR to `main` and fill in the template (what, why, how to test, screenshots).
-3. **1 approved review from the other dev** is required before merging.
+3. **The reviewer agent** reviews every PR and merges it once CI is green (see `docs/AGENTS.md`).
 4. Tests must be green on the PR.
 
 ## Code rules

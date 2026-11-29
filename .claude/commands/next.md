@@ -15,11 +15,10 @@ Guidelines:
 
 3. **Inbox**, before any new story:
    - `gh issue list --label question:<you>` → answer in a comment, then remove the label;
-   - `gh pr list --search "review-requested:@me"` → review each PR following `.claude/commands/review.md`;
-   - `gh pr list --author @me` → fix PRs with red CI or requested changes;
+   - `gh pr list --author @me` → fix PRs with red CI, or with a review or `[agent-reviewer]` comment asking for changes (including a rebase on `main`);
    - set `status:ready` on stories whose dependencies (`Blocked by #…`) have all just been closed.
 
-   **WIP limit**: then count your open PRs not approved yet: `gh pr list --author @me --json number,reviewDecision --jq "[.[] | select(.reviewDecision != \"APPROVED\")] | length"`. If 3 or more of your PRs are waiting for review, start no new story: say so in the Agent log and go to the end (step 9).
+   **WIP limit**: then count your open PRs: `gh pr list --author @me --json number --jq length`. Jarod's dev agent and the reviewer share a login, so on Jarod's PC this counts Jarod's PRs only. If 3 or more of your PRs are still open, start no new story: say so in the Agent log and go to the end (step 9).
 
 4. **Pick a story**: `gh issue list --label status:ready --label agent:<you>`, then `agent:any` if there is nothing. Take the highest-priority one (milestone, then epic, then lowest number) whose dependencies are all closed. A dependency with an open, unmerged PR is not closed: if the story needs that work, move it to `status:blocked` with one sentence why, and take the next one. If nothing is ready, say so in the Agent log and go to the end.
 
@@ -33,7 +32,7 @@ Guidelines:
    - tick the acceptance criteria met in the issue.
 
 7. **Deliver**: commit(s) in Conventional Commits (English), push, then
-   `gh pr create --fill --body "Closes #<n>…"` with "what / how to test" and a "Decisions taken" section (each small detail you decided, one line each), review requested from the other dev (`--reviewer <login>`). Move the issue to `status:review`.
+   `gh pr create --fill --body "Closes #<n>…"` with "what / how to test" and a "Decisions taken" section (each small detail you decided, one line each). Request no reviewer: the reviewer agent picks up every open PR. Move the issue to `status:review`.
 
 8. **Loop**: go back to step 3 until the story limit or the WIP limit is reached.
 
