@@ -62,6 +62,13 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `ui/components/` | `monster_placeholder` (shape + icon + colour, HP/energy bars), `element_badge`, `monster_sprites` (sprite strips → SpriteFrames, placeholder fallback). |
 | `ui/themes/` | Palette (`ui_palette.gd`) and the Godot theme built from it. |
 
+## Tools (`tools/`, owner: quentin)
+
+| Path | Role |
+| --- | --- |
+| `tools/sim/mass_simulator.gd` | `MassSimulator`: matchups and seeds → core fights → CSV rows with the damage of each monster. |
+| `tools/sim/run_sim.gd` | Its headless command; usage in `tools/sim/README.md`, sample in `example_spec.json`. |
+
 ## Contracts (`docs/contracts/`)
 
 | Contract | Between |

@@ -1,0 +1,41 @@
+{
+	"seeds": {"first": 1, "count": 100},
+	"matchups": [
+		{
+			"name": "ram_middle",
+			"mode": "tower",
+			"player": [
+				{"monster_id": "ember_fox", "level": 1, "row": 0, "col": 0},
+				{"monster_id": "tide_sprite", "level": 1, "row": 1, "col": 1},
+				{"monster_id": "granite_ram", "level": 1, "row": 0, "col": 1},
+				{"monster_id": "lantern_wisp", "level": 1, "row": 1, "col": 0},
+				{"monster_id": "storm_hare", "level": 1, "row": 0, "col": 2}
+			],
+			"enemy": [
+				{"monster_id": "scarab_ward", "level": 1, "row": 0, "col": 1},
+				{"monster_id": "draugr_warrior", "level": 1, "row": 0, "col": 0},
+				{"monster_id": "sun_cobra", "level": 1, "row": 1, "col": 0},
+				{"monster_id": "kodama_sprout", "level": 1, "row": 1, "col": 1},
+				{"monster_id": "amarok_wolf", "level": 1, "row": 0, "col": 2}
+			]
+		},
+		{
+			"name": "ram_left",
+			"mode": "tower",
+			"player": [
+				{"monster_id": "ember_fox", "level": 1, "row": 0, "col": 1},
+				{"monster_id": "tide_sprite", "level": 1, "row": 1, "col": 1},
+				{"monster_id": "granite_ram", "level": 1, "row": 0, "col": 0},
+				{"monster_id": "lantern_wisp", "level": 1, "row": 1, "col": 0},
+				{"monster_id": "storm_hare", "level": 1, "row": 0, "col": 2}
+			],
+			"enemy": [
+				{"monster_id": "scarab_ward", "level": 1, "row": 0, "col": 1},
+				{"monster_id": "draugr_warrior", "level": 1, "row": 0, "col": 0},
+				{"monster_id": "sun_cobra", "level": 1, "row": 1, "col": 0},
+				{"monster_id": "kodama_sprout", "level": 1, "row": 1, "col": 1},
+				{"monster_id": "amarok_wolf", "level": 1, "row": 0, "col": 2}
+			]
+		}
+	]
+}
