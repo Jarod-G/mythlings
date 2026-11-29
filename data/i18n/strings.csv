@@ -101,6 +101,7 @@ ui.order.boss_below_50.detail,"Ultime : quand le boss passe sous %d %% de PV."
 ui.order.ally_below_30.detail,"Ultime : quand un allié passe sous %d %% de PV."
 ui.result.replay,Rejouer
 ui.result.home,Accueil
+ui.result.edit_team,Modifier l'équipe
 ui.settings.sound,Sons
 ui.settings.music,Musique
 ui.settings.vibration,Vibrations
