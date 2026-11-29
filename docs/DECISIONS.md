@@ -201,6 +201,14 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | Colors map to Endesga 32 by OKLab distance; Mist and Light colors are kept for their elements (white becomes the lightest grey, light greys squeezed under it). | #41 |
 | A sprite carries its element icon in the bottom left corner in combat and placement; the sheet shows the element badge; the large portraits of the sheet and monster screen are at 2x. | #41 |
 
+## Combat effects
+
+| Decision | Source |
+| --- | --- |
+| A hit flashes the monster white, a KO dissolves it in 2 px blocks over 0.6 s (scaled by replay speed); attack and ultimate keep their colour glow. | #40 |
+| Monsters whose lineage synergy is active on their side pulse yellow together from the start of the fight; hidden links do not pulse. | #40 |
+| The Hollow palette darkens the enemies of the Hollow lineage; collectible monsters of that lineage keep their colours. | #40 |
+
 ## Dev tooling
 
 | Decision | Source |
