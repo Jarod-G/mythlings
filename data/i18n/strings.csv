@@ -72,3 +72,6 @@ ui.placement.front,Avant
 ui.placement.back,Arrière
 ui.placement.undo,Annuler
 ui.placement.confirm,Combattre
+ui.settings.sound,Sons
+ui.settings.music,Musique
+ui.settings.vibration,Vibrations

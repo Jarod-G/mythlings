@@ -1,0 +1,119 @@
+extends GutTest
+## E8-5: the director honors each toggle, plays combat cues, music per screen, button clicks.
+
+const PATH := "user://test_audio_director.cfg"
+const LOG_PATH := "res://tests/fixtures/combat/c1_example_log.json"
+
+var _audio: AudioDirector
+var _vibrations: Array[int] = []
+var _cues: Array[StringName] = []
+
+
+func before_each() -> void:
+	DirAccess.remove_absolute(PATH)
+	_vibrations.clear()
+	_cues.clear()
+	_audio = AudioDirector.new(AudioSettings.new(PATH))
+	_audio.vibrate_backend = func(ms: int) -> void: _vibrations.append(ms)
+	_audio.sfx_played.connect(func(cue: StringName) -> void: _cues.append(cue))
+	add_child_autofree(_audio)
+	watch_signals(_audio)
+
+
+func after_all() -> void:
+	DirAccess.remove_absolute(PATH)
+
+
+func test_sound_toggle_mutes_effects() -> void:
+	_audio.play_sfx(&"hit")
+	assert_signal_emit_count(_audio, "sfx_played", 1)
+	_audio.set_sound(false)
+	_audio.play_sfx(&"ko")
+	assert_signal_emit_count(_audio, "sfx_played", 1)
+
+
+func test_vibration_toggle_stops_vibration() -> void:
+	_audio.play_event({"type": "death"})
+	assert_eq(_vibrations.size(), 1)
+	_audio.set_vibration(false)
+	_audio.play_event({"type": "death"})
+	assert_eq(_vibrations.size(), 1)
+
+
+func test_music_toggle_is_separate_and_remembers_the_track() -> void:
+	_audio.play_music(&"menu")
+	_audio.set_sound(false)
+	assert_true(_audio.is_music_playing(), "sound off keeps music")
+	_audio.set_music(false)
+	assert_false(_audio.is_music_playing())
+	_audio.play_music(&"combat")
+	assert_false(_audio.is_music_playing())
+	_audio.set_music(true)
+	assert_eq(_audio.current_music(), &"combat")
+	assert_true(_audio.is_music_playing())
+
+
+func test_toggles_are_saved() -> void:
+	_audio.set_music(false)
+	var read := AudioSettings.new(PATH)
+	read.load_settings()
+	assert_false(read.music)
+	assert_true(read.sound)
+
+
+func test_same_cue_is_not_stacked_at_once() -> void:
+	_audio.play_sfx(&"hit")
+	_audio.play_sfx(&"hit")
+	_audio.play_sfx(&"attack")
+	assert_signal_emit_count(_audio, "sfx_played", 2)
+
+
+func test_buttons_click() -> void:
+	var box := VBoxContainer.new()
+	var button := Button.new()
+	box.add_child(button)
+	add_child_autofree(box)
+	_audio.attach_buttons(box)
+	_audio.attach_buttons(box)
+	button.pressed.emit()
+	assert_signal_emit_count(_audio, "sfx_played", 1, "attached once")
+	assert_eq(get_signal_parameters(_audio, "sfx_played")[0], &"ui_click")
+
+
+func test_toggles_component_drives_the_settings() -> void:
+	var toggles := AudioToggles.new()
+	toggles.audio = _audio
+	add_child_autofree(toggles)
+	for key in AudioSettings.KEYS:
+		assert_true(toggles.get_toggle(key).button_pressed, key)
+		assert_gte(toggles.get_toggle(key).size.y, 48.0, key)
+	assert_eq(toggles.get_toggle("music").text, "Musique")
+	toggles.get_toggle("vibration").button_pressed = false
+	assert_false(_audio.settings.vibration)
+	assert_true(_audio.settings.sound)
+
+
+func test_replay_plays_cues_with_a_visual_twin() -> void:
+	var replay: CombatReplay = load("res://scenes/combat/combat_replay.tscn").instantiate()
+	replay.audio = _audio
+	add_child_autofree(replay)
+	assert_eq(_audio.current_music(), &"combat")
+	replay.setup(JSON.parse_string(FileAccess.get_file_as_string(LOG_PATH)))
+	replay.step(0.8)
+	assert_has(_cues, &"attack")
+	assert_has(_cues, &"hit")
+	assert_has(_cues, &"ko")
+	assert_ne(replay.get_unit_view("p4").placeholder.modulate, Color.WHITE, "attack glow")
+	replay.step(1.8)  # 2.6 s: p4 casts its ultimate
+	assert_eq(replay.get_unit_view("p4").placeholder.modulate, CombatUnitView.ULTIMATE_FLASH)
+	assert_has(_vibrations, AudioCues.VIBRATE_ULTIMATE_MS)
+
+
+func test_skipped_replay_still_plays_the_end_jingle() -> void:
+	var replay: CombatReplay = load("res://scenes/combat/combat_replay.tscn").instantiate()
+	replay.audio = _audio
+	add_child_autofree(replay)
+	replay.setup(JSON.parse_string(FileAccess.get_file_as_string(LOG_PATH)), {}, true)
+	replay.skip_to_result()
+	assert_has(_cues, &"victory")
+	assert_has(_vibrations, AudioCues.VIBRATE_VICTORY_MS)

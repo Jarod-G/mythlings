@@ -1,0 +1,166 @@
+class_name AudioDirector
+extends Node
+## Plays sound effects, music and vibration (E8-5), honoring the player's AudioSettings.
+## One instance lives under the scene tree root and survives scene changes: get it with
+## `AudioDirector.of(self)`. Display feedback only, no game logic.
+
+signal sfx_played(cue: StringName)
+signal vibrated(ms: int)
+
+const NODE_NAME := "AudioDirector"
+const SFX_VOICES := 6
+## The same cue is not replayed within this window, so x4 replays don't stack identical hits.
+const MIN_REPEAT_MS := 50
+const MUSIC_VOLUME_DB := -8.0
+
+static var _instance: AudioDirector
+
+var settings: AudioSettings
+## Vibration backend, swappable in tests. Does nothing on desktop.
+var vibrate_backend: Callable = func(ms: int) -> void: Input.vibrate_handheld(ms)
+
+var _voices: Array[AudioStreamPlayer] = []
+var _next_voice := 0
+var _music_player: AudioStreamPlayer
+var _music_track: StringName = &""
+var _last_played_ms := {}
+var _streams := {}
+
+
+func _init(audio_settings: AudioSettings = null) -> void:
+	if audio_settings == null:
+		audio_settings = AudioSettings.new()
+		audio_settings.load_settings()
+	settings = audio_settings
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	for i in SFX_VOICES:
+		var voice := AudioStreamPlayer.new()
+		_voices.append(voice)
+		add_child(voice)
+	_music_player = AudioStreamPlayer.new()
+	_music_player.volume_db = MUSIC_VOLUME_DB
+	add_child(_music_player)
+
+
+## The shared director, created under the tree root on first use.
+static func of(node: Node) -> AudioDirector:
+	if is_instance_valid(_instance):
+		return _instance
+	var root := node.get_tree().root
+	_instance = root.get_node_or_null(NODE_NAME)
+	if _instance == null:
+		_instance = AudioDirector.new()
+		_instance.name = NODE_NAME
+		root.add_child.call_deferred(_instance)
+	return _instance
+
+
+func _ready() -> void:
+	_update_music()
+
+
+## Stops every playback when the director leaves the tree.
+func _exit_tree() -> void:
+	_music_player.stop()
+	for voice in _voices:
+		voice.stop()
+	if _instance == self:
+		_instance = null
+
+
+func play_sfx(cue: StringName) -> void:
+	if cue == &"" or not settings.sound or not AudioCues.SFX.has(cue):
+		return
+	var now := Time.get_ticks_msec()
+	if _last_played_ms.has(cue) and now - int(_last_played_ms[cue]) < MIN_REPEAT_MS:
+		return
+	_last_played_ms[cue] = now
+	sfx_played.emit(cue)
+	if not is_inside_tree():
+		return
+	var voice := _voices[_next_voice]
+	_next_voice = (_next_voice + 1) % _voices.size()
+	voice.stream = _stream(AudioCues.SFX[cue])
+	voice.play()
+
+
+func vibrate(ms: int) -> void:
+	if ms <= 0 or not settings.vibration:
+		return
+	vibrated.emit(ms)
+	vibrate_backend.call(ms)
+
+
+## Plays the sound and vibration of a C1 log event.
+func play_event(event: Dictionary) -> void:
+	var cue := AudioCues.for_event(event)
+	play_sfx(cue["sfx"])
+	vibrate(cue["vibrate_ms"])
+
+
+## Starts `track` (a key of AudioCues.MUSIC), looping. The same track keeps playing.
+func play_music(track: StringName) -> void:
+	if track == _music_track:
+		return
+	_music_track = track
+	_music_player.stop()
+	_update_music()
+
+
+func current_music() -> StringName:
+	return _music_track
+
+
+func is_music_playing() -> bool:
+	return _music_player.playing
+
+
+func set_sound(on: bool) -> void:
+	settings.sound = on
+	settings.save_settings()
+
+
+func set_music(on: bool) -> void:
+	settings.music = on
+	settings.save_settings()
+	_update_music()
+
+
+func set_vibration(on: bool) -> void:
+	settings.vibration = on
+	settings.save_settings()
+
+
+## Every button under `root` plays a click when pressed (a toggle when it is a toggle button).
+func attach_buttons(root: Node) -> void:
+	for node in root.find_children("*", "BaseButton", true, false):
+		_attach_button(node)
+	if root is BaseButton:
+		_attach_button(root)
+
+
+func _attach_button(button: BaseButton) -> void:
+	if button.has_meta(&"audio_attached"):
+		return
+	button.set_meta(&"audio_attached", true)
+	var cue := &"ui_toggle" if button.toggle_mode else &"ui_click"
+	button.pressed.connect(play_sfx.bind(cue))
+
+
+func _update_music() -> void:
+	if not settings.music or _music_track == &"" or not AudioCues.MUSIC.has(_music_track):
+		_music_player.stop()
+		return
+	if not is_inside_tree() or _music_player.playing:
+		return
+	var stream := _stream(AudioCues.MUSIC[_music_track])
+	if stream is AudioStreamOggVorbis:
+		stream.loop = true
+	_music_player.stream = stream
+	_music_player.play()
+
+
+func _stream(path: String) -> AudioStream:
+	if not _streams.has(path):
+		_streams[path] = load(path)
+	return _streams[path]
