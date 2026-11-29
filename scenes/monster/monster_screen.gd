@@ -6,8 +6,9 @@ extends ProgressionPanel
 
 const LEVEL_GROWTH_ID := "stat_growth_per_level"
 const STATS: Array[String] = ["hp", "atk", "def", "spd"]
-## Weeks since launch for the weekly level cap, until the server config gives it (E6-4).
-const WEEKS_SINCE_LAUNCH := 0
+
+## The level cap of the week given by the server, 0 if unknown; set by the owner.
+var cap_source: Callable = func() -> int: return 0
 
 var _leveling: Leveling
 var _upgrades: Upgrades
@@ -191,4 +192,6 @@ func _have_need(key: String, have: int, need: int) -> String:
 
 
 func _weekly_cap() -> int:
-	return _leveling.level_cap(WEEKS_SINCE_LAUNCH)
+	var server_cap: int = cap_source.call()
+	# Never given by the server: the cap of the launch week.
+	return server_cap if server_cap > 0 else _leveling.level_cap(0)

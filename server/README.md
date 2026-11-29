@@ -11,6 +11,7 @@ npx -y supabase@3.4.0 start     # applies supabase/migrations on a fresh databas
 npx -y supabase@3.4.0 db reset  # re-applies them (wipes the local data)
 docker exec -i supabase_db_mythlings psql -U postgres < tests_rls.sql
 docker exec -i supabase_db_mythlings psql -U postgres < tests_scores.sql
+docker exec -i supabase_db_mythlings psql -U postgres < tests_server_state.sql
 ```
 
 A local database made before the current migrations (tables `team_snapshots`…) needs the `db reset`.

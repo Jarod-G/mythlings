@@ -53,12 +53,14 @@ var account: PlayerAccount
 var update_check: UpdateCheck
 ## The upload queue of ranked scores, null when the game stays offline; set it in tests.
 var scores: ScoreService
+## What the server decides (time, level cap), null when the game stays offline; set it in tests.
+var server: ServerState
 ## Opens a web address on the device, swappable in tests.
 var open_url: Callable = func(url: String) -> void: OS.shell_open(url)
 ## Runs the requests of `core/net/`, made on first use.
 var _transport: HttpTransport
 var _checking_update := false
-## Current Unix time in seconds, swappable in tests. The phone clock until server time (E6-4).
+## Current Unix time in seconds, swappable in tests. The server time when there is a `server`.
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
 var _placement: PlacementScreen
 var _fight: FightScreen
@@ -109,6 +111,8 @@ func _ready() -> void:
 		# Release exports never update themselves (Play Store rule): only CI tags test builds.
 		if OS.has_feature(TEST_BUILD_FEATURE):
 			update_check = _make_update_check()
+	if server:
+		clock = server.now
 	if player == null:
 		_open_save()
 	if player == null:
@@ -131,9 +135,8 @@ func _ready() -> void:
 	_audio.attach_buttons(self)
 	%UpdatePopup.download_requested.connect(func(url: String) -> void: open_url.call(url))
 	_start_scores()
-	_open_day()
 	show_home()
-	offer_expeditions()
+	_start_day()
 	_flush_scores()
 	_sign_in()
 	_check_update()
@@ -147,12 +150,10 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready():
 		go_back()
 	elif what == NOTIFICATION_APPLICATION_RESUMED and is_node_ready() and player:
-		_open_day()
+		_start_day()
 		_flush_scores()
 		_sign_in()
 		_check_update()
-		if _home.visible:
-			offer_expeditions()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -294,6 +295,16 @@ func show_boss_placement(boss: String) -> void:
 ## Fights `team` (C1 `teams.player` units) against the prototype enemy team.
 func start_fight(team: Array[Dictionary]) -> void:
 	_show_fight(PrototypeEncounter.combat_input(team))
+
+
+## The day's quests and the expedition gains, at the server time: asked first when there is a
+## server, while the screen stays usable. Offline, the last known difference applies.
+func _start_day() -> void:
+	if server:
+		await server.sync()
+	_open_day()
+	if _home.visible:
+		offer_expeditions()
 
 
 ## Shows what the expeditions brought back since the last collection, if anything.
@@ -452,9 +463,11 @@ func _go_online() -> void:
 	var config := SupabaseConfig.load_from()
 	if config.is_empty():
 		return
+	server = ServerState.new(config["url"], config["anon_key"], _send())
 	account = PlayerAccount.new(config["url"], config["anon_key"], _send())
 	scores = ScoreService.new(config["url"], config["anon_key"], account, _send(),
-			ProjectSettings.get_setting("application/config/version"))
+			ProjectSettings.get_setting("application/config/version"), ScoreService.DEFAULT_PATH,
+			server.now)
 
 
 func _start_scores() -> void:
@@ -555,6 +568,8 @@ func _open_grimoire() -> void:
 		move_child(_grimoire, _soon.get_index())
 		_grimoire.offset_bottom = _soon.offset_bottom
 		_grimoire.clock = clock
+		if server:
+			_grimoire.cap_source = server.level_cap
 		_grimoire.setup(DataLoader.new())
 		_audio.attach_buttons(_grimoire)
 	_grimoire.show_state(player)

@@ -143,7 +143,7 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | One region at a time, 4 x 5 level grid; stars are drawn, closed levels show a padlock; a tap opens the level panel. | #33 |
 | The level placement starts from the saved team and confirming it saves it; a team of fewer than 5 cannot fight. | #33 |
 | A sweep is one short tap and lists its gains on the panel; the result screen's "Accueil" goes home, "Modifier l'équipe" and back go to the level's placement. | #33 |
-| The game day is computed on the phone (`GameDay`), 04:00 Europe/Paris including the switch days, until server time (E6-4). | #33 |
+| The game day is computed on the phone (`GameDay`), 04:00 Europe/Paris including the switch days, from the server time (E6-4). | #33, #52 |
 
 ## Well
 
@@ -318,6 +318,14 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | The top 100 teams show once the reset and the 10 minute grace delay are past, so that no late score can copy them. | #50 |
 | A better score is a higher score, then lower power, then fewer attempts; otherwise the first one stays. | #50 |
 
+## Server time
+
+| Decision | Source |
+| --- | --- |
+| The game time is the phone clock shifted by the difference measured at the last answer; launch and resume ask again before dailies and expeditions, which wait for the answer while the screen stays usable. | #52 |
+| Offline since ever: phone time and the launch level cap; offline later: the last difference, cap and reference rank. | #52 |
+| `config` holds `level_cap` (30) and `reference_rank` (0 = unknown) until the weekly job (E6-5) updates them. | #52 |
+
 ## Dev tooling
 
 | Decision | Source |
@@ -371,7 +379,7 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | --- | --- |
 | The progression screen opens from "Faire évoluer" on the Grimoire sheet of an owned monster. | #38 |
 | Level up and awakening are confirmed by a long press; a short tap only says so. An action the core would refuse is disabled; each shows owned / cost. | #38 |
-| Until the server config gives the weeks since launch (E6-4), the level cap is that of week 0. | #38 |
+| Without a level cap from the server (E6-4), the cap is that of week 0. | #38, #52 |
 
 ## Relics and talents screens
 
