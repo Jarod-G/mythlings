@@ -1,0 +1,111 @@
+extends GutTest
+## E5-9: the story lines before a campaign level and after its first win, skippable.
+
+const MAIN := "res://scenes/main.tscn"
+const NOW := 1796083200
+const TEAM := ["ember_fox", "tide_sprite", "granite_ram", "lantern_wisp", "storm_hare"]
+
+var _main: Control
+var _state: PlayerState
+var _dialogues: Dialogues
+
+
+func before_all() -> void:
+	_dialogues = Dialogues.load_from(DataLoader.new())
+
+
+## Opens the placement of dunes_01 for a level 30 team that won the levels of `stars`.
+func _start(stars := {}) -> PlacementScreen:
+	var data := PlayerState.new_game(NOW).to_dict()
+	for i in TEAM.size():
+		data["monsters"][TEAM[i]] = {"level": 30, "xp": 0, "stars": 0, "relics": [null, null],
+				"talents": [null, null, null], "obtained_at": NOW}
+		data["team"].append({"monster_id": TEAM[i], "row": floori(i / 3.0), "col": i % 3})
+	data["campaign"]["stars"] = stars
+	_state = PlayerState.from_dict(data)
+	_main = load(MAIN).instantiate()
+	_main.player = _state
+	_main.clock = func() -> int: return NOW
+	_main.quit_app = func() -> void: pass
+	var frame := Control.new()
+	frame.size = Vector2(360, 640)
+	add_child_autofree(frame)
+	frame.add_child(_main)
+	await wait_process_frames(2)
+	_main.get_play_button().pressed.emit()
+	var map: CampaignScreen = _main.get_campaign()
+	await wait_process_frames(2)
+	map.get_cell("dunes_01").pressed.emit()
+	map.get_level_panel().get_fight_button().pressed.emit()
+	return _main.get_placement()
+
+
+func _panel() -> DialoguePanel:
+	return _main.get_dialogue()
+
+
+func _back() -> void:
+	_main.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+
+
+func _fight(placement: PlacementScreen) -> void:
+	var team: Array[Dictionary] = []
+	for unit: Dictionary in _state.get_team():
+		unit["level"] = 30
+		team.append(unit)
+	placement.team_confirmed.emit(team)
+
+
+func test_an_unwon_level_opens_with_its_lines() -> void:
+	await _start()
+	var lines := _dialogues.scene("dunes_01", "before")
+	assert_true(_panel().visible)
+	for line: Dictionary in lines:
+		assert_eq(_panel().get_speaker_text(), tr(line["speaker_key"]))
+		assert_eq(_panel().get_line_text(), tr(line["text_key"]))
+		_panel().get_next_button().pressed.emit()
+	assert_false(_panel().visible)
+
+
+func test_the_lines_can_be_skipped_by_button_or_back() -> void:
+	var placement := await _start()
+	_panel().get_skip_button().pressed.emit()
+	assert_false(_panel().visible)
+	assert_true(placement.visible)
+	placement = await _start()
+	_back()
+	assert_false(_panel().visible)
+	assert_true(placement.visible, "back only closes the lines")
+
+
+func test_a_won_level_stays_quiet() -> void:
+	var placement := await _start({"dunes_01": 1})
+	assert_false(_panel().visible)
+	_fight(placement)
+	_back()
+	assert_false(_panel().visible)
+
+
+func test_the_first_win_is_followed_by_its_lines_after_the_fight() -> void:
+	var placement := await _start()
+	_panel().skip()
+	_fight(placement)
+	assert_gt(_state.get_level_stars("dunes_01"), 0)
+	assert_false(_panel().visible, "not over the replay")
+	_back()
+	var lines := _dialogues.scene("dunes_01", "after")
+	assert_eq(_panel().visible, not lines.is_empty())
+	assert_false(lines.is_empty() and _panel().visible)
+
+
+func test_leaving_a_won_fight_for_home_shows_the_after_lines_of_level_5() -> void:
+	var placement := await _start({"dunes_01": 1, "dunes_02": 1, "dunes_03": 1, "dunes_04": 1})
+	var map: CampaignScreen = _main.get_campaign()
+	_main.show_level_placement("dunes_05")
+	_panel().skip()
+	_fight(placement)
+	assert_gt(_state.get_level_stars("dunes_05"), 0)
+	_main.show_home()
+	assert_true(_panel().visible)
+	assert_eq(_panel().get_line_text(), tr(_dialogues.scene("dunes_05", "after")[0]["text_key"]))
+	assert_not_null(map)

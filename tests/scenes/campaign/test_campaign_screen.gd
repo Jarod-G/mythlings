@@ -135,7 +135,9 @@ func test_the_placement_is_saved_as_the_team() -> void:
 
 func test_back_goes_up_one_screen() -> void:
 	await _open()
-	_start("dunes_01").confirm()
+	var placement := _start("dunes_01")
+	_main.get_dialogue().skip()  # the level opens with story lines (E5-9)
+	placement.confirm()
 	_back()
 	assert_null(_main.get_fight())
 	assert_true(_main.get_placement().visible)

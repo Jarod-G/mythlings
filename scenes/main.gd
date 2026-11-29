@@ -9,6 +9,8 @@ extends Control
 ## fight, back going the same way up. The Well tab (E5-4) goes to placement and fight the same way;
 ## after a cleared floor, back from the fight returns to the Well.
 ## The Boss tab (E6-10) goes to placement and fight too; after an attempt, back returns to it.
+## A campaign level not yet won opens with its story lines, and its first win is followed by more
+## once the fight is left (E5-9).
 ##
 ## The Home quests card opens the daily quests and calendar (E5-6); opening and resuming the game
 ## credits the day's login, with no panel.
@@ -26,6 +28,7 @@ const GRIMOIRE_SCENE := preload("res://scenes/grimoire/grimoire_screen.tscn")
 const TEAM_SCENE := preload("res://scenes/team/team_screen.tscn")
 const CAMPAIGN_SCENE := preload("res://scenes/campaign/campaign_screen.tscn")
 const WELL_SCENE := preload("res://scenes/well/well_screen.tscn")
+const DIALOGUE_SCENE := preload("res://scenes/story/dialogue_panel.tscn")
 const DAILIES_SCENE := preload("res://scenes/dailies/dailies_screen.tscn")
 ## Export feature the CI gives to its test builds.
 const TEST_BUILD_FEATURE := "test_build"
@@ -70,6 +73,10 @@ var _campaign: Campaign
 var _target := ""
 var _well: WellScreen
 var _boss: BossScreen
+var _dialogue: DialoguePanel
+var _dialogues: Dialogues
+## The level just won for the first time, whose lines play once its fight is left.
+var _won_level := ""
 var _dailies: DailiesScreen
 ## The Well floor just fought was cleared.
 var _floor_cleared := false
@@ -106,6 +113,9 @@ func _ready() -> void:
 	_catalog = MonsterCatalog.load_from(loader)
 	_unlocks = UnlockRules.load_from(loader)
 	_campaign = Campaign.load_from(loader)
+	_dialogues = Dialogues.load_from(loader)
+	_dialogue = DIALOGUE_SCENE.instantiate()
+	add_child(_dialogue)
 	_home.setup(_unlocks)
 	_home.play_requested.connect(play)
 	_home.quests_requested.connect(show_dailies)
@@ -234,6 +244,8 @@ func show_level_placement(level_id: String) -> void:
 	var keep := _target == level_id and _fight != null
 	_target = level_id
 	_open_placement(_campaign_screen.team_roster(), keep)
+	if not keep and player.get_level_stars(level_id) == 0:
+		_play_story(level_id, "before")
 
 
 ## Placement of the saved team for the current Well floor; coming back from a defeat keeps the board.
@@ -280,6 +292,8 @@ func go_back() -> void:
 		quit_app.call()
 	elif %UpdatePopup.visible:
 		%UpdatePopup.dismiss()
+	elif _dialogue.visible:
+		_dialogue.skip()
 	elif _expedition_popup.visible:
 		collect_expeditions()
 	elif _fight:
@@ -337,6 +351,11 @@ func get_well() -> WellScreen:
 ## The Boss tab, or null before the first visit.
 func get_boss() -> BossScreen:
 	return _boss
+
+
+## The story lines panel, hidden when no scene plays.
+func get_dialogue() -> DialoguePanel:
+	return _dialogue
 
 
 ## The daily quests screen, hidden until opened from Home.
@@ -526,6 +545,13 @@ func _open_well() -> void:
 	_well.show_state(player)
 
 
+## Plays the story lines of a level, if it has any, over whatever is shown.
+func _play_story(level_id: String, moment: String) -> void:
+	_dialogue.show_scene(_dialogues.scene(level_id, moment))
+	_dialogue.move_to_front()
+	_audio.attach_buttons(_dialogue)
+
+
 func _is_boss_target() -> bool:
 	return _target in [BossScreen.ECHO, BossScreen.TITAN]
 
@@ -602,9 +628,12 @@ func _on_team_confirmed(team: Array[Dictionary]) -> void:
 			push_warning("%s: %s" % [_target, "; ".join(attempt["errors"])])
 			show_tab("boss")
 		return
+	var unwon := player.get_level_stars(_target) == 0
 	var result := _campaign_screen.fight(_target, team)
 	if result["errors"].is_empty():
 		_show_fight(result["input"])
+		if unwon and result["stars"] > 0:
+			_won_level = _target
 	else:
 		push_warning("campaign: %s" % "; ".join(result["errors"]))
 		_leave_level_placement()
@@ -668,3 +697,7 @@ func _close_fight() -> void:
 	remove_child(_fight)
 	_fight.queue_free()
 	_fight = null
+	if _won_level != "":
+		var level_id := _won_level
+		_won_level = ""
+		_play_story(level_id, "after")

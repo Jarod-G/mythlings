@@ -281,6 +281,9 @@ ui.score.outdated,Mettez le jeu à jour pour envoyer vos scores.
 ui.settings.sound,Sons
 ui.settings.music,Musique
 ui.settings.vibration,Vibrations
+ui.story.close,Fermer
+ui.story.next,Suivant
+ui.story.skip,Passer
 ui.team.count,Équipe : %d / %d
 ui.team.level,Niveau %d
 ui.team.picked,En équipe
