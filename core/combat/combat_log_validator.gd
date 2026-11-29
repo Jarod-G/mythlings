@@ -7,7 +7,12 @@ extends RefCounted
 ## The log check replays HP, shield, energy and statuses from the `spawn` events, so
 ## it also catches arithmetic that does not add up and statuses that never expire.
 
+## Version of the log.
 const VERSION := 1
+## Accepted input versions; UPGRADES_VERSION adds the unit keys of UPGRADE_KEYS.
+const INPUT_VERSIONS: Array[int] = [1, 2]
+const UPGRADES_VERSION := 2
+const UPGRADE_KEYS: Array[String] = ["stars", "relics"]
 const MODES: Array[String] = ["tower", "boss"]
 const SIDES: Array[String] = ["player", "enemy"]
 const UID_PREFIX := {"player": "p", "enemy": "e"}
@@ -49,8 +54,10 @@ const REQUIRED_KEYS := {
 
 func validate_input(input: Dictionary) -> PackedStringArray:
 	var errors: PackedStringArray = []
-	if input.get("version") != VERSION:
-		errors.append("input: version must be %d" % VERSION)
+	var version: Variant = input.get("version")
+	var known: bool = _is_integer(version) and int(version) in INPUT_VERSIONS
+	if not known:
+		errors.append("input: version must be one of %s" % [INPUT_VERSIONS])
 	if not input.get("mode") in MODES:
 		errors.append("input: unknown mode %s" % str(input.get("mode")))
 	if not _is_integer(input.get("seed")):
@@ -71,7 +78,10 @@ func validate_input(input: Dictionary) -> PackedStringArray:
 			errors.append("input: team %s must have 1 to %d units" % [side, ROWS * COLS - 1])
 		var used := {}
 		for i in size:
-			_validate_unit(errors, "input: %s[%d]" % [side, i], team[i], used)
+			var where := "input: %s[%d]" % [side, i]
+			_validate_unit(errors, where, team[i], used)
+			if team[i] is Dictionary:
+				_validate_upgrades(errors, where, team[i], known and int(version) >= UPGRADES_VERSION)
 	return errors
 
 
@@ -158,6 +168,29 @@ func _validate_unit(errors: PackedStringArray, where: String, unit: Variant, use
 		errors.append("%s: unknown target order %s" % [where, str(orders["target"])])
 	if orders.has("ultimate") and not orders["ultimate"] in ULTIMATE_ORDERS:
 		errors.append("%s: unknown ultimate order %s" % [where, str(orders["ultimate"])])
+
+
+## `stars` and `relics` (contract C3 format): version 2 and player monsters only.
+func _validate_upgrades(errors: PackedStringArray, where: String, unit: Dictionary, allowed: bool) -> void:
+	for key in UPGRADE_KEYS:
+		if not unit.has(key):
+			continue
+		if not allowed:
+			errors.append("%s: %s needs input version %d" % [where, key, UPGRADES_VERSION])
+		elif unit.get("source", "monsters") != "monsters":
+			errors.append("%s: %s is only allowed on a monsters unit" % [where, key])
+	if unit.has("stars") and not _is_integer_in(unit["stars"], 0, PlayerState.STARS_MAX):
+		errors.append("%s: stars must be an integer from 0 to %d" % [where, PlayerState.STARS_MAX])
+	if not unit.has("relics"):
+		return
+	var relics: Variant = unit["relics"]
+	if not relics is Array or relics.size() != PlayerState.RELIC_SLOTS:
+		errors.append("%s: relics must have %d slots" % [where, PlayerState.RELIC_SLOTS])
+		return
+	for relic: Variant in relics:
+		if relic != null and not (relic is Dictionary and relic.get("stat") in Upgrades.RELIC_STATS
+				and _is_integer_in(relic.get("plus"), 0, PlayerState.RELIC_PLUS_MAX)):
+			errors.append("%s: invalid relic %s" % [where, str(relic)])
 
 
 ## uid -> {side, row, col, monster_id, level}, in input order.
@@ -346,6 +379,10 @@ func _expect(errors: PackedStringArray, where: String, key: String, expected: in
 
 func _is_integer(value: Variant) -> bool:
 	return value is int or (value is float and is_equal_approx(value, roundf(value)))
+
+
+func _is_integer_in(value: Variant, low: int, high: int) -> bool:
+	return _is_integer(value) and int(value) >= low and int(value) <= high
 
 
 func _apply_status(errors: PackedStringArray, where: String, event: Dictionary, target: Dictionary) -> void:
