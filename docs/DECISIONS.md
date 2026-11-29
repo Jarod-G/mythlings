@@ -74,6 +74,14 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | Awakening and relic values accepted as proposed: fragments 10/20/40/70/110, element essences 20/40/80/140/220, +5 to +25 % HP/ATK/DEF; forge 500 gold, upgrade 200 × 1.35^n gold; HP/ATK/DEF +5 % then +1.5 % per plus, SPD +2 % then +0.5 % per plus. Tunable in data. | Reviewer, #24 |
 | A relic can be re-forged to another stat: it keeps its upgrade level (even at +10), costs the forge price again, with no refund. Re-forging to the same stat is refused. | Reviewer, #24; #98 |
 
+## Placement
+
+| Decision | Source |
+| --- | --- |
+| The orders panel shows above the grid for the selected monster; a tap on an order keeps the monster selected. | #18 |
+| Order details show on a 0.4 s press, which does not change the order; their thresholds are read from `balance.csv`. | #18 |
+| Orders are not part of the placement undo history, and stay on a monster sent back to the bench. | #18 |
+
 ## Leaderboards
 
 | Decision | Source |

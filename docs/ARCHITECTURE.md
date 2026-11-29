@@ -50,6 +50,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 
 | Path | Role |
 | --- | --- |
+| `scenes/placement/placement_screen` | Puts 5 monsters on the 2×3 grid (drag or tap-tap, undo) and hands over the C1 `teams.player`. `placement_board` holds the state, `order_panel` / `order_button` set the pre-combat orders. |
 | `scenes/combat/combat_replay` | Replays a C1 log (x1, x2, x4, skip). `replay_timeline.gd` orders events in time, `combat_unit_view.gd` shows one unit. |
 | `scenes/combat/replay_demo` | Demo scene feeding a sample log to the replay. |
 | `scenes/style_guide/` | Preview of the visual style. |

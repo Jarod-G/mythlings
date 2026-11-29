@@ -3,7 +3,7 @@ extends Control
 ## Placement screen (E2-2): the player puts 5 monsters on the 2×3 grid one-handed (GDD §8 Mobile).
 ## Front and back rows sit on two bands; a bench below holds the monsters not placed yet.
 ## Drag & drop (preview above the finger, snapped to the cell) or tap-tap (tap a monster, then a
-## cell); Undo reverts the last move. Confirm hands the C1 `teams.player` units to the caller.
+## cell); Undo reverts the last move. The selected monster shows its orders panel (E2-5). Confirm hands the C1 `teams.player` units to the caller.
 ## Display only: the state lives in PlacementBoard, the rules in the core.
 
 ## Emitted on Confirm with the C1 `teams.player` units (5 units, one empty cell).
@@ -20,6 +20,7 @@ var _elements := {}
 var _cells := {}  # Vector2i(row, col) -> PlacementSlot
 var _bench: Array[PlacementSlot] = []
 var _selected := -1  # roster index picked by a first tap, or -1
+var _orders := OrderPanel.new()
 
 @onready var _front_row: HBoxContainer = %FrontRow
 @onready var _back_row: HBoxContainer = %BackRow
@@ -40,6 +41,9 @@ func _ready() -> void:
 			var cell := _make_slot(row, col, CELL_SIZE)
 			(_front_row if row == 0 else _back_row).add_child(cell)
 			_cells[Vector2i(row, col)] = cell
+	%OrdersArea.add_child(_orders)
+	_orders.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_orders.order_chosen.connect(set_order)
 	_undo_button.pressed.connect(undo)
 	_confirm_button.pressed.connect(confirm)
 	_refresh()
@@ -80,6 +84,18 @@ func get_confirm_button() -> Button:
 ## Roster index picked by a first tap, or -1.
 func get_selected() -> int:
 	return _selected
+
+
+func get_order_panel() -> OrderPanel:
+	return _orders
+
+
+## Gives the selected monster an order; it stays selected.
+func set_order(key: String, value: String) -> void:
+	if _selected == -1:
+		return
+	board.set_order(_selected, key, value)
+	_refresh()
 
 
 ## Tap-tap: the first tap picks a monster, the second one puts it on a cell (or back on the bench).
@@ -136,6 +152,9 @@ func _refresh() -> void:
 		_show(_cells[cell], index)
 	for i in _bench.size():
 		_show(_bench[i], -1 if board.is_placed(i) else i)
+	_orders.visible = _selected >= 0
+	if _selected >= 0:
+		_orders.show_orders(board.order_of(_selected, "target"), board.order_of(_selected, "ultimate"))
 	_undo_button.disabled = not board.can_undo()
 	_confirm_button.disabled = not board.is_complete()
 
