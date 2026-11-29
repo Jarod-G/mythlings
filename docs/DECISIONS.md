@@ -185,6 +185,14 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | --- | --- |
 | One row of `titans.csv` per ISO week of the game day, in order; the seed is the week number; the boss stands front centre. Unused attempts carry over, also across weeks, up to 6 (pending #174); a day before the last attempt is refused. | #173 |
 
+## Dailies screen
+
+| Decision | Source |
+| --- | --- |
+| Opened by tapping the open "Quêtes du jour" card on Home; before rank 3 the card shows its condition and does nothing. | #35 |
+| Opening or resuming the game draws the day's quests and credits the login silently, no panel. | #35 |
+| A finished quest is claimed with a short tap; the calendar fills its cells in the current round of 28, "+N" marking awakening shards (every day also gives scales). | #35 |
+
 ## Placement
 
 | Decision | Source |

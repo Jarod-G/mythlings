@@ -9,6 +9,9 @@ extends Control
 ## fight, back going the same way up. The Well tab (E5-4) goes to placement and fight the same way;
 ## after a cleared floor, back from the fight returns to the Well.
 ##
+## The Home quests card opens the daily quests and calendar (E5-6); opening and resuming the game
+## credits the day's login, with no panel.
+##
 ## It also opens the saved game (E4-1) and, on opening and on resume, offers to collect what the
 ## expeditions brought back (E4-6).
 
@@ -18,6 +21,7 @@ const GRIMOIRE_SCENE := preload("res://scenes/grimoire/grimoire_screen.tscn")
 const TEAM_SCENE := preload("res://scenes/team/team_screen.tscn")
 const CAMPAIGN_SCENE := preload("res://scenes/campaign/campaign_screen.tscn")
 const WELL_SCENE := preload("res://scenes/well/well_screen.tscn")
+const DAILIES_SCENE := preload("res://scenes/dailies/dailies_screen.tscn")
 ## `_target` while a Well floor is placed or fought.
 const WELL_TARGET := "well"
 
@@ -44,6 +48,7 @@ var _campaign: Campaign
 ## What is being placed or fought: a campaign level id, WELL_TARGET, or "" for the prototype fight.
 var _target := ""
 var _well: WellScreen
+var _dailies: DailiesScreen
 ## The Well floor just fought was cleared.
 var _floor_cleared := false
 
@@ -75,9 +80,11 @@ func _ready() -> void:
 	_campaign = Campaign.load_from(loader)
 	_home.setup(_unlocks)
 	_home.play_requested.connect(play)
+	_home.quests_requested.connect(show_dailies)
 	_nav.tab_selected.connect(show_tab)
 	_expedition_popup.collect_requested.connect(collect_expeditions)
 	_audio.attach_buttons(self)
+	_open_day()
 	show_home()
 	offer_expeditions()
 
@@ -89,8 +96,10 @@ func _exit_tree() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready():
 		go_back()
-	elif what == NOTIFICATION_APPLICATION_RESUMED and is_node_ready() and player and _home.visible:
-		offer_expeditions()
+	elif what == NOTIFICATION_APPLICATION_RESUMED and is_node_ready() and player:
+		_open_day()
+		if _home.visible:
+			offer_expeditions()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -110,6 +119,8 @@ func show_tab(tab: String) -> void:
 		_placement.hide()
 	if _campaign_screen:
 		_campaign_screen.hide()
+	if _dailies:
+		_dailies.hide()
 	_refresh_progress()
 	_home.close_settings()
 	_home.visible = tab == "home"
@@ -158,6 +169,14 @@ func show_campaign() -> void:
 	_campaign_screen.show()
 	_audio.attach_buttons(_campaign_screen)
 	_audio.play_music(&"menu")
+
+
+## The daily quests and calendar, over Home, under the navigation bar.
+func show_dailies() -> void:
+	show_home()
+	_home.hide()
+	_open_day()
+	_dailies.show()
 
 
 ## The prototype fight of M1: fixed roster and enemies. Coming back keeps the board.
@@ -230,7 +249,7 @@ func go_back() -> void:
 			show_home()
 	elif _grimoire and _grimoire.visible and _grimoire.is_sheet_open():
 		_grimoire.go_back()
-	elif _soon.visible or (_team and _team.visible) \
+	elif (_dailies and _dailies.visible) or _soon.visible or (_team and _team.visible) \
 			or (_grimoire and _grimoire.visible) or (_well and _well.visible):
 		show_home()
 	elif _home.is_settings_open():
@@ -259,6 +278,11 @@ func get_campaign() -> CampaignScreen:
 ## The Well, or null before the first visit.
 func get_well() -> WellScreen:
 	return _well
+
+
+## The daily quests screen, hidden until opened from Home.
+func get_dailies_screen() -> DailiesScreen:
+	return _dailies
 
 
 ## The team screen, or null before the first visit.
@@ -375,6 +399,21 @@ func _open_well() -> void:
 	_well.show_state(player)
 
 
+## Draws the day's quests and credits its login; the screen is built here, hidden.
+func _open_day() -> void:
+	if _dailies == null:
+		_dailies = DAILIES_SCENE.instantiate()
+		_dailies.hide()
+		add_child(_dailies)
+		move_child(_dailies, _soon.get_index())
+		_dailies.offset_bottom = _soon.offset_bottom
+		_dailies.clock = clock
+		_dailies.setup(DataLoader.new())
+		_audio.attach_buttons(_dailies)
+	_save_together(func() -> void: _dailies.open_day(player))
+	_dailies.show_state(player)
+
+
 ## Places `roster` on a new board, or shows the board as it was when `keep`.
 func _open_placement(roster: Array[Dictionary], keep: bool) -> void:
 	_close_fight()
@@ -454,6 +493,8 @@ func _hide_tabs() -> void:
 		_grimoire.hide()
 	if _well:
 		_well.hide()
+	if _dailies:
+		_dailies.hide()
 	_home.hide()
 	_soon.hide()
 	_nav.hide()

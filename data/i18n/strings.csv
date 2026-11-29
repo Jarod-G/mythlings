@@ -154,6 +154,12 @@ ui.combat.result.time_up,Temps écoulé
 ui.combat.status.stun,Étourdi
 ui.combat.status.slow,Ralenti
 ui.combat.status.taunt,Provocation
+ui.dailies.calendar,Calendrier
+ui.dailies.claim,Recevoir
+ui.dailies.claimed,Reçu
+ui.dailies.legend,"Un jour par connexion, jamais remis à zéro. +N : éclats d'éveil."
+ui.dailies.progress,Progrès : %d / %d
+ui.dailies.reward,%d écailles · %d éclat d'éveil · %d XP de Conteur
 ui.expeditions.title,Retour d'expédition
 ui.expeditions.duration,Absence : %d h %02d
 ui.expeditions.gold,+%d or
@@ -181,6 +187,7 @@ ui.home.settings,Réglages
 ui.home.close,Fermer
 ui.home.open,Disponible
 ui.home.soon,Bientôt
+ui.home.see_quests,Voir les quêtes
 ui.home.locked,Verrouillé
 ui.home.locked_rank,Rang de Conteur %d
 ui.home.locked_chapter,Après le chapitre %d
