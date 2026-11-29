@@ -9,7 +9,8 @@ extends RefCounted
 ## finished when its last level is won.
 
 ## DataLoader tables the campaign needs on top of the engine's.
-const OWN_TABLES: Array[String] = ["campaign_levels", "capture", "economy"]
+const OWN_TABLES: Array[String] = ["campaign_levels", "capture", "economy", "quests", "calendar",
+		"mode_unlocks"]
 const SWEEP_LIMIT_ID := "campaign_sweep_daily_limit"
 ## balance.csv ids: the most KO of the player team for each star count.
 const TWO_STAR_KO_ID := "campaign_two_star_max_ko"
@@ -17,6 +18,7 @@ const THREE_STAR_KO_ID := "campaign_three_star_max_ko"
 const STARS_MAX := PlayerState.LEVEL_STARS_MAX
 
 var _engine: CombatEngine
+var _dailies: Dailies  # null without the quest tables
 var _catalog: MonsterCatalog
 var _capture: CaptureRules
 var _leveling: Leveling
@@ -32,6 +34,8 @@ var _three_star_max_ko := 0
 func _init(loader: DataLoader, tables: Dictionary) -> void:
 	var balance: Dictionary = tables.get("balance", {})
 	_engine = CombatEngine.new(loader, tables)
+	if tables.has("quests"):
+		_dailies = Dailies.new(loader, tables)
 	_catalog = MonsterCatalog.new(loader, tables.get("monsters", {}), tables.get("skills", {}), balance)
 	_capture = CaptureRules.new(loader, tables.get("capture", {}))
 	_leveling = Leveling.new(loader, balance)
@@ -153,7 +157,9 @@ func fight(state: PlayerState, level_id: String, rng: Rng, now: int) -> Dictiona
 		var team: Array = input["teams"]["player"]
 		state.batch(func() -> void:
 			state.record_level_stars(level_id, result["stars"], now)
-			_reward(state, _levels[level_id], team, result, rng, now))
+			_reward(state, _levels[level_id], team, result, rng, now)
+			if _dailies:
+				_dailies.record_fight(state, input, combat_log, now))
 	return result
 
 
@@ -179,7 +185,9 @@ func sweep(state: PlayerState, level_id: String, day: String, rng: Rng, now: int
 	result["stars"] = STARS_MAX
 	state.batch(func() -> void:
 		state.count_sweep(day, now)
-		_reward(state, _levels[level_id], state.get_team(), result, rng, now))
+		_reward(state, _levels[level_id], state.get_team(), result, rng, now)
+		if _dailies:
+			_dailies.record_sweep(state, state.get_team(), now))
 	return result
 
 

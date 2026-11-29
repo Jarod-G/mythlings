@@ -3,8 +3,9 @@ extends GutTest
 ## calendar, from Storyteller Rank 3.
 
 const NOW := 1796083200
-const DAY := "2026-11-28"
-const NEXT := "2026-11-29"
+## The game day of NOW.
+var DAY := GameDay.of(NOW)
+var NEXT := GameDay.of(NOW + 86400)
 const OWNED := ["ember_fox", "granite_ram", "reef_hippocamp", "moss_toad", "tupilaq"]
 
 var loader: DataLoader
@@ -61,7 +62,7 @@ func test_five_different_quests_are_drawn_once_a_day() -> void:
 	var ids := _progress(state).keys()
 	assert_eq(ids.size(), 5)
 	assert_false(dailies.refresh(state, DAY, Rng.new(2), NOW))
-	assert_false(dailies.refresh(state, "2026-11-27", Rng.new(2), NOW), "clock set back")
+	assert_false(dailies.refresh(state, GameDay.of(NOW - 86400), Rng.new(2), NOW), "clock set back")
 	assert_eq(_progress(state).keys(), ids)
 	assert_signal_emit_count(state, "changed", 1)
 	assert_true(dailies.refresh(state, NEXT, Rng.new(2), NOW))
@@ -133,7 +134,7 @@ func test_the_calendar_advances_once_per_login_day_and_never_resets() -> void:
 	assert_eq(first["day"], 1)
 	assert_eq(state.get_currency("scales"), first["scales"])
 	assert_eq(dailies.login(state, DAY, NOW), {})
-	assert_eq(dailies.login(state, "2026-11-01", NOW), {}, "clock set back")
+	assert_eq(dailies.login(state, "2020-01-01", NOW), {}, "clock set back")
 	assert_eq(dailies.login(state, "2027-03-01", NOW)["day"], 2, "a long absence loses nothing")
 	assert_eq(state.get_calendar(), {"days": 2, "last_login_day": "2027-03-01"})
 

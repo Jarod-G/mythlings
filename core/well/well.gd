@@ -6,11 +6,13 @@ extends RefCounted
 ## reward) pay it once and roll the capture of their legendary. Progress lives in PlayerState.
 
 ## DataLoader tables the Well needs on top of the engine's.
-const OWN_TABLES: Array[String] = ["well_floors", "capture", "mode_unlocks"]
+const OWN_TABLES: Array[String] = ["well_floors", "capture", "mode_unlocks", "quests", "calendar",
+		"economy"]
 const MODE := "well"
 const GUARDIAN_EVERY := 10
 
 var _engine: CombatEngine
+var _dailies: Dailies  # null without the quest tables
 var _catalog: MonsterCatalog
 var _capture: CaptureRules
 var _unlocks: UnlockRules
@@ -21,6 +23,8 @@ var _floors: Array[Dictionary] = []  # index = floor - 1
 ## the first missing or invalid floor; every problem goes to `loader.errors`.
 func _init(loader: DataLoader, tables: Dictionary) -> void:
 	_engine = CombatEngine.new(loader, tables)
+	if tables.has("quests"):
+		_dailies = Dailies.new(loader, tables)
 	_catalog = MonsterCatalog.new(loader, tables.get("monsters", {}), tables.get("skills", {}),
 			tables.get("balance", {}))
 	_capture = CaptureRules.new(loader, tables.get("capture", {}))
@@ -114,7 +118,9 @@ func fight(state: PlayerState, team: Array, rng: Rng, now: int) -> Dictionary:
 		state.clear_well_floor(number, data["gold"], data["mist_shards"], now)
 		if data["guardian"]:
 			result["capture"] = state.roll_capture(_catalog.get_def(data["capture"]), _capture,
-					true, rng, now))
+					true, rng, now)
+		if _dailies:
+			_dailies.record_fight(state, input, combat_log, now))
 	return result
 
 

@@ -568,8 +568,11 @@ func count_sweep(day: String, now: int) -> bool:
 
 
 ## Runs several mutations as one change: `changed` is emitted once, after `changes`, if any of them
-## committed, so the save never writes half of an outcome. Batches do not nest.
+## committed, so the save never writes half of an outcome. A batch inside a batch joins it.
 func batch(changes: Callable) -> void:
+	if _batching:
+		changes.call()
+		return
 	_batching = true
 	_batch_changed = false
 	changes.call()

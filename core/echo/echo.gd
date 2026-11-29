@@ -6,7 +6,7 @@ extends RefCounted
 ## team scores the same for every player. Progress lives in PlayerState.
 
 ## DataLoader tables the Echo needs on top of the engine's.
-const OWN_TABLES: Array[String] = ["echo_bosses", "economy", "mode_unlocks"]
+const OWN_TABLES: Array[String] = ["echo_bosses", "economy", "mode_unlocks", "quests", "calendar"]
 const MODE := "echo"
 const ATTEMPTS_ID := "echo_daily_attempts"
 ## The boss stands in the middle of the front row.
@@ -14,6 +14,7 @@ const BOSS_CELL := Vector2i(1, 0)
 const DAY_SECONDS := 86400
 
 var _engine: CombatEngine
+var _dailies: Dailies  # null without the quest tables
 var _power: TeamPower
 var _unlocks: UnlockRules
 var _bosses: Array[Dictionary] = []
@@ -24,6 +25,8 @@ var _attempts := 0
 ## skipped; every problem goes to `loader.errors`.
 func _init(loader: DataLoader, tables: Dictionary) -> void:
 	_engine = CombatEngine.new(loader, tables)
+	if tables.has("quests"):
+		_dailies = Dailies.new(loader, tables)
 	_power = TeamPower.new(loader, tables)
 	_unlocks = UnlockRules.new(loader, tables.get("mode_unlocks", {}))
 	var economy: Dictionary = tables.get("economy", {})
@@ -99,7 +102,10 @@ func fight(state: PlayerState, team: Array, now: int) -> Dictionary:
 		return result
 	var score: int = combat_log["events"][-1]["score"]
 	var power := team_power(state, team)
-	state.record_echo_attempt(day, score, today["element"], today["essences"], now)
+	state.batch(func() -> void:
+		state.record_echo_attempt(day, score, today["element"], today["essences"], now)
+		if _dailies:
+			_dailies.record_fight(state, input, combat_log, now))
 	result["input"] = input
 	result["log"] = combat_log
 	result["score"] = score
