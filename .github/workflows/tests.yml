@@ -22,6 +22,9 @@ jobs:
         with:
           node-version: 24
 
+      - name: Test the CI scripts
+        run: sh .github/scripts/test_write_env_cfg.sh
+
       # The SQL checks need a database: see server/README.md.
       - name: Test the Edge Functions
         run: node --test "server/supabase/functions/**/*.test.ts"
