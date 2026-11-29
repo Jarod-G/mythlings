@@ -163,6 +163,7 @@ ui.campaign.need_team,Choisissez %d monstres dans l'onglet Équipe.
 ui.campaign.new_monster,%s capturé !
 ui.campaign.rewards,Victoire : %d or · %d XP par monstre
 ui.campaign.sweep,Balayer (%d / %d)
+ui.combat.attack,Attaque
 ui.combat.skip,Passer
 ui.combat.result.victory,Victoire
 ui.combat.result.defeat,Défaite

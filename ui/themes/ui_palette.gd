@@ -40,6 +40,9 @@ const DANGER := Color("a22633")
 ## Combat effects (E8-3): the synergy pulse and the tint of a Hollow.
 const GLOW := Color("fee761")
 const HOLLOW := Color("68386c")
+## Floating numbers (E8-8): a hard hit and a shield.
+const POPUP_HARD_HIT := Color("ff0044")
+const POPUP_SHIELD := Color("124e89")
 
 const UI := {
 	"background": BACKGROUND,
