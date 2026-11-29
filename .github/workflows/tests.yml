@@ -10,6 +10,22 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  server:
+    name: Server tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      # The SQL checks need a database: see server/README.md.
+      - name: Test the Edge Functions
+        run: node --test "server/supabase/functions/**/*.test.ts"
+
   gut:
     name: GUT tests (headless)
     runs-on: ubuntu-24.04

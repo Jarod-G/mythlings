@@ -273,6 +273,15 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | `version/code` is the APK workflow's run number; CI tags its builds `test_build` and writes `build_info.json`, which the game needs to check at all. | #190 |
 | The popup shows only over Home; "Plus tard" holds until a newer build or the next launch; only `https` addresses are opened. | #190 |
 
+## Score server
+
+| Decision | Source |
+| --- | --- |
+| V1 plausibility: team power within per-level bounds, damage at most 60 times the power, Well floor and attempts within the game's maximum; wide limits in the `config` table. | #50 |
+| Rate limit: 30 submissions per 10 minutes and player; refused ones count, a repeat of an accepted id does not. | #50 |
+| The top 100 teams show once the reset and the 10 minute grace delay are past, so that no late score can copy them. | #50 |
+| A better score is a higher score, then lower power, then fewer attempts; otherwise the first one stays. | #50 |
+
 ## Dev tooling
 
 | Decision | Source |
