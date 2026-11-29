@@ -80,6 +80,19 @@ const SCHEMAS := {
 		"base_bonus": TYPE_FLOAT,
 		"bonus_per_plus": TYPE_FLOAT,
 	},
+	"talents": {
+		"id": TYPE_STRING,
+		"role": TYPE_STRING,
+		"tier": TYPE_INT,
+		"effect": TYPE_STRING,
+		"value": TYPE_FLOAT,
+	},
+	"talent_tiers": {
+		"id": TYPE_STRING,
+		"tier": TYPE_INT,
+		"min_level": TYPE_INT,
+		"essences": TYPE_INT,
+	},
 	"kit_values": {
 		"id": TYPE_STRING,
 		"kit_value": TYPE_FLOAT,

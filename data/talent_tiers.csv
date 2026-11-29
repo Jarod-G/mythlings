@@ -1,0 +1,4 @@
+id,tier,min_level,essences
+tier_1,1,10,30
+tier_2,2,25,80
+tier_3,3,40,160
