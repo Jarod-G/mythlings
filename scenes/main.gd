@@ -5,6 +5,9 @@ extends Control
 ## (an open settings panel and the other tabs go back to home first). The placement screen is
 ## kept, so the team is still there to be changed after a fight.
 ##
+## For a player with monsters, "Play" opens the campaign map (E5-2): map, level, placement,
+## fight, back going the same way up.
+##
 ## It also opens the saved game (E4-1) and, on opening and on resume, offers to collect what the
 ## expeditions brought back (E4-6).
 
@@ -12,6 +15,7 @@ const PLACEMENT_SCENE := preload("res://scenes/placement/placement_screen.tscn")
 const FIGHT_SCENE := preload("res://scenes/fight/fight_screen.tscn")
 const GRIMOIRE_SCENE := preload("res://scenes/grimoire/grimoire_screen.tscn")
 const TEAM_SCENE := preload("res://scenes/team/team_screen.tscn")
+const CAMPAIGN_SCENE := preload("res://scenes/campaign/campaign_screen.tscn")
 
 ## Leaves the game, swappable in tests.
 var quit_app: Callable = func() -> void: get_tree().quit()
@@ -22,9 +26,6 @@ var player: PlayerState
 var save: GameSave
 ## Current Unix time in seconds, swappable in tests. The phone clock until server time (E6-4).
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
-## No campaign progress exists yet (E5-1).
-var chapters_done := 0
-
 var _placement: PlacementScreen
 var _fight: FightScreen
 var _expeditions: Expeditions
@@ -34,6 +35,10 @@ var _unlocks: UnlockRules
 var _gains_time := 0
 var _grimoire: GrimoireScreen
 var _team: TeamScreen
+var _campaign_screen: CampaignScreen
+var _campaign: Campaign
+## The campaign level being placed or fought, "" for the prototype fight.
+var _level_id := ""
 
 @onready var _home: HomeScreen = %Home
 @onready var _soon: Control = %Soon
@@ -60,8 +65,9 @@ func _ready() -> void:
 	_expeditions = Expeditions.load_from(loader)
 	_catalog = MonsterCatalog.load_from(loader)
 	_unlocks = UnlockRules.load_from(loader)
+	_campaign = Campaign.load_from(loader)
 	_home.setup(_unlocks)
-	_home.play_requested.connect(show_placement)
+	_home.play_requested.connect(play)
 	_nav.tab_selected.connect(show_tab)
 	_expedition_popup.collect_requested.connect(collect_expeditions)
 	_audio.attach_buttons(self)
@@ -95,6 +101,8 @@ func show_tab(tab: String) -> void:
 	_close_fight()
 	if _placement:
 		_placement.hide()
+	if _campaign_screen:
+		_campaign_screen.hide()
 	_refresh_progress()
 	_home.close_settings()
 	_home.visible = tab == "home"
@@ -113,33 +121,51 @@ func show_tab(tab: String) -> void:
 	_audio.play_music(&"menu")
 
 
-func show_placement() -> void:
+## The home "Play" button. A player without any monster gets the prototype fight (until #148).
+func play() -> void:
+	if player.get_monster_ids().is_empty():
+		show_placement()
+	else:
+		show_campaign()
+
+
+## The campaign map, on the region in progress.
+func show_campaign() -> void:
+	if _campaign_screen == null:
+		_campaign_screen = CAMPAIGN_SCENE.instantiate()
+		add_child(_campaign_screen)
+		move_child(_campaign_screen, _soon.get_index())
+		_campaign_screen.clock = clock
+		_campaign_screen.setup(DataLoader.new())
+		_campaign_screen.home_requested.connect(show_home)
+		_campaign_screen.fight_requested.connect(show_level_placement)
 	_close_fight()
-	if _placement == null:
-		_placement = PLACEMENT_SCENE.instantiate()
-		add_child(_placement)
-		_placement.setup(PrototypeEncounter.roster(), FightScreen.load_elements())
-		_placement.team_confirmed.connect(start_fight)
-		_audio.attach_buttons(_placement)
 	_hide_tabs()
-	_placement.show()
+	if _placement:
+		_placement.hide()
+	_campaign_screen.show_state(player)
+	_campaign_screen.show()
+	_audio.attach_buttons(_campaign_screen)
 	_audio.play_music(&"menu")
+
+
+## The prototype fight of M1: fixed roster and enemies. Coming back keeps the board.
+func show_placement() -> void:
+	var keep := _placement != null and _level_id == ""
+	_level_id = ""
+	_open_placement(PrototypeEncounter.roster(), keep)
+
+
+## Placement of the saved team for a campaign level; coming back from its fight keeps the board.
+func show_level_placement(level_id: String) -> void:
+	var keep := _level_id == level_id and _fight != null
+	_level_id = level_id
+	_open_placement(_campaign_screen.team_roster(), keep)
 
 
 ## Fights `team` (C1 `teams.player` units) against the prototype enemy team.
 func start_fight(team: Array[Dictionary]) -> void:
-	_close_fight()
-	_fight = FIGHT_SCENE.instantiate()
-	add_child(_fight)
-	_fight.home_requested.connect(show_home)
-	_fight.edit_team_requested.connect(show_placement)
-	_audio.attach_buttons(_fight)
-	_hide_tabs()
-	if _placement:
-		_placement.hide()
-	if not _fight.start(PrototypeEncounter.combat_input(team), FightScreen.load_engine(),
-			FightScreen.load_elements()):
-		show_placement()
+	_show_fight(PrototypeEncounter.combat_input(team))
 
 
 ## Shows what the expeditions brought back since the last collection, if anything.
@@ -169,10 +195,17 @@ func go_back() -> void:
 	elif _expedition_popup.visible:
 		collect_expeditions()
 	elif _fight:
-		show_placement()
+		_edit_team()
 	elif _placement and _placement.visible:
 		if _placement.get_selected() >= 0:
 			_placement.deselect()
+		elif _level_id != "":
+			_leave_level_placement()
+		else:
+			show_home()
+	elif _campaign_screen and _campaign_screen.visible:
+		if _campaign_screen.get_level_panel().visible:
+			_campaign_screen.close_level()
 		else:
 			show_home()
 	elif _grimoire and _grimoire.visible and _grimoire.is_sheet_open():
@@ -196,6 +229,11 @@ func get_home() -> HomeScreen:
 
 func get_nav_bar() -> NavBar:
 	return _nav
+
+
+## The campaign map, or null before the first visit.
+func get_campaign() -> CampaignScreen:
+	return _campaign_screen
 
 
 ## The team screen, or null before the first visit.
@@ -257,6 +295,7 @@ func _save_together(action: Callable) -> void:
 
 func _refresh_progress() -> void:
 	var rank := player.get_storyteller_rank()
+	var chapters_done := _campaign.chapters_done(player)
 	_home.show_progress(rank, chapters_done)
 	# The Boss tab holds both bosses: it opens with the first of them.
 	var boss_open := _unlocks.is_unlocked("echo", rank, chapters_done) \
@@ -293,6 +332,65 @@ func _open_team() -> void:
 	_team.show_state(player)
 	_audio.attach_buttons(_team)
 	_team.show()
+
+
+## Places `roster` on a new board, or shows the board as it was when `keep`.
+func _open_placement(roster: Array[Dictionary], keep: bool) -> void:
+	_close_fight()
+	if _placement == null:
+		_placement = PLACEMENT_SCENE.instantiate()
+		add_child(_placement)
+		_placement.team_confirmed.connect(_on_team_confirmed)
+	if not keep:
+		_placement.setup(roster, FightScreen.load_elements())
+	_audio.attach_buttons(_placement)
+	_hide_tabs()
+	if _campaign_screen:
+		_campaign_screen.hide()
+	_placement.show()
+	_audio.play_music(&"menu")
+
+
+func _on_team_confirmed(team: Array[Dictionary]) -> void:
+	if _level_id == "":
+		start_fight(team)
+		return
+	var result := _campaign_screen.fight(_level_id, team)
+	if result["errors"].is_empty():
+		_show_fight(result["input"])
+	else:
+		push_warning("campaign: %s" % "; ".join(result["errors"]))
+		_leave_level_placement()
+
+
+func _show_fight(input: Dictionary) -> void:
+	_close_fight()
+	_fight = FIGHT_SCENE.instantiate()
+	add_child(_fight)
+	_fight.home_requested.connect(show_home)
+	_fight.edit_team_requested.connect(_edit_team)
+	_audio.attach_buttons(_fight)
+	_hide_tabs()
+	if _placement:
+		_placement.hide()
+	if not _fight.start(input, FightScreen.load_engine(), FightScreen.load_elements()):
+		_edit_team()
+
+
+## From a fight back to its placement.
+func _edit_team() -> void:
+	if _level_id == "":
+		show_placement()
+	else:
+		show_level_placement(_level_id)
+
+
+## From a level's placement back to the map, its panel open.
+func _leave_level_placement() -> void:
+	var level_id := _level_id
+	show_campaign()
+	_campaign_screen.show_region(_campaign.level(level_id)["region"])
+	_campaign_screen.open_level(level_id)
 
 
 func _hide_tabs() -> void:

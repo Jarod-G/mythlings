@@ -1,0 +1,149 @@
+extends GutTest
+## E5-2: campaign map, level panel with captures and sweep, then placement and fight.
+
+const MAIN := "res://scenes/main.tscn"
+const NOW := 1796083200
+const TEAM := ["ember_fox", "tide_sprite", "granite_ram", "lantern_wisp", "storm_hare"]
+
+var _main: Control
+var _screen: CampaignScreen
+var _state: PlayerState
+
+
+## Opens the map for a player of `level` monsters who won the levels of `stars`.
+func _open(stars := {}, level := 30, team_size := 5) -> void:
+	var data := PlayerState.new_game(NOW).to_dict()
+	for i in TEAM.size():
+		data["monsters"][TEAM[i]] = {"level": level, "xp": 0, "stars": 0, "relics": [null, null],
+				"talents": [null, null, null], "obtained_at": NOW}
+		if i < team_size:
+			data["team"].append({"monster_id": TEAM[i], "row": floori(i / 3.0), "col": i % 3})
+	data["campaign"]["stars"] = stars
+	_state = PlayerState.from_dict(data)
+	assert_not_null(_state)
+	_main = load(MAIN).instantiate()
+	_main.player = _state
+	_main.clock = func() -> int: return NOW
+	_main.quit_app = func() -> void: pass
+	var frame := Control.new()
+	frame.size = Vector2(360, 640)
+	add_child_autofree(frame)
+	frame.add_child(_main)
+	await wait_process_frames(2)
+	_main.get_play_button().pressed.emit()
+	_screen = _main.get_campaign()
+	await wait_process_frames(2)
+
+
+func _panel() -> LevelPanel:
+	return _screen.get_level_panel()
+
+
+func _start(level_id: String) -> PlacementScreen:
+	_screen.get_cell(level_id).pressed.emit()
+	_panel().get_fight_button().pressed.emit()
+	return _main.get_placement()
+
+
+func _back() -> void:
+	_main.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+
+
+func test_two_regions_of_twenty_levels() -> void:
+	await _open()
+	assert_eq(_screen.get_region_ids().size(), 2)
+	for region: String in _screen.get_region_ids():
+		_screen.show_region(region)
+		assert_eq(_screen.get_shown_level_ids().size(), 20, region)
+
+
+func test_stars_and_locks() -> void:
+	await _open({"dunes_01": 2})
+	assert_eq(_screen.get_cell("dunes_01").stars, 2)
+	assert_false(_screen.get_cell("dunes_01").disabled)
+	assert_eq(_screen.get_cell("dunes_02").stars, 0)
+	assert_false(_screen.get_cell("dunes_02").disabled)
+	assert_true(_screen.get_cell("dunes_03").disabled)
+
+
+func test_opens_on_the_region_in_progress() -> void:
+	var stars := {}
+	for i in range(1, 21):
+		stars["dunes_%02d" % i] = 1
+	await _open(stars)
+	for id: String in _screen.get_shown_level_ids():
+		assert_eq(_screen.get_campaign().level(id)["region"], "deep_archipelago")
+
+
+func test_the_panel_lists_captures_with_their_thread() -> void:
+	await _open()
+	_screen.get_cell("dunes_01").pressed.emit()
+	assert_true(_panel().visible)
+	assert_eq(_panel().get_capture_ids(), ["ember_fox", "moss_toad"])
+	assert_string_contains(_panel().get_capture_text("moss_toad"), "Fil du Destin : 0 /")
+	assert_false(_panel().get_sweep_button().visible)
+
+
+func test_sweep_a_three_star_level() -> void:
+	await _open({"dunes_01": 3})
+	_screen.get_cell("dunes_01").pressed.emit()
+	var sweep := _panel().get_sweep_button()
+	assert_true(sweep.visible)
+	assert_string_contains(sweep.text, "30 / 30")
+	sweep.pressed.emit()
+	assert_string_contains(sweep.text, "29 / 30")
+	assert_eq(_state.get_currency("gold"), 24)
+	assert_string_contains(_panel().get_result_text(), "+24")
+
+
+func test_sweep_is_disabled_with_none_left() -> void:
+	await _open({"dunes_01": 3})
+	for i in 30:
+		_state.count_sweep(GameDay.of(NOW), NOW)
+	_screen.get_cell("dunes_01").pressed.emit()
+	assert_true(_panel().get_sweep_button().disabled)
+
+
+func test_an_incomplete_team_cannot_start() -> void:
+	await _open({}, 1, 4)
+	_screen.get_cell("dunes_01").pressed.emit()
+	assert_true(_panel().get_fight_button().disabled)
+	assert_string_contains(_panel().get_result_text(), "5 monstres")
+
+
+func test_fight_goes_through_placement_with_the_saved_team() -> void:
+	await _open()
+	var placement := _start("dunes_01")
+	assert_true(placement.visible)
+	assert_false(_screen.visible)
+	assert_true(placement.board.is_complete())
+	placement.confirm()
+	assert_not_null(_main.get_fight())
+	assert_gt(_state.get_level_stars("dunes_01"), 0)
+	assert_gt(_state.get_currency("gold"), 0)
+
+
+func test_the_placement_is_saved_as_the_team() -> void:
+	await _open()
+	var placement := _start("dunes_01")
+	placement.drop(placement.get_cell(1, 2), 0)
+	placement.confirm()
+	var fox: Dictionary = _state.get_team().filter(
+			func(unit: Dictionary) -> bool: return unit["monster_id"] == "ember_fox")[0]
+	assert_eq([int(fox["row"]), int(fox["col"])], [1, 2])
+
+
+func test_back_goes_up_one_screen() -> void:
+	await _open()
+	_start("dunes_01").confirm()
+	_back()
+	assert_null(_main.get_fight())
+	assert_true(_main.get_placement().visible)
+	_back()
+	assert_true(_screen.visible)
+	assert_true(_panel().visible)
+	_back()
+	assert_false(_panel().visible)
+	_back()
+	assert_false(_screen.visible)
+	assert_true(_main.is_home_shown())

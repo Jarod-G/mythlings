@@ -1,0 +1,126 @@
+class_name LevelPanel
+extends PanelContainer
+## One campaign level (E5-2): its capturable monsters with their Thread of Fate, its rewards, the
+## fight button and, on a 3 star level, the sweep button. Display only: rules come from the core.
+
+signal fight_requested(level_id: String)
+signal sweep_requested(level_id: String)
+signal closed
+
+const PORTRAIT_SIZE := Vector2(48, 48)
+
+var _campaign: Campaign
+var _catalog: MonsterCatalog
+var _capture: CaptureRules
+var _sweep_limit := 0
+var _level_id := ""
+var _captures := {}  # monster id -> Label
+
+@onready var _title: Label = %Title
+@onready var _info: Label = %Info
+@onready var _list: VBoxContainer = %Captures
+@onready var _result: Label = %Result
+@onready var _fight_button: Button = %FightButton
+@onready var _sweep_button: Button = %SweepButton
+@onready var _close_button: Button = %CloseButton
+
+
+func _ready() -> void:
+	%CapturesTitle.text = tr("ui.campaign.captures")
+	_fight_button.text = tr("ui.campaign.fight")
+	_close_button.text = tr("ui.campaign.back")
+	_fight_button.pressed.connect(func() -> void: fight_requested.emit(_level_id))
+	_sweep_button.pressed.connect(func() -> void: sweep_requested.emit(_level_id))
+	_close_button.pressed.connect(func() -> void: closed.emit())
+
+
+func setup(loader: DataLoader, campaign: Campaign) -> void:
+	_campaign = campaign
+	_catalog = MonsterCatalog.load_from(loader)
+	_capture = CaptureRules.load_from(loader)
+	_sweep_limit = int(loader.load_table("economy")[Campaign.SWEEP_LIMIT_ID]["value"])
+
+
+## Shows `level_id` for `state`; `day` is today's game day, for the sweeps left.
+func show_level(level_id: String, state: PlayerState, day: String) -> void:
+	_level_id = level_id
+	var level := _campaign.level(level_id)
+	_title.text = tr("ui.campaign.level") % level["number"]
+	if level["guardian"]:
+		_title.text += " · " + tr("ui.campaign.guardian")
+	_info.text = "%s\n%s" % [tr("ui.campaign.enemy_level") % level["enemy_level"],
+			tr("ui.campaign.rewards") % [level["gold"], level["xp"]]]
+	_show_captures(level["captures"], state)
+	var team_size := state.get_team().size()
+	var complete := team_size == CombatLogValidator.PLAYER_TEAM_SIZE
+	_fight_button.disabled = not complete
+	_result.text = "" if complete else (tr("ui.campaign.need_team")
+			% CombatLogValidator.PLAYER_TEAM_SIZE)
+	var left := _campaign.sweeps_left(state, day)
+	_sweep_button.visible = state.get_level_stars(level_id) >= Campaign.STARS_MAX
+	_sweep_button.disabled = left <= 0 or team_size == 0
+	_sweep_button.text = tr("ui.campaign.sweep") % [left, _sweep_limit]
+	show()
+
+
+## Lists what a sweep gave (the result of `Campaign.sweep`).
+func show_rewards(result: Dictionary) -> void:
+	var lines := PackedStringArray([tr("ui.campaign.gained") % [result["gold"], result["xp"]]])
+	for capture: Dictionary in result["captures"]:
+		if capture.get("captured", false):
+			var monster := tr("monster.%s.name" % capture["monster_id"])
+			lines.append(tr("ui.campaign.new_monster") % monster if capture["new"]
+					else tr("ui.campaign.fragments") % [monster, capture["fragments"]])
+	_result.text = "\n".join(lines)
+
+
+func get_level_id() -> String:
+	return _level_id
+
+
+func get_capture_ids() -> Array:
+	return _captures.keys()
+
+
+func get_capture_text(monster_id: String) -> String:
+	return _captures[monster_id].text
+
+
+func get_result_text() -> String:
+	return _result.text
+
+
+func get_fight_button() -> Button:
+	return _fight_button
+
+
+func get_sweep_button() -> Button:
+	return _sweep_button
+
+
+func get_close_button() -> Button:
+	return _close_button
+
+
+func _show_captures(ids: Array, state: PlayerState) -> void:
+	for child in _list.get_children():
+		_list.remove_child(child)
+		child.queue_free()
+	_captures.clear()
+	for id: String in ids:
+		var definition := _catalog.get_def(id)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		_list.add_child(row)
+		var portrait := MonsterPortrait.new()
+		portrait.custom_minimum_size = PORTRAIT_SIZE
+		row.add_child(portrait)
+		portrait.show_monster(id, definition.element, state.owns(id))
+		var label := Label.new()
+		label.theme_type_variation = &"SmallLabel"
+		label.size_flags_horizontal = SIZE_EXPAND_FILL
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.text = "%s\n%s" % [tr("monster.%s.name" % id), tr("ui.grimoire.thread")
+				% [state.get_thread_of_fate(id), _capture.guaranteed_at(definition.rarity)]]
+		row.add_child(label)
+		_captures[id] = label

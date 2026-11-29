@@ -8,7 +8,8 @@ extends RefCounted
 ## No cell: the monster is on the bench.
 const BENCH := Vector2i(-1, -1)
 
-## Roster entries: C1 units without a cell, e.g. {"monster_id": "ember_fox", "level": 1}.
+## Roster entries: C1 units without a cell, e.g. {"monster_id": "ember_fox", "level": 1}. An entry
+## given with a valid `row` and `col` starts on that cell.
 var roster: Array[Dictionary] = []
 
 var _cells: Array[Vector2i] = []  # roster index -> cell (BENCH when not placed)
@@ -17,8 +18,12 @@ var _history: Array[Array] = []  # snapshots of `_cells`, most recent last
 
 func _init(entries: Array[Dictionary] = []) -> void:
 	roster = entries.duplicate(true)
-	for i in roster.size():
-		_cells.append(BENCH)
+	for entry in roster:
+		var cell := Vector2i(entry.get("row", -1), entry.get("col", -1))
+		entry.erase("row")
+		entry.erase("col")
+		var free := is_valid_cell(cell.x, cell.y) and not cell in _cells
+		_cells.append(cell if free else BENCH)
 
 
 ## Cell `Vector2i(row, col)` of roster monster `index`, or BENCH.

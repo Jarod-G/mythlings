@@ -120,6 +120,16 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | A sweep gives exactly what a win gives, to the saved team. A defeat gives nothing. | #27 |
 | The outcome of a fight is applied as soon as it is simulated, before the replay, as one change (`PlayerState.batch`), so leaving the replay changes nothing. The game day of a sweep is an input of the core. | #27 |
 
+## Campaign screen
+
+| Decision | Source |
+| --- | --- |
+| "Play" opens the map on the furthest open region; a player owning no monster still gets the prototype fight until the starter team is granted (#148). | #33 |
+| One region at a time, 4 x 5 level grid; stars are drawn, closed levels show a padlock; a tap opens the level panel. | #33 |
+| The level placement starts from the saved team and confirming it saves it; a team of fewer than 5 cannot fight. | #33 |
+| A sweep is one short tap and lists its gains on the panel; the result screen's "Accueil" goes home, "Modifier l'équipe" and back go to the level's placement. | #33 |
+| The game day is computed on the phone (`GameDay`), 04:00 Europe/Paris including the switch days, until server time (E6-4). | #33 |
+
 ## Well
 
 | Decision | Source |
