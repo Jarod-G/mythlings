@@ -36,7 +36,7 @@ func _init(data: Dictionary) -> void:
 	_data = data
 
 
-## A fresh state for a new player. Starting resources are credited by the economy (E4-5).
+## A fresh state for a new player, with every balance at 0 (the GDD gives no starting resources).
 static func new_game(now: int) -> PlayerState:
 	var essences := {}
 	for element in ELEMENTS:
@@ -249,6 +249,45 @@ func set_team(team: Array, now: int) -> PackedStringArray:
 	return errors
 
 
+## Credits "gold", "scales", "mist_shards" or "awakening_shards" (E4-5). Like every credit and spend
+## below, returns false, with no change, for an unknown id or an amount <= 0.
+func add_currency(currency: String, amount: int, now: int) -> bool:
+	if not currency in CURRENCIES:
+		return false
+	return _credit(_data["currencies"], currency, amount, now)
+
+
+## Also false when the balance is lower than `amount`: a balance is never negative.
+func spend_currency(currency: String, amount: int, now: int) -> bool:
+	if not currency in CURRENCIES:
+		return false
+	return _debit(_data["currencies"], currency, amount, now)
+
+
+func add_essence(element: String, amount: int, now: int) -> bool:
+	if not element in ELEMENTS:
+		return false
+	return _credit(_data["currencies"]["essences"], element, amount, now)
+
+
+func spend_essence(element: String, amount: int, now: int) -> bool:
+	if not element in ELEMENTS:
+		return false
+	return _debit(_data["currencies"]["essences"], element, amount, now)
+
+
+## Fragments of a monster, owned or not.
+func add_fragments(monster_id: String, amount: int, now: int) -> bool:
+	if not _is_snake_case(monster_id):
+		return false
+	return _credit(_data["fragments"], monster_id, amount, now)
+
+
+func spend_fragments(monster_id: String, amount: int, now: int) -> bool:
+	if not _is_snake_case(monster_id):
+		return false
+	return _debit(_data["fragments"], monster_id, amount, now)
+
 
 ## Marks the expedition gains as collected at `now` (E4-6). Never moves backwards, so a clock set
 ## back gives no elapsed time and the same hours can never be collected twice.
@@ -367,6 +406,22 @@ static func _new_monster(now: int) -> Dictionary:
 	talents.resize(TALENT_TIERS)
 	return {"level": LEVEL_MIN, "xp": 0, "stars": 0, "relics": relics, "talents": talents,
 			"obtained_at": now}
+
+
+func _credit(balances: Dictionary, key: String, amount: int, now: int) -> bool:
+	if amount <= 0:
+		return false
+	balances[key] = balances.get(key, 0) + amount
+	_commit(now)
+	return true
+
+
+func _debit(balances: Dictionary, key: String, amount: int, now: int) -> bool:
+	if amount <= 0 or balances.get(key, 0) < amount:
+		return false
+	balances[key] -= amount
+	_commit(now)
+	return true
 
 
 func _gain_storyteller_xp(amount: int, leveling: Leveling) -> int:
