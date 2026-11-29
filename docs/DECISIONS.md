@@ -14,6 +14,13 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | Both reviewers review and merge every PR, whoever gets there first (other team's first), and answer any `question:human`; own-login PRs get an `Approved` comment instead of a GitHub review. Two Opus reviewers (#97); this replaces their one-team split. | Human |
 | Speed mode: agents decide small details, list them under "Decisions taken". WIP limit 3 open PRs, no stacked branches. | Human, #87 |
 
+## Tools
+
+| Decision | Source |
+| --- | --- |
+| Mass simulator: JSON spec of matchups and seeds in, one CSV row per fight out; it stops at the first invalid fight and leaves no file. | #21 |
+| Simulator damage per monster = HP + shields removed from others, overkill excluded (same rule as the boss score). | #21 |
+
 ## Time and resets
 
 | Decision | Source |
