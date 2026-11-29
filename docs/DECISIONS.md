@@ -230,6 +230,12 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | --- | --- |
 | One tab with an Echo card and a Titan card; after an attempt, back and "edit team" return to the tab (the attempt is spent). The Balanced Titan has no button yet (it opens after chapter 3). | #55 |
 
+## Story screen
+
+| Decision | Source |
+| --- | --- |
+| Lines show when entering the placement of a level not yet won, and after its first win once the fight is left (never over the replay); "Passer" or Android back skips. Swept or already won levels stay quiet. | #168 |
+
 ## Placement
 
 | Decision | Source |
