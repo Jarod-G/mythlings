@@ -36,6 +36,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `capture/capture_rules.gd` | `CaptureRules` | Capture rates, guarantees, duplicate fragments. |
 | `story/dialogues.gd` | `Dialogues` | Story lines before and after campaign levels. |
 | `titan/titan.gd` | `Titan` | Titan of the week, Free and Balanced: rotation, affix, attempts, scores, reward tiers and rank rewards, C4 submission. |
+| `titan/ranking.gd` | `Ranking` | The leaderboard order of contract C4. |
 | `echo/echo.gd` | `Echo` | Daily Echo: boss of the game day, rank gate, attempts, 60 s score, essences, C4 submission. |
 | `daily/dailies.gd` | `Dailies` | Daily quest draw, progress from fights, claims, and the login calendar. |
 | `campaign/campaign.gd` | `Campaign` | Campaign levels, level order, stars, rewards and captures of a win, sweeps. Builds the fight from the saved team and applies it to `PlayerState`. |

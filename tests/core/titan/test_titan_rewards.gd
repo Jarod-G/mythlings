@@ -140,7 +140,7 @@ func test_a_finished_week_pays_its_rank_once() -> void:
 		assert_gt(titan.claim_rank(state, week, 1, 10, now).size(), 0, week)
 	assert_gt(titan.claim_rank(state, WEEK, 9000, 10000, now).size(), 0)
 	assert_eq(state.to_dict(), before)
-	assert_eq(titan.claim_rank(state, WEEK, 1, 10000, now, true), PackedStringArray())
+	assert_eq(titan.claim_rank(state, WEEK, 101, 20000, now, true), PackedStringArray())
 
 
 func test_titan_fights_move_the_daily_quests() -> void:
