@@ -48,6 +48,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `offline/expeditions.gd` | `Expeditions` | Owner: quentin. Bench monsters' gains from the elapsed time (`economy.csv`), credited through `PlayerState`. |
 | `offline/game_day.gd` | `GameDay` | Owner: quentin. The game day of an instant (C3 §1): Europe/Paris, reset at 04:00. |
 | `net/player_account.gd` | `PlayerAccount` | Owner: quentin. Anonymous Supabase account: sign up, session on disk, refresh, profile row. Takes its transport. |
+| `net/score_service.gd` | `ScoreService` | Owner: quentin. Ranked scores to `submit_score` through a queue saved on disk (C4 §4–7). |
 | `net/update_check.gd` | `UpdateCheck` | Owner: quentin. Test builds: is a newer APK published (`build_info.json` against the release `version.json`)? |
 | `net/supabase_config.gd` | `SupabaseConfig` | Owner: quentin. Server URL and anon key from `config/env.cfg`. |
 

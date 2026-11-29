@@ -116,6 +116,14 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | C3 version 4 adds a Balanced Titan section and, in both, the damage tiers paid this week and the last week whose rank reward was paid; a version 3 save migrates with them empty. | #45 |
 | C3 version 5 adds `legends`: the monsters exhausted for one Titan week (2 per leaderboard) and the week of the first top 100 entry; a version 4 save migrates with them empty. | #46, #189 |
 
+## Score upload
+
+| Decision | Source |
+| --- | --- |
+| `game_version` is `application/config/version` of `project.godot`, 0.1.0. | #207 |
+| Waiting scores are tried again every 30 s (backoff permitting), which covers the network coming back; launch, resume and a new score skip the backoff. | #207 |
+| "Mettez le jeu à jour pour envoyer vos scores." shows on Home until another tab is opened. | #207 |
+
 ## Campaign
 
 | Decision | Source |

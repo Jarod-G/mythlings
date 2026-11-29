@@ -29,6 +29,8 @@ const WELL_SCENE := preload("res://scenes/well/well_screen.tscn")
 const DAILIES_SCENE := preload("res://scenes/dailies/dailies_screen.tscn")
 ## Export feature the CI gives to its test builds.
 const TEST_BUILD_FEATURE := "test_build"
+## How often waiting scores are tried again, which also catches the network coming back.
+const SCORE_FLUSH_SECONDS := 30.0
 ## `_target` while a Well floor is placed or fought.
 const WELL_TARGET := "well"
 const BOSS_SCENE := preload("res://scenes/boss/boss_screen.tscn")
@@ -44,6 +46,8 @@ var save: GameSave
 var account: PlayerAccount
 ## The look for a newer test build. Built in a CI test build; set it in tests.
 var update_check: UpdateCheck
+## The upload queue of ranked scores, null when the game stays offline; set it in tests.
+var scores: ScoreService
 ## Opens a web address on the device, swappable in tests.
 var open_url: Callable = func(url: String) -> void: OS.shell_open(url)
 ## Runs the requests of `core/net/`, made on first use.
@@ -87,7 +91,7 @@ func _ready() -> void:
 	%UpdateLabel.text = tr("ui.save.newer_version")
 	# Neither given a state nor a save file: the player's own game, which may go online.
 	if account == null and player == null and save == null:
-		account = _make_account()
+		_go_online()
 		# Release exports never update themselves (Play Store rule): only CI tags test builds.
 		if OS.has_feature(TEST_BUILD_FEATURE):
 			update_check = _make_update_check()
@@ -109,9 +113,11 @@ func _ready() -> void:
 	_expedition_popup.collect_requested.connect(collect_expeditions)
 	_audio.attach_buttons(self)
 	%UpdatePopup.download_requested.connect(func(url: String) -> void: open_url.call(url))
+	_start_scores()
 	_open_day()
 	show_home()
 	offer_expeditions()
+	_flush_scores()
 	_sign_in()
 	_check_update()
 
@@ -125,6 +131,7 @@ func _notification(what: int) -> void:
 		go_back()
 	elif what == NOTIFICATION_APPLICATION_RESUMED and is_node_ready() and player:
 		_open_day()
+		_flush_scores()
 		_sign_in()
 		_check_update()
 		if _home.visible:
@@ -153,6 +160,8 @@ func show_tab(tab: String) -> void:
 	_refresh_progress()
 	_home.close_settings()
 	_home.visible = tab == "home"
+	if tab != "home":
+		%ScoresOutdated.hide()
 	_soon.visible = not tab in ["home", "team", "grimoire", "well", "boss"]
 	if tab == "boss":
 		_open_boss()
@@ -375,12 +384,31 @@ func is_update_needed_shown() -> bool:
 	return _update_needed.visible
 
 
-## The account of the configured server, null without one: the game then stays offline.
-func _make_account() -> PlayerAccount:
+## The account and score queue of the configured server; without one the game stays offline.
+func _go_online() -> void:
 	var config := SupabaseConfig.load_from()
 	if config.is_empty():
-		return null
-	return PlayerAccount.new(config["url"], config["anon_key"], _send())
+		return
+	account = PlayerAccount.new(config["url"], config["anon_key"], _send())
+	scores = ScoreService.new(config["url"], config["anon_key"], account, _send(),
+			ProjectSettings.get_setting("application/config/version"))
+
+
+func _start_scores() -> void:
+	if scores == null:
+		return
+	scores.outdated.connect(%ScoresOutdated.show)
+	var timer := Timer.new()
+	timer.wait_time = SCORE_FLUSH_SECONDS
+	timer.autostart = true
+	timer.timeout.connect(scores.flush)
+	add_child(timer)
+
+
+## Started and left running, like the sign in.
+func _flush_scores() -> void:
+	if scores:
+		scores.flush(true)
 
 
 ## Null when the build carries no information about itself.
@@ -566,6 +594,9 @@ func _on_team_confirmed(team: Array[Dictionary]) -> void:
 	if _is_boss_target():
 		var attempt := _boss.fight(_target, team)
 		if attempt["errors"].is_empty():
+			# Left running: the fight does not wait for the network.
+			if scores and not attempt["submission"].is_empty():
+				scores.submit(attempt["submission"])
 			_show_fight(attempt["input"])
 		else:
 			push_warning("%s: %s" % [_target, "; ".join(attempt["errors"])])

@@ -65,6 +65,12 @@ func access_token() -> String:
 	return _session["access_token"]
 
 
+## The server refused the token: the next `ensure` refreshes it.
+func expire() -> void:
+	if not _session.is_empty():
+		_session["expires_at"] = _clock.call()
+
+
 func _expires_soon() -> bool:
 	return _clock.call() >= _session["expires_at"] - REFRESH_MARGIN_SECONDS
 

@@ -115,3 +115,19 @@ offset_bottom = 84.0
 grow_horizontal = 2
 theme_type_variation = &"SmallLabel"
 horizontal_alignment = 1
+
+[node name="ScoresOutdated" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 16.0
+offset_top = 88.0
+offset_right = -16.0
+offset_bottom = 124.0
+grow_horizontal = 2
+theme_type_variation = &"SmallLabel"
+horizontal_alignment = 1
+text = "ui.score.outdated"
+autowrap_mode = 3

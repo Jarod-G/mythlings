@@ -277,6 +277,7 @@ ui.result.home,Accueil
 ui.result.edit_team,Modifier l'équipe
 ui.save.failed,Sauvegarde impossible : vérifiez l'espace libre.
 ui.save.newer_version,"Cette sauvegarde vient d'une version plus récente. Mettez le jeu à jour."
+ui.score.outdated,Mettez le jeu à jour pour envoyer vos scores.
 ui.settings.sound,Sons
 ui.settings.music,Musique
 ui.settings.vibration,Vibrations
