@@ -59,6 +59,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | --- | --- |
 | `scenes/main` | Root screen: opens the save, offers expedition gains, navigation bar tabs, then home → placement → fight → result, Android back / Esc. |
 | `scenes/expeditions/expedition_popup` | "Welcome back" panel: the expedition gains and the collect button. |
+| `scenes/grimoire/grimoire_screen` | Grimoire tab: every monster in a grid (silhouettes if not owned); `monster_sheet` is the page of one monster. |
 | `scenes/home/home_screen` | Home: one card per mode, "Play", settings panel with the audio switches. |
 | `scenes/flow/mode_unlocks` | `ModeUnlocks`: unlock thresholds of the modes (GDD §2), until the core reads them from data. |
 | `scenes/flow/prototype_encounter` | Fixed roster, enemy team and seed of the M1 flow, until encounters come from `data/` (E5-1). |
@@ -68,7 +69,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/fight/fight_screen` | One fight end to end: `CombatEngine` on a C1 input → replay → result; replays the same input. `fight_demo` runs it with real data. |
 | `scenes/result/result_screen` | Victory, defeat or time up from the C1 `end` event; edit team, replay and home buttons. |
 | `scenes/style_guide/` | Preview of the visual style. |
-| `ui/components/` | `nav_bar` (bottom tabs), `mode_card`, `monster_placeholder` (shape + icon + colour, HP/energy bars), `element_badge`, `monster_sprites` (sprite strips → SpriteFrames, placeholder fallback). |
+| `ui/components/` | `nav_bar` (bottom tabs), `mode_card`, `monster_portrait` (still portrait or silhouette), `long_press_button`, `number_format` (12.4k), `monster_placeholder` (shape + icon + colour, HP/energy bars), `element_badge`, `monster_sprites` (sprite strips → SpriteFrames, placeholder fallback). |
 | `ui/themes/` | Palette (`ui_palette.gd`) and the Godot theme built from it. |
 
 ## Tools (`tools/`, owner: quentin)

@@ -73,6 +73,22 @@ ui.expeditions.duration,Absence : %d h %02d
 ui.expeditions.gold,+%d or
 ui.expeditions.xp,+%d XP par monstre (%d au banc)
 ui.expeditions.collect,Récupérer
+ui.grimoire.count,%d / %d capturés
+ui.grimoire.level,Niveau %d
+ui.grimoire.awakening,Éveil %d/%d
+ui.grimoire.hp,PV %s
+ui.grimoire.atk,ATQ %s
+ui.grimoire.def,DÉF %s
+ui.grimoire.spd,VIT %s
+ui.grimoire.not_captured,À capturer
+ui.grimoire.passive,Passif : %s
+ui.grimoire.ultimate,Ultime : %s
+ui.grimoire.skill_hint,Maintenez une capacité pour la lire.
+ui.grimoire.blank_page,Cette page est encore vierge.
+ui.grimoire.thread,Fil du Destin : %d / %d
+ui.grimoire.thread_hint,Capture assurée à la victoire n° %d.
+ui.grimoire.guardian_only,Seulement chez les Gardiens.
+ui.grimoire.close,Fermer
 ui.home.play,Jouer
 ui.home.settings,Réglages
 ui.home.close,Fermer

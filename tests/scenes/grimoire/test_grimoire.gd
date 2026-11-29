@@ -1,0 +1,164 @@
+extends GutTest
+## E7-3: grid of every monster, silhouettes, monster sheet, Thread of Fate, long press, rounded
+## numbers.
+
+const MAIN := "res://scenes/main.tscn"
+const NOW := 1796083200
+
+var _main: Control
+var _grimoire: GrimoireScreen
+var _quits := 0
+
+
+func before_each() -> void:
+	_quits = 0
+	var data := PlayerState.new_game(NOW).to_dict()
+	data["monsters"]["ember_fox"] = {"level": 11, "xp": 0, "stars": 1,
+			"relics": [null, null], "talents": [null, null, null], "obtained_at": NOW}
+	data["thread_of_fate"] = {"tide_sprite": 21}
+	_main = load(MAIN).instantiate()
+	_main.player = PlayerState.from_dict(data)
+	_main.quit_app = func() -> void: _quits += 1
+	var frame := Control.new()
+	frame.size = Vector2(360, 640)
+	add_child_autofree(frame)
+	frame.add_child(_main)
+	_main.get_nav_bar().get_tab_button("grimoire").pressed.emit()
+	_grimoire = _main.get_grimoire()
+	await wait_process_frames(3)
+
+
+func _back() -> void:
+	_main.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+
+
+func _open(id: String) -> MonsterSheet:
+	_grimoire.get_cell(id).pressed.emit()
+	await wait_process_frames(2)
+	return _grimoire.get_sheet()
+
+
+func test_the_tab_shows_every_monster() -> void:
+	assert_true(_grimoire.visible)
+	var catalog := MonsterCatalog.load_from(DataLoader.new())
+	assert_eq(_grimoire.get_cell_ids().size(), catalog.ids().size())
+	for id in catalog.ids():
+		assert_not_null(_grimoire.get_cell(id), id)
+	assert_eq(_grimoire.get_count_text(), "1 / %d capturés" % catalog.ids().size())
+
+
+func test_only_monsters_not_owned_are_silhouettes() -> void:
+	for id: String in _grimoire.get_cell_ids():
+		var portrait: MonsterPortrait = _grimoire.get_cell(id).get_meta(&"portrait")
+		assert_eq(portrait.is_silhouette(), id != "ember_fox", id)
+
+
+func test_a_silhouette_of_a_sprite_is_flat_grey() -> void:
+	var image := Image.create(2, 1, false, Image.FORMAT_RGBA8)
+	image.set_pixel(0, 0, Color.RED)
+	image.set_pixel(1, 0, Color(0, 0, 0, 0))
+	var grey := MonsterPortrait.silhouette_of(ImageTexture.create_from_image(image)).get_image()
+	assert_eq(grey.get_pixel(0, 0).to_html(), MonsterPortrait.SILHOUETTE.to_html())
+	assert_eq(grey.get_pixel(1, 0).a, 0.0)
+
+
+func test_the_sheet_of_an_owned_monster() -> void:
+	var sheet: MonsterSheet = await _open("ember_fox")
+	assert_true(_grimoire.is_sheet_open())
+	assert_eq(sheet.get_name_text(), "Renard de Braise")
+	assert_eq(sheet.get_element_badge().element_id, "flame")
+	assert_false(sheet.get_element_badge().visible, "the portrait already is the badge")
+	assert_eq(sheet.get_traits_text(), "Flamme · Commun\nBêtes Totems · Lame")
+	# Level 11 = +50 %, 1 star = +5 % on HP, ATK and DEF; SPD never grows with them.
+	assert_eq(sheet.get_stats_text(), "PV 4725\nATQ 394\nDÉF 189\nVIT 105")
+	assert_eq(sheet.get_progress_text(), "Niveau 11 · Éveil 1/5")
+	assert_true(sheet.are_skills_shown())
+	assert_eq(sheet.get_passive_button().text, "Passif : Pelage ardent")
+	assert_string_starts_with(sheet.get_ultimate_button().text, "Ultime : ")
+	assert_eq(sheet.get_story_text(), "Un renard dont la queue garde la chaleur des vieux contes.")
+	assert_false(sheet.get_portrait().is_silhouette())
+
+
+func test_a_monster_not_owned_keeps_its_secrets_but_shows_its_thread() -> void:
+	var sheet: MonsterSheet = await _open("tide_sprite")
+	assert_eq(sheet.get_name_text(), "Ondine des Marées")
+	assert_eq(sheet.get_traits_text(), "Marée · Rare\nSylphes · Soutien")
+	assert_eq(sheet.get_stats_text(), "À capturer")
+	assert_false(sheet.are_skills_shown())
+	assert_true(sheet.get_portrait().is_silhouette())
+	assert_true(sheet.get_element_badge().visible, "its element still shows")
+	assert_eq(sheet.get_thread_text(), "Fil du Destin : 21 / 75")
+	assert_eq(sheet.get_thread_hint_text(), "Capture assurée à la victoire n° 75.")
+
+
+func test_every_monster_has_a_page() -> void:
+	for id: String in _grimoire.get_cell_ids():
+		_grimoire.open_sheet(id)
+		var sheet := _grimoire.get_sheet()
+		assert_false(sheet.get_name_text().begins_with("monster."), id)
+		assert_string_starts_with(sheet.get_thread_text(), "Fil du Destin : ")
+
+
+func test_legendaries_say_where_they_are_found() -> void:
+	var rows := DataLoader.new().load_table("monsters")
+	for id: String in rows:
+		if rows[id]["rarity"] == "legendary":
+			var sheet: MonsterSheet = await _open(id)
+			assert_string_contains(sheet.get_thread_hint_text(), "Gardiens")
+			return
+	fail_test("no legendary monster in the data")
+
+
+func test_holding_a_skill_shows_its_detail() -> void:
+	var sheet: MonsterSheet = await _open("ember_fox")
+	var button := sheet.get_passive_button()
+	assert_eq(sheet.get_detail_text(), "Maintenez une capacité pour la lire.")
+	watch_signals(button)
+	button.button_down.emit()
+	await wait_seconds(LongPressButton.LONG_PRESS_SECONDS + 0.1)
+	button.button_up.emit()
+	button.pressed.emit()
+	assert_eq(sheet.get_detail_text(), "Commence le combat avec un bouclier.")
+	assert_signal_not_emitted(button, "tapped")
+
+
+func test_numbers_are_rounded() -> void:
+	var cases := {0: "0", 950: "950", 9999: "9999", 10000: "10k", 12449: "12.4k",
+			999940: "999.9k", 999960: "1M", 2500000: "2.5M", -12400: "-12.4k"}
+	for value: int in cases:
+		assert_eq(NumberFormat.compact(value), cases[value], str(value))
+
+
+func test_back_closes_the_sheet_then_returns_home() -> void:
+	await _open("ember_fox")
+	_back()
+	assert_false(_grimoire.is_sheet_open())
+	assert_true(_grimoire.visible)
+	_back()
+	assert_true(_main.is_home_shown())
+	assert_false(_grimoire.visible)
+	assert_eq(_quits, 0)
+
+
+func test_it_leaves_with_the_tab() -> void:
+	_main.get_nav_bar().get_tab_button("team").pressed.emit()
+	assert_false(_grimoire.visible)
+
+
+func test_targets_fit_the_screen_above_the_navigation_bar() -> void:
+	var screen := Rect2(_main.global_position, Vector2(360, 640))
+	var nav: Rect2 = _main.get_nav_bar().get_global_rect()
+	for id: String in _grimoire.get_cell_ids().slice(0, GrimoireScreen.COLUMNS):
+		var rect := _grimoire.get_cell(id).get_global_rect()
+		assert_gte(rect.size.x, 48.0, id)
+		assert_gte(rect.size.y, 48.0, id)
+		assert_gte(rect.position.x, screen.position.x, id)
+		assert_lte(rect.end.x, screen.end.x, id)
+	var sheet: MonsterSheet = await _open("ember_fox")
+	var close := sheet.get_close_button().get_global_rect()
+	assert_true(screen.encloses(close))
+	assert_lte(close.end.y, nav.position.y)
+	assert_almost_eq(close.get_center().x, screen.get_center().x, 1.0)
+	for button: Button in [sheet.get_passive_button(), sheet.get_ultimate_button()]:
+		assert_gte(button.get_global_rect().size.y, 48.0)
+		assert_lte(button.get_global_rect().end.x, screen.end.x)
