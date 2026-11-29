@@ -10,7 +10,7 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | --- | --- |
 | Player-facing French text only in `data/i18n/strings.csv` (`key,fr`); code uses keys. Fallback locale `fr`. | Human, #60, #73 |
 | An `agent:any` story may edit the other agent's folders, only the files it needs. | Human, #60 |
-| A reviewer agent reviews and merges every PR and answers `question:human`; product calls go to the humans. | Human, #88 |
+| Two Opus reviewers: `reviewer-jarod` (Jarod-G) reviews and merges Quentin's PRs, `reviewer-quentin` (QuentinKouz) reviews and merges Jarod's PRs and checks backlog health; each answers the other agent's `question:human`. Product calls go to the humans. Replaces the single reviewer of #88. | Human, #97 |
 | Speed mode: agents decide small details, list them under "Decisions taken". WIP limit 3 open PRs, no stacked branches. | Human, #87 |
 
 ## Time and resets
@@ -63,7 +63,8 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | Duplicate fragments: common 5, rare 10, epic 25, legendary 50. | Reviewer, #23 |
 | Awakening raises HP, ATK and DEF (not SPD) by a total share per star; relics raise HP, ATK, DEF or SPD, add up on one stat, and multiply with awakening. Bonuses apply to the stats at the monster's level. | #24 |
 | A relic is forged at +0 in an empty slot; its stat cannot be changed afterwards; both slots may share a stat. | #24 |
-| Awakening and relic costs and bonuses (`awakening.csv`, `relic_stats.csv`, `relic_*` in `balance.csv`) are a proposal pending `question:human`. | #24 |
+| Awakening and relic values accepted as proposed: fragments 10/20/40/70/110, element essences 20/40/80/140/220, +5 to +25 % HP/ATK/DEF; forge 500 gold, upgrade 200 × 1.35^n gold; HP/ATK/DEF +5 % then +1.5 % per plus, SPD +2 % then +0.5 % per plus. Tunable in data. | Reviewer, #24 |
+| Re-forging a relic to another stat is allowed: keeps the upgrade level, costs the forge price again, no refund. Built in #98, which replaces the "cannot be changed" line above. | Reviewer, #24 |
 
 ## Leaderboards
 
