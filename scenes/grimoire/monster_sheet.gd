@@ -25,6 +25,7 @@ var _monster_id := ""
 @onready var _skills: VBoxContainer = %Skills
 @onready var _detail: Label = %Detail
 @onready var _story: Label = %Story
+@onready var _subtitle: Label = %Subtitle
 @onready var _thread: Label = %Thread
 @onready var _thread_bar: ProgressBar = %ThreadBar
 @onready var _thread_hint: Label = %ThreadHint
@@ -68,6 +69,7 @@ func show_monster(definition: MonsterDef, state: PlayerState) -> void:
 	_progress.visible = owned
 	_skills.visible = owned
 	_story.visible = owned
+	_subtitle.visible = owned
 	_detail.text = tr("ui.grimoire.skill_hint")
 	if owned:
 		_show_owned(definition, state.get_monster(id))
@@ -91,6 +93,10 @@ func get_stats_text() -> String:
 
 func get_progress_text() -> String:
 	return _progress.text
+
+
+func get_subtitle_text() -> String:
+	return _subtitle.text
 
 
 func get_story_text() -> String:
@@ -152,7 +158,8 @@ func _show_owned(definition: MonsterDef, owned: Dictionary) -> void:
 		var button: LongPressButton = entry[0]
 		button.text = tr("ui.grimoire.%s" % entry[1]) % tr("skill.%s.name" % entry[2])
 		button.set_meta(&"skill_id", entry[2])
-	var key := "monster.%s.description" % definition.id
+	_subtitle.text = tr("monster.%s.description" % definition.id)
+	var key := "monster.%s.grimoire" % definition.id
 	var story := tr(key)
 	_story.text = tr("ui.grimoire.blank_page") if story == key else story
 
