@@ -147,18 +147,18 @@ func _ready() -> void:
 	_home.setup(_unlocks)
 	_home.play_requested.connect(play)
 	_home.quests_requested.connect(show_dailies)
-	_home.collect_requested.connect(offer_expeditions)
-	var chest_timer := Timer.new()
-	chest_timer.wait_time = CHEST_SECONDS
-	chest_timer.autostart = true
-	chest_timer.timeout.connect(_refresh_chest)
-	add_child(chest_timer)
 	_nav.tab_selected.connect(show_tab)
 	_expedition_popup.collect_requested.connect(collect_expeditions)
 	_audio.attach_buttons(self)
 	%UpdatePopup.download_requested.connect(func(url: String) -> void: open_url.call(url))
 	_start_scores()
 	_start_profile()
+	_home.collect_requested.connect(offer_expeditions)
+	var chest_timer := Timer.new()
+	chest_timer.wait_time = CHEST_SECONDS
+	chest_timer.autostart = true
+	chest_timer.timeout.connect(_refresh_chest)
+	add_child(chest_timer)
 	show_home()
 	_start_day()
 	_flush_scores()
