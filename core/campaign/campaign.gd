@@ -65,6 +65,11 @@ static func load_from(loader: DataLoader, data_dir: String = DataLoader.DATA_DIR
 	return Campaign.new(loader, tables)
 
 
+## The Wind of the Ancients factor `state` gets now, 1 when there is none.
+func wind(state: PlayerState) -> float:
+	return _catch_up.multiplier(state.get_storyteller_rank(), reference_rank)
+
+
 ## Region ids, in play order.
 func regions() -> PackedStringArray:
 	return PackedStringArray(_regions.keys())

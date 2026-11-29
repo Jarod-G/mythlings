@@ -243,6 +243,8 @@ func show_campaign() -> void:
 		move_child(_campaign_screen, _soon.get_index())
 		_campaign_screen.clock = clock
 		_campaign_screen.setup(DataLoader.new())
+		if server:
+			_campaign_screen.rank_source = server.reference_rank
 		_campaign_screen.home_requested.connect(show_home)
 		_campaign_screen.fight_requested.connect(show_level_placement)
 	_close_fight()
@@ -695,6 +697,8 @@ func _open_well() -> void:
 		_well.offset_bottom = _soon.offset_bottom
 		_well.clock = clock
 		_well.setup(DataLoader.new())
+		if server:
+			_well.rank_source = server.reference_rank
 		_well.fight_requested.connect(show_well_placement)
 		_well.leaderboard_requested.connect(show_leaderboard.bind("well", "well"))
 		_audio.attach_buttons(_well)
