@@ -32,7 +32,7 @@ float noise(vec2 cell) {
 void fragment() {
 	if (hollow) {
 		float grey = dot(COLOR.rgb, vec3(0.299, 0.587, 0.114));
-		COLOR.rgb = mix(vec3(grey), hollow_color, 0.5) * (0.35 + grey);
+		COLOR.rgb = mix(vec3(grey), hollow_color, 0.5) * (0.75 + grey * 0.5);
 	}
 	if (glow) {
 		float pulse = 0.5 + 0.5 * sin(TIME * PULSE_SPEED);
