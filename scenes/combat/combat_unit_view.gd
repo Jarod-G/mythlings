@@ -4,13 +4,13 @@ extends VBoxContainer
 ## shield bar and its active statuses. Shows values from the log, computes nothing.
 
 const PLACEHOLDER_SCENE := preload("res://ui/components/monster_placeholder.tscn")
-const HIT_FLASH := Color(1.6, 1.6, 1.6)
 const HIT_FLASH_SECONDS := 0.15
 ## Visual twins of the attack and ultimate sounds (GDD §8: playable without sound).
 const ATTACK_FLASH := Color(1.25, 1.25, 1.25)
 const ULTIMATE_FLASH := Color(1.8, 1.5, 0.6)
 const ULTIMATE_FLASH_SECONDS := 0.4
-const KO_FADE_SECONDS := 0.3
+## The monster dissolves, then the whole unit is gone.
+const KO_SECONDS := 0.6
 
 var placeholder: MonsterPlaceholder
 var uid := ""
@@ -45,6 +45,7 @@ func show_unit(unit_uid: String, unit: Dictionary, element_id: String) -> void:
 	uid = unit_uid
 	placeholder.element_id = element_id
 	placeholder.monster_id = unit["monster_id"]
+	get_effects().hollow = UnitLooks.shared().is_hollow(unit["monster_id"])
 	refresh(unit, false)
 
 
@@ -70,8 +71,8 @@ func flash(speed: float = 1.0) -> void:
 		return
 	_restart_tween()
 	placeholder.play("hit")
-	placeholder.modulate = HIT_FLASH
-	_tween.tween_property(placeholder, "modulate", Color.WHITE, HIT_FLASH_SECONDS / speed)
+	get_effects().flash = 1.0
+	_tween.tween_property(get_effects(), "flash", 0.0, HIT_FLASH_SECONDS / speed)
 
 
 ## Brief glow when the unit starts a basic attack (`ultimate` false) or casts its ultimate.
@@ -83,6 +84,10 @@ func act(ultimate: bool, speed: float = 1.0) -> void:
 	placeholder.modulate = ULTIMATE_FLASH if ultimate else ATTACK_FLASH
 	var seconds := ULTIMATE_FLASH_SECONDS if ultimate else HIT_FLASH_SECONDS
 	_tween.tween_property(placeholder, "modulate", Color.WHITE, seconds / speed)
+
+
+func get_effects() -> MonsterEffects:
+	return placeholder.effects
 
 
 func is_alive() -> bool:
@@ -100,13 +105,18 @@ func get_statuses() -> Array:
 func _play_ko(animate: bool, speed: float) -> void:
 	placeholder.play("ko")
 	if not animate or not is_inside_tree():
+		get_effects().dissolve = 1.0
 		modulate.a = 0.0
 		return
 	_restart_tween()
-	_tween.tween_property(self, "modulate:a", 0.0, KO_FADE_SECONDS / speed)
+	_tween.tween_property(get_effects(), "dissolve", 1.0, KO_SECONDS / speed)
+	_tween.tween_property(self, "modulate:a", 0.0, 0.0)
 
 
 func _restart_tween() -> void:
 	if _tween:
 		_tween.kill()
+	# A cut animation leaves nothing behind.
+	placeholder.modulate = Color.WHITE
+	get_effects().flash = 0.0
 	_tween = create_tween()

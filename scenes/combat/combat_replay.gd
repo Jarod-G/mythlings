@@ -64,6 +64,9 @@ func setup(combat_log: Dictionary, elements: Dictionary = {}, allow_skip: bool =
 	speed = SPEEDS[0]
 	_update_speed_text()
 	_show_events(_timeline.advance(0.0), false)
+	for uid: String in UnitLooks.shared().glowing(_timeline.units):
+		if _views.has(uid):
+			_views[uid].get_effects().glow = true
 	playing = true
 	_check_finished()
 

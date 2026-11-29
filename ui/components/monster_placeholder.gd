@@ -22,6 +22,9 @@ extends VBoxContainer
 ## Folder the sprite strips are read from (tests point it at fixtures).
 var sprites_dir := MonsterSprites.SPRITES_DIR
 
+## Combat effects of this monster: its badge, sprite and element icon, not its bars.
+var effects := MonsterEffects.new()
+
 var _icon: TextureRect
 
 @onready var _badge: ElementBadge = $Body/Badge
@@ -32,6 +35,9 @@ var _icon: TextureRect
 
 func _ready() -> void:
 	_badge.element_id = element_id
+	$Body.material = effects
+	_badge.use_parent_material = true
+	_sprite.use_parent_material = true
 	_sprite.animation_finished.connect(_on_animation_finished)
 	_refresh_sprite()
 
@@ -99,6 +105,7 @@ func _refresh_icon() -> void:
 		_icon = null
 	if _sprite.visible:
 		_icon = ElementBadge.make_corner_icon(element_id)
+		_icon.use_parent_material = true
 		$Body.add_child(_icon)
 
 

@@ -37,6 +37,9 @@ const PRIMARY_TEXT := Color("181425")
 const HP := Color("3e8948")
 const ENERGY := Color("e4a672")
 const DANGER := Color("a22633")
+## Combat effects (E8-3): the synergy pulse and the tint of a Hollow.
+const GLOW := Color("fee761")
+const HOLLOW := Color("68386c")
 
 const UI := {
 	"background": BACKGROUND,
