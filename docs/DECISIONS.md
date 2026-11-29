@@ -69,6 +69,8 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | A new monster starts at level 1, 0 XP, 0 stars. | #91 |
 | Duplicate fragments: common 5, rare 10, epic 25, legendary 50. | Reviewer, #23 |
 | The 6 prototype monsters (stats, rarities, lineages, kits and kit values in `monsters.csv`, `skill_effects.csv`, `kit_values.csv`) are accepted as a first pass, not as balance targets: the simulators (E9-1, E9-3) retune them. Kit values live outside the C2 columns, in `kit_values.csv`. | Reviewer, #13 |
+| MVP roster (#106): 24 monsters, 4 per triangle element; `lantern_wisp` moves from Light to Sylve, Light and Mist monsters come with the launch roster. One common, rare, epic and legendary per element. Stats, kits and kit values are first-pass values that the balance report (#29) and the simulators retune. | Reviewer, #26 |
+| Playable Hollow-lineage monsters in the MVP (Scylla, Draugr, Likho, Tupilaq, non-Mist elements): **pending a human call** on #26 (GDD §4 "Hollows are Mist" vs the six lineages). Kept as merged meanwhile. | #26 |
 | Awakening raises HP, ATK and DEF (not SPD) by a total share per star; relics raise HP, ATK, DEF or SPD, add up on one stat, and multiply with awakening. Bonuses apply to the stats at the monster's level. | #24 |
 | A relic is forged at +0 in an empty slot; both slots may share a stat. | #24 |
 | Awakening and relic values accepted as proposed: fragments 10/20/40/70/110, element essences 20/40/80/140/220, +5 to +25 % HP/ATK/DEF; forge 500 gold, upgrade 200 × 1.35^n gold; HP/ATK/DEF +5 % then +1.5 % per plus, SPD +2 % then +0.5 % per plus. Tunable in data. | Reviewer, #24 |
