@@ -22,11 +22,16 @@ func _ready() -> void:
 	hide()
 
 
-## Shows `lines` ([{speaker_key, text_key}]) from the first; does nothing for an empty scene.
+## Shows `lines` ([{speaker_key, text_key}]) from the first; does nothing for an empty scene. A
+## scene asked for while one plays follows it.
 func show_scene(lines: Array) -> void:
 	if lines.is_empty():
 		return
-	_lines = lines
+	if visible:
+		_lines.append_array(lines)
+		_show_line()
+		return
+	_lines = lines.duplicate()
 	_index = 0
 	_show_line()
 	show()

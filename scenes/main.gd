@@ -11,6 +11,7 @@ extends Control
 ## The Boss tab (E6-10) goes to placement and fight too; after an attempt, back returns to it.
 ## A campaign level not yet won opens with its story lines, and its first win is followed by more
 ## once the fight is left (E5-9).
+## The result of a won level offers the next level and the map (E5-10).
 ##
 ## The Home quests card opens the daily quests and calendar (E5-6); opening and resuming the game
 ## credits the day's login, with no panel.
@@ -77,6 +78,8 @@ var _dialogue: DialoguePanel
 var _dialogues: Dialogues
 ## The level just won for the first time, whose lines play once its fight is left.
 var _won_level := ""
+## The result of the fight shown leads back to the campaign map instead of home.
+var _to_map := false
 var _dailies: DailiesScreen
 ## The Well floor just fought was cleared.
 var _floor_cleared := false
@@ -360,6 +363,11 @@ func get_dialogue() -> DialoguePanel:
 	return _dialogue
 
 
+## The campaign level being placed or fought.
+func get_placement_level() -> String:
+	return _target
+
+
 ## The daily quests screen, hidden until opened from Home.
 func get_dailies_screen() -> DailiesScreen:
 	return _dailies
@@ -636,6 +644,8 @@ func _on_team_confirmed(team: Array[Dictionary]) -> void:
 		_show_fight(result["input"])
 		if unwon and result["stars"] > 0:
 			_won_level = _target
+		if result["stars"] > 0:
+			_offer_next(_target)
 	else:
 		push_warning("campaign: %s" % "; ".join(result["errors"]))
 		_leave_level_placement()
@@ -645,7 +655,9 @@ func _show_fight(input: Dictionary) -> void:
 	_close_fight()
 	_fight = FIGHT_SCENE.instantiate()
 	add_child(_fight)
-	_fight.home_requested.connect(show_home)
+	_to_map = false
+	_fight.home_requested.connect(_leave_result)
+	_fight.next_requested.connect(_play_next)
 	_fight.edit_team_requested.connect(_edit_team)
 	_audio.attach_buttons(_fight)
 	_hide_tabs()
@@ -653,6 +665,32 @@ func _show_fight(input: Dictionary) -> void:
 		_placement.hide()
 	if not _fight.start(input, FightScreen.load_engine(), FightScreen.load_elements()):
 		_edit_team()
+
+
+## The result of a won campaign level offers the next one and the map.
+func _offer_next(level_id: String) -> void:
+	var next := _campaign.next_level(level_id, player)
+	var label := "" if next == "" \
+			else tr("ui.result.next_level") % _campaign.level(next)["number"]
+	_to_map = true
+	_fight.get_result_screen().offer_campaign(label)
+
+
+## The second button of a result: the map after a campaign win, else home.
+func _leave_result() -> void:
+	if not _to_map:
+		show_home()
+		return
+	var region: String = _campaign.level(_target)["region"]
+	show_campaign()
+	_campaign_screen.show_region(region)
+
+
+## The placement of the level after the one just won.
+func _play_next() -> void:
+	var next := _campaign.next_level(_target, player)
+	if next != "":
+		show_level_placement(next)
 
 
 ## From a fight back to its placement.

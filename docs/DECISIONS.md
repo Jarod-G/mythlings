@@ -242,6 +242,12 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | --- | --- |
 | A tap on a named button opens the definition; a tap, Esc or Android back closes it. One sideways row of buttons on the monster sheet (its traits and stats), the team screen (the team traits, hidden links) and the monster screen (progression and currencies). Definitions give no numbers, so data changes never make them wrong. | #215 |
 
+## Next level
+
+| Decision | Source |
+| --- | --- |
+| After a campaign win the result shows "Niveau suivant : n" (main button), "Rejouer", "Carte" instead of "Accueil", and "Modifier l'équipe" as a secondary button; the lines after a first win play before those of the next level. A defeat is unchanged. | #222 |
+
 ## Placement
 
 | Decision | Source |
