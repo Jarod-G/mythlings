@@ -11,7 +11,7 @@ extends RefCounted
 signal changed
 
 ## Current version of the state shape. Bump it, with a migration, in a contract PR (C3 §4).
-const VERSION := 2
+const VERSION := 3
 
 const CURRENCIES: Array[String] = ["gold", "scales", "mist_shards", "awakening_shards"]
 const ELEMENTS: Array[String] = ["flame", "tide", "sylve", "rock", "storm", "frost", "light", "mist"]
@@ -62,6 +62,8 @@ static func new_game(now: int) -> PlayerState:
 		"expeditions": {"last_collected_at": now},
 		"campaign": _new_campaign(),
 		"well": {"floor": 0},
+		"echo": _new_echo(),
+		"titan": _new_titan(),
 	})
 
 
@@ -168,6 +170,12 @@ static func validate(data: Dictionary) -> PackedStringArray:
 	if data.get("well") is Dictionary:
 		_check_keys(errors, "well", well, ["floor"])
 		_check_count(errors, "well.floor", well.get("floor"))
+	var echo: Dictionary = _section(errors, data, "echo", TYPE_DICTIONARY)
+	if data.get("echo") is Dictionary:
+		_check_attempts(errors, "echo", echo, _new_echo())
+	var titan: Dictionary = _section(errors, data, "titan", TYPE_DICTIONARY)
+	if data.get("titan") is Dictionary:
+		_check_attempts(errors, "titan", titan, _new_titan())
 	return errors
 
 
@@ -263,6 +271,19 @@ func get_sweeps_used(day: String) -> int:
 ## Highest Well of Oblivion floor cleared (E5-3), 0 before the first one.
 func get_well_floor() -> int:
 	return _data["well"]["floor"]
+
+
+## Echo attempts used and best score on the game day `day`; zeros on any other day.
+func get_echo(day: String) -> Dictionary:
+	var echo: Dictionary = _data["echo"]
+	if echo["day"] != day:
+		return {"attempts": 0, "best": 0}
+	return {"attempts": echo["attempts"], "best": echo["best"]}
+
+
+## Copy of the Titan progress: {week, attempts, best, stock, stock_day} (E6-7).
+func get_titan() -> Dictionary:
+	return _data["titan"].duplicate()
 
 
 ## Copy of the whole state, in the save format (C3 §5).
@@ -656,6 +677,10 @@ static func _migrate_step(data: Dictionary) -> Dictionary:
 			data["campaign"] = _new_campaign()
 			data["well"] = {"floor": 0}
 			data["version"] = 2
+		2:
+			data["echo"] = _new_echo()
+			data["titan"] = _new_titan()
+			data["version"] = 3
 		_:
 			push_error("PlayerState: no migration from version %d" % data["version"])
 			data["version"] = VERSION
@@ -749,6 +774,37 @@ static func _check_team(errors: PackedStringArray, team: Array, monsters: Dictio
 				errors.append("%s: unknown target order" % where)
 			if orders.has("ultimate") and not orders["ultimate"] in ULTIMATE_ORDERS:
 				errors.append("%s: unknown ultimate order" % where)
+
+
+static func _new_echo() -> Dictionary:
+	return {"day": "", "attempts": 0, "best": 0}
+
+
+static func _new_titan() -> Dictionary:
+	return {"week": "", "attempts": 0, "best": 0, "stock": 0, "stock_day": ""}
+
+
+## An attempts section: exactly the keys of `empty`; "week" is "YYYY-Www" or "", the days are game
+## days or "", everything else a count.
+static func _check_attempts(errors: PackedStringArray, where: String, value: Dictionary,
+		empty: Dictionary) -> void:
+	_check_keys(errors, where, value, empty.keys())
+	for key: String in empty:
+		var path := "%s.%s" % [where, key]
+		if key == "week":
+			_check_week(errors, path, value.get(key))
+		elif empty[key] is String:
+			_check_day(errors, path, value.get(key))
+		else:
+			_check_count(errors, path, value.get(key))
+
+
+static func _check_week(errors: PackedStringArray, where: String, value: Variant) -> void:
+	if value is String and value == "":
+		return
+	if not value is String or value.length() != 8 or value.substr(4, 2) != "-W" \
+			or not value.substr(0, 4).is_valid_int() or not value.substr(6, 2).is_valid_int():
+		errors.append("%s must be YYYY-Www" % where)
 
 
 static func _new_campaign() -> Dictionary:
