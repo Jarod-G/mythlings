@@ -1,0 +1,6 @@
+# Local Supabase for Mythlings. Anything not listed keeps the CLI default.
+project_id = "mythlings"
+
+[auth]
+# Players have an account without signing up (E6-1).
+enable_anonymous_sign_ins = true

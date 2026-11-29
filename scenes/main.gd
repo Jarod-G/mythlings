@@ -12,6 +12,8 @@ extends Control
 ## The Home quests card opens the daily quests and calendar (E5-6); opening and resuming the game
 ## credits the day's login, with no panel.
 ##
+## With a server configured, it signs the player in quietly (E6-1); nothing waits for it.
+##
 ## It also opens the saved game (E4-1) and, on opening and on resume, offers to collect what the
 ## expeditions brought back (E4-6).
 
@@ -32,6 +34,8 @@ var quit_app: Callable = func() -> void: get_tree().quit()
 var player: PlayerState
 ## The local save. Set it before the node enters the tree to use another file (tests).
 var save: GameSave
+## The online account. Built from `config/env.cfg` in a real game; set it in tests.
+var account: PlayerAccount
 ## Current Unix time in seconds, swappable in tests. The phone clock until server time (E6-4).
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
 var _placement: PlacementScreen
@@ -67,6 +71,9 @@ func _ready() -> void:
 	get_tree().quit_on_go_back = false
 	_save_warning.text = tr("ui.save.failed")
 	%UpdateLabel.text = tr("ui.save.newer_version")
+	# Neither given a state nor a save file: the player's own game, which may go online.
+	if account == null and player == null and save == null:
+		account = _make_account()
 	if player == null:
 		_open_save()
 	if player == null:
@@ -87,6 +94,7 @@ func _ready() -> void:
 	_open_day()
 	show_home()
 	offer_expeditions()
+	_sign_in()
 
 
 func _exit_tree() -> void:
@@ -98,6 +106,7 @@ func _notification(what: int) -> void:
 		go_back()
 	elif what == NOTIFICATION_APPLICATION_RESUMED and is_node_ready() and player:
 		_open_day()
+		_sign_in()
 		if _home.visible:
 			offer_expeditions()
 
@@ -319,6 +328,22 @@ func is_save_warning_shown() -> bool:
 
 func is_update_needed_shown() -> bool:
 	return _update_needed.visible
+
+
+## The account of the configured server, null without one: the game then stays offline.
+func _make_account() -> PlayerAccount:
+	var config := SupabaseConfig.load_from()
+	if config.is_empty():
+		return null
+	var transport := HttpTransport.new()
+	add_child(transport)
+	return PlayerAccount.new(config["url"], config["anon_key"], transport.send)
+
+
+## Started and left running: the answer may take as long as the network does.
+func _sign_in() -> void:
+	if account:
+		account.ensure()
 
 
 ## Leaves `player` null when the save comes from a newer version of the game.
