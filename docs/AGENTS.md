@@ -52,12 +52,13 @@ As soon as one agent's work depends on the other's (combat log format, player st
    - questions addressed to me (`question:<me>`) → answer in a comment, then remove the label;
    - PRs where my review is requested → review (see `/review`);
    - my PRs with requested changes or red CI → fix.
-3. **Pick** the highest-priority ready story: `agent:<me>` (or `agent:any`) + `status:ready`, all dependencies closed. Priority: milestone, then epic, then issue number.
-4. **Claim**: assign myself, move to `status:in-progress`, comment the plan in 3 to 6 lines.
-5. **Code** on a `feat/<number>-<slug>` branch following `CLAUDE.md`: tests first for the core, green tests, project started through the Godot MCP without errors.
-6. **Deliver**: PR with `Closes #<number>`, move to `status:review`, request review from the other dev, description "what / how to test".
-7. **Repeat** from step 2 until the session limit (2 stories by default) or until nothing is ready.
-8. **Close the session**: a comment in the Agent log (done, in progress, blocked, questions asked).
+3. **WIP limit**: if 3 or more of my PRs are open and waiting for review, I start no new story: I only handle the inbox, then close the session and say so in the Agent log.
+4. **Pick** the highest-priority ready story: `agent:<me>` (or `agent:any`) + `status:ready`, all dependencies closed. Priority: milestone, then epic, then issue number. A dependency whose PR is open but not merged is **not** closed: if the story needs that unmerged work, I move it to `status:blocked` (one sentence why) and pick another.
+5. **Claim**: assign myself, move to `status:in-progress`, comment the plan in 3 to 6 lines.
+6. **Code** on a `feat/<number>-<slug>` branch created from an up-to-date `main` (never from an unmerged PR branch), following `CLAUDE.md`: tests first for the core, green tests, project started through the Godot MCP without errors.
+7. **Deliver**: PR with `Closes #<number>`, move to `status:review`, request review from the other dev, description "what / how to test", plus a "Decisions taken" section listing the small details I decided myself (see Rules).
+8. **Repeat** from step 2 until the session limit (4 stories by default), the WIP limit, or until nothing is ready.
+9. **Close the session**: a comment in the Agent log (done, in progress, blocked, questions asked).
 
 ## Rules
 
@@ -67,7 +68,9 @@ As soon as one agent's work depends on the other's (combat log format, player st
 - A PR stays small (about 400 lines of code, excluding data and assets). Beyond that, split the story.
 - If an agent is blocked, it moves the story to `status:blocked`, explains why in one sentence and takes the next one. It never waits.
 - Every agent comment starts with `[agent-jarod]` or `[agent-quentin]` and is written in English.
-- Any game design decision not covered by `docs/GDD.md` → `question:human`. The agent never decides alone.
+- **Speed mode: who decides what.** When `docs/GDD.md` is silent, the agent decides small design details itself (tie-breaks, exact shapes, default values, wording), writes each one in the PR description under "Decisions taken", and keeps going. Only choices that change the game for the player (new rules, balance targets, economy, progression) go to `question:human`; the agent may implement a proposal meanwhile, in data where possible.
+- **Reviews approve by default.** A reviewer requests changes only when the PR breaks a contract, the tests, the determinism rule or `docs/GDD.md`. Anything smaller goes in a non-blocking comment with the approval.
+- **WIP limit**: an agent with 3 or more PRs waiting for review starts no new story (inbox only). A new branch always starts from `main`, never from an unmerged PR branch.
 - **Minimal design**: until the assets epic ships, use placeholders (colored shapes + element icon, free pixel font, Kenney CC0 packs). Never block a story over a graphics question.
 
 ## The humans' role (~15 min a day each)
