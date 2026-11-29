@@ -76,7 +76,7 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | A relic is forged at +0 in an empty slot; both slots may share a stat. | #24 |
 | Awakening and relic values accepted as proposed: fragments 10/20/40/70/110, element essences 20/40/80/140/220, +5 to +25 % HP/ATK/DEF; forge 500 gold, upgrade 200 × 1.35^n gold; HP/ATK/DEF +5 % then +1.5 % per plus, SPD +2 % then +0.5 % per plus. Tunable in data. | Reviewer, #24 |
 | A relic can be re-forged to another stat: it keeps its upgrade level (even at +10), costs the forge price again, with no refund. Re-forging to the same stat is refused. | Reviewer, #24; #98 |
-| Talents, **proposal pending `question:human`**: 3 options per role and tier (not per monster); tiers unlock at level 10 / 25 / 40 for 30 / 80 / 160 essences of the monster's element; a choice can be changed by paying the tier again. | #62 |
+| Talents, accepted as proposed (tunable in data): 3 options per role and tier (not per monster); tiers unlock at level 10 / 25 / 40 for 30 / 80 / 160 essences of the monster's element; a choice can be changed by paying the tier again, no refund. | Reviewer, #62 |
 | Stat talents add up on one stat and apply on top of level, awakening and relics; talent texts are keyed by effect (`talent.<effect>.name`). | #62 |
 
 ## Placement
