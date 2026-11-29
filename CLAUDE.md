@@ -18,6 +18,10 @@ Read before any story:
 - [`docs/AGENTS.md`](docs/AGENTS.md): two-agent work protocol (GitHub as the only channel,
   labels, `/next` session cycle, rules).
 - [`docs/EPICS.md`](docs/EPICS.md): epics, user stories and points per milestone.
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): one-screen map of where each class, data file and scene lives.
+  Read it before opening files.
+- [`docs/DECISIONS.md`](docs/DECISIONS.md): every design decision the GDD does not state. Check it before
+  deciding or asking.
 - [`docs/contracts/`](docs/contracts/): interface contracts between the two agents' domains.
   An approved contract is frozen; code against it, never around it.
 

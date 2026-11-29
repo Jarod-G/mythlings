@@ -1,0 +1,60 @@
+# Architecture map
+
+Where things live, in one screen. Read this before opening files. Details are in each class's header comment.
+
+**Rule:** a PR that adds, moves or removes a class, a data file or a scene updates this map in the same PR.
+
+## Flow of a fight
+
+`data/*.csv` → `DataLoader` → `MonsterCatalog` / `SkillEffects` / balance values → `CombatEngine.simulate(C1 input)` → C1 log → `scenes/combat/combat_replay` replays it. The core never knows about scenes.
+
+## Core (`core/`, pure `RefCounted`, owner: jarod unless noted)
+
+| File | Class | Role |
+| --- | --- | --- |
+| `rng.gd` | `Rng` | The only source of randomness: seeded, deterministic. |
+| `data_loader.gd` | `DataLoader` | Loads `data/*.csv` into typed dictionaries; every column declared in `SCHEMAS`; errors collected, never crashes. |
+| `monster/monster_def.gd` | `MonsterDef` | One row of `monsters.csv` / `enemies.csv` (contract C2); stats at a level. Never changes during a fight. |
+| `monster/monster_catalog.gd` | `MonsterCatalog` | All `MonsterDef`s, power budget check (GDD §7). |
+| `monster/combat_unit.gd` | `CombatUnit` | Changing state of one unit in a fight: HP, energy, gauge, shield, statuses, cell. |
+| `combat/grid.gd` | `Grid` | 2×3 grid, protection, distance, melee and Stalker targets, area shapes. Pure functions. |
+| `combat/type_chart.gd` | `TypeChart` | Element matchups and multipliers. |
+| `combat/combat_orders.gd` | `CombatOrders` | Pre-combat orders: target priority, ultimate timing. |
+| `combat/skill_effects.gd` | `SkillEffects` | Loads `skill_effects.csv` (damage, heal, shield, stun, taunt, drain). |
+| `combat/combat_engine.gd` | `CombatEngine` | The deterministic fight loop: C1 input → C1 log. |
+| `combat/combat_log_validator.gd` | `CombatLogValidator` | Checks a C1 input and log. |
+| `player/player_state.gd` | `PlayerState` | Whole player progress (contract C3): collection, XP, levels, currencies, Thread of Fate, captures. Read API returns copies. |
+| `progression/leveling.gd` | `Leveling` | XP and gold curves, weekly cap, rank cap, Storyteller XP. |
+| `capture/capture_rules.gd` | `CaptureRules` | Capture rates, guarantees, duplicate fragments. |
+| `save/`, `net/`, `offline/` | — | Owner: quentin. Save file, Supabase client, expeditions (not built yet). |
+
+## Data (`data/`, owner: jarod)
+
+| File | Content |
+| --- | --- |
+| `monsters.csv`, `enemies.csv` | Monsters and enemies (contract C2): element, lineage, role, rarity, stats, skills. |
+| `skills.csv` | Skills: target side, area shape (contract C2). |
+| `skill_effects.csv` | Effects of each skill, core-internal (C2 §5). |
+| `balance.csv` | Every tunable number: combat, damage, levels, ranks, order thresholds… |
+| `capture.csv` | Capture rate, guarantee and duplicate fragments per rarity. |
+| `economy.csv` | Currencies and economy values. |
+| `i18n/strings.csv` | All player-facing French text (`key,fr`). Shared by both agents. |
+
+## Display (`scenes/`, `ui/`, owner: quentin)
+
+| Path | Role |
+| --- | --- |
+| `scenes/combat/combat_replay` | Replays a C1 log (x1, x2, x4, skip). `replay_timeline.gd` orders events in time, `combat_unit_view.gd` shows one unit. |
+| `scenes/combat/replay_demo` | Demo scene feeding a sample log to the replay. |
+| `scenes/style_guide/` | Preview of the visual style. |
+| `ui/components/` | `monster_placeholder` (shape + icon + colour, HP/energy bars), `element_badge`, `monster_sprites` (sprite strips → SpriteFrames, placeholder fallback). |
+| `ui/themes/` | Palette (`ui_palette.gd`) and the Godot theme built from it. |
+
+## Contracts (`docs/contracts/`)
+
+| Contract | Between |
+| --- | --- |
+| C1 combat input and log | core engine → combat replay, orders UI |
+| C2 monster data and asset naming | data → UI, sprites |
+| C3 player state and save | core → every screen, save |
+| C4 score and leaderboard API | core → Supabase client and server |
