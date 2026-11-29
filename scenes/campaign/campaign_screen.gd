@@ -14,11 +14,14 @@ const COLUMNS := 4
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
 ## Seed of the next fight or sweep, swappable in tests.
 var seed_source: Callable = func() -> int: return hash([clock.call(), Time.get_ticks_usec()])
+## The server's reference rank (Wind of the Ancients), 0 while unknown.
+var rank_source: Callable = func() -> int: return 0
 
 var _campaign: Campaign
 var _state: PlayerState
 var _region_buttons := {}  # region -> Button
 var _cells := {}  # level id -> LevelCell, of the shown region
+var _wind := Label.new()
 
 @onready var _title: Label = %Title
 @onready var _regions: HBoxContainer = %Regions
@@ -29,6 +32,9 @@ var _cells := {}  # level id -> LevelCell, of the shown region
 
 func _ready() -> void:
 	_title.text = tr("ui.mode.campaign")
+	_wind.theme_type_variation = &"SectionLabel"
+	_wind.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_title.add_sibling(_wind)
 	_back_button.text = tr("ui.campaign.back")
 	_back_button.pressed.connect(func() -> void: home_requested.emit())
 	_grid.columns = COLUMNS
@@ -57,6 +63,8 @@ func setup(loader: DataLoader) -> void:
 
 ## Opens the map on the region of the furthest open level.
 func show_state(state: PlayerState) -> void:
+	_campaign.reference_rank = rank_source.call()
+	WindLabel.show_wind(_wind, _campaign.wind(state))
 	_state = state
 	_panel.hide()
 	var current := _campaign.regions()[0]
@@ -86,12 +94,17 @@ func open_level(level_id: String) -> void:
 	_panel.show_level(level_id, _state, GameDay.of(clock.call()))
 
 
+func get_wind_text() -> String:
+	return _wind.text if _wind.visible else ""
+
+
 func close_level() -> void:
 	_panel.hide()
 
 
 func sweep(level_id: String) -> void:
 	var now: int = clock.call()
+	_campaign.reference_rank = rank_source.call()
 	var result := _campaign.sweep(_state, level_id, GameDay.of(now), Rng.new(seed_source.call()), now)
 	if not result["errors"].is_empty():
 		push_warning("campaign: %s" % "; ".join(result["errors"]))
@@ -108,6 +121,7 @@ func fight(level_id: String, team: Array[Dictionary]) -> Dictionary:
 	var errors := _state.set_team(team, now)
 	if not errors.is_empty():
 		return {"errors": errors}
+	_campaign.reference_rank = rank_source.call()
 	return _campaign.fight(_state, level_id, Rng.new(seed_source.call()), now)
 
 

@@ -572,3 +572,4 @@ talent.cancel_first_hit.name,Esquive
 talent.cancel_first_hit.description,Annule le premier coup reçu.
 talent.dodge_first_control.name,Volonté
 talent.dodge_first_control.description,Résiste au premier étourdissement.
+ui.wind,Vent des Anciens : XP et or x%s

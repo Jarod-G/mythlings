@@ -165,9 +165,9 @@ func _show_level(owned: Dictionary) -> void:
 		_level_cost.text = tr("ui.monster.level_max")
 	else:
 		_level_cost.text = "\n".join([
-				_have_need("ui.monster.xp", owned["xp"], _leveling.xp_to_next(level)),
+				_have_need("ui.monster.xp", owned["xp"], _leveling.xp_to_next(level, _weekly_cap())),
 				_have_need("ui.monster.gold", _state.get_currency("gold"),
-						_leveling.gold_to_next(level))])
+						_leveling.gold_to_next(level, _weekly_cap()))])
 	_level_button.disabled = not _copy().level_up(_definition.id, _leveling, _weekly_cap(),
 			clock.call()).is_empty()
 

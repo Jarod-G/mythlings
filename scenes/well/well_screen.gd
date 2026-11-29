@@ -13,9 +13,12 @@ signal leaderboard_requested
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
 ## Seed of a Guardian's capture roll, swappable in tests.
 var seed_source: Callable = func() -> int: return hash([clock.call(), Time.get_ticks_usec()])
+## The server's reference rank (Wind of the Ancients), 0 while unknown.
+var rank_source: Callable = func() -> int: return 0
 
 var _well: Well
 var _state: PlayerState
+var _wind := Label.new()
 var _steps: Array[WellStep] = []  # index = floor - 1
 
 @onready var _title: Label = %Title
@@ -27,6 +30,9 @@ var _steps: Array[WellStep] = []  # index = floor - 1
 
 func _ready() -> void:
 	_title.text = tr("ui.mode.well")
+	_wind.theme_type_variation = &"SectionLabel"
+	_wind.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_title.add_sibling(_wind)
 	%LeaderboardButton.text = tr("ui.leaderboard.open")
 	%LeaderboardButton.pressed.connect(func() -> void: leaderboard_requested.emit())
 	_fight_button.pressed.connect(func() -> void: fight_requested.emit())
@@ -44,6 +50,8 @@ func setup(loader: DataLoader) -> void:
 ## Redraws the path for `state` and scrolls to the current floor.
 func show_state(state: PlayerState) -> void:
 	_state = state
+	_well.reference_rank = rank_source.call()
+	WindLabel.show_wind(_wind, _well.wind(state))
 	var current := _well.next_floor(state)
 	for i in _steps.size():
 		var number := i + 1
@@ -66,6 +74,7 @@ func show_state(state: PlayerState) -> void:
 
 ## Fights the current floor with `team` (C1 units). Returns the result of `Well.fight`.
 func fight(team: Array[Dictionary]) -> Dictionary:
+	_well.reference_rank = rank_source.call()
 	return _well.fight(_state, team, Rng.new(seed_source.call()), clock.call())
 
 
@@ -86,6 +95,10 @@ func get_step(number: int) -> WellStep:
 
 func get_scroll() -> ScrollContainer:
 	return _scroll
+
+
+func get_wind_text() -> String:
+	return _wind.text if _wind.visible else ""
 
 
 func get_hint_text() -> String:
