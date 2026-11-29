@@ -19,7 +19,8 @@ func test_outcome_comes_from_the_end_event() -> void:
 
 
 func test_edit_team_is_the_main_button_and_the_others_secondary() -> void:
-	var buttons := _screen.find_children("*", "BaseButton", true, false)
+	var buttons := _screen.find_children("*", "BaseButton", true, false).filter(
+			func(button: Node) -> bool: return button.visible)  # "next level" is for campaign wins
 	assert_eq(buttons.size(), 3)
 	var main := _screen.get_edit_team_button()
 	assert_eq(main.text, "Modifier l'équipe")

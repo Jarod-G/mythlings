@@ -8,6 +8,8 @@ extends Control
 signal home_requested
 ## The player asked to go back to placement from the result screen.
 signal edit_team_requested
+## The player asked for the next campaign level.
+signal next_requested
 
 ## Time the last events stay visible before the result screen covers them.
 @export var result_delay := 1.0
@@ -28,6 +30,7 @@ func _ready() -> void:
 	_result.replay_requested.connect(play)
 	_result.home_requested.connect(func() -> void: home_requested.emit())
 	_result.edit_team_requested.connect(func() -> void: edit_team_requested.emit())
+	_result.next_requested.connect(func() -> void: next_requested.emit())
 
 
 ## Starts the fight of a C1 `input`. `engine` and `elements` (monster_id -> element id) come from

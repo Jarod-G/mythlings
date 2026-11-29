@@ -88,6 +88,15 @@ func is_unlocked(level_id: String, state: PlayerState) -> bool:
 	return index == 0 or (index > 0 and state.get_level_stars(ids[index - 1]) > 0)
 
 
+## The level to play after `level_id` (the next one, across regions) if it is open, else "".
+func next_level(level_id: String, state: PlayerState) -> String:
+	var ids := level_ids()
+	var index := ids.find(level_id)
+	if index < 0 or index + 1 >= ids.size() or not is_unlocked(ids[index + 1], state):
+		return ""
+	return ids[index + 1]
+
+
 ## Chapters finished, as `UnlockRules.is_unlocked` takes them: regions whose last level is won.
 func chapters_done(state: PlayerState) -> int:
 	var done := 0
