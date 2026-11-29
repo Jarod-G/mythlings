@@ -20,7 +20,7 @@ Guidelines:
 
    **WIP limit**: then count your open PRs: `gh pr list --author @me --json number --jq length`. Jarod's dev agent and the reviewer share a login, so on Jarod's PC this counts Jarod's PRs only. If 3 or more of your PRs are still open, start no new story: say so in the Agent log and go to the end (step 9).
 
-4. **Pick a story**: `gh issue list --label status:ready --label agent:<you>`, then `agent:any` if there is nothing. Take the highest-priority one (milestone, then epic, then lowest number) whose dependencies are all closed. A dependency with an open, unmerged PR is not closed: if the story needs that work, move it to `status:blocked` with one sentence why, and take the next one. If nothing is ready, say so in the Agent log and go to the end.
+4. **Pick a story**: first any `status:ready` story labelled `priority:high` (human priority, `agent:<you>` or `agent:any`); otherwise `gh issue list --label status:ready --label agent:<you>`, then `agent:any` if there is nothing. Take the highest-priority one (milestone, then epic, then lowest number) whose dependencies are all closed. A dependency with an open, unmerged PR is not closed: if the story needs that work, move it to `status:blocked` with one sentence why, and take the next one. If nothing is ready, say so in the Agent log and go to the end.
 
 5. **Claim**: `gh issue edit <n> --add-assignee @me --add-label status:in-progress --remove-label status:ready`, then a comment with your plan in 3 to 6 lines.
 
