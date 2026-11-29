@@ -93,8 +93,17 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 
 | Decision | Source |
 | --- | --- |
-| Until E7-1 (#19), the home screen has a temporary dev menu with one button per demo scene. | Human, session of 2026-11-29 |
 | The debug APK is built on every pull request and on every push to `main` (artifact `mythlings-debug-main`). | Human, session of 2026-11-29 |
+
+## Game flow
+
+| Decision | Source |
+| --- | --- |
+| Android back / Esc goes one screen up: result and fight → placement (closing an open orders panel first on placement) → home → quit. Leaving a fight abandons its replay. | #19 |
+| The placed team and its orders are kept between fights while the app runs; nothing is saved yet. | #19 |
+| The result screen has a secondary "Accueil" button above the main "Rejouer" button. | #19 |
+| M1 fight: level 1 ember_fox, tide_sprite, granite_ram, lantern_wisp, storm_hare against a fixed level 1 team and seed (about 38 % of sampled placements win). Stand-in until encounters are data (E5-1). | #19 |
+| The temporary dev menu of #116 is removed; the demo scenes stay for desktop use. | #19 |
 
 ## Leaderboards
 

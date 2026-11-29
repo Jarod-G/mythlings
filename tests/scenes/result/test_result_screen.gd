@@ -1,5 +1,5 @@
 extends GutTest
-## E2-4: the result screen shows the outcome of the C1 `end` event and one main Replay button.
+## E2-4: the result screen shows the outcome of the C1 `end` event and a main Replay button and a Home button.
 
 const SCENE := "res://scenes/result/result_screen.tscn"
 
@@ -17,13 +17,23 @@ func test_outcome_comes_from_the_end_event() -> void:
 		assert_eq(_screen.get_outcome_text(), case[1], case[0])
 
 
-func test_replay_is_the_only_button_and_the_main_one() -> void:
+func test_replay_is_the_main_button_and_home_the_secondary_one() -> void:
 	var buttons := _screen.find_children("*", "BaseButton", true, false)
-	assert_eq(buttons.size(), 1)
+	assert_eq(buttons.size(), 2)
 	var button := _screen.get_replay_button()
 	assert_eq(button.text, "Rejouer")
 	assert_eq(button.theme_type_variation, &"PrimaryButton")
 	assert_gte(button.size.y, 48.0)
+	assert_eq(_screen.get_home_button().text, "Accueil")
+	assert_eq(_screen.get_home_button().theme_type_variation, &"")
+	assert_gte(_screen.get_home_button().size.y, 48.0)
+
+
+func test_pressing_home_asks_for_home() -> void:
+	watch_signals(_screen)
+	_screen.get_home_button().pressed.emit()
+	assert_signal_emit_count(_screen, "home_requested", 1)
+	assert_signal_not_emitted(_screen, "replay_requested")
 
 
 func test_replay_button_is_at_the_bottom_center() -> void:

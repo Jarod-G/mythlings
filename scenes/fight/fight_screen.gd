@@ -4,6 +4,9 @@ extends Control
 ## log, then the result screen offers to replay the same input. No game logic here: the outcome
 ## is whatever CombatEngine returns.
 
+## The player asked to leave the result screen for home.
+signal home_requested
+
 ## Time the last events stay visible before the result screen covers them.
 @export var result_delay := 1.0
 
@@ -21,6 +24,7 @@ var _run := 0  # invalidates a pending result when the fight restarts
 func _ready() -> void:
 	_replay.finished.connect(_on_replay_finished)
 	_result.replay_requested.connect(play)
+	_result.home_requested.connect(func() -> void: home_requested.emit())
 
 
 ## Starts the fight of a C1 `input`. `engine` and `elements` (monster_id -> element id) come from
@@ -80,9 +84,14 @@ static func load_elements() -> Dictionary:
 func _on_replay_finished(end_event: Dictionary) -> void:
 	if end_event.get("winner", "") == "player":
 		_already_won = true
-	var run := _run
 	if result_delay > 0.0:
-		await get_tree().create_timer(result_delay).timeout
-		if run != _run:
-			return
-	_result.show_result(end_event)
+		# Connected rather than awaited: leaving the screen simply drops the pending result.
+		get_tree().create_timer(result_delay).timeout.connect(_show_result.bind(end_event, _run))
+	else:
+		_show_result(end_event, _run)
+
+
+## Shows the result of fight number `run`, unless the fight restarted since.
+func _show_result(end_event: Dictionary, run: int) -> void:
+	if run == _run:
+		_result.show_result(end_event)

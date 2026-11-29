@@ -90,6 +90,12 @@ func get_order_panel() -> OrderPanel:
 	return _orders
 
 
+## Cancels the current selection.
+func deselect() -> void:
+	_selected = -1
+	_refresh()
+
+
 ## Gives the selected monster an order; it stays selected.
 func set_order(key: String, value: String) -> void:
 	if _selected == -1:
