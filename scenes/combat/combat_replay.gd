@@ -22,6 +22,9 @@ var _timeline: ReplayTimeline
 var _elements := {}
 var _views := {}  # uid -> CombatUnitView
 var _finished_emitted := false
+## Plays sounds, music and vibration. Set it before the node enters the tree to inject one
+## (tests); otherwise the shared AudioDirector is used.
+var audio: AudioDirector
 
 @onready var _enemy_grid: GridContainer = %EnemyGrid
 @onready var _player_grid: GridContainer = %PlayerGrid
@@ -37,6 +40,10 @@ func _ready() -> void:
 	_skip_button.visible = false
 	_result_label.text = ""
 	_update_speed_text()
+	if audio == null:
+		audio = AudioDirector.of(self)
+	audio.attach_buttons(self)
+	audio.play_music(&"combat")
 
 
 func _process(delta: float) -> void:
@@ -111,13 +118,29 @@ func _show_events(events: Array[Dictionary], animate: bool) -> void:
 			touched[ref["uid"]] = true
 		if event["type"] == "death":
 			touched[event["actor"]["uid"]] = true
-		if animate and event["type"] == "damage" and int(event.get("amount", 0)) > 0:
-			var hit: CombatUnitView = _views.get(event["targets"][0]["uid"])
-			if hit:
-				hit.flash(speed)
+		if animate:
+			_play_live(event)
 	for uid: String in touched:
 		if _views.has(uid) and _timeline.units.has(uid):
 			_views[uid].refresh(_timeline.units[uid], animate, speed)
+
+
+## Sound, vibration and the visual that stands for each of them, for an event shown live.
+func _play_live(event: Dictionary) -> void:
+	if event["type"] == "end":
+		return  # played by _check_finished, also when skipped
+	if audio:
+		audio.play_event(event)
+	match event["type"]:
+		"damage":
+			if int(event.get("amount", 0)) > 0:
+				var hit: CombatUnitView = _views.get(event["targets"][0]["uid"])
+				if hit:
+					hit.flash(speed)
+		"action", "ultimate":
+			var actor: CombatUnitView = _views.get(event["actor"]["uid"])
+			if actor:
+				actor.act(event["type"] == "ultimate", speed)
 
 
 func _spawn_view(uid: String) -> void:
@@ -136,6 +159,8 @@ func _check_finished() -> void:
 	_skip_button.visible = false
 	var end := _timeline.end_event()
 	_result_label.text = tr(RESULT_KEYS.get(end.get("winner", ""), ""))
+	if audio:
+		audio.play_event(end)
 	finished.emit(end)
 
 
