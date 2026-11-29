@@ -66,6 +66,7 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | A legendary outside a Guardian neither rolls nor moves its thread. | #91 |
 | A new monster starts at level 1, 0 XP, 0 stars. | #91 |
 | Duplicate fragments: common 5, rare 10, epic 25, legendary 50. | Reviewer, #23 |
+| The 6 prototype monsters, their stats, kits and kit values (`monsters.csv`, `skill_effects.csv`, `kit_values.csv`) are a proposal pending `question:human`. Kit values live outside the C2 columns, in `kit_values.csv`. | #13 |
 | Awakening raises HP, ATK and DEF (not SPD) by a total share per star; relics raise HP, ATK, DEF or SPD, add up on one stat, and multiply with awakening. Bonuses apply to the stats at the monster's level. | #24 |
 | A relic is forged at +0 in an empty slot; its stat cannot be changed afterwards; both slots may share a stat. | #24 |
 | Awakening and relic values accepted as proposed: fragments 10/20/40/70/110, element essences 20/40/80/140/220, +5 to +25 % HP/ATK/DEF; forge 500 gold, upgrade 200 × 1.35^n gold; HP/ATK/DEF +5 % then +1.5 % per plus, SPD +2 % then +0.5 % per plus. Tunable in data. | Reviewer, #24 |

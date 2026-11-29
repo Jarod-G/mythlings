@@ -1,4 +1,66 @@
 key,fr
+element.flame.name,Flamme
+element.tide.name,Marée
+element.sylve.name,Sylve
+element.rock.name,Roche
+element.storm.name,Orage
+element.frost.name,Givre
+element.light.name,Lumière
+element.mist.name,Brume
+rarity.common.name,Commun
+rarity.rare.name,Rare
+rarity.epic.name,Épique
+rarity.legendary.name,Légendaire
+lineage.totem_beast.name,Bêtes Totems
+lineage.colossus.name,Colosses
+lineage.wandering_spirit.name,Esprits Errants
+lineage.sylph.name,Sylphes
+lineage.drac.name,Dracs
+lineage.hollow.name,Creux
+role.guardian.name,Gardien
+role.blade.name,Lame
+role.arcanist.name,Arcaniste
+role.support.name,Soutien
+role.binder.name,Entraveur
+role.stalker.name,Traqueur
+monster.ember_fox.name,Renard de Braise
+monster.ember_fox.description,Un renard dont la queue garde la chaleur des vieux contes.
+monster.tide_sprite.name,Ondine des Marées
+monster.tide_sprite.description,Un esprit des vagues qui veille sur les siens.
+monster.granite_ram.name,Bélier de Granit
+monster.granite_ram.description,"Têtu comme la pierre, il attire les coups à lui."
+monster.lantern_wisp.name,Feu follet des Lanternes
+monster.lantern_wisp.description,Une lueur errante dont les éclats se propagent.
+monster.moss_toad.name,Crapaud Moussu
+monster.moss_toad.description,Un vieux crapaud qui coupe l'élan de ses ennemis.
+monster.storm_hare.name,Lièvre d'Orage
+monster.storm_hare.description,Il bondit sur l'arrière-garde plus vite que le tonnerre.
+monster.hollow_slime.name,Gelée Creuse
+monster.cinder_titan.name,Titan de Cendres
+skill.ember_fox_passive.name,Pelage ardent
+skill.ember_fox_passive.description,Commence le combat avec un bouclier.
+skill.ember_fox_ultimate.name,Vague de braises
+skill.ember_fox_ultimate.description,Blesse une ligne ennemie.
+skill.tide_sprite_passive.name,Écume apaisante
+skill.tide_sprite_passive.description,"Chaque attaque soigne ses voisins."
+skill.tide_sprite_ultimate.name,Grande marée
+skill.tide_sprite_ultimate.description,Soigne toute l'équipe.
+skill.granite_ram_passive.name,Front de pierre
+skill.granite_ram_passive.description,Provoque les ennemis au début du combat.
+skill.granite_ram_ultimate.name,Rempart
+skill.granite_ram_ultimate.description,Donne un bouclier à lui-même et à ses voisins.
+skill.lantern_wisp_passive.name,Éclats dansants
+skill.lantern_wisp_passive.description,Chaque attaque éclabousse la cible et ses voisins.
+skill.lantern_wisp_ultimate.name,Croix de lumière
+skill.lantern_wisp_ultimate.description,Blesse une zone en croix.
+skill.moss_toad_passive.name,Langue collante
+skill.moss_toad_passive.description,Chaque attaque retire un peu d'énergie à la cible.
+skill.moss_toad_ultimate.name,Spores engourdissantes
+skill.moss_toad_ultimate.description,Blesse et étourdit une zone en croix.
+skill.storm_hare_passive.name,Double bond
+skill.storm_hare_passive.description,Chaque attaque frappe une seconde fois.
+skill.storm_hare_ultimate.name,Foudre bondissante
+skill.storm_hare_ultimate.description,Frappe très fort un seul ennemi.
 ui.combat.skip,Passer
 ui.combat.result.victory,Victoire
 ui.combat.result.defeat,Défaite

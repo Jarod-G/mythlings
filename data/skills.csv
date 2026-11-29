@@ -3,3 +3,11 @@ ember_fox_passive,passive,ally,self
 ember_fox_ultimate,ultimate,enemy,line
 tide_sprite_passive,passive,ally,adjacent
 tide_sprite_ultimate,ultimate,ally,all
+granite_ram_passive,passive,ally,self
+granite_ram_ultimate,ultimate,ally,adjacent
+lantern_wisp_passive,passive,enemy,adjacent
+lantern_wisp_ultimate,ultimate,enemy,cross
+moss_toad_passive,passive,enemy,single
+moss_toad_ultimate,ultimate,enemy,cross
+storm_hare_passive,passive,enemy,single
+storm_hare_ultimate,ultimate,enemy,single

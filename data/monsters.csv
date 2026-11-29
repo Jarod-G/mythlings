@@ -1,3 +1,7 @@
 id,element,rarity,lineage,role,hp,atk,def,spd,passive_id,ultimate_id
 ember_fox,flame,common,totem_beast,blade,3000,250,120,105,ember_fox_passive,ember_fox_ultimate
 tide_sprite,tide,rare,sylph,support,3200,150,140,110,tide_sprite_passive,tide_sprite_ultimate
+granite_ram,rock,common,colossus,guardian,3900,130,190,60,granite_ram_passive,granite_ram_ultimate
+lantern_wisp,light,rare,wandering_spirit,arcanist,2600,260,100,100,lantern_wisp_passive,lantern_wisp_ultimate
+moss_toad,sylve,common,wandering_spirit,binder,3300,180,150,95,moss_toad_passive,moss_toad_ultimate
+storm_hare,storm,epic,totem_beast,stalker,2600,260,80,130,storm_hare_passive,storm_hare_ultimate
