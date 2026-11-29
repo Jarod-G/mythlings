@@ -70,9 +70,9 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | Duplicate fragments: common 5, rare 10, epic 25, legendary 50. | Reviewer, #23 |
 | The 6 prototype monsters (stats, rarities, lineages, kits and kit values in `monsters.csv`, `skill_effects.csv`, `kit_values.csv`) are accepted as a first pass, not as balance targets: the simulators (E9-1, E9-3) retune them. Kit values live outside the C2 columns, in `kit_values.csv`. | Reviewer, #13 |
 | Awakening raises HP, ATK and DEF (not SPD) by a total share per star; relics raise HP, ATK, DEF or SPD, add up on one stat, and multiply with awakening. Bonuses apply to the stats at the monster's level. | #24 |
-| A relic is forged at +0 in an empty slot; its stat cannot be changed afterwards; both slots may share a stat. | #24 |
+| A relic is forged at +0 in an empty slot; both slots may share a stat. | #24 |
 | Awakening and relic values accepted as proposed: fragments 10/20/40/70/110, element essences 20/40/80/140/220, +5 to +25 % HP/ATK/DEF; forge 500 gold, upgrade 200 × 1.35^n gold; HP/ATK/DEF +5 % then +1.5 % per plus, SPD +2 % then +0.5 % per plus. Tunable in data. | Reviewer, #24 |
-| Re-forging a relic to another stat is allowed: keeps the upgrade level, costs the forge price again, no refund. Built in #98, which replaces the "cannot be changed" line above. | Reviewer, #24 |
+| A relic can be re-forged to another stat: it keeps its upgrade level (even at +10), costs the forge price again, with no refund. Re-forging to the same stat is refused. | Reviewer, #24; #98 |
 
 ## Leaderboards
 
