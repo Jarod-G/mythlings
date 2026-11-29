@@ -58,6 +58,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/fight/fight_screen` | One fight end to end: `CombatEngine` on a C1 input → replay → result; replays the same input. `fight_demo` runs it with real data. |
 | `scenes/result/result_screen` | Victory, defeat or time up from the C1 `end` event, and the Replay button. |
 | `scenes/style_guide/` | Preview of the visual style. |
+| `scenes/dev/dev_menu` | Temporary: home screen buttons that open each demo scene (APK testing). Removed with E7-1 (#19). |
 | `ui/components/` | `monster_placeholder` (shape + icon + colour, HP/energy bars), `element_badge`, `monster_sprites` (sprite strips → SpriteFrames, placeholder fallback). |
 | `ui/themes/` | Palette (`ui_palette.gd`) and the Godot theme built from it. |
 
