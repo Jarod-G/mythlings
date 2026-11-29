@@ -31,6 +31,8 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `progression/unlock_rules.gd` | `UnlockRules` | Rank and chapter that open each game mode. |
 | `capture/capture_rules.gd` | `CaptureRules` | Capture rates, guarantees, duplicate fragments. |
 | `campaign/campaign.gd` | `Campaign` | Campaign levels, level order, stars, rewards and captures of a win, sweeps. Builds the fight from the saved team and applies it to `PlayerState`. |
+| `well/well.gd` | `Well` | Well floors: rank gate, next floor, fixed seed per floor, Guardian rewards and captures. |
+| `combat/enemy_team.gd` | `EnemyTeam` | Parses an enemy team written in a CSV cell. |
 | `balance/balance_report.gd` | `BalanceReport` | Win rate, impact and boss damage per monster from seeded fights; command in `tools/balance/`. |
 | `save/game_save.gd` | `GameSave` | Owner: quentin. Encrypted local save of a `PlayerState` (C3 §5): saves on every change, backup copy, recovery. |
 | `offline/expeditions.gd` | `Expeditions` | Owner: quentin. Bench monsters' gains from the elapsed time (`economy.csv`), credited through `PlayerState`. |
@@ -52,6 +54,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `economy.csv` | Currencies and economy values. |
 | `mode_unlocks.csv` | Storyteller Rank and campaign chapter needed by each mode. |
 | `campaign_levels.csv` | Campaign levels: region, enemy team, capture list, rewards. |
+| `well_floors.csv` | Well floors: enemy team and level, Guardian rewards and capture. |
 | `kit_values.csv` | Power-budget value of each monster's kit (GDD §7), core-internal. |
 | `i18n/strings.csv` | All player-facing French text (`key,fr`). Shared by both agents. |
 

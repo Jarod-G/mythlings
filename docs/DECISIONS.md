@@ -118,6 +118,14 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | A sweep gives exactly what a win gives, to the saved team. A defeat gives nothing. | #27 |
 | The outcome of a fight is applied as soon as it is simulated, before the replay, as one change (`PlayerState.batch`), so leaving the replay changes nothing. The game day of a sweep is an input of the core. | #27 |
 
+## Well
+
+| Decision | Source |
+| --- | --- |
+| 50 floors, each a placement puzzle: its fight seed is the floor number, so a placement always gives the same result. Reference winning teams (equal level) live in `tests/fixtures/well/`, not in the game data. | #28 |
+| A Well win is applied as one change; campaign and Well share `EnemyTeam` for the enemy cells. | #28 |
+| Pending #143 (in data): every 10th floor has a Guardian, gives 100 x floor gold, floor Mist Shards and one capture roll of its legendary; other floors give nothing; a cleared floor cannot be replayed; the player fights with their own upgrades. | #28 |
+
 ## Placement
 
 | Decision | Source |

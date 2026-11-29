@@ -119,6 +119,15 @@ const SCHEMAS := {
 		"guaranteed_at": TYPE_INT,
 		"duplicate_fragments": TYPE_INT,
 	},
+	"well_floors": {
+		"id": TYPE_STRING,
+		"floor": TYPE_INT,
+		"enemy_level": TYPE_INT,
+		"enemies": TYPE_STRING,
+		"gold": TYPE_INT,
+		"mist_shards": TYPE_INT,
+		"capture": TYPE_STRING,
+	},
 }
 
 var errors: PackedStringArray = []
