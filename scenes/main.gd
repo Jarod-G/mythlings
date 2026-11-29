@@ -132,7 +132,7 @@ func offer_expeditions() -> void:
 	var now: int = clock.call()
 	var gains := _expeditions.pending(player, _catalog, now)
 	if Expeditions.is_nothing(gains):
-		# Nothing to show; with an empty bench this restarts the clock.
+		# Nothing to show: restarts the clock, which loses nothing (fixed time marks).
 		_save_together(func() -> void: _expeditions.collect(player, _catalog, now))
 		return
 	_gains_time = now

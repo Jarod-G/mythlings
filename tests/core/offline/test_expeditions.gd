@@ -59,11 +59,20 @@ func test_gains_stop_at_the_cap() -> void:
 	assert_eq(gains, expeditions.pending(_state(), catalog, NOW + 8 * HOUR))
 
 
-func test_whole_units_are_rounded_down() -> void:
+func test_whole_units_are_counted_on_fixed_time_marks() -> void:
+	# NOW is on a mark of every rate.
 	var gains := expeditions.pending(_state(), catalog, NOW + 3 * HOUR + 59 * 60)
 	assert_eq(gains["xp"]["ember_fox"], 79)
 	assert_eq(gains["gold"], 117)
 	assert_eq(gains["essences"], {"flame": 1, "rock": 1, "tide": 1})
+
+
+func test_a_short_absence_across_a_mark_gives_that_unit() -> void:
+	var state := _state()
+	expeditions.collect(state, catalog, NOW + 2 * HOUR - 100)
+	var gains := expeditions.pending(state, catalog, NOW + 2 * HOUR + 100)
+	assert_eq(gains["essences"], {"flame": 1, "rock": 1, "tide": 1})
+	assert_eq(gains["xp"]["ember_fox"], 1)
 
 
 func test_collecting_credits_the_state_once() -> void:
@@ -100,10 +109,30 @@ func test_a_clock_set_back_after_collecting_never_doubles() -> void:
 	assert_eq(state.get_currency("gold"), 240)
 
 
-func test_too_short_an_absence_keeps_the_clock_running() -> void:
+func test_collecting_every_hour_gives_as_much_as_once_after_8_hours() -> void:
+	for start: int in [NOW, NOW + 1234]:
+		var once := _state()
+		once.mark_expeditions_collected(start)
+		var often := _state()
+		often.mark_expeditions_collected(start)
+		expeditions.collect(once, catalog, start + 8 * HOUR)
+		for hour in range(1, 9):
+			expeditions.collect(often, catalog, start + hour * HOUR)
+		assert_eq(often.get_currency("gold"), once.get_currency("gold"))
+		assert_eq(once.get_currency("gold"), 240)
+		for id: String in BENCH:
+			assert_eq(often.get_monster(id)["xp"], 160, id)
+		for element in ["flame", "tide", "rock"]:
+			assert_eq(often.get_essence(element), 4, element)
+
+
+func test_collecting_every_minute_loses_nothing() -> void:
 	var state := _state()
-	expeditions.collect(state, catalog, NOW + 60)
-	assert_eq(state.get_expeditions_last_collected_at(), NOW)
+	for minute in range(1, 8 * 60 + 1):
+		expeditions.collect(state, catalog, NOW + minute * 60)
+	assert_eq(state.get_currency("gold"), 240)
+	assert_eq(state.get_monster("ember_fox")["xp"], 160)
+	assert_eq(state.get_essence("flame"), 4)
 
 
 func test_an_empty_bench_still_moves_the_clock() -> void:

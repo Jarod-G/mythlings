@@ -36,8 +36,8 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | Decision | Source |
 | --- | --- |
 | Gains show in a panel on opening and on resume to Home; "Récupérer" (or Android back) credits exactly what is shown, saved in one write. | #32 |
-| Collecting restarts the clock, so the part of a unit not yet earned is lost (**open question** on #32). Nothing due: the clock keeps running, except with an empty bench. | #32 |
-| An absence is counted in whole units per monster; the monsters on the bench at collection time are paid for the whole absence. | #32 |
+| Time marks are multiples of the unit duration in Unix time; every collection restarts the clock, even with nothing due, so a monster benched later gets no back pay. | #32 |
+| The monsters on the bench at collection time are paid for the whole absence. | #32 |
 
 ## Time and resets
 
