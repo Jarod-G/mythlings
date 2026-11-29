@@ -72,6 +72,13 @@ ui.placement.front,Avant
 ui.placement.back,Arrière
 ui.placement.undo,Annuler
 ui.placement.confirm,Combattre
+ui.order.closest.detail,"Cible : l'ennemi le plus proche."
+ui.order.weakest.detail,"Cible : l'ennemi qui a le moins de PV."
+ui.order.back_row.detail,"Cible : la ligne arrière ennemie."
+ui.order.support.detail,"Cible : le Soutien ennemi."
+ui.order.asap.detail,"Ultime : dès que possible."
+ui.order.boss_below_50.detail,"Ultime : quand le boss passe sous %d %% de PV."
+ui.order.ally_below_30.detail,"Ultime : quand un allié passe sous %d %% de PV."
 ui.settings.sound,Sons
 ui.settings.music,Musique
 ui.settings.vibration,Vibrations

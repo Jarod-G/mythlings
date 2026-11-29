@@ -80,6 +80,23 @@ func can_undo() -> bool:
 	return not _history.is_empty()
 
 
+## The C1 order `key` ("target" or "ultimate") of monster `index`, its default when unset.
+func order_of(index: int, key: String) -> String:
+	var orders: Dictionary = roster[index].get("orders", {})
+	return orders.get(key, _order_choices(key)[0])
+
+
+## Sets one pre-combat order of monster `index`. Orders are not part of the undo history.
+## Returns false for a value contract C1 does not allow.
+func set_order(index: int, key: String, value: String) -> bool:
+	if not _is_valid_index(index) or not value in _order_choices(key):
+		return false
+	var orders: Dictionary = roster[index].get("orders", {}).duplicate()
+	orders[key] = value
+	roster[index]["orders"] = orders
+	return true
+
+
 ## True when the team has its full size (contract C1: exactly 5 units, one empty cell).
 func is_complete() -> bool:
 	return placed_count() == CombatLogValidator.PLAYER_TEAM_SIZE
@@ -105,6 +122,16 @@ static func is_valid_cell(row: int, col: int) -> bool:
 
 func _is_valid_index(index: int) -> bool:
 	return index >= 0 and index < _cells.size()
+
+
+## Allowed values of order `key` (C1 §2), the default first.
+static func _order_choices(key: String) -> Array:
+	match key:
+		"target":
+			return CombatLogValidator.TARGET_ORDERS
+		"ultimate":
+			return CombatLogValidator.ULTIMATE_ORDERS
+	return []
 
 
 func _save() -> void:
