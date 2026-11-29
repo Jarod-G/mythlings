@@ -109,6 +109,15 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | Expeditions, flat in M2 (tunable in data): each bench monster brings back 20 XP for itself, 10 gold and 1 essence of its element per 2 h; every bench monster goes, no slot limit; capped at `expedition_max_hours`; units counted on fixed time marks (gain = floor(now / unit) − floor(start / unit), start = last collection, at most `expedition_max_hours` ago), so frequent collections lose nothing (Reviewer, #32 follow-up). Scaling with progress or monster level is left to the balance report (#29) and the economy simulator (E9-3). | Reviewer, #32 |
 | C3 version 2 stores the best stars per campaign level, the sweeps used on one game day, and the highest Well floor cleared; a version 1 save migrates with empty progress. | #27 |
 
+## Campaign
+
+| Decision | Source |
+| --- | --- |
+| A region is a chapter. M2 has Amber Dunes then Deep Archipelago, 20 levels each, opened one after the other; a chapter is finished when its last level is won. Levels 10 and 20 are Guardian levels. | #27 |
+| Pending #140 (all in data): 2 stars with at most 1 KO, 3 stars with none; the Dunes give Flame, Sylve and Rock, the Archipelago Tide, Storm and Frost; a win gives the level gold, the level XP to each team monster (the team XP for the Storyteller) and one capture roll per listed monster. | #27 |
+| A sweep gives exactly what a win gives, to the saved team. A defeat gives nothing. | #27 |
+| The outcome of a fight is applied as soon as it is simulated, before the replay, as one change (`PlayerState.batch`), so leaving the replay changes nothing. The game day of a sweep is an input of the core. | #27 |
+
 ## Placement
 
 | Decision | Source |
@@ -142,7 +151,7 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | Locked modes are dimmed and say "Verrouillé" with the condition. The Boss tab holds Echo and Titan and opens with the first of the two. | #36 |
 | Tabs without a screen yet show a "Bientôt" placeholder; Android back returns from them to Home. | #36 |
 | The sound, music and vibration switches sit behind a "Réglages" button on Home. | #36 |
-| Unlock thresholds are in `mode_unlocks.csv` (`UnlockRules`); an unlisted mode stays locked. Completed chapters are not stored on their own: they are derived from the campaign level stars of C3 v2, once E5-1 defines which levels make a chapter. | #122 |
+| Unlock thresholds are in `mode_unlocks.csv` (`UnlockRules`); an unlisted mode stays locked. Completed chapters are not stored on their own: `Campaign.chapters_done` derives them from the level stars of C3 v2. | #122; #27 |
 
 ## Grimoire
 

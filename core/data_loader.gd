@@ -51,6 +51,17 @@ const SCHEMAS := {
 		"spd": TYPE_INT,
 		"is_boss": TYPE_BOOL,
 	},
+	"campaign_levels": {
+		"id": TYPE_STRING,
+		"region": TYPE_STRING,
+		"number": TYPE_INT,
+		"guardian": TYPE_BOOL,
+		"enemy_level": TYPE_INT,
+		"enemies": TYPE_STRING,
+		"captures": TYPE_STRING,
+		"gold": TYPE_INT,
+		"xp": TYPE_INT,
+	},
 	"mode_unlocks": {
 		"id": TYPE_STRING,
 		"rank": TYPE_INT,

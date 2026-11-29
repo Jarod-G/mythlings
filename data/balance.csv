@@ -34,3 +34,5 @@ report_boss_runs,500,Balance report: random teams sent against each boss (E9-2).
 report_level,30,Balance report: level of every monster (the launch level cap).
 report_win_rate_min,0.45,Balance report: lowest accepted win rate of a monster (GDD 7).
 report_win_rate_max,0.55,Balance report: highest accepted win rate of a monster (GDD 7).
+campaign_two_star_max_ko,1,Campaign: most KO of the player team for a 2 star win (question on #27).
+campaign_three_star_max_ko,0,Campaign: most KO of the player team for a 3 star win (question on #27).

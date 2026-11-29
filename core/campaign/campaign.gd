@@ -1,0 +1,250 @@
+class_name Campaign
+extends RefCounted
+## The campaign (E5-1, GDD §2): regions of levels from `campaign_levels.csv`, played in order.
+## A won level gets 1 to 3 stars from the KO of the player team, gives gold, XP and a capture roll
+## per monster of its list; a 3 star level can be swept (same rewards, no fight) within the daily
+## limit of `economy.csv`. Progress lives in PlayerState.
+##
+## Level ids come in file order: region by region, each from level 1 up. A region is a chapter,
+## finished when its last level is won.
+
+## DataLoader tables the campaign needs on top of the engine's.
+const OWN_TABLES: Array[String] = ["campaign_levels", "capture", "economy"]
+const SWEEP_LIMIT_ID := "campaign_sweep_daily_limit"
+## balance.csv ids: the most KO of the player team for each star count.
+const TWO_STAR_KO_ID := "campaign_two_star_max_ko"
+const THREE_STAR_KO_ID := "campaign_three_star_max_ko"
+const STARS_MAX := PlayerState.LEVEL_STARS_MAX
+
+var _engine: CombatEngine
+var _catalog: MonsterCatalog
+var _capture: CaptureRules
+var _leveling: Leveling
+var _levels := {}  # id -> level
+var _regions := {}  # region -> ids, in file order
+var _sweep_limit := 0
+var _two_star_max_ko := 0
+var _three_star_max_ko := 0
+
+
+## `tables` holds the DataLoader tables of CombatEngine.TABLES and OWN_TABLES. Invalid levels are
+## skipped; every problem goes to `loader.errors`.
+func _init(loader: DataLoader, tables: Dictionary) -> void:
+	var balance: Dictionary = tables.get("balance", {})
+	_engine = CombatEngine.new(loader, tables)
+	_catalog = MonsterCatalog.new(loader, tables.get("monsters", {}), tables.get("skills", {}), balance)
+	_capture = CaptureRules.new(loader, tables.get("capture", {}))
+	_leveling = Leveling.new(loader, balance)
+	_sweep_limit = _value(loader, tables.get("economy", {}), "economy", SWEEP_LIMIT_ID)
+	_two_star_max_ko = _value(loader, balance, "balance", TWO_STAR_KO_ID)
+	_three_star_max_ko = _value(loader, balance, "balance", THREE_STAR_KO_ID)
+	var rows: Dictionary = tables.get("campaign_levels", {})
+	for id: String in rows:
+		var level := _parse_level(loader, rows[id])
+		if level.is_empty():
+			continue
+		_levels[id] = level
+		if not _regions.has(level["region"]):
+			_regions[level["region"]] = PackedStringArray()
+		_regions[level["region"]].append(id)
+
+
+static func load_from(loader: DataLoader, data_dir: String = DataLoader.DATA_DIR) -> Campaign:
+	var tables := {}
+	for table: String in CombatEngine.TABLES + OWN_TABLES:
+		tables[table] = loader.load_table(table, data_dir)
+	return Campaign.new(loader, tables)
+
+
+## Region ids, in play order.
+func regions() -> PackedStringArray:
+	return PackedStringArray(_regions.keys())
+
+
+## Level ids of `region`, in play order.
+func region_level_ids(region: String) -> PackedStringArray:
+	return _regions.get(region, PackedStringArray()).duplicate()
+
+
+## Every level id, in play order.
+func level_ids() -> PackedStringArray:
+	return PackedStringArray(_levels.keys())
+
+
+## Copy of a level, {} if unknown: {id, region, number, guardian, enemy_level,
+## enemies: [{monster_id, row, col}], captures: [monster id], gold, xp (per team monster)}.
+func level(level_id: String) -> Dictionary:
+	return _levels.get(level_id, {}).duplicate(true)
+
+
+## The first level is open; each other one opens when the level before it is won.
+func is_unlocked(level_id: String, state: PlayerState) -> bool:
+	var ids := level_ids()
+	var index := ids.find(level_id)
+	return index == 0 or (index > 0 and state.get_level_stars(ids[index - 1]) > 0)
+
+
+## Chapters finished, as `UnlockRules.is_unlocked` takes them: regions whose last level is won.
+func chapters_done(state: PlayerState) -> int:
+	var done := 0
+	for region: String in _regions:
+		var ids: PackedStringArray = _regions[region]
+		if state.get_level_stars(ids[ids.size() - 1]) > 0:
+			done += 1
+	return done
+
+
+## Stars of a C1 log: 0 unless the player won, then more for fewer KO in the player team.
+func stars_for(combat_log: Dictionary) -> int:
+	var ko := 0
+	var won := false
+	for event: Dictionary in combat_log.get("events", []):
+		if event["type"] == "death" and event["actor"]["side"] == "player":
+			ko += 1
+		elif event["type"] == "end":
+			won = event["winner"] == "player"
+	if not won:
+		return 0
+	if ko <= _three_star_max_ko:
+		return STARS_MAX
+	return 2 if ko <= _two_star_max_ko else 1
+
+
+## The C1 input of `level_id` for the saved team, with each monster's level, stars, relics and
+## talents. {} for an unknown level; an incomplete team gives an input the engine refuses.
+func combat_input(level_id: String, state: PlayerState, fight_seed: int) -> Dictionary:
+	if not _levels.has(level_id):
+		return {}
+	var data: Dictionary = _levels[level_id]
+	var player := []
+	for unit: Dictionary in state.get_team():
+		var owned := state.get_monster(unit["monster_id"])
+		for key: String in ["level", "stars", "relics", "talents"]:
+			unit[key] = owned[key]
+		player.append(unit)
+	var enemy := []
+	for spec: Dictionary in data["enemies"]:
+		var unit := spec.duplicate()
+		unit["level"] = data["enemy_level"]
+		enemy.append(unit)
+	return {"version": 3, "mode": "tower", "seed": fight_seed,
+			"teams": {"player": player, "enemy": enemy}}
+
+
+## Fights an open level with the saved team and applies the outcome in one change of `state`. The
+## fight seed and the capture rolls come from `rng`. Returns {errors, input, log, stars, gold, xp,
+## captures}; `errors` non-empty means nothing was fought. A defeat changes nothing.
+func fight(state: PlayerState, level_id: String, rng: Rng, now: int) -> Dictionary:
+	var result := _empty_result()
+	result["input"] = {}
+	result["log"] = {}
+	if not is_unlocked(level_id, state):
+		result["errors"].append("level \"%s\" is not open" % level_id)
+		return result
+	var input := combat_input(level_id, state, rng.int_range(0, 0x7fffffff))
+	var combat_log := _engine.simulate(input)
+	if combat_log.is_empty():
+		result["errors"].append_array(_engine.errors)
+		return result
+	result["input"] = input
+	result["log"] = combat_log
+	result["stars"] = stars_for(combat_log)
+	if result["stars"] > 0:
+		var team: Array = input["teams"]["player"]
+		state.batch(func() -> void:
+			state.record_level_stars(level_id, result["stars"], now)
+			_reward(state, _levels[level_id], team, result, rng, now))
+	return result
+
+
+## Sweeps still available on the game day `day` ("YYYY-MM-DD").
+func sweeps_left(state: PlayerState, day: String) -> int:
+	return maxi(_sweep_limit - state.get_sweeps_used(day), 0)
+
+
+## Instant win of a 3 star level on the game day `day`: the rewards and captures of a fight, for
+## the saved team. Returns {errors, stars, gold, xp, captures}; nothing changes on an error.
+func sweep(state: PlayerState, level_id: String, day: String, rng: Rng, now: int) -> Dictionary:
+	var result := _empty_result()
+	if not _levels.has(level_id) or state.get_level_stars(level_id) < STARS_MAX:
+		result["errors"].append("level \"%s\" needs %d stars to be swept" % [level_id, STARS_MAX])
+	if sweeps_left(state, day) <= 0:
+		result["errors"].append("no sweep left today")
+	if state.get_team().is_empty():
+		result["errors"].append("no team to reward")
+	if not PlayerState.is_day(day):
+		result["errors"].append("\"%s\" is not a game day" % day)
+	if not result["errors"].is_empty():
+		return result
+	result["stars"] = STARS_MAX
+	state.batch(func() -> void:
+		state.count_sweep(day, now)
+		_reward(state, _levels[level_id], state.get_team(), result, rng, now))
+	return result
+
+
+# --- internals -----------------------------------------------------------------------
+
+static func _empty_result() -> Dictionary:
+	return {"errors": PackedStringArray(), "stars": 0, "gold": 0, "xp": 0, "captures": []}
+
+
+## Gives `data`'s gold, XP to each unit of `team` and one capture roll per listed monster, and
+## writes them in `result`.
+func _reward(state: PlayerState, data: Dictionary, team: Array, result: Dictionary, rng: Rng,
+		now: int) -> void:
+	result["gold"] = data["gold"]
+	result["xp"] = data["xp"]
+	state.add_currency("gold", data["gold"], now)
+	var monster_xp := {}
+	for unit: Dictionary in team:
+		monster_xp[unit["monster_id"]] = data["xp"]
+	state.grant_win_xp(monster_xp, _leveling, now)
+	for monster_id: String in data["captures"]:
+		var capture := state.roll_capture(_catalog.get_def(monster_id), _capture,
+				data["guardian"], rng, now)
+		result["captures"].append(capture)
+
+
+static func _value(loader: DataLoader, table: Dictionary, table_name: String, id: String) -> int:
+	if not table.has(id):
+		loader.errors.append("%s: missing value \"%s\"" % [table_name, id])
+		return 0
+	return int(table[id]["value"])
+
+
+## The level of a CSV row, or {} (with the reasons in `loader.errors`) when it is invalid.
+## `enemies` is "monster:row:col" and `captures` a monster id, both separated by ";".
+func _parse_level(loader: DataLoader, row: Dictionary) -> Dictionary:
+	var problems: PackedStringArray = []
+	if row["number"] < 1 or row["enemy_level"] < 1 or row["gold"] <= 0 or row["xp"] <= 0:
+		problems.append("number, enemy_level, gold and xp must be > 0")
+	var enemies := []
+	var cells := {}
+	for entry: String in (row["enemies"] as String).split(";", false):
+		var parts := entry.split(":")
+		if parts.size() != 3 or not _catalog.has(parts[0]) \
+				or not parts[1] in ["0", "1"] or not parts[2] in ["0", "1", "2"] \
+				or cells.has(parts[1] + parts[2]):
+			problems.append("bad enemy \"%s\"" % entry)
+			continue
+		cells[parts[1] + parts[2]] = true
+		enemies.append({"monster_id": parts[0], "row": parts[1].to_int(), "col": parts[2].to_int()})
+	if enemies.is_empty() or enemies.size() > PlayerState.TEAM_SIZE_MAX:
+		problems.append("a level has 1 to %d enemies" % PlayerState.TEAM_SIZE_MAX)
+	var captures := Array((row["captures"] as String).split(";", false))
+	if captures.is_empty():
+		problems.append("no monster to capture")
+	for monster_id: String in captures:
+		if not _catalog.has(monster_id):
+			problems.append("unknown capture \"%s\"" % monster_id)
+		elif not _capture.can_drop(_catalog.get_def(monster_id).rarity, row["guardian"]):
+			problems.append("\"%s\" cannot be captured here" % monster_id)
+	if not problems.is_empty():
+		for problem in problems:
+			loader.errors.append("campaign_levels: %s: %s" % [row["id"], problem])
+		return {}
+	var parsed := row.duplicate()
+	parsed["enemies"] = enemies
+	parsed["captures"] = captures
+	return parsed

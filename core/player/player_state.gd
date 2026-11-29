@@ -31,6 +31,8 @@ const TARGET_ORDERS: Array[String] = ["closest", "weakest", "back_row", "support
 const ULTIMATE_ORDERS: Array[String] = ["asap", "boss_below_50", "ally_below_30"]
 
 var _data: Dictionary
+var _batching := false
+var _batch_changed := false
 
 
 func _init(data: Dictionary) -> void:
@@ -518,12 +520,47 @@ func roll_capture(monster: MonsterDef, rules: CaptureRules, on_guardian: bool, r
 	_commit(now)
 	return result
 
+
+## Keeps the best stars (1 to 3) of a won campaign level (E5-1). False, with no change, for a bad
+## id or star count.
+func record_level_stars(level_id: String, stars: int, now: int) -> bool:
+	if not _is_snake_case(level_id) or stars < 1 or stars > LEVEL_STARS_MAX:
+		return false
+	_data["campaign"]["stars"][level_id] = maxi(stars, get_level_stars(level_id))
+	_commit(now)
+	return true
+
+
+## Counts one sweep on the game day `day` (E5-1); the daily limit belongs to `Campaign`. False, with
+## no change, when `day` is not a game day.
+func count_sweep(day: String, now: int) -> bool:
+	if not is_day(day):
+		return false
+	_data["campaign"]["sweeps"] = {"day": day, "count": get_sweeps_used(day) + 1}
+	_commit(now)
+	return true
+
+
+## Runs several mutations as one change: `changed` is emitted once, after `changes`, if any of them
+## committed, so the save never writes half of an outcome. Batches do not nest.
+func batch(changes: Callable) -> void:
+	_batching = true
+	_batch_changed = false
+	changes.call()
+	_batching = false
+	if _batch_changed:
+		changed.emit()
+
+
 # --- for core mutations ------------------------------------------------------
 
 ## To call at the end of every core mutation.
 func _commit(now: int) -> void:
 	_data["updated_at"] = maxi(now, _data["updated_at"])
-	changed.emit()
+	if _batching:
+		_batch_changed = true
+	else:
+		changed.emit()
 
 
 # --- internals ---------------------------------------------------------------
@@ -739,6 +776,13 @@ static func _check_day(errors: PackedStringArray, where: String, value: Variant)
 	var parts: PackedStringArray = value.split("-")
 	if value.length() != 10 or parts.size() != 3 or not (parts[0] + parts[1] + parts[2]).is_valid_int():
 		errors.append("%s: %s is not YYYY-MM-DD" % [where, value])
+
+
+## True for a game day "YYYY-MM-DD" (C3 §1).
+static func is_day(value: String) -> bool:
+	var errors: PackedStringArray = []
+	_check_day(errors, "day", value)
+	return errors.is_empty() and not value.is_empty()
 
 
 static func _is_snake_case(value: String) -> bool:
