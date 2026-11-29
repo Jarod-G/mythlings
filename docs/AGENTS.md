@@ -46,7 +46,7 @@ As soon as one agent's work depends on the other's (combat log format, player st
 1. The contract owner writes it in a `type:contract` PR.
 2. A reviewer approves it before anyone codes against it. The consuming agent may comment on the contract PR; the reviewer waits until that comment is resolved before merging.
 3. Then each agent codes its side without waiting for the other (with fake data if needed).
-4. A contract only changes through a new contract PR approved by both agents.
+4. A contract only changes through a new contract PR approved by both agents. **Exception (human decision):** a purely additive change (new optional keys, new events or values that consumers can ignore, older versions still valid, saves migrate) can be merged by a reviewer alone, who checks the consumer side and says so in the PR; the consuming agent can still object through a new contract PR.
 
 ## Session cycle (`/next`)
 
