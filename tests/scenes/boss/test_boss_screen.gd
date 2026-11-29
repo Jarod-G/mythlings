@@ -3,11 +3,17 @@ extends GutTest
 
 const MAIN := "res://scenes/main.tscn"
 const NOW := 1796083200
+const QUEUE := "user://test_boss_scores.json"
 const TEAM := ["ember_fox", "tide_sprite", "granite_ram", "lantern_wisp", "storm_hare"]
 
 var _main: Control
 var _screen: BossScreen
 var _state: PlayerState
+var _scores: ScoreService
+
+
+func after_all() -> void:
+	DirAccess.remove_absolute(QUEUE)
 
 
 ## Opens the Boss tab for a player of `rank`, with chapter 1 finished when `chapter`.
@@ -27,6 +33,8 @@ func _open(rank := 10, chapter := true, team_size := 5) -> void:
 	_main.player = _state
 	_main.clock = func() -> int: return NOW
 	_main.quit_app = func() -> void: pass
+	_main.scores = _offline_scores()
+	_scores = _main.scores
 	var frame := Control.new()
 	frame.size = Vector2(360, 640)
 	add_child_autofree(frame)
@@ -35,6 +43,15 @@ func _open(rank := 10, chapter := true, team_size := 5) -> void:
 	_main.get_nav_bar().get_tab_button("boss").pressed.emit()
 	_screen = _main.get_boss()
 	await wait_process_frames(2)
+
+
+func _offline_scores() -> ScoreService:
+	DirAccess.remove_absolute(QUEUE)
+	var transport := func(_method: int, _url: String, _headers: PackedStringArray,
+			_body: String) -> Dictionary: return {"status": 0, "body": ""}
+	var account := PlayerAccount.new("http://server.test", "key", transport,
+			"user://test_boss_session.json")
+	return ScoreService.new("http://server.test", "key", account, transport, "0.1.0", QUEUE)
 
 
 func _back() -> void:
@@ -92,6 +109,7 @@ func test_a_boss_opens_placement_then_combat_and_back_returns_to_the_tab() -> vo
 		team.assign(_screen.team_roster().map(_with_level))
 		placement.team_confirmed.emit(team)
 		assert_not_null(_main.get_fight(), boss)
+		assert_eq(_scores.pending(), 1, "%s score queued" % boss)
 		_back()
 		assert_null(_main.get_fight(), boss)
 		assert_true(_screen.visible, boss)
@@ -103,3 +121,15 @@ func _with_level(unit: Dictionary) -> Dictionary:
 	var copy := unit.duplicate(true)
 	copy["level"] = 30
 	return copy
+
+
+func test_a_refused_game_version_is_told_on_home() -> void:
+	await _open()
+	var notice: Label = _main.get_node("%ScoresOutdated")
+	_main.show_home()
+	assert_false(notice.visible)
+	_scores.outdated.emit()
+	assert_true(notice.visible)
+	_main.show_tab("boss")
+	assert_false(notice.visible)
+
