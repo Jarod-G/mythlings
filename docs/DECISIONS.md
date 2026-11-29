@@ -242,6 +242,14 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | --- | --- |
 | A tap on a named button opens the definition; a tap, Esc or Android back closes it. One sideways row of buttons on the monster sheet (its traits and stats), the team screen (the team traits, hidden links) and the monster screen (progression and currencies). Definitions give no numbers, so data changes never make them wrong. | #215 |
 
+## Home scene
+
+| Decision | Source |
+| --- | --- |
+| The backdrop and the wild monsters are drawn in code (placeholders until the assets); each attack pops "Attaque"; one forest for every region for now. | #243 |
+| The chest shows the gold waiting and a "!" for any gain, counted again every 20 s; it opens the expedition panel. | #243 |
+| Home is capped at 30 fps and the loop stops off Home or in the background; `set_reduce_motion` freezes it, the setting itself comes with #242. | #243 |
+
 ## Next level
 
 | Decision | Source |

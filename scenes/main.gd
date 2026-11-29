@@ -40,6 +40,8 @@ const WELL_TARGET := "well"
 const LEADERBOARD_SCENE := preload("res://scenes/leaderboard/leaderboard_screen.tscn")
 const NAME_SCENE := preload("res://scenes/profile/name_popup.tscn")
 const BOSS_SCENE := preload("res://scenes/boss/boss_screen.tscn")
+## How often the AFK chest of Home counts the gains again.
+const CHEST_SECONDS := 20.0
 
 ## Leaves the game, swappable in tests.
 var quit_app: Callable = func() -> void: get_tree().quit()
@@ -145,6 +147,12 @@ func _ready() -> void:
 	_home.setup(_unlocks)
 	_home.play_requested.connect(play)
 	_home.quests_requested.connect(show_dailies)
+	_home.collect_requested.connect(offer_expeditions)
+	var chest_timer := Timer.new()
+	chest_timer.wait_time = CHEST_SECONDS
+	chest_timer.autostart = true
+	chest_timer.timeout.connect(_refresh_chest)
+	add_child(chest_timer)
 	_nav.tab_selected.connect(show_tab)
 	_expedition_popup.collect_requested.connect(collect_expeditions)
 	_audio.attach_buttons(self)
@@ -625,6 +633,13 @@ func _sign_in() -> void:
 		account.ensure()
 
 
+## What the chest of Home shows as waiting.
+func _refresh_chest() -> void:
+	if server:
+		_expeditions.reference_rank = server.reference_rank()
+	_home.show_afk(_expeditions.pending(player, _catalog, clock.call()))
+
+
 ## Leaves `player` null when the save comes from a newer version of the game.
 func _open_save() -> void:
 	if save == null:
@@ -649,6 +664,9 @@ func _save_together(action: Callable) -> void:
 
 
 func _refresh_progress() -> void:
+	_home.show_team(PackedStringArray(player.get_team().map(
+			func(unit: Dictionary) -> String: return unit["monster_id"])))
+	_refresh_chest()
 	var rank := player.get_storyteller_rank()
 	var chapters_done := _campaign.chapters_done(player)
 	_home.show_progress(rank, chapters_done)

@@ -105,7 +105,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/dailies/dailies_screen` | Today's quests (claim) and the 28-day calendar (`calendar_cell`), opened from the Home card; `open_day` draws and credits through `Dailies`. |
 | `scenes/update/update_popup` | "New version" panel of the test builds: download or later. |
 | `scenes/net/http_transport` | `HTTPRequest` calls for `core/net/`. |
-| `scenes/home/home_screen` | Home: one card per mode, "Play", settings panel with the audio switches. |
+| `scenes/home/home_screen` | Home: one card per mode, "Play", settings panel with the audio switches; `home_backdrop` (idle battle of the team, seeded, display only) behind it and `afk_chest` (gains waiting). |
 | `scenes/story/dialogue_panel` | Story lines over the screen, one at a time, skippable; `main` plays them around campaign levels. |
 | `scenes/leaderboard/leaderboard_screen` | Top 100 and "my rank" per mode, from the Boss and Well tabs; reads through `ScoreService`. |
 | `scenes/profile/name_popup` | The player name: from the settings, and offered once after the first campaign win. |
