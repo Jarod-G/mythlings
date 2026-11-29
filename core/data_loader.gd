@@ -51,6 +51,11 @@ const SCHEMAS := {
 		"spd": TYPE_INT,
 		"is_boss": TYPE_BOOL,
 	},
+	"mode_unlocks": {
+		"id": TYPE_STRING,
+		"rank": TYPE_INT,
+		"chapter": TYPE_INT,
+	},
 	"economy": {
 		"id": TYPE_STRING,
 		"value": TYPE_FLOAT,
