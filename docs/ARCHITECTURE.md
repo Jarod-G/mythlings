@@ -25,6 +25,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `combat/combat_engine.gd` | `CombatEngine` | The deterministic fight loop: C1 input → C1 log. |
 | `combat/combat_log_validator.gd` | `CombatLogValidator` | Checks a C1 input and log. |
 | `player/player_state.gd` | `PlayerState` | Whole player progress (contract C3): collection, XP, levels, currencies, Thread of Fate, captures. Read API returns copies. |
+| `player/starter_team.gd` | `StarterTeam` | Grants the five starting monsters to a player who owns none. |
 | `progression/leveling.gd` | `Leveling` | XP and gold curves, weekly cap, rank cap, Storyteller XP. |
 | `progression/upgrades.gd` | `Upgrades` | Awakening and relic costs; a monster's stats with level, stars and relics. |
 | `progression/talents.gd` | `Talents` | Talent options per role, tier unlocks and costs, their stat and unit bonuses. |
@@ -53,6 +54,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `talents.csv`, `talent_tiers.csv` | Talent options per role and tier; unlock level and essence cost of each tier. |
 | `economy.csv` | Currencies and economy values. |
 | `mode_unlocks.csv` | Storyteller Rank and campaign chapter needed by each mode. |
+| `starter_team.csv` | The new player's monsters and their cells. |
 | `campaign_levels.csv` | Campaign levels: region, enemy team, capture list, rewards. |
 | `well_floors.csv` | Well floors: enemy team and level, Guardian rewards and capture. |
 | `kit_values.csv` | Power-budget value of each monster's kit (GDD §7), core-internal. |

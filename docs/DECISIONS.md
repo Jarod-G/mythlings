@@ -115,7 +115,8 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | --- | --- |
 | A region is a chapter. M2 has Amber Dunes then Deep Archipelago, 20 levels each, opened one after the other; a chapter is finished when its last level is won. Levels 10 and 20 are Guardian levels. | #27 |
 | Accepted as proposed, tunable in data: 2 stars with at most 1 KO, 3 stars with none; the Dunes give Flame, Sylve and Rock, the Archipelago Tide, Storm and Frost; a win gives the level gold, the level XP to each team monster (the team XP for the Storyteller) and one capture roll per listed monster; no fragments or relic drops until E9-3. | #27; Reviewer, #140 |
-| Starter team: on first launch the player gets five commons at level 1 (Ember Fox, Granite Ram, Reef Hippocamp, Moss Toad, Tupilaq). Monsters, not resources, so #25 still holds. Separate story. | Reviewer, #140 |
+| Starter team: on first launch the player gets five commons at level 1 (Ember Fox, Granite Ram, Reef Hippocamp, Moss Toad, Tupilaq). Monsters, not resources, so #25 still holds. | Reviewer, #140 |
+| A player who owns no monster gets the starter team of `starter_team.csv` at level 1 as the saved team. | #140, #145 |
 | A sweep gives exactly what a win gives, to the saved team. A defeat gives nothing. | #27 |
 | The outcome of a fight is applied as soon as it is simulated, before the replay, as one change (`PlayerState.batch`), so leaving the replay changes nothing. The game day of a sweep is an input of the core. | #27 |
 

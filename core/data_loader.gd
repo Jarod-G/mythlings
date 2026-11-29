@@ -62,6 +62,11 @@ const SCHEMAS := {
 		"gold": TYPE_INT,
 		"xp": TYPE_INT,
 	},
+	"starter_team": {
+		"id": TYPE_STRING,
+		"row": TYPE_INT,
+		"col": TYPE_INT,
+	},
 	"mode_unlocks": {
 		"id": TYPE_STRING,
 		"rank": TYPE_INT,
