@@ -72,6 +72,7 @@ The reference backlog. The `/plan-backlog` command turns it into GitHub issues. 
 | E5-3 | Well: hand-designed floors 1 to 50 + Guardians | jarod | 5 | E3-2 |
 | E9-2 | Balance report (win rate, impact, outlier monsters) | jarod | 3 | E9-1, E3-2 |
 | E9-3 | Economy simulator (3 player profiles, time to cap) | jarod | 2 | E4-5 |
+| E9-9 | Test builds: update check and one-tap download of the latest APK | quentin | 3 | — |
 | E4-1 | Encrypted, versioned local save | quentin | 3 | C3 |
 | E4-6 | Expeditions and offline gains (local time in M2, server time in M3) | quentin | 3 | C3 |
 | E5-2 | Campaign map screen | quentin | 3 | E5-1 |
