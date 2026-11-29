@@ -4,3 +4,7 @@ project_id = "mythlings"
 [auth]
 # Players have an account without signing up (E6-1).
 enable_anonymous_sign_ins = true
+
+[functions.submit_score]
+# The function checks the token itself and answers as the contract says (C4 §5).
+verify_jwt = false

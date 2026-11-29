@@ -116,7 +116,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 
 ## Server (`server/`, owner: quentin)
 
-Supabase config, SQL migrations (`players` with RLS) and its check; usage in `server/README.md`.
+Supabase config, SQL migrations (`players`, `scores`, `config`, `leaderboard` view, `my_rank`) with their checks (`tests_*.sql`), and the `submit_score` Edge Function (`supabase/functions/submit_score/`: `rules.ts` payload and plausibility, `handler.ts` request, node tests); usage in `server/README.md`.
 
 ## Contracts (`docs/contracts/`)
 
