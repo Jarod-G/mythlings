@@ -281,6 +281,11 @@ func get_echo(day: String) -> Dictionary:
 	return {"attempts": echo["attempts"], "best": echo["best"]}
 
 
+## The game day of the last Daily Echo attempt, "" before the first one.
+func get_echo_day() -> String:
+	return _data["echo"]["day"]
+
+
 ## Copy of the Titan progress: {week, attempts, best, stock, stock_day} (E6-7).
 func get_titan() -> Dictionary:
 	return _data["titan"].duplicate()
@@ -599,6 +604,20 @@ func grant_starter_team(team: Array, now: int) -> bool:
 		return false
 	_data["monsters"] = monsters
 	_data["team"] = team.duplicate(true)
+	_commit(now)
+	return true
+
+
+## Counts one Daily Echo attempt on the game day `day`, keeps the best score and credits the
+## essences, in one change (E6-6; the daily limit belongs to `Echo`). False, with no change, for an
+## invalid day or element or a negative value.
+func record_echo_attempt(day: String, score: int, element: String, essences: int, now: int) -> bool:
+	if not is_day(day) or not element in ELEMENTS or score < 0 or essences < 0:
+		return false
+	var used := get_echo(day)
+	_data["echo"] = {"day": day, "attempts": used["attempts"] + 1,
+			"best": maxi(used["best"], score)}
+	_data["currencies"]["essences"][element] += essences
 	_commit(now)
 	return true
 

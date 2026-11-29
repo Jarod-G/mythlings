@@ -40,13 +40,13 @@ func _init(loader: DataLoader, tables: Dictionary) -> void:
 	_three_star_max_ko = _value(loader, balance, "balance", THREE_STAR_KO_ID)
 	var rows: Dictionary = tables.get("campaign_levels", {})
 	for id: String in rows:
-		var level := _parse_level(loader, rows[id])
-		if level.is_empty():
+		var parsed := _parse_level(loader, rows[id])
+		if parsed.is_empty():
 			continue
-		_levels[id] = level
-		if not _regions.has(level["region"]):
-			_regions[level["region"]] = PackedStringArray()
-		_regions[level["region"]].append(id)
+		_levels[id] = parsed
+		if not _regions.has(parsed["region"]):
+			_regions[parsed["region"]] = PackedStringArray()
+		_regions[parsed["region"]].append(id)
 
 
 static func load_from(loader: DataLoader, data_dir: String = DataLoader.DATA_DIR) -> Campaign:

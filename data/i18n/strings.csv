@@ -23,6 +23,12 @@ role.arcanist.name,Arcaniste
 role.support.name,Soutien
 role.binder.name,Entraveur
 role.stalker.name,Traqueur
+monster.echo_flame.name,Écho des Braises
+monster.echo_frost.name,Écho du Givre
+monster.echo_rock.name,Écho de la Roche
+monster.echo_storm.name,Écho de l'Orage
+monster.echo_sylve.name,Écho de la Forêt
+monster.echo_tide.name,Écho des Marées
 monster.ember_fox.name,Renard de Braise
 monster.ember_fox.description,Un renard dont la queue garde la chaleur des vieux contes.
 monster.ember_fox.grimoire,Les anciens lui confiaient leurs braises avant de dormir. Plus personne ne veille ; il garde pourtant le feu allumé.

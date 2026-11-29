@@ -74,6 +74,11 @@ const SCHEMAS := {
 		"target_min_days": TYPE_INT,
 		"target_max_days": TYPE_INT,
 	},
+	"echo_bosses": {
+		"id": TYPE_STRING,
+		"level": TYPE_INT,
+		"essences": TYPE_INT,
+	},
 	"mode_unlocks": {
 		"id": TYPE_STRING,
 		"rank": TYPE_INT,

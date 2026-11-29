@@ -95,4 +95,4 @@ func test_economy_csv_holds_the_gdd_values_only() -> void:
 	assert_eq(values, {"expedition_max_hours": 8.0, "campaign_sweep_daily_limit": 30.0,
 			"catchup_cost_discount": 0.3, "catchup_cost_discount_level_gap": 20.0,
 			"expedition_xp_per_monster_hour": 20.0, "expedition_gold_per_monster_hour": 10.0,
-			"expedition_essence_hours_per_unit": 2.0})
+			"expedition_essence_hours_per_unit": 2.0, "echo_daily_attempts": 3.0})
