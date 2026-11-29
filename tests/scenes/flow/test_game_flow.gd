@@ -131,7 +131,6 @@ func test_back_on_home_quits() -> void:
 func test_home_targets_are_big_and_apart() -> void:
 	await wait_process_frames(3)
 	var play: Rect2 = _main.get_play_button().get_global_rect()
-	var toggles: Control = _main.get_node("Home/AudioToggles")
+	var nav: Control = _main.get_nav_bar()
 	assert_gte(play.size.y, 48.0)
-	assert_false(play.grow(7.9).intersects(toggles.get_global_rect()))
-	assert_false(_main.get_node("Home/Title").get_global_rect().intersects(toggles.get_global_rect()))
+	assert_false(play.grow(7.9).intersects(nav.get_global_rect()))

@@ -1,7 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/main.gd" id="1_main"]
-[ext_resource type="Script" path="res://ui/components/audio_toggles.gd" id="2_toggles"]
+[ext_resource type="PackedScene" path="res://scenes/home/home_screen.tscn" id="2_home"]
+[ext_resource type="Script" path="res://ui/components/nav_bar.gd" id="4_nav"]
 [ext_resource type="Theme" path="res://ui/themes/main_theme.tres" id="3_theme"]
 
 [node name="Main" type="Control"]
@@ -23,7 +24,23 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.0941176, 0.0784314, 0.145098, 1)
 
-[node name="Home" type="Control" parent="."]
+[node name="Home" parent="." instance=ExtResource("2_home")]
+unique_name_in_owner = true
+layout_mode = 1
+offset_bottom = -72.0
+
+[node name="Soon" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -72.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="SoonLabel" type="Label" parent="Soon"]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -31,53 +48,20 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-
-[node name="Title" type="Label" parent="Home"]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -100.0
-offset_top = -112.0
-offset_right = 100.0
-offset_bottom = -80.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_type_variation = &"TitleLabel"
-text = "Mythlings"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="AudioToggles" type="VBoxContainer" parent="Home"]
-layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -120.0
-offset_top = -264.0
-offset_right = 120.0
-offset_bottom = -96.0
-grow_horizontal = 2
-grow_vertical = 0
-script = ExtResource("2_toggles")
-
-[node name="PlayButton" type="Button" parent="Home"]
+[node name="NavBar" type="HBoxContainer" parent="."]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(200, 56)
 layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
+anchors_preset = 12
 anchor_top = 1.0
-anchor_right = 0.5
+anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -100.0
-offset_top = -72.0
-offset_right = 100.0
-offset_bottom = -16.0
+offset_left = 4.0
+offset_top = -64.0
+offset_right = -4.0
+offset_bottom = -4.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_type_variation = &"PrimaryButton"
+script = ExtResource("4_nav")
