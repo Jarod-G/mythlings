@@ -100,6 +100,12 @@ const SCHEMAS := {
 		"scales": TYPE_INT,
 		"awakening_shards": TYPE_INT,
 	},
+	"dialogues": {
+		"id": TYPE_STRING,
+		"level_id": TYPE_STRING,
+		"moment": TYPE_STRING,
+		"speaker": TYPE_STRING,
+	},
 	"mode_unlocks": {
 		"id": TYPE_STRING,
 		"rank": TYPE_INT,
