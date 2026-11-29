@@ -51,6 +51,12 @@ const SCHEMAS := {
 		"value": TYPE_FLOAT,
 		"description": TYPE_STRING,
 	},
+	"capture": {
+		"id": TYPE_STRING,
+		"chance": TYPE_FLOAT,
+		"guaranteed_at": TYPE_INT,
+		"duplicate_fragments": TYPE_INT,
+	},
 }
 
 var errors: PackedStringArray = []

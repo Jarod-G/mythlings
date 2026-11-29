@@ -324,6 +324,32 @@ func add_storyteller_xp(amount: int, leveling: Leveling, now: int) -> int:
 	_commit(now)
 	return gained
 
+
+## The capture roll of one win against `monster` (E4-3). The Thread of Fate counts the win, and the
+## capture is sure when it reaches the rarity's threshold; any capture resets it. A new monster
+## starts at level 1, a duplicate gives fragments. Returns {monster_id, captured, guaranteed, new,
+## fragments, thread}, or {} with no change when this win cannot capture it (an enemy without a
+## rarity, a legendary outside a Guardian).
+func roll_capture(monster: MonsterDef, rules: CaptureRules, on_guardian: bool, rng: Rng,
+		now: int) -> Dictionary:
+	if not rules.can_drop(monster.rarity, on_guardian):
+		return {}
+	var thread := get_thread_of_fate(monster.id) + 1
+	var guaranteed := thread >= rules.guaranteed_at(monster.rarity)
+	var captured := guaranteed or rng.chance(rules.chance(monster.rarity))
+	var result := {"monster_id": monster.id, "captured": captured, "guaranteed": guaranteed,
+			"new": false, "fragments": 0, "thread": 0 if captured else thread}
+	_data["thread_of_fate"][monster.id] = result["thread"]
+	if captured:
+		if owns(monster.id):
+			result["fragments"] = rules.duplicate_fragments(monster.rarity)
+			_data["fragments"][monster.id] = get_fragments(monster.id) + result["fragments"]
+		else:
+			result["new"] = true
+			_data["monsters"][monster.id] = _new_monster(now)
+	_commit(now)
+	return result
+
 # --- for core mutations ------------------------------------------------------
 
 ## To call at the end of every core mutation.
@@ -333,6 +359,15 @@ func _commit(now: int) -> void:
 
 
 # --- internals ---------------------------------------------------------------
+
+static func _new_monster(now: int) -> Dictionary:
+	var relics := []
+	relics.resize(RELIC_SLOTS)
+	var talents := []
+	talents.resize(TALENT_TIERS)
+	return {"level": LEVEL_MIN, "xp": 0, "stars": 0, "relics": relics, "talents": talents,
+			"obtained_at": now}
+
 
 func _gain_storyteller_xp(amount: int, leveling: Leveling) -> int:
 	var storyteller: Dictionary = _data["storyteller"]
