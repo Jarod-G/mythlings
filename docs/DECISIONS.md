@@ -276,6 +276,12 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | The campaign map and the Well show "Vent des Anciens" with its factor when active; the monster screen shows the discounted costs. | #235 |
 | Expedition XP and gold are raised too, with the rank and wind at the time the gains are offered. | Reviewer, #234; #241 |
 
+## UI kit v2
+
+| Decision | Source |
+| --- | --- |
+| Chunky jewel buttons (amethyst primary, sapphire default, moss confirm, crimson danger) with a dark stroke and a 5 px lower edge; outlined text; bronze-trim panels; gold for titles and highlights (replaces the ember orange of #213). The settings window is the sample screen. Pending the human check of the captures before #216-#220. | #232 |
+
 ## Placement
 
 | Decision | Source |

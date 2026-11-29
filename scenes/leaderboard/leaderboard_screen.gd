@@ -169,7 +169,7 @@ func _label(text: String, own: bool) -> Label:
 	var label := Label.new()
 	label.text = text
 	if own:
-		label.add_theme_color_override("font_color", UiPalette.PRIMARY)
+		label.add_theme_color_override("font_color", UiPalette.GOLD)
 	return label
 
 

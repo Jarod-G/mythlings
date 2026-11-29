@@ -32,8 +32,16 @@ const PANEL_LIGHT := Color("3a4466")
 const MUTED := Color("5a6988")
 const TEXT_DIM := Color("8b9bb4")
 const TEXT := Color("c0cbdc")
-const PRIMARY := Color("f77622")
-const PRIMARY_TEXT := Color("181425")
+## Jewel buttons (E10-11): amethyst primary, sapphire secondary, moss confirm, crimson danger.
+const PRIMARY := Color("68386c")
+const PRIMARY_TEXT := Color("ead4aa")
+const SECONDARY := Color("124e89")
+const CONFIRM := Color("265c42")
+const DEEP := Color("193c3e")
+## Rewards, titles and highlights.
+const GOLD := Color("e4a672")
+## Dark stroke around buttons and text.
+const OUTLINE := Color("181425")
 const HP := Color("3e8948")
 const ENERGY := Color("e4a672")
 const DANGER := Color("a22633")
@@ -41,7 +49,7 @@ const DANGER := Color("a22633")
 const FRAME := Color("c28569")
 const PARCHMENT := Color("ead4aa")
 const EDGE := Color("3e2731")
-const PRIMARY_EDGE := Color("be4a2f")
+const PRIMARY_EDGE := Color("3e2731")
 ## Combat effects (E8-3): the synergy pulse and the tint of a Hollow.
 const GLOW := Color("fee761")
 const HOLLOW := Color("68386c")
@@ -65,6 +73,11 @@ const UI := {
 	"parchment": PARCHMENT,
 	"edge": EDGE,
 	"primary_edge": PRIMARY_EDGE,
+	"secondary": SECONDARY,
+	"confirm": CONFIRM,
+	"deep": DEEP,
+	"gold": GOLD,
+	"outline": OUTLINE,
 }
 
 

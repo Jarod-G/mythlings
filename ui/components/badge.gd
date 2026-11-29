@@ -19,6 +19,15 @@ func _init() -> void:
 	add_child(box)
 
 
+## The round red "!" of something waiting.
+func show_alert() -> void:
+	_show(null, "!")
+	theme_type_variation = &"AlertBadge"
+	custom_minimum_size = Vector2(24, 24)
+	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+
 func show_lock() -> void:
 	_show(UiIcons.texture("lock"), "")
 
@@ -42,6 +51,8 @@ func has_icon() -> bool:
 
 
 func _show(icon: Texture2D, text: String) -> void:
+	theme_type_variation = &"Badge"
+	custom_minimum_size = Vector2.ZERO
 	_icon.texture = icon
 	_icon.visible = icon != null
 	_label.text = text

@@ -23,6 +23,11 @@ const BORDER := 2
 ## Depth of a button: its dark lower edge, which a press takes away.
 const PRESS_OFFSET := 3
 const GLOW_SIZE := 4
+## Dark strokes: around a button, and around text so that it reads on any background.
+const BUTTON_OUTLINE := 2
+const EDGE_SIZE := 5
+const TEXT_OUTLINE := 4
+const SMALL_TEXT_OUTLINE := 2
 
 const CONTENT_MARGIN_H := 12
 const CONTENT_MARGIN_V := 8
@@ -44,12 +49,16 @@ static func build() -> Theme:
 
 static func _add_labels(theme: Theme) -> void:
 	theme.set_color("font_color", "Label", UiPalette.TEXT)
+	_outline(theme, "Label", SMALL_TEXT_OUTLINE + 1)
 	theme.set_type_variation("SmallLabel", "Label")
 	theme.set_font_size("font_size", "SmallLabel", FONT_SIZE_SMALL)
 	theme.set_color("font_color", "SmallLabel", UiPalette.TEXT_DIM)
+	_outline(theme, "SmallLabel", SMALL_TEXT_OUTLINE)
 	theme.set_type_variation("TitleLabel", "Label")
 	theme.set_font_size("font_size", "TitleLabel", FONT_SIZE_TITLE)
 	theme.set_font("font", "TitleLabel", _title_font())
+	theme.set_color("font_color", "TitleLabel", UiPalette.GOLD)
+	_outline(theme, "TitleLabel", TEXT_OUTLINE)
 
 
 ## The body font in bold, every digit the same width so that counters and stats do not move.
@@ -70,12 +79,19 @@ static func _title_font() -> FontVariation:
 
 
 static func _add_buttons(theme: Theme) -> void:
-	_style_button(theme, "Button", UiPalette.PANEL_LIGHT, UiPalette.TEXT)
+	_style_button(theme, "Button", UiPalette.SECONDARY, UiPalette.PRIMARY_TEXT, UiPalette.DEEP)
+	for kind: Array in [["ConfirmButton", UiPalette.CONFIRM, UiPalette.DEEP],
+			["DangerButton", UiPalette.DANGER, UiPalette.PRIMARY_EDGE]]:
+		theme.set_type_variation(kind[0], "Button")
+		_style_button(theme, kind[0], kind[1], UiPalette.PRIMARY_TEXT, kind[2])
 	# One main button per screen, bottom center (GDD §8).
 	theme.set_type_variation("PrimaryButton", "Button")
 	_style_button(theme, "PrimaryButton", UiPalette.PRIMARY, UiPalette.PRIMARY_TEXT,
 			UiPalette.PRIMARY_EDGE)
 	_add_ghost_button(theme)
+	# A list row that is a button: dark enough for its dim second line to stay readable.
+	theme.set_type_variation("CardButton", "Button")
+	_style_button(theme, "CardButton", UiPalette.PANEL, UiPalette.TEXT, UiPalette.DEEP)
 	_add_nav_button(theme)
 
 
@@ -88,7 +104,9 @@ static func _add_nav_button(theme: Theme) -> void:
 		box.content_margin_left = NAV_MARGIN_H
 		box.content_margin_right = NAV_MARGIN_H
 	for state in ["font_pressed_color", "font_hover_pressed_color"]:
-		theme.set_color(state, "NavButton", UiPalette.PRIMARY)
+		theme.set_color(state, "NavButton", UiPalette.PRIMARY_TEXT)
+	for state in ["pressed", "hover_pressed"]:
+		(theme.get_stylebox(state, "NavButton") as StyleBoxFlat).bg_color = UiPalette.PRIMARY
 	theme.set_font_size("font_size", "NavButton", FONT_SIZE_SMALL)
 
 
@@ -106,6 +124,7 @@ static func _style_button(theme: Theme, type: String, fill: Color, text: Color,
 	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
 		theme.set_color(state, type, text)
 	theme.set_color("font_disabled_color", type, UiPalette.TEXT_DIM)
+	_outline(theme, type, TEXT_OUTLINE)
 
 
 ## A quiet action: no fill, a thin border.
@@ -120,7 +139,9 @@ static func _add_ghost_button(theme: Theme) -> void:
 
 
 static func _add_panels(theme: Theme) -> void:
-	var panel := _frame_box(UiPalette.PANEL, UiPalette.MUTED, RADIUS)
+	var panel := _frame_box(UiPalette.PANEL, UiPalette.FRAME, RADIUS)
+	panel.shadow_color = Color(UiPalette.FRAME, 0.2)
+	panel.shadow_size = GLOW_SIZE
 	theme.set_stylebox("panel", "Panel", panel)
 	theme.set_stylebox("panel", "PanelContainer", panel)
 
@@ -165,6 +186,8 @@ static func _add_kit(theme: Theme) -> void:
 	theme.set_color("font_color", "BadgeLabel", UiPalette.PARCHMENT)
 	theme.set_type_variation("SectionLabel", "Label")
 	theme.set_color("font_color", "SectionLabel", UiPalette.PARCHMENT)
+	_outline(theme, "SectionLabel", TEXT_OUTLINE)
+	_add_rows(theme)
 	var line := StyleBoxLine.new()
 	line.color = UiPalette.FRAME
 	theme.set_stylebox("separator", "HSeparator", line)
@@ -176,7 +199,10 @@ static func _button_box(fill: Color, edge: Color, raised: bool) -> StyleBoxFlat:
 	box.bg_color = fill
 	box.border_color = edge
 	box.set_corner_radius_all(RADIUS)
-	box.border_width_bottom = PRESS_OFFSET if raised else 0
+	box.border_width_bottom = EDGE_SIZE if raised else 0
+	# A shadow with no offset draws the dark stroke all around.
+	box.shadow_color = UiPalette.OUTLINE
+	box.shadow_size = BUTTON_OUTLINE
 	box.content_margin_left = CONTENT_MARGIN_H
 	box.content_margin_right = CONTENT_MARGIN_H
 	box.content_margin_top = CONTENT_MARGIN_V + (0 if raised else PRESS_OFFSET)
@@ -195,3 +221,27 @@ static func _frame_box(fill: Color, border: Color, radius: int) -> StyleBoxFlat:
 	box.content_margin_top = CONTENT_MARGIN_V
 	box.content_margin_bottom = CONTENT_MARGIN_V
 	return box
+
+
+## The header banner, the label and value cells of a row, and the round alert badge.
+static func _add_rows(theme: Theme) -> void:
+	theme.set_type_variation("Banner", "PanelContainer")
+	var banner := _frame_box(UiPalette.PRIMARY, UiPalette.FRAME, RADIUS)
+	banner.shadow_color = UiPalette.OUTLINE
+	banner.shadow_size = BUTTON_OUTLINE
+	theme.set_stylebox("panel", "Banner", banner)
+	theme.set_type_variation("BannerLabel", "Label")
+	theme.set_color("font_color", "BannerLabel", UiPalette.PRIMARY_TEXT)
+	_outline(theme, "BannerLabel", TEXT_OUTLINE)
+	theme.set_type_variation("LabelCell", "PanelContainer")
+	theme.set_stylebox("panel", "LabelCell",
+			_frame_box(UiPalette.BACKGROUND, UiPalette.FRAME, RADIUS))
+	theme.set_type_variation("AlertBadge", "PanelContainer")
+	var alert := _frame_box(UiPalette.DANGER, UiPalette.PARCHMENT, CHIP_RADIUS)
+	alert.set_content_margin_all(2)
+	theme.set_stylebox("panel", "AlertBadge", alert)
+
+
+static func _outline(theme: Theme, type: String, size: int) -> void:
+	theme.set_color("font_outline_color", type, UiPalette.OUTLINE)
+	theme.set_constant("outline_size", type, size)

@@ -32,7 +32,7 @@ func _draw() -> void:
 	for i in Campaign.STARS_MAX:
 		var points := _star(center + Vector2((i - 1) * STAR_GAP, 0))
 		if i < stars:
-			draw_colored_polygon(points, UiPalette.PRIMARY)
+			draw_colored_polygon(points, UiPalette.GOLD)
 		points.append(points[0])
 		draw_polyline(points, UiPalette.TEXT, 1.0)
 

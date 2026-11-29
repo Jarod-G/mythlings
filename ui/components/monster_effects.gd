@@ -28,4 +28,4 @@ func _init() -> void:
 	shader = SHADER
 	set_shader_parameter(&"glow_color", UiPalette.GLOW)
 	set_shader_parameter(&"hollow_color", UiPalette.HOLLOW)
-	set_shader_parameter(&"edge_color", UiPalette.PRIMARY)
+	set_shader_parameter(&"edge_color", UiPalette.GOLD)

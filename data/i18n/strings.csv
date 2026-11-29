@@ -345,6 +345,7 @@ ui.monster.tier_level,Niveau %d requis
 ui.monster.percent,%s %%
 ui.monster.chosen,choisi
 ui.monster.already,Ce talent est déjà choisi.
+ui.name.label,Nom
 ui.name.title,Nom de conteur
 ui.name.info,Il s'affiche dans les classements.
 ui.name.button,Nom : %s

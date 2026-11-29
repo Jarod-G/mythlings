@@ -21,6 +21,7 @@ const MODES: Array[String] = ["campaign", "expeditions", "quests", "echo", "tita
 
 var _cards := {}  # mode -> ModeCard
 var _rules: UnlockRules
+var _name_row := LabelValueRow.new()
 
 
 func _ready() -> void:
@@ -36,6 +37,7 @@ func _ready() -> void:
 		_cards[mode] = card
 	_cards["quests"].tapped.connect(func() -> void: quests_requested.emit())
 	%NameButton.pressed.connect(func() -> void: name_requested.emit())
+	_build_settings()
 	close_settings()
 
 
@@ -62,8 +64,9 @@ func show_progress(rank: int, chapters_done: int) -> void:
 
 ## The player's name in the settings; the button stays hidden until one is given.
 func show_player_name(pseudo: String) -> void:
-	%NameButton.text = tr("ui.name.button") % pseudo
+	%NameButton.text = pseudo
 	%NameButton.show()
+	_name_row.show()
 
 
 func get_name_button() -> Button:
@@ -98,3 +101,21 @@ func _condition(mode: String) -> String:
 	if _rules.required_chapter(mode) > 0:
 		return tr("ui.home.locked_chapter") % _rules.required_chapter(mode)
 	return tr("ui.home.locked_rank") % _rules.required_rank(mode)
+
+
+## The settings window: a banner, then the player name as a label and value row (E10-11).
+func _build_settings() -> void:
+	var button: Button = %NameButton
+	var box: Container = button.get_parent()
+	var banner := HeaderBanner.new()
+	banner.set_title(tr("ui.home.settings"))
+	box.add_child(banner)
+	box.move_child(banner, 0)
+	var index := button.get_index()
+	box.add_child(_name_row)
+	box.move_child(_name_row, index)
+	_name_row.setup(tr("ui.name.label"), button)
+	button.owner = self
+	button.unique_name_in_owner = true
+	_name_row.hide()
+	_close_button.theme_type_variation = &"PrimaryButton"
