@@ -90,6 +90,7 @@ func start_fight(team: Array[Dictionary]) -> void:
 	_fight = FIGHT_SCENE.instantiate()
 	add_child(_fight)
 	_fight.home_requested.connect(show_home)
+	_fight.edit_team_requested.connect(show_placement)
 	_audio.attach_buttons(_fight)
 	_hide_tabs()
 	if _placement:

@@ -93,6 +93,26 @@ func test_the_team_is_kept_after_a_fight() -> void:
 	assert_false(placement.get_confirm_button().disabled)
 
 
+func test_edit_team_returns_to_placement_with_the_same_team_and_orders() -> void:
+	_main.get_play_button().pressed.emit()
+	_place(LOSING)
+	var placement: PlacementScreen = _main.get_placement()
+	placement.tap(placement.get_cell(LOSING[0].x, LOSING[0].y))
+	placement.set_order("target", "weakest")
+	placement.get_confirm_button().pressed.emit()
+	var first: Dictionary = _main.get_fight().get_log().duplicate(true)
+	_finish_fight()
+	_main.get_fight().get_result_screen().get_edit_team_button().pressed.emit()
+	assert_null(_main.get_fight())
+	assert_true(placement.visible)
+	assert_same(_main.get_placement(), placement)
+	for i in LOSING.size():
+		assert_eq(placement.board.cell_of(i), LOSING[i], "monster %d" % i)
+	assert_eq(placement.board.order_of(0, "target"), "weakest")
+	placement.get_confirm_button().pressed.emit()
+	assert_eq_deep(_main.get_fight().get_log(), first)
+
+
 func test_back_on_the_result_returns_to_placement() -> void:
 	_fight_with(WINNING)
 	_back()
