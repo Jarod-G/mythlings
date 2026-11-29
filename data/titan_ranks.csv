@@ -1,0 +1,7 @@
+id,max_rank,percent,scales,mist_shards
+top_100,100,0,120,36
+percent_1,0,1,100,30
+percent_5,0,5,80,24
+percent_10,0,10,60,18
+percent_25,0,25,40,12
+percent_50,0,50,20,6

@@ -1,0 +1,5 @@
+id,damage,scales,mist_shards
+tier_1,20000,10,2
+tier_2,50000,15,3
+tier_3,90000,20,5
+tier_4,130000,25,8

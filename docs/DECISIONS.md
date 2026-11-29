@@ -202,6 +202,14 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | Affixes and phases apply to version 4 boss fights; phase bonuses add to the affix. The affix of a week shifts by one at each full round of Titans, giving all 48 pairs. Regeneration is cut by the team's heal-reduction synergy. | #178 |
 | Pending #179 (in data): the eight affix values and the phase bonuses (below 66 % ATK +15 %, below 33 % SPD +15 %). | #178 |
 
+## Titan Balanced and rewards
+
+| Decision | Source |
+| --- | --- |
+| Balanced: every monster at `titan_balanced_level`, no stars or relics, talents kept; its own attempts, best score and rewards. Same boss and affix as Free. Titan fights count in the daily quests. | #45 |
+| Damage tiers are paid when the best score of the week reaches them; a rank reward is claimed once per week and mode, after the week, weeks in order; only the best bracket pays. | #45 |
+| Pending #184 (in data): the Balanced level 30, tier thresholds and rewards, rank rewards. | #45 |
+
 ## Placement
 
 | Decision | Source |

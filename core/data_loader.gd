@@ -122,6 +122,19 @@ const SCHEMAS := {
 		"effect": TYPE_STRING,
 		"value": TYPE_FLOAT,
 	},
+	"titan_tiers": {
+		"id": TYPE_STRING,
+		"damage": TYPE_INT,
+		"scales": TYPE_INT,
+		"mist_shards": TYPE_INT,
+	},
+	"titan_ranks": {
+		"id": TYPE_STRING,
+		"max_rank": TYPE_INT,
+		"percent": TYPE_FLOAT,
+		"scales": TYPE_INT,
+		"mist_shards": TYPE_INT,
+	},
 	"mode_unlocks": {
 		"id": TYPE_STRING,
 		"rank": TYPE_INT,

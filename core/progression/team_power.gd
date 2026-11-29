@@ -19,12 +19,26 @@ func _init(loader: DataLoader, tables: Dictionary) -> void:
 	_growth = balance.get("stat_growth_per_level", {}).get("value", 0.0)
 
 
+## Power of C1 units as they fight (their own level, stars and relics).
+func of_units(units: Array) -> int:
+	var total := 0.0
+	for unit: Dictionary in units:
+		total += _budget(unit["monster_id"], unit)
+	return roundi(total)
+
+
 ## Power of the units of `team` that `state` owns.
 func of(state: PlayerState, team: Array) -> int:
 	var total := 0.0
 	for unit: Dictionary in team:
 		var id: String = unit.get("monster_id", "")
-		if state.owns(id) and _catalog.has(id):
-			total += _upgrades.combat_definition(_catalog.get_def(id), state.get_monster(id),
-					_growth).budget_without_kit(_catalog.budget_weights)
+		if state.owns(id):
+			total += _budget(id, state.get_monster(id))
 	return roundi(total)
+
+
+func _budget(id: String, owned: Dictionary) -> float:
+	if not _catalog.has(id):
+		return 0.0
+	return _upgrades.combat_definition(_catalog.get_def(id), owned, _growth) \
+			.budget_without_kit(_catalog.budget_weights)

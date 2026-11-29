@@ -84,8 +84,10 @@ func test_an_attempt_scores_and_builds_the_submission() -> void:
 	assert_gt(result["score"], 0)
 	assert_eq(result["score"], result["log"]["events"][-1]["score"])
 	assert_signal_emit_count(state, "changed", 1)
-	assert_eq(state.get_titan(), {"week": "2026-W49", "attempts": 1, "best": result["score"],
-			"stock": 2, "stock_day": "2026-11-30", "tier": 0, "ranked_week": ""})
+	var progress := state.get_titan()
+	progress.erase("tier")  # paid rewards: test_titan_rewards
+	assert_eq(progress, {"week": "2026-W49", "attempts": 1, "best": result["score"],
+			"stock": 2, "stock_day": "2026-11-30", "ranked_week": ""})
 	assert_eq(result["submission"], {"mode": "titan_free", "period": "2026-W49",
 			"score": result["score"], "team": result["input"]["teams"]["player"],
 			"team_power": result["submission"]["team_power"], "attempts": 1,

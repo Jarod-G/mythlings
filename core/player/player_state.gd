@@ -686,17 +686,47 @@ func credit_login(day: String, scales: int, shards: int, now: int) -> bool:
 ## of the week and the attempts left in stock, in one change (E6-7; the rules belong to `Titan`).
 ## False, with no change, for an invalid week or day, a day before the last attempt or a negative
 ## value.
-func record_titan_attempt(week: String, day: String, score: int, stock: int, now: int) -> bool:
+func record_titan_attempt(week: String, day: String, score: int, stock: int, now: int,
+		balanced := false) -> bool:
 	var errors: PackedStringArray = []
 	_check_week(errors, "week", week)
-	var titan: Dictionary = _data["titan"]
+	var section := "titan_balanced" if balanced else "titan"
+	var titan: Dictionary = _data[section]
 	if week == "" or not errors.is_empty() or not is_day(day) or day < titan["stock_day"] \
 			or score < 0 or stock < 0:
 		return false
 	var same: bool = titan["week"] == week
-	_data["titan"] = {"week": week, "attempts": (titan["attempts"] if same else 0) + 1,
+	_data[section] = {"week": week, "attempts": (titan["attempts"] if same else 0) + 1,
 			"tier": titan["tier"] if same else 0, "ranked_week": titan["ranked_week"],
 			"best": maxi(titan["best"] if same else 0, score), "stock": stock, "stock_day": day}
+	_commit(now)
+	return true
+
+
+## Pays the damage reward tiers of the week (E6-7): `tier` is how many are paid after this. False,
+## with no change, unless it raises the paid count and the rewards are not negative.
+func claim_titan_tiers(tier: int, scales: int, shards: int, now: int, balanced := false) -> bool:
+	var titan: Dictionary = _data["titan_balanced" if balanced else "titan"]
+	if tier <= titan["tier"] or scales < 0 or shards < 0:
+		return false
+	titan["tier"] = tier
+	_data["currencies"]["scales"] += scales
+	_data["currencies"]["mist_shards"] += shards
+	_commit(now)
+	return true
+
+
+## Pays the rank reward of the finished ISO week `week` (E6-7). False, with no change, unless the
+## week is later than the last one paid and the rewards are not negative.
+func claim_titan_rank(week: String, scales: int, shards: int, now: int, balanced := false) -> bool:
+	var errors: PackedStringArray = []
+	_check_week(errors, "week", week)
+	var titan: Dictionary = _data["titan_balanced" if balanced else "titan"]
+	if not errors.is_empty() or week <= titan["ranked_week"] or scales < 0 or shards < 0:
+		return false
+	titan["ranked_week"] = week
+	_data["currencies"]["scales"] += scales
+	_data["currencies"]["mist_shards"] += shards
 	_commit(now)
 	return true
 
