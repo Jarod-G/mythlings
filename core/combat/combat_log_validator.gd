@@ -10,8 +10,11 @@ extends RefCounted
 ## Version of the log.
 const VERSION := 1
 ## Accepted input versions, and the version that adds each optional unit key.
-const INPUT_VERSIONS: Array[int] = [1, 2, 3]
+const INPUT_VERSIONS: Array[int] = [1, 2, 3, 4]
 const KEY_VERSIONS := {"stars": 2, "relics": 2, "talents": 3}
+## Input version that adds the `affix` key and allows `phase` events.
+const BOSS_RULES_VERSION := 4
+const PHASE_MAX := 3
 const MODES: Array[String] = ["tower", "boss"]
 const SIDES: Array[String] = ["player", "enemy"]
 const UID_PREFIX := {"player": "p", "enemy": "e"}
@@ -24,11 +27,12 @@ const PLAYER_TEAM_SIZE := 5
 const TIME_EPSILON := 0.0001
 
 const EVENT_TYPES: Array[String] = [
-	"spawn", "action", "damage", "heal", "shield", "status", "energy", "ultimate", "death", "end",
+	"spawn", "action", "damage", "heal", "shield", "status", "energy", "ultimate", "death", "phase", "end",
 ]
-const CAUSES: Array[String] = ["basic", "ultimate", "passive", "lineage", "link"]
+const CAUSES: Array[String] = ["basic", "ultimate", "passive", "lineage", "link", "affix", "phase"]
 const ENERGY_REASONS: Array[String] = [
 	"basic_attack", "hit_taken", "ultimate_cast", "drain", "skill", "passive", "lineage",
+	"affix", "phase",
 ]
 const EFFECTIVENESS: Array[String] = ["advantage", "neutral", "disadvantage"]
 const STATUSES: Array[String] = ["stun", "slow", "taunt"]
@@ -47,6 +51,7 @@ const REQUIRED_KEYS := {
 	"status": ["cause", "status", "op"],
 	"energy": ["reason", "delta", "energy"],
 	"death": ["by"],
+	"phase": ["phase"],
 	"end": ["winner", "reason", "duration"],
 }
 
@@ -61,6 +66,11 @@ func validate_input(input: Dictionary) -> PackedStringArray:
 		errors.append("input: unknown mode %s" % str(input.get("mode")))
 	if not _is_integer(input.get("seed")):
 		errors.append("input: seed must be an integer")
+	if input.has("affix"):
+		var affix: Variant = input["affix"]
+		if not known or int(version) < BOSS_RULES_VERSION or input.get("mode") != "boss" \
+				or not affix is String or affix == "":
+			errors.append("input: affix is an id, in a version %d boss fight only" % BOSS_RULES_VERSION)
 	var teams: Variant = input.get("teams")
 	if not teams is Dictionary:
 		errors.append("input: teams missing")
@@ -128,6 +138,9 @@ func validate_log(combat_log: Dictionary, input: Dictionary, time_limit: float) 
 		if type == "end":
 			ended = true
 			_check_end(errors, where, event, units, input)
+			continue
+		if type == "phase":
+			_check_phase(errors, where, event, units, input)
 			continue
 		_apply_effect(errors, where, event, units)
 
@@ -238,7 +251,7 @@ func _check_shape(errors: PackedStringArray, where: String, event: Variant) -> b
 			if has_actor or target_count != 0:
 				errors.append("%s: end has no actor and no targets" % where)
 				return false
-		"spawn", "death":
+		"spawn", "death", "phase":
 			if not has_actor or target_count != 0:
 				errors.append("%s: %s needs an actor and no targets" % [where, event["type"]])
 				return false
@@ -297,6 +310,19 @@ func _apply_spawn(errors: PackedStringArray, where: String, event: Dictionary,
 		"shield": int(event["shield"]), "energy": int(event["energy"]),
 		"max_energy": int(event["max_energy"]), "statuses": {}, "alive": true,
 	}
+
+
+## A boss enters its next phase: version 4 only, a living enemy, 2 then 3.
+func _check_phase(errors: PackedStringArray, where: String, event: Dictionary, units: Dictionary,
+		input: Dictionary) -> void:
+	var unit: Dictionary = units[event["actor"]["uid"]]
+	var number: Variant = event["phase"]
+	var next: int = unit.get("phase", 1) + 1
+	if int(input.get("version", 0)) < BOSS_RULES_VERSION or event["actor"]["side"] != "enemy" \
+			or not unit["alive"] or not _is_integer(number) or int(number) != next or next > PHASE_MAX:
+		errors.append("%s: unexpected phase %s" % [where, str(number)])
+		return
+	unit["phase"] = next
 
 
 func _apply_effect(errors: PackedStringArray, where: String, event: Dictionary, units: Dictionary) -> void:

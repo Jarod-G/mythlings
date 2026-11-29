@@ -150,7 +150,7 @@ func test_a_team_through_json_is_accepted() -> void:
 func test_lower_versions_never_carry_talents() -> void:
 	for version: int in [1, 2]:
 		_assert_refused(_fight_input(version, {"talents": [null, null, null]}), "talents")
-	_assert_refused(_fight_input(4), "version")
+	_assert_refused(_fight_input(5), "version")
 
 
 func test_enemies_have_no_talents() -> void:

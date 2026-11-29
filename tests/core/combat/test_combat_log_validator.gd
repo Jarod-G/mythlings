@@ -43,7 +43,8 @@ func test_example_uses_all_ten_event_types() -> void:
 	for event: Dictionary in combat_log["events"]:
 		seen[event["type"]] = true
 	for type: String in CombatLogValidator.EVENT_TYPES:
-		assert_true(seen.has(type), "example log has no %s event" % type)
+		if type != "phase":  # version 4 only; the example is version 1
+			assert_true(seen.has(type), "example log has no %s event" % type)
 
 
 func test_example_is_a_5v5_with_one_empty_cell_per_side() -> void:
