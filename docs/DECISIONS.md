@@ -183,7 +183,8 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 
 | Decision | Source |
 | --- | --- |
-| One row of `titans.csv` per ISO week of the game day, in order; the seed is the week number; the boss stands front centre. Unused attempts carry over, also across weeks, up to 6 (pending #174); a day before the last attempt is refused. | #173 |
+| One row of `titans.csv` per ISO week of the game day, in order; the seed is the week number; the boss stands front centre. Unused attempts carry over, also across weeks, up to 6; a day before the last attempt is refused. | #173; Reviewer, #174 |
+| Titans start at level 25, 60000 HP, 300 ATK, 250 DEF, tunable in data after playtests. | Reviewer, #174 |
 
 ## Placement
 
