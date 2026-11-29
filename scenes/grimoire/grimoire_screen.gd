@@ -12,6 +12,8 @@ const PORTRAIT_SIZE := Vector2(48, 48)
 
 ## Current Unix time in seconds, given by the owner.
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
+## Passed to the monster screen, see `MonsterScreen.cap_source`.
+var cap_source: Callable = func() -> int: return 0
 
 var _catalog: MonsterCatalog
 var _state: PlayerState
@@ -65,6 +67,7 @@ func open_sheet(monster_id: String) -> void:
 func open_upgrade(monster_id: String) -> void:
 	_upgrade_id = monster_id
 	_upgrade.clock = clock
+	_upgrade.cap_source = cap_source
 	_upgrade.show_monster(_catalog.get_def(monster_id), _state)
 
 
