@@ -4,8 +4,8 @@
 | --- | --- |
 | Owner | `jarod` (core) |
 | Consumers | `quentin` (placement E2-2, orders UI E2-5, replay scene E2-1, simulator E9-1, server re-simulation later) |
-| Version | 3 (input only: version 2 added `stars` and `relics`, version 3 adds `talents`; the log is unchanged since version 1) |
-| Status | Approved (version 3, #113) — frozen; changes go through a contract PR (see `docs/AGENTS.md`) |
+| Version | 4 (input: 2 added `stars` and `relics`, 3 `talents`, 4 `affix`; 4 also adds the `phase` event; the log stays version 1) |
+| Status | Version 4 frozen once its contract PR is approved; changes go through a contract PR (see `docs/AGENTS.md`) |
 
 The core takes a **combat input**, simulates the fight, and returns a **combat log**. The display never
 computes anything: it only replays the log. Same input → same log, event by event (determinism rule of
@@ -48,8 +48,9 @@ document. The fixture files are the canonical copy.
 
 | Key | Type | Values |
 | --- | --- | --- |
-| `version` | int | `1`, `2` or `3`. Version 2 adds the optional unit keys `stars` and `relics`, version 3 adds `talents`. Lower versions stay valid and never carry the later keys. |
+| `version` | int | `1` to `4`. Version 2 adds the optional unit keys `stars` and `relics`, version 3 adds `talents`. Lower versions stay valid and never carry the later keys. Version 4 adds `affix` and boss phases. |
 | `mode` | string | `"tower"`: reaching the time limit is a defeat. `"boss"`: reaching the time limit ends scoring and the `end` event carries a `score`. Which game mode uses which rule is decided on the core side, not by this contract. |
+| `affix` | string, optional | Version 4, `"boss"` mode only: id of the week's Mist affix, from the affix data (E6-7). |
 | `seed` | int | Seed of the fight's `Rng`. Only breaks exact ties. |
 | `teams.player` | array | Exactly **5** units, one cell left empty. |
 | `teams.enemy` | array | **1 to 5** units (5 for regular fights, fewer for bosses). |
@@ -90,6 +91,13 @@ an invalid input. Effects at the start of the fight (shield, energy) emit the us
 events at `t = 0` with the reason or cause `"passive"`. No new event, key or value: the `<log>` keeps
 `"version": 1`.
 
+**Version 4** (E6-7, #45). A boss fight may name an `affix`; the core applies it, its effects use the
+cause or reason `"affix"`. In a version 4 fight a Titan changes phase when its HP falls to the phase
+thresholds (data): one `phase` event per new phase, 2 then 3, whose effects use the cause or reason
+`"phase"`. Which units are Titans and what affixes and phases do is core data, not this contract. Lower
+versions never carry `affix` and never produce `phase` events. A replay may ignore `phase`: every HP,
+shield, energy and status change still comes as its own event.
+
 Later versions come through a new contract PR that bumps `version`.
 
 ## 3. Combat log
@@ -126,7 +134,9 @@ one the unit spawned on (units do not move in version 1).
    due at a given `t` come before every other event at that `t`. A `remove` always follows an `apply` of the
    same status on the same unit, and never comes after its expiry (it may come earlier, when a skill ends it).
    Exceptions: no `remove` on KO (rule 5), and none for a status still running at `end`.
-7. Exactly one `end` event, last.
+7. A `phase` event (version 4) follows the effect events of the action that crossed the threshold, at the
+   same `t`; the effects of the new phase come after it. A KO boss changes no phase.
+8. Exactly one `end` event, last.
 
 The replay scene can group events by `t` and animate each group as one beat.
 
@@ -143,6 +153,7 @@ The replay scene can group events by `t` and animate each group as one beat.
 | `status` | source or `null` | 1 unit | `cause`, `status`, `op`, `duration` (seconds, `apply` only) |
 | `energy` | source or `null` | 1 unit | `reason`, `delta`, `energy` |
 | `death` | the KO unit | `[]` | `by`: uid of the unit that dealt the final blow, or `null` |
+| `phase` | the boss | `[]` | `phase`: `2` or `3` (version 4) |
 | `end` | `null` | `[]` | `winner`, `reason`, `duration`, `score` (boss mode only) |
 
 An area effect produces one effect event per unit hit, all at the same `t`. For `energy`, `actor` is the
@@ -164,15 +175,15 @@ Closed value sets (version 1):
 
 | Key | Values |
 | --- | --- |
-| `cause` | `"basic"`, `"ultimate"`, `"passive"`, `"lineage"`, `"link"` (hidden link) |
+| `cause` | `"basic"`, `"ultimate"`, `"passive"`, `"lineage"`, `"link"` (hidden link), `"affix"`, `"phase"` |
 | `effectiveness` | `"advantage"`, `"neutral"`, `"disadvantage"` (type chart, for the display) |
 | `status` | `"stun"`, `"slow"`, `"taunt"` |
 | `op` | `"apply"`, `"remove"` |
-| `energy.reason` | `"basic_attack"`, `"hit_taken"`, `"ultimate_cast"`, `"drain"`, `"skill"`, `"passive"`, `"lineage"` |
+| `energy.reason` | `"basic_attack"`, `"hit_taken"`, `"ultimate_cast"`, `"drain"`, `"skill"`, `"passive"`, `"lineage"`, `"affix"`, `"phase"` |
 | `end.winner` | `"player"`, `"enemy"`, `"none"` |
 | `end.reason` | `"all_ko"`, `"time_limit"`, `"scoring_end"` |
 
-New statuses (and Titan phase changes, M3) are added by a contract PR.
+New statuses are added by a contract PR.
 
 ### 3.4 `end`
 
