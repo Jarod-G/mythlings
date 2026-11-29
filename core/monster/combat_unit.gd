@@ -21,6 +21,8 @@ var tie_rank := 0
 ## C1 pre-combat orders (CombatOrders values).
 var target_order := "closest"
 var ultimate_order := "asap"
+## Running statuses: status -> {"until": tick it expires at, "cause": C1 cause}.
+var statuses := {}
 
 
 ## `max_energy` is the energy needed for the ultimate, read from data (MonsterCatalog.energy_max).
@@ -37,6 +39,10 @@ func is_alive() -> bool:
 
 func is_energy_full() -> bool:
 	return energy >= max_energy
+
+
+func has_status(status: String) -> bool:
+	return statuses.has(status)
 
 
 ## Removes `amount` HP (never below 0). Returns the HP left.

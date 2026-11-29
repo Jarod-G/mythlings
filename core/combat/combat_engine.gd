@@ -8,17 +8,19 @@ extends RefCounted
 ##   of SPD (kept as integers, so exact ties are exact). Several units ready in the same tick act in
 ##   order of gauge, then SPD; the seeded `Rng` only ranks units that are tied on both.
 ## - A basic attack gives `energy_per_basic_attack` to the attacker and `energy_per_hit_taken` to
-##   the unit hit. A unit whose energy reaches `energy_max` casts its ultimate at once, before the
-##   next action.
+##   every unit damaged. A unit whose energy reaches `energy_max` casts its ultimate at once, before
+##   the next action.
+## - Skills do what their `skill_effects.csv` rows say (SkillEffects): passives at the start of the
+##   fight or with each basic attack, ultimates when cast. A stunned unit neither fills its gauge nor
+##   casts. A taunting unit draws the basic attacks and aimed ultimates of the enemies that can reach
+##   it. Statuses last a whole number of ticks and are removed before anything else at that time.
 ## - The fight stops at `combat_time_limit`: a defeat in tower mode, the end of scoring in boss mode.
 ##
 ## Pre-combat orders (CombatOrders) choose the target, and can hold a full ultimate until its
-## trigger is true; a unit holding one keeps attacking.
+## trigger is true; a unit holding one keeps attacking. A reachable taunting enemy beats the target
+## order.
 ##
-## Out of scope here: skill effects (E1-6). Until E1-6, an ultimate
-## aimed at enemies deals one basic hit to every unit of its area (C2 shape), and an ultimate aimed
-## at allies has no effect yet. A level scales HP, ATK and DEF
-## (`stat_growth_per_level`), never SPD.
+## A level scales HP, ATK and DEF (`stat_growth_per_level`), never SPD.
 
 const BALANCE_IDS := {
 	"tick": "combat_tick",
@@ -34,6 +36,14 @@ const BALANCE_IDS := {
 }
 const OFFENSIVE_SIDE := "enemy"
 const TIME_DECIMALS := 0.0001
+
+
+## What one action did, resolved after its effect events: energy changes, then deaths (C1 §3.2).
+class Outcome:
+	var damaged: Array[CombatUnit] = []
+	var drains: Array = []  # [target, energy points]
+	var killed: Array[CombatUnit] = []
+
 
 ## Problems of the last `simulate` call (invalid input, unknown monster id…).
 var errors: PackedStringArray = []
@@ -52,26 +62,28 @@ var ally_threshold := 0.0
 
 var _loader: DataLoader
 var _catalog: MonsterCatalog
-var _skills: Dictionary
+var _effects: SkillEffects
 var _enemies: Dictionary
 var _types: TypeChart
 
 # State of the fight being simulated.
 var _units: Array[CombatUnit] = []
 var _events: Array = []
+var _step := 0
 var _t := 0.0
 var _mode := ""
 var _score := 0
 
 
-## `tables` holds the DataLoader tables "monsters", "skills", "enemies" and "balance".
-## Missing balance values go to `loader.errors`.
+## `tables` holds the DataLoader tables "monsters", "skills", "skill_effects", "enemies" and
+## "balance". Missing balance values go to `loader.errors`.
 func _init(loader: DataLoader, tables: Dictionary) -> void:
 	_loader = loader
 	var balance: Dictionary = tables.get("balance", {})
-	_skills = tables.get("skills", {})
+	var skills: Dictionary = tables.get("skills", {})
 	_enemies = tables.get("enemies", {})
-	_catalog = MonsterCatalog.new(loader, tables.get("monsters", {}), _skills, balance)
+	_catalog = MonsterCatalog.new(loader, tables.get("monsters", {}), skills, balance)
+	_effects = SkillEffects.new(loader, tables.get("skill_effects", {}), skills)
 	_types = TypeChart.new(loader, balance)
 	for key: String in BALANCE_IDS:
 		var id: String = BALANCE_IDS[key]
@@ -88,7 +100,7 @@ func _init(loader: DataLoader, tables: Dictionary) -> void:
 ## Loads every table the engine needs from `data_dir`.
 static func load_from(loader: DataLoader, data_dir: String = DataLoader.DATA_DIR) -> CombatEngine:
 	var tables := {}
-	for table: String in ["monsters", "skills", "enemies", "balance"]:
+	for table: String in ["monsters", "skills", "skill_effects", "enemies", "balance"]:
 		tables[table] = loader.load_table(table, data_dir)
 	return CombatEngine.new(loader, tables)
 
@@ -105,6 +117,7 @@ func simulate(input: Dictionary) -> Dictionary:
 	if not errors.is_empty():
 		return {}
 	_events = []
+	_step = 0
 	_t = 0.0
 	_mode = input["mode"]
 	_score = 0
@@ -116,43 +129,75 @@ func simulate(input: Dictionary) -> Dictionary:
 
 
 func _run() -> void:
+	if _start_passives():
+		return
 	var threshold := roundi(gauge_size / tick)
 	var steps := roundi(time_limit / tick)
 	for step in range(1, steps):
-		_t = snappedf(step * tick, TIME_DECIMALS)
+		_advance_to(step, snappedf(step * tick, TIME_DECIMALS))
 		if _cast_ready_ultimates():
 			return
 		var ready: Array[CombatUnit] = []
 		for unit in _living(""):
+			if unit.has_status(SkillEffects.STUN):
+				continue
 			unit.gauge += unit.definition.spd
 			if unit.gauge >= threshold:
 				ready.append(unit)
 		ready.sort_custom(_acts_before)
 		for unit in ready:
-			if not unit.is_alive():
+			if not unit.is_alive() or unit.has_status(SkillEffects.STUN):
 				continue
 			unit.gauge -= threshold
 			_basic_attack(unit)
 			if _ended_by_ko() or _cast_ready_ultimates():
 				return
-	_t = snappedf(time_limit, TIME_DECIMALS)
+	_advance_to(steps, snappedf(time_limit, TIME_DECIMALS))
 	if _mode == "boss":
 		_end("none", "scoring_end")
 	else:
 		_end("enemy", "time_limit")
 
 
+## Moves the clock and removes the statuses that expire now.
+func _advance_to(step: int, t: float) -> void:
+	_step = step
+	_t = t
+	for unit in _living(""):
+		for status: String in unit.statuses.keys():
+			if unit.statuses[status]["until"] <= step:
+				var cause: String = unit.statuses[status]["cause"]
+				unit.statuses.erase(status)
+				_emit("status", null, [unit], {"cause": cause, "status": status, "op": "remove"})
+
+
 # --- actions -------------------------------------------------------------------------
+
+## Start-of-fight passives, fastest owner first. True when the fight ended.
+func _start_passives() -> bool:
+	var owners := _living("")
+	owners.sort_custom(_acts_before)
+	for unit in owners:
+		if not unit.is_alive():
+			continue
+		var outcome := Outcome.new()
+		var focus := _basic_target(unit).cell
+		for row: Dictionary in _effects.rows(unit.definition.passive_id, "start"):
+			_apply(unit, row, _effect_targets(unit, row, focus), "passive", outcome)
+		_resolve(unit, outcome, 0, "")
+		if _ended_by_ko():
+			return true
+	return false
+
 
 func _basic_attack(attacker: CombatUnit) -> void:
 	var target := _basic_target(attacker)
 	_emit("action", attacker, [target])
-	var killed := _hit(attacker, target, "basic")
-	_gain_energy(attacker, attacker, energy_basic, "basic_attack")
-	if not killed:
-		_gain_energy(attacker, target, energy_hit, "hit_taken")
-	else:
-		_death(target, attacker)
+	var outcome := Outcome.new()
+	_damage(attacker, target, 1.0, "basic", outcome)
+	for row: Dictionary in _effects.rows(attacker.definition.passive_id, "attack"):
+		_apply(attacker, row, _effect_targets(attacker, row, target.cell), "passive", outcome)
+	_resolve(attacker, outcome, energy_basic, "basic_attack")
 
 
 ## Casts every full-energy ultimate, fastest first, until none is ready. True when the fight ended.
@@ -160,7 +205,8 @@ func _cast_ready_ultimates() -> bool:
 	while true:
 		var ready: Array[CombatUnit] = []
 		for unit in _living(""):
-			if unit.definition.has_ultimate() and unit.is_energy_full() and _order_allows_ultimate(unit):
+			if unit.definition.has_ultimate() and unit.is_energy_full() \
+					and not unit.has_status(SkillEffects.STUN) and _order_allows_ultimate(unit):
 				ready.append(unit)
 		if ready.is_empty():
 			return false
@@ -171,35 +217,103 @@ func _cast_ready_ultimates() -> bool:
 	return false
 
 
+## Targets are chosen before any effect applies; the `ultimate` event lists all of them.
 func _ultimate(caster: CombatUnit) -> void:
-	var skill: Dictionary = _skills.get(caster.definition.ultimate_id, {})
-	var shape: String = skill.get("shape", "single")
-	var offensive: bool = skill.get("side") == OFFENSIVE_SIDE
-	var pool := _living(_other(caster.side)) if offensive else _living(caster.side)
-	var center := _basic_target(caster).cell if offensive else caster.cell
-	var hits: Array[CombatUnit] = []
-	for cell in Grid.units_hit(shape, center, caster.cell, _cells(pool)):
-		hits.append(_at(pool, cell))
-	if hits.is_empty():
-		hits.append(_at(pool, center))
-	_emit("ultimate", caster, hits, {"skill_id": caster.definition.ultimate_id})
-	var killed: Array[CombatUnit] = []
-	if offensive:
-		for target in hits:
-			if _hit(caster, target, "ultimate"):
-				killed.append(target)
-	_gain_energy(caster, caster, -caster.max_energy, "ultimate_cast")
-	if offensive:
-		for target in hits:
-			if target.is_alive():
-				_gain_energy(caster, target, energy_hit, "hit_taken")
-	for target in killed:
-		_death(target, caster)
+	var focus := _basic_target(caster).cell
+	var rows := _effects.rows(caster.definition.ultimate_id, "cast")
+	var targets_by_row: Array = []
+	var all: Array[CombatUnit] = []
+	for row: Dictionary in rows:
+		var targets := _effect_targets(caster, row, focus)
+		targets_by_row.append(targets)
+		for target in targets:
+			if not target in all:
+				all.append(target)
+	if all.is_empty():
+		all.append(caster)
+	_emit("ultimate", caster, all, {"skill_id": caster.definition.ultimate_id})
+	var outcome := Outcome.new()
+	for i in rows.size():
+		_apply(caster, rows[i], targets_by_row[i], "ultimate", outcome)
+	_resolve(caster, outcome, -caster.max_energy, "ultimate_cast")
 
 
-## The target order of the attacker, within the targeting rules (CombatOrders, Grid).
+## The living units an effect row affects. Enemy areas are centred on `focus` (the attacked or
+## aimed cell). Ally areas are centred on the caster, except `single`: the ally with the lowest share
+## of HP left.
+func _effect_targets(caster: CombatUnit, row: Dictionary, focus: Vector2i) -> Array[CombatUnit]:
+	var offensive: bool = row["side"] == OFFENSIVE_SIDE
+	var pool := _living(_other(caster.side) if offensive else caster.side)
+	var center := focus if offensive else caster.cell
+	if not offensive and row["shape"] == "single":
+		center = _most_hurt(pool).cell
+	var targets: Array[CombatUnit] = []
+	for cell in Grid.units_hit(row["shape"], center, caster.cell, _cells(pool)):
+		targets.append(_at(pool, cell))
+	return targets
+
+
+func _apply(source: CombatUnit, row: Dictionary, targets: Array[CombatUnit], cause: String,
+		outcome: Outcome) -> void:
+	var value: float = row["value"]
+	var power := roundi(source.definition.atk * value)
+	for target in targets:
+		if not target.is_alive():
+			continue
+		match row["type"]:
+			SkillEffects.DAMAGE:
+				_damage(source, target, value, cause, outcome)
+			SkillEffects.HEAL:
+				var before := target.hp
+				target.heal(power)
+				if target.hp > before:
+					_emit("heal", source, [target], {"cause": cause, "amount": target.hp - before, "hp": target.hp})
+			SkillEffects.SHIELD:
+				if power > 0:
+					target.shield += power
+					_emit("shield", source, [target], {"cause": cause, "amount": power, "shield": target.shield})
+			SkillEffects.STUN, SkillEffects.TAUNT:
+				_apply_status(source, target, row["type"], row["duration"], cause)
+			SkillEffects.ENERGY_DRAIN:
+				outcome.drains.append([target, roundi(value)])
+
+
+## A status already running is only refreshed when the new one lasts longer.
+func _apply_status(source: CombatUnit, target: CombatUnit, status: String, duration: float,
+		cause: String) -> void:
+	var ticks := maxi(1, roundi(duration / tick))
+	if target.has_status(status) and target.statuses[status]["until"] >= _step + ticks:
+		return
+	target.statuses[status] = {"until": _step + ticks, "cause": cause}
+	_emit("status", source, [target], {
+		"cause": cause, "status": status, "op": "apply", "duration": snappedf(ticks * tick, TIME_DECIMALS),
+	})
+
+
+func _resolve(source: CombatUnit, outcome: Outcome, source_energy: int, reason: String) -> void:
+	_gain_energy(source, source, source_energy, reason)
+	for target in outcome.damaged:
+		if target.is_alive():
+			_gain_energy(source, target, energy_hit, "hit_taken")
+	for drain: Array in outcome.drains:
+		if (drain[0] as CombatUnit).is_alive():
+			_gain_energy(source, drain[0], -drain[1], "drain")
+	for target in outcome.killed:
+		_death(target, source)
+
+
+## A taunting enemy the attacker can reach, whatever its target order; otherwise the target order of
+## the attacker, within the targeting rules (CombatOrders, Grid).
 func _basic_target(attacker: CombatUnit) -> CombatUnit:
-	return CombatOrders.pick_target(attacker, _living(_other(attacker.side)))
+	var foes := _living(_other(attacker.side))
+	var stalker := attacker.definition.role == CombatOrders.STALKER_ROLE
+	var taunting: Array[Vector2i] = []
+	for cell in Grid.reachable(_cells(foes), stalker):
+		if _at(foes, cell).has_status(SkillEffects.TAUNT):
+			taunting.append(cell)
+	if not taunting.is_empty():
+		return _at(foes, Grid.closest(attacker.cell, taunting))
+	return CombatOrders.pick_target(attacker, foes)
 
 
 func _order_allows_ultimate(caster: CombatUnit) -> bool:
@@ -207,12 +321,13 @@ func _order_allows_ultimate(caster: CombatUnit) -> bool:
 			boss_threshold, ally_threshold)
 
 
-## Deals one hit: ATK × K / (K + DEF) × type chart, at least `damage_min`; the shield absorbs
-## first. Returns true when the target is KO.
-func _hit(attacker: CombatUnit, target: CombatUnit, cause: String) -> bool:
+## Deals one hit: ATK × multiplier × K / (K + DEF) × type chart, at least `damage_min`; the shield
+## absorbs first.
+func _damage(attacker: CombatUnit, target: CombatUnit, multiplier: float, cause: String,
+		outcome: Outcome) -> void:
 	var attack := attacker.definition
 	var defence := target.definition
-	var raw := attack.atk * defense_constant / (defense_constant + defence.def)
+	var raw := attack.atk * multiplier * defense_constant / (defense_constant + defence.def)
 	var amount := maxi(damage_min, roundi(raw * _types.multiplier(attack.element, defence.element)))
 	var absorbed := mini(target.shield, amount)
 	var hp_before := target.hp
@@ -224,7 +339,11 @@ func _hit(attacker: CombatUnit, target: CombatUnit, cause: String) -> bool:
 		"cause": cause, "amount": amount, "absorbed": absorbed, "hp": target.hp,
 		"shield": target.shield, "effectiveness": _types.relation(attack.element, defence.element),
 	})
-	return not target.is_alive()
+	if not target in outcome.damaged:
+		outcome.damaged.append(target)
+	if not target.is_alive():
+		target.statuses.clear()
+		outcome.killed.append(target)
 
 
 func _gain_energy(source: CombatUnit, target: CombatUnit, delta: int, reason: String) -> void:
@@ -347,6 +466,15 @@ static func _at(units: Array[CombatUnit], cell: Vector2i) -> CombatUnit:
 		if unit.cell == cell:
 			return unit
 	return null
+
+
+## The unit with the lowest share of HP left; ties keep the first in uid order.
+static func _most_hurt(units: Array[CombatUnit]) -> CombatUnit:
+	var worst := units[0]
+	for unit in units:
+		if unit.hp * worst.max_hp < worst.hp * unit.max_hp:
+			worst = unit
+	return worst
 
 
 static func _other(side: String) -> String:

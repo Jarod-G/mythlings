@@ -1,0 +1,5 @@
+id,skill_id,trigger,type,side,shape,value,duration
+blade_a_damage,blade_a_ultimate,cast,damage,,,1.0,0
+stalker_c_damage,stalker_c_ultimate,cast,damage,,,1.0,0
+arc_e_damage,arc_e_ultimate,cast,damage,,,1.0,0
+twin_damage,twin_ultimate,cast,damage,,,1.0,0
