@@ -4,8 +4,8 @@
 | --- | --- |
 | Owner | `jarod` (core) |
 | Consumers | `quentin` (local save E4-1, expeditions E4-6, monster screen E7-4, Grimoire E7-3, dailies screen E5-6, home E7-2) |
-| Version | 2 (adds `campaign` and `well`) |
-| Status | Version 2 frozen once this contract PR is approved (see `docs/AGENTS.md`) |
+| Version | 3 (adds `echo` and `titan`; 2 added `campaign` and `well`) |
+| Status | Version 3 frozen once this contract PR is approved (see `docs/AGENTS.md`) |
 
 `PlayerState` (`core/player/player_state.gd`) holds the player's whole progress. The core changes it; the
 screens and the save read it. This contract fixes its shape, its read API, its versioning and the format the
@@ -24,11 +24,11 @@ a valid state copied at the end of this document. `PlayerState.validate()` check
   as C4 §1). `""` when not set yet. The instant comes from the phone clock in M2 and from server time from M3.
 - A counter or balance is never negative.
 
-## 2. Shape (version 2)
+## 2. Shape (version 3)
 
 ```
 {
-  "version": 2,
+  "version": 3,
   "created_at": <int>,                 // first launch
   "updated_at": <int>,                 // last mutation, never goes backwards
   "storyteller": {"rank": <int ≥ 1>, "xp": <int>},
@@ -45,7 +45,9 @@ a valid state copied at the end of this document. `PlayerState.validate()` check
   "calendar": {"days": <int>, "last_login_day": "<YYYY-MM-DD>"},
   "expeditions": {"last_collected_at": <int>},
   "campaign": {"stars": {"<level_id>": 1..3, ...}, "sweeps": {"day": "<YYYY-MM-DD>", "count": <int>}},
-  "well": {"floor": <int>}
+  "well": {"floor": <int>},
+  "echo": {"day": "<YYYY-MM-DD>", "attempts": <int>, "best": <int>},
+  "titan": {"week": "<YYYY-Www>", "attempts": <int>, "best": <int>, "stock": <int>, "stock_day": "<YYYY-MM-DD>"}
 }
 ```
 
@@ -63,6 +65,8 @@ a valid state copied at the end of this document. `PlayerState.validate()` check
 | `campaign.stars` | Version 2. Best stars (1 to 3) of each campaign level won; a missing level was never won. Level ids come from the campaign data, and the star rules belong to E5-1. |
 | `campaign.sweeps` | Version 2. `count` sweeps used on the game day `day` (E5-1); on any other day nothing has been used yet. The daily limit comes from `economy.csv`. |
 | `well.floor` | Version 2. Highest Well of Oblivion floor cleared, 0 before the first (E5-3). |
+| `echo` | Version 3. Daily Echo on the game day `day`: `attempts` used and `best` score. On any other day both are 0. The daily limit belongs to E6-6. |
+| `titan` | Version 3. Titan of the `week` (ISO week of the game day, C4 §1): `attempts` used, `best` score, `stock` of attempts left as refilled on the game day `stock_day`. The refill and stacking rules belong to E6-7. |
 
 `<owned monster>`:
 
@@ -110,6 +114,8 @@ All read methods return **copies**: changing what they return never changes the 
 | `get_campaign_stars()` | `Dictionary` level id -> stars |
 | `get_sweeps_used(day)` | sweeps used on that game day, 0 for any other day |
 | `get_well_floor()` | `int` |
+| `get_echo(day)` | `{attempts, best}`, zeros for any other day |
+| `get_titan()` | `Dictionary` copy of `titan` |
 | `to_dict()` | the whole state, in the save format (§5) |
 | signal `changed` | emitted after every mutation |
 
@@ -173,7 +179,7 @@ team, today's dailies and five calendar days.
 
 ```json
 {
-	"version": 2,
+	"version": 3,
 	"created_at": 1795651200,
 	"updated_at": 1796083200,
 	"storyteller": {"rank": 3, "xp": 140},
@@ -221,6 +227,8 @@ team, today's dailies and five calendar days.
 	"calendar": {"days": 5, "last_login_day": "2026-11-28"},
 	"expeditions": {"last_collected_at": 1796076000},
 	"campaign": {"stars": {"dunes_01": 3, "dunes_02": 1}, "sweeps": {"day": "2026-11-28", "count": 4}},
-	"well": {"floor": 12}
+	"well": {"floor": 12},
+	"echo": {"day": "2026-11-28", "attempts": 2, "best": 18240},
+	"titan": {"week": "2026-W48", "attempts": 4, "best": 52100, "stock": 2, "stock_day": "2026-11-28"}
 }
 ```

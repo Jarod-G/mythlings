@@ -23,9 +23,7 @@ func _errors(data: Dictionary) -> PackedStringArray:
 	return PlayerState.validate(PlayerState.migrate(data))
 
 
-func test_the_version_is_2_and_the_example_uses_it() -> void:
-	assert_eq(PlayerState.VERSION, 2)
-	assert_eq(int(example["version"]), 2)
+func test_the_example_is_valid() -> void:
 	assert_eq(_errors(example), PackedStringArray())
 
 
@@ -43,7 +41,7 @@ func test_a_version_1_save_migrates_without_losing_anything() -> void:
 	var state := PlayerState.from_dict(old)
 	assert_not_null(state)
 	var migrated := state.to_dict()
-	assert_eq(migrated["version"], 2)
+	assert_eq(migrated["version"], PlayerState.VERSION)
 	assert_eq(migrated["campaign"], {"stars": {}, "sweeps": {"day": "", "count": 0}})
 	assert_eq(migrated["well"], {"floor": 0})
 	var kept := PlayerState.migrate(old)
