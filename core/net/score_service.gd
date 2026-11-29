@@ -3,6 +3,7 @@ extends RefCounted
 ## Sends ranked scores to `submit_score` (contract C4 §4, §5, §7): every submission goes through a
 ## queue saved on disk, oldest first, and stays there until the server has answered for it. Nothing
 ## waits for the network. Takes the transport of `PlayerAccount`.
+## Also reads the leaderboards (§6), through a `LeaderboardCache`.
 
 ## The server stored a score: the cached leaderboard of this mode and period is out of date.
 signal accepted(mode: String, period: String)
@@ -16,6 +17,8 @@ const BACKOFF_START_SECONDS := 30
 const BACKOFF_MAX_SECONDS := 600
 ## Answers after which sending the same score again is useless.
 const REFUSED: Array[int] = [400, 409, 422, 426]
+const TOP_SIZE := 100
+const ROW_NUMBERS: Array[String] = ["rank", "score", "team_power", "attempts", "total"]
 
 var _url: String
 var _anon_key: String
@@ -30,11 +33,13 @@ var _backoff := 0
 var _retry_at := 0  # after a failure
 var _limited_until := 0  # asked by the server
 var _busy := false
+var _cache: LeaderboardCache
 
 
 func _init(url: String, anon_key: String, account: PlayerAccount, transport: Callable,
 		game_version: String, path: String = DEFAULT_PATH,
-		clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())) -> void:
+		clock: Callable = func() -> int: return int(Time.get_unix_time_from_system()),
+		cache_path: String = LeaderboardCache.DEFAULT_PATH) -> void:
 	_url = url.trim_suffix("/")
 	_anon_key = anon_key
 	_account = account
@@ -43,6 +48,7 @@ func _init(url: String, anon_key: String, account: PlayerAccount, transport: Cal
 	_path = path
 	_clock = clock
 	_queue = _read()
+	_cache = LeaderboardCache.new(cache_path)
 
 
 ## Queues a `ScoreSubmission` (C4 §3) and sends what is waiting.
@@ -78,6 +84,8 @@ func flush(now: bool = false) -> void:
 		if status == 200 and _data(reply).get("status") == "accepted":
 			_backoff = 0
 			_drop(entry["id"])
+			_cache.expire(_key("top", entry["mode"], entry["period"]))
+			_cache.expire(_key("me", entry["mode"], entry["period"]) + "|" + _account.player_id())
 			accepted.emit(entry["mode"], entry["period"])
 		elif status in REFUSED:
 			push_warning("score refused: %s" % reply["body"])
@@ -97,6 +105,46 @@ func flush(now: bool = false) -> void:
 	_busy = false
 
 
+## The top 100 of a mode and period: {ok, rows (C4 §6), cached_at, from_cache, offline (the server
+## was asked and did not answer)}. Not `ok` when there is nothing to show.
+func fetch_top(mode: String, period: String) -> Dictionary:
+	var key := _key("top", mode, period)
+	var cached := _cache.read(key, _clock.call())
+	if cached.get("fresh", false):
+		return _top_result(cached, true, false)
+	var query := "?mode=eq.%s&period=eq.%s&order=rank.asc&limit=%d" % [mode.uri_encode(),
+			period.uri_encode(), TOP_SIZE]
+	var reply: Dictionary = await _transport.call(HTTPClient.METHOD_GET,
+			_url + "/rest/v1/leaderboard" + query, _headers(), "")
+	var json := JSON.new()
+	if reply["status"] == 200 and json.parse(reply["body"]) == OK and json.data is Array:
+		_cache.store(key, json.data, _clock.call())
+		return _top_result(_cache.read(key, _clock.call()), false, false)
+	return _top_result(cached, not cached.is_empty(), true)
+
+
+## The player's own row: {ok, row (C4 §6, null without a score), cached_at, from_cache, offline}.
+func fetch_my_rank(mode: String, period: String) -> Dictionary:
+	var signed_in: bool = await _account.ensure()
+	# Per account: another one never sees this rank.
+	var key := _key("me", mode, period) + "|" + _account.player_id()
+	var cached := _cache.read(key, _clock.call())
+	if cached.get("fresh", false):
+		return _rank_result(cached, true, false)
+	if signed_in:
+		var reply: Dictionary = await _transport.call(HTTPClient.METHOD_POST,
+				_url + "/rest/v1/rpc/my_rank", _headers(),
+				JSON.stringify({"p_mode": mode, "p_period": period}))
+		var json := JSON.new()
+		if reply["status"] == 200 and json.parse(reply["body"]) == OK \
+				and (json.data == null or json.data is Dictionary):
+			_cache.store(key, json.data, _clock.call())
+			return _rank_result(_cache.read(key, _clock.call()), false, false)
+		if reply["status"] == 401:
+			_account.expire()
+	return _rank_result(cached, not cached.is_empty(), true)
+
+
 ## Scores still to send.
 func pending() -> int:
 	return _queue.size()
@@ -109,14 +157,51 @@ func _wait() -> void:
 
 func _send(body: String) -> Dictionary:
 	return await _transport.call(HTTPClient.METHOD_POST, _url + "/functions/v1/submit_score",
-			PackedStringArray(["apikey: " + _anon_key, "Content-Type: application/json",
-			"Authorization: Bearer " + _account.access_token()]), body)
+			_headers(), body)
+
+
+## With the token when there is one.
+func _headers() -> PackedStringArray:
+	var headers := PackedStringArray(["apikey: " + _anon_key, "Content-Type: application/json"])
+	if not _account.access_token().is_empty():
+		headers.append("Authorization: Bearer " + _account.access_token())
+	return headers
 
 
 ## By id: the queue may have dropped its oldest entry while it was being sent.
 func _drop(id: String) -> void:
 	_queue = _queue.filter(func(entry: Dictionary) -> bool: return entry["id"] != id)
 	_write()
+
+
+static func _top_result(cached: Dictionary, from_cache: bool, offline: bool) -> Dictionary:
+	var rows: Array = []
+	if cached.get("value") is Array:
+		for row: Variant in cached["value"]:
+			if row is Dictionary:
+				rows.append(_row(row))
+	return {"ok": not cached.is_empty(), "rows": rows, "cached_at": cached.get("at", 0),
+			"from_cache": from_cache, "offline": offline}
+
+
+## A rank kept under a key, or under the expired key of an accepted score.
+static func _rank_result(cached: Dictionary, from_cache: bool, offline: bool) -> Dictionary:
+	var value: Variant = cached.get("value")
+	return {"ok": not cached.is_empty(), "row": _row(value) if value is Dictionary else null,
+			"cached_at": cached.get("at", 0), "from_cache": from_cache, "offline": offline}
+
+
+## JSON numbers come back as floats.
+static func _row(data: Dictionary) -> Dictionary:
+	var row := data.duplicate()
+	for key in ROW_NUMBERS:
+		if row.has(key):
+			row[key] = int(row[key])
+	return row
+
+
+static func _key(what: String, mode: String, period: String) -> String:
+	return "%s|%s|%s" % [what, mode, period]
 
 
 static func _data(reply: Dictionary) -> Dictionary:

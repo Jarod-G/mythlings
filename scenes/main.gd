@@ -37,6 +37,7 @@ const TEST_BUILD_FEATURE := "test_build"
 const SCORE_FLUSH_SECONDS := 30.0
 ## `_target` while a Well floor is placed or fought.
 const WELL_TARGET := "well"
+const LEADERBOARD_SCENE := preload("res://scenes/leaderboard/leaderboard_screen.tscn")
 const BOSS_SCENE := preload("res://scenes/boss/boss_screen.tscn")
 
 ## Leaves the game, swappable in tests.
@@ -74,6 +75,9 @@ var _campaign: Campaign
 var _target := ""
 var _well: WellScreen
 var _boss: BossScreen
+var _leaderboard: LeaderboardScreen
+## The tab the leaderboards were opened from.
+var _leaderboard_tab := ""
 var _dialogue: DialoguePanel
 var _dialogues: Dialogues
 ## The level just won for the first time, whose lines play once its fight is left.
@@ -170,6 +174,8 @@ func show_tab(tab: String) -> void:
 		_campaign_screen.hide()
 	if _dailies:
 		_dailies.hide()
+	if _leaderboard:
+		_leaderboard.hide()
 	_refresh_progress()
 	_home.close_settings()
 	_home.visible = tab == "home"
@@ -233,6 +239,27 @@ func show_dailies() -> void:
 	_home.hide()
 	_open_day()
 	_dailies.show()
+
+
+## The leaderboard of `mode`, over the tab `from`, under the navigation bar.
+func show_leaderboard(mode: String, from: String) -> void:
+	show_tab(from)
+	if from == "boss":
+		_boss.hide()
+	else:
+		_well.hide()
+	_leaderboard_tab = from
+	if _leaderboard == null:
+		_leaderboard = LEADERBOARD_SCENE.instantiate()
+		add_child(_leaderboard)
+		move_child(_leaderboard, _soon.get_index())
+		_leaderboard.offset_bottom = _soon.offset_bottom
+		_leaderboard.clock = clock
+		_leaderboard.service = scores
+		_leaderboard.back_requested.connect(func() -> void: show_tab(_leaderboard_tab))
+	_leaderboard.show()
+	_leaderboard.show_mode(mode)
+	_audio.attach_buttons(_leaderboard)
 
 
 ## The prototype fight of M1: fixed roster and enemies. Coming back keeps the board.
@@ -319,6 +346,8 @@ func go_back() -> void:
 			_campaign_screen.close_level()
 		else:
 			show_home()
+	elif _leaderboard and _leaderboard.visible:
+		show_tab(_leaderboard_tab)
 	elif _grimoire and _grimoire.visible and _grimoire.is_sheet_open():
 		_grimoire.go_back()
 	elif (_dailies and _dailies.visible) or _soon.visible or (_team and _team.visible) \
@@ -366,6 +395,11 @@ func get_dialogue() -> DialoguePanel:
 ## The campaign level being placed or fought.
 func get_placement_level() -> String:
 	return _target
+
+
+## The leaderboards, or null before the first visit.
+func get_leaderboard() -> LeaderboardScreen:
+	return _leaderboard
 
 
 ## The daily quests screen, hidden until opened from Home.
@@ -550,6 +584,7 @@ func _open_well() -> void:
 		_well.clock = clock
 		_well.setup(DataLoader.new())
 		_well.fight_requested.connect(show_well_placement)
+		_well.leaderboard_requested.connect(show_leaderboard.bind("well", "well"))
 		_audio.attach_buttons(_well)
 	_well.show()
 	_well.show_state(player)
@@ -575,6 +610,7 @@ func _open_boss() -> void:
 		_boss.clock = clock
 		_boss.setup(DataLoader.new())
 		_boss.fight_requested.connect(show_boss_placement)
+		_boss.leaderboard_requested.connect(show_leaderboard.bind("echo", "boss"))
 		_audio.attach_buttons(_boss)
 	_boss.show()
 	_boss.show_state(player)
@@ -716,6 +752,8 @@ func _leave_level_placement() -> void:
 
 
 func _hide_tabs() -> void:
+	if _leaderboard:
+		_leaderboard.hide()
 	if _boss:
 		_boss.hide()
 	if _team:

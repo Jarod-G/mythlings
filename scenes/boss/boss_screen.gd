@@ -6,6 +6,8 @@ extends Control
 
 ## The player wants to place a team against `boss` (ECHO or TITAN).
 signal fight_requested(boss: String)
+## The player wants to see the leaderboards.
+signal leaderboard_requested
 
 const ECHO := "echo"
 const TITAN := "titan"
@@ -25,6 +27,8 @@ var _cards := {}  # boss -> {"info": Label, "button": Button}
 
 func _ready() -> void:
 	_title.text = tr("ui.nav.boss")
+	%LeaderboardButton.text = tr("ui.leaderboard.open")
+	%LeaderboardButton.pressed.connect(func() -> void: leaderboard_requested.emit())
 	_cards = {ECHO: {"info": %EchoInfo, "button": %EchoButton},
 			TITAN: {"info": %TitanInfo, "button": %TitanButton}}
 	for boss: String in _cards:
@@ -74,6 +78,10 @@ func get_info_text(boss: String) -> String:
 
 func get_fight_button(boss: String) -> Button:
 	return _cards[boss]["button"]
+
+
+func get_leaderboard_button() -> Button:
+	return %LeaderboardButton
 
 
 func get_hint_text() -> String:

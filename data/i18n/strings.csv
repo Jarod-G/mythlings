@@ -284,6 +284,23 @@ ui.home.see_quests,Voir les quêtes
 ui.home.locked,Verrouillé
 ui.home.locked_rank,Rang de Conteur %d
 ui.home.locked_chapter,Après le chapitre %d
+ui.leaderboard.title,Classement
+ui.leaderboard.open,Classements
+ui.leaderboard.well,Puits
+ui.leaderboard.echo,Écho
+ui.leaderboard.titan_free,Titan libre
+ui.leaderboard.titan_balanced,Titan équilibré
+ui.leaderboard.anonymous,Joueur anonyme
+ui.leaderboard.power,Puissance %s
+ui.leaderboard.mine,Votre rang : %d / %d · %s
+ui.leaderboard.unranked,Vous n'êtes pas encore classé.
+ui.leaderboard.loading,Chargement…
+ui.leaderboard.empty,Aucun score pour le moment.
+ui.leaderboard.unavailable,Classement indisponible hors ligne.
+ui.leaderboard.offline,Hors ligne
+ui.leaderboard.just_now,Mis à jour à l'instant
+ui.leaderboard.minutes_ago,Mis à jour il y a %d min
+ui.leaderboard.hours_ago,Mis à jour il y a %d h
 ui.mode.campaign,Campagne
 ui.mode.expeditions,Expéditions
 ui.mode.quests,Quêtes du jour

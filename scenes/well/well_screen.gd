@@ -6,6 +6,8 @@ extends Control
 
 ## The player wants to place the team for the current floor.
 signal fight_requested
+## The player wants to see the leaderboards.
+signal leaderboard_requested
 
 ## Current Unix time in seconds, given by the owner.
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
@@ -25,6 +27,8 @@ var _steps: Array[WellStep] = []  # index = floor - 1
 
 func _ready() -> void:
 	_title.text = tr("ui.mode.well")
+	%LeaderboardButton.text = tr("ui.leaderboard.open")
+	%LeaderboardButton.pressed.connect(func() -> void: leaderboard_requested.emit())
 	_fight_button.pressed.connect(func() -> void: fight_requested.emit())
 
 
@@ -86,6 +90,10 @@ func get_scroll() -> ScrollContainer:
 
 func get_hint_text() -> String:
 	return _hint.text
+
+
+func get_leaderboard_button() -> Button:
+	return %LeaderboardButton
 
 
 func get_fight_button() -> Button:
