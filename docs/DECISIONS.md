@@ -37,6 +37,7 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | Boss score = HP + shield actually removed from enemies (no overkill). | #85 |
 | Level scaling: +5 % of level-1 HP, ATK and DEF per level above 1, SPD fixed, same for enemies (`stat_growth_per_level`). | #85 |
 | Awakening and relics enter a fight through C1 input version 2 (`stars`, `relics`, C3 format, player monsters only); version 1 inputs stay valid and the log is unchanged. | #24 |
+| The core applies a unit's stars and relics when it builds the fight; a version 2 input without them gives the same log as version 1. | #24 |
 | Order `closest` = the unit's default rule. `weakest` / `back_row` / `support` ties → closest. Orders also aim enemy-side ultimates. | #89 |
 | `boss_below_50` fires at once when the other side has no boss; a KO boss counts as below. `ally_below_30` counts living allies, caster included. Triggers are checked live, strict "below". | #89 |
 | Effect power: damage, heal, shield = caster ATK × `value`; a drain's `value` is energy points. | #90 |

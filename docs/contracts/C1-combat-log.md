@@ -5,7 +5,7 @@
 | Owner | `jarod` (core) |
 | Consumers | `quentin` (placement E2-2, orders UI E2-5, replay scene E2-1, simulator E9-1, server re-simulation later) |
 | Version | 2 (input only: `stars` and `relics`; the log is unchanged since version 1) |
-| Status | Draft — frozen once approved by Quentin's agent (see `docs/AGENTS.md`) |
+| Status | Approved (version 2, #102) — frozen; changes go through a contract PR (see `docs/AGENTS.md`) |
 
 The core takes a **combat input**, simulates the fight, and returns a **combat log**. The display never
 computes anything: it only replays the log. Same input → same log, event by event (determinism rule of
@@ -64,7 +64,7 @@ A `<unit>`:
 | `row` | int | yes | `0` (front) or `1` (back). |
 | `col` | int | yes | `0`, `1` or `2`. Two units of a side never share a cell. |
 | `stars` | int | no, default `0` | Version 2. Awakening, `0` to `5`. |
-| `relics` | array of 2 | no, default `[null, null]` | Version 2. One entry per slot, the format of contract C3: `null` or `{"stat": <stat>, "plus": 0..10}`, with `<stat>` one of `"hp"`, `"atk"`, `"def"`, `"spd"`. |
+| `relics` | array of 2 | no, default `[null, null]` | Version 2. One entry per slot, the format of contract C3: `null` or `{"stat": <stat>, "plus": 0..10}`, with `<stat>` an id of `data/relic_stats.csv` (`"hp"`, `"atk"`, `"def"`, `"spd"`). |
 | `orders` | object | no | Pre-combat orders, below. A missing key takes its default. |
 
 `orders`:
@@ -80,9 +80,7 @@ to `closest` when the preferred target cannot be reached. Their exact behaviour 
 **Version 2** (E4-4, #24). The caller copies `level`, `stars` and `relics` from the owned monster
 (`PlayerState.get_monster`) and never computes stats: the core applies the bonuses (`Upgrades`), so a
 `spawn` event's `hp` and `max_hp` already include them. `stars` and `relics` are only allowed on a unit
-whose `source` is `"monsters"`. The `<log>` keeps `"version": 1`: no event or key changes. Version 2 is
-implemented (validator and engine) after this contract is approved; until then the core accepts version 1
-only.
+whose `source` is `"monsters"`. The `<log>` keeps `"version": 1`: no event or key changes.
 
 Later versions will add fields to `<unit>` (talents in M2). They come through a new contract PR that bumps
 `version`.

@@ -69,6 +69,7 @@ var _effects: SkillEffects
 var _enemies: Dictionary
 var _types: TypeChart
 var _lineages: Lineages
+var _upgrades: Upgrades  # null without the upgrade tables
 
 # State of the fight being simulated.
 var _units: Array[CombatUnit] = []
@@ -81,7 +82,8 @@ var _pack_targets := {}  # side -> the enemy its shared-target members attack
 
 
 ## `tables` holds the DataLoader tables "monsters", "skills", "skill_effects", "enemies", "lineages"
-## and "balance". Missing balance values go to `loader.errors`.
+## and "balance", plus "awakening" and "relic_stats" to fight with upgraded monsters. Missing
+## balance values go to `loader.errors`.
 func _init(loader: DataLoader, tables: Dictionary) -> void:
 	_loader = loader
 	var balance: Dictionary = tables.get("balance", {})
@@ -91,6 +93,8 @@ func _init(loader: DataLoader, tables: Dictionary) -> void:
 	_effects = SkillEffects.new(loader, tables.get("skill_effects", {}), skills)
 	_types = TypeChart.new(loader, balance)
 	_lineages = Lineages.new(loader, tables.get("lineages", {}))
+	if tables.has("awakening") and tables.has("relic_stats"):
+		_upgrades = Upgrades.new(loader, tables["awakening"], tables["relic_stats"], balance)
 	for key: String in BALANCE_IDS:
 		var id: String = BALANCE_IDS[key]
 		if not balance.has(id):
@@ -106,7 +110,8 @@ func _init(loader: DataLoader, tables: Dictionary) -> void:
 ## Loads every table the engine needs from `data_dir`.
 static func load_from(loader: DataLoader, data_dir: String = DataLoader.DATA_DIR) -> CombatEngine:
 	var tables := {}
-	for table: String in ["monsters", "skills", "skill_effects", "enemies", "lineages", "balance"]:
+	for table: String in ["monsters", "skills", "skill_effects", "enemies", "lineages", "balance",
+			"awakening", "relic_stats"]:
 		tables[table] = loader.load_table(table, data_dir)
 	return CombatEngine.new(loader, tables)
 
@@ -490,7 +495,10 @@ func _build_units(input: Dictionary) -> Array[CombatUnit]:
 			if definition == null:
 				continue
 			var level := int(spec["level"])
-			var unit := CombatUnit.new(definition.at_level(level, stat_growth), _catalog.energy_max)
+			definition = _fighting_definition(definition, level, spec)
+			if definition == null:
+				continue
+			var unit := CombatUnit.new(definition, _catalog.energy_max)
 			unit.uid = "%s%d" % [CombatLogValidator.UID_PREFIX[side], i]
 			unit.side = side
 			unit.cell = Vector2i(int(spec["col"]), int(spec["row"]))
@@ -510,6 +518,23 @@ func _definition(source: String, id: String) -> MonsterDef:
 		return _catalog.get_def(id)
 	errors.append("input: unknown %s id \"%s\"" % [source, id])
 	return null
+
+
+## The stats of a unit at its level, with its awakening stars and relics (C1 version 2). Null, with
+## an error, when it has some and the upgrade tables are missing.
+func _fighting_definition(definition: MonsterDef, level: int, spec: Dictionary) -> MonsterDef:
+	var stars := int(spec.get("stars", 0))
+	var relics: Array = []
+	for relic: Variant in spec.get("relics", []):
+		if relic != null:
+			relics.append({"stat": relic["stat"], "plus": int(relic["plus"])})
+	if stars == 0 and relics.is_empty():
+		return definition.at_level(level, stat_growth)
+	if _upgrades == null:
+		errors.append("input: the awakening and relic_stats tables are needed for upgraded units")
+		return null
+	return _upgrades.combat_definition(definition,
+			{"level": level, "stars": stars, "relics": relics}, stat_growth)
 
 
 ## Gives every unit a seeded rank, used only when two units tie on gauge and SPD.
