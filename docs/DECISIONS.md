@@ -132,6 +132,7 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | Locked modes are dimmed and say "Verrouillé" with the condition. The Boss tab holds Echo and Titan and opens with the first of the two. | #36 |
 | Tabs without a screen yet show a "Bientôt" placeholder; Android back returns from them to Home. | #36 |
 | The sound, music and vibration switches sit behind a "Réglages" button on Home. | #36 |
+| Unlock thresholds are in `mode_unlocks.csv` (`UnlockRules`); an unlisted mode stays locked. Completed chapters are not stored on their own: they are derived from the campaign level stars of C3 v2, once E5-1 defines which levels make a chapter. | #122 |
 
 ## Leaderboards
 
