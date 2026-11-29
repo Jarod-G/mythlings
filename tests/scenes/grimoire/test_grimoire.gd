@@ -165,3 +165,14 @@ func test_targets_fit_the_screen_above_the_navigation_bar() -> void:
 	for button: Button in [sheet.get_passive_button(), sheet.get_ultimate_button()]:
 		assert_gte(button.get_global_rect().size.y, 48.0)
 		assert_lte(button.get_global_rect().end.x, screen.end.x)
+
+
+## A word wider than its cell would be split in two lines.
+func test_no_monster_name_is_split_inside_a_word() -> void:
+	var theme: Theme = load("res://ui/themes/main_theme.tres")
+	var font := theme.default_font
+	var size := theme.get_font_size("font_size", "SmallLabel")
+	var room := GrimoireScreen.CELL_SIZE.x - 2.0 * GrimoireScreen.CELL_MARGIN
+	for id: String in MonsterCatalog.load_from(DataLoader.new()).ids():
+		for word: String in tr("monster.%s.name" % id).split(" "):
+			assert_lte(font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x, room, word)

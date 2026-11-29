@@ -1,17 +1,20 @@
 class_name UiThemeBuilder
 extends RefCounted
-## Builds the game's Godot theme from UiPalette, the pixel font and the Kenney Pixel UI Pack
+## Builds the game's Godot theme from UiPalette, the two pixel fonts and the Kenney Pixel UI Pack
 ## 9-slice textures. `ui/themes/main_theme.tres` is generated from it by
 ## `ui/themes/build_theme.gd` (see ui/themes/README.md): edit this file, not the .tres.
 
 const FONT_PATH := "res://assets/fonts/PixelifySans.ttf"
+const TITLE_FONT_PATH := "res://assets/fonts/Alagard.ttf"
 const PANEL_TEXTURE_PATH := "res://assets/sprites/ui/kenney_panel.png"
 const PANEL_PRESSED_TEXTURE_PATH := "res://assets/sprites/ui/kenney_panel_pressed.png"
 
 ## Font sizes, in virtual pixels (360×640 viewport ≈ dp on a phone). Never below 12.
-const FONT_SIZE_SMALL := 12
+const FONT_SIZE_SMALL := 13
 const FONT_SIZE_DEFAULT := 16
-const FONT_SIZE_TITLE := 24
+## Alagard is crisp at multiples of its grid only.
+const TITLE_FONT_GRID := 16
+const FONT_SIZE_TITLE := 32
 
 ## Pixel sizes of the Kenney 9-slice borders (48×48 textures). The raised texture has
 ## a 3 px drop shadow at the bottom; the pressed one has none.
@@ -43,6 +46,14 @@ static func _add_labels(theme: Theme) -> void:
 	theme.set_color("font_color", "SmallLabel", UiPalette.TEXT_DIM)
 	theme.set_type_variation("TitleLabel", "Label")
 	theme.set_font_size("font_size", "TitleLabel", FONT_SIZE_TITLE)
+	theme.set_font("font", "TitleLabel", _title_font())
+
+
+static func _title_font() -> FontVariation:
+	var font := FontVariation.new()
+	font.base_font = load(TITLE_FONT_PATH)
+	font.fallbacks = [load(FONT_PATH)]
+	return font
 
 
 static func _add_buttons(theme: Theme) -> void:

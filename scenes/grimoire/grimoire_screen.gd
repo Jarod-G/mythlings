@@ -6,6 +6,8 @@ extends Control
 const COLUMNS := 4
 const CELL_SIZE := Vector2(80, 112)
 const NAME_LINES := 3
+## Narrow, so that the longest names fit without splitting a word.
+const CELL_MARGIN := 1
 const PORTRAIT_SIZE := Vector2(48, 48)
 
 ## Current Unix time in seconds, given by the owner.
@@ -126,7 +128,7 @@ func _make_cell(id: String) -> Button:
 	cell.mouse_filter = Control.MOUSE_FILTER_PASS
 	var box := VBoxContainer.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 4)
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, CELL_MARGIN)
 	cell.add_child(box)
 	var portrait := MonsterPortrait.new()
 	portrait.custom_minimum_size = PORTRAIT_SIZE

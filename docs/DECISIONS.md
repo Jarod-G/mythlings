@@ -258,6 +258,13 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | A basic attack pops "Attaque" (small, dim), an ultimate its skill name (big, yellow). Numbers: "-12" damage (red and bigger for ultimates and super-effective hits), "+12" green heal, "[12]" blue shield; nothing for 0. | #183 |
 | Popups live in a layer over the replay, rise and fade in 1 s at x1, and spread around a unit; unit views are 96 px wide and cut a long status text. | #183 |
 
+## Fonts
+
+| Decision | Source |
+| --- | --- |
+| Pixelify Sans stays for body text: gray antialiasing and light hinting render it evenly, so the Silver fallback is not used. | #201 |
+| Smallest text is 13 px (fight popups included); titles are Alagard at 32 px, long ones on two lines. | #201 |
+
 ## Test build updates
 
 | Decision | Source |
