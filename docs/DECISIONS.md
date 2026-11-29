@@ -144,6 +144,16 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | The sound, music and vibration switches sit behind a "Réglages" button on Home. | #36 |
 | Unlock thresholds are in `mode_unlocks.csv` (`UnlockRules`); an unlisted mode stays locked. Completed chapters are not stored on their own: they are derived from the campaign level stars of C3 v2, once E5-1 defines which levels make a chapter. | #122 |
 
+## Grimoire
+
+| Decision | Source |
+| --- | --- |
+| Monsters are listed by element, then rarity. Names always show, owned or not. | #37 |
+| A monster not owned shows its silhouette, element, rarity, lineage, role and Thread of Fate; stats, skills and Grimoire text stay hidden. | #37 |
+| Stats on a sheet are the monster's current ones (level, awakening, relics, stat talents), computed by the core in fight order. | #37 |
+| A skill's description shows when its button is held; a monster without a Grimoire text yet shows a blank page line. | #37 |
+| Numbers are exact below 10 000, then rounded to one decimal with k, M, B. | #37 |
+
 ## Leaderboards
 
 | Decision | Source |

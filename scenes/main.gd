@@ -10,6 +10,7 @@ extends Control
 
 const PLACEMENT_SCENE := preload("res://scenes/placement/placement_screen.tscn")
 const FIGHT_SCENE := preload("res://scenes/fight/fight_screen.tscn")
+const GRIMOIRE_SCENE := preload("res://scenes/grimoire/grimoire_screen.tscn")
 
 ## Leaves the game, swappable in tests.
 var quit_app: Callable = func() -> void: get_tree().quit()
@@ -29,6 +30,7 @@ var _expeditions: Expeditions
 var _catalog: MonsterCatalog
 ## The time the shown expedition gains were computed at: collecting gives exactly those.
 var _gains_time := 0
+var _grimoire: GrimoireScreen
 
 @onready var _home: HomeScreen = %Home
 @onready var _soon: Control = %Soon
@@ -83,7 +85,7 @@ func show_home() -> void:
 	show_tab("home")
 
 
-## Shows a tab of the navigation bar. Only home has its screen so far.
+## Shows a tab of the navigation bar. Home and the Grimoire have their screen so far.
 func show_tab(tab: String) -> void:
 	_close_fight()
 	if _placement:
@@ -91,7 +93,11 @@ func show_tab(tab: String) -> void:
 	_refresh_progress()
 	_home.close_settings()
 	_home.visible = tab == "home"
-	_soon.visible = tab != "home"
+	_soon.visible = not tab in ["home", "grimoire"]
+	if tab == "grimoire":
+		_open_grimoire()
+	elif _grimoire:
+		_grimoire.hide()
 	_soon_label.text = "%s\n%s" % [tr("ui.nav.%s" % tab), tr("ui.home.soon")]
 	_nav.set_current(tab)
 	_nav.show()
@@ -160,7 +166,9 @@ func go_back() -> void:
 			_placement.deselect()
 		else:
 			show_home()
-	elif _soon.visible:
+	elif _grimoire and _grimoire.visible and _grimoire.is_sheet_open():
+		_grimoire.close_sheet()
+	elif _soon.visible or (_grimoire and _grimoire.visible):
 		show_home()
 	elif _home.is_settings_open():
 		_home.close_settings()
@@ -178,6 +186,11 @@ func get_home() -> HomeScreen:
 
 func get_nav_bar() -> NavBar:
 	return _nav
+
+
+## The Grimoire, or null before the first visit.
+func get_grimoire() -> GrimoireScreen:
+	return _grimoire
 
 
 ## The placement screen, or null before the first visit.
@@ -239,7 +252,22 @@ func _refresh_progress() -> void:
 			else tr("ui.nav.locked_rank") % ModeUnlocks.required_rank("echo"))
 
 
+func _open_grimoire() -> void:
+	if _grimoire == null:
+		_grimoire = GRIMOIRE_SCENE.instantiate()
+		add_child(_grimoire)
+		# Under the navigation bar and above nothing else of this scene.
+		move_child(_grimoire, _soon.get_index())
+		_grimoire.offset_bottom = _soon.offset_bottom
+		_grimoire.setup(DataLoader.new())
+		_audio.attach_buttons(_grimoire)
+	_grimoire.show_state(player)
+	_grimoire.show()
+
+
 func _hide_tabs() -> void:
+	if _grimoire:
+		_grimoire.hide()
 	_home.hide()
 	_soon.hide()
 	_nav.hide()
