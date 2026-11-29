@@ -29,7 +29,8 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `progression/upgrades.gd` | `Upgrades` | Awakening and relic costs; a monster's stats with level, stars and relics. |
 | `progression/talents.gd` | `Talents` | Talent options per role, tier unlocks and costs, their stat and unit bonuses. |
 | `capture/capture_rules.gd` | `CaptureRules` | Capture rates, guarantees, duplicate fragments. |
-| `save/`, `net/`, `offline/` | — | Owner: quentin. Save file, Supabase client, expeditions (not built yet). |
+| `save/game_save.gd` | `GameSave` | Owner: quentin. Encrypted local save of a `PlayerState` (C3 §5): saves on every change, backup copy, recovery. |
+| `net/`, `offline/` | — | Owner: quentin. Supabase client, expeditions (not built yet). |
 
 ## Data (`data/`, owner: jarod)
 
