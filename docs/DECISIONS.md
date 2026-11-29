@@ -95,3 +95,11 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | --- | --- |
 | Daily Echo keeps the best of its 3 attempts. | Human, #6 |
 | Tie-break "fewest attempts" = attempts used up to and including the best score. | Human, #6 |
+
+## Screens
+
+| Decision | Source |
+| --- | --- |
+| The result screen appears 1 s after the last event, so the final KO stays visible; outcome texts reuse the `ui.combat.result.*` keys. | #17 |
+| "Skip to result" shows on a replay only after that fight was won on the same screen; a new input resets it. Keeping it across sessions belongs to the save (M2). | #17 |
+

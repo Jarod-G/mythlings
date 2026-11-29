@@ -1,0 +1,88 @@
+class_name FightScreen
+extends Control
+## One fight, end to end (E2-1, E2-4): the core simulates a C1 input, the replay scene plays the
+## log, then the result screen offers to replay the same input. No game logic here: the outcome
+## is whatever CombatEngine returns.
+
+## Time the last events stay visible before the result screen covers them.
+@export var result_delay := 1.0
+
+var _engine: CombatEngine
+var _input: Dictionary
+var _elements := {}
+var _log: Dictionary
+var _already_won := false
+var _run := 0  # invalidates a pending result when the fight restarts
+
+@onready var _replay: CombatReplay = %CombatReplay
+@onready var _result: ResultScreen = %ResultScreen
+
+
+func _ready() -> void:
+	_replay.finished.connect(_on_replay_finished)
+	_result.replay_requested.connect(play)
+
+
+## Starts the fight of a C1 `input`. `engine` and `elements` (monster_id -> element id) come from
+## the data tables; both are built by FightScreen.load_engine / load_elements. Returns false when
+## the core refuses the input.
+func start(input: Dictionary, engine: CombatEngine, elements: Dictionary = {}) -> bool:
+	_engine = engine
+	_input = input.duplicate(true)
+	_elements = elements
+	_already_won = false
+	return play()
+
+
+## Simulates the current input again and replays it. "Skip to result" shows once the fight was won
+## (GDD §5).
+func play() -> bool:
+	if _engine == null:
+		return false
+	var combat_log := _engine.simulate(_input)
+	if combat_log.is_empty():
+		push_error("FightScreen: %s" % "; ".join(_engine.errors))
+		return false
+	_run += 1
+	_log = combat_log
+	_result.hide()
+	_replay.setup(_log, _elements, _already_won)
+	return true
+
+
+func get_log() -> Dictionary:
+	return _log
+
+
+func get_replay() -> CombatReplay:
+	return _replay
+
+
+func get_result_screen() -> ResultScreen:
+	return _result
+
+
+static func load_engine() -> CombatEngine:
+	return CombatEngine.load_from(DataLoader.new())
+
+
+## monster_id -> element id, for every monster and enemy of the data tables.
+static func load_elements() -> Dictionary:
+	var loader := DataLoader.new()
+	var elements := {}
+	for table: String in ["monsters", "enemies"]:
+		var rows := loader.load_table(table)
+		for id: String in rows:
+			elements[id] = rows[id]["element"]
+	return elements
+
+
+func _on_replay_finished(end_event: Dictionary) -> void:
+	if end_event.get("winner", "") == "player":
+		_already_won = true
+	var run := _run
+	if result_delay > 0.0:
+		await get_tree().create_timer(result_delay).timeout
+		if run != _run:
+			return
+	_result.show_result(end_event)
