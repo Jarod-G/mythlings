@@ -1,0 +1,4 @@
+id,minutes_per_day,collections_per_day,target_min_days,target_max_days
+regular,90,3,75,105
+casual,45,2,120,150
+light,20,1,210,240

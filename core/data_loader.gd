@@ -67,6 +67,13 @@ const SCHEMAS := {
 		"row": TYPE_INT,
 		"col": TYPE_INT,
 	},
+	"sim_profiles": {
+		"id": TYPE_STRING,
+		"minutes_per_day": TYPE_INT,
+		"collections_per_day": TYPE_INT,
+		"target_min_days": TYPE_INT,
+		"target_max_days": TYPE_INT,
+	},
 	"mode_unlocks": {
 		"id": TYPE_STRING,
 		"rank": TYPE_INT,
