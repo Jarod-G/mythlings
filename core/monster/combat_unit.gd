@@ -8,6 +8,16 @@ var max_hp: int
 var hp: int
 var energy := 0
 var max_energy: int
+var shield := 0
+
+## Set by CombatEngine for a fight: C1 uid (`p0`…`e4`), side, cell `Vector2i(col, row)` (Grid),
+## input level, action gauge points, and the seeded tie-break rank (lower acts first).
+var uid := ""
+var side := ""
+var cell := Vector2i(-1, -1)
+var level := 1
+var gauge := 0
+var tie_rank := 0
 
 
 ## `max_energy` is the energy needed for the ultimate, read from data (MonsterCatalog.energy_max).
@@ -42,3 +52,8 @@ func heal(amount: int) -> int:
 func add_energy(delta: int) -> int:
 	energy = clampi(energy + delta, 0, max_energy)
 	return energy
+
+
+## C1 unit reference: `{"uid", "side", "row", "col"}`.
+func ref() -> Dictionary:
+	return {"uid": uid, "side": side, "row": cell.y, "col": cell.x}

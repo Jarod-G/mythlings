@@ -1,0 +1,15 @@
+id,kind,side,shape
+blade_a_passive,passive,ally,self
+blade_a_ultimate,ultimate,enemy,line
+guard_b_passive,passive,ally,self
+guard_b_ultimate,ultimate,ally,all
+stalker_c_passive,passive,ally,self
+stalker_c_ultimate,ultimate,enemy,single
+support_d_passive,passive,ally,self
+support_d_ultimate,ultimate,ally,adjacent
+arc_e_passive,passive,ally,self
+arc_e_ultimate,ultimate,enemy,cross
+twin_passive,passive,ally,self
+twin_ultimate,ultimate,enemy,single
+wall_passive,passive,ally,self
+wall_ultimate,ultimate,ally,self

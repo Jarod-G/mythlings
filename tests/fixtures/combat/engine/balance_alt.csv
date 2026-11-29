@@ -1,0 +1,16 @@
+id,value,description
+budget_weight_hp,0.1,Power budget weight of one HP point.
+budget_weight_atk,1,Power budget weight of one ATK point.
+budget_weight_def,1.5,Power budget weight of one DEF point.
+budget_weight_spd,2,Power budget weight of one SPD point.
+type_advantage_multiplier,1.25,Advantage multiplier.
+type_disadvantage_multiplier,0.8,Disadvantage multiplier.
+combat_tick,0.1,Simulated seconds per tick.
+action_gauge_size,100,Gauge points needed to act.
+damage_defense_constant,300,K in ATK x K / (K + DEF).
+damage_min,1,Smallest damage of a hit.
+energy_max,50,Energy needed for the ultimate.
+energy_per_basic_attack,30,Energy gained by a basic attack.
+energy_per_hit_taken,5,Energy gained when hit.
+combat_time_limit,5,Max simulated seconds.
+stat_growth_per_level,0.1,HP ATK DEF gained per level above 1.
