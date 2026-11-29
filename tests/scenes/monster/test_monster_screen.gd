@@ -157,9 +157,18 @@ func test_targets_are_big_apart_and_above_the_navigation_bar() -> void:
 	await _open()
 	var screen := Rect2(_main.global_position, Vector2(360, 640))
 	var nav: Rect2 = _main.get_nav_bar().get_global_rect()
-	var previous_end := -INF
-	for button: Button in [_screen.get_back_button(), _screen.get_awaken_button(),
-			_screen.get_level_button()]:
+	var links: Array[Button] = [_screen.get_back_button(), _screen.get_relics_button(),
+			_screen.get_talents_button()]
+	var previous_right := -INF
+	for button in links:
+		var rect := button.get_global_rect()
+		assert_true(screen.encloses(rect), button.text)
+		assert_gte(rect.size.x, 48.0, button.text)
+		assert_gte(rect.size.y, 48.0, button.text)
+		assert_gte(rect.position.x - previous_right, 8.0, button.text)
+		previous_right = rect.end.x
+	var previous_end := links[0].get_global_rect().end.y
+	for button: Button in [_screen.get_awaken_button(), _screen.get_level_button()]:
 		var rect := button.get_global_rect()
 		assert_true(screen.encloses(rect), button.text)
 		assert_gte(rect.size.y, 48.0, button.text)

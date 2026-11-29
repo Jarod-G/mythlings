@@ -117,6 +117,28 @@ ui.monster.essences,Essences %s
 ui.monster.hold,Maintenez un bouton pour valider.
 ui.monster.done,C'est fait !
 ui.monster.back,Retour
+ui.monster.relics,Reliques
+ui.monster.talents,Talents
+ui.monster.stat_hp,PV
+ui.monster.stat_atk,ATQ
+ui.monster.stat_def,DÉF
+ui.monster.stat_spd,VIT
+ui.monster.slot,Relique %d
+ui.monster.slot_empty,Emplacement vide : choisissez une statistique.
+ui.monster.relic,%s +%d
+ui.monster.bonus,Bonus : +%s %%
+ui.monster.bonus_next,"Bonus : +%s %% (ensuite : +%s %%)"
+ui.monster.gold_have,Or : %s
+ui.monster.forge,Forger : %s or
+ui.monster.reforge,Reforger : %s or
+ui.monster.upgrade,Améliorer : %s or
+ui.monster.upgrade_none,Améliorer
+ui.monster.upgrade_max,Au maximum
+ui.monster.tier,Palier %d
+ui.monster.tier_level,Niveau %d requis
+ui.monster.percent,%s %%
+ui.monster.chosen,choisi
+ui.monster.already,Ce talent est déjà choisi.
 ui.nav.home,Accueil
 ui.nav.team,Équipe
 ui.nav.grimoire,Grimoire

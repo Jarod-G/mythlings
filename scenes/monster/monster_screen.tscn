@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://scenes/monster/monster_screen.gd" id="1_screen"]
 [ext_resource type="Script" path="res://ui/components/monster_portrait.gd" id="2_portrait"]
 [ext_resource type="Script" path="res://ui/components/long_press_button.gd" id="3_hold"]
+[ext_resource type="PackedScene" path="res://scenes/monster/relic_panel.tscn" id="4_relics"]
+[ext_resource type="PackedScene" path="res://scenes/monster/talent_panel.tscn" id="5_talents"]
 
 [node name="MonsterScreen" type="PanelContainer"]
 anchors_preset = 15
@@ -72,11 +74,27 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="BackButton" type="Button" parent="Layout"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(200, 48)
+[node name="Links" type="HBoxContainer" parent="Layout"]
 layout_mode = 2
-size_flags_horizontal = 4
+theme_override_constants/separation = 8
+
+[node name="BackButton" type="Button" parent="Layout/Links"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="RelicsButton" type="Button" parent="Layout/Links"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="TalentsButton" type="Button" parent="Layout/Links"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+size_flags_horizontal = 3
 
 [node name="AwakenButton" type="Button" parent="Layout"]
 unique_name_in_owner = true
@@ -92,3 +110,13 @@ layout_mode = 2
 size_flags_horizontal = 4
 theme_type_variation = &"PrimaryButton"
 script = ExtResource("3_hold")
+
+[node name="Relics" parent="." instance=ExtResource("4_relics")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="TalentChoices" parent="." instance=ExtResource("5_talents")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2

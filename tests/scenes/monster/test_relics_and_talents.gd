@@ -1,0 +1,234 @@
+extends GutTest
+## E7-6: relic slots and talent tiers on the monster screen, by long press, through the core.
+
+const MAIN := "res://scenes/main.tscn"
+const NOW := 1796083200
+const ID := "ember_fox"  # a flame blade
+
+var _main: Control
+var _grimoire: GrimoireScreen
+var _screen: MonsterScreen
+var _state: PlayerState
+var _upgrades: Upgrades
+var _talents: Talents
+var _quits := 0
+
+
+func before_all() -> void:
+	var loader := DataLoader.new()
+	_upgrades = Upgrades.load_from(loader)
+	_talents = Talents.load_from(loader)
+
+
+func before_each() -> void:
+	_quits = 0
+
+
+func _open(relics: Array = [null, null], gold := 100000, level := 30, essences := 500,
+		talents: Array = [null, null, null]) -> void:
+	var data := PlayerState.new_game(NOW).to_dict()
+	data["storyteller"]["rank"] = 40
+	data["currencies"]["gold"] = gold
+	data["currencies"]["essences"]["flame"] = essences
+	data["monsters"][ID] = {"level": level, "xp": 0, "stars": 0, "relics": relics,
+			"talents": talents, "obtained_at": NOW}
+	_state = PlayerState.from_dict(data)
+	assert_not_null(_state)
+	_main = load(MAIN).instantiate()
+	_main.player = _state
+	_main.clock = func() -> int: return NOW
+	_main.quit_app = func() -> void: _quits += 1
+	var frame := Control.new()
+	frame.size = Vector2(360, 640)
+	add_child_autofree(frame)
+	frame.add_child(_main)
+	_main.get_nav_bar().get_tab_button("grimoire").pressed.emit()
+	_grimoire = _main.get_grimoire()
+	_grimoire.get_cell(ID).pressed.emit()
+	_grimoire.get_sheet().get_upgrade_button().pressed.emit()
+	_screen = _grimoire.get_upgrade_screen()
+	await wait_process_frames(3)
+
+
+func _relics() -> RelicPanel:
+	_screen.get_relics_button().pressed.emit()
+	await wait_process_frames(2)
+	return _screen.get_relic_panel()
+
+
+func _talent_choices() -> TalentPanel:
+	_screen.get_talents_button().pressed.emit()
+	await wait_process_frames(2)
+	return _screen.get_talent_panel()
+
+
+func _back() -> void:
+	_main.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+
+
+func test_an_empty_slot_forges_the_chosen_stat() -> void:
+	await _open()
+	var panel: RelicPanel = await _relics()
+	assert_true(panel.visible)
+	assert_eq(panel.get_relic_text(), "Emplacement vide : choisissez une statistique.")
+	assert_eq(panel.get_gold_text(), "Or : 100k")
+	assert_eq(panel.get_forge_button().text, "Forger : %d or" % _upgrades.forge_gold())
+	assert_true(panel.get_upgrade_button().disabled)
+	panel.get_stat_button("atk").pressed.emit()
+	panel.get_forge_button().long_pressed.emit()
+	assert_eq(_state.get_monster(ID)["relics"], [{"stat": "atk", "plus": 0}, null])
+	assert_eq(_state.get_currency("gold"), 100000 - _upgrades.forge_gold())
+	assert_eq(panel.get_relic_text(), "ATQ +0\nBonus : +5 % (ensuite : +6.5 %)")
+
+
+func test_upgrading_a_relic() -> void:
+	await _open([null, {"stat": "hp", "plus": 3}])
+	var panel: RelicPanel = await _relics()
+	panel.get_slot_button(1).pressed.emit()
+	assert_eq(panel.get_relic_text(), "PV +3\nBonus : +9.5 % (ensuite : +11 %)")
+	assert_eq(panel.get_upgrade_button().text, "Améliorer : %d or" % _upgrades.upgrade_gold(3))
+	var gold := _state.get_currency("gold")
+	panel.get_upgrade_button().long_pressed.emit()
+	assert_eq(_state.get_monster(ID)["relics"][1], {"stat": "hp", "plus": 4})
+	assert_eq(_state.get_currency("gold"), gold - _upgrades.upgrade_gold(3))
+
+
+func test_reforging_needs_another_stat() -> void:
+	await _open([{"stat": "hp", "plus": 3}, null])
+	var panel: RelicPanel = await _relics()
+	assert_true(panel.get_stat_button("hp").button_pressed)
+	assert_true(panel.get_forge_button().disabled, "same stat")
+	panel.get_stat_button("spd").pressed.emit()
+	assert_eq(panel.get_forge_button().text, "Reforger : %d or" % _upgrades.forge_gold())
+	panel.get_forge_button().long_pressed.emit()
+	assert_eq(_state.get_monster(ID)["relics"][0], {"stat": "spd", "plus": 3})
+
+
+func test_a_full_relic_and_an_empty_purse() -> void:
+	await _open([{"stat": "atk", "plus": 10}, null], 0)
+	var panel: RelicPanel = await _relics()
+	assert_eq(panel.get_upgrade_button().text, "Au maximum")
+	assert_true(panel.get_upgrade_button().disabled)
+	panel.get_stat_button("hp").pressed.emit()
+	assert_true(panel.get_forge_button().disabled)
+
+
+func test_a_tap_never_spends() -> void:
+	await _open([{"stat": "atk", "plus": 1}, null])
+	var panel: RelicPanel = await _relics()
+	var before := _state.to_dict()
+	var button := panel.get_upgrade_button()
+	button.button_down.emit()
+	button.button_up.emit()
+	button.pressed.emit()
+	assert_eq(_state.to_dict(), before)
+	assert_eq(panel.get_message_text(), "Maintenez un bouton pour valider.")
+
+
+func test_a_tier_offers_three_talents_with_its_price() -> void:
+	await _open([null, null], 0, 30, 45)
+	var panel: TalentPanel = await _talent_choices()
+	assert_eq(panel.get_tier(), 1)
+	assert_eq(panel.get_option_ids(), _talents.options("blade", 1))
+	assert_eq(panel.get_cost_text(), "Niveau 10 requis\nEssences Flamme : 45 / 30")
+	assert_eq(panel.get_option_button("blade_t1_atk").text,
+			"Férocité +8 %\nAugmente l'attaque.")
+
+
+func test_holding_a_talent_chooses_it() -> void:
+	await _open()
+	var panel: TalentPanel = await _talent_choices()
+	panel.get_option_button("blade_t1_atk").long_pressed.emit()
+	assert_eq(_state.get_monster(ID)["talents"], ["blade_t1_atk", null, null])
+	assert_eq(_state.get_essence("flame"), 470)
+	var chosen := panel.get_option_button("blade_t1_atk")
+	assert_string_contains(chosen.text, "choisi")
+	assert_false(chosen.disabled)
+	chosen.long_pressed.emit()
+	assert_eq(_state.get_essence("flame"), 470, "choosing it again costs nothing")
+	assert_eq(panel.get_message_text(), "Ce talent est déjà choisi.")
+	panel.get_option_button("blade_t1_hp").long_pressed.emit()
+	assert_eq(_state.get_monster(ID)["talents"][0], "blade_t1_hp")
+	assert_eq(_state.get_essence("flame"), 440, "a change pays the tier again")
+
+
+func test_it_opens_on_the_first_free_tier() -> void:
+	await _open([null, null], 0, 30, 500, ["blade_t1_atk", null, null])
+	var panel: TalentPanel = await _talent_choices()
+	assert_eq(panel.get_tier(), 2)
+	assert_eq(panel.get_option_button("blade_t2_start_energy").text.get_slice("\n", 0), "Élan +15")
+	assert_eq(panel.get_option_button("blade_t2_first_ultimate_discount").text.get_slice("\n", 0),
+			"Impatience -15 %")
+
+
+func test_only_the_selected_choice_is_marked() -> void:
+	await _open([null, null], 0, 30, 500, ["blade_t1_atk", null, null])
+	var panel: TalentPanel = await _talent_choices()
+	panel.select_tier(1)
+	for tier in range(1, 4):
+		assert_eq(panel.get_tier_button(tier).button_pressed, tier == 1, "tier %d" % tier)
+
+
+func test_a_locked_tier_is_shown_but_disabled() -> void:
+	await _open()
+	var panel: TalentPanel = await _talent_choices()
+	panel.get_tier_button(3).pressed.emit()
+	assert_string_starts_with(panel.get_cost_text(), "Niveau 40 requis")
+	for id in panel.get_option_ids():
+		assert_true(panel.get_option_button(id).disabled, id)
+	assert_eq(panel.get_option_button("blade_t3_cancel_first_hit").text.get_slice("\n", 0),
+			"Esquive")
+
+
+func test_the_screens_below_follow() -> void:
+	await _open()
+	var stats := _screen.get_stats_text()
+	var panel: TalentPanel = await _talent_choices()
+	panel.get_option_button("blade_t1_atk").long_pressed.emit()
+	assert_ne(_screen.get_stats_text(), stats)
+	assert_eq(_grimoire.get_sheet().get_stats_text(), _screen.get_stats_text())
+	assert_true(panel.visible)
+
+
+func test_back_closes_one_screen_at_a_time() -> void:
+	await _open()
+	var panel: RelicPanel = await _relics()
+	_back()
+	assert_false(panel.visible)
+	assert_true(_screen.visible)
+	_back()
+	assert_false(_screen.visible)
+	assert_true(_grimoire.is_sheet_open())
+	assert_eq(_quits, 0)
+
+
+func test_targets_fit_above_the_navigation_bar() -> void:
+	await _open([{"stat": "hp", "plus": 3}, null])
+	var screen := Rect2(_main.global_position, Vector2(360, 640))
+	var nav: Rect2 = _main.get_nav_bar().get_global_rect()
+	var relics: RelicPanel = await _relics()
+	var buttons: Array[Button] = [relics.get_slot_button(0), relics.get_slot_button(1),
+			relics.get_back_button(), relics.get_forge_button(), relics.get_upgrade_button()]
+	for stat in Upgrades.RELIC_STATS:
+		buttons.append(relics.get_stat_button(stat))
+	_assert_targets(buttons, screen, nav)
+	relics.hide()
+	var talents: TalentPanel = await _talent_choices()
+	buttons = [talents.get_back_button()]
+	for tier in range(1, 4):
+		buttons.append(talents.get_tier_button(tier))
+	for id in talents.get_option_ids():
+		buttons.append(talents.get_option_button(id))
+	_assert_targets(buttons, screen, nav)
+
+
+func _assert_targets(buttons: Array[Button], screen: Rect2, nav: Rect2) -> void:
+	for i in buttons.size():
+		var rect := buttons[i].get_global_rect()
+		assert_true(screen.encloses(rect), buttons[i].text)
+		assert_lte(rect.end.y, nav.position.y, buttons[i].text)
+		assert_gte(rect.size.x, 48.0, buttons[i].text)
+		assert_gte(rect.size.y, 48.0, buttons[i].text)
+		for j in range(i + 1, buttons.size()):
+			assert_false(rect.grow(7.9).intersects(buttons[j].get_global_rect()),
+					"%s / %s" % [buttons[i].text, buttons[j].text])
