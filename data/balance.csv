@@ -23,3 +23,5 @@ energy_per_hit_taken,10,Energy gained by a unit that takes a hit (GDD 5).
 damage_defense_constant,300,K in damage = ATK x K / (K + DEF) x type multiplier (proposal on #9).
 damage_min,1,Smallest damage of a hit (proposal on #9).
 stat_growth_per_level,0.05,HP; ATK and DEF gained per level above 1 as a share of the level 1 stat (decision on #9).
+ultimate_boss_hp_threshold,0.5,Order boss_below_50: boss HP share under which the ultimate fires (GDD 5).
+ultimate_ally_hp_threshold,0.3,Order ally_below_30: ally HP share under which the ultimate fires (GDD 5).

@@ -12,7 +12,10 @@ extends RefCounted
 ##   next action.
 ## - The fight stops at `combat_time_limit`: a defeat in tower mode, the end of scoring in boss mode.
 ##
-## Out of scope here: skill effects (E1-6) and pre-combat orders (E1-5). Until E1-6, an ultimate
+## Pre-combat orders (CombatOrders) choose the target, and can hold a full ultimate until its
+## trigger is true; a unit holding one keeps attacking.
+##
+## Out of scope here: skill effects (E1-6). Until E1-6, an ultimate
 ## aimed at enemies deals one basic hit to every unit of its area (C2 shape), and an ultimate aimed
 ## at allies has no effect yet. A level scales HP, ATK and DEF
 ## (`stat_growth_per_level`), never SPD.
@@ -26,8 +29,9 @@ const BALANCE_IDS := {
 	"defense_constant": "damage_defense_constant",
 	"damage_min": "damage_min",
 	"stat_growth": "stat_growth_per_level",
+	"boss_threshold": "ultimate_boss_hp_threshold",
+	"ally_threshold": "ultimate_ally_hp_threshold",
 }
-const STALKER_ROLE := "stalker"
 const OFFENSIVE_SIDE := "enemy"
 const TIME_DECIMALS := 0.0001
 
@@ -43,6 +47,8 @@ var energy_hit := 0
 var defense_constant := 0.0
 var damage_min := 0
 var stat_growth := 0.0
+var boss_threshold := 0.0
+var ally_threshold := 0.0
 
 var _loader: DataLoader
 var _catalog: MonsterCatalog
@@ -154,7 +160,7 @@ func _cast_ready_ultimates() -> bool:
 	while true:
 		var ready: Array[CombatUnit] = []
 		for unit in _living(""):
-			if unit.definition.has_ultimate() and unit.is_energy_full():
+			if unit.definition.has_ultimate() and unit.is_energy_full() and _order_allows_ultimate(unit):
 				ready.append(unit)
 		if ready.is_empty():
 			return false
@@ -191,18 +197,14 @@ func _ultimate(caster: CombatUnit) -> void:
 		_death(target, caster)
 
 
-## Melee rule for everyone, Stalker rule for Stalkers (Grid, human decisions on #8).
+## The target order of the attacker, within the targeting rules (CombatOrders, Grid).
 func _basic_target(attacker: CombatUnit) -> CombatUnit:
-	var foes := _living(_other(attacker.side))
-	var cell: Vector2i
-	if attacker.definition.role == STALKER_ROLE:
-		var hp := {}
-		for foe in foes:
-			hp[foe.cell] = foe.hp
-		cell = Grid.stalker_target(hp)
-	else:
-		cell = Grid.melee_target(attacker.cell, _cells(foes), false)
-	return _at(foes, cell)
+	return CombatOrders.pick_target(attacker, _living(_other(attacker.side)))
+
+
+func _order_allows_ultimate(caster: CombatUnit) -> bool:
+	return CombatOrders.allows_ultimate(caster, _side(caster.side), _side(_other(caster.side)),
+			boss_threshold, ally_threshold)
 
 
 ## Deals one hit: ATK × K / (K + DEF) × type chart, at least `damage_min`; the shield absorbs
@@ -270,6 +272,9 @@ func _build_units(input: Dictionary) -> Array[CombatUnit]:
 			unit.side = side
 			unit.cell = Vector2i(int(spec["col"]), int(spec["row"]))
 			unit.level = level
+			var orders: Dictionary = spec.get("orders", {})
+			unit.target_order = orders.get("target", CombatOrders.CLOSEST)
+			unit.ultimate_order = orders.get("ultimate", CombatOrders.ASAP)
 			units.append(unit)
 	return units
 
@@ -317,6 +322,15 @@ func _living(side: String) -> Array[CombatUnit]:
 	var result: Array[CombatUnit] = []
 	for unit in _units:
 		if unit.is_alive() and (side == "" or unit.side == side):
+			result.append(unit)
+	return result
+
+
+## Every unit of `side`, KO included.
+func _side(side: String) -> Array[CombatUnit]:
+	var result: Array[CombatUnit] = []
+	for unit in _units:
+		if unit.side == side:
 			result.append(unit)
 	return result
 
