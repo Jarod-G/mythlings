@@ -2,7 +2,8 @@ class_name ResultScreen
 extends Control
 ## Fight result (E2-4): victory, defeat or time up, read from the C1 `end` event, the main "Edit
 ## team" button (E2-6), bottom center, and above it the secondary "Replay" and "Home" buttons.
-## Display only; rewards come in M2.
+## Between the outcome and the buttons, the gains of the fight (E5-11) or a hint after a defeat.
+## Display only.
 
 signal replay_requested
 signal home_requested
@@ -15,9 +16,17 @@ signal next_requested
 @onready var _home_button: Button = %HomeButton
 @onready var _edit_team_button: Button = %EditTeamButton
 @onready var _next_button: Button = %NextButton
+@onready var _gains: VBoxContainer = %Gains
+@onready var _hint: Label = %Hint
+
+var _rewards := RewardList.new()
+## A defeat in a mode with rewards shows the hint.
+var _has_rewards := false
 
 
 func _ready() -> void:
+	_gains.add_child(_rewards)
+	_hint.text = tr("ui.reward.defeat_hint")
 	_replay_button.text = tr("ui.result.replay")
 	_replay_button.pressed.connect(func() -> void: replay_requested.emit())
 	_home_button.text = tr("ui.result.home")
@@ -40,7 +49,11 @@ func offer_campaign(next_label: String) -> void:
 ## Shows the outcome of `end_event`, the last event of a C1 log.
 func show_result(end_event: Dictionary) -> void:
 	_outcome_label.text = tr(CombatReplay.RESULT_KEYS.get(end_event.get("winner", ""), ""))
-	show()
+	if not visible:
+		_hint.visible = _has_rewards and _rewards.get_child_count() == 0 \
+				and end_event.get("winner", "") == "enemy"
+		show()
+		_rewards.play()
 
 
 func get_outcome_text() -> String:
@@ -53,6 +66,25 @@ func get_replay_button() -> Button:
 
 func get_home_button() -> Button:
 	return _home_button
+
+
+## The gains of this fight (`RewardSummary` entries), shown with the result; `speed` is the
+## replay speed they follow.
+func set_rewards(entries: Array) -> void:
+	_has_rewards = true
+	_rewards.show_entries(entries)
+
+
+func set_reward_speed(speed: float) -> void:
+	_rewards.speed = speed
+
+
+func get_rewards() -> RewardList:
+	return _rewards
+
+
+func get_hint_text() -> String:
+	return _hint.text if _hint.visible else ""
 
 
 func get_next_button() -> Button:

@@ -100,4 +100,5 @@ func _on_replay_finished(end_event: Dictionary) -> void:
 ## Shows the result of fight number `run`, unless the fight restarted since.
 func _show_result(end_event: Dictionary, run: int) -> void:
 	if run == _run:
+		_result.set_reward_speed(_replay.speed)
 		_result.show_result(end_event)
