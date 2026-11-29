@@ -143,6 +143,45 @@ func test_relics_need_enough_gold() -> void:
 	_assert_refused(state.forge_relic(FOX, 0, "atk", upgrades, NOW), data)
 
 
+# --- re-forge (E4-8) ---------------------------------------------------------------------
+
+func test_reforging_changes_the_stat_keeps_the_level_and_pays_the_forge_price() -> void:
+	state.forge_relic(FOX, 0, "atk", upgrades, NOW)
+	state.upgrade_relic(FOX, 0, upgrades, NOW)
+	state.upgrade_relic(FOX, 0, upgrades, NOW)
+	var gold := state.get_currency("gold")
+	watch_signals(state)
+	assert_eq(state.reforge_relic(FOX, 0, "hp", upgrades, NOW + 60), PackedStringArray())
+	assert_eq(state.get_monster(FOX)["relics"], [{"stat": "hp", "plus": 2}, null])
+	assert_eq(state.get_currency("gold"), gold - upgrades.forge_gold(), "no refund")
+	assert_signal_emit_count(state, "changed", 1)
+	assert_eq(PlayerState.validate(state.to_dict()), PackedStringArray())
+
+
+func test_a_maxed_relic_can_be_reforged() -> void:
+	state.forge_relic(FOX, 0, "atk", upgrades, NOW)
+	for plus in PlayerState.RELIC_PLUS_MAX:
+		state.upgrade_relic(FOX, 0, upgrades, NOW)
+	assert_eq(state.reforge_relic(FOX, 0, "spd", upgrades, NOW), PackedStringArray())
+	assert_eq(state.get_monster(FOX)["relics"][0], {"stat": "spd", "plus": PlayerState.RELIC_PLUS_MAX})
+
+
+func test_bad_reforges_change_nothing() -> void:
+	state.forge_relic(FOX, 0, "atk", upgrades, NOW)
+	var before := state.to_dict()
+	for attempt: Array in [[FOX, 1, "hp"], [FOX, 2, "hp"], [FOX, -1, "hp"], [FOX, 0, "atk"],
+			[FOX, 0, "luck"], ["tide_sprite", 0, "hp"]]:
+		_assert_refused(state.reforge_relic(attempt[0], attempt[1], attempt[2], upgrades, NOW), before)
+
+
+func test_reforging_needs_enough_gold() -> void:
+	state.forge_relic(FOX, 0, "atk", upgrades, NOW)
+	var data := state.to_dict()
+	data["currencies"]["gold"] = upgrades.forge_gold() - 1
+	state = PlayerState.from_dict(data)
+	_assert_refused(state.reforge_relic(FOX, 0, "hp", upgrades, NOW), data)
+
+
 # --- combat model ------------------------------------------------------------------------
 
 func test_awakening_raises_hp_atk_and_def_but_not_spd() -> void:

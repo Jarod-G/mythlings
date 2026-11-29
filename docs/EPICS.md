@@ -65,6 +65,7 @@ The reference backlog. The `/plan-backlog` command turns it into GitHub issues. 
 | E4-4 | Awakening (stars) and forged relics | jarod | 5 | E4-2 |
 | E4-5 | Currencies and `economy.csv` | jarod | 2 | C3 |
 | E4-7 | Talents (3 tiers, 1 choice out of 3) | jarod | 3 | C3 |
+| E4-8 | Re-forge a relic to another stat | jarod | 1 | E4-5 |
 | E3-2 | The 24 MVP monsters (stats + kits) in the CSVs | jarod | 5 | E1-6 |
 | E5-1 | Campaign: 2 regions × 20 levels (data), stars, sweep limited to 30/day | jarod | 5 | E4-3 |
 | E5-3 | Well: hand-designed floors 1 to 50 + Guardians | jarod | 5 | E3-2 |

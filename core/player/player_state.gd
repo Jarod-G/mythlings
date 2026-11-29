@@ -416,6 +416,24 @@ func upgrade_relic(monster_id: String, slot: int, upgrades: Upgrades, now: int) 
 	return _buy_relic(monster_id, slot, upgraded, upgrades.upgrade_gold(relic["plus"]), now)
 
 
+## Changes the stat of the relic in `slot`, keeping its level, for the forge price and with no
+## refund (E4-8). Returns the reasons it was refused; nothing changes unless the list is empty.
+func reforge_relic(monster_id: String, slot: int, stat: String, upgrades: Upgrades,
+		now: int) -> PackedStringArray:
+	var errors := _check_slot(monster_id, slot)
+	if not errors.is_empty():
+		return errors
+	if not stat in Upgrades.RELIC_STATS:
+		return PackedStringArray(["unknown relic stat \"%s\"" % stat])
+	var relic: Variant = _data["monsters"][monster_id]["relics"][slot]
+	if relic == null:
+		return PackedStringArray(["slot %d is empty" % slot])
+	if relic["stat"] == stat:
+		return PackedStringArray(["the relic already raises %s" % stat])
+	var reforged := {"stat": stat, "plus": relic["plus"]}
+	return _buy_relic(monster_id, slot, reforged, upgrades.forge_gold(), now)
+
+
 ## The capture roll of one win against `monster` (E4-3). The Thread of Fate counts the win, and the
 ## capture is sure when it reaches the rarity's threshold; any capture resets it. A new monster
 ## starts at level 1, a duplicate gives fragments. Returns {monster_id, captured, guaranteed, new,
