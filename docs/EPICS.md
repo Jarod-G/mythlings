@@ -25,6 +25,7 @@ The reference backlog. The `/plan-backlog` command turns it into GitHub issues. 
 | E7 | Interface and navigation | Quentin |
 | E8 | Assets, effects, audio | Quentin |
 | E9 | Balancing, tooling, release | Jarod + Quentin |
+| E10 | UI redesign and onboarding (dark fantasy kawaii) | Quentin + any |
 
 ## Contracts (first in each milestone)
 
@@ -92,6 +93,14 @@ The reference backlog. The `/plan-backlog` command turns it into GitHub issues. 
 | E3-3 | Grimoire texts and descriptions for the 24 monsters | any | 2 | E3-2 |
 | E5-5 | Daily quests and 28-day calendar (logic) | any | 3 | C3 |
 | E3-5 | Hidden links (adjacent pairs, bonus + lore) | any | 2 | E1-7 |
+| E5-7 | Starter team on first launch | jarod | 1 | E5-1 |
+| E5-8 | Count campaign, Well and Echo fights in the daily quests | jarod | 1 | E5-5, E6-6 |
+| E7-8 | Grant the starter team on first launch | quentin | 1 | E5-7 |
+| E7-9 | Show the Grimoire entry on the monster sheet | quentin | 1 | E3-3 |
+| E8-6 | Sprites for the 16 remaining monsters and the 2 enemies | quentin | 3 | — |
+| E8-7 | Small combat animations | quentin | 3 | — |
+| E8-8 | Floating combat text: skill names and damage numbers | quentin | 2 | — |
+| E8-9 | Readable fonts: fix pixel font rendering, Alagard for titles | quentin | 2 | — |
 
 ## M3 Online
 
@@ -107,15 +116,38 @@ The reference backlog. The `/plan-backlog` command turns it into GitHub issues. 
 | E6-3 | Leaderboard screen: top 100, my rank, 5 min cache | quentin | 3 | C4, E6-1, E6-2 |
 | E6-4 | Server time and `config` (cap, reference rank) wired into the game | quentin | 2 | E4-6, E5-5, E6-1 |
 | E6-5 | Weekly GitHub Actions job: Titan/affix rotation, purge, keep project active | quentin | 2 | C4, E6-7 |
-| E9-5 | Telemetry: monster usage rate in the top 100 | quentin | 2 | E6-3 |
 | E9-10 | Test builds reach Supabase: `env.cfg` from repo secrets in CI | quentin | 1 | E9-9 |
 | E6-10 | Boss screen (Echo and Titan) | any | 3 | E6-6, E6-7 |
+| E6-11 | Claim Titan rank rewards and show exhausted monsters | quentin | 2 | E6-8, E6-3 |
+| E6-12 | Choose a player name (pseudo) for leaderboards | any | 3 | — |
+| E6-13 | Wire the Wind of the Ancients and cheaper levels into the screens | any | 1 | E6-9 |
 
-## M4 Closed test
+## M4 v1 stable
 
 | ID | Story | Agent | Size | Depends on |
 | --- | --- | --- | --- | --- |
-| E9-8 | Balance patch #1 from telemetry | jarod | 3 | E9-5 |
-| E9-6 | Play Store listing, icon, screenshots | quentin | 2 | E8-1, E8-4 |
-| E9-7 | Signed release export + closed test rollout | quentin | 3 | E9-6 |
 | E3-4 | Story dialogue for chapters 1 and 2 | any | 2 | E3-2 |
+| E5-9 | Show story dialogue around campaign levels | any | 2 | E3-4 |
+| E5-10 | "Next level" button after a campaign win | any | 2 | — |
+| E5-11 | Show rewards on the result screen after a win | any | 3 | E5-10 |
+| E5-12 | Reward chips with icons on the result screen | any | 1 | E10-1, E5-11 |
+| E10-1 | Art direction and UI kit: dark fantasy kawaii | any | 3 | — |
+| E10-2 | Readable fonts, take 2: rounded body font + Alagard titles | any | 2 | E10-1 |
+| E10-3 | Home redesign: clear next step and modes | quentin | 3 | E10-1, E10-11 |
+| E10-4 | Team screen redesign: lineup, bench, why it matters | any | 3 | E10-1, E10-11, E10-6 |
+| E10-5 | Grimoire and monster sheet redesign: explain every info | any | 3 | E10-1, E10-11, E10-6 |
+| E10-6 | Glossary and info tooltips for every game term | any | 2 | — |
+| E10-7 | First-launch guided tutorial | quentin | 3 | E10-1, E10-11, E10-3 |
+| E10-8 | Tab bar and navigation polish | quentin | 2 | E10-1, E10-11 |
+| E10-9 | Storyteller's Book: in-game guide to rules and goals | any | 3 | E10-1 |
+| E10-10 | Simple, cute element icons and badges | any | 2 | E10-1 |
+| E10-11 | Chunky kawaii style, dark fantasy palette (kit v2) | any | 3 | E10-1 |
+
+## M5 Store & telemetry
+
+| ID | Story | Agent | Size | Depends on |
+| --- | --- | --- | --- | --- |
+| E9-5 | Telemetry: monster usage rate in the top 100 | quentin | 2 | E6-3 |
+| E9-6 | Play Store listing, icon, screenshots | quentin | 2 | E8-1, E8-4, E8-6 |
+| E9-7 | Signed release export + closed test rollout | quentin | 3 | E9-6 |
+| E9-8 | Balance patch #1 from telemetry | jarod | 3 | E9-5 |
