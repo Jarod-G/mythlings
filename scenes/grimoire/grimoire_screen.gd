@@ -1,32 +1,41 @@
 class_name GrimoireScreen
 extends Control
 ## The Grimoire (E7-3): every monster in a grid, grey silhouettes for those not owned, and a sheet
-## on tap. Reads the state and the data; changes nothing.
+## on tap; the sheet of an owned monster opens its progression screen (E7-4).
 
 const COLUMNS := 4
 const CELL_SIZE := Vector2(80, 112)
 const NAME_LINES := 3
 const PORTRAIT_SIZE := Vector2(48, 48)
 
+## Current Unix time in seconds, given by the owner.
+var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
+
 var _catalog: MonsterCatalog
 var _state: PlayerState
 var _cells := {}  # monster id -> Button
+var _upgrade_id := ""
 
 @onready var _title: Label = %Title
 @onready var _count: Label = %Count
 @onready var _grid: GridContainer = %Grid
 @onready var _sheet: MonsterSheet = %Sheet
+@onready var _upgrade: MonsterScreen = %Upgrade
 
 
 func _ready() -> void:
 	_title.text = tr("ui.nav.grimoire")
 	_grid.columns = COLUMNS
+	_sheet.upgrade_requested.connect(open_upgrade)
+	# The sheet under the progression screen shows the new level and stats at once.
+	_upgrade.upgraded.connect(func() -> void: open_sheet(_upgrade_id))
 
 
 ## Builds the grid from `loader`'s data tables. Call once, in the tree.
 func setup(loader: DataLoader) -> void:
 	_catalog = MonsterCatalog.load_from(loader)
 	_sheet.setup(loader)
+	_upgrade.setup(loader)
 	for id in _sorted_ids():
 		var cell := _make_cell(id)
 		_grid.add_child(cell)
@@ -50,7 +59,23 @@ func open_sheet(monster_id: String) -> void:
 	_sheet.show_monster(_catalog.get_def(monster_id), _state)
 
 
+## Opens the progression screen of an owned monster, over its sheet.
+func open_upgrade(monster_id: String) -> void:
+	_upgrade_id = monster_id
+	_upgrade.clock = clock
+	_upgrade.show_monster(_catalog.get_def(monster_id), _state)
+
+
+## Closes what is on top: the progression screen, otherwise the sheet.
+func go_back() -> void:
+	if _upgrade.visible:
+		_upgrade.hide()
+	else:
+		_sheet.hide()
+
+
 func close_sheet() -> void:
+	_upgrade.hide()
 	_sheet.hide()
 
 
@@ -60,6 +85,10 @@ func is_sheet_open() -> bool:
 
 func get_sheet() -> MonsterSheet:
 	return _sheet
+
+
+func get_upgrade_screen() -> MonsterScreen:
+	return _upgrade
 
 
 func get_cell(monster_id: String) -> Button:
