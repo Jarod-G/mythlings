@@ -301,6 +301,14 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | The popup shows only over Home; "Plus tard" holds until a newer build or the next launch; only `https` addresses are opened. | #190 |
 | Test builds, PR ones included, reach the Supabase project through the `SUPABASE_URL` and `SUPABASE_ANON_KEY` secrets; CI fails on a secret key or a URL that is not `https`, and builds offline without them. | #202 |
 
+## Leaderboard screen
+
+| Decision | Source |
+| --- | --- |
+| "Classements" on the Boss tab opens the Echo, on the Well tab the Well; the four modes switch on the screen, current period only. | #51 |
+| A player without a name shows as "Joueur anonyme"; the own row is highlighted and the own rank stays under the list. | #51 |
+| A cached list shows its age, with "Hors ligne" when the server did not answer; the cache keeps the 24 last reads, the own rank per account. | #51 |
+
 ## Score server
 
 | Decision | Source |
