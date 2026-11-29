@@ -76,6 +76,16 @@ base64 -w0 debug.keystore | gh secret set ANDROID_DEBUG_KEYSTORE_BASE64
 The alias and passwords must stay these. Until the secret exists, each build has a throwaway key and
 nothing is published.
 
+Then the two secrets that let test builds reach Supabase (project settings, *API keys*):
+
+```sh
+gh secret set SUPABASE_URL        # https://<ref>.supabase.co
+gh secret set SUPABASE_ANON_KEY   # publishable (sb_publishable_…) or anon key
+```
+
+Never the `service_role` / `sb_secret_` key: it can be read from the APK, and the build refuses it.
+Without these secrets (forks) the build stays offline.
+
 ## Testing a PR on an Android phone
 
 ### Get the APK

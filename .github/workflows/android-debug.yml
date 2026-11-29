@@ -83,6 +83,13 @@ jobs:
             "$CODE" "$NAME" "$COMMIT" "$VERSION_URL" > build_info.json
           cat build_info.json
 
+      - name: Point the build at Supabase
+        # From repo secrets, public key only; the script refuses a secret one.
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: sh .github/scripts/write_env_cfg.sh
+
       - name: Import the project
         run: godot --headless --import
 
@@ -92,6 +99,9 @@ jobs:
           godot --headless --export-debug "Android" build/android/mythlings-debug.apk
           test -s build/android/mythlings-debug.apk
           unzip -l build/android/mythlings-debug.apk | grep -q 'assets/build_info.json'
+          if [ -f config/env.cfg ]; then
+            unzip -l build/android/mythlings-debug.apk | grep -q 'assets/config/env.cfg'
+          fi
           cp build_info.json build/android/
           ls -lh build/android
 
