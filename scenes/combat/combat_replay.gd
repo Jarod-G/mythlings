@@ -88,6 +88,8 @@ func skip_to_result() -> void:
 	if _timeline == null:
 		return
 	_show_events(_timeline.skip_to_end(), false)
+	for view: CombatUnitView in _views.values():
+		view.settle()
 	_check_finished()
 
 
@@ -113,6 +115,7 @@ static func _cell_index(side: String, row: int, col: int) -> int:
 
 func _show_events(events: Array[Dictionary], animate: bool) -> void:
 	var touched := {}
+	var casting := {}  # uid -> true once its ultimate is in this batch: its effects wait
 	for event in events:
 		if event["type"] == "spawn":
 			_spawn_view(event["actor"]["uid"])
@@ -122,28 +125,42 @@ func _show_events(events: Array[Dictionary], animate: bool) -> void:
 		if event["type"] == "death":
 			touched[event["actor"]["uid"]] = true
 		if animate:
-			_play_live(event)
+			if event["type"] == "ultimate":
+				casting[event["actor"]["uid"]] = true
+			_play_live(event, casting)
 	for uid: String in touched:
 		if _views.has(uid) and _timeline.units.has(uid):
 			_views[uid].refresh(_timeline.units[uid], animate, speed)
 
 
 ## Sound, vibration and the visual that stands for each of them, for an event shown live.
-func _play_live(event: Dictionary) -> void:
+func _play_live(event: Dictionary, casting: Dictionary = {}) -> void:
 	if event["type"] == "end":
 		return  # played by _check_finished, also when skipped
 	if audio:
 		audio.play_event(event)
+	var actor: CombatUnitView = null
+	if event.get("actor") != null:
+		actor = _views.get(event["actor"]["uid"])
+	var targets: Array = event.get("targets", [])
+	var target: CombatUnitView = null if targets.is_empty() else _views.get(targets[0]["uid"])
+	var delay := 0.0
+	if event.get("cause", "") == "ultimate" and event.get("actor") != null \
+			and casting.has(event["actor"]["uid"]):
+		delay = UnitMotion.WIND_UP_SECONDS
 	match event["type"]:
 		"damage":
-			if int(event.get("amount", 0)) > 0:
-				var hit: CombatUnitView = _views.get(event["targets"][0]["uid"])
-				if hit:
-					hit.flash(speed)
+			if int(event.get("amount", 0)) > 0 and target:
+				target.flash(speed, delay)
+		"heal", "shield":
+			if int(event.get("amount", 0)) > 0 and target:
+				target.react(event["type"], speed, delay)
 		"action", "ultimate":
-			var actor: CombatUnitView = _views.get(event["actor"]["uid"])
 			if actor:
 				actor.act(event["type"] == "ultimate", speed)
+				if event["type"] == "action" and target:
+					actor.lunge(target.get_picture().global_position
+							- actor.get_picture().global_position, speed)
 
 
 func _spawn_view(uid: String) -> void:
