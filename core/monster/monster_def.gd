@@ -63,8 +63,15 @@ func has_ultimate() -> bool:
 ## SPD does not change with the level.
 func at_level(level: int, growth: float) -> MonsterDef:
 	var factor := 1.0 + growth * (level - 1)
-	return MonsterDef.new({
+	return with_stats({"hp": roundi(hp * factor), "atk": roundi(atk * factor),
+			"def": roundi(def * factor), "spd": spd})
+
+
+## A copy with the given "hp", "atk", "def" and "spd".
+func with_stats(stats: Dictionary) -> MonsterDef:
+	var row := {
 		"id": id, "element": element, "rarity": rarity, "lineage": lineage, "role": role,
-		"hp": roundi(hp * factor), "atk": roundi(atk * factor), "def": roundi(def * factor), "spd": spd,
 		"passive_id": passive_id, "ultimate_id": ultimate_id, "is_boss": is_boss,
-	})
+	}
+	row.merge(stats)
+	return MonsterDef.new(row)

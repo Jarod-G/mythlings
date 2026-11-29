@@ -51,6 +51,18 @@ const SCHEMAS := {
 		"value": TYPE_FLOAT,
 		"description": TYPE_STRING,
 	},
+	"awakening": {
+		"id": TYPE_STRING,
+		"stars": TYPE_INT,
+		"fragments": TYPE_INT,
+		"essences": TYPE_INT,
+		"stat_bonus": TYPE_FLOAT,
+	},
+	"relic_stats": {
+		"id": TYPE_STRING,
+		"base_bonus": TYPE_FLOAT,
+		"bonus_per_plus": TYPE_FLOAT,
+	},
 	"capture": {
 		"id": TYPE_STRING,
 		"chance": TYPE_FLOAT,

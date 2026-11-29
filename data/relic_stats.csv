@@ -1,0 +1,5 @@
+id,base_bonus,bonus_per_plus
+hp,0.05,0.015
+atk,0.05,0.015
+def,0.05,0.015
+spd,0.02,0.005

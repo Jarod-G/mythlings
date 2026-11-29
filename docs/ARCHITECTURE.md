@@ -25,6 +25,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `combat/combat_log_validator.gd` | `CombatLogValidator` | Checks a C1 input and log. |
 | `player/player_state.gd` | `PlayerState` | Whole player progress (contract C3): collection, XP, levels, currencies, Thread of Fate, captures. Read API returns copies. |
 | `progression/leveling.gd` | `Leveling` | XP and gold curves, weekly cap, rank cap, Storyteller XP. |
+| `progression/upgrades.gd` | `Upgrades` | Awakening and relic costs; a monster's stats with level, stars and relics. |
 | `capture/capture_rules.gd` | `CaptureRules` | Capture rates, guarantees, duplicate fragments. |
 | `save/`, `net/`, `offline/` | — | Owner: quentin. Save file, Supabase client, expeditions (not built yet). |
 
@@ -37,6 +38,8 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `skill_effects.csv` | Effects of each skill, core-internal (C2 §5). |
 | `balance.csv` | Every tunable number: combat, damage, levels, ranks, order thresholds… |
 | `capture.csv` | Capture rate, guarantee and duplicate fragments per rarity. |
+| `awakening.csv` | Cost and stat bonus of each awakening star. |
+| `relic_stats.csv` | Stat bonus of a relic, per stat and plus level. |
 | `economy.csv` | Currencies and economy values. |
 | `i18n/strings.csv` | All player-facing French text (`key,fr`). Shared by both agents. |
 
