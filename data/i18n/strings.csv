@@ -165,3 +165,25 @@ skill.tornit_giant_passive.name,Peau de glacier
 skill.tornit_giant_passive.description,"Commence le combat avec un bouclier."
 skill.tornit_giant_ultimate.name,Poing de banquise
 skill.tornit_giant_ultimate.description,"Blesse des ennemis voisins."
+talent.hp.name,Vitalité
+talent.hp.description,Augmente les points de vie.
+talent.atk.name,Férocité
+talent.atk.description,Augmente l'attaque.
+talent.def.name,Solidité
+talent.def.description,Augmente la défense.
+talent.spd.name,Célérité
+talent.spd.description,Augmente la vitesse.
+talent.start_energy.name,Élan
+talent.start_energy.description,Commence le combat avec de l'énergie.
+talent.start_shield.name,Égide
+talent.start_shield.description,Commence le combat avec un bouclier.
+talent.lifesteal.name,Soif de vie
+talent.lifesteal.description,Soigne une partie des dégâts infligés.
+talent.heal_bonus.name,Mains douces
+talent.heal_bonus.description,Augmente les soins donnés.
+talent.first_ultimate_discount.name,Impatience
+talent.first_ultimate_discount.description,La première capacité ultime coûte moins d'énergie.
+talent.cancel_first_hit.name,Esquive
+talent.cancel_first_hit.description,Annule le premier coup reçu.
+talent.dodge_first_control.name,Volonté
+talent.dodge_first_control.description,Résiste au premier étourdissement.

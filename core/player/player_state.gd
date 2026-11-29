@@ -434,6 +434,32 @@ func reforge_relic(monster_id: String, slot: int, stat: String, upgrades: Upgrad
 	return _buy_relic(monster_id, slot, reforged, upgrades.forge_gold(), now)
 
 
+## Picks `talent_id` at `tier` (1 to 3) for an owned monster, paying the tier's essences of its
+## element (E4-7). It replaces the tier's previous choice, at the same price. Returns the reasons it
+## was refused; nothing changes unless the list is empty.
+func choose_talent(monster: MonsterDef, tier: int, talent_id: String, talents: Talents,
+		now: int) -> PackedStringArray:
+	if not owns(monster.id):
+		return PackedStringArray(["unknown monster \"%s\"" % monster.id])
+	if not talent_id in talents.options(monster.role, tier):
+		return PackedStringArray(["\"%s\" is not a tier %d talent of a %s" % [talent_id, tier, monster.role]])
+	var owned: Dictionary = _data["monsters"][monster.id]
+	if owned["talents"][tier - 1] == talent_id:
+		return PackedStringArray(["\"%s\" is already chosen" % talent_id])
+	var cost := talents.tier_cost(tier)
+	var errors: PackedStringArray = []
+	if owned["level"] < cost["min_level"]:
+		errors.append("tier %d unlocks at level %d" % [tier, cost["min_level"]])
+	if get_essence(monster.element) < cost["essences"]:
+		errors.append("not enough essences: %d of %d" % [get_essence(monster.element), cost["essences"]])
+	if not errors.is_empty():
+		return errors
+	_data["currencies"]["essences"][monster.element] -= cost["essences"]
+	owned["talents"][tier - 1] = talent_id
+	_commit(now)
+	return errors
+
+
 ## The capture roll of one win against `monster` (E4-3). The Thread of Fate counts the win, and the
 ## capture is sure when it reaches the rarity's threshold; any capture resets it. A new monster
 ## starts at level 1, a duplicate gives fragments. Returns {monster_id, captured, guaranteed, new,
