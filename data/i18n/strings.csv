@@ -68,11 +68,7 @@ ui.combat.result.time_up,Temps écoulé
 ui.combat.status.stun,Étourdi
 ui.combat.status.slow,Ralenti
 ui.combat.status.taunt,Provocation
-ui.dev.combat,Démo : rejeu de combat
-ui.dev.placement,Démo : placement
-ui.dev.fight,Démo : combat complet
-ui.dev.style_guide,Démo : guide de style
-ui.dev.back,Retour
+ui.home.play,Jouer
 ui.placement.front,Avant
 ui.placement.back,Arrière
 ui.placement.undo,Annuler
@@ -85,6 +81,7 @@ ui.order.asap.detail,"Ultime : dès que possible."
 ui.order.boss_below_50.detail,"Ultime : quand le boss passe sous %d %% de PV."
 ui.order.ally_below_30.detail,"Ultime : quand un allié passe sous %d %% de PV."
 ui.result.replay,Rejouer
+ui.result.home,Accueil
 ui.settings.sound,Sons
 ui.settings.music,Musique
 ui.settings.vibration,Vibrations

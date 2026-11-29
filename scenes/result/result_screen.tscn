@@ -36,6 +36,7 @@ theme_override_constants/margin_bottom = 16
 
 [node name="Layout" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
+theme_override_constants/separation = 16
 
 [node name="OutcomeLabel" type="Label" parent="Margin/Layout"]
 unique_name_in_owner = true
@@ -44,6 +45,12 @@ size_flags_vertical = 3
 theme_type_variation = &"TitleLabel"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="HomeButton" type="Button" parent="Margin/Layout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 48)
+layout_mode = 2
+size_flags_horizontal = 4
 
 [node name="ReplayButton" type="Button" parent="Margin/Layout"]
 unique_name_in_owner = true
