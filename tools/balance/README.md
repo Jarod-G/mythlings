@@ -25,3 +25,11 @@ godot --headless -s res://tools/balance/run_economy.gd
 ```
 
 Days for each profile of `data/sim_profiles.csv` to reach `sim_power_target`; assumptions are the `sim_*` rows of `data/balance.csv`.
+
+## Team search (E9-4)
+
+```sh
+godot --headless -s res://tools/balance/run_search.gd -- --out=team_search.csv
+```
+
+Best team per Titan and affix (`core/balance/team_search.gd`); settings are the `search_*` rows of `data/balance.csv`.
