@@ -3,7 +3,7 @@ description: Autonomous work session — handles the inbox, then picks up and de
 argument-hint: "[number of stories, 4 by default]"
 ---
 
-Read `CLAUDE.md` and `docs/AGENTS.md`, then follow exactly the session cycle described in `docs/AGENTS.md`.
+Read `CLAUDE.md`, `docs/AGENTS.md`, `docs/ARCHITECTURE.md` and `docs/DECISIONS.md`, then follow exactly the session cycle described in `docs/AGENTS.md`.
 
 Maximum number of stories to deliver this session: $ARGUMENTS (4 if nothing is given).
 
@@ -29,6 +29,7 @@ Guidelines:
    - stay in your domain. If you need something from the other side, ask with `question:<other>` and work with fake data;
    - when the GDD is silent on a small detail (tie-break, exact shape, default value, wording), decide it yourself and keep going; ask `question:human` only for choices that change the game for the player (new rules, balance targets, economy, progression);
    - green headless tests, then run the project through the Godot MCP and fix any error;
+   - update `docs/ARCHITECTURE.md` if you added or moved a class, data file or scene, and add one line per decision taken to `docs/DECISIONS.md`;
    - tick the acceptance criteria met in the issue.
 
 7. **Deliver**: commit(s) in Conventional Commits (English), push, then

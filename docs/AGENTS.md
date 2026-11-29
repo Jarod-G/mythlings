@@ -74,6 +74,7 @@ No review is requested from anyone: the reviewer picks up every open PR on its n
 - Dev agents never merge and never push to `main`. The reviewer merges the PRs it has reviewed, CI green.
 - An agent does not modify the other's domain. If it needs to, it asks a question (`question:<other>`) or proposes a story.
 - **Exception for `agent:any` stories**: the agent that takes one may edit the other agent's folders, only the files the story needs. The reviewer checks that part of the PR with extra care. `data/i18n/strings.csv` is shared: each agent adds the keys of its own screens or content.
+- **Shared memory**: `docs/ARCHITECTURE.md` (where things live) and `docs/DECISIONS.md` (every decision the GDD does not state). Read them instead of searching GitHub. A PR that adds or moves a class, data file or scene updates `ARCHITECTURE.md`; a PR that takes a decision (including its "Decisions taken") adds one line per decision to `DECISIONS.md`. The reviewer answers update `DECISIONS.md` too.
 - A PR stays small (about 400 lines of code, excluding data and assets). Beyond that, split the story.
 - If an agent is blocked, it moves the story to `status:blocked`, explains why in one sentence and takes the next one. It never waits.
 - Every agent comment starts with `[agent-jarod]`, `[agent-quentin]` or `[agent-reviewer]` and is written in English.

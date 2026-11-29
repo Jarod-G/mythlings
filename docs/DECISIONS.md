@@ -1,0 +1,66 @@
+# Decisions log
+
+Every design decision that `docs/GDD.md` does not state, in one place, so agents don't have to dig through GitHub. One line per decision, newest area last. Source = where it was decided.
+
+**Rule:** a PR that takes a decision (human, reviewer, or "Decisions taken") adds its line here in the same PR. A decision that changes an earlier one replaces that line and says so.
+
+## Process and project
+
+| Decision | Source |
+| --- | --- |
+| Player-facing French text only in `data/i18n/strings.csv` (`key,fr`); code uses keys. Fallback locale `fr`. | Human, #60, #73 |
+| An `agent:any` story may edit the other agent's folders, only the files it needs. | Human, #60 |
+| A reviewer agent reviews and merges every PR and answers `question:human`; product calls go to the humans. | Human, #88 |
+| Speed mode: agents decide small details, list them under "Decisions taken". WIP limit 3 open PRs, no stacked branches. | Human, #87 |
+
+## Time and resets
+
+| Decision | Source |
+| --- | --- |
+| Daily reset 04:00 Europe/Paris; weekly reset Monday 04:00 Europe/Paris (time zone + local hour, DST-aware). | Human, #6 |
+| A "day" in the game is the game day starting at 04:00 Europe/Paris, not the calendar date. | Review of C3, #69 |
+| Weeks since launch are counted at the weekly reset, from the launch date in the server config; the core takes the count as input. | #86 |
+
+## Combat
+
+| Decision | Source |
+| --- | --- |
+| Back-row protection is per column: protected while the front cell of its column is occupied. | Human, #8 |
+| "Closest" = column difference + 1 if the target is in the back row; ties → lowest column index. | Human, #8 |
+| Areas: `line` = target's row, `column` = target's column, `cross` = target + 4 neighbours, `adjacent` = target + left/right. | Human, #8 |
+| Stalker default target: lowest-HP back-row enemy, else lowest-HP front-row enemy; HP ties → lowest column. | Human, #8; #80 |
+| Light and Mist both have the advantage over each other (+25 % each way). | Human, #10 |
+| Damage = ATK × 300 / (300 + DEF) × type multiplier, minimum 1. | Human, #9 |
+| Action gauge: 0.1 s ticks, 100 points per second of SPD; ties by gauge, then SPD, then seeded rank. | #85 |
+| An ultimate fires as soon as energy is full (unless an order holds it), before the next action. | #85 |
+| No ranged roles yet: every non-Stalker uses the melee targeting rule. | #85 |
+| Boss score = HP + shield actually removed from enemies (no overkill). | #85 |
+| Level scaling: +5 % of level-1 HP, ATK and DEF per level above 1, SPD fixed, same for enemies (`stat_growth_per_level`). | #85 |
+| Order `closest` = the unit's default rule. `weakest` / `back_row` / `support` ties → closest. Orders also aim enemy-side ultimates. | #89 |
+| `boss_below_50` fires at once when the other side has no boss; a KO boss counts as below. `ally_below_30` counts living allies, caster included. Triggers are checked live, strict "below". | #89 |
+| Effect power: damage, heal, shield = caster ATK × `value`; a drain's `value` is energy points. | #90 |
+| Passives trigger at fight start (`start`) or on each basic attack of their owner (`attack`). | #90 |
+| Enemy areas centre on the aimed cell; ally areas on the caster, except `single` = ally with the lowest HP share. | #90 |
+| Shields stack with no cap and never expire. Stun: no gauge gain, no action, no ultimate; gauge and energy kept. | #90 |
+| Taunt draws basic attacks and ultimate aim from enemies that can reach the taunter, and beats the unit's target order. | #90 |
+| Reapplying a status only refreshes it if it then lasts longer; durations rounded to whole ticks. | #90 |
+
+## Progression and economy
+
+| Decision | Source |
+| --- | --- |
+| XP per level = 100 × 1.12^n; gold per level = 20 × 1.12^n. Level-ups are paid by the player (XP + gold), never automatic. | Human, #22; #86 |
+| Storyteller XP = team XP earned on each win + quest rewards; XP from expeditions or fragments gives none. Rank r needs 200 × 1.10^r. | Human, #22; #86 |
+| Max monster level = min(weekly cap, 10 + rank). The rank cap is a safety net, kept as is. | Human, #22 |
+| Win XP counts for the Storyteller even for a monster at its level cap. | #86 |
+| Capture: the Thread of Fate counts the current win (30th / 75th / 200th / 600th win captures for sure); any capture resets it; owned monsters keep rolling. | #91 |
+| A legendary outside a Guardian neither rolls nor moves its thread. | #91 |
+| A new monster starts at level 1, 0 XP, 0 stars. | #91 |
+| Duplicate fragments: common 5, rare 10, epic 25, legendary 50. | Reviewer, #23 |
+
+## Leaderboards
+
+| Decision | Source |
+| --- | --- |
+| Daily Echo keeps the best of its 3 attempts. | Human, #6 |
+| Tie-break "fewest attempts" = attempts used up to and including the best score. | Human, #6 |
