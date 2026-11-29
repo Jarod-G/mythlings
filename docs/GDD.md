@@ -54,7 +54,7 @@ Unlocks: campaign and expeditions from the start; quests at Storyteller Rank 3; 
 
 ### Rotating top 100
 1. Prestige rewards (title, frame, aura). Resources ≤ top 1 % tier + 20 %. Never exclusive monsters or relics.
-2. Legend fatigue: the 5 monsters of the team ranked top 100 are "exhausted" for the next Titan (same rule month to month for the seasonal Well). Open question: 5 monsters or only the top 2 damage dealers.
+2. Legend fatigue: the 5 monsters of the team ranked top 100 are "exhausted" for the next Titan (same rule month to month for the seasonal Well). Only the top 2 damage dealers (#189).
 3. Top 100 teams and replays published at reset, not during the week.
 4. Titan + rare affix combination (48 combinations minimum).
 5. First entry in the top 100: Mist Shards ×2.
