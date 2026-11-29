@@ -15,6 +15,7 @@ var _talents: Talents
 var _capture: CaptureRules
 var _level_growth := 0.0
 var _monster_id := ""
+var _glossary := GlossaryRow.new()
 
 @onready var _name: Label = %Name
 @onready var _portrait: MonsterPortrait = %Portrait
@@ -36,6 +37,7 @@ var _monster_id := ""
 
 
 func _ready() -> void:
+	_traits.get_parent().add_sibling(_glossary)
 	_close_button.text = tr("ui.grimoire.close")
 	_close_button.pressed.connect(hide)
 	_upgrade_button.text = tr("ui.grimoire.upgrade")
@@ -77,6 +79,8 @@ func show_monster(definition: MonsterDef, state: PlayerState) -> void:
 	else:
 		_stats.text = tr("ui.grimoire.not_captured")
 	_show_thread(definition.rarity, state.get_thread_of_fate(id))
+	_glossary.show_terms([definition.element, definition.role, definition.lineage, "hp", "atk",
+			"def", "spd", "energy", "ultimate", "thread_of_fate"])
 	show()
 
 
@@ -114,6 +118,10 @@ func get_thread_text() -> String:
 
 func get_thread_hint_text() -> String:
 	return _thread_hint.text
+
+
+func get_glossary() -> GlossaryRow:
+	return _glossary
 
 
 func get_portrait() -> MonsterPortrait:

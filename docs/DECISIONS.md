@@ -236,6 +236,12 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | --- | --- |
 | Lines show when entering the placement of a level not yet won, and after its first win once the fight is left (never over the replay); "Passer" or Android back skips. Swept or already won levels stay quiet. | #168 |
 
+## Glossary
+
+| Decision | Source |
+| --- | --- |
+| A tap on a named button opens the definition; a tap, Esc or Android back closes it. One sideways row of buttons on the monster sheet (its traits and stats), the team screen (the team traits, hidden links) and the monster screen (progression and currencies). Definitions give no numbers, so data changes never make them wrong. | #215 |
+
 ## Placement
 
 | Decision | Source |

@@ -13,6 +13,7 @@ var _leveling: Leveling
 var _upgrades: Upgrades
 var _talents: Talents
 var _level_growth := 0.0
+var _glossary := GlossaryRow.new()
 
 @onready var _portrait: MonsterPortrait = %Portrait
 @onready var _stats: Label = %Stats
@@ -30,6 +31,8 @@ var _level_growth := 0.0
 
 func _ready() -> void:
 	super()
+	_stars_cost.add_sibling(_glossary)
+	_glossary.show_terms(["stars", "relics", "talents", "gold", "essences", "fragments"])
 	%Portrait.custom_minimum_size = MonsterPortrait.LARGE
 	_awaken_button.text = tr("ui.monster.awaken")
 	_level_button.text = tr("ui.monster.level_up")
@@ -73,6 +76,10 @@ func level_up() -> void:
 
 func awaken() -> void:
 	_apply(_state.awaken(_definition, _upgrades, clock.call()))
+
+
+func get_glossary() -> GlossaryRow:
+	return _glossary
 
 
 func get_stats_text() -> String:

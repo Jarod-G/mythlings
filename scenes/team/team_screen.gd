@@ -13,6 +13,7 @@ var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system()
 var _catalog: MonsterCatalog
 var _state: PlayerState
 var _rows := {}  # monster id -> Button
+var _glossary := GlossaryRow.new()
 
 @onready var _title: Label = %Title
 @onready var _count: Label = %Count
@@ -22,6 +23,7 @@ var _rows := {}  # monster id -> Button
 
 func _ready() -> void:
 	_title.text = tr("ui.nav.team")
+	_count.add_sibling(_glossary)
 
 
 ## Call once, in the tree.
@@ -72,6 +74,20 @@ func get_status_text(monster_id: String) -> String:
 	return _rows[monster_id].get_meta(&"status").text
 
 
+func get_glossary() -> GlossaryRow:
+	return _glossary
+
+
+## The traits of the team's monsters, then the hidden links.
+func _show_glossary() -> void:
+	var terms := []
+	for unit: Dictionary in _state.get_team():
+		if _catalog.has(unit["monster_id"]):
+			var definition := _catalog.get_def(unit["monster_id"])
+			terms.append_array([definition.element, definition.role, definition.lineage])
+	_glossary.show_terms(terms + ["hidden_links"])
+
+
 func get_count_text() -> String:
 	return _count.text
 
@@ -81,6 +97,7 @@ func get_hint_text() -> String:
 
 
 func _refresh() -> void:
+	_show_glossary()
 	var team := _state.get_team()
 	for id: String in _rows:
 		var picked := TeamPicks.has(team, id)
