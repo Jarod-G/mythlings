@@ -47,10 +47,10 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | Reapplying a status only refreshes it if it then lasts longer; durations rounded to whole ticks. | #90 |
 | One `hit_taken` energy gain per damaged unit per action; drains apply after it. | #90 |
 | Start-of-fight passives resolve fastest owner first. | #90 |
-| Lineage synergies, **proposal pending `question:human`**: both sides get them; the 4 bonus adds to the 2 bonus; each applies to the members of the lineage, counted at fight start. | #61 |
-| Beasts, proposal pending: each Beast gets +8 % ATK per living Beast, capped at +30 %; at 4 they attack the last Beast's target while they can reach it (a taunt still wins). | #61 |
-| Colossi recharge, proposal pending: at half the time limit the shield is refilled to its start amount. Hollows at 4: −10 % enemy heals per living Hollow, capped at −30 %. | #61 |
-| Spirits and Dracs, proposal pending: a cancelled hit gives no energy; crowd control = stun; "next ultimate costs −25 %" = the first ultimate of the fight. | #61 |
+| Lineage synergies: both sides get them; the 4 bonus adds to the 2 bonus; each applies to the members of the lineage, counted at fight start. | Reviewer, #61 |
+| Beasts: each Beast gets +8 % ATK per living Beast, capped at +30 %; at 4 they attack the last Beast's target while they can reach it (a taunt still wins). | Reviewer, #61 |
+| Colossi recharge: at half the time limit the shield is refilled to its start amount. Hollows at 4: −10 % enemy heals per living Hollow, capped at −30 %. | Reviewer, #61 |
+| Spirits and Dracs: a cancelled hit gives no energy; crowd control = stun; "next ultimate costs −25 %" = the first ultimate of the fight. | Reviewer, #61 |
 | Lineage start shields and energy come before start passives. Lifesteal counts HP + shield removed. Overheal becomes shield one for one, for heals cast by Sylphs. | #61 |
 
 ## Progression and economy
@@ -67,7 +67,7 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | A legendary outside a Guardian neither rolls nor moves its thread. | #91 |
 | A new monster starts at level 1, 0 XP, 0 stars. | #91 |
 | Duplicate fragments: common 5, rare 10, epic 25, legendary 50. | Reviewer, #23 |
-| The 6 prototype monsters, their stats, kits and kit values (`monsters.csv`, `skill_effects.csv`, `kit_values.csv`) are a proposal pending `question:human`. Kit values live outside the C2 columns, in `kit_values.csv`. | #13 |
+| The 6 prototype monsters (stats, rarities, lineages, kits and kit values in `monsters.csv`, `skill_effects.csv`, `kit_values.csv`) are accepted as a first pass, not as balance targets: the simulators (E9-1, E9-3) retune them. Kit values live outside the C2 columns, in `kit_values.csv`. | Reviewer, #13 |
 | Awakening raises HP, ATK and DEF (not SPD) by a total share per star; relics raise HP, ATK, DEF or SPD, add up on one stat, and multiply with awakening. Bonuses apply to the stats at the monster's level. | #24 |
 | A relic is forged at +0 in an empty slot; its stat cannot be changed afterwards; both slots may share a stat. | #24 |
 | Awakening and relic values accepted as proposed: fragments 10/20/40/70/110, element essences 20/40/80/140/220, +5 to +25 % HP/ATK/DEF; forge 500 gold, upgrade 200 × 1.35^n gold; HP/ATK/DEF +5 % then +1.5 % per plus, SPD +2 % then +0.5 % per plus. Tunable in data. | Reviewer, #24 |
