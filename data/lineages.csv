@@ -1,0 +1,15 @@
+id,lineage,count,effect,value
+totem_beast_attack,totem_beast,2,attack_per_member,0.08
+totem_beast_attack_cap,totem_beast,2,attack_cap,0.30
+totem_beast_pack,totem_beast,4,shared_target,1
+colossus_shield,colossus,2,start_shield,0.15
+colossus_recharge,colossus,4,shield_recharge,0.5
+spirit_cancel,wandering_spirit,2,cancel_first_hit,1
+spirit_dodge,wandering_spirit,4,dodge_first_control,1
+sylph_heal,sylph,2,heal_bonus,0.20
+sylph_overheal,sylph,4,overheal_shield,1.0
+drac_energy,drac,2,start_energy,30
+drac_discount,drac,4,first_ultimate_discount,0.25
+hollow_lifesteal,hollow,2,lifesteal,0.10
+hollow_heal_cut,hollow,4,enemy_heal_cut,0.10
+hollow_heal_cut_cap,hollow,4,enemy_heal_cut_cap,0.30

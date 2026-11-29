@@ -23,6 +23,12 @@ var target_order := "closest"
 var ultimate_order := "asap"
 ## Running statuses: status -> {"until": tick it expires at, "cause": C1 cause}.
 var statuses := {}
+## Lineage synergy of the unit (Lineages): effect -> value. The next three are what is left of its
+## one-time bonuses: a hit to cancel, a control to dodge, the energy its next ultimate costs.
+var synergy := {}
+var cancels_hit := false
+var dodges_control := false
+var ultimate_cost: int
 
 
 ## `max_energy` is the energy needed for the ultimate, read from data (MonsterCatalog.energy_max).
@@ -31,6 +37,7 @@ func _init(p_definition: MonsterDef, p_max_energy: int) -> void:
 	max_hp = definition.hp
 	hp = max_hp
 	max_energy = p_max_energy
+	ultimate_cost = p_max_energy
 
 
 func is_alive() -> bool:

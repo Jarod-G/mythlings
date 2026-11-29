@@ -46,6 +46,11 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | Reapplying a status only refreshes it if it then lasts longer; durations rounded to whole ticks. | #90 |
 | One `hit_taken` energy gain per damaged unit per action; drains apply after it. | #90 |
 | Start-of-fight passives resolve fastest owner first. | #90 |
+| Lineage synergies, **proposal pending `question:human`**: both sides get them; the 4 bonus adds to the 2 bonus; each applies to the members of the lineage, counted at fight start. | #61 |
+| Beasts, proposal pending: each Beast gets +8 % ATK per living Beast, capped at +30 %; at 4 they attack the last Beast's target while they can reach it (a taunt still wins). | #61 |
+| Colossi recharge, proposal pending: at half the time limit the shield is refilled to its start amount. Hollows at 4: −10 % enemy heals per living Hollow, capped at −30 %. | #61 |
+| Spirits and Dracs, proposal pending: a cancelled hit gives no energy; crowd control = stun; "next ultimate costs −25 %" = the first ultimate of the fight. | #61 |
+| Lineage start shields and energy come before start passives. Lifesteal counts HP + shield removed. Overheal becomes shield one for one, for heals cast by Sylphs. | #61 |
 
 ## Progression and economy
 
