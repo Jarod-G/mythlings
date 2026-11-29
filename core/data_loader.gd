@@ -106,6 +106,10 @@ const SCHEMAS := {
 		"moment": TYPE_STRING,
 		"speaker": TYPE_STRING,
 	},
+	"titans": {
+		"id": TYPE_STRING,
+		"level": TYPE_INT,
+	},
 	"mode_unlocks": {
 		"id": TYPE_STRING,
 		"rank": TYPE_INT,

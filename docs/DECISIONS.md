@@ -178,6 +178,12 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | --- | --- |
 | Dialogue lines are placed before or after a campaign level (`dialogues.csv`, text in `strings.csv`); chapters 1 and 2 have scenes at levels 1, 5, 10, 15 and 20. The Tide Titan has no unit yet: it is only told. | #59 |
 
+## Titan
+
+| Decision | Source |
+| --- | --- |
+| One row of `titans.csv` per ISO week of the game day, in order; the seed is the week number; the boss stands front centre. Unused attempts carry over, also across weeks, up to 6 (pending #174); a day before the last attempt is refused. | #173 |
+
 ## Placement
 
 | Decision | Source |
