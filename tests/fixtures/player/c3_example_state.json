@@ -1,5 +1,5 @@
 {
-	"version": 3,
+	"version": 4,
 	"created_at": 1795651200,
 	"updated_at": 1796083200,
 	"storyteller": {"rank": 3, "xp": 140},
@@ -49,5 +49,6 @@
 	"campaign": {"stars": {"dunes_01": 3, "dunes_02": 1}, "sweeps": {"day": "2026-11-28", "count": 4}},
 	"well": {"floor": 12},
 	"echo": {"day": "2026-11-28", "attempts": 2, "best": 18240},
-	"titan": {"week": "2026-W48", "attempts": 4, "best": 52100, "stock": 2, "stock_day": "2026-11-28"}
+	"titan": {"week": "2026-W48", "attempts": 4, "best": 52100, "stock": 2, "stock_day": "2026-11-28", "tier": 2, "ranked_week": "2026-W47"},
+	"titan_balanced": {"week": "2026-W48", "attempts": 1, "best": 30500, "stock": 5, "stock_day": "2026-11-28", "tier": 1, "ranked_week": ""}
 }

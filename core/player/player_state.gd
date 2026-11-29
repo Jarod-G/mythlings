@@ -11,7 +11,7 @@ extends RefCounted
 signal changed
 
 ## Current version of the state shape. Bump it, with a migration, in a contract PR (C3 §4).
-const VERSION := 3
+const VERSION := 4
 
 const CURRENCIES: Array[String] = ["gold", "scales", "mist_shards", "awakening_shards"]
 const ELEMENTS: Array[String] = ["flame", "tide", "sylve", "rock", "storm", "frost", "light", "mist"]
@@ -64,6 +64,7 @@ static func new_game(now: int) -> PlayerState:
 		"well": {"floor": 0},
 		"echo": _new_echo(),
 		"titan": _new_titan(),
+		"titan_balanced": _new_titan(),
 	})
 
 
@@ -173,9 +174,10 @@ static func validate(data: Dictionary) -> PackedStringArray:
 	var echo: Dictionary = _section(errors, data, "echo", TYPE_DICTIONARY)
 	if data.get("echo") is Dictionary:
 		_check_attempts(errors, "echo", echo, _new_echo())
-	var titan: Dictionary = _section(errors, data, "titan", TYPE_DICTIONARY)
-	if data.get("titan") is Dictionary:
-		_check_attempts(errors, "titan", titan, _new_titan())
+	for section: String in ["titan", "titan_balanced"]:
+		var titan: Dictionary = _section(errors, data, section, TYPE_DICTIONARY)
+		if data.get(section) is Dictionary:
+			_check_attempts(errors, section, titan, _new_titan())
 	return errors
 
 
@@ -286,9 +288,10 @@ func get_echo_day() -> String:
 	return _data["echo"]["day"]
 
 
-## Copy of the Titan progress: {week, attempts, best, stock, stock_day} (E6-7).
-func get_titan() -> Dictionary:
-	return _data["titan"].duplicate()
+## Copy of the Titan progress, Free or Balanced: {week, attempts, best, stock, stock_day, tier,
+## ranked_week} (E6-7).
+func get_titan(balanced := false) -> Dictionary:
+	return _data["titan_balanced" if balanced else "titan"].duplicate()
 
 
 ## Copy of the whole state, in the save format (C3 §5).
@@ -692,6 +695,7 @@ func record_titan_attempt(week: String, day: String, score: int, stock: int, now
 		return false
 	var same: bool = titan["week"] == week
 	_data["titan"] = {"week": week, "attempts": (titan["attempts"] if same else 0) + 1,
+			"tier": titan["tier"] if same else 0, "ranked_week": titan["ranked_week"],
 			"best": maxi(titan["best"] if same else 0, score), "stock": stock, "stock_day": day}
 	_commit(now)
 	return true
@@ -781,8 +785,14 @@ static func _migrate_step(data: Dictionary) -> Dictionary:
 			data["version"] = 2
 		2:
 			data["echo"] = _new_echo()
-			data["titan"] = _new_titan()
+			data["titan"] = {"week": "", "attempts": 0, "best": 0, "stock": 0, "stock_day": ""}
 			data["version"] = 3
+		3:
+			# A damaged section is left for validate() to refuse.
+			if data.get("titan") is Dictionary:
+				data["titan"].merge({"tier": 0, "ranked_week": ""})
+			data["titan_balanced"] = _new_titan()
+			data["version"] = 4
 		_:
 			push_error("PlayerState: no migration from version %d" % data["version"])
 			data["version"] = VERSION
@@ -883,7 +893,8 @@ static func _new_echo() -> Dictionary:
 
 
 static func _new_titan() -> Dictionary:
-	return {"week": "", "attempts": 0, "best": 0, "stock": 0, "stock_day": ""}
+	return {"week": "", "attempts": 0, "best": 0, "stock": 0, "stock_day": "", "tier": 0,
+			"ranked_week": ""}
 
 
 ## An attempts section: exactly the keys of `empty`; "week" is "YYYY-Www" or "", the days are game
@@ -893,7 +904,7 @@ static func _check_attempts(errors: PackedStringArray, where: String, value: Dic
 	_check_keys(errors, where, value, empty.keys())
 	for key: String in empty:
 		var path := "%s.%s" % [where, key]
-		if key == "week":
+		if key == "week" or key == "ranked_week":
 			_check_week(errors, path, value.get(key))
 		elif empty[key] is String:
 			_check_day(errors, path, value.get(key))

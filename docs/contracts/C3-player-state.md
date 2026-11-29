@@ -4,8 +4,8 @@
 | --- | --- |
 | Owner | `jarod` (core) |
 | Consumers | `quentin` (local save E4-1, expeditions E4-6, monster screen E7-4, Grimoire E7-3, dailies screen E5-6, home E7-2) |
-| Version | 3 (adds `echo` and `titan`; 2 added `campaign` and `well`) |
-| Status | Version 3 frozen once this contract PR is approved (see `docs/AGENTS.md`) |
+| Version | 4 (adds `titan_balanced` and the paid Titan rewards; 3 added `echo` and `titan`; 2 `campaign` and `well`) |
+| Status | Version 4 frozen once this contract PR is approved (see `docs/AGENTS.md`) |
 
 `PlayerState` (`core/player/player_state.gd`) holds the player's whole progress. The core changes it; the
 screens and the save read it. This contract fixes its shape, its read API, its versioning and the format the
@@ -24,11 +24,11 @@ a valid state copied at the end of this document. `PlayerState.validate()` check
   as C4 §1). `""` when not set yet. The instant comes from the phone clock in M2 and from server time from M3.
 - A counter or balance is never negative.
 
-## 2. Shape (version 3)
+## 2. Shape (version 4)
 
 ```
 {
-  "version": 3,
+  "version": 4,
   "created_at": <int>,                 // first launch
   "updated_at": <int>,                 // last mutation, never goes backwards
   "storyteller": {"rank": <int ≥ 1>, "xp": <int>},
@@ -47,7 +47,9 @@ a valid state copied at the end of this document. `PlayerState.validate()` check
   "campaign": {"stars": {"<level_id>": 1..3, ...}, "sweeps": {"day": "<YYYY-MM-DD>", "count": <int>}},
   "well": {"floor": <int>},
   "echo": {"day": "<YYYY-MM-DD>", "attempts": <int>, "best": <int>},
-  "titan": {"week": "<YYYY-Www>", "attempts": <int>, "best": <int>, "stock": <int>, "stock_day": "<YYYY-MM-DD>"}
+  "titan": {"week": "<YYYY-Www>", "attempts": <int>, "best": <int>, "stock": <int>, "stock_day": "<YYYY-MM-DD>",
+            "tier": <int>, "ranked_week": "<YYYY-Www>"},
+  "titan_balanced": {<same keys as titan>}
 }
 ```
 
@@ -66,7 +68,9 @@ a valid state copied at the end of this document. `PlayerState.validate()` check
 | `campaign.sweeps` | Version 2. `count` sweeps used on the game day `day` (E5-1); on any other day nothing has been used yet. The daily limit comes from `economy.csv`. |
 | `well.floor` | Version 2. Highest Well of Oblivion floor cleared, 0 before the first (E5-3). |
 | `echo` | Version 3. Daily Echo on the game day `day`: `attempts` used and `best` score. On any other day both are 0. The daily limit belongs to E6-6. |
-| `titan` | Version 3. Titan of the `week` (ISO week of the game day, C4 §1): `attempts` used, `best` score, `stock` of attempts left as refilled on the game day `stock_day`. The refill and stacking rules belong to E6-7. |
+| `titan` | Version 3, Free mode. Titan of the `week` (ISO week of the game day, C4 §1): `attempts` used, `best` score, `stock` of attempts left as refilled on the game day `stock_day`. The refill and stacking rules belong to E6-7. |
+| `titan.tier`, `.ranked_week` | Version 4. `tier`: damage reward tiers already paid in `week`, back to 0 on a new week. `ranked_week`: last week whose rank reward was paid, `""` before the first. The rewards belong to E6-7. |
+| `titan_balanced` | Version 4. The same section for the Balanced mode. |
 
 `<owned monster>`:
 
@@ -115,7 +119,7 @@ All read methods return **copies**: changing what they return never changes the 
 | `get_sweeps_used(day)` | sweeps used on that game day, 0 for any other day |
 | `get_well_floor()` | `int` |
 | `get_echo(day)` | `{attempts, best}`, zeros for any other day |
-| `get_titan()` | `Dictionary` copy of `titan` |
+| `get_titan(balanced := false)` | `Dictionary` copy of `titan`, or of `titan_balanced` |
 | `to_dict()` | the whole state, in the save format (§5) |
 | signal `changed` | emitted after every mutation |
 
@@ -179,7 +183,7 @@ team, today's dailies and five calendar days.
 
 ```json
 {
-	"version": 3,
+	"version": 4,
 	"created_at": 1795651200,
 	"updated_at": 1796083200,
 	"storyteller": {"rank": 3, "xp": 140},
@@ -229,6 +233,7 @@ team, today's dailies and five calendar days.
 	"campaign": {"stars": {"dunes_01": 3, "dunes_02": 1}, "sweeps": {"day": "2026-11-28", "count": 4}},
 	"well": {"floor": 12},
 	"echo": {"day": "2026-11-28", "attempts": 2, "best": 18240},
-	"titan": {"week": "2026-W48", "attempts": 4, "best": 52100, "stock": 2, "stock_day": "2026-11-28"}
+	"titan": {"week": "2026-W48", "attempts": 4, "best": 52100, "stock": 2, "stock_day": "2026-11-28", "tier": 2, "ranked_week": "2026-W47"},
+	"titan_balanced": {"week": "2026-W48", "attempts": 1, "best": 30500, "stock": 5, "stock_day": "2026-11-28", "tier": 1, "ranked_week": ""}
 }
 ```
