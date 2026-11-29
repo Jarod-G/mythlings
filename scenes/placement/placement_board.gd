@@ -1,0 +1,111 @@
+class_name PlacementBoard
+extends RefCounted
+## Display state of the placement screen (E2-2): which roster monster sits on which cell of the
+## player grid, plus the undo history. It holds no game rule: the grid size and the team size come
+## from the core (CombatLogValidator, contract C1), and `to_team()` hands the C1 `teams.player`
+## units to the core.
+
+## No cell: the monster is on the bench.
+const BENCH := Vector2i(-1, -1)
+
+## Roster entries: C1 units without a cell, e.g. {"monster_id": "ember_fox", "level": 1}.
+var roster: Array[Dictionary] = []
+
+var _cells: Array[Vector2i] = []  # roster index -> cell (BENCH when not placed)
+var _history: Array[Array] = []  # snapshots of `_cells`, most recent last
+
+
+func _init(entries: Array[Dictionary] = []) -> void:
+	roster = entries.duplicate(true)
+	for i in roster.size():
+		_cells.append(BENCH)
+
+
+## Cell `Vector2i(row, col)` of roster monster `index`, or BENCH.
+func cell_of(index: int) -> Vector2i:
+	return _cells[index]
+
+
+## Roster index of the monster on `row` / `col`, or -1 when the cell is empty.
+func monster_at(row: int, col: int) -> int:
+	return _cells.find(Vector2i(row, col))
+
+
+func is_placed(index: int) -> bool:
+	return _cells[index] != BENCH
+
+
+func placed_count() -> int:
+	return _cells.size() - _cells.count(BENCH)
+
+
+## Puts monster `index` on `row` / `col`. A monster already there swaps with it (it goes back to
+## the cell `index` came from, or to the bench). Returns false when nothing changes.
+func place(index: int, row: int, col: int) -> bool:
+	if not _is_valid_index(index) or not is_valid_cell(row, col):
+		return false
+	var target := Vector2i(row, col)
+	var from := _cells[index]
+	if from == target:
+		return false
+	var other := monster_at(row, col)
+	if other == -1 and from == BENCH and placed_count() >= CombatLogValidator.PLAYER_TEAM_SIZE:
+		return false
+	_save()
+	if other != -1:
+		_cells[other] = from
+	_cells[index] = target
+	return true
+
+
+## Sends monster `index` back to the bench. Returns false when it already is there.
+func remove(index: int) -> bool:
+	if not _is_valid_index(index) or _cells[index] == BENCH:
+		return false
+	_save()
+	_cells[index] = BENCH
+	return true
+
+
+## Reverts the last `place` or `remove`. Returns false when there is nothing to undo.
+func undo() -> bool:
+	if _history.is_empty():
+		return false
+	var snapshot: Array = _history.pop_back()
+	_cells.assign(snapshot)
+	return true
+
+
+func can_undo() -> bool:
+	return not _history.is_empty()
+
+
+## True when the team has its full size (contract C1: exactly 5 units, one empty cell).
+func is_complete() -> bool:
+	return placed_count() == CombatLogValidator.PLAYER_TEAM_SIZE
+
+
+## The placed monsters as C1 `teams.player` units, in roster order: each roster entry with its
+## `row` and `col`.
+func to_team() -> Array[Dictionary]:
+	var team: Array[Dictionary] = []
+	for i in roster.size():
+		if _cells[i] == BENCH:
+			continue
+		var unit := roster[i].duplicate(true)
+		unit["row"] = _cells[i].x
+		unit["col"] = _cells[i].y
+		team.append(unit)
+	return team
+
+
+static func is_valid_cell(row: int, col: int) -> bool:
+	return row >= 0 and row < CombatLogValidator.ROWS and col >= 0 and col < CombatLogValidator.COLS
+
+
+func _is_valid_index(index: int) -> bool:
+	return index >= 0 and index < _cells.size()
+
+
+func _save() -> void:
+	_history.append(_cells.duplicate())

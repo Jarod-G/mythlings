@@ -6,3 +6,7 @@ ui.combat.result.time_up,Temps écoulé
 ui.combat.status.stun,Étourdi
 ui.combat.status.slow,Ralenti
 ui.combat.status.taunt,Provocation
+ui.placement.front,Avant
+ui.placement.back,Arrière
+ui.placement.undo,Annuler
+ui.placement.confirm,Combattre
