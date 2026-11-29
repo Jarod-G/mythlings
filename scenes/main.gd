@@ -15,6 +15,8 @@ extends Control
 ##
 ## With a server configured, it signs the player in quietly (E6-1); nothing waits for it.
 ##
+## A CI test build offers the newer one, on Home, when there is one (E9-9).
+##
 ## It also opens the saved game (E4-1) and, on opening and on resume, offers to collect what the
 ## expeditions brought back (E4-6).
 
@@ -25,6 +27,8 @@ const TEAM_SCENE := preload("res://scenes/team/team_screen.tscn")
 const CAMPAIGN_SCENE := preload("res://scenes/campaign/campaign_screen.tscn")
 const WELL_SCENE := preload("res://scenes/well/well_screen.tscn")
 const DAILIES_SCENE := preload("res://scenes/dailies/dailies_screen.tscn")
+## Export feature the CI gives to its test builds.
+const TEST_BUILD_FEATURE := "test_build"
 ## `_target` while a Well floor is placed or fought.
 const WELL_TARGET := "well"
 const BOSS_SCENE := preload("res://scenes/boss/boss_screen.tscn")
@@ -38,6 +42,13 @@ var player: PlayerState
 var save: GameSave
 ## The online account. Built from `config/env.cfg` in a real game; set it in tests.
 var account: PlayerAccount
+## The look for a newer test build. Built in a CI test build; set it in tests.
+var update_check: UpdateCheck
+## Opens a web address on the device, swappable in tests.
+var open_url: Callable = func(url: String) -> void: OS.shell_open(url)
+## Runs the requests of `core/net/`, made on first use.
+var _transport: HttpTransport
+var _checking_update := false
 ## Current Unix time in seconds, swappable in tests. The phone clock until server time (E6-4).
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
 var _placement: PlacementScreen
@@ -77,6 +88,9 @@ func _ready() -> void:
 	# Neither given a state nor a save file: the player's own game, which may go online.
 	if account == null and player == null and save == null:
 		account = _make_account()
+		# Release exports never update themselves (Play Store rule): only CI tags test builds.
+		if OS.has_feature(TEST_BUILD_FEATURE):
+			update_check = _make_update_check()
 	if player == null:
 		_open_save()
 	if player == null:
@@ -94,10 +108,12 @@ func _ready() -> void:
 	_nav.tab_selected.connect(show_tab)
 	_expedition_popup.collect_requested.connect(collect_expeditions)
 	_audio.attach_buttons(self)
+	%UpdatePopup.download_requested.connect(func(url: String) -> void: open_url.call(url))
 	_open_day()
 	show_home()
 	offer_expeditions()
 	_sign_in()
+	_check_update()
 
 
 func _exit_tree() -> void:
@@ -110,6 +126,7 @@ func _notification(what: int) -> void:
 	elif what == NOTIFICATION_APPLICATION_RESUMED and is_node_ready() and player:
 		_open_day()
 		_sign_in()
+		_check_update()
 		if _home.visible:
 			offer_expeditions()
 
@@ -156,6 +173,7 @@ func show_tab(tab: String) -> void:
 	_soon_label.text = "%s\n%s" % [tr("ui.nav.%s" % tab), tr("ui.home.soon")]
 	_nav.set_current(tab)
 	_nav.show()
+	_show_update()
 	_audio.play_music(&"menu")
 
 
@@ -251,6 +269,8 @@ func collect_expeditions() -> void:
 func go_back() -> void:
 	if player == null:
 		quit_app.call()
+	elif %UpdatePopup.visible:
+		%UpdatePopup.dismiss()
 	elif _expedition_popup.visible:
 		collect_expeditions()
 	elif _fight:
@@ -339,6 +359,10 @@ func is_home_shown() -> bool:
 	return _home.visible
 
 
+func get_update_popup() -> UpdatePopup:
+	return %UpdatePopup
+
+
 func get_expedition_popup() -> ExpeditionPopup:
 	return _expedition_popup
 
@@ -356,9 +380,38 @@ func _make_account() -> PlayerAccount:
 	var config := SupabaseConfig.load_from()
 	if config.is_empty():
 		return null
-	var transport := HttpTransport.new()
-	add_child(transport)
-	return PlayerAccount.new(config["url"], config["anon_key"], transport.send)
+	return PlayerAccount.new(config["url"], config["anon_key"], _send())
+
+
+## Null when the build carries no information about itself.
+func _make_update_check() -> UpdateCheck:
+	var build := UpdateCheck.load_build_info()
+	return null if build.is_empty() else UpdateCheck.new(build, _send())
+
+
+func _send() -> Callable:
+	if _transport == null:
+		_transport = HttpTransport.new()
+		add_child(_transport)
+	return _transport.send
+
+
+## Left running like the sign in; the offer shows when the answer comes.
+func _check_update() -> void:
+	if update_check == null or _checking_update:
+		return
+	_checking_update = true
+	var update: Dictionary = await update_check.check()
+	_checking_update = false
+	if %UpdatePopup.prepare(update):
+		_show_update()
+
+
+## Only over Home: never in the middle of a fight or another screen.
+func _show_update() -> void:
+	if %UpdatePopup.is_pending() and _home.visible:
+		%UpdatePopup.show()
+		_audio.attach_buttons(%UpdatePopup)
 
 
 ## Started and left running: the answer may take as long as the network does.

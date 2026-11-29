@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/home/home_screen.tscn" id="2_home"]
 [ext_resource type="Script" path="res://ui/components/nav_bar.gd" id="4_nav"]
 [ext_resource type="PackedScene" path="res://scenes/expeditions/expedition_popup.tscn" id="5_expeditions"]
+[ext_resource type="PackedScene" path="res://scenes/update/update_popup.tscn" id="6_update"]
 [ext_resource type="Theme" path="res://ui/themes/main_theme.tres" id="3_theme"]
 
 [node name="Main" type="Control"]
@@ -68,6 +69,11 @@ grow_vertical = 0
 script = ExtResource("4_nav")
 
 [node name="ExpeditionPopup" parent="." instance=ExtResource("5_expeditions")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[node name="UpdatePopup" parent="." instance=ExtResource("6_update")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
