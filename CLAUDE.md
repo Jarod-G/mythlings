@@ -38,6 +38,7 @@ Agent commands (`.claude/commands/`, the only source): `/next` (work session), `
   rule: Godot imports it as a translation (no `importer="keep"`, not in `DataLoader.SCHEMAS`), and it is
   listed in `project.godot` under `internationalization/locale/translations`. The first story that needs a
   player-facing string creates the file and that setting.
+- Keys are grouped in blocks by `<area>.<id>` prefix (`monster.ember_fox.*`, `ui.result.*`…). Add a key inside its block; a new block goes in alphabetical order among the blocks of its area (`ui.result.*` between `ui.placement.*` and `ui.settings.*`), never at the end of the file by default. Existing blocks do not move. On a rebase conflict in this file, keep both sides.
 
 
 ## Layout and what each folder may contain
