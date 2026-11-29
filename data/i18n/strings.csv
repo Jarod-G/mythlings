@@ -128,6 +128,13 @@ ui.save.newer_version,"Cette sauvegarde vient d'une version plus récente. Mette
 ui.settings.sound,Sons
 ui.settings.music,Musique
 ui.settings.vibration,Vibrations
+ui.team.count,Équipe : %d / %d
+ui.team.level,Niveau %d
+ui.team.picked,En équipe
+ui.team.bench,Au banc
+ui.team.bench_hint,Les monstres au banc partent en expédition.
+ui.team.full,Équipe complète : retirez d'abord un monstre.
+ui.team.empty,Aucun monstre capturé pour le moment.
 monster.scarab_ward.name,Scarabée Solaire
 monster.sun_cobra.name,Uræus Ardent
 monster.bennu_phoenix.name,Phénix Bénou

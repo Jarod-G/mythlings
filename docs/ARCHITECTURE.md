@@ -60,6 +60,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/main` | Root screen: opens the save, offers expedition gains, navigation bar tabs, then home → placement → fight → result, Android back / Esc. |
 | `scenes/expeditions/expedition_popup` | "Welcome back" panel: the expedition gains and the collect button. |
 | `scenes/grimoire/grimoire_screen` | Grimoire tab: every monster in a grid (silhouettes if not owned); `monster_sheet` is the page of one monster. |
+| `scenes/team/team_screen` | Team tab: owned monsters, pick up to 5 (`team_picks` builds the array for `PlayerState.set_team`), the others on the bench. |
 | `scenes/home/home_screen` | Home: one card per mode, "Play", settings panel with the audio switches. |
 | `scenes/flow/mode_unlocks` | `ModeUnlocks`: unlock thresholds of the modes (GDD §2), until the core reads them from data. |
 | `scenes/flow/prototype_encounter` | Fixed roster, enemy team and seed of the M1 flow, until encounters come from `data/` (E5-1). |
