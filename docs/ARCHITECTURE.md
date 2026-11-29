@@ -30,6 +30,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `progression/talents.gd` | `Talents` | Talent options per role, tier unlocks and costs, their stat and unit bonuses. |
 | `progression/unlock_rules.gd` | `UnlockRules` | Rank and chapter that open each game mode. |
 | `capture/capture_rules.gd` | `CaptureRules` | Capture rates, guarantees, duplicate fragments. |
+| `campaign/campaign.gd` | `Campaign` | Campaign levels, level order, stars, rewards and captures of a win, sweeps. Builds the fight from the saved team and applies it to `PlayerState`. |
 | `balance/balance_report.gd` | `BalanceReport` | Win rate, impact and boss damage per monster from seeded fights; command in `tools/balance/`. |
 | `save/game_save.gd` | `GameSave` | Owner: quentin. Encrypted local save of a `PlayerState` (C3 §5): saves on every change, backup copy, recovery. |
 | `offline/expeditions.gd` | `Expeditions` | Owner: quentin. Bench monsters' gains from the elapsed time (`economy.csv`), credited through `PlayerState`. |
@@ -50,6 +51,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `talents.csv`, `talent_tiers.csv` | Talent options per role and tier; unlock level and essence cost of each tier. |
 | `economy.csv` | Currencies and economy values. |
 | `mode_unlocks.csv` | Storyteller Rank and campaign chapter needed by each mode. |
+| `campaign_levels.csv` | Campaign levels: region, enemy team, capture list, rewards. |
 | `kit_values.csv` | Power-budget value of each monster's kit (GDD §7), core-internal. |
 | `i18n/strings.csv` | All player-facing French text (`key,fr`). Shared by both agents. |
 
