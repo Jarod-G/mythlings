@@ -86,7 +86,8 @@ func refresh(state: PlayerState, day: String, rng: Rng, now: int) -> bool:
 	return state.set_daily_quests(day, picked, now)
 
 
-## Counts a fight (C1 input and log) in the day's quests. Call it once per fight.
+## Counts a fight (C1 input and log) in the quests, if they are the ones of the game day of `now`.
+## Call it once per fight.
 func record_fight(state: PlayerState, input: Dictionary, combat_log: Dictionary, now: int) -> void:
 	var won := false
 	var ultimates := 0
@@ -97,7 +98,17 @@ func record_fight(state: PlayerState, input: Dictionary, combat_log: Dictionary,
 		elif event.get("actor") != null and event["actor"]["side"] == "player":
 			ultimates += 1 if event["type"] == "ultimate" else 0
 			ko += 1 if event["type"] == "death" else 0
-	var team: Array = input["teams"]["player"]
+	_record(state, input["teams"]["player"], won, ultimates, ko, now)
+
+
+## Counts a sweep by `team` as a won fight, with no ultimate and not flawless.
+func record_sweep(state: PlayerState, team: Array, now: int) -> void:
+	_record(state, team, true, 0, 1, now)
+
+
+func _record(state: PlayerState, team: Array, won: bool, ultimates: int, ko: int, now: int) -> void:
+	if state.get_dailies()["day"] != GameDay.of(now):
+		return
 	state.batch(func() -> void:
 		for entry: Dictionary in state.get_dailies()["quests"]:
 			var row: Dictionary = _quests.get(entry["id"], {})
