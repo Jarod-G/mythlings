@@ -39,7 +39,7 @@ const BALANCE_IDS := {
 }
 ## The DataLoader tables of a full engine.
 const TABLES: Array[String] = ["monsters", "skills", "skill_effects", "enemies", "lineages",
-		"balance", "awakening", "relic_stats", "talents", "talent_tiers"]
+		"balance", "awakening", "relic_stats", "talents", "talent_tiers", "hidden_links"]
 const OFFENSIVE_SIDE := "enemy"
 const TIME_DECIMALS := 0.0001
 
@@ -72,6 +72,7 @@ var _effects: SkillEffects
 var _enemies: Dictionary
 var _types: TypeChart
 var _lineages: Lineages
+var _links: HiddenLinks
 var _upgrades: Upgrades  # null without the upgrade tables
 var _talents: Talents  # null without the talent tables
 
@@ -97,6 +98,7 @@ func _init(loader: DataLoader, tables: Dictionary) -> void:
 	_effects = SkillEffects.new(loader, tables.get("skill_effects", {}), skills)
 	_types = TypeChart.new(loader, balance)
 	_lineages = Lineages.new(loader, tables.get("lineages", {}))
+	_links = HiddenLinks.new(loader, tables.get("hidden_links", {}), _catalog, balance)
 	if tables.has("awakening") and tables.has("relic_stats"):
 		_upgrades = Upgrades.new(loader, tables["awakening"], tables["relic_stats"], balance)
 	if tables.has("talents") and tables.has("talent_tiers"):
@@ -143,6 +145,7 @@ func simulate(input: Dictionary) -> Dictionary:
 	for unit in _units:
 		_spawn(unit)
 	_start_bonuses()
+	_start_links(input)
 	_run()
 	return {"version": CombatLogValidator.VERSION, "events": _events}
 
@@ -220,6 +223,17 @@ func _start_bonuses() -> void:
 		var share: float = unit.talent_effects.get(Lineages.START_SHIELD, 0.0)
 		_start_shield(unit, roundi(unit.max_hp * share), "passive")
 		_gain_energy(null, unit, int(unit.talent_effects.get(Lineages.START_ENERGY, 0)), "passive")
+
+
+## Hidden link shields (cause `link`), after the lineage and talent ones, side by side.
+func _start_links(input: Dictionary) -> void:
+	for side: String in CombatLogValidator.SIDES:
+		for link: Dictionary in _links.active(input["teams"][side]):
+			for index: int in link["units"]:
+				var uid := "%s%d" % [CombatLogValidator.UID_PREFIX[side], index]
+				for unit in _units:
+					if unit.uid == uid:
+						_start_shield(unit, roundi(unit.max_hp * link["shield"]), "link")
 
 
 ## Refills the lineage shield of the units whose recharge time is this tick.

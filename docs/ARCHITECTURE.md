@@ -22,6 +22,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `combat/combat_orders.gd` | `CombatOrders` | Pre-combat orders: target priority, ultimate timing. |
 | `combat/skill_effects.gd` | `SkillEffects` | Loads `skill_effects.csv` (damage, heal, shield, stun, taunt, drain). |
 | `combat/lineages.gd` | `Lineages` | Lineage synergy bonuses at 2 and 4, from `lineages.csv`. |
+| `combat/hidden_links.gd` | `HiddenLinks` | Pairs of the same myth, active when adjacent; their start shield. |
 | `combat/combat_engine.gd` | `CombatEngine` | The deterministic fight loop: C1 input → C1 log. |
 | `combat/combat_log_validator.gd` | `CombatLogValidator` | Checks a C1 input and log. |
 | `player/player_state.gd` | `PlayerState` | Whole player progress (contract C3): collection, XP, levels, currencies, Thread of Fate, captures. Read API returns copies. |
@@ -59,6 +60,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `economy.csv` | Currencies and economy values. |
 | `mode_unlocks.csv` | Storyteller Rank and campaign chapter needed by each mode. |
 | `echo_bosses.csv` | The Daily Echo bosses in rotation order: level, essences per attempt. |
+| `hidden_links.csv` | Hidden link pairs and their shield. |
 | `starter_team.csv` | The new player's monsters and their cells. |
 | `sim_profiles.csv` | Play profiles and catch-up targets of the economy simulator. |
 | `campaign_levels.csv` | Campaign levels: region, enemy team, capture list, rewards. |

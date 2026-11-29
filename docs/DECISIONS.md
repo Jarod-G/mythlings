@@ -148,6 +148,13 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | `team_power` = sum of the power budgets without kits at level, stars and relics; talents excluded. An attempt counts once simulated; a day earlier than the last attempt is refused. | #44 |
 | Pending #157 (in data): 20 essences per attempt whatever the score; bosses level 20, 60000 HP, 220 ATK, 200 DEF, 60 SPD. | #44 |
 
+## Hidden links
+
+| Decision | Source |
+| --- | --- |
+| Six pairs, one per myth. A pair is active when adjacent (same row, next column), on both sides; each of the two starts with a shield of 8 % max HP (cause `link`), after lineage and talent shields. | #63 |
+| The lore (`link.<id>.name`, `.lore`) is shown for active links; unlocking is not saved. | #63 |
+
 ## Placement
 
 | Decision | Source |
