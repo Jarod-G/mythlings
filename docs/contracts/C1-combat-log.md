@@ -5,7 +5,7 @@
 | Owner | `jarod` (core) |
 | Consumers | `quentin` (placement E2-2, orders UI E2-5, replay scene E2-1, simulator E9-1, server re-simulation later) |
 | Version | 3 (input only: version 2 added `stars` and `relics`, version 3 adds `talents`; the log is unchanged since version 1) |
-| Status | Version 2 approved (#102); version 3 frozen once this contract PR is approved (see `docs/AGENTS.md`) |
+| Status | Approved (version 3, #113) — frozen; changes go through a contract PR (see `docs/AGENTS.md`) |
 
 The core takes a **combat input**, simulates the fight, and returns a **combat log**. The display never
 computes anything: it only replays the log. Same input → same log, event by event (determinism rule of
@@ -88,8 +88,7 @@ applies it (`Talents`), a talent that raises a stat shows in the `spawn` event's
 key is only allowed on a `"monsters"` unit. An id that is not a talent of the monster's role at that tier is
 an invalid input. Effects at the start of the fight (shield, energy) emit the usual `shield` / `energy`
 events at `t = 0` with the reason or cause `"passive"`. No new event, key or value: the `<log>` keeps
-`"version": 1`. Version 3 is implemented (validator and engine) after this contract is approved; until then
-the core accepts versions 1 and 2.
+`"version": 1`.
 
 Later versions come through a new contract PR that bumps `version`.
 
