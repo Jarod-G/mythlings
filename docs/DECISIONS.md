@@ -52,6 +52,8 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | Decision | Source |
 | --- | --- |
 | XP per level = 100 × 1.12^n; gold per level = 20 × 1.12^n. Level-ups are paid by the player (XP + gold), never automatic. | Human, #22; #86 |
+| A new player starts with no resources. `economy.csv` holds only values the GDD states (the sample `starting_gold` and gem entries are gone). | #25 |
+| Credits and spends refuse amounts <= 0 and unknown ids; a spend above the balance changes nothing. | #25 |
 | Storyteller XP = team XP earned on each win + quest rewards; XP from expeditions or fragments gives none. Rank r needs 200 × 1.10^r. | Human, #22; #86 |
 | Max monster level = min(weekly cap, 10 + rank). The rank cap is a safety net, kept as is. | Human, #22 |
 | Win XP counts for the Storyteller even for a monster at its level cap. | #86 |
