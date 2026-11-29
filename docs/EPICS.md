@@ -66,6 +66,7 @@ The reference backlog. The `/plan-backlog` command turns it into GitHub issues. 
 | E4-5 | Currencies and `economy.csv` | jarod | 2 | C3 |
 | E4-7 | Talents (3 tiers, 1 choice out of 3) | jarod | 3 | C3 |
 | E4-8 | Re-forge a relic to another stat | jarod | 1 | E4-5 |
+| E4-9 | Mode unlock thresholds in data with a core API | jarod | 2 | E4-2 |
 | E3-2 | The 24 MVP monsters (stats + kits) in the CSVs | jarod | 5 | E1-6 |
 | E5-1 | Campaign: 2 regions × 20 levels (data), stars, sweep limited to 30/day | jarod | 5 | E4-3 |
 | E5-3 | Well: hand-designed floors 1 to 50 + Guardians | jarod | 5 | E3-2 |
@@ -85,6 +86,7 @@ The reference backlog. The `/plan-backlog` command turns it into GitHub issues. 
 | E8-3 | Shaders: hit flash, KO dissolve, synergy glow, Hollow palette | quentin | 3 | E2-1, E1-7, E3-5 |
 | E8-4 | Sprite integration for the 24 monsters (PixelLab generation done by a human) | quentin | 5 | E8-2 |
 | E8-5 | SFX, music, vibration + sound/vibration toggles | quentin | 2 | — |
+| E2-6 | Result screen: "Modifier l'équipe" button back to placement | quentin | 1 | E2-4 |
 | E3-3 | Grimoire texts and descriptions for the 24 monsters | any | 2 | E3-2 |
 | E5-5 | Daily quests and 28-day calendar (logic) | any | 3 | C3 |
 | E3-5 | Hidden links (adjacent pairs, bonus + lore) | any | 2 | E1-7 |
