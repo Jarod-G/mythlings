@@ -47,3 +47,7 @@ affix_bonus_cap,0.3,Largest share of an affix or phase bonus (GDD 7: no single b
 affix_regen_seconds,10,Seconds between two heals of the regeneration affix.
 titan_balanced_level,30,Level of every monster in the Balanced Titan.
 titan_rank_reward_cap,0.2,Share a rank reward may exceed the top 1 % one (GDD 2).
+search_population,24,Team search: teams per generation (E9-4).
+search_generations,10,Team search: generations per Titan and affix.
+search_elites,4,Team search: best teams kept from a generation to the next.
+search_level,30,Team search: level of every monster (the Balanced level).
