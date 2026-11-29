@@ -1,0 +1,52 @@
+extends GutTest
+## E3-4: the dialogue of chapters 1 and 2, keys in `dialogues.csv`, French in `strings.csv`.
+
+var loader: DataLoader
+var dialogues: Dialogues
+var campaign: Campaign
+
+
+func before_all() -> void:
+	loader = DataLoader.new()
+	dialogues = Dialogues.load_from(loader)
+	campaign = Campaign.load_from(loader)
+
+
+func test_both_chapters_open_and_end_on_their_last_level() -> void:
+	assert_eq(loader.errors, PackedStringArray())
+	for region in campaign.regions():
+		var ids := campaign.region_level_ids(region)
+		for scene: Array in [[ids[0], "before"], [ids[ids.size() - 1], "before"],
+				[ids[ids.size() - 1], "after"]]:
+			assert_gt(dialogues.scene(scene[0], scene[1]).size(), 0, str(scene))
+
+
+func test_a_scene_gives_its_lines_in_order_with_their_keys() -> void:
+	var lines := dialogues.scene("dunes_01", "before")
+	assert_eq(lines.map(func(line: Dictionary) -> String: return line["speaker_key"]),
+			["speaker.storyteller.name", "monster.ember_fox.name", "speaker.storyteller.name"])
+	assert_eq(lines[0]["text_key"], "dialogue.dunes_01_before_1.text")
+	assert_eq(dialogues.scene("dunes_02", "before"), [])
+
+
+func test_every_line_and_speaker_has_its_french_text() -> void:
+	var text := FileAccess.get_file_as_string("res://data/i18n/strings.csv")
+	for id in campaign.level_ids():
+		for moment: String in Dialogues.MOMENTS:
+			for line: Dictionary in dialogues.scene(id, moment):
+				for key: String in [line["speaker_key"], line["text_key"]]:
+					assert_string_contains(text, "\n%s," % key)
+
+
+func test_bad_rows_are_reported() -> void:
+	for bad: Dictionary in [{"level_id": "nowhere"}, {"moment": "during"}, {"speaker": "nobody"}]:
+		var errors := DataLoader.new()
+		var tables := {}
+		for table: String in Dialogues.OWN_TABLES:
+			tables[table] = errors.load_table(table)
+		var row := {"id": "x", "level_id": "dunes_01", "moment": "before",
+				"speaker": "storyteller"}
+		row.merge(bad, true)
+		tables["dialogues"] = {"x": row}
+		assert_eq(Dialogues.new(errors, tables).scene("dunes_01", "before"), [], str(bad))
+		assert_gt(errors.errors.size(), 0, str(bad))

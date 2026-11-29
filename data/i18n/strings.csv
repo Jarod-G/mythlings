@@ -35,6 +35,38 @@ link.sea_chariot.name,L'attelage des mers
 link.sea_chariot.lore,"Le cheval des mers portait les messages du fond. Un jour il vit ce qu'on avait fait d'elle, et ne repartit plus."
 link.solar_court.name,La cour du soleil
 link.solar_court.lore,"Le cobra veillait au front du soleil, le héron chantait son retour. À deux, ils se rappellent encore le matin."
+dialogue.dunes_01_before_1.text,"Les Dunes d'Ambre... Le sable est tiède, et mon Grimoire a encore toutes ses pages blanches."
+dialogue.dunes_01_before_2.text,"Tu écris ? Alors écris-moi ! Ma queue, en grand, avec les étincelles."
+dialogue.dunes_01_before_3.text,Promis. Montre-moi d'abord de quoi elle est capable.
+dialogue.dunes_05_after_1.text,Chaque matin je roule mon petit soleil. Personne ne me demande plus si c'est lourd.
+dialogue.dunes_05_after_2.text,C'est lourd ?
+dialogue.dunes_05_after_3.text,"Un peu moins, depuis que tu as demandé."
+dialogue.dunes_10_before_1.text,"Je me suis perdu. Il y avait des arbres ici, avant."
+dialogue.dunes_10_before_2.text,Un esprit des forêts dans le désert... La Brume brouille les chemins des contes.
+dialogue.dunes_10_after_1.text,"Note-moi près d'une feuille. Comme ça, je saurai rentrer."
+dialogue.dunes_15_after_1.text,"Les rois m'oubliaient déjà quand ils dormaient. La Brume, elle, oublie tout le monde."
+dialogue.dunes_15_after_2.text,Pas tant qu'il reste quelqu'un pour raconter.
+dialogue.dunes_20_before_1.text,Le sol tremble. Quelque chose d'immense se souvient d'avoir été un feu de joie.
+dialogue.dunes_20_before_2.text,QUI... RACONTE... ENCORE ?
+dialogue.dunes_20_before_3.text,Moi ! Et j'ai toute la nuit.
+dialogue.dunes_20_after_1.text,Les veillées... Je m'en souviens. Il y avait des rires.
+dialogue.dunes_20_after_2.text,"Je les ai notés. Au chapitre suivant : la mer. Tu sais nager, Renard ?"
+dialogue.dunes_20_after_3.text,Pas du tout.
+dialogue.archipelago_01_before_1.text,"L'Archipel Profond. Des vagues, des îles, et un renard qui refuse de se mouiller la queue."
+dialogue.archipelago_01_before_2.text,Les bateaux ne passent plus. Tu es venu pour une histoire ?
+dialogue.archipelago_01_before_3.text,Pour toutes celles que tu voudras me confier.
+dialogue.archipelago_05_after_1.text,J'attends des ordres au bout de mes rênes. Ils ne viennent pas.
+dialogue.archipelago_05_after_2.text,"Et si tu choisissais ta route, pour une fois ?"
+dialogue.archipelago_05_after_3.text,Alors... par là. Ça fait tout drôle.
+dialogue.archipelago_10_before_1.text,"Nous sommes venus voir la mer. Enfin, deux têtes sur trois voulaient."
+dialogue.archipelago_10_before_2.text,Et la troisième ?
+dialogue.archipelago_10_before_3.text,La troisième veut se battre. Nous votons souvent.
+dialogue.archipelago_15_after_1.text,"La Brume monte du fond. Elle ne fait pas de bruit, elle efface les noms."
+dialogue.archipelago_15_after_2.text,Alors je les écrirai plus gros.
+dialogue.archipelago_20_before_1.text,"L'eau se retire d'un seul coup. Le Titan des Marées se lève, grand comme un récit de marin."
+dialogue.archipelago_20_before_2.text,"Il portait les barques jusqu'au port. Rappelle-lui, s'il te plaît."
+dialogue.archipelago_20_after_1.text,Il a souri avant de replonger. Tu l'as vu ?
+dialogue.archipelago_20_after_2.text,"Je l'ai même dessiné. Deux chapitres, et le Grimoire commence à peser."
 monster.echo_flame.name,Écho des Braises
 monster.echo_frost.name,Écho du Givre
 monster.echo_rock.name,Écho de la Roche
@@ -102,6 +134,7 @@ skill.storm_hare_ultimate.name,Foudre bondissante
 skill.storm_hare_ultimate.description,Frappe très fort un seul ennemi.
 region.amber_dunes.name,Dunes d'Ambre
 region.deep_archipelago.name,Archipel des Abysses
+speaker.storyteller.name,Conteur
 ui.campaign.back,Retour
 ui.campaign.captures,Monstres à capturer
 ui.campaign.enemy_level,Ennemis de niveau %d
