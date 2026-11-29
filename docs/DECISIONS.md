@@ -210,6 +210,12 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | Damage tiers are paid when the best score of the week reaches them; a rank reward is claimed once per week and mode, after the week, weeks in order; only the best bracket pays. | #45 |
 | Titan values accepted as proposed, tunable in data: Balanced level 30; damage tiers 20k/50k/90k/130k for 10/15/20/25 scales and 2/3/5/8 Mist Shards; rank rewards from top 100 (120 scales, 36 shards) down to top 50 % (20, 6). Retune with the economy simulator once the catch-up shop and shard uses exist. | #45; Reviewer, #184 |
 
+## Boss screen
+
+| Decision | Source |
+| --- | --- |
+| One tab with an Echo card and a Titan card; after an attempt, back and "edit team" return to the tab (the attempt is spent). The Balanced Titan has no button yet (it opens after chapter 3). | #55 |
+
 ## Placement
 
 | Decision | Source |

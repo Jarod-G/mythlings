@@ -10,6 +10,9 @@ extends RefCounted
 ## them; the rank rewards (`titan_ranks.csv`) once the week is over, from the server rank.
 
 ## DataLoader tables the Titan needs on top of the campaign's.
+# Day and week numbers are whole: integer divisions are meant.
+@warning_ignore_start("integer_division")
+
 const OWN_TABLES: Array[String] = ["titans", "mode_unlocks", "titan_tiers", "titan_ranks"]
 const MODE := "titan"
 const SCORE_MODE := "titan_free"
@@ -98,6 +101,11 @@ func is_open(state: PlayerState, balanced := false) -> bool:
 	var rank := state.get_storyteller_rank()
 	return _unlocks.is_unlocked(MODE, rank, chapters) \
 			and (not balanced or _unlocks.is_unlocked(BALANCED_MODE, rank, chapters))
+
+
+## The most attempts that can be stacked.
+func attempt_limit() -> int:
+	return _stock_max
 
 
 ## Attempts available on the game day `day`: the daily ones, added to the unused ones up to the

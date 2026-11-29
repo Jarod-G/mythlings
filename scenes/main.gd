@@ -8,6 +8,7 @@ extends Control
 ## For a player with monsters, "Play" opens the campaign map (E5-2): map, level, placement,
 ## fight, back going the same way up. The Well tab (E5-4) goes to placement and fight the same way;
 ## after a cleared floor, back from the fight returns to the Well.
+## The Boss tab (E6-10) goes to placement and fight too; after an attempt, back returns to it.
 ##
 ## The Home quests card opens the daily quests and calendar (E5-6); opening and resuming the game
 ## credits the day's login, with no panel.
@@ -24,6 +25,7 @@ const WELL_SCENE := preload("res://scenes/well/well_screen.tscn")
 const DAILIES_SCENE := preload("res://scenes/dailies/dailies_screen.tscn")
 ## `_target` while a Well floor is placed or fought.
 const WELL_TARGET := "well"
+const BOSS_SCENE := preload("res://scenes/boss/boss_screen.tscn")
 
 ## Leaves the game, swappable in tests.
 var quit_app: Callable = func() -> void: get_tree().quit()
@@ -48,6 +50,7 @@ var _campaign: Campaign
 ## What is being placed or fought: a campaign level id, WELL_TARGET, or "" for the prototype fight.
 var _target := ""
 var _well: WellScreen
+var _boss: BossScreen
 var _dailies: DailiesScreen
 ## The Well floor just fought was cleared.
 var _floor_cleared := false
@@ -112,7 +115,7 @@ func show_home() -> void:
 	show_tab("home")
 
 
-## Shows a tab of the navigation bar. The Boss tab has no screen yet.
+## Shows a tab of the navigation bar.
 func show_tab(tab: String) -> void:
 	_close_fight()
 	if _placement:
@@ -124,7 +127,11 @@ func show_tab(tab: String) -> void:
 	_refresh_progress()
 	_home.close_settings()
 	_home.visible = tab == "home"
-	_soon.visible = not tab in ["home", "team", "grimoire", "well"]
+	_soon.visible = not tab in ["home", "team", "grimoire", "well", "boss"]
+	if tab == "boss":
+		_open_boss()
+	elif _boss:
+		_boss.hide()
 	if tab == "well":
 		_open_well()
 	elif _well:
@@ -200,6 +207,12 @@ func show_well_placement() -> void:
 	_open_placement(_well.team_roster(), keep)
 
 
+## Placement of the saved team for an attempt against `boss` (BossScreen.ECHO or TITAN).
+func show_boss_placement(boss: String) -> void:
+	_target = boss
+	_open_placement(_boss.team_roster(), false)
+
+
 ## Fights `team` (C1 `teams.player` units) against the prototype enemy team.
 func start_fight(team: Array[Dictionary]) -> void:
 	_show_fight(PrototypeEncounter.combat_input(team))
@@ -238,6 +251,8 @@ func go_back() -> void:
 			_placement.deselect()
 		elif _target == WELL_TARGET:
 			show_tab("well")
+		elif _is_boss_target():
+			show_tab("boss")
 		elif _target != "":
 			_leave_level_placement()
 		else:
@@ -250,7 +265,8 @@ func go_back() -> void:
 	elif _grimoire and _grimoire.visible and _grimoire.is_sheet_open():
 		_grimoire.go_back()
 	elif (_dailies and _dailies.visible) or _soon.visible or (_team and _team.visible) \
-			or (_grimoire and _grimoire.visible) or (_well and _well.visible):
+			or (_grimoire and _grimoire.visible) or (_well and _well.visible) \
+			or (_boss and _boss.visible):
 		show_home()
 	elif _home.is_settings_open():
 		_home.close_settings()
@@ -278,6 +294,11 @@ func get_campaign() -> CampaignScreen:
 ## The Well, or null before the first visit.
 func get_well() -> WellScreen:
 	return _well
+
+
+## The Boss tab, or null before the first visit.
+func get_boss() -> BossScreen:
+	return _boss
 
 
 ## The daily quests screen, hidden until opened from Home.
@@ -399,6 +420,24 @@ func _open_well() -> void:
 	_well.show_state(player)
 
 
+func _is_boss_target() -> bool:
+	return _target in [BossScreen.ECHO, BossScreen.TITAN]
+
+
+func _open_boss() -> void:
+	if _boss == null:
+		_boss = BOSS_SCENE.instantiate()
+		add_child(_boss)
+		move_child(_boss, _soon.get_index())
+		_boss.offset_bottom = _soon.offset_bottom
+		_boss.clock = clock
+		_boss.setup(DataLoader.new())
+		_boss.fight_requested.connect(show_boss_placement)
+		_audio.attach_buttons(_boss)
+	_boss.show()
+	_boss.show_state(player)
+
+
 ## Draws the day's quests and credits its login; the screen is built here, hidden.
 func _open_day() -> void:
 	if _dailies == null:
@@ -425,6 +464,8 @@ func _open_placement(roster: Array[Dictionary], keep: bool) -> void:
 		_placement.setup(roster, FightScreen.load_elements())
 	_audio.attach_buttons(_placement)
 	_hide_tabs()
+	if _boss:
+		_boss.hide()
 	if _campaign_screen:
 		_campaign_screen.hide()
 	_placement.show()
@@ -443,6 +484,14 @@ func _on_team_confirmed(team: Array[Dictionary]) -> void:
 		else:
 			push_warning("well: %s" % "; ".join(floor_result["errors"]))
 			show_tab("well")
+		return
+	if _is_boss_target():
+		var attempt := _boss.fight(_target, team)
+		if attempt["errors"].is_empty():
+			_show_fight(attempt["input"])
+		else:
+			push_warning("%s: %s" % [_target, "; ".join(attempt["errors"])])
+			show_tab("boss")
 		return
 	var result := _campaign_screen.fight(_target, team)
 	if result["errors"].is_empty():
@@ -470,6 +519,8 @@ func _show_fight(input: Dictionary) -> void:
 func _edit_team() -> void:
 	if _target == "":
 		show_placement()
+	elif _is_boss_target():
+		show_tab("boss")
 	elif _target != WELL_TARGET:
 		show_level_placement(_target)
 	elif _floor_cleared:
@@ -487,6 +538,8 @@ func _leave_level_placement() -> void:
 
 
 func _hide_tabs() -> void:
+	if _boss:
+		_boss.hide()
 	if _team:
 		_team.hide()
 	if _grimoire:

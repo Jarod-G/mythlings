@@ -6,6 +6,9 @@ extends RefCounted
 ## team scores the same for every player. Progress lives in PlayerState.
 
 ## DataLoader tables the Echo needs on top of the engine's.
+# Day and week numbers are whole: integer divisions are meant.
+@warning_ignore_start("integer_division")
+
 const OWN_TABLES: Array[String] = ["echo_bosses", "economy", "mode_unlocks", "quests", "calendar"]
 const MODE := "echo"
 const ATTEMPTS_ID := "echo_daily_attempts"
@@ -61,6 +64,11 @@ func of_day(day: String) -> Dictionary:
 
 func is_open(state: PlayerState) -> bool:
 	return _unlocks.is_unlocked(MODE, state.get_storyteller_rank(), 0)
+
+
+## Attempts given each day.
+func daily_attempts() -> int:
+	return _attempts
 
 
 ## Attempts left on the game day `day`.
