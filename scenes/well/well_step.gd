@@ -53,7 +53,7 @@ func _draw() -> void:
 	var center := Vector2(LINE_X, size.y / 2.0)
 	draw_line(Vector2(LINE_X, center.y if _first else 0.0),
 			Vector2(LINE_X, center.y if _last else size.y), UiPalette.MUTED, 4.0)
-	var color: Color = [UiPalette.TEXT, UiPalette.PRIMARY, UiPalette.MUTED][_progress]
+	var color: Color = [UiPalette.TEXT, UiPalette.GOLD, UiPalette.MUTED][_progress]
 	if _guardian:
 		var r := GUARDIAN_RADIUS
 		draw_colored_polygon(PackedVector2Array([center + Vector2(0, -r), center + Vector2(r, 0),

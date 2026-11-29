@@ -22,7 +22,7 @@ func _init() -> void:
 func show_day(day: int, shards: int, done: bool) -> void:
 	_label.text = str(day) if shards == 0 else "%d\n+%d" % [day, shards]
 	var box := StyleBoxFlat.new()
-	box.bg_color = UiPalette.PRIMARY if done else UiPalette.PANEL
+	box.bg_color = UiPalette.GOLD if done else UiPalette.PANEL
 	add_theme_stylebox_override("panel", box)
 	_label.add_theme_color_override("font_color",
-			UiPalette.PRIMARY_TEXT if done else UiPalette.TEXT)
+			UiPalette.OUTLINE if done else UiPalette.TEXT)

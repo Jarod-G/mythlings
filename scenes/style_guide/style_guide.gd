@@ -66,6 +66,12 @@ func _add_kit(page: Container) -> void:
 		var section := SectionHeader.new()
 		section.set_title(title)
 		kit.add_child(section)
+	var banner := HeaderBanner.new()
+	banner.set_title("Bannière")
+	kit.add_child(banner)
+	var row := LabelValueRow.new()
+	kit.add_child(row)
+	row.setup("Nom", _text("Conteur-4821"))
 	header.call("Panels")
 	for variation: String in ["OrnatePanel", "PanelContainer", "Card"]:
 		var panel := PanelContainer.new()
@@ -73,7 +79,8 @@ func _add_kit(page: Container) -> void:
 		panel.add_child(_text(variation))
 		kit.add_child(panel)
 	header.call("Boutons")
-	for variation: String in ["PrimaryButton", "Button", "GhostButton", "Disabled"]:
+	for variation: String in ["PrimaryButton", "Button", "ConfirmButton", "DangerButton",
+			"GhostButton", "Disabled"]:
 		var button := Button.new()
 		button.text = variation
 		button.custom_minimum_size = Vector2(0, 48)
@@ -93,6 +100,9 @@ func _add_kit(page: Container) -> void:
 		var badge := Badge.new()
 		badges.add_child(badge)
 		[badge.show_lock, badge.show_new, badge.show_count.bind(3)][i].call()
+	var alert := Badge.new()
+	badges.add_child(alert)
+	alert.show_alert()
 	badges.add_child(InfoButton.new("thread_of_fate"))
 	kit.add_child(badges)
 	header.call("Barre d'onglets")

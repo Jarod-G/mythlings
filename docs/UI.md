@@ -13,10 +13,13 @@ Code is the source of truth: `ui/themes/theme_builder.gd` and `ui_palette.gd` (r
 | Night | `BACKGROUND` | Screen background. |
 | Page | `PANEL`, `PANEL_LIGHT` | Panels, cards, secondary buttons. |
 | Candle frame | `FRAME`, `PARCHMENT` | Ornate frames and their glow, section titles, badge text. |
-| Ember | `PRIMARY`, `PRIMARY_EDGE` | The one main button of a screen. |
-| Shade | `EDGE`, `MUTED` | Button depth, thin borders. |
+| Amethyst | `PRIMARY`, `PRIMARY_TEXT` | The one main button of a screen, banners, current tab. |
+| Jewels | `SECONDARY`, `CONFIRM`, `DANGER` | Other buttons, confirming, dangerous actions. |
+| Gold | `GOLD` | Titles, rewards, highlights. |
+| Stroke | `OUTLINE` | Around buttons and text. |
+| Shade | `DEEP`, `EDGE`, `MUTED` | Button depth, thin borders. |
 | Ink | `TEXT`, `TEXT_DIM` | Text, secondary text. |
-| Alert | `DANGER` | Badges. |
+| Alert | `DANGER` | Alert and count badges. |
 
 Element colors are reserved for elements (`ui/themes/README.md`).
 
@@ -32,18 +35,22 @@ Element colors are reserved for elements (`ui/themes/README.md`).
 ## Spacing and shape
 
 8 px grid (4 px inside chips and badges). Radius 8 for panels and buttons, 12 for chips and badges.
-Touch targets at least 48 x 48. A button's 3 px lower edge disappears when pressed.
+Touch targets at least 48 x 48. A button has a 2 px dark stroke and a 5 px lower edge; pressed, the
+edge disappears and the label moves down. Text is outlined (4 px titles and buttons, 2-3 px body).
 
 ## Components (`ui/components/`)
 
 | Component | How |
 | --- | --- |
 | Panels | `PanelContainer` with `OrnatePanel` (framed, glowing: one focal window), default, or `Card`. |
-| Buttons | `PrimaryButton` (one per screen), default (secondary), `GhostButton` (quiet). |
+| Buttons | `PrimaryButton` (one per screen), default, `ConfirmButton`, `DangerButton`, `GhostButton`, `CardButton` (list rows). |
 | Tab bar | `NavBar`. |
 | Badge | `Badge.show_lock()`, `show_new()`, `show_count(n)`. |
 | Currency chip | `CurrencyChip.show_amount(currency, amount)`. |
 | Section header | `SectionHeader.set_title(text)`. |
+| Header banner | `HeaderBanner.set_title(text)`. |
+| Label and value row | `LabelValueRow.setup(label, control)`. |
+| Alert | `Badge.show_alert()`. |
 | Info button | `InfoButton.new(term)` (glossary). |
 | Icons | `UiIcons.texture(id, 16 or 24)`; elements: `ElementBadge`. |
 
@@ -54,7 +61,16 @@ Touch targets at least 48 x 48. A button's 3 px lower edge disappears when press
 
 ## Do / don't
 
-- Do keep one ember button per screen, at the bottom. Don't use ember for anything else.
+- Do keep one amethyst button per screen, at the bottom. Don't use amethyst for lesser actions.
 - Do show a value as a chip with its icon. Don't write currency names in a row of numbers.
 - Do frame only the focal window with `OrnatePanel`. Don't nest ornate frames.
 - Do pair color with an icon or a shape. Don't use an element color for interface states.
+
+## Before and after (#232)
+
+| | Before | After |
+| --- | --- | --- |
+| Kit | ![](ui/kit2/before_guide.png) | ![](ui/kit2/after_guide.png) |
+| Home | ![](ui/kit2/before_home.png) | ![](ui/kit2/after_home.png) |
+| Team | ![](ui/kit2/before_team.png) | ![](ui/kit2/after_team.png) |
+| Settings | ![](ui/kit2/before_settings.png) | ![](ui/kit2/after_settings.png) |

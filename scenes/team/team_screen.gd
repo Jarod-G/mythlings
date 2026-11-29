@@ -105,13 +105,14 @@ func _refresh() -> void:
 		var status: Label = _rows[id].get_meta(&"status")
 		status.text = tr("ui.team.picked" if picked else "ui.team.bench")
 		status.add_theme_color_override("font_color",
-				UiPalette.PRIMARY if picked else UiPalette.TEXT_DIM)
+				UiPalette.GOLD if picked else UiPalette.TEXT_DIM)
 	_count.text = tr("ui.team.count") % [team.size(), PlayerState.TEAM_SIZE_MAX]
 	_hint.text = tr("ui.team.empty" if _rows.is_empty() else "ui.team.bench_hint")
 
 
 func _make_row(id: String) -> Button:
 	var row := Button.new()
+	row.theme_type_variation = &"CardButton"
 	row.toggle_mode = true
 	row.custom_minimum_size = Vector2(0, ROW_HEIGHT)
 	# Lets a finger drag scroll the list.
