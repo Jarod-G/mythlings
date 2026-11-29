@@ -1,0 +1,49 @@
+class_name Badge
+extends PanelContainer
+## A small marker over a card or tab (E10-1): a lock, "new" or a count.
+
+var _icon := TextureRect.new()
+var _label := Label.new()
+
+
+func _init() -> void:
+	theme_type_variation = &"Badge"
+	size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var box := HBoxContainer.new()
+	_icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	_label.theme_type_variation = &"BadgeLabel"
+	box.add_child(_icon)
+	box.add_child(_label)
+	add_child(box)
+
+
+func show_lock() -> void:
+	_show(UiIcons.texture("lock"), "")
+
+
+func show_new() -> void:
+	_show(null, tr("ui.badge.new"))
+
+
+## Hidden for a count of 0 or less.
+func show_count(count: int) -> void:
+	_show(null, NumberFormat.compact(count))
+	visible = count > 0
+
+
+func get_text() -> String:
+	return _label.text
+
+
+func has_icon() -> bool:
+	return _icon.visible
+
+
+func _show(icon: Texture2D, text: String) -> void:
+	_icon.texture = icon
+	_icon.visible = icon != null
+	_label.text = text
+	_label.visible = text != ""
+	show()

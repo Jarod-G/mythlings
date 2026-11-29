@@ -93,9 +93,9 @@ func test_saved_theme_matches_the_builder() -> void:
 			saved_items.sort()
 			built_items.sort()
 			assert_eq(saved_items, built_items, "%s items differ, regenerate main_theme.tres" % type)
-	var saved_button: StyleBoxTexture = saved.get_stylebox("normal", "PrimaryButton")
-	var built_button: StyleBoxTexture = built.get_stylebox("normal", "PrimaryButton")
-	assert_eq(saved_button.modulate_color, built_button.modulate_color)
+	var saved_button: StyleBoxFlat = saved.get_stylebox("normal", "PrimaryButton")
+	var built_button: StyleBoxFlat = built.get_stylebox("normal", "PrimaryButton")
+	assert_eq(saved_button.bg_color, built_button.bg_color)
 
 
 func test_textures_use_nearest_filter_by_default() -> void:

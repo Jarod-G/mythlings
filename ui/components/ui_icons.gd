@@ -1,0 +1,21 @@
+class_name UiIcons
+extends RefCounted
+## The pixel icons of the interface (E10-1), drawn by `tools/icons/build_icons.gd`: roles, stats,
+## currencies, modes and the lock, at 16 and 24 px. Element icons are `ElementBadge`'s.
+
+const PATH := "res://assets/sprites/ui/icons/%s_%d.png"
+const SIZES: Array[int] = [16, 24]
+const IDS: Array[String] = [
+	"role_guardian", "role_blade", "role_arcanist", "role_support", "role_binder", "role_stalker",
+	"stat_hp", "stat_atk", "stat_def", "stat_spd",
+	"currency_gold", "currency_essences", "currency_scales", "currency_mist_shards",
+	"currency_awakening_shards", "currency_fragments",
+	"mode_campaign", "mode_well", "mode_echo", "mode_titan", "mode_expeditions", "mode_quests",
+	"lock",
+]
+
+
+## The icon `id` at `size` px, null for an unknown one.
+static func texture(id: String, size := 16) -> Texture2D:
+	var path := PATH % [id, size]
+	return load(path) if ResourceLoader.exists(path) else null
