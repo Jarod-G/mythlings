@@ -79,15 +79,16 @@ static func _title_font() -> FontVariation:
 
 
 static func _add_buttons(theme: Theme) -> void:
-	_style_button(theme, "Button", UiPalette.SECONDARY, UiPalette.PRIMARY_TEXT, UiPalette.DEEP)
+	_style_button(theme, "Button", UiPalette.SECONDARY, UiPalette.TEXT, UiPalette.DEEP,
+			UiPalette.DEEP)
 	for kind: Array in [["ConfirmButton", UiPalette.CONFIRM, UiPalette.DEEP],
-			["DangerButton", UiPalette.DANGER, UiPalette.PRIMARY_EDGE]]:
+			["DangerButton", UiPalette.DANGER, UiPalette.DANGER_EDGE]]:
 		theme.set_type_variation(kind[0], "Button")
-		_style_button(theme, kind[0], kind[1], UiPalette.PRIMARY_TEXT, kind[2])
+		_style_button(theme, kind[0], kind[1], UiPalette.TEXT, kind[2], kind[2])
 	# One main button per screen, bottom center (GDD §8).
 	theme.set_type_variation("PrimaryButton", "Button")
 	_style_button(theme, "PrimaryButton", UiPalette.PRIMARY, UiPalette.PRIMARY_TEXT,
-			UiPalette.PRIMARY_EDGE)
+			UiPalette.PRIMARY_EDGE, UiPalette.PRIMARY_EDGE)
 	_add_ghost_button(theme)
 	# A list row that is a button: dark enough for its dim second line to stay readable.
 	theme.set_type_variation("CardButton", "Button")
@@ -108,13 +109,16 @@ static func _add_nav_button(theme: Theme) -> void:
 	for state in ["pressed", "hover_pressed"]:
 		(theme.get_stylebox(state, "NavButton") as StyleBoxFlat).bg_color = UiPalette.PRIMARY
 	theme.set_font_size("font_size", "NavButton", FONT_SIZE_SMALL)
+	theme.set_constant("outline_size", "NavButton", 0)
 
 
 static func _style_button(theme: Theme, type: String, fill: Color, text: Color,
-		edge: Color = UiPalette.EDGE) -> void:
+		edge: Color = UiPalette.EDGE, stroke: Color = UiPalette.OUTLINE) -> void:
 	var normal := _button_box(fill, edge, true)
 	var pressed := _button_box(fill, edge, false)
 	var disabled := _button_box(UiPalette.PANEL, UiPalette.EDGE, true)
+	for box: StyleBoxFlat in [normal, pressed, disabled]:
+		box.shadow_color = stroke
 	theme.set_stylebox("normal", type, normal)
 	theme.set_stylebox("hover", type, normal)
 	theme.set_stylebox("pressed", type, pressed)
@@ -124,7 +128,8 @@ static func _style_button(theme: Theme, type: String, fill: Color, text: Color,
 	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
 		theme.set_color(state, type, text)
 	theme.set_color("font_disabled_color", type, UiPalette.TEXT_DIM)
-	_outline(theme, type, TEXT_OUTLINE)
+	# A dark label needs no stroke around it.
+	_outline(theme, type, TEXT_OUTLINE if text.get_luminance() > 0.5 else 0, stroke)
 
 
 ## A quiet action: no fill, a thin border.
@@ -136,6 +141,7 @@ static func _add_ghost_button(theme: Theme) -> void:
 		box.bg_color = Color.TRANSPARENT
 		box.border_color = UiPalette.MUTED
 		box.set_border_width_all(BORDER)
+		box.shadow_size = 0
 
 
 static func _add_panels(theme: Theme) -> void:
@@ -232,7 +238,7 @@ static func _add_rows(theme: Theme) -> void:
 	theme.set_stylebox("panel", "Banner", banner)
 	theme.set_type_variation("BannerLabel", "Label")
 	theme.set_color("font_color", "BannerLabel", UiPalette.PRIMARY_TEXT)
-	_outline(theme, "BannerLabel", TEXT_OUTLINE)
+	_outline(theme, "BannerLabel", 0)
 	theme.set_type_variation("LabelCell", "PanelContainer")
 	theme.set_stylebox("panel", "LabelCell",
 			_frame_box(UiPalette.BACKGROUND, UiPalette.FRAME, RADIUS))
@@ -242,6 +248,7 @@ static func _add_rows(theme: Theme) -> void:
 	theme.set_stylebox("panel", "AlertBadge", alert)
 
 
-static func _outline(theme: Theme, type: String, size: int) -> void:
-	theme.set_color("font_outline_color", type, UiPalette.OUTLINE)
+static func _outline(theme: Theme, type: String, size: int,
+		color: Color = UiPalette.OUTLINE) -> void:
+	theme.set_color("font_outline_color", type, color)
 	theme.set_constant("outline_size", type, size)

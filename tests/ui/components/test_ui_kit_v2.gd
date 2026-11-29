@@ -37,18 +37,23 @@ func test_every_button_is_chunky_and_readable() -> void:
 		assert_gt(normal.shadow_size, 0, type + " outline")
 		assert_gt(normal.border_width_bottom, pressed.border_width_bottom, type + " depth")
 		assert_gt(pressed.content_margin_top, normal.content_margin_top, type + " shifts down")
-		assert_gte(_contrast(_theme.get_color("font_color", type), normal.bg_color), 4.5, type)
-		assert_gt(_theme.get_constant("outline_size", type), 0, type + " text outline")
+		# A light label reads against its dark stroke, a dark one against its fill.
+		var text := _theme.get_color("font_color", type)
+		var stroke := _theme.get_constant("outline_size", type)
+		var behind := _theme.get_color("font_outline_color", type) if stroke > 0 else normal.bg_color
+		assert_gte(_contrast(text, behind), 4.5, type)
 		fills[normal.bg_color.to_html(false)] = true
-	assert_gte(fills.size(), 4, "primary, secondary, confirm and danger differ")
+	assert_gte(fills.size(), 4, "primary, confirm, danger and tabs differ")
 
 
 func test_labels_are_outlined_and_contrast_with_panels() -> void:
-	for type: String in ["Label", "SmallLabel", "TitleLabel", "SectionLabel", "BannerLabel"]:
+	for type: String in ["Label", "SmallLabel", "TitleLabel", "SectionLabel"]:
 		assert_gt(_theme.get_constant("outline_size", type), 0, type)
 	for background: Color in [UiPalette.PANEL, UiPalette.BACKGROUND, UiPalette.PANEL_LIGHT]:
 		assert_gte(_contrast(UiPalette.TEXT, background), 4.5, background.to_html(false))
 		assert_gte(_contrast(UiPalette.GOLD, background), 4.5, background.to_html(false))
+		assert_gte(_contrast(UiPalette.TEXT_DIM, background), 4.5, background.to_html(false))
+	assert_gte(_contrast(UiPalette.PRIMARY_TEXT, UiPalette.PRIMARY), 4.5, "banner")
 
 
 func test_a_banner_shows_its_title() -> void:

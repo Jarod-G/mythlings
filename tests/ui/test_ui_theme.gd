@@ -19,7 +19,8 @@ func test_one_reserved_color_per_element() -> void:
 func test_every_color_comes_from_the_palette() -> void:
 	var colors: Array = UiPalette.ELEMENTS.values() + UiPalette.UI.values()
 	for color in colors:
-		assert_has(UiPalette.SOURCE, color.to_html(false), "%s is not in Endesga 32" % color.to_html(false))
+		var hex: String = color.to_html(false)
+		assert_true(hex in UiPalette.SOURCE or hex in UiPalette.PALETTE_A, "%s is in no palette" % hex)
 
 
 func test_element_colors_are_used_for_nothing_else() -> void:

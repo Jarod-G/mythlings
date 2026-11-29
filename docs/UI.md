@@ -6,19 +6,21 @@ Code is the source of truth: `ui/themes/theme_builder.gd` and `ui_palette.gd` (r
 
 ![Components](ui/style_guide_1.png) ![Tab bar and icons](ui/style_guide_2.png)
 
-## Palette roles (Endesga 32)
+## Palette roles: A "Candle and moss"
+
+Interface colors (E10-14, human choice); sprites, icons and elements stay on Endesga 32.
 
 | Role | Constant | Use |
 | --- | --- | --- |
-| Night | `BACKGROUND` | Screen background. |
-| Page | `PANEL`, `PANEL_LIGHT` | Panels, cards, secondary buttons. |
-| Candle frame | `FRAME`, `PARCHMENT` | Ornate frames and their glow, section titles, badge text. |
-| Amethyst | `PRIMARY`, `PRIMARY_TEXT` | The one main button of a screen, banners, current tab. |
-| Jewels | `SECONDARY`, `CONFIRM`, `DANGER` | Other buttons, confirming, dangerous actions. |
-| Gold | `GOLD` | Titles, rewards, highlights. |
+| Background `#1c1714` | `BACKGROUND` | Screen background. |
+| Panel `#2b211c`, inset `#3a2c24` | `PANEL`, `PANEL_LIGHT` | Panels, cards, secondary buttons. |
+| Antique gold `#c9a35b` | `FRAME`, `PARCHMENT` | Ornate frames and their glow, section titles, badge text. |
+| Amber `#e8a33d` | `PRIMARY`, `PRIMARY_TEXT` `#3a2417` | The one main button of a screen, banners, current tab. |
+| Moss `#6f9a5b`, rose `#d4566a` | `SECONDARY`, `CONFIRM`, `DANGER` | Other buttons and confirming; dangerous actions. |
+| Gold `#f3d08a` | `GOLD` | Titles, rewards, highlights. |
 | Stroke | `OUTLINE` | Around buttons and text. |
 | Shade | `DEEP`, `EDGE`, `MUTED` | Button depth, thin borders. |
-| Ink | `TEXT`, `TEXT_DIM` | Text, secondary text. |
+| Text `#f6ead2`, muted `#c9b89a` | `TEXT`, `TEXT_DIM` | Text, secondary text. |
 | Alert | `DANGER` | Alert and count badges. |
 
 Element colors are reserved for elements (`ui/themes/README.md`).
@@ -61,7 +63,7 @@ edge disappears and the label moves down. Text is outlined (4 px titles and butt
 
 ## Do / don't
 
-- Do keep one amethyst button per screen, at the bottom. Don't use amethyst for lesser actions.
+- Do keep one amber button per screen, at the bottom. Don't use amber for lesser actions.
 - Do show a value as a chip with its icon. Don't write currency names in a row of numbers.
 - Do frame only the focal window with `OrnatePanel`. Don't nest ornate frames.
 - Do pair color with an icon or a shape. Don't use an element color for interface states.
@@ -74,3 +76,11 @@ edge disappears and the label moves down. Text is outlined (4 px titles and butt
 | Home | ![](ui/kit2/before_home.png) | ![](ui/kit2/after_home.png) |
 | Team | ![](ui/kit2/before_team.png) | ![](ui/kit2/after_team.png) |
 | Settings | ![](ui/kit2/before_settings.png) | ![](ui/kit2/after_settings.png) |
+
+## Before and after palette A (#248)
+
+| | Before | After |
+| --- | --- | --- |
+| Kit | ![](ui/palette_a/before_guide.png) | ![](ui/palette_a/after_guide.png) |
+| Home | ![](ui/palette_a/before_home.png) | ![](ui/palette_a/after_home.png) |
+| Settings | ![](ui/palette_a/before_settings.png) | ![](ui/palette_a/after_settings.png) |
