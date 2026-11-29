@@ -45,3 +45,5 @@ sim_max_days,730,Economy simulator: days after which a profile gives up.
 link_bonus_cap,0.3,Largest bonus of a hidden link (GDD 7: no single bonus > +30 %).
 affix_bonus_cap,0.3,Largest share of an affix or phase bonus (GDD 7: no single bonus > +30 %).
 affix_regen_seconds,10,Seconds between two heals of the regeneration affix.
+titan_balanced_level,30,Level of every monster in the Balanced Titan.
+titan_rank_reward_cap,0.2,Share a rank reward may exceed the top 1 % one (GDD 2).

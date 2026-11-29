@@ -35,7 +35,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `progression/team_power.gd` | `TeamPower` | Power of a team for the leaderboards. |
 | `capture/capture_rules.gd` | `CaptureRules` | Capture rates, guarantees, duplicate fragments. |
 | `story/dialogues.gd` | `Dialogues` | Story lines before and after campaign levels. |
-| `titan/titan.gd` | `Titan` | Titan of the week (Free): rotation, stacking attempts, best score, C4 submission. |
+| `titan/titan.gd` | `Titan` | Titan of the week, Free and Balanced: rotation, affix, attempts, scores, reward tiers and rank rewards, C4 submission. |
 | `echo/echo.gd` | `Echo` | Daily Echo: boss of the game day, rank gate, attempts, 60 s score, essences, C4 submission. |
 | `daily/dailies.gd` | `Dailies` | Daily quest draw, progress from fights, claims, and the login calendar. |
 | `campaign/campaign.gd` | `Campaign` | Campaign levels, level order, stars, rewards and captures of a win, sweeps. Builds the fight from the saved team and applies it to `PlayerState`. |
@@ -66,6 +66,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `affixes.csv`, `boss_phases.csv` | The Mist affixes and the Titan phase thresholds and bonuses. |
 | `dialogues.csv` | Which lines play before or after which level, and who speaks. |
 | `titans.csv` | The Titans in rotation order and their level. |
+| `titan_tiers.csv`, `titan_ranks.csv` | Damage reward tiers and rank rewards of the Titan. |
 | `echo_bosses.csv` | The Daily Echo bosses in rotation order: level, essences per attempt. |
 | `hidden_links.csv` | Hidden link pairs and their shield. |
 | `quests.csv`, `calendar.csv` | Daily quest pool and rewards; the 28 day login calendar. |
