@@ -62,7 +62,6 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/grimoire/grimoire_screen` | Grimoire tab: every monster in a grid (silhouettes if not owned); `monster_sheet` is the page of one monster. |
 | `scenes/team/team_screen` | Team tab: owned monsters, pick up to 5 (`team_picks` builds the array for `PlayerState.set_team`), the others on the bench. |
 | `scenes/home/home_screen` | Home: one card per mode, "Play", settings panel with the audio switches. |
-| `scenes/flow/mode_unlocks` | `ModeUnlocks`: unlock thresholds of the modes (GDD §2), until the core reads them from data. |
 | `scenes/flow/prototype_encounter` | Fixed roster, enemy team and seed of the M1 flow, until encounters come from `data/` (E5-1). |
 | `scenes/placement/placement_screen` | Puts 5 monsters on the 2×3 grid (drag or tap-tap, undo) and hands over the C1 `teams.player`. `placement_board` holds the state, `order_panel` / `order_button` set the pre-combat orders. |
 | `scenes/combat/combat_replay` | Replays a C1 log (x1, x2, x4, skip). `replay_timeline.gd` orders events in time, `combat_unit_view.gd` shows one unit. |

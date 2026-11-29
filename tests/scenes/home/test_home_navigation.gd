@@ -51,7 +51,7 @@ func test_five_tabs_at_the_bottom() -> void:
 func test_one_card_per_mode() -> void:
 	await _open()
 	var titles := []
-	for mode in ModeUnlocks.MODES:
+	for mode in HomeScreen.MODES:
 		titles.append(_card(mode).get_title())
 	assert_eq(titles, ["Campagne", "Expéditions", "Quêtes du jour", "Écho du jour", "Titan",
 			"Puits de l'Oubli"])
@@ -72,12 +72,14 @@ func test_a_new_player_sees_what_is_locked_and_why() -> void:
 	assert_eq(_tab("boss").text, "Boss\nRang 10")
 
 
+## The thresholds of the GDD, read by the screens from data/.
 func test_modes_open_with_progress() -> void:
+	var rules := UnlockRules.load_from(DataLoader.new())
 	var cases := [[2, 0, []], [3, 0, ["quests"]], [5, 0, ["quests", "well"]],
 			[10, 0, ["quests", "well", "echo"]], [1, 1, ["titan"]]]
 	for case: Array in cases:
 		for mode in ["quests", "well", "echo", "titan"]:
-			assert_eq(ModeUnlocks.is_unlocked(mode, case[0], case[1]), mode in case[2],
+			assert_eq(rules.is_unlocked(mode, case[0], case[1]), mode in case[2],
 					"%s at rank %d, chapter %d" % [mode, case[0], case[1]])
 
 
@@ -142,8 +144,21 @@ func test_targets_are_big_apart_and_on_screen() -> void:
 		assert_true(screen.encloses(rects[i]), "target %d on screen" % i)
 		for j in range(i + 1, rects.size()):
 			assert_false(rects[i].grow(7.9).intersects(rects[j]), "targets %d and %d" % [i, j])
-	for mode in ModeUnlocks.MODES:
+	for mode in HomeScreen.MODES:
 		var card := _card(mode).get_global_rect()
 		assert_true(screen.encloses(card), mode)
 		assert_false(card.intersects(home.get_play_button().get_global_rect()), mode)
 	assert_gt(home.get_play_button().get_global_rect().position.y, screen.position.y + 640.0 * 0.7)
+
+
+func test_the_screens_follow_the_data() -> void:
+	await _open(1)
+	var rows := DataLoader.new().load_table("mode_unlocks")
+	rows["well"]["rank"] = 7
+	rows["quests"]["rank"] = 0
+	var rules := UnlockRules.new(DataLoader.new(), rows)
+	var home: HomeScreen = _main.get_home()
+	home.setup(rules)
+	home.show_progress(1, 0)
+	assert_eq(_card("well").get_status(), "Verrouillé\nRang de Conteur 7")
+	assert_false(_card("quests").is_locked())

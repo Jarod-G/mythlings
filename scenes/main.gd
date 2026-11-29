@@ -29,6 +29,7 @@ var _placement: PlacementScreen
 var _fight: FightScreen
 var _expeditions: Expeditions
 var _catalog: MonsterCatalog
+var _unlocks: UnlockRules
 ## The time the shown expedition gains were computed at: collecting gives exactly those.
 var _gains_time := 0
 var _grimoire: GrimoireScreen
@@ -58,6 +59,8 @@ func _ready() -> void:
 	var loader := DataLoader.new()
 	_expeditions = Expeditions.load_from(loader)
 	_catalog = MonsterCatalog.load_from(loader)
+	_unlocks = UnlockRules.load_from(loader)
+	_home.setup(_unlocks)
 	_home.play_requested.connect(show_placement)
 	_nav.tab_selected.connect(show_tab)
 	_expedition_popup.collect_requested.connect(collect_expeditions)
@@ -256,12 +259,12 @@ func _refresh_progress() -> void:
 	var rank := player.get_storyteller_rank()
 	_home.show_progress(rank, chapters_done)
 	# The Boss tab holds both bosses: it opens with the first of them.
-	var boss_open := ModeUnlocks.is_unlocked("echo", rank, chapters_done) \
-			or ModeUnlocks.is_unlocked("titan", rank, chapters_done)
-	_nav.set_lock("well", "" if ModeUnlocks.is_unlocked("well", rank, chapters_done)
-			else tr("ui.nav.locked_rank") % ModeUnlocks.required_rank("well"))
+	var boss_open := _unlocks.is_unlocked("echo", rank, chapters_done) \
+			or _unlocks.is_unlocked("titan", rank, chapters_done)
+	_nav.set_lock("well", "" if _unlocks.is_unlocked("well", rank, chapters_done)
+			else tr("ui.nav.locked_rank") % _unlocks.required_rank("well"))
 	_nav.set_lock("boss", "" if boss_open
-			else tr("ui.nav.locked_rank") % ModeUnlocks.required_rank("echo"))
+			else tr("ui.nav.locked_rank") % _unlocks.required_rank("echo"))
 
 
 func _open_grimoire() -> void:
