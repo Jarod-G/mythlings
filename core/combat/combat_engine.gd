@@ -70,6 +70,7 @@ var _enemies: Dictionary
 var _types: TypeChart
 var _lineages: Lineages
 var _upgrades: Upgrades  # null without the upgrade tables
+var _talents: Talents  # null without the talent tables
 
 # State of the fight being simulated.
 var _units: Array[CombatUnit] = []
@@ -82,8 +83,8 @@ var _pack_targets := {}  # side -> the enemy its shared-target members attack
 
 
 ## `tables` holds the DataLoader tables "monsters", "skills", "skill_effects", "enemies", "lineages"
-## and "balance", plus "awakening" and "relic_stats" to fight with upgraded monsters. Missing
-## balance values go to `loader.errors`.
+## and "balance", plus "awakening" and "relic_stats" to fight with upgraded monsters, and "talents"
+## and "talent_tiers" to fight with talents. Missing balance values go to `loader.errors`.
 func _init(loader: DataLoader, tables: Dictionary) -> void:
 	_loader = loader
 	var balance: Dictionary = tables.get("balance", {})
@@ -95,6 +96,8 @@ func _init(loader: DataLoader, tables: Dictionary) -> void:
 	_lineages = Lineages.new(loader, tables.get("lineages", {}))
 	if tables.has("awakening") and tables.has("relic_stats"):
 		_upgrades = Upgrades.new(loader, tables["awakening"], tables["relic_stats"], balance)
+	if tables.has("talents") and tables.has("talent_tiers"):
+		_talents = Talents.new(loader, tables["talents"], tables["talent_tiers"], balance)
 	for key: String in BALANCE_IDS:
 		var id: String = BALANCE_IDS[key]
 		if not balance.has(id):
@@ -111,7 +114,7 @@ func _init(loader: DataLoader, tables: Dictionary) -> void:
 static func load_from(loader: DataLoader, data_dir: String = DataLoader.DATA_DIR) -> CombatEngine:
 	var tables := {}
 	for table: String in ["monsters", "skills", "skill_effects", "enemies", "lineages", "balance",
-			"awakening", "relic_stats"]:
+			"awakening", "relic_stats", "talents", "talent_tiers"]:
 		tables[table] = loader.load_table(table, data_dir)
 	return CombatEngine.new(loader, tables)
 
@@ -137,7 +140,7 @@ func simulate(input: Dictionary) -> Dictionary:
 	_assign_synergies()
 	for unit in _units:
 		_spawn(unit)
-	_start_synergies()
+	_start_bonuses()
 	_run()
 	return {"version": CombatLogValidator.VERSION, "events": _events}
 
@@ -194,35 +197,46 @@ func _assign_synergies() -> void:
 		var members := _side(unit.side).filter(
 				func(other: CombatUnit) -> bool: return other.definition.lineage == lineage).size()
 		unit.synergy = _lineages.bonuses(lineage, members)
-		unit.cancels_hit = unit.synergy.has(Lineages.CANCEL_FIRST_HIT)
-		unit.dodges_control = unit.synergy.has(Lineages.DODGE_FIRST_CONTROL)
-		var discount: float = unit.synergy.get(Lineages.FIRST_ULTIMATE_DISCOUNT, 0.0)
+		unit.cancels_hit = _bonus(unit, Lineages.CANCEL_FIRST_HIT) > 0.0
+		unit.dodges_control = _bonus(unit, Lineages.DODGE_FIRST_CONTROL) > 0.0
+		var discount := _bonus(unit, Lineages.FIRST_ULTIMATE_DISCOUNT)
 		unit.ultimate_cost = roundi(unit.max_energy * (1.0 - discount))
 
 
-## Start shields and energy, in uid order.
-func _start_synergies() -> void:
+## A unit bonus from its lineage synergy and its talents together.
+func _bonus(unit: CombatUnit, effect: String) -> float:
+	return unit.synergy.get(effect, 0.0) + unit.talent_effects.get(effect, 0.0)
+
+
+## Start shields and energy, in uid order: all the lineage ones (cause `lineage`), then all the
+## talent ones (cause `passive`).
+func _start_bonuses() -> void:
 	for unit in _units:
-		_lineage_shield(unit, _start_shield(unit))
+		_start_shield(unit, _lineage_shield(unit), "lineage")
 		_gain_energy(null, unit, int(unit.synergy.get(Lineages.START_ENERGY, 0)), "lineage")
+	for unit in _units:
+		var share: float = unit.talent_effects.get(Lineages.START_SHIELD, 0.0)
+		_start_shield(unit, roundi(unit.max_hp * share), "passive")
+		_gain_energy(null, unit, int(unit.talent_effects.get(Lineages.START_ENERGY, 0)), "passive")
 
 
-## Refills the start shield of the units whose recharge time is this tick.
+## Refills the lineage shield of the units whose recharge time is this tick.
 func _recharge_shields(step: int, steps: int) -> void:
 	for unit in _living(""):
 		if unit.synergy.has(Lineages.SHIELD_RECHARGE) \
 				and step == roundi(steps * unit.synergy[Lineages.SHIELD_RECHARGE]):
-			_lineage_shield(unit, _start_shield(unit) - unit.shield)
+			_start_shield(unit, _lineage_shield(unit) - unit.shield, "lineage")
 
 
-func _start_shield(unit: CombatUnit) -> int:
+func _lineage_shield(unit: CombatUnit) -> int:
 	return roundi(unit.max_hp * unit.synergy.get(Lineages.START_SHIELD, 0.0))
 
 
-func _lineage_shield(unit: CombatUnit, amount: int) -> void:
+## Adds a shield that has no source skill.
+func _start_shield(unit: CombatUnit, amount: int, cause: String) -> void:
 	if amount > 0:
 		unit.shield += amount
-		_emit("shield", null, [unit], {"cause": "lineage", "amount": amount, "shield": unit.shield})
+		_emit("shield", null, [unit], {"cause": cause, "amount": amount, "shield": unit.shield})
 
 
 ## ATK, raised for each living member of the lineage when the synergy says so, up to its cap.
@@ -358,7 +372,7 @@ func _apply(source: CombatUnit, row: Dictionary, targets: Array[CombatUnit], cau
 			SkillEffects.DAMAGE:
 				_damage(source, target, value, cause, outcome)
 			SkillEffects.HEAL:
-				var bonus: float = source.synergy.get(Lineages.HEAL_BONUS, 0.0)
+				var bonus := _bonus(source, Lineages.HEAL_BONUS)
 				_heal(source, target, roundi(power * (1.0 + bonus)), cause)
 			SkillEffects.SHIELD:
 				if power > 0:
@@ -450,9 +464,10 @@ func _damage(attacker: CombatUnit, target: CombatUnit, multiplier: float, cause:
 		target.statuses.clear()
 		outcome.killed.append(target)
 	var dealt := absorbed + hp_before - target.hp
-	var stolen := roundi(dealt * attacker.synergy.get(Lineages.LIFESTEAL, 0.0))
+	var stolen := roundi(dealt * _bonus(attacker, Lineages.LIFESTEAL))
 	if stolen > 0:
-		_heal(attacker, attacker, stolen, "lineage")
+		var source := "lineage" if attacker.synergy.has(Lineages.LIFESTEAL) else "passive"
+		_heal(attacker, attacker, stolen, source)
 
 
 func _gain_energy(source: CombatUnit, target: CombatUnit, delta: int, reason: String) -> void:
@@ -498,7 +513,15 @@ func _build_units(input: Dictionary) -> Array[CombatUnit]:
 			definition = _fighting_definition(definition, level, spec)
 			if definition == null:
 				continue
+			var chosen: Array = spec.get("talents", [])
+			if not _check_talents(definition, chosen):
+				continue
+			var talented := chosen.any(func(id: Variant) -> bool: return id != null)
+			if talented:
+				definition = _talents.boosted(definition, chosen)
 			var unit := CombatUnit.new(definition, _catalog.energy_max)
+			if talented:
+				unit.talent_effects = _talents.combat_effects(definition.role, chosen)
 			unit.uid = "%s%d" % [CombatLogValidator.UID_PREFIX[side], i]
 			unit.side = side
 			unit.cell = Vector2i(int(spec["col"]), int(spec["row"]))
@@ -535,6 +558,22 @@ func _fighting_definition(definition: MonsterDef, level: int, spec: Dictionary) 
 		return null
 	return _upgrades.combat_definition(definition,
 			{"level": level, "stars": stars, "relics": relics}, stat_growth)
+
+
+## True when every chosen talent is one of the unit's role at its tier (contract C1 version 3).
+## Otherwise the reason goes to `errors`.
+func _check_talents(definition: MonsterDef, chosen: Array) -> bool:
+	var valid := true
+	for i in chosen.size():
+		if chosen[i] == null:
+			continue
+		if _talents == null:
+			errors.append("input: the talent tables are needed for a talent")
+			return false
+		if not chosen[i] in _talents.options(definition.role, i + 1):
+			errors.append("input: \"%s\" is not a tier %d talent of a %s" % [chosen[i], i + 1, definition.role])
+			valid = false
+	return valid
 
 
 ## Gives every unit a seeded rank, used only when two units tie on gauge and SPD.

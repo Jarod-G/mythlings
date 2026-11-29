@@ -26,6 +26,8 @@ var statuses := {}
 ## Lineage synergy of the unit (Lineages): effect -> value. The next three are what is left of its
 ## one-time bonuses: a hit to cancel, a control to dodge, the energy its next ultimate costs.
 var synergy := {}
+## Unit bonuses of its talents (Talents.combat_effects), same effect names.
+var talent_effects := {}
 var cancels_hit := false
 var dodges_control := false
 var ultimate_cost: int

@@ -102,7 +102,7 @@ func test_enemies_cannot_be_upgraded() -> void:
 
 
 func test_bad_values_are_refused() -> void:
-	_assert_refused(_fight_input(3), "version")
+	_assert_refused(_fight_input(4), "version")
 	for stars: Variant in [-1, 6, 1.5, "2"]:
 		_assert_refused(_fight_input(2, {"stars": stars}), "stars")
 	for relics: Variant in [[], [null], [null, null, null], "hp", [{"stat": "luck", "plus": 0}, null],

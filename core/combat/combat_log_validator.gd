@@ -9,10 +9,9 @@ extends RefCounted
 
 ## Version of the log.
 const VERSION := 1
-## Accepted input versions; UPGRADES_VERSION adds the unit keys of UPGRADE_KEYS.
-const INPUT_VERSIONS: Array[int] = [1, 2]
-const UPGRADES_VERSION := 2
-const UPGRADE_KEYS: Array[String] = ["stars", "relics"]
+## Accepted input versions, and the version that adds each optional unit key.
+const INPUT_VERSIONS: Array[int] = [1, 2, 3]
+const KEY_VERSIONS := {"stars": 2, "relics": 2, "talents": 3}
 const MODES: Array[String] = ["tower", "boss"]
 const SIDES: Array[String] = ["player", "enemy"]
 const UID_PREFIX := {"player": "p", "enemy": "e"}
@@ -81,7 +80,7 @@ func validate_input(input: Dictionary) -> PackedStringArray:
 			var where := "input: %s[%d]" % [side, i]
 			_validate_unit(errors, where, team[i], used)
 			if team[i] is Dictionary:
-				_validate_upgrades(errors, where, team[i], known and int(version) >= UPGRADES_VERSION)
+				_validate_upgrades(errors, where, team[i], int(version) if known else 0)
 	return errors
 
 
@@ -170,15 +169,18 @@ func _validate_unit(errors: PackedStringArray, where: String, unit: Variant, use
 		errors.append("%s: unknown ultimate order %s" % [where, str(orders["ultimate"])])
 
 
-## `stars` and `relics` (contract C3 format): version 2 and player monsters only.
-func _validate_upgrades(errors: PackedStringArray, where: String, unit: Dictionary, allowed: bool) -> void:
-	for key in UPGRADE_KEYS:
+## `stars`, `relics` and `talents` (contract C3 formats): from their version on, player monsters only.
+## Whether a talent id fits the monster is checked by CombatEngine, which knows its role.
+func _validate_upgrades(errors: PackedStringArray, where: String, unit: Dictionary, version: int) -> void:
+	for key: String in KEY_VERSIONS:
 		if not unit.has(key):
 			continue
-		if not allowed:
-			errors.append("%s: %s needs input version %d" % [where, key, UPGRADES_VERSION])
+		if version < KEY_VERSIONS[key]:
+			errors.append("%s: %s needs input version %d" % [where, key, KEY_VERSIONS[key]])
 		elif unit.get("source", "monsters") != "monsters":
 			errors.append("%s: %s is only allowed on a monsters unit" % [where, key])
+	if unit.has("talents") and not _is_talent_list(unit["talents"]):
+		errors.append("%s: talents must be %d ids or null" % [where, PlayerState.TALENT_TIERS])
 	if unit.has("stars") and not _is_integer_in(unit["stars"], 0, PlayerState.STARS_MAX):
 		errors.append("%s: stars must be an integer from 0 to %d" % [where, PlayerState.STARS_MAX])
 	if not unit.has("relics"):
@@ -379,6 +381,11 @@ func _expect(errors: PackedStringArray, where: String, key: String, expected: in
 
 func _is_integer(value: Variant) -> bool:
 	return value is int or (value is float and is_equal_approx(value, roundf(value)))
+
+
+func _is_talent_list(value: Variant) -> bool:
+	return value is Array and value.size() == PlayerState.TALENT_TIERS \
+			and value.all(func(id: Variant) -> bool: return id == null or id is String)
 
 
 func _is_integer_in(value: Variant, low: int, high: int) -> bool:
