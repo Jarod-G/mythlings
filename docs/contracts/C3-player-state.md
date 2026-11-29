@@ -4,8 +4,8 @@
 | --- | --- |
 | Owner | `jarod` (core) |
 | Consumers | `quentin` (local save E4-1, expeditions E4-6, monster screen E7-4, Grimoire E7-3, dailies screen E5-6, home E7-2) |
-| Version | 4 (adds `titan_balanced` and the paid Titan rewards; 3 added `echo` and `titan`; 2 `campaign` and `well`) |
-| Status | Version 4 frozen once this contract PR is approved (see `docs/AGENTS.md`) |
+| Version | 5 (adds `legends`; 4 added `titan_balanced` and the paid Titan rewards; 3 added `echo` and `titan`; 2 `campaign` and `well`) |
+| Status | Version 5 frozen once this contract PR is approved (see `docs/AGENTS.md`) |
 
 `PlayerState` (`core/player/player_state.gd`) holds the player's whole progress. The core changes it; the
 screens and the save read it. This contract fixes its shape, its read API, its versioning and the format the
@@ -24,11 +24,11 @@ a valid state copied at the end of this document. `PlayerState.validate()` check
   as C4 §1). `""` when not set yet. The instant comes from the phone clock in M2 and from server time from M3.
 - A counter or balance is never negative.
 
-## 2. Shape (version 4)
+## 2. Shape (version 5)
 
 ```
 {
-  "version": 4,
+  "version": 5,
   "created_at": <int>,                 // first launch
   "updated_at": <int>,                 // last mutation, never goes backwards
   "storyteller": {"rank": <int ≥ 1>, "xp": <int>},
@@ -49,7 +49,8 @@ a valid state copied at the end of this document. `PlayerState.validate()` check
   "echo": {"day": "<YYYY-MM-DD>", "attempts": <int>, "best": <int>},
   "titan": {"week": "<YYYY-Www>", "attempts": <int>, "best": <int>, "stock": <int>, "stock_day": "<YYYY-MM-DD>",
             "tier": <int>, "ranked_week": "<YYYY-Www>"},
-  "titan_balanced": {<same keys as titan>}
+  "titan_balanced": {<same keys as titan>},
+  "legends": {"fatigue_week": "<YYYY-Www>", "exhausted": ["<monster_id>", ...], "first_top_100_week": "<YYYY-Www>"}
 }
 ```
 
@@ -71,6 +72,8 @@ a valid state copied at the end of this document. `PlayerState.validate()` check
 | `titan` | Version 3, Free mode. Titan of the `week` (ISO week of the game day, C4 §1): `attempts` used, `best` score, `stock` of attempts left as refilled on the game day `stock_day`. The refill and stacking rules belong to E6-7. |
 | `titan.tier`, `.ranked_week` | Version 4. `tier`: damage reward tiers already paid in `week`, back to 0 on a new week. `ranked_week`: last week whose rank reward was paid, `""` before the first. The rewards belong to E6-7. |
 | `titan_balanced` | Version 4. The same section for the Balanced mode. |
+| `legends.fatigue_week`, `.exhausted` | Version 5. The monsters (at most 4, each once) that cannot be picked for the Titan of the week `fatigue_week`, in either mode; `""` and `[]` before the first. The rule belongs to E6-8. |
+| `legends.first_top_100_week` | Version 5. Week of the first top 100 entry, `""` before it. |
 
 `<owned monster>`:
 
@@ -120,6 +123,7 @@ All read methods return **copies**: changing what they return never changes the 
 | `get_well_floor()` | `int` |
 | `get_echo(day)` | `{attempts, best}`, zeros for any other day |
 | `get_titan(balanced := false)` | `Dictionary` copy of `titan`, or of `titan_balanced` |
+| `get_legends()` | `Dictionary` copy of `legends` |
 | `to_dict()` | the whole state, in the save format (§5) |
 | signal `changed` | emitted after every mutation |
 
@@ -183,7 +187,7 @@ team, today's dailies and five calendar days.
 
 ```json
 {
-	"version": 4,
+	"version": 5,
 	"created_at": 1795651200,
 	"updated_at": 1796083200,
 	"storyteller": {"rank": 3, "xp": 140},
@@ -234,6 +238,7 @@ team, today's dailies and five calendar days.
 	"well": {"floor": 12},
 	"echo": {"day": "2026-11-28", "attempts": 2, "best": 18240},
 	"titan": {"week": "2026-W48", "attempts": 4, "best": 52100, "stock": 2, "stock_day": "2026-11-28", "tier": 2, "ranked_week": "2026-W47"},
-	"titan_balanced": {"week": "2026-W48", "attempts": 1, "best": 30500, "stock": 5, "stock_day": "2026-11-28", "tier": 1, "ranked_week": ""}
+	"titan_balanced": {"week": "2026-W48", "attempts": 1, "best": 30500, "stock": 5, "stock_day": "2026-11-28", "tier": 1, "ranked_week": ""},
+	"legends": {"fatigue_week": "2026-W48", "exhausted": ["ember_fox", "storm_hare"], "first_top_100_week": "2026-W47"}
 }
 ```
