@@ -26,7 +26,7 @@ Read before any story:
   An approved contract is frozen; code against it, never around it.
 
 Agent commands (`.claude/commands/`, the only source): `/next` (work session), `/review`
-(reviewer agents, Opus: review and merge the other team's PRs, answer `question:human`), `/plan-backlog` (creates the GitHub backlog, once, by Jarod's agent).
+(reviewer agents, Opus: review and merge every open PR, answer `question:human`), `/plan-backlog` (creates the GitHub backlog, once, by Jarod's agent).
 
 ## Language
 
@@ -38,6 +38,7 @@ Agent commands (`.claude/commands/`, the only source): `/next` (work session), `
   rule: Godot imports it as a translation (no `importer="keep"`, not in `DataLoader.SCHEMAS`), and it is
   listed in `project.godot` under `internationalization/locale/translations`. The first story that needs a
   player-facing string creates the file and that setting.
+- Keys are grouped in blocks by `<area>.<id>` prefix (`monster.ember_fox.*`, `ui.result.*`…). Add a key inside its block; a new block goes in alphabetical order among the blocks of its area (`ui.result.*` between `ui.placement.*` and `ui.settings.*`), never at the end of the file by default. Existing blocks do not move. On a rebase conflict in this file, keep both sides.
 
 
 ## Layout and what each folder may contain
@@ -66,7 +67,7 @@ Agent commands (`.claude/commands/`, the only source): `/next` (work session), `
 - **Every balance value comes from the CSVs** in `data/` (stats, costs, rates, cooldowns…),
   loaded by `DataLoader`. No magic balance numbers in code.
 - **Run the tests before every commit**; do not commit if a test is red.
-- **One PR per user story**, to `main`, reviewed and merged by the other team's reviewer agent (see `docs/AGENTS.md`).
+- **One PR per user story**, to `main`, reviewed and merged by a reviewer agent (see `docs/AGENTS.md`).
 - New core code comes with GUT tests.
 
 ## Commands
