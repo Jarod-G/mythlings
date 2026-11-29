@@ -163,6 +163,14 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | Six pairs, one per myth. A pair is active when adjacent (same row, next column), on both sides; each of the two starts with a shield of 8 % max HP (cause `link`), after lineage and talent shields. | #63 |
 | The lore (`link.<id>.name`, `.lore`) is shown for active links; unlocking is not saved. | #63 |
 
+## Dailies
+
+| Decision | Source |
+| --- | --- |
+| 5 quests per game day, at most 2 per kind, only ones the owned monsters can do; a day earlier than the drawn one redraws nothing. Progress comes from `Dailies.record_fight`; a finished quest is claimed by hand. | #43 |
+| The calendar step is (days credited mod 28) + 1; quests and calendar open at rank 3. | #43 |
+| Pending #160 (in data): 10 scales, 1 shard, 40 Storyteller XP per quest; calendar 10 scales a day, 3 shards every 7th. | #43 |
+
 ## Placement
 
 | Decision | Source |

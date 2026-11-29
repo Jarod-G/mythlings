@@ -85,6 +85,21 @@ const SCHEMAS := {
 		"monster_b": TYPE_STRING,
 		"shield": TYPE_FLOAT,
 	},
+	"quests": {
+		"id": TYPE_STRING,
+		"kind": TYPE_STRING,
+		"target": TYPE_STRING,
+		"goal": TYPE_INT,
+		"scales": TYPE_INT,
+		"awakening_shards": TYPE_INT,
+		"xp": TYPE_INT,
+	},
+	"calendar": {
+		"id": TYPE_STRING,
+		"day": TYPE_INT,
+		"scales": TYPE_INT,
+		"awakening_shards": TYPE_INT,
+	},
 	"mode_unlocks": {
 		"id": TYPE_STRING,
 		"rank": TYPE_INT,

@@ -1,0 +1,16 @@
+id,kind,target,goal,scales,awakening_shards,xp
+flawless,flawless,,2,10,1,40
+ultimates,ultimates,,10,10,1,40
+win_any,win,,5,10,1,40
+win_arcanist,win_role,arcanist,3,10,1,40
+win_binder,win_role,binder,3,10,1,40
+win_blade,win_role,blade,3,10,1,40
+win_flame,win_element,flame,3,10,1,40
+win_frost,win_element,frost,3,10,1,40
+win_guardian,win_role,guardian,3,10,1,40
+win_rock,win_element,rock,3,10,1,40
+win_stalker,win_role,stalker,3,10,1,40
+win_storm,win_element,storm,3,10,1,40
+win_support,win_role,support,3,10,1,40
+win_sylve,win_element,sylve,3,10,1,40
+win_tide,win_element,tide,3,10,1,40

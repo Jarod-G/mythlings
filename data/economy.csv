@@ -7,3 +7,4 @@ expedition_xp_per_monster_hour,20,XP each bench monster brings back per hour of 
 expedition_gold_per_monster_hour,10,Gold each bench monster brings back per hour of expedition (decision on #32).
 expedition_essence_hours_per_unit,2,Hours of expedition for one essence of a bench monster's element (decision on #32).
 echo_daily_attempts,3,Daily Echo attempts per day (GDD 2).
+daily_quest_count,5,Daily quests drawn each day (GDD 2).

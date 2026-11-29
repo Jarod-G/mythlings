@@ -1,0 +1,156 @@
+class_name Dailies
+extends RefCounted
+## Daily quests and the login calendar (E5-5, GDD §2), open at the Storyteller Rank of
+## `mode_unlocks` "quests". Each game day draws quests from `quests.csv`, at most two per kind and
+## only ones the player's monsters can do. The calendar (`calendar.csv`) moves one step per login
+## day, never goes back and starts over after its last day. Progress lives in PlayerState.
+
+const OWN_TABLES: Array[String] = ["quests", "calendar", "monsters", "skills", "balance",
+		"mode_unlocks", "economy"]
+const MODE := "quests"
+const COUNT_ID := "daily_quest_count"
+const KINDS: Array[String] = ["win", "win_element", "win_role", "ultimates", "flawless"]
+const MAX_PER_KIND := 2
+
+var _catalog: MonsterCatalog
+var _unlocks: UnlockRules
+var _leveling: Leveling
+var _quests := {}  # id -> row
+var _calendar: Array[Dictionary] = []  # index = day - 1
+var _count := 0
+
+
+## `tables` holds the DataLoader tables OWN_TABLES. Invalid rows go to `loader.errors`.
+func _init(loader: DataLoader, tables: Dictionary) -> void:
+	var balance: Dictionary = tables.get("balance", {})
+	_catalog = MonsterCatalog.new(loader, tables.get("monsters", {}), tables.get("skills", {}),
+			balance)
+	_unlocks = UnlockRules.new(loader, tables.get("mode_unlocks", {}))
+	_leveling = Leveling.new(loader, balance)
+	_count = int(tables.get("economy", {}).get(COUNT_ID, {}).get("value", 0))
+	if _count <= 0:
+		loader.errors.append("economy: missing value \"%s\"" % COUNT_ID)
+	for row: Dictionary in tables.get("quests", {}).values():
+		var targets: Array = {"win_element": MonsterDef.ELEMENTS,
+				"win_role": MonsterDef.ROLES}.get(row["kind"], [""])
+		if not row["kind"] in KINDS or not row["target"] in targets or row["goal"] < 1:
+			loader.errors.append("quests: invalid quest \"%s\"" % row["id"])
+			continue
+		_quests[row["id"]] = row
+	for row: Dictionary in tables.get("calendar", {}).values():
+		if row["day"] != _calendar.size() + 1:
+			loader.errors.append("calendar: expected day %d" % (_calendar.size() + 1))
+			break
+		_calendar.append(row)
+
+
+static func load_from(loader: DataLoader, data_dir: String = DataLoader.DATA_DIR) -> Dailies:
+	var tables := {}
+	for table: String in OWN_TABLES:
+		tables[table] = loader.load_table(table, data_dir)
+	return Dailies.new(loader, tables)
+
+
+func quest_ids() -> PackedStringArray:
+	return PackedStringArray(_quests.keys())
+
+
+## Copy of a quest, {} if unknown: {id, kind, target (element, role or ""), goal, scales,
+## awakening_shards, xp (Storyteller)}.
+func quest(id: String) -> Dictionary:
+	return _quests.get(id, {}).duplicate()
+
+
+func is_open(state: PlayerState) -> bool:
+	return _unlocks.is_unlocked(MODE, state.get_storyteller_rank(), 0)
+
+
+## Draws the quests of the game day `day` if it is later than the drawn one. True if it drew.
+func refresh(state: PlayerState, day: String, rng: Rng, now: int) -> bool:
+	if not is_open(state) or day <= state.get_dailies()["day"]:
+		return false
+	var pool := Array(quest_ids()).filter(func(id: String) -> bool:
+		return _can_do(state, _quests[id]))
+	rng.shuffle(pool)
+	var picked := PackedStringArray()
+	var kinds := {}
+	for id: String in pool:
+		var kind: String = _quests[id]["kind"]
+		if picked.size() < _count and kinds.get(kind, 0) < MAX_PER_KIND:
+			kinds[kind] = kinds.get(kind, 0) + 1
+			picked.append(id)
+	# Too few monsters for a varied draw: fill up whatever the kind.
+	for id: String in pool:
+		if picked.size() < _count and not id in picked:
+			picked.append(id)
+	return state.set_daily_quests(day, picked, now)
+
+
+## Counts a fight (C1 input and log) in the day's quests. Call it once per fight.
+func record_fight(state: PlayerState, input: Dictionary, combat_log: Dictionary, now: int) -> void:
+	var won := false
+	var ultimates := 0
+	var ko := 0
+	for event: Dictionary in combat_log.get("events", []):
+		if event["type"] == "end":
+			won = event["winner"] == "player"
+		elif event.get("actor") != null and event["actor"]["side"] == "player":
+			ultimates += 1 if event["type"] == "ultimate" else 0
+			ko += 1 if event["type"] == "death" else 0
+	var team: Array = input["teams"]["player"]
+	state.batch(func() -> void:
+		for entry: Dictionary in state.get_dailies()["quests"]:
+			var row: Dictionary = _quests.get(entry["id"], {})
+			if row.is_empty():
+				continue
+			var amount := _amount(row, team, won, ultimates, ko)
+			state.add_quest_progress(entry["id"], amount, row["goal"], now))
+
+
+## Pays a finished quest of the day. Returns the reasons it was refused; empty on success.
+func claim(state: PlayerState, id: String, now: int) -> PackedStringArray:
+	var row: Dictionary = _quests.get(id, {})
+	if row.is_empty() or not state.claim_quest(id, row["goal"], row["scales"],
+			row["awakening_shards"], row["xp"], _leveling, now):
+		return PackedStringArray(["quest \"%s\" cannot be claimed" % id])
+	return PackedStringArray()
+
+
+## The login of the game day `day`: advances the calendar and pays its step. Returns {day (1 to
+## the calendar length), scales, awakening_shards}, {} when nothing is due.
+func login(state: PlayerState, day: String, now: int) -> Dictionary:
+	if not is_open(state) or _calendar.is_empty():
+		return {}
+	var step: Dictionary = _calendar[state.get_calendar()["days"] % _calendar.size()]
+	if not state.credit_login(day, step["scales"], step["awakening_shards"], now):
+		return {}
+	return {"day": step["day"], "scales": step["scales"],
+			"awakening_shards": step["awakening_shards"]}
+
+
+func _can_do(state: PlayerState, row: Dictionary) -> bool:
+	if row["target"] == "":
+		return true
+	return Array(state.get_monster_ids()).any(func(id: String) -> bool:
+		return _matches(row, id))
+
+
+func _matches(row: Dictionary, monster_id: String) -> bool:
+	if not _catalog.has(monster_id):
+		return false
+	var definition := _catalog.get_def(monster_id)
+	var value := definition.element if row["kind"] == "win_element" else definition.role
+	return value == row["target"]
+
+
+## What one fight adds to a quest.
+func _amount(row: Dictionary, team: Array, won: bool, ultimates: int, ko: int) -> int:
+	match row["kind"]:
+		"ultimates":
+			return ultimates
+		"win":
+			return 1 if won else 0
+		"flawless":
+			return 1 if won and ko == 0 else 0
+	return 1 if won and team.any(func(unit: Dictionary) -> bool:
+		return _matches(row, unit["monster_id"])) else 0
