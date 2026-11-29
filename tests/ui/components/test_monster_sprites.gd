@@ -84,3 +84,46 @@ func _placeholder(monster_id: String) -> MonsterPlaceholder:
 	placeholder.monster_id = monster_id
 	add_child_autofree(placeholder)
 	return placeholder
+
+
+## E8-4: the shipped sprites show where a monster is drawn.
+func test_a_shipped_sprite_keeps_its_element_icon() -> void:
+	var placeholder: MonsterPlaceholder = load("res://ui/components/monster_placeholder.tscn").instantiate()
+	placeholder.element_id = "flame"
+	placeholder.monster_id = "ember_fox"
+	add_child_autofree(placeholder)
+	assert_true(placeholder.has_sprite())
+	assert_eq(placeholder.get_corner_icon().texture, load(ElementBadge.ICON_PATH % "flame"))
+	placeholder.monster_id = "sun_cobra"
+	assert_false(placeholder.has_sprite())
+	assert_null(placeholder.get_corner_icon())
+
+
+func test_a_one_shot_animation_goes_back_to_idle() -> void:
+	var placeholder: MonsterPlaceholder = load("res://ui/components/monster_placeholder.tscn").instantiate()
+	placeholder.monster_id = "ember_fox"
+	add_child_autofree(placeholder)
+	placeholder.play("attack")
+	assert_eq(placeholder.get_animation(), "idle", "no attack strip yet")
+
+
+func test_the_replay_draws_the_sprites_of_its_units() -> void:
+	var view := CombatUnitView.new()
+	add_child_autofree(view)
+	view.show_unit("p0", {"monster_id": "ember_fox", "hp": 10, "max_hp": 10, "energy": 0,
+			"max_energy": 100, "shield": 0, "statuses": [], "alive": true}, "flame")
+	assert_true(view.placeholder.has_sprite())
+
+
+func test_placement_draws_sprites_and_keeps_badges_for_the_others() -> void:
+	var slot := PlacementSlot.new(0, 0)
+	add_child_autofree(slot)
+	slot.show_monster(0, "flame", "ember_fox")
+	assert_true(slot.get_portrait().visible)
+	assert_false(slot.get_badge().visible)
+	slot.show_monster(1, "flame", "sun_cobra")
+	assert_false(slot.get_portrait().visible)
+	assert_true(slot.get_badge().visible)
+	slot.show_monster(-1)
+	assert_false(slot.get_portrait().visible)
+	assert_false(slot.get_badge().visible)

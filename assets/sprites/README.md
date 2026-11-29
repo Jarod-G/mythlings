@@ -12,6 +12,9 @@
    project default), and `MonsterSprites` (`ui/components/monster_sprites.gd`) builds the `SpriteFrames`
    at runtime. There's no `.tres` to create and no editor step.
 
+Downloaded or generated sprites go through `tools/sprites/` first, which brings them to the palette.
+Over a sprite, combat and placement draw the element icon in the bottom left corner.
+
 ## What the game does with them
 
 | Animation | When (combat log, C1) | Loops |

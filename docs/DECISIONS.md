@@ -187,6 +187,14 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | Order details show on a 0.4 s press, which does not change the order; their thresholds are read from `balance.csv`. | #18 |
 | Orders are not part of the placement undo history, and stay on a monster sent back to the bench. | #18 |
 
+## Sprites
+
+| Decision | Source |
+| --- | --- |
+| E8-4 ships the 8 PixelLab `idle` strips; the other monsters keep their placeholders (follow-up story). | Reviewer, #41 |
+| Colors map to Endesga 32 by OKLab distance; Mist and Light colors are kept for their elements (white becomes the lightest grey, light greys squeezed under it). | #41 |
+| A sprite carries its element icon in the bottom left corner in combat and placement; the sheet shows the element badge; the large portraits of the sheet and monster screen are at 2x. | #41 |
+
 ## Dev tooling
 
 | Decision | Source |

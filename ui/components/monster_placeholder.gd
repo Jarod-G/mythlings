@@ -2,7 +2,7 @@
 class_name MonsterPlaceholder
 extends VBoxContainer
 ## A monster on screen: its animated sprite when `monster_<id>_idle.png` exists (E8-2),
-## otherwise the element badge (E2-3), above an HP bar and an energy bar. The bars show the
+## with the element icon in its corner, otherwise the element badge (E2-3), above an HP bar and an energy bar. The bars show the
 ## ratio current / max as 0 to 100; the values come from the combat log (contract C1 `hp` /
 ## `max_hp`, `energy` / `max_energy`). Display only.
 
@@ -11,6 +11,7 @@ extends VBoxContainer
 		element_id = value
 		if is_node_ready():
 			_badge.element_id = value
+			_refresh_icon()
 
 @export var monster_id := "":
 	set(value):
@@ -21,6 +22,8 @@ extends VBoxContainer
 ## Folder the sprite strips are read from (tests point it at fixtures).
 var sprites_dir := MonsterSprites.SPRITES_DIR
 
+var _icon: TextureRect
+
 @onready var _badge: ElementBadge = $Body/Badge
 @onready var _sprite: AnimatedSprite2D = $Body/Sprite
 @onready var _hp_bar: ProgressBar = $HpBar
@@ -29,6 +32,7 @@ var sprites_dir := MonsterSprites.SPRITES_DIR
 
 func _ready() -> void:
 	_badge.element_id = element_id
+	_sprite.animation_finished.connect(_on_animation_finished)
 	_refresh_sprite()
 
 
@@ -62,7 +66,12 @@ func play(anim: String) -> void:
 
 
 func get_animation() -> String:
-	return _sprite.animation if has_sprite() else ""
+	return String(_sprite.animation) if has_sprite() else ""
+
+
+## The element icon shown over the sprite, null while the badge is shown.
+func get_corner_icon() -> TextureRect:
+	return _icon
 
 
 ## `value / max_value` as 0 to 100, clamped; 0 when `max_value` is not positive.
@@ -80,4 +89,20 @@ func _refresh_sprite() -> void:
 	_sprite.visible = frames != null
 	_badge.visible = frames == null
 	if frames:
+		_sprite.play("idle")
+	_refresh_icon()
+
+
+func _refresh_icon() -> void:
+	if _icon:
+		_icon.free()
+		_icon = null
+	if _sprite.visible:
+		_icon = ElementBadge.make_corner_icon(element_id)
+		$Body.add_child(_icon)
+
+
+## A one-shot animation goes back to `idle`; `ko` holds its last frame.
+func _on_animation_finished() -> void:
+	if _sprite.animation != &"ko":
 		_sprite.play("idle")

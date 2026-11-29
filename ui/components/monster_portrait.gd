@@ -5,6 +5,8 @@ extends Control
 
 const SILHOUETTE := UiPalette.MUTED
 const MARK_SIZE := 24
+## Large portraits: the 48 px sprite at twice its size, so its pixels stay square.
+const LARGE := Vector2(96, 96)
 
 ## Folder the sprite strips are read from (tests point it at fixtures).
 var sprites_dir := MonsterSprites.SPRITES_DIR

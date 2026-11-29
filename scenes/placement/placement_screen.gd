@@ -166,8 +166,8 @@ func _refresh() -> void:
 
 
 func _show(slot: PlacementSlot, index: int) -> void:
-	var element := ""
+	var id := ""
 	if index >= 0:
-		element = _elements.get(board.roster[index].get("monster_id", ""), "")
-	slot.show_monster(index, element)
+		id = board.roster[index].get("monster_id", "")
+	slot.show_monster(index, _elements.get(id, ""), id)
 	slot.set_selected(index >= 0 and index == _selected)
