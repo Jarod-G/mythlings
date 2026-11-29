@@ -44,6 +44,18 @@ func test_pixel_font_is_crisp_and_covers_french() -> void:
 		assert_true(font.has_char(character.unicode_at(0)), "font lacks %s" % character)
 
 
+## The font's ligature glyphs render wrong ("confirmer" showed a stray letter): one glyph per
+## letter (#136).
+func test_pixel_font_draws_fi_and_fl_letter_by_letter() -> void:
+	var font: FontFile = load(UiThemeBuilder.FONT_PATH)
+	var server := TextServerManager.get_primary_interface()
+	for text: String in ["fi", "fl", "ff", "ffi", "confirmer", "infligés", "vérifiez"]:
+		var line := TextLine.new()
+		line.add_string(text, font, UiThemeBuilder.FONT_SIZE_DEFAULT)
+		var glyphs := server.shaped_text_get_glyphs(line.get_rid())
+		assert_eq(glyphs.size(), text.length(), text)
+
+
 func test_saved_theme_matches_the_builder() -> void:
 	var saved: Theme = load(THEME_PATH)
 	var built := UiThemeBuilder.build()
