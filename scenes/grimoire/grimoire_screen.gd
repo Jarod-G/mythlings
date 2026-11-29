@@ -66,10 +66,10 @@ func open_upgrade(monster_id: String) -> void:
 	_upgrade.show_monster(_catalog.get_def(monster_id), _state)
 
 
-## Closes what is on top: the progression screen, otherwise the sheet.
+## Closes what is on top: a panel of the progression screen, that screen, otherwise the sheet.
 func go_back() -> void:
 	if _upgrade.visible:
-		_upgrade.hide()
+		_upgrade.go_back()
 	else:
 		_sheet.hide()
 
