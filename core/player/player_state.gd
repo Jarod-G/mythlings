@@ -742,6 +742,34 @@ func claim_titan_rank(week: String, scales: int, shards: int, now: int, balanced
 	return true
 
 
+## Records a top 100 entry of the ISO week `week` (E6-8): `monster_ids` are exhausted for the week
+## `fatigue_week`, added to those already resting that week, and `week` is kept as the first entry
+## if there was none. An older fatigue week is not recorded. False, with no change, for an invalid
+## week or id.
+func record_top_100(week: String, fatigue_week: String, monster_ids: PackedStringArray,
+		now: int) -> bool:
+	var errors: PackedStringArray = []
+	_check_week(errors, "week", week)
+	_check_week(errors, "fatigue_week", fatigue_week)
+	for id in monster_ids:
+		_check_id(errors, "monster_ids", id)
+	if week == "" or fatigue_week == "" or not errors.is_empty():
+		return false
+	var legends: Dictionary = _data["legends"]
+	if legends["first_top_100_week"] == "":
+		legends["first_top_100_week"] = week
+	if fatigue_week >= legends["fatigue_week"]:
+		var tired: Array = legends["exhausted"].duplicate() \
+				if fatigue_week == legends["fatigue_week"] else []
+		for id in monster_ids:
+			if not id in tired and tired.size() < EXHAUSTED_MAX:
+				tired.append(id)
+		legends["fatigue_week"] = fatigue_week
+		legends["exhausted"] = tired
+	_commit(now)
+	return true
+
+
 # --- for core mutations ------------------------------------------------------
 
 ## To call at the end of every core mutation.
