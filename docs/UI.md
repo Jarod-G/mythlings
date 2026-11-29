@@ -25,10 +25,9 @@ Element colors are reserved for elements (`ui/themes/README.md`).
 | Style | Size | Variation |
 | --- | --- | --- |
 | Title (Alagard) | 32 | `TitleLabel` |
-| Body, buttons (Pixelify Sans) | 16 | default, `SectionLabel` |
+| Body, buttons, numbers (Nunito bold, tabular digits) | 16 | default, `SectionLabel` |
 | Small | 13 (never below 12) | `SmallLabel`, `BadgeLabel`, `NavButton` |
 
-The body font may change with #214.
 
 ## Spacing and shape
 

@@ -37,9 +37,8 @@ func test_font_sizes_never_below_12() -> void:
 	assert_gte(UiThemeBuilder.FONT_SIZE_DEFAULT, 12)
 
 
-## Pixelify Sans has no pixel grid that fits the text sizes: smoothed edges keep the strokes even at
-## every size and screen scale (#201).
-func test_pixel_font_is_smoothed_and_covers_french() -> void:
+## The vector body font is rendered smoothed at device resolution (#214, #201).
+func test_the_body_font_is_smoothed_and_covers_french() -> void:
 	var font: FontFile = load(UiThemeBuilder.FONT_PATH)
 	assert_not_null(font)
 	assert_eq(font.antialiasing, TextServer.FONT_ANTIALIASING_GRAY)
@@ -55,11 +54,11 @@ func test_titles_use_alagard_on_its_grid() -> void:
 	assert_eq(theme.get_font_size("font_size", "TitleLabel") % UiThemeBuilder.TITLE_FONT_GRID, 0)
 
 
-## Alagard has no accents: Pixelify Sans draws the glyphs it lacks.
+## Alagard has no accents: the body font draws the glyphs it lacks.
 func test_title_font_falls_back_for_french() -> void:
 	var font: Font = load(THEME_PATH).get_font("font", "TitleLabel")
 	assert_eq(font.fallbacks.size(), 1)
-	assert_eq(font.fallbacks[0].resource_path, UiThemeBuilder.FONT_PATH)
+	assert_eq((font.fallbacks[0] as FontVariation).base_font.resource_path, UiThemeBuilder.FONT_PATH)
 	var server := TextServerManager.get_primary_interface()
 	var line := TextLine.new()
 	line.add_string(FRENCH, font, UiThemeBuilder.FONT_SIZE_TITLE)
@@ -68,10 +67,10 @@ func test_title_font_falls_back_for_french() -> void:
 				"no glyph for %s" % FRENCH[glyph["start"]])
 
 
-## The font's ligature glyphs render wrong ("confirmer" showed a stray letter): one glyph per
+## Ligatures stay off (a pixel font drew them wrong, #136): one glyph per
 ## letter (#136).
-func test_pixel_font_draws_fi_and_fl_letter_by_letter() -> void:
-	var font: FontFile = load(UiThemeBuilder.FONT_PATH)
+func test_the_body_font_draws_fi_and_fl_letter_by_letter() -> void:
+	var font: Font = load(THEME_PATH).default_font
 	var server := TextServerManager.get_primary_interface()
 	for text: String in ["fi", "fl", "ff", "ffi", "confirmer", "infligés", "vérifiez"]:
 		var line := TextLine.new()
@@ -85,7 +84,7 @@ func test_saved_theme_matches_the_builder() -> void:
 	var built := UiThemeBuilder.build()
 	assert_not_null(saved, "run ui/themes/build_theme.gd")
 	assert_eq(saved.default_font_size, built.default_font_size)
-	assert_eq(saved.default_font.resource_path, UiThemeBuilder.FONT_PATH)
+	assert_eq((saved.default_font as FontVariation).base_font.resource_path, UiThemeBuilder.FONT_PATH)
 	for type in ["Button", "PrimaryButton", "Label", "SmallLabel", "TitleLabel", "PanelContainer", "HpBar", "EnergyBar"]:
 		for data_type in Theme.DATA_TYPE_MAX:
 			var saved_items := Array(saved.get_theme_item_list(data_type, type))
@@ -102,3 +101,13 @@ func test_textures_use_nearest_filter_by_default() -> void:
 	assert_eq(
 		ProjectSettings.get_setting("rendering/textures/canvas_textures/default_texture_filter"),
 		0, "project default texture filter must be Nearest")
+
+
+## Counters and stats keep their place: every digit is as wide as the others.
+func test_the_digits_are_tabular() -> void:
+	var font: Font = load(THEME_PATH).default_font
+	var size := UiThemeBuilder.FONT_SIZE_DEFAULT
+	var width := font.get_string_size("00000000", HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	for digit in "123456789":
+		assert_almost_eq(font.get_string_size(digit.repeat(8), HORIZONTAL_ALIGNMENT_LEFT, -1,
+				size).x, width, 0.5, digit)

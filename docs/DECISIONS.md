@@ -259,7 +259,13 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 
 | Decision | Source |
 | --- | --- |
-| Dark fantasy kawaii (`docs/UI.md`): flat rounded boxes replace the Kenney 9-slices (files kept), candle-gold frames; icons are original 12 x 12 masks written at 16 and 24 px; element icons stay. Fonts are unchanged until #214. | #213 |
+| Dark fantasy kawaii (`docs/UI.md`): flat rounded boxes replace the Kenney 9-slices (files kept), candle-gold frames; icons are original 12 x 12 masks written at 16 and 24 px; element icons stay. Body font: see #214. | #213 |
+
+## Fonts
+
+| Decision | Source |
+| --- | --- |
+| Nunito bold with tabular digits for body, buttons and numbers (compared with M PLUS Rounded 1c, wider, and Fredoka, tighter); titles stay Alagard with Nunito for accents; sizes unchanged (13, 16, 32). Pixelify Sans is no longer used. | #214 |
 
 ## Placement
 
