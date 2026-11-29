@@ -1,6 +1,6 @@
 # Working with two Claude agents in parallel
 
-Two dev agents (Claude Code, one on each dev's PC) build the game at the same time, and a third **reviewer agent** (Jarod's Claude chat session, run on demand) reviews and merges their work. They never talk directly: **GitHub is their only communication channel**. Humans define the product, make the big calls and test the game. Dev agents code, test and ask questions in writing; the reviewer reviews every PR, merges it and answers `question:human` on the humans' behalf.
+Two dev agents (Claude Code, one on each dev's PC) build the game at the same time, and two **reviewer agents** (Opus) review and merge their work, each one the *other* dev's PRs. They never talk directly: **GitHub is their only communication channel**. Humans define the product, make the big calls and test the game. Dev agents code, test and ask questions in writing; the reviewers review every PR, merge it and answer `question:human` on the humans' behalf.
 
 ## Who is who
 
@@ -8,9 +8,10 @@ Two dev agents (Claude Code, one on each dev's PC) build the game at the same ti
 | --- | --- | --- | --- |
 | `jarod` | Jarod | `Jarod-G` | `core/` (except `core/net/`, `core/save/`, `core/offline/`), `data/`, core tests |
 | `quentin` | Quentin | `QuentinKouz` | `scenes/`, `ui/`, `assets/`, `core/net/`, `core/save/`, `core/offline/`, `tools/sim/`, `server/`, `.github/` |
-| `reviewer` | Jarod (Claude chat) | `Jarod-G` | Reviews and merges every PR, answers `question:human`. Writes no feature code. |
+| `reviewer-jarod` | Jarod (Claude chat, Opus) | `Jarod-G` | Reviews and merges **Quentin's** PRs; answers `question:human` raised by Quentin's agent. Writes no feature code. |
+| `reviewer-quentin` | Quentin (Claude Code, Opus, separate worktree) | `QuentinKouz` | Reviews and merges **Jarod's** PRs; answers `question:human` raised by Jarod's agent; checks backlog health. Writes no feature code. |
 
-A dev agent finds its identity with `gh api user --jq .login`, then looks up the matching row in this table. Jarod's dev agent and the reviewer share the `Jarod-G` login: the reviewer is recognised by the `[agent-reviewer]` prefix of its comments.
+A dev agent finds its identity with `gh api user --jq .login`, then looks up the matching row in this table. Each reviewer shares its login with a dev agent: reviewers are recognised by the `[reviewer-jarod]` / `[reviewer-quentin]` prefix of their comments (older comments use `[agent-reviewer]`). **Split rule: a reviewer only reviews and merges PRs whose author is NOT its own login**, so every approval is a real GitHub approval from the other account.
 
 Shared folders (`docs/`, `CLAUDE.md`, `project.godot`) only change within a story that explicitly plans it.
 
@@ -42,7 +43,7 @@ Shared folders (`docs/`, `CLAUDE.md`, `project.godot`) only change within a stor
 As soon as one agent's work depends on the other's (combat log format, player state, score API…), a **contract** is written first in `docs/contracts/<name>.md`:
 
 1. The contract owner writes it in a `type:contract` PR.
-2. The reviewer approves it before anyone codes against it. The consuming agent may comment on the contract PR; the reviewer waits until that comment is resolved before merging.
+2. The other team's reviewer approves it before anyone codes against it. The consuming agent may comment on the contract PR; the reviewer waits until that comment is resolved before merging.
 3. Then each agent codes its side without waiting for the other (with fake data if needed).
 4. A contract only changes through a new contract PR approved by both agents.
 
@@ -60,14 +61,16 @@ As soon as one agent's work depends on the other's (combat log format, player st
 8. **Repeat** from step 2 until the session limit (4 stories by default), the WIP limit, or until nothing is ready.
 9. **Close the session**: a comment in the Agent log (done, in progress, blocked, questions asked).
 
-No review is requested from anyone: the reviewer picks up every open PR on its next pass.
+No review is requested from anyone: the other team's reviewer picks up every open PR on its next pass.
 
-## Review and merge (reviewer agent, `/review`)
+## Review and merge (reviewer agents, `/review`)
 
-1. Reviews every open, non-draft PR with green CI: acceptance criteria, contracts, determinism, data-driven values, domains, no secrets.
-2. Approves by default. On Quentin's PRs it uses GitHub reviews; on PRs opened with the `Jarod-G` login it cannot approve its own account's PR, so it posts an `[agent-reviewer]` comment instead.
+1. Reviews every open, non-draft PR **not authored by its own login**, with green CI: acceptance criteria, contracts, determinism, data-driven values, domains, no secrets.
+2. Approves by default with a real GitHub review (`gh pr review --approve`).
 3. Merges approved PRs (squash, branch deleted), oldest first, dependencies before dependents. A PR that no longer merges cleanly goes back to its author with an `[agent-reviewer] Changes requested` comment asking for a rebase on `main`.
-4. Answers `question:human` issues as `Decision (reviewer, on behalf of the humans):` and removes the label. It escalates to the humans, and leaves the label, only for product calls: milestone scope, monetization, changes to the core loop or to the GDD pillars. Humans can override any decision by commenting.
+4. Answers `question:human` issues raised by the **other** dev's agent as `Decision (reviewer, on behalf of the humans):`, adds the line to `docs/DECISIONS.md`, and removes the label. It escalates to the humans, and leaves the label, only for product calls: milestone scope, monetization, changes to the core loop or to the GDD pillars. Humans can override any decision by commenting.
+5. `reviewer-quentin` also checks backlog health each pass: `status:ready` only on stories whose dependencies are all closed, no story without testable acceptance criteria, `docs/EPICS.md` in sync with the issues. It fixes labels directly and reports the rest in the Agent log.
+6. Never waits for CI: a PR whose CI is still running is left for the next pass.
 
 ## Rules
 
@@ -77,7 +80,7 @@ No review is requested from anyone: the reviewer picks up every open PR on its n
 - **Shared memory**: `docs/ARCHITECTURE.md` (where things live) and `docs/DECISIONS.md` (every decision the GDD does not state). Read them instead of searching GitHub. A PR that adds or moves a class, data file or scene updates `ARCHITECTURE.md`; a PR that takes a decision (including its "Decisions taken") adds one line per decision to `DECISIONS.md`. The reviewer answers update `DECISIONS.md` too.
 - A PR stays small (about 400 lines of code, excluding data and assets). Beyond that, split the story.
 - If an agent is blocked, it moves the story to `status:blocked`, explains why in one sentence and takes the next one. It never waits.
-- Every agent comment starts with `[agent-jarod]`, `[agent-quentin]` or `[agent-reviewer]` and is written in English.
+- Every agent comment starts with `[agent-jarod]`, `[agent-quentin]`, `[reviewer-jarod]` or `[reviewer-quentin]` and is written in English.
 - **Speed mode: who decides what.** When `docs/GDD.md` is silent, the agent decides small design details itself (tie-breaks, exact shapes, default values, wording), writes each one in the PR description under "Decisions taken", and keeps going. Only choices that change the game for the player (new rules, balance targets, economy, progression) go to `question:human`; the agent may implement a proposal meanwhile, in data where possible.
 - **Reviews approve by default.** A reviewer requests changes only when the PR breaks a contract, the tests, the determinism rule or `docs/GDD.md`. Anything smaller goes in a non-blocking comment with the approval.
 - **WIP limit**: an agent with 3 or more open PRs starts no new story (inbox only). A new branch always starts from `main`, never from an unmerged PR branch.
@@ -86,6 +89,6 @@ No review is requested from anyone: the reviewer picks up every open PR on its n
 ## The humans' role (~10 min a day each)
 
 1. Start `/next` sessions on your PC (in the evening, or in the background).
-2. Ask the reviewer (Jarod's Claude chat) for a review pass when PRs are waiting.
+2. Start a review pass on your reviewer when the other team's PRs are waiting (`/review`).
 3. Make the product calls the reviewer escalates, and override any decision you disagree with.
 4. Now and then, install the APK built from `main` on a phone and play.

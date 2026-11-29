@@ -26,7 +26,7 @@ Read before any story:
   An approved contract is frozen; code against it, never around it.
 
 Agent commands (`.claude/commands/`, the only source): `/next` (work session), `/review`
-(reviewer agent: review, merge, answer `question:human`), `/plan-backlog` (creates the GitHub backlog, once, by Jarod's agent).
+(reviewer agents, Opus: review and merge the other team's PRs, answer `question:human`), `/plan-backlog` (creates the GitHub backlog, once, by Jarod's agent).
 
 ## Language
 
@@ -66,7 +66,7 @@ Agent commands (`.claude/commands/`, the only source): `/next` (work session), `
 - **Every balance value comes from the CSVs** in `data/` (stats, costs, rates, cooldowns…),
   loaded by `DataLoader`. No magic balance numbers in code.
 - **Run the tests before every commit**; do not commit if a test is red.
-- **One PR per user story**, to `main`, reviewed and merged by the reviewer agent (see `docs/AGENTS.md`).
+- **One PR per user story**, to `main`, reviewed and merged by the other team's reviewer agent (see `docs/AGENTS.md`).
 - New core code comes with GUT tests.
 
 ## Commands
