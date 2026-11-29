@@ -255,6 +255,12 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | Gains are the state difference around the fight plus the mode result; a monster never levels up in a fight, so a full XP bar says "Niveau disponible". Fragments of a captured duplicate show on its capture row. | #223 |
 | Rows appear one by one at the replay speed, a tap shows all; currencies are named, icons come with #213. A defeat of a campaign or Well fight shows a hint; sweeps keep their own panel. | #223 |
 
+## UI kit
+
+| Decision | Source |
+| --- | --- |
+| Dark fantasy kawaii (`docs/UI.md`): flat rounded boxes replace the Kenney 9-slices (files kept), candle-gold frames; icons are original 12 x 12 masks written at 16 and 24 px; element icons stay. Fonts are unchanged until #214. | #213 |
+
 ## Placement
 
 | Decision | Source |

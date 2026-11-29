@@ -1,13 +1,11 @@
 class_name UiThemeBuilder
 extends RefCounted
-## Builds the game's Godot theme from UiPalette, the two pixel fonts and the Kenney Pixel UI Pack
-## 9-slice textures. `ui/themes/main_theme.tres` is generated from it by
+## Builds the game's Godot theme (dark fantasy kawaii, docs/UI.md) from UiPalette and the two
+## fonts: rounded flat boxes. `ui/themes/main_theme.tres` is generated from it by
 ## `ui/themes/build_theme.gd` (see ui/themes/README.md): edit this file, not the .tres.
 
 const FONT_PATH := "res://assets/fonts/PixelifySans.ttf"
 const TITLE_FONT_PATH := "res://assets/fonts/Alagard.ttf"
-const PANEL_TEXTURE_PATH := "res://assets/sprites/ui/kenney_panel.png"
-const PANEL_PRESSED_TEXTURE_PATH := "res://assets/sprites/ui/kenney_panel_pressed.png"
 
 ## Font sizes, in virtual pixels (360×640 viewport ≈ dp on a phone). Never below 12.
 const FONT_SIZE_SMALL := 13
@@ -16,11 +14,13 @@ const FONT_SIZE_DEFAULT := 16
 const TITLE_FONT_GRID := 16
 const FONT_SIZE_TITLE := 32
 
-## Pixel sizes of the Kenney 9-slice borders (48×48 textures). The raised texture has
-## a 3 px drop shadow at the bottom; the pressed one has none.
-const SLICE_MARGIN := 4
-const SLICE_MARGIN_RAISED_BOTTOM := 7
+## Corner radius and borders, in virtual pixels; spacing follows an 8 px grid.
+const RADIUS := 8
+const CHIP_RADIUS := 12
+const BORDER := 2
+## Depth of a button: its dark lower edge, which a press takes away.
 const PRESS_OFFSET := 3
+const GLOW_SIZE := 4
 
 const CONTENT_MARGIN_H := 12
 const CONTENT_MARGIN_V := 8
@@ -36,6 +36,7 @@ static func build() -> Theme:
 	_add_buttons(theme)
 	_add_panels(theme)
 	_add_bars(theme)
+	_add_kit(theme)
 	return theme
 
 
@@ -60,7 +61,9 @@ static func _add_buttons(theme: Theme) -> void:
 	_style_button(theme, "Button", UiPalette.PANEL_LIGHT, UiPalette.TEXT)
 	# One main button per screen, bottom center (GDD §8).
 	theme.set_type_variation("PrimaryButton", "Button")
-	_style_button(theme, "PrimaryButton", UiPalette.PRIMARY, UiPalette.PRIMARY_TEXT)
+	_style_button(theme, "PrimaryButton", UiPalette.PRIMARY, UiPalette.PRIMARY_TEXT,
+			UiPalette.PRIMARY_EDGE)
+	_add_ghost_button(theme)
 	_add_nav_button(theme)
 
 
@@ -77,11 +80,11 @@ static func _add_nav_button(theme: Theme) -> void:
 	theme.set_font_size("font_size", "NavButton", FONT_SIZE_SMALL)
 
 
-static func _style_button(theme: Theme, type: String, fill: Color, text: Color) -> void:
-	var normal := _slice(PANEL_TEXTURE_PATH, fill, true)
-	var pressed := _slice(PANEL_PRESSED_TEXTURE_PATH, fill, false)
-	pressed.content_margin_top += PRESS_OFFSET
-	var disabled := _slice(PANEL_TEXTURE_PATH, UiPalette.PANEL, true)
+static func _style_button(theme: Theme, type: String, fill: Color, text: Color,
+		edge: Color = UiPalette.EDGE) -> void:
+	var normal := _button_box(fill, edge, true)
+	var pressed := _button_box(fill, edge, false)
+	var disabled := _button_box(UiPalette.PANEL, UiPalette.EDGE, true)
 	theme.set_stylebox("normal", type, normal)
 	theme.set_stylebox("hover", type, normal)
 	theme.set_stylebox("pressed", type, pressed)
@@ -93,8 +96,19 @@ static func _style_button(theme: Theme, type: String, fill: Color, text: Color) 
 	theme.set_color("font_disabled_color", type, UiPalette.TEXT_DIM)
 
 
+## A quiet action: no fill, a thin border.
+static func _add_ghost_button(theme: Theme) -> void:
+	theme.set_type_variation("GhostButton", "Button")
+	_style_button(theme, "GhostButton", Color.TRANSPARENT, UiPalette.TEXT_DIM, UiPalette.MUTED)
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		var box: StyleBoxFlat = theme.get_stylebox(state, "GhostButton")
+		box.bg_color = Color.TRANSPARENT
+		box.border_color = UiPalette.MUTED
+		box.set_border_width_all(BORDER)
+
+
 static func _add_panels(theme: Theme) -> void:
-	var panel := _slice(PANEL_TEXTURE_PATH, UiPalette.PANEL, true)
+	var panel := _frame_box(UiPalette.PANEL, UiPalette.MUTED, RADIUS)
 	theme.set_stylebox("panel", "Panel", panel)
 	theme.set_stylebox("panel", "PanelContainer", panel)
 
@@ -109,22 +123,63 @@ static func _add_bars(theme: Theme) -> void:
 	theme.set_stylebox("fill", "EnergyBar", _flat(UiPalette.ENERGY))
 
 
-static func _slice(texture_path: String, color: Color, raised: bool) -> StyleBoxTexture:
-	var box := StyleBoxTexture.new()
-	box.texture = load(texture_path)
-	box.modulate_color = color
-	box.texture_margin_left = SLICE_MARGIN
-	box.texture_margin_top = SLICE_MARGIN
-	box.texture_margin_right = SLICE_MARGIN
-	box.texture_margin_bottom = SLICE_MARGIN_RAISED_BOTTOM if raised else SLICE_MARGIN
-	box.content_margin_left = CONTENT_MARGIN_H
-	box.content_margin_right = CONTENT_MARGIN_H
-	box.content_margin_top = CONTENT_MARGIN_V
-	box.content_margin_bottom = CONTENT_MARGIN_V + (SLICE_MARGIN_RAISED_BOTTOM - SLICE_MARGIN if raised else 0)
-	return box
-
-
 static func _flat(color: Color) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
 	box.bg_color = color
+	box.set_corner_radius_all(4)
+	return box
+
+
+## The variations of the UI kit: ornate panel, card, chip, badge, section header.
+static func _add_kit(theme: Theme) -> void:
+	theme.set_type_variation("OrnatePanel", "PanelContainer")
+	var ornate := _frame_box(UiPalette.PANEL, UiPalette.FRAME, RADIUS)
+	ornate.shadow_color = Color(UiPalette.FRAME, 0.35)
+	ornate.shadow_size = GLOW_SIZE
+	theme.set_stylebox("panel", "OrnatePanel", ornate)
+	theme.set_type_variation("Card", "PanelContainer")
+	theme.set_stylebox("panel", "Card", _frame_box(UiPalette.PANEL_LIGHT, UiPalette.EDGE, RADIUS))
+	theme.set_type_variation("Chip", "PanelContainer")
+	var chip := _frame_box(UiPalette.BACKGROUND, UiPalette.MUTED, CHIP_RADIUS)
+	chip.content_margin_top = 4
+	chip.content_margin_bottom = 4
+	theme.set_stylebox("panel", "Chip", chip)
+	theme.set_type_variation("Badge", "PanelContainer")
+	var badge := _frame_box(UiPalette.DANGER, UiPalette.PARCHMENT, CHIP_RADIUS)
+	badge.set_content_margin_all(4)
+	theme.set_stylebox("panel", "Badge", badge)
+	theme.set_type_variation("BadgeLabel", "Label")
+	theme.set_font_size("font_size", "BadgeLabel", FONT_SIZE_SMALL)
+	theme.set_color("font_color", "BadgeLabel", UiPalette.PARCHMENT)
+	theme.set_type_variation("SectionLabel", "Label")
+	theme.set_color("font_color", "SectionLabel", UiPalette.PARCHMENT)
+	var line := StyleBoxLine.new()
+	line.color = UiPalette.FRAME
+	theme.set_stylebox("separator", "HSeparator", line)
+
+
+## A chunky rounded button; raised, it shows a darker lower edge that a press takes away.
+static func _button_box(fill: Color, edge: Color, raised: bool) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = fill
+	box.border_color = edge
+	box.set_corner_radius_all(RADIUS)
+	box.border_width_bottom = PRESS_OFFSET if raised else 0
+	box.content_margin_left = CONTENT_MARGIN_H
+	box.content_margin_right = CONTENT_MARGIN_H
+	box.content_margin_top = CONTENT_MARGIN_V + (0 if raised else PRESS_OFFSET)
+	box.content_margin_bottom = CONTENT_MARGIN_V + (PRESS_OFFSET if raised else 0)
+	return box
+
+
+static func _frame_box(fill: Color, border: Color, radius: int) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = fill
+	box.border_color = border
+	box.set_border_width_all(BORDER)
+	box.set_corner_radius_all(radius)
+	box.content_margin_left = CONTENT_MARGIN_H
+	box.content_margin_right = CONTENT_MARGIN_H
+	box.content_margin_top = CONTENT_MARGIN_V
+	box.content_margin_bottom = CONTENT_MARGIN_V
 	return box

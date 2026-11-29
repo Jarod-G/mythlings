@@ -1,0 +1,126 @@
+extends SceneTree
+## Draws the interface icons (E10-1) from the 12×12 masks below into 16 px (padded) and 24 px (×2)
+## PNGs: godot --headless -s res://tools/icons/build_icons.gd
+## A mask letter is a color of Endesga 32 (COLORS); "." is transparent. A dark outline is added.
+
+const OUTPUT := "res://assets/sprites/ui/icons/%s_%d.png"
+const SIZE := 12
+const OUTLINE := Color("181425")
+const COLORS := {
+	"w": Color("c0cbdc"), "g": Color("8b9bb4"), "m": Color("5a6988"), "d": Color("3a4466"),
+	"o": Color("f77622"), "y": Color("fee761"), "s": Color("e4a672"), "c": Color("c28569"),
+	"p": Color("ead4aa"), "r": Color("a22633"), "R": Color("ff0044"), "b": Color("124e89"),
+	"G": Color("3e8948"), "v": Color("68386c"), "k": Color("733e39"), "n": Color("265c42"),
+}
+const ICONS := {
+	"role_guardian": ["............", ".wwwwwwwwww.", ".wggggggggw.", ".wgggssgggw.", ".wgggssgggw.",
+		".wgssssssgw.", ".wgggssgggw.", "..wggssggw..", "..wggggggw..", "...wggggw...",
+		"....wwww....", "............"],
+	"role_blade": ["..........ww", ".........www", "........wwwg", ".......wwwg.", "......wwwg..",
+		".s...wwwg...", ".ss.wwwg....", "..sswwg.....", "...ssg......", "..kkss......",
+		".kk..ss.....", "kk.........."],
+	"role_arcanist": [".....y......", ".....y......", "..y.yyy.y...", "...yyyyy....",
+		".yyyywyyyy..", "...yyyyy....", "..y.yyy.y...", ".....yc.....", ".....ycc....",
+		"......cc....", ".......cc...", "........cc.."],
+	"role_support": ["............", "....GGGG....", "....GwwG....", "....GwwG....",
+		".GGGGwwGGGG.", ".GwwwwwwwwG.", ".GwwwwwwwwG.", ".GGGGwwGGGG.", "....GwwG....",
+		"....GwwG....", "....GGGG....", "............"],
+	"role_binder": ["..ggg.......", ".g...g......", ".g...g......", ".g...ggg....", "..ggg...g...",
+		"....g...g...", "....g...ggg.", ".....ggg...g", ".......g...g", ".......g...g",
+		"........ggg.", "............"],
+	"role_stalker": ["............", ".v........v.", ".vv......vv.", ".vvv....vvv.", ".vvvvvvvvvv.",
+		"vvvvvvvvvvvv", "vvyyvvvvyyvv", "vvvyvvvvyvvv", ".vvvvvvvvvv.", "..vvvwwvvv..",
+		"....vvvv....", "............"],
+	"stat_hp": ["............", "..RR....RR..", ".RRRR..RRRR.", "RRwRRRRRRRRR", "RwRRRRRRRRRR",
+		"RRRRRRRRRRRR", ".RRRRRRRRRR.", "..RRRRRRRR..", "...RRRRRR...", "....RRRR....",
+		".....RR.....", "............"],
+	"stat_atk": [".....oo.....", "....oooo....", "...oooooo...", "..oooyyooo..", ".oooyyyyooo.",
+		"....yyyy....", "....yyyy....", "....oooo....", "....oooo....", "............",
+		"..kkkkkkkk..", "............"],
+	"stat_def": ["............", ".bbbbbbbbbb.", ".bwwwwbbbbb.", ".bwwwwbbbbb.", ".bwwwwbbbbb.",
+		".bbbbbwwwwb.", ".bbbbbwwwwb.", "..bbbbwwwb..", "...bbbwwb...", "....bbwb....",
+		".....bb.....", "............"],
+	"stat_spd": ["......yyyy..", ".....yyyy...", "....yyyy....", "...yyyy.....", "..yyyyyyyy..",
+		".....yyyy...", "....yyyy....", "...yyy......", "..yyy.......", "..yy........",
+		".y..........", "............"],
+	"currency_gold": ["............", "....yyyy....", "..yyooooyy..", ".yoooyyoooy.",
+		".yooyoooooy.", "yooooyyooooy", "yooooooyoooy", ".yoooooyooy.", ".yoooyyoooy.",
+		"..yyooooyy..", "....yyyy....", "............"],
+	"currency_essences": [".....vv.....", ".....vv.....", "....vwvv....", "....vwvv....",
+		"...vwvvvv...", "..vwwvvvvv..", "..vwvvvvvv..", ".vvwvvvvvvv.", ".vvvvvvvvvv.",
+		"..vvvvvvvv..", "...vvvvvv...", "............"],
+	"currency_scales": ["............", "...GGGGGG...", "..GnGGGGnG..", ".GnnGGGGnnG.",
+		".GGnnnnnnGG.", ".GGGGGGGGGG.", "..GnGGGGnG..", "..GnnGGnnG..", "...GnnnnG...",
+		"....GGGG....", ".....GG.....", "............"],
+	"currency_mist_shards": [".......v....", "......vwv...", ".....vwvv...", ".....vwvv...",
+		"..v.vwvvv...", ".vwvvwvvv.v.", ".vwvvvvvvvwv", "..vvvvvvvvwv", "..vvvvvvvvv.",
+		"...vvvvvvv..", "....vvvvv...", "............"],
+	"currency_awakening_shards": [".....y......", ".....y......", "....yyy.....", "....ywy.....",
+		"yyyyywyyyyy.", "..yyywyyy...", "...yyyyy....", "...yyyyy....", "..yyy.yyy...",
+		"..yy...yy...", ".y.......y..", "............"],
+	"currency_fragments": ["............", ".ss.........", ".ssss...cc..", ".sssss.cccc.",
+		"..sss..ccc..", "...s....c...", "............", "....pp......", "...pppp..s..",
+		"..pppppp.ss.", "...ppp...sss", "............"],
+	"mode_campaign": ["..k.........", "..kRRRRR....", "..kRRRRRRR..", "..kRRRRRRRR.",
+		"..kRRRRRRR..", "..kRRRRR....", "..k.........", "..k.........", "..k.........",
+		"..k.........", ".kkk........", "kkkkk......."],
+	"mode_well": ["....kkkk....", "..kkkkkkkk..", ".kk......kk.", "..kkkkkkkk..", "..cccccccc..",
+		"..cddddddc..", "..cdbbbbdc..", "..cdbbbbdc..", "..cddddddc..", "..cccccccc..",
+		"..cccccccc..", "............"],
+	"mode_echo": ["............", "....gggg....", "..gg....gg..", ".g..wwww..g.", ".g.w....w.g.",
+		"g.w..ss..w.g", "g.w..ss..w.g", ".g.w....w.g.", ".g..wwww..g.", "..gg....gg..",
+		"....gggg....", "............"],
+	"mode_titan": ["w..........w", "ww........ww", ".ww......ww.", ".wwrrrrrrww.", "..rrrrrrrr..",
+		".rrrrrrrrrr.", ".ryyrrrryyr.", ".rryrrrryrr.", ".rrrrrrrrrr.", "..rwrwwrwr..",
+		"...rrrrrr...", "............"],
+	"mode_expeditions": ["............", "....kkkk....", "...k....k...", "..cccccccc..",
+		".cccccccccc.", ".cssssssssc.", ".ccccyycccc.", ".ccccyycccc.", ".cccccccccc.",
+		".cccccccccc.", "..cccccccc..", "............"],
+	"mode_quests": [".ppppppppp..", ".pppppppppp.", ".pGpkkkkkpp.", ".ppGpppppp..",
+		".pppppppppp.", ".pGpkkkkkpp.", ".ppGppppppp.", ".pppppppppp.", ".pGpkkkkkpp.",
+		".ppGppppppp.", "..ppppppppp.", "............"],
+	"lock": ["............", "....gggg....", "...g....g...", "...g....g...", "...g....g...",
+		".ssssssssss.", ".ssssssssss.", ".sssskkssss.", ".sssskkssss.", ".sssssssssss",
+		".ssssssssss.", "............"],
+}
+
+
+func _init() -> void:
+	DirAccess.make_dir_recursive_absolute(OUTPUT.get_base_dir())
+	for id: String in ICONS:
+		var art := draw(ICONS[id])
+		var small := Image.create(16, 16, false, Image.FORMAT_RGBA8)
+		small.blit_rect(art, Rect2i(0, 0, SIZE, SIZE), Vector2i(2, 2))
+		_outline(small)
+		var large := art.duplicate()
+		large.resize(24, 24, Image.INTERPOLATE_NEAREST)
+		_outline(large)
+		small.save_png(OUTPUT % [id, 16])
+		large.save_png(OUTPUT % [id, 24])
+	print("%d icons written" % ICONS.size())
+	quit()
+
+
+static func draw(mask: Array) -> Image:
+	var image := Image.create(SIZE, SIZE, false, Image.FORMAT_RGBA8)
+	for y in SIZE:
+		for x in SIZE:
+			var letter: String = (mask[y] as String)[x]
+			if COLORS.has(letter):
+				image.set_pixel(x, y, COLORS[letter])
+	return image
+
+
+## Paints the transparent pixels that touch the drawing.
+static func _outline(image: Image) -> void:
+	var source := image.duplicate()
+	for y in image.get_height():
+		for x in image.get_width():
+			if source.get_pixel(x, y).a > 0.0:
+				continue
+			for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				var near := Vector2i(x, y) + step
+				if Rect2i(Vector2i.ZERO, image.get_size()).has_point(near) \
+						and source.get_pixelv(near).a > 0.0:
+					image.set_pixel(x, y, OUTLINE)
+					break

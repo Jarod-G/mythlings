@@ -37,6 +37,11 @@ const PRIMARY_TEXT := Color("181425")
 const HP := Color("3e8948")
 const ENERGY := Color("e4a672")
 const DANGER := Color("a22633")
+## Grimoire frames (E10-1): candle-gold border, parchment accent, dark edges under buttons.
+const FRAME := Color("c28569")
+const PARCHMENT := Color("ead4aa")
+const EDGE := Color("3e2731")
+const PRIMARY_EDGE := Color("be4a2f")
 ## Combat effects (E8-3): the synergy pulse and the tint of a Hollow.
 const GLOW := Color("fee761")
 const HOLLOW := Color("68386c")
@@ -56,6 +61,10 @@ const UI := {
 	"hp": HP,
 	"energy": ENERGY,
 	"danger": DANGER,
+	"frame": FRAME,
+	"parchment": PARCHMENT,
+	"edge": EDGE,
+	"primary_edge": PRIMARY_EDGE,
 }
 
 

@@ -221,6 +221,7 @@ skill.storm_hare_ultimate.description,Frappe très fort un seul ennemi.
 region.amber_dunes.name,Dunes d'Ambre
 region.deep_archipelago.name,Archipel Profond
 speaker.storyteller.name,Conteur
+ui.badge.new,Nouveau
 ui.boss.attempts,Essais : %d / %d
 ui.boss.best,Meilleur score : %s
 ui.boss.element,Élément du jour : %s
