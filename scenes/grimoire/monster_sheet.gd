@@ -39,6 +39,7 @@ func _ready() -> void:
 	_close_button.text = tr("ui.grimoire.close")
 	_close_button.pressed.connect(hide)
 	_upgrade_button.text = tr("ui.grimoire.upgrade")
+	_portrait.custom_minimum_size = MonsterPortrait.LARGE
 	_upgrade_button.pressed.connect(func() -> void: upgrade_requested.emit(_monster_id))
 	for button: LongPressButton in [_passive, _ultimate]:
 		button.long_pressed.connect(_show_skill_detail.bind(button))

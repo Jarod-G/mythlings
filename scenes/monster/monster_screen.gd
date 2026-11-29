@@ -30,6 +30,7 @@ var _level_growth := 0.0
 
 func _ready() -> void:
 	super()
+	%Portrait.custom_minimum_size = MonsterPortrait.LARGE
 	_awaken_button.text = tr("ui.monster.awaken")
 	_level_button.text = tr("ui.monster.level_up")
 	_relics_button.text = tr("ui.monster.relics")

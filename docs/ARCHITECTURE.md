@@ -94,6 +94,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 
 | Path | Role |
 | --- | --- |
+| `tools/sprites/palette_quantizer.gd` | `PaletteQuantizer`: sprite strips to Endesga 32; `run_quantize.gd` is its command (`README.md`). |
 | `tools/sim/mass_simulator.gd` | `MassSimulator`: matchups and seeds → core fights → CSV rows with the damage of each monster. |
 | `tools/sim/run_sim.gd` | Its headless command; usage in `tools/sim/README.md`, sample in `example_spec.json`. |
 

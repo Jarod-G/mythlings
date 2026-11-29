@@ -44,6 +44,7 @@ func _init() -> void:
 func show_unit(unit_uid: String, unit: Dictionary, element_id: String) -> void:
 	uid = unit_uid
 	placeholder.element_id = element_id
+	placeholder.monster_id = unit["monster_id"]
 	refresh(unit, false)
 
 
@@ -68,6 +69,7 @@ func flash(speed: float = 1.0) -> void:
 	if not _alive:
 		return
 	_restart_tween()
+	placeholder.play("hit")
 	placeholder.modulate = HIT_FLASH
 	_tween.tween_property(placeholder, "modulate", Color.WHITE, HIT_FLASH_SECONDS / speed)
 
@@ -77,6 +79,7 @@ func act(ultimate: bool, speed: float = 1.0) -> void:
 	if not _alive:
 		return
 	_restart_tween()
+	placeholder.play("cast" if ultimate else "attack")
 	placeholder.modulate = ULTIMATE_FLASH if ultimate else ATTACK_FLASH
 	var seconds := ULTIMATE_FLASH_SECONDS if ultimate else HIT_FLASH_SECONDS
 	_tween.tween_property(placeholder, "modulate", Color.WHITE, seconds / speed)
@@ -95,6 +98,7 @@ func get_statuses() -> Array:
 
 
 func _play_ko(animate: bool, speed: float) -> void:
+	placeholder.play("ko")
 	if not animate or not is_inside_tree():
 		modulate.a = 0.0
 		return

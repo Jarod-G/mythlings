@@ -48,6 +48,16 @@ func _draw() -> void:
 		draw_texture(_icon, (center - _icon.get_size() / 2.0).round())
 
 
+## The element's icon for the bottom left corner of a sprite, so that the element of a monster
+## stays readable without its badge.
+static func make_corner_icon(id: String) -> TextureRect:
+	var icon := TextureRect.new()
+	icon.texture = _load_icon(id)
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE)
+	return icon
+
+
 ## Polygon of a frame shape, fitted in `rect`.
 static func shape_points(shape: String, rect: Rect2) -> PackedVector2Array:
 	var unit: PackedVector2Array

@@ -67,7 +67,8 @@ func test_the_sheet_of_an_owned_monster() -> void:
 	assert_true(_grimoire.is_sheet_open())
 	assert_eq(sheet.get_name_text(), "Renard de Braise")
 	assert_eq(sheet.get_element_badge().element_id, "flame")
-	assert_false(sheet.get_element_badge().visible, "the portrait already is the badge")
+	assert_eq(sheet.get_portrait().custom_minimum_size, MonsterPortrait.LARGE)
+	assert_true(sheet.get_element_badge().visible, "a sprite does not say the element")
 	assert_eq(sheet.get_traits_text(), "Flamme · Commun\nBêtes Totems · Lame")
 	# Level 11 = +50 %, 1 star = +5 % on HP, ATK and DEF; SPD never grows with them.
 	assert_eq(sheet.get_stats_text(), "PV 4725\nATQ 394\nDÉF 189\nVIT 105")
