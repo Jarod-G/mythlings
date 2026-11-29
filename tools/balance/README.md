@@ -17,3 +17,11 @@ values of `data/balance.csv`. Same data and seed give the same file.
 | `outlier` | `true` when `win_rate` is outside the accepted range (45 % to 55 %). |
 
 The computation is `core/balance/balance_report.gd`; its header describes how teams are drawn.
+
+## Economy simulator
+
+```sh
+godot --headless -s res://tools/balance/run_economy.gd
+```
+
+Days for each profile of `data/sim_profiles.csv` to reach `sim_power_target`; assumptions are the `sim_*` rows of `data/balance.csv`.

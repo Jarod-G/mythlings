@@ -36,3 +36,9 @@ report_win_rate_min,0.45,Balance report: lowest accepted win rate of a monster (
 report_win_rate_max,0.55,Balance report: highest accepted win rate of a monster (GDD 7).
 campaign_two_star_max_ko,1,Campaign: most KO of the player team for a 2 star win (question on #27).
 campaign_three_star_max_ko,0,Campaign: most KO of the player team for a 3 star win (question on #27).
+sim_fight_minutes,1.5,Economy simulator: minutes of a campaign fight (GDD 2: 1 to 3 min).
+sim_sweep_minutes,0.1,Economy simulator: minutes of a sweep.
+sim_level_margin,0,Economy simulator: farmed enemies are this many levels below the team.
+sim_bench_size,19,Economy simulator: monsters on expedition.
+sim_power_target,0.95,Economy simulator: share of max power measured (GDD 6).
+sim_max_days,730,Economy simulator: days after which a profile gives up.
