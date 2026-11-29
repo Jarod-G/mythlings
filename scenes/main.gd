@@ -292,6 +292,8 @@ func go_back() -> void:
 		quit_app.call()
 	elif %UpdatePopup.visible:
 		%UpdatePopup.dismiss()
+	elif InfoTooltip.close_open():
+		pass
 	elif _dialogue.visible:
 		_dialogue.skip()
 	elif _expedition_popup.visible:

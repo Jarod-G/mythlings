@@ -27,6 +27,76 @@ rarity.common.name,Commun
 rarity.rare.name,Rare
 rarity.epic.name,Épique
 rarity.legendary.name,Légendaire
+glossary.flame.text,"Forte contre Sylve, faible contre Marée."
+glossary.flame.title,Flamme
+glossary.tide.text,"Forte contre Flamme, faible contre Sylve."
+glossary.tide.title,Marée
+glossary.sylve.text,"Forte contre Marée, faible contre Flamme."
+glossary.sylve.title,Sylve
+glossary.rock.text,"Forte contre Orage, faible contre Givre."
+glossary.rock.title,Roche
+glossary.storm.text,"Forte contre Givre, faible contre Roche."
+glossary.storm.title,Orage
+glossary.frost.text,"Fort contre Roche, faible contre Orage."
+glossary.frost.title,Givre
+glossary.guardian.text,"Se tient devant, encaisse les coups et provoque les ennemis."
+glossary.guardian.title,Gardien
+glossary.blade.text,Combat devant et frappe fort au corps à corps.
+glossary.blade.title,Lame
+glossary.arcanist.text,"Attaque de loin et touche des lignes, des colonnes ou des croix."
+glossary.arcanist.title,Arcaniste
+glossary.support.text,"Reste derrière, soigne et protège ses alliés."
+glossary.support.title,Soutien
+glossary.binder.text,"Étourdit, ralentit et vide l'énergie des ennemis."
+glossary.binder.title,Entraveur
+glossary.stalker.text,Bondit sur la rangée arrière ennemie.
+glossary.stalker.title,Traqueur
+glossary.totem_beast.text,"À 2, plus d'attaque pour chaque Bête en vie. À 4, elles visent la même cible."
+glossary.totem_beast.title,Bêtes Totems
+glossary.colossus.text,"À 2, un bouclier au début. À 4, il se reforme à mi-combat."
+glossary.colossus.title,Colosses
+glossary.wandering_spirit.text,"À 2, le premier coup reçu est annulé. À 4, le premier contrôle est évité."
+glossary.wandering_spirit.title,Esprits Errants
+glossary.sylph.text,"À 2, de meilleurs soins. À 4, les soins en trop deviennent des boucliers."
+glossary.sylph.title,Sylphes
+glossary.drac.text,"À 2, de l'énergie au début. À 4, le premier ultime coûte moins."
+glossary.drac.title,Dracs
+glossary.hollow.text,"À 2, les coups soignent. À 4, les soins ennemis sont affaiblis."
+glossary.hollow.title,Creux
+glossary.hp.text,"Les points de vie. À zéro, le monstre est KO."
+glossary.hp.title,PV
+glossary.atk.text,"L'attaque : la force des coups, des soins et des boucliers."
+glossary.atk.title,ATQ
+glossary.def.text,La défense : elle réduit les dégâts reçus.
+glossary.def.title,DÉF
+glossary.spd.text,"La vitesse : plus elle est haute, plus le monstre agit souvent."
+glossary.spd.title,VIT
+glossary.energy.text,Elle monte en attaquant et en recevant des coups.
+glossary.energy.title,Énergie
+glossary.ultimate.text,"La compétence la plus forte, lancée quand l'énergie est pleine."
+glossary.ultimate.title,Ultime
+glossary.stars.text,"L'éveil, avec des fragments et des essences. Chaque étoile renforce le monstre."
+glossary.stars.title,Étoiles
+glossary.relics.text,Deux objets forgés avec de l'or qui renforcent une statistique au choix.
+glossary.relics.title,Reliques
+glossary.talents.text,"Un choix parmi trois à chaque palier, payé en essences."
+glossary.talents.title,Talents
+glossary.gold.text,Sert à monter de niveau et à forger des reliques.
+glossary.gold.title,Or
+glossary.essences.text,Une par élément. Elles servent à l'éveil et aux talents.
+glossary.essences.title,Essences
+glossary.fragments.text,"Propres à chaque monstre, ils servent à son éveil. Les doublons en donnent."
+glossary.fragments.title,Fragments
+glossary.scales.text,"Gagnées avec les quêtes et le Titan, pour la boutique de rattrapage."
+glossary.scales.title,Écailles
+glossary.mist_shards.text,"Gagnés au Titan et dans le Puits, pour des objets rares."
+glossary.mist_shards.title,Éclats de Brume
+glossary.awakening_shards.text,Une récompense rare des quêtes et du calendrier.
+glossary.awakening_shards.title,Éclats d'éveil
+glossary.thread_of_fate.text,"Il compte les victoires contre un monstre : au bout du fil, la capture est sûre."
+glossary.thread_of_fate.title,Fil du destin
+glossary.hidden_links.text,"Deux monstres d'un même mythe, placés côte à côte, se renforcent."
+glossary.hidden_links.title,Liens cachés
 lineage.totem_beast.name,Bêtes Totems
 lineage.colossus.name,Colosses
 lineage.wandering_spirit.name,Esprits Errants
