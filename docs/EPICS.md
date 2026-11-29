@@ -108,6 +108,7 @@ The reference backlog. The `/plan-backlog` command turns it into GitHub issues. 
 | E6-4 | Server time and `config` (cap, reference rank) wired into the game | quentin | 2 | E4-6, E5-5, E6-1 |
 | E6-5 | Weekly GitHub Actions job: Titan/affix rotation, purge, keep project active | quentin | 2 | C4, E6-7 |
 | E9-5 | Telemetry: monster usage rate in the top 100 | quentin | 2 | E6-3 |
+| E9-10 | Test builds reach Supabase: `env.cfg` from repo secrets in CI | quentin | 1 | E9-9 |
 | E6-10 | Boss screen (Echo and Titan) | any | 3 | E6-6, E6-7 |
 
 ## M4 Closed test
