@@ -25,16 +25,22 @@ role.binder.name,Entraveur
 role.stalker.name,Traqueur
 monster.ember_fox.name,Renard de Braise
 monster.ember_fox.description,Un renard dont la queue garde la chaleur des vieux contes.
+monster.ember_fox.grimoire,Les anciens lui confiaient leurs braises avant de dormir. Plus personne ne veille ; il garde pourtant le feu allumé.
 monster.tide_sprite.name,Ondine des Marées
 monster.tide_sprite.description,Un esprit des vagues qui veille sur les siens.
+monster.tide_sprite.grimoire,"Née d'une prière de marin, elle suit encore les barques vides. Elle ne sait pas que personne ne reviendra au port."
 monster.granite_ram.name,Bélier de Granit
 monster.granite_ram.description,"Têtu comme la pierre, il attire les coups à lui."
+monster.granite_ram.grimoire,"Il tirait jadis le char d'un dieu du tonnerre. Le char s'est brisé, le dieu s'est tu ; le bélier attend toujours l'attelage."
 monster.lantern_wisp.name,Feu follet des Lanternes
 monster.lantern_wisp.description,Une lueur errante dont les éclats se propagent.
+monster.lantern_wisp.grimoire,"On disait qu'il égarait les voyageurs. En vérité, il cherche quelqu'un qui se souvienne du chemin de sa maison."
 monster.moss_toad.name,Crapaud Moussu
 monster.moss_toad.description,Un vieux crapaud qui coupe l'élan de ses ennemis.
+monster.moss_toad.grimoire,Il a avalé tant de silences que la mousse l'a pris pour une pierre. Dérangez-le : il vous rendra votre élan en moins.
 monster.storm_hare.name,Lièvre d'Orage
 monster.storm_hare.description,Il bondit sur l'arrière-garde plus vite que le tonnerre.
+monster.storm_hare.grimoire,"Il court entre deux éclairs pour que son nom ne retombe pas à terre. Le jour où il s'arrêtera, l'orage l'oubliera."
 monster.hollow_slime.name,Gelée Creuse
 monster.cinder_titan.name,Titan de Cendres
 skill.ember_fox_passive.name,Pelage ardent
@@ -172,23 +178,59 @@ ui.team.bench_hint,Les monstres au banc partent en expédition.
 ui.team.full,Équipe complète : retirez d'abord un monstre.
 ui.team.empty,Aucun monstre capturé pour le moment.
 monster.scarab_ward.name,Scarabée Solaire
+monster.scarab_ward.description,Il pousse un petit soleil et ne recule jamais.
+monster.scarab_ward.grimoire,"Il roulait l'astre hors de la nuit, chaque matin, sous les chants. Les chants ont cessé ; il continue, de peur que le jour ne vienne plus."
 monster.sun_cobra.name,Uræus Ardent
+monster.sun_cobra.description,"Dressé et brûlant, il fige ceux qu'il fixe."
+monster.sun_cobra.grimoire,"Il se tenait au front des rois pour mordre leurs ennemis. Les couronnes dorment sous le sable, et il garde un front qui n'est plus là."
 monster.bennu_phoenix.name,Phénix Bénou
+monster.bennu_phoenix.description,Un grand héron de feu qui rallume ses amis.
+monster.bennu_phoenix.grimoire,"Il renaît de ses cendres tant qu'une voix le raconte. À chaque retour, la voix est plus faible et ses plumes un peu plus pâles."
 monster.reef_hippocamp.name,Hippocampe des Récifs
+monster.reef_hippocamp.description,"Un cheval des mers, vif et fidèle à sa meute."
+monster.reef_hippocamp.grimoire,Il menait l'attelage du maître des océans. Il tire encore sur des rênes de corail que plus aucune main ne tient.
 monster.abyss_scylla.name,Scylla des Abysses
+monster.abyss_scylla.description,Des crocs sous l'eau qui visent les plus cachés.
+monster.abyss_scylla.grimoire,Elle fut une jeune fille avant que la jalousie d'une autre n'en fasse un monstre. Seuls les monstres sont restés dans les récits.
 monster.lerna_hydra.name,Hydre de Lerne
+monster.lerna_hydra.description,Chaque tête coupée la rend plus tenace.
+monster.lerna_hydra.grimoire,"On raconte sans fin le héros qui l'a vaincue. Elle, tapie dans son marais, repousse chaque fois que l'on dit son nom."
 monster.tanuki_drummer.name,Tanuki Tambour
+monster.tanuki_drummer.description,Il bat son ventre comme un tambour de fête.
+monster.tanuki_drummer.grimoire,"Ses nuits de tambour réveillaient tout un village. Le village est devenu forêt ; il joue plus fort, au cas où quelqu'un danserait encore."
 monster.kodama_sprout.name,Kodama
+monster.kodama_sprout.description,Un petit esprit d'arbre qui soigne tout bas.
+monster.kodama_sprout.grimoire,"Quand la hache frappait son arbre, les bûcherons demandaient pardon. Ils n'en demandent plus, et son écho répond de moins en moins."
 monster.dvergr_smith.name,Forgeron Dvergr
+monster.dvergr_smith.description,Il martèle des boucliers pour ses compagnons.
+monster.dvergr_smith.grimoire,"Il a forgé des merveilles pour des dieux ingrats. Son enclume sonne encore sous la montagne, pour des commandes que nul ne viendra prendre."
 monster.draugr_warrior.name,Draugr
+monster.draugr_warrior.description,Un guerrier revenu qui se nourrit des combats.
+monster.draugr_warrior.grimoire,"Il garde un tertre, un or terni et un serment. Il a oublié à qui il l'avait juré, et c'est pourquoi il ne peut pas dormir."
 monster.fafnir_wyrm.name,Fáfnir
+monster.fafnir_wyrm.description,Un dragon avare dont le souffle ronge tout.
+monster.fafnir_wyrm.grimoire,"Il était fils et frère avant d'aimer l'or plus qu'eux. Couché sur son trésor, il cherche parfois à se rappeler leurs visages."
 monster.likho_one_eye.name,Likho Borgne
+monster.likho_one_eye.description,"Un œil unique, et la malchance dans le regard."
+monster.likho_one_eye.grimoire,"On la nommait tout bas pour qu'elle passe son chemin. À force de ne plus la nommer, on l'a presque effacée : voilà son seul malheur."
 monster.stribog_gust.name,Souffle de Stribog
+monster.stribog_gust.description,Un vent ancien qui emporte la force adverse.
+monster.stribog_gust.grimoire,Les vents étaient ses petits-enfants. Il souffle sur les champs où l'on priait son nom et n'y soulève plus que de la poussière.
 monster.zmey_gorynych.name,Zmeï Gorynytch
+monster.zmey_gorynych.description,"Trois têtes, trois feux, jamais d'accord."
+monster.zmey_gorynych.grimoire,"Chaque tête se souvient d'une fin différente à son histoire. Elles se disputent la vraie, car il n'y a plus personne pour trancher."
 monster.tupilaq.name,Tupilaq
+monster.tupilaq.description,Une figurine animée qui engourdit sa proie.
+monster.tupilaq.grimoire,"Cousu en secret pour nuire à un ennemi, il a perdu sa cible depuis longtemps. Il erre sur la banquise avec une rancune qui n'est pas la sienne."
 monster.amarok_wolf.name,Loup Amarok
+monster.amarok_wolf.description,Un loup immense qui chasse les isolés.
+monster.amarok_wolf.grimoire,"Il emportait ceux qui chassaient seuls la nuit. Les villages se sont tus ; le plus solitaire, désormais, c'est lui."
 monster.aurora_spirit.name,Esprit des Aurores
+monster.aurora_spirit.description,Des lumières dansantes qui glacent au loin.
+monster.aurora_spirit.grimoire,"On disait que les morts jouaient dans le ciel du Nord. Elle danse encore, et plus personne ne lève la tête pour les reconnaître."
 monster.tornit_giant.name,Géant Tornit
+monster.tornit_giant.description,Un géant des glaces qui frappe sans hâte.
+monster.tornit_giant.grimoire,"Son peuple vivait près des hommes avant la brouille et le départ. Il revient la nuit regarder les lumières, trop grand pour frapper à la porte."
 skill.scarab_ward_passive.name,Carapace solaire
 skill.scarab_ward_passive.description,"Commence le combat avec un bouclier sur lui et ses voisins."
 skill.scarab_ward_ultimate.name,Disque de Rê
