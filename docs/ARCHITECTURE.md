@@ -22,6 +22,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `combat/combat_orders.gd` | `CombatOrders` | Pre-combat orders: target priority, ultimate timing. |
 | `combat/skill_effects.gd` | `SkillEffects` | Loads `skill_effects.csv` (damage, heal, shield, stun, taunt, drain). |
 | `combat/lineages.gd` | `Lineages` | Lineage synergy bonuses at 2 and 4, from `lineages.csv`. |
+| `combat/boss_rules.gd` | `BossRules` | Titan phases and weekly Mist affixes (C1 version 4). |
 | `combat/hidden_links.gd` | `HiddenLinks` | Pairs of the same myth, active when adjacent; their start shield. |
 | `combat/combat_engine.gd` | `CombatEngine` | The deterministic fight loop: C1 input → C1 log. |
 | `combat/combat_log_validator.gd` | `CombatLogValidator` | Checks a C1 input and log. |
@@ -62,6 +63,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `talents.csv`, `talent_tiers.csv` | Talent options per role and tier; unlock level and essence cost of each tier. |
 | `economy.csv` | Currencies and economy values. |
 | `mode_unlocks.csv` | Storyteller Rank and campaign chapter needed by each mode. |
+| `affixes.csv`, `boss_phases.csv` | The Mist affixes and the Titan phase thresholds and bonuses. |
 | `dialogues.csv` | Which lines play before or after which level, and who speaks. |
 | `titans.csv` | The Titans in rotation order and their level. |
 | `echo_bosses.csv` | The Daily Echo bosses in rotation order: level, essences per attempt. |

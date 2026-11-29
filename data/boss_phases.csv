@@ -1,0 +1,3 @@
+id,phase,threshold,effect,value
+phase_2,2,0.66,boss_atk,0.15
+phase_3,3,0.33,boss_spd,0.15

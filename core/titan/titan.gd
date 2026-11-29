@@ -19,6 +19,7 @@ var _engine: CombatEngine
 var _campaign: Campaign
 var _power: TeamPower
 var _unlocks: UnlockRules
+var _boss_rules: BossRules
 var _titans: Array[Dictionary] = []
 var _daily := 0
 var _stock_max := 0
@@ -31,6 +32,7 @@ func _init(loader: DataLoader, tables: Dictionary) -> void:
 	_campaign = Campaign.new(loader, tables)
 	_power = TeamPower.new(loader, tables)
 	_unlocks = UnlockRules.new(loader, tables.get("mode_unlocks", {}))
+	_boss_rules = BossRules.new(loader, tables)
 	var economy: Dictionary = tables.get("economy", {})
 	for id: String in [DAILY_ID, STOCK_ID]:
 		if not economy.has(id):
@@ -61,12 +63,19 @@ static func week_of(day: String) -> String:
 	return "%s-W%02d" % [year, week]
 
 
-## The Titan of the week of a game day: {boss_id, level}, {} for an invalid day.
+## The Titan of the week of a game day: {boss_id, level, affix}, {} for an invalid day. The affix
+## shifts by one at each full round of Titans, so every pair comes up.
 func of_day(day: String) -> Dictionary:
 	if _titans.is_empty() or not PlayerState.is_day(day):
 		return {}
 	# 1970-01-01 was a Thursday: day + 3 counts the weeks from a Monday.
-	return _titans[posmod((_day_number(day) + 3) / 7, _titans.size())].duplicate()
+	var week := (_day_number(day) + 3) / 7
+	var boss := _titans[posmod(week, _titans.size())].duplicate()
+	var affixes := _boss_rules.affix_ids()
+	if not affixes.is_empty():
+		var shift := week / _titans.size() + posmod(week, _titans.size())
+		boss["affix"] = affixes[posmod(shift, affixes.size())]
+	return boss
 
 
 func is_open(state: PlayerState) -> bool:
@@ -133,8 +142,11 @@ func _combat_input(state: PlayerState, team: Array, boss: Dictionary, fight_seed
 		player.append(unit)
 	var enemy := {"monster_id": boss["boss_id"], "source": "enemies", "level": boss["level"],
 			"row": BOSS_CELL.y, "col": BOSS_CELL.x}
-	return {"version": 3, "mode": "boss", "seed": fight_seed,
+	var input := {"version": CombatLogValidator.BOSS_RULES_VERSION, "mode": "boss", "seed": fight_seed,
 			"teams": {"player": player, "enemy": [enemy]}}
+	if boss.has("affix"):
+		input["affix"] = boss["affix"]
+	return input
 
 
 ## Days since 1970-01-01 of a game day.

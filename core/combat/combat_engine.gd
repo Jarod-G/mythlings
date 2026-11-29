@@ -39,7 +39,8 @@ const BALANCE_IDS := {
 }
 ## The DataLoader tables of a full engine.
 const TABLES: Array[String] = ["monsters", "skills", "skill_effects", "enemies", "lineages",
-		"balance", "awakening", "relic_stats", "talents", "talent_tiers", "hidden_links"]
+		"balance", "awakening", "relic_stats", "talents", "talent_tiers", "hidden_links", "titans",
+		"boss_phases", "affixes"]
 const OFFENSIVE_SIDE := "enemy"
 const TIME_DECIMALS := 0.0001
 
@@ -73,6 +74,8 @@ var _enemies: Dictionary
 var _types: TypeChart
 var _lineages: Lineages
 var _links: HiddenLinks
+var _boss_rules: BossRules
+var _player_mods := {}  # affix effect on the player team -> value
 var _upgrades: Upgrades  # null without the upgrade tables
 var _talents: Talents  # null without the talent tables
 
@@ -99,6 +102,7 @@ func _init(loader: DataLoader, tables: Dictionary) -> void:
 	_types = TypeChart.new(loader, balance)
 	_lineages = Lineages.new(loader, tables.get("lineages", {}))
 	_links = HiddenLinks.new(loader, tables.get("hidden_links", {}), _catalog, balance)
+	_boss_rules = BossRules.new(loader, tables)
 	if tables.has("awakening") and tables.has("relic_stats"):
 		_upgrades = Upgrades.new(loader, tables["awakening"], tables["relic_stats"], balance)
 	if tables.has("talents") and tables.has("talent_tiers"):
@@ -140,12 +144,15 @@ func simulate(input: Dictionary) -> Dictionary:
 	_mode = input["mode"]
 	_score = 0
 	_pack_targets = {}
+	if not _setup_boss_rules(input):
+		return {}
 	_rank_ties(Rng.new(int(input["seed"])))
 	_assign_synergies()
 	for unit in _units:
 		_spawn(unit)
 	_start_bonuses()
 	_start_links(input)
+	_start_affix_shields()
 	_run()
 	return {"version": CombatLogValidator.VERSION, "events": _events}
 
@@ -158,13 +165,15 @@ func _run() -> void:
 	for step in range(1, steps):
 		_advance_to(step, snappedf(step * tick, TIME_DECIMALS))
 		_recharge_shields(step, steps)
+		_regenerate(step)
 		if _cast_ready_ultimates():
 			return
 		var ready: Array[CombatUnit] = []
 		for unit in _living(""):
 			if unit.has_status(SkillEffects.STUN):
 				continue
-			unit.gauge += unit.definition.spd
+			unit.gauge += roundi(unit.definition.spd
+					* (1.0 + unit.boss_bonus.get(BossRules.BOSS_SPD, 0.0)))
 			if unit.gauge >= threshold:
 				ready.append(unit)
 		ready.sort_custom(_acts_before)
@@ -257,13 +266,15 @@ func _start_shield(unit: CombatUnit, amount: int, cause: String) -> void:
 
 ## ATK, raised for each living member of the lineage when the synergy says so, up to its cap.
 func _attack_of(unit: CombatUnit) -> int:
+	var boost: float = unit.boss_bonus.get(BossRules.BOSS_ATK, 0.0)
+	var atk := unit.definition.atk * (1.0 + boost)
 	var per_member: float = unit.synergy.get(Lineages.ATTACK_PER_MEMBER, 0.0)
 	if per_member == 0.0:
-		return unit.definition.atk
+		return roundi(atk)
 	var members := _living(unit.side).filter(func(other: CombatUnit) -> bool:
 		return other.definition.lineage == unit.definition.lineage).size()
 	var bonus := minf(per_member * members, unit.synergy.get(Lineages.ATTACK_CAP, INF))
-	return roundi(unit.definition.atk * (1.0 + bonus))
+	return roundi(atk * (1.0 + bonus))
 
 
 ## Share of the heals of `side` removed by the living members of the other side.
@@ -279,7 +290,9 @@ func _heal_cut(side: String) -> float:
 
 ## Heals `target`; what exceeds its max HP becomes shield when the source's synergy says so.
 func _heal(source: CombatUnit, target: CombatUnit, power: int, cause: String) -> void:
-	var amount := roundi(power * (1.0 - _heal_cut(target.side)))
+	var withered: float = _player_mods.get(BossRules.PLAYER_HEAL_CUT, 0.0) \
+			if target.side == "player" else 0.0
+	var amount := roundi(power * (1.0 - _heal_cut(target.side)) * (1.0 - withered))
 	var before := target.hp
 	target.heal(amount)
 	var healed := target.hp - before
@@ -403,6 +416,8 @@ func _apply(source: CombatUnit, row: Dictionary, targets: Array[CombatUnit], cau
 ## A status already running is only refreshed when the new one lasts longer.
 func _apply_status(source: CombatUnit, target: CombatUnit, status: String, duration: float,
 		cause: String) -> void:
+	if status == SkillEffects.STUN and target.boss_bonus.has(BossRules.STUN_IMMUNE):
+		return
 	if status == SkillEffects.STUN and target.dodges_control and source.side != target.side:
 		target.dodges_control = false
 		return
@@ -425,6 +440,7 @@ func _resolve(source: CombatUnit, outcome: Outcome, source_energy: int, reason: 
 			_gain_energy(source, drain[0], -drain[1], "drain")
 	for target in outcome.killed:
 		_death(target, source)
+	_check_phases()
 
 
 ## A taunting enemy the attacker can reach, whatever its target order; then the shared target of its
@@ -458,7 +474,9 @@ func _damage(attacker: CombatUnit, target: CombatUnit, multiplier: float, cause:
 		outcome: Outcome) -> void:
 	var attack := attacker.definition
 	var defence := target.definition
-	var raw := _attack_of(attacker) * multiplier * defense_constant / (defense_constant + defence.def)
+	var guard: float = target.boss_bonus.get(BossRules.BOSS_DEF, 0.0)
+	var armour := defence.def * (1.0 + guard)
+	var raw := _attack_of(attacker) * multiplier * defense_constant / (defense_constant + armour)
 	var amount := maxi(damage_min, roundi(raw * _types.multiplier(attack.element, defence.element)))
 	var cancelled := target.cancels_hit
 	if cancelled:
@@ -487,6 +505,8 @@ func _damage(attacker: CombatUnit, target: CombatUnit, multiplier: float, cause:
 
 
 func _gain_energy(source: CombatUnit, target: CombatUnit, delta: int, reason: String) -> void:
+	if delta > 0 and target.side == "player":
+		delta = roundi(delta * (1.0 - _player_mods.get(BossRules.PLAYER_ENERGY_CUT, 0.0)))
 	var before := target.energy
 	target.add_energy(delta)
 	if target.energy != before:
@@ -512,6 +532,60 @@ func _end(winner: String, reason: String) -> void:
 	if _mode == "boss":
 		extra["score"] = _score
 	_emit("end", null, [], extra)
+
+
+# --- boss rules (C1 version 4) -------------------------------------------------------
+
+## Marks the Titans, and applies the affix to them or to the player's team. False, with an error,
+## for an unknown affix.
+func _setup_boss_rules(input: Dictionary) -> bool:
+	_player_mods = {}
+	if int(input["version"]) < CombatLogValidator.BOSS_RULES_VERSION or _mode != "boss":
+		return true
+	var affix := {}
+	if input.has("affix"):
+		affix = _boss_rules.affix(input["affix"])
+		if affix.is_empty():
+			errors.append("input: unknown affix \"%s\"" % input["affix"])
+			return false
+		if (affix["effect"] as String).begins_with("player_"):
+			_player_mods[affix["effect"]] = affix["value"]
+	for unit in _side("enemy"):
+		if not _boss_rules.is_titan(unit.definition.id):
+			continue
+		unit.phase = 1
+		if not affix.is_empty() and (affix["effect"] as String).begins_with("boss_"):
+			unit.boss_bonus[affix["effect"]] = affix["value"]
+	return true
+
+
+func _start_affix_shields() -> void:
+	for unit in _side("enemy"):
+		var share: float = unit.boss_bonus.get(BossRules.BOSS_SHIELD, 0.0)
+		_start_shield(unit, roundi(unit.max_hp * share), "affix")
+
+
+## Heals the Titans of the regeneration affix when its period has passed.
+func _regenerate(step: int) -> void:
+	var period := roundi(_boss_rules.regen_seconds / tick)
+	if period <= 0 or step % period != 0:
+		return
+	for unit in _living("enemy"):
+		var share: float = unit.boss_bonus.get(BossRules.BOSS_REGEN, 0.0)
+		var before := unit.hp
+		unit.heal(roundi(unit.max_hp * share * (1.0 - _heal_cut(unit.side))))
+		if unit.hp > before:
+			_emit("heal", null, [unit], {"cause": "affix", "amount": unit.hp - before, "hp": unit.hp})
+
+
+## A living Titan whose HP fell to a threshold enters the next phase and gains its bonus.
+func _check_phases() -> void:
+	for unit in _living("enemy"):
+		for row: Dictionary in _boss_rules.phases():
+			if unit.phase == row["phase"] - 1 and unit.hp <= unit.max_hp * row["threshold"]:
+				unit.phase = row["phase"]
+				unit.boss_bonus[row["effect"]] = unit.boss_bonus.get(row["effect"], 0.0) + row["value"]
+				_emit("phase", unit, [], {"phase": unit.phase})
 
 
 # --- setup ---------------------------------------------------------------------------

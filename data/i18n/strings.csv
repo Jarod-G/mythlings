@@ -1,4 +1,20 @@
 key,fr
+affix.cruel_mist.name,Brume cruelle
+affix.cruel_mist.description,Le Titan frappe plus fort.
+affix.living_mist.name,Brume vive
+affix.living_mist.description,Le Titan se soigne régulièrement.
+affix.numbing_mist.name,Brume engourdie
+affix.numbing_mist.description,Ton équipe gagne moins d'énergie.
+affix.swift_mist.name,Brume agile
+affix.swift_mist.description,Le Titan agit plus vite.
+affix.thick_mist.name,Brume épaisse
+affix.thick_mist.description,La défense du Titan est renforcée.
+affix.unshaken_mist.name,Brume inébranlable
+affix.unshaken_mist.description,Le Titan ne peut pas être étourdi.
+affix.veiled_mist.name,Brume voilée
+affix.veiled_mist.description,Le Titan commence avec un bouclier.
+affix.withering_mist.name,Brume flétrissante
+affix.withering_mist.description,Les soins de ton équipe sont réduits.
 element.flame.name,Flamme
 element.tide.name,Marée
 element.sylve.name,Sylve

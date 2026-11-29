@@ -43,3 +43,5 @@ sim_bench_size,19,Economy simulator: monsters on expedition.
 sim_power_target,0.95,Economy simulator: share of max power measured (GDD 6).
 sim_max_days,730,Economy simulator: days after which a profile gives up.
 link_bonus_cap,0.3,Largest bonus of a hidden link (GDD 7: no single bonus > +30 %).
+affix_bonus_cap,0.3,Largest share of an affix or phase bonus (GDD 7: no single bonus > +30 %).
+affix_regen_seconds,10,Seconds between two heals of the regeneration affix.
