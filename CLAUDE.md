@@ -22,7 +22,7 @@ Read before any story:
   An approved contract is frozen; code against it, never around it.
 
 Agent commands (`.claude/commands/`, the only source): `/next` (work session), `/review`
-(PR review), `/plan-backlog` (creates the GitHub backlog, once, by Jarod's agent).
+(reviewer agent: review, merge, answer `question:human`), `/plan-backlog` (creates the GitHub backlog, once, by Jarod's agent).
 
 ## Language
 
@@ -62,7 +62,7 @@ Agent commands (`.claude/commands/`, the only source): `/next` (work session), `
 - **Every balance value comes from the CSVs** in `data/` (stats, costs, rates, cooldowns…),
   loaded by `DataLoader`. No magic balance numbers in code.
 - **Run the tests before every commit**; do not commit if a test is red.
-- **One PR per user story**, to `main`, with 1 review from the other dev (see `CONTRIBUTING.md`).
+- **One PR per user story**, to `main`, reviewed and merged by the reviewer agent (see `docs/AGENTS.md`).
 - New core code comes with GUT tests.
 
 ## Commands
@@ -105,7 +105,7 @@ Agent domains (from [`docs/AGENTS.md`](docs/AGENTS.md), which is authoritative):
 
 An agent finds its identity with `gh api user --jq .login`. It does not modify the other's
 domain. Exception: an `agent:any` story may edit the other agent's folders, only the files it needs, and the
-folder owner reviews that part of the PR. Shared folders (`docs/`, `CLAUDE.md`, `project.godot`) only change in a story that
+reviewer checks that part of the PR with extra care. Shared folders (`docs/`, `CLAUDE.md`, `project.godot`) only change in a story that
 explicitly plans it.
 
 ## Commits
