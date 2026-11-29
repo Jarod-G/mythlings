@@ -564,6 +564,24 @@ func clear_well_floor(floor_number: int, gold: int, mist_shards: int, now: int) 
 	return true
 
 
+## Gives a player who owns no monster the units of `team` (C3 team format) at level 1, as the saved
+## team (E5-7). False, with no change, when a monster is already owned or the team is invalid.
+func grant_starter_team(team: Array, now: int) -> bool:
+	if team.is_empty() or not _data["monsters"].is_empty():
+		return false
+	var monsters := {}
+	for unit: Dictionary in team:
+		monsters[unit.get("monster_id", "")] = _new_monster(now)
+	var errors: PackedStringArray = []
+	_check_team(errors, team, monsters)
+	if not errors.is_empty():
+		return false
+	_data["monsters"] = monsters
+	_data["team"] = team.duplicate(true)
+	_commit(now)
+	return true
+
+
 # --- for core mutations ------------------------------------------------------
 
 ## To call at the end of every core mutation.
