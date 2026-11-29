@@ -173,7 +173,7 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | 5 quests per game day, at most 2 per kind, only ones the owned monsters can do; a day earlier than the drawn one redraws nothing. Progress comes from `Dailies.record_fight`; a finished quest is claimed by hand. | #43 |
 | Quests move only when drawn for the current game day. Campaign and Well wins and every Echo attempt count; a sweep counts as a win, with no ultimate and not flawless. | #162 |
 | The calendar step is (days credited mod 28) + 1; quests and calendar open at rank 3. | #43 |
-| Pending #160 (in data): 10 scales, 1 shard, 40 Storyteller XP per quest; calendar 10 scales a day, 3 shards every 7th. | #43 |
+| Accepted (in data, tunable): 10 scales, 1 shard, 40 Storyteller XP per quest; calendar 10 scales a day, 3 shards every 7th. | #43; Reviewer, #160 |
 
 ## Story
 
@@ -201,7 +201,7 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | Decision | Source |
 | --- | --- |
 | Affixes and phases apply to version 4 boss fights; phase bonuses add to the affix. The affix of a week shifts by one at each full round of Titans, giving all 48 pairs. Regeneration is cut by the team's heal-reduction synergy. | #178 |
-| Pending #179 (in data): the eight affix values and the phase bonuses (below 66 % ATK +15 %, below 33 % SPD +15 %). | #178 |
+| Accepted (in data, tunable): the eight affix values and the phase bonuses (below 66 % ATK +15 %, below 33 % SPD +15 %). | #178; Reviewer, #179 |
 
 ## Titan Balanced and rewards
 
@@ -210,6 +210,8 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | Balanced: every monster at `titan_balanced_level`, no stars or relics, talents kept; its own attempts, best score and rewards. Same boss and affix as Free. Titan fights count in the daily quests. | #45 |
 | Damage tiers are paid when the best score of the week reaches them; a rank reward is claimed once per week and mode, after the week, weeks in order; only the best bracket pays. | #45 |
 | Titan values accepted as proposed, tunable in data: Balanced level 30; damage tiers 20k/50k/90k/130k for 10/15/20/25 scales and 2/3/5/8 Mist Shards; rank rewards from top 100 (120 scales, 36 shards) down to top 50 % (20, 6). Retune with the economy simulator once the catch-up shop and shard uses exist. | #45; Reviewer, #184 |
+| Legend fatigue: only the 2 top damage dealers of a team ranked top 100 are exhausted, i.e. cannot be picked for the next week's Titan in either mode; the first top 100 entry doubles that week's rank Mist Shards. | Reviewer, #189 |
+| Stalkers dominating the Titan best teams (#48 search): no retune before playtests; the telemetry patch (#56) checks it; rerun the search after any Stalker or Titan change. | Reviewer, #193 |
 
 ## Boss screen
 
