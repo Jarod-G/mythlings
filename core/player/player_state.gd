@@ -552,6 +552,18 @@ func batch(changes: Callable) -> void:
 		changed.emit()
 
 
+## Records the win of the next Well floor (E5-3) and credits its reward, in one change. False, with
+## no change, when `floor_number` is not the next one or a reward is negative.
+func clear_well_floor(floor_number: int, gold: int, mist_shards: int, now: int) -> bool:
+	if floor_number != get_well_floor() + 1 or gold < 0 or mist_shards < 0:
+		return false
+	_data["well"]["floor"] = floor_number
+	_data["currencies"]["gold"] += gold
+	_data["currencies"]["mist_shards"] += mist_shards
+	_commit(now)
+	return true
+
+
 # --- for core mutations ------------------------------------------------------
 
 ## To call at the end of every core mutation.

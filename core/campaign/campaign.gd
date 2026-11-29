@@ -214,24 +214,12 @@ static func _value(loader: DataLoader, table: Dictionary, table_name: String, id
 
 
 ## The level of a CSV row, or {} (with the reasons in `loader.errors`) when it is invalid.
-## `enemies` is "monster:row:col" and `captures` a monster id, both separated by ";".
+## `enemies` is read by `EnemyTeam`; `captures` lists monster ids separated by ";".
 func _parse_level(loader: DataLoader, row: Dictionary) -> Dictionary:
 	var problems: PackedStringArray = []
 	if row["number"] < 1 or row["enemy_level"] < 1 or row["gold"] <= 0 or row["xp"] <= 0:
 		problems.append("number, enemy_level, gold and xp must be > 0")
-	var enemies := []
-	var cells := {}
-	for entry: String in (row["enemies"] as String).split(";", false):
-		var parts := entry.split(":")
-		if parts.size() != 3 or not _catalog.has(parts[0]) \
-				or not parts[1] in ["0", "1"] or not parts[2] in ["0", "1", "2"] \
-				or cells.has(parts[1] + parts[2]):
-			problems.append("bad enemy \"%s\"" % entry)
-			continue
-		cells[parts[1] + parts[2]] = true
-		enemies.append({"monster_id": parts[0], "row": parts[1].to_int(), "col": parts[2].to_int()})
-	if enemies.is_empty() or enemies.size() > PlayerState.TEAM_SIZE_MAX:
-		problems.append("a level has 1 to %d enemies" % PlayerState.TEAM_SIZE_MAX)
+	var enemies := EnemyTeam.parse(row["enemies"], _catalog, problems)
 	var captures := Array((row["captures"] as String).split(";", false))
 	if captures.is_empty():
 		problems.append("no monster to capture")

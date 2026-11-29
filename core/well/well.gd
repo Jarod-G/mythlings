@@ -1,0 +1,141 @@
+class_name Well
+extends RefCounted
+## The Well of Oblivion (E5-3, GDD §2): the floors of `well_floors.csv`, climbed one at a time from
+## Storyteller Rank `mode_unlocks` "well". A floor is a placement puzzle: its seed is its number, so
+## the same team on the same cells always gives the same fight. Guardian floors (the ones with a
+## reward) pay it once and roll the capture of their legendary. Progress lives in PlayerState.
+
+## DataLoader tables the Well needs on top of the engine's.
+const OWN_TABLES: Array[String] = ["well_floors", "capture", "mode_unlocks"]
+const MODE := "well"
+const GUARDIAN_EVERY := 10
+
+var _engine: CombatEngine
+var _catalog: MonsterCatalog
+var _capture: CaptureRules
+var _unlocks: UnlockRules
+var _floors: Array[Dictionary] = []  # index = floor - 1
+
+
+## `tables` holds the DataLoader tables of CombatEngine.TABLES and OWN_TABLES. The tower stops at
+## the first missing or invalid floor; every problem goes to `loader.errors`.
+func _init(loader: DataLoader, tables: Dictionary) -> void:
+	_engine = CombatEngine.new(loader, tables)
+	_catalog = MonsterCatalog.new(loader, tables.get("monsters", {}), tables.get("skills", {}),
+			tables.get("balance", {}))
+	_capture = CaptureRules.new(loader, tables.get("capture", {}))
+	_unlocks = UnlockRules.new(loader, tables.get("mode_unlocks", {}))
+	for row: Dictionary in tables.get("well_floors", {}).values():
+		var parsed := _parse_floor(loader, row, _floors.size() + 1)
+		if parsed.is_empty():
+			break
+		_floors.append(parsed)
+
+
+static func load_from(loader: DataLoader, data_dir: String = DataLoader.DATA_DIR) -> Well:
+	var tables := {}
+	for table: String in CombatEngine.TABLES + OWN_TABLES:
+		tables[table] = loader.load_table(table, data_dir)
+	return Well.new(loader, tables)
+
+
+func floor_count() -> int:
+	return _floors.size()
+
+
+## Copy of a floor, {} if there is none: {floor, enemy_level, guardian,
+## enemies: [{monster_id, row, col}], gold, mist_shards, capture (monster id or "")}.
+func get_floor(number: int) -> Dictionary:
+	return _floors[number - 1].duplicate(true) if number >= 1 and number <= _floors.size() else {}
+
+
+func is_open(state: PlayerState) -> bool:
+	return _unlocks.is_unlocked(MODE, state.get_storyteller_rank(), 0)
+
+
+## The floor to fight, 0 once the last one is cleared.
+func next_floor(state: PlayerState) -> int:
+	var number := state.get_well_floor() + 1
+	return number if number <= _floors.size() else 0
+
+
+## The C1 input of floor `number` for `team` (the C3 team format, owned monsters), with each
+## monster's level, stars, relics and talents.
+func combat_input(number: int, team: Array, state: PlayerState) -> Dictionary:
+	var data := get_floor(number)
+	if data.is_empty():
+		return {}
+	var player := []
+	for spec: Dictionary in team:
+		var unit := spec.duplicate(true)
+		var owned := state.get_monster(unit["monster_id"])
+		for key: String in ["level", "stars", "relics", "talents"]:
+			unit[key] = owned.get(key)
+		player.append(unit)
+	var enemy := []
+	for spec: Dictionary in data["enemies"]:
+		var unit := spec.duplicate()
+		unit["level"] = data["enemy_level"]
+		enemy.append(unit)
+	return {"version": 3, "mode": "tower", "seed": number,
+			"teams": {"player": player, "enemy": enemy}}
+
+
+## Fights the next floor with `team` and applies a win to `state`; `rng` only rolls the capture of a
+## Guardian floor. Returns {errors, floor, input, log, won, gold, mist_shards, capture}; `errors`
+## non-empty means nothing was fought. A defeat changes nothing.
+func fight(state: PlayerState, team: Array, rng: Rng, now: int) -> Dictionary:
+	var number := next_floor(state)
+	var result := {"errors": PackedStringArray(), "floor": number, "input": {}, "log": {},
+			"won": false, "gold": 0, "mist_shards": 0, "capture": {}}
+	if not is_open(state):
+		result["errors"].append("the Well opens at rank %d" % _unlocks.required_rank(MODE))
+	if number == 0:
+		result["errors"].append("every floor is cleared")
+	for unit: Dictionary in team:
+		if not state.owns(unit.get("monster_id", "")):
+			result["errors"].append("monster \"%s\" is not owned" % unit.get("monster_id", ""))
+	if not result["errors"].is_empty():
+		return result
+	var input := combat_input(number, team, state)
+	var combat_log := _engine.simulate(input)
+	if combat_log.is_empty():
+		result["errors"].append_array(_engine.errors)
+		return result
+	result["input"] = input
+	result["log"] = combat_log
+	result["won"] = combat_log["events"][-1]["winner"] == "player"
+	if not result["won"]:
+		return result
+	var data: Dictionary = _floors[number - 1]
+	result["gold"] = data["gold"]
+	result["mist_shards"] = data["mist_shards"]
+	state.batch(func() -> void:
+		state.clear_well_floor(number, data["gold"], data["mist_shards"], now)
+		if data["guardian"]:
+			result["capture"] = state.roll_capture(_catalog.get_def(data["capture"]), _capture,
+					true, rng, now))
+	return result
+
+
+## The floor of a CSV row, which must be floor `number`, or {} with the reasons in `loader.errors`.
+func _parse_floor(loader: DataLoader, row: Dictionary, number: int) -> Dictionary:
+	var problems: PackedStringArray = []
+	if row["floor"] != number:
+		problems.append("expected floor %d" % number)
+	if row["enemy_level"] < 1 or row["gold"] < 0 or row["mist_shards"] < 0:
+		problems.append("enemy_level must be > 0, rewards >= 0")
+	var enemies := EnemyTeam.parse(row["enemies"], _catalog, problems)
+	var guardian: bool = number % GUARDIAN_EVERY == 0
+	var capture: String = row["capture"]
+	if guardian != (capture != "") or (capture != "" and not _catalog.has(capture)):
+		problems.append("a Guardian floor, and only it, names the monster it can capture")
+	if not problems.is_empty():
+		for problem in problems:
+			loader.errors.append("well_floors: %s: %s" % [row["id"], problem])
+		return {}
+	var parsed := row.duplicate()
+	parsed.erase("id")
+	parsed["enemies"] = enemies
+	parsed["guardian"] = guardian
+	return parsed
