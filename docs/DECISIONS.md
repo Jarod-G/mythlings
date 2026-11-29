@@ -59,6 +59,9 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | A legendary outside a Guardian neither rolls nor moves its thread. | #91 |
 | A new monster starts at level 1, 0 XP, 0 stars. | #91 |
 | Duplicate fragments: common 5, rare 10, epic 25, legendary 50. | Reviewer, #23 |
+| Awakening raises HP, ATK and DEF (not SPD) by a total share per star; relics raise HP, ATK, DEF or SPD, add up on one stat, and multiply with awakening. Bonuses apply to the stats at the monster's level. | #24 |
+| A relic is forged at +0 in an empty slot; its stat cannot be changed afterwards; both slots may share a stat. | #24 |
+| Awakening and relic costs and bonuses (`awakening.csv`, `relic_stats.csv`, `relic_*` in `balance.csv`) are a proposal pending `question:human`. | #24 |
 
 ## Leaderboards
 

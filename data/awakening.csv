@@ -1,0 +1,6 @@
+id,stars,fragments,essences,stat_bonus
+star_1,1,10,20,0.05
+star_2,2,20,40,0.10
+star_3,3,40,80,0.15
+star_4,4,70,140,0.20
+star_5,5,110,220,0.25

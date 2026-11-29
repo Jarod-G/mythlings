@@ -325,6 +325,58 @@ func add_storyteller_xp(amount: int, leveling: Leveling, now: int) -> int:
 	return gained
 
 
+## Adds one star to an owned monster, paying its fragments and essences of its element (E4-4).
+## Returns the reasons it was refused; nothing changes unless the list is empty.
+func awaken(monster: MonsterDef, upgrades: Upgrades, now: int) -> PackedStringArray:
+	if not owns(monster.id):
+		return PackedStringArray(["unknown monster \"%s\"" % monster.id])
+	var stars: int = _data["monsters"][monster.id]["stars"]
+	if stars >= STARS_MAX:
+		return PackedStringArray(["already at %d stars" % STARS_MAX])
+	var cost := upgrades.awakening_cost(stars + 1)
+	var errors: PackedStringArray = []
+	if get_fragments(monster.id) < cost["fragments"]:
+		errors.append("not enough fragments: %d of %d" % [get_fragments(monster.id), cost["fragments"]])
+	if get_essence(monster.element) < cost["essences"]:
+		errors.append("not enough essences: %d of %d" % [get_essence(monster.element), cost["essences"]])
+	if not errors.is_empty():
+		return errors
+	_data["fragments"][monster.id] = get_fragments(monster.id) - cost["fragments"]
+	_data["currencies"]["essences"][monster.element] -= cost["essences"]
+	_data["monsters"][monster.id]["stars"] = stars + 1
+	_commit(now)
+	return errors
+
+
+## Forges a +0 relic of `stat` in an empty `slot` of an owned monster, paying gold (E4-4). Returns
+## the reasons it was refused; nothing changes unless the list is empty.
+func forge_relic(monster_id: String, slot: int, stat: String, upgrades: Upgrades,
+		now: int) -> PackedStringArray:
+	var errors := _check_slot(monster_id, slot)
+	if not errors.is_empty():
+		return errors
+	if not stat in Upgrades.RELIC_STATS:
+		return PackedStringArray(["unknown relic stat \"%s\"" % stat])
+	if _data["monsters"][monster_id]["relics"][slot] != null:
+		return PackedStringArray(["slot %d already holds a relic" % slot])
+	return _buy_relic(monster_id, slot, {"stat": stat, "plus": 0}, upgrades.forge_gold(), now)
+
+
+## Raises the relic in `slot` by one, paying gold (E4-4). Returns the reasons it was refused;
+## nothing changes unless the list is empty.
+func upgrade_relic(monster_id: String, slot: int, upgrades: Upgrades, now: int) -> PackedStringArray:
+	var errors := _check_slot(monster_id, slot)
+	if not errors.is_empty():
+		return errors
+	var relic: Variant = _data["monsters"][monster_id]["relics"][slot]
+	if relic == null:
+		return PackedStringArray(["slot %d is empty" % slot])
+	if relic["plus"] >= RELIC_PLUS_MAX:
+		return PackedStringArray(["already at +%d" % RELIC_PLUS_MAX])
+	var upgraded := {"stat": relic["stat"], "plus": relic["plus"] + 1}
+	return _buy_relic(monster_id, slot, upgraded, upgrades.upgrade_gold(relic["plus"]), now)
+
+
 ## The capture roll of one win against `monster` (E4-3). The Thread of Fate counts the win, and the
 ## capture is sure when it reaches the rarity's threshold; any capture resets it. A new monster
 ## starts at level 1, a duplicate gives fragments. Returns {monster_id, captured, guaranteed, new,
@@ -359,6 +411,23 @@ func _commit(now: int) -> void:
 
 
 # --- internals ---------------------------------------------------------------
+
+func _check_slot(monster_id: String, slot: int) -> PackedStringArray:
+	if not owns(monster_id):
+		return PackedStringArray(["unknown monster \"%s\"" % monster_id])
+	if slot < 0 or slot >= RELIC_SLOTS:
+		return PackedStringArray(["no relic slot %d" % slot])
+	return PackedStringArray()
+
+
+func _buy_relic(monster_id: String, slot: int, relic: Dictionary, gold: int, now: int) -> PackedStringArray:
+	if get_currency("gold") < gold:
+		return PackedStringArray(["not enough gold: %d of %d" % [get_currency("gold"), gold]])
+	_data["currencies"]["gold"] -= gold
+	_data["monsters"][monster_id]["relics"][slot] = relic
+	_commit(now)
+	return PackedStringArray()
+
 
 static func _new_monster(now: int) -> Dictionary:
 	var relics := []
