@@ -139,7 +139,7 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 
 | Decision | Source |
 | --- | --- |
-| "Play" opens the map on the furthest open region; a player owning no monster still gets the prototype fight until the starter team is granted (#148). | #33 |
+| "Play" opens the map with the panel of the next level (first open and not won, else the last) (#216); a player owning no monster still gets the prototype fight until the starter team is granted (#148). | #33 |
 | One region at a time, 4 x 5 level grid; stars are drawn, closed levels show a padlock; a tap opens the level panel. | #33 |
 | The level placement starts from the saved team and confirming it saves it; a team of fewer than 5 cannot fight. | #33 |
 | A sweep is one short tap and lists its gains on the panel; the result screen's "Accueil" goes home, "Modifier l'équipe" and back go to the level's placement. | #33 |
@@ -202,7 +202,7 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 
 | Decision | Source |
 | --- | --- |
-| Opened by tapping the open "Quêtes du jour" card on Home; before rank 3 the card shows its condition and does nothing. | #35 |
+| Opened by the "Quêtes" button on Home (replaces the card of #35); before rank 3 it is disabled with its condition under it. | #35 |
 | Opening or resuming the game draws the day's quests and credits the login silently, no panel. | #35 |
 | A finished quest is claimed with a short tap; the calendar fills its cells in the current round of 28, "+N" marking awakening shards (every day also gives scales). | #35 |
 
@@ -411,8 +411,8 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 
 | Decision | Source |
 | --- | --- |
-| Home shows six mode cards (campaign, expeditions, daily quests, Echo, Titan, Well), as information only; "Jouer" starts the campaign stand-in. Balanced modes and the seasonal Well get cards when they exist. | #36 |
-| Locked modes are dimmed and say "Verrouillé" with the condition. The Boss tab holds Echo and Titan and opens with the first of the two. | #36 |
+| Home has no mode cards: top bar (name, rank, XP, gold, scales, Mist Shards), quests and settings side buttons (the book waits for #224), the idle scene, the chest and "Jouer"; modes are in the navigation bar (replaces the six cards of #36). | Human, #216 |
+| A locked tab or quests button tells its condition with the progress ("Rang de Conteur 3 : 2/3"). | #216 |
 | Tabs without a screen yet show a "Bientôt" placeholder; Android back returns from them to Home. | #36 |
 | The sound, music and vibration switches sit behind a "Réglages" button on Home. | #36 |
 | Unlock thresholds are in `mode_unlocks.csv` (`UnlockRules`); an unlisted mode stays locked. Completed chapters are not stored on their own: `Campaign.chapters_done` derives them from the level stars of C3 v2. | #122; #27 |

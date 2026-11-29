@@ -1,33 +1,40 @@
 class_name HomeScreen
 extends Control
-## Home (E7-2): one card per game mode, the main "Play" button bottom center, and the sound,
-## music and vibration switches behind a settings button, over the idle battle of the team and the
-## chest of the AFK gains (E10-13). Display only: what is unlocked comes from the core's
-## `UnlockRules`.
+## Home (E7-2, E10-3): the idle battle of the team and the chest of the AFK gains (E10-13), under a
+## top bar (name, Storyteller Rank and XP, currencies, a tap defines each), a side menu (daily
+## quests, settings) and the big "Play" button naming the next campaign level. The modes are in the
+## navigation bar. Display only: what is unlocked comes from the core's `UnlockRules`.
 
 signal play_requested
-## The player tapped the open card of the daily quests.
+## The player tapped the open daily quests button.
 signal quests_requested
 ## The player wants to change their name.
 signal name_requested
 ## The player tapped the AFK chest.
 signal collect_requested
 
-## The modes shown, in card order.
-const MODES: Array[String] = ["campaign", "expeditions", "quests", "echo", "titan", "well"]
+## The currencies of the top bar, each with its glossary term.
+const CURRENCIES: Array[String] = ["gold", "scales", "mist_shards"]
 ## Dims the scene behind the title and under the Play button.
 const BAND_COLOR := Color(0, 0, 0, 0.45)
-const TOP_BAND := 80.0
-const BOTTOM_BAND := 88.0
+const TOP_BAND := 112.0
+const BOTTOM_BAND := 104.0
 const CHEST_RECT := Rect2(-72, -88, 64, 72)  # from the bottom right corner
 
-@onready var _cards_box: GridContainer = %Cards
 @onready var _play_button: Button = %PlayButton
 @onready var _settings_button: Button = %SettingsButton
 @onready var _settings: Control = %Settings
 @onready var _close_button: Button = %CloseButton
 
-var _cards := {}  # mode -> ModeCard
+var _name := Label.new()
+var _rank := Label.new()
+var _xp := ProgressBar.new()
+var _chips := {}  # currency -> CurrencyChip
+var _quests_button := Button.new()
+var _quests_badge := Badge.new()
+var _quests_status := Label.new()
+var _stars := Label.new()
+var _quests_locked := true
 var _rules: UnlockRules
 var _name_row := LabelValueRow.new()
 var _backdrop := HomeBackdrop.new()
@@ -41,14 +48,15 @@ func _ready() -> void:
 	_play_button.pressed.connect(func() -> void: play_requested.emit())
 	_settings_button.pressed.connect(_settings.show)
 	_close_button.pressed.connect(close_settings)
-	for mode in MODES:
-		var card := ModeCard.new()
-		_cards_box.add_child(card)
-		_cards[mode] = card
-	_cards["quests"].tapped.connect(func() -> void: quests_requested.emit())
+	_quests_button.pressed.connect(func() -> void:
+		if not _quests_locked:
+			quests_requested.emit())
 	%NameButton.pressed.connect(func() -> void: name_requested.emit())
 	_build_settings()
 	_build_scene()
+	_build_top_bar()
+	_build_menu()
+	move_child(_settings, -1)
 	close_settings()
 
 
@@ -57,20 +65,76 @@ func setup(rules: UnlockRules) -> void:
 	_rules = rules
 
 
-## Updates the cards for a player of this Storyteller Rank who finished `chapters_done` chapters.
+## What a player of this Storyteller Rank who finished `chapters_done` chapters can open.
 func show_progress(rank: int, chapters_done: int) -> void:
-	for mode in MODES:
-		var locked := not _rules.is_unlocked(mode, rank, chapters_done)
-		var status := ""
-		if locked:
-			status = "%s\n%s" % [tr("ui.home.locked"), _condition(mode)]
-		elif mode == "quests":
-			status = tr("ui.home.see_quests")
-		elif mode in ["campaign", "expeditions"]:
-			status = tr("ui.home.open")
-		else:
-			status = tr("ui.home.soon")
-		_cards[mode].show_mode(tr("ui.mode.%s" % mode), status, locked)
+	_quests_locked = not _rules.is_unlocked("quests", rank, chapters_done)
+	_quests_button.disabled = _quests_locked
+	_quests_status.text = lock_text(_rules, "quests", rank, chapters_done) if _quests_locked else ""
+	_quests_status.visible = _quests_locked
+	if _quests_locked:
+		_quests_badge.hide()
+
+
+## The condition of a locked mode and how far the player is: "Rang de Conteur 3 : 2/3".
+static func lock_text(rules: UnlockRules, mode: String, rank: int, chapters_done: int) -> String:
+	var chapter := rules.required_chapter(mode)
+	var needed := chapter if chapter > 0 else rules.required_rank(mode)
+	var key := "ui.home.locked_chapter" if chapter > 0 else "ui.home.locked_rank"
+	return "%s : %d/%d" % [TranslationServer.translate(key) % needed,
+			chapters_done if chapter > 0 else rank, needed]
+
+
+## The Storyteller's rank, XP toward the next one, and the balances of CURRENCIES.
+func show_storyteller(rank: int, xp: int, xp_next: int, balances: Dictionary) -> void:
+	_rank.text = tr("ui.home.rank") % rank
+	_xp.max_value = maxi(xp_next, 1)
+	_xp.value = xp
+	for currency in CURRENCIES:
+		_chips[currency].show_amount(currency, balances.get(currency, 0))
+
+
+## The level "Play" leads to, and the stars won in its region.
+func show_next_level(region: String, number: int, stars: int, max_stars: int) -> void:
+	_play_button.text = "%s\n%s" % [tr("ui.home.play"),
+			tr("ui.home.next_level") % [tr("region.%s.name" % region), number]]
+	_stars.text = tr("ui.home.stars") % [stars, max_stars]
+
+
+## A "!" on the quests button: a quest is waiting to be claimed.
+func set_quests_alert(shown: bool) -> void:
+	_quests_badge.visible = shown and not _quests_locked
+
+
+func get_quests_button() -> Button:
+	return _quests_button
+
+
+func has_quests_alert() -> bool:
+	return _quests_badge.visible
+
+
+func get_quests_status() -> String:
+	return _quests_status.text
+
+
+func get_rank_text() -> String:
+	return _rank.text
+
+
+func get_xp_bar() -> ProgressBar:
+	return _xp
+
+
+func get_chip(currency: String) -> CurrencyChip:
+	return _chips.get(currency)
+
+
+func get_stars_text() -> String:
+	return _stars.text
+
+
+func get_name_text() -> String:
+	return _name.text
 
 
 ## The saved team, fighting behind the screen.
@@ -94,6 +158,7 @@ func get_chest() -> AfkChest:
 ## The player's name in the settings; the button stays hidden until one is given.
 func show_player_name(pseudo: String) -> void:
 	%NameButton.text = pseudo
+	_name.text = pseudo
 	%NameButton.show()
 	_name_row.show()
 
@@ -110,10 +175,6 @@ func close_settings() -> void:
 	_settings.hide()
 
 
-func get_card(mode: String) -> ModeCard:
-	return _cards.get(mode)
-
-
 func get_play_button() -> Button:
 	return _play_button
 
@@ -126,10 +187,82 @@ func get_close_button() -> Button:
 	return _close_button
 
 
-func _condition(mode: String) -> String:
-	if _rules.required_chapter(mode) > 0:
-		return tr("ui.home.locked_chapter") % _rules.required_chapter(mode)
-	return tr("ui.home.locked_rank") % _rules.required_rank(mode)
+## Name and rank on a line, the XP bar, then the currency chips.
+func _build_top_bar() -> void:
+	var box := VBoxContainer.new()
+	box.set_anchors_preset(PRESET_TOP_WIDE)
+	box.offset_left = 16.0
+	box.offset_top = 8.0
+	box.offset_right = -16.0
+	box.add_theme_constant_override("separation", 4)
+	box.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(box)
+	var line := HBoxContainer.new()
+	box.add_child(line)
+	_name.text = tr("speaker.storyteller.name")
+	_name.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
+	_name.theme_type_variation = &"SectionLabel"
+	_name.size_flags_horizontal = SIZE_EXPAND_FILL
+	_name.clip_text = true
+	line.add_child(_name)
+	line.add_child(_rank)
+	_xp.show_percentage = false
+	_xp.custom_minimum_size = Vector2(0, 8)
+	_xp.theme_type_variation = &"EnergyBar"
+	box.add_child(_xp)
+	var chips := HBoxContainer.new()
+	chips.add_theme_constant_override("separation", 8)
+	box.add_child(chips)
+	for currency in CURRENCIES:
+		var chip := CurrencyChip.new()
+		chip.custom_minimum_size = Vector2(0, 48)
+		chip.size_flags_horizontal = SIZE_EXPAND_FILL
+		chips.add_child(chip)
+		_chips[currency] = chip
+		# An invisible button over the chip: a tap tells what the currency is for.
+		var info := Button.new()
+		info.flat = true
+		info.focus_mode = FOCUS_NONE
+		info.pressed.connect(func() -> void: InfoTooltip.show_term(info, currency))
+		chip.add_child(info)
+		chip.set_meta(&"info", info)
+
+
+## The side buttons under the top bar, and the stars of the region over "Play".
+func _build_menu() -> void:
+	var menu := VBoxContainer.new()
+	menu.set_anchors_preset(PRESET_TOP_RIGHT)
+	menu.grow_horizontal = GROW_DIRECTION_BEGIN
+	menu.offset_left = -16.0
+	menu.offset_right = -16.0
+	menu.offset_top = TOP_BAND + 16.0
+	menu.add_theme_constant_override("separation", 8)
+	menu.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(menu)
+	_quests_button.text = tr("ui.home.quests")
+	_quests_button.icon = UiIcons.texture("mode_quests", 24)
+	_quests_badge.show_alert()
+	_quests_badge.hide()
+	_quests_badge.set_anchors_preset(PRESET_TOP_LEFT)
+	_quests_badge.position = Vector2(-8, -8)
+	_quests_button.add_child(_quests_badge)
+	_settings_button.reparent(menu, false)
+	_settings_button.owner = self
+	_settings_button.unique_name_in_owner = true
+	for button: Button in [_quests_button, _settings_button]:
+		button.custom_minimum_size = Vector2(128, 48)
+		button.size_flags_horizontal = SIZE_SHRINK_END
+	menu.add_child(_quests_button)
+	_quests_status.theme_type_variation = &"SmallLabel"
+	_quests_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	menu.add_child(_quests_status)
+	menu.move_child(_settings_button, -1)
+	_stars.theme_type_variation = &"SmallLabel"
+	_stars.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_stars.set_anchors_preset(PRESET_BOTTOM_WIDE)
+	_stars.offset_top = -BOTTOM_BAND
+	_stars.offset_bottom = -BOTTOM_BAND + 18.0
+	add_child(_stars)
 
 
 ## The backdrop and its dimmed bands go under everything; the chest under the settings.

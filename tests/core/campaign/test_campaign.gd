@@ -281,3 +281,11 @@ func test_a_batch_without_a_change_emits_nothing() -> void:
 	assert_signal_emit_count(state, "changed", 0)
 	state.add_currency("gold", 1, NOW)
 	assert_signal_emit_count(state, "changed", 1)
+
+
+func test_the_current_level_is_the_first_open_one_not_won() -> void:
+	assert_eq(campaign.current_level(state), FIRST)
+	_with_stars(_won(20))
+	assert_eq(campaign.current_level(state), campaign.level_ids()[20])
+	_with_stars(_won(40))
+	assert_eq(campaign.current_level(state), campaign.level_ids()[39])

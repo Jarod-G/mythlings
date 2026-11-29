@@ -49,7 +49,7 @@ func _fight_with(cells: Array) -> String:
 
 func test_starts_on_home() -> void:
 	assert_true(_main.is_home_shown())
-	assert_eq(_main.get_play_button().text, "Jouer")
+	assert_string_starts_with(_main.get_play_button().text, "Jouer")
 	assert_null(_main.get_fight())
 
 

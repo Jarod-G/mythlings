@@ -76,6 +76,7 @@ var _expeditions: Expeditions
 var _echo: Echo
 var _titan: Titan
 var _quest_rules: Dailies
+var _leveling: Leveling
 ## The monsters owned at the last visit of the Grimoire (or at launch): a new one gets a dot.
 var _seen_monsters := PackedStringArray()
 var _catalog: MonsterCatalog
@@ -152,6 +153,7 @@ func _ready() -> void:
 	_echo = Echo.load_from(loader)
 	_titan = Titan.load_from(loader)
 	_quest_rules = Dailies.load_from(loader)
+	_leveling = Leveling.load_from(loader)
 	_seen_monsters = player.get_monster_ids()
 	_dialogue = DIALOGUE_SCENE.instantiate()
 	add_child(_dialogue)
@@ -250,12 +252,15 @@ func show_tab(tab: String) -> void:
 	_audio.play_music(&"menu")
 
 
-## The home "Play" button. A player without any monster gets the prototype fight (until #148).
+## The home "Play" button: the map with the next level open. A player without any monster gets the prototype fight (until #148).
 func play() -> void:
 	if player.get_monster_ids().is_empty():
 		show_placement()
 	else:
 		show_campaign()
+		var level_id := _campaign.current_level(player)
+		_campaign_screen.show_region(_campaign.level(level_id)["region"])
+		_campaign_screen.open_level(level_id)
 
 
 ## The campaign map, on the region in progress.
@@ -687,15 +692,25 @@ func _refresh_progress() -> void:
 	var rank := player.get_storyteller_rank()
 	var chapters_done := _campaign.chapters_done(player)
 	_home.show_progress(rank, chapters_done)
+	_show_top_of_home(rank)
 	for mode: String in ["well", BossScreen.ECHO, BossScreen.TITAN]:
 		_nav.set_lock(mode, "" if _unlocks.is_unlocked(mode, rank, chapters_done)
-				else _lock_condition(mode))
+				else HomeScreen.lock_text(_unlocks, mode, rank, chapters_done))
 
 
-func _lock_condition(mode: String) -> String:
-	if _unlocks.required_chapter(mode) > 0:
-		return tr("ui.home.locked_chapter") % _unlocks.required_chapter(mode)
-	return tr("ui.home.locked_rank") % _unlocks.required_rank(mode)
+## The rank, the currencies and the next campaign level on Home.
+func _show_top_of_home(rank: int) -> void:
+	var balances := {}
+	for currency in HomeScreen.CURRENCIES:
+		balances[currency] = player.get_currency(currency)
+	_home.show_storyteller(rank, player.get_storyteller_xp(), _leveling.rank_xp_to_next(rank),
+			balances)
+	var level := _campaign.level(_campaign.current_level(player))
+	var ids := _campaign.region_level_ids(level["region"])
+	var stars := 0
+	for id in ids:
+		stars += player.get_level_stars(id)
+	_home.show_next_level(level["region"], level["number"], stars, ids.size() * 3)
 
 
 ## The expeditions tab opens no screen: it offers the gains, or says there are none.
@@ -715,7 +730,9 @@ func _refresh_badges() -> void:
 	var day := GameDay.of(now)
 	_nav.set_badge("expeditions",
 			not Expeditions.is_nothing(_expeditions.pending(player, _catalog, now)))
-	_nav.set_badge("home", _has_claimable_quest(day))
+	var claimable := _has_claimable_quest(day)
+	_nav.set_badge("home", claimable)
+	_home.set_quests_alert(claimable)
 	_nav.set_badge("grimoire", Array(player.get_monster_ids()).any(
 			func(id: String) -> bool: return not id in _seen_monsters))
 	_nav.set_badge(BossScreen.ECHO,

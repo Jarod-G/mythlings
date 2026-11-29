@@ -107,6 +107,15 @@ func next_level(level_id: String, state: PlayerState) -> String:
 	return ids[index + 1]
 
 
+## The level to play now: the first one open and not won, else the last one.
+func current_level(state: PlayerState) -> String:
+	var ids := level_ids()
+	for id in ids:
+		if state.get_level_stars(id) == 0:
+			return id
+	return ids[ids.size() - 1] if not ids.is_empty() else ""
+
+
 ## Chapters finished, as `UnlockRules.is_unlocked` takes them: regions whose last level is won.
 func chapters_done(state: PlayerState) -> int:
 	var done := 0
