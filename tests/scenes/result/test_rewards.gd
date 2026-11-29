@@ -83,3 +83,19 @@ func test_the_screen_fits_with_every_row() -> void:
 	for button: Button in [result.get_next_button(), result.get_replay_button(),
 			result.get_home_button(), result.get_edit_team_button()]:
 		assert_true(screen.encloses(button.get_global_rect()), button.text)
+
+
+func test_currencies_essences_and_fragments_are_chips_with_their_icons() -> void:
+	var list := RewardList.new()
+	add_child_autofree(list)
+	list.show_entries([{"kind": "currency", "id": "mist_shards", "amount": 3},
+			{"kind": "essence", "element": "flame", "amount": 20},
+			{"kind": "fragments", "monster_id": "ember_fox", "amount": 5}])
+	list.finish()
+	var chips := list.find_children("*", "CurrencyChip", true, false)
+	assert_eq(chips.map(func(c: CurrencyChip) -> Texture2D: return c.get_icon()),
+			[UiIcons.texture("currency_mist_shards"), UiIcons.texture("currency_essences"),
+			UiIcons.texture("currency_fragments")])
+	assert_eq(chips.map(func(c: CurrencyChip) -> String: return c.get_amount_text()),
+			["+3", "+20", "+5"])
+	assert_string_contains("\n".join(list.get_texts()), tr("element.flame.name"))

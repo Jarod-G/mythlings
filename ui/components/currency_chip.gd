@@ -16,10 +16,10 @@ func _init() -> void:
 	add_child(box)
 
 
-## `currency` is a PlayerState currency, "essences" or "fragments".
-func show_amount(currency: String, amount: int) -> void:
+## `currency` is a PlayerState currency, "essences" or "fragments"; `prefix` comes before the number.
+func show_amount(currency: String, amount: int, prefix := "") -> void:
 	_icon.texture = UiIcons.texture("currency_" + currency)
-	_amount.text = NumberFormat.compact(amount)
+	_amount.text = prefix + NumberFormat.compact(amount)
 
 
 func get_icon() -> Texture2D:

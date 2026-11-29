@@ -103,10 +103,19 @@ func _make_row(entry: Dictionary) -> Control:
 		"tier":
 			label.text = tr("ui.reward.tier") % entry["value"]
 		"currency", "essence", "fragments":
-			var title := _gain_title(entry)
+			var box := HBoxContainer.new()
+			box.alignment = BoxContainer.ALIGNMENT_CENTER
+			box.add_theme_constant_override(&"separation", 8)
+			label.autowrap_mode = TextServer.AUTOWRAP_OFF
+			label.text = _gain_title(entry)
+			var chip := CurrencyChip.new()
+			var icon: String = {"essence": "essences", "fragments": "fragments"}.get(entry["kind"],
+					entry.get("id", ""))
+			box.add_child(label)
+			box.add_child(chip)
+			row = box
 			finisher = func(share: float) -> void:
-				label.text = "%s +%s" % [title,
-						NumberFormat.compact(roundi(entry["amount"] * share))]
+				chip.show_amount(icon, roundi(entry["amount"] * share), "+")
 		"storyteller":
 			label.text = tr("ui.reward.storyteller") % entry["amount"]
 			if entry["rank_up"] > 0:
