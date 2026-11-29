@@ -37,6 +37,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `balance/balance_report.gd` | `BalanceReport` | Win rate, impact and boss damage per monster from seeded fights; command in `tools/balance/`. |
 | `save/game_save.gd` | `GameSave` | Owner: quentin. Encrypted local save of a `PlayerState` (C3 §5): saves on every change, backup copy, recovery. |
 | `offline/expeditions.gd` | `Expeditions` | Owner: quentin. Bench monsters' gains from the elapsed time (`economy.csv`), credited through `PlayerState`. |
+| `offline/game_day.gd` | `GameDay` | Owner: quentin. The game day of an instant (C3 §1): Europe/Paris, reset at 04:00. |
 | `net/` | — | Owner: quentin. Supabase client (not built yet). |
 
 ## Data (`data/`, owner: jarod)
@@ -64,11 +65,12 @@ Where things live, in one screen. Read this before opening files. Details are in
 
 | Path | Role |
 | --- | --- |
-| `scenes/main` | Root screen: opens the save, offers expedition gains, navigation bar tabs, then home → placement → fight → result, Android back / Esc. |
+| `scenes/main` | Root screen: opens the save, offers expedition gains, navigation bar tabs, then home → campaign map → placement → fight → result, Android back / Esc. |
 | `scenes/expeditions/expedition_popup` | "Welcome back" panel: the expedition gains and the collect button. |
 | `scenes/grimoire/grimoire_screen` | Grimoire tab: every monster in a grid (silhouettes if not owned); `monster_sheet` is the page of one monster. |
 | `scenes/team/team_screen` | Team tab: owned monsters, pick up to 5 (`team_picks` builds the array for `PlayerState.set_team`), the others on the bench. |
 | `scenes/monster/monster_screen` | Progression of an owned monster (level, awakening), opened from its Grimoire sheet; `relic_panel` and `talent_panel` open over it. All three extend `progression_panel`; every action is a `PlayerState` call. |
+| `scenes/campaign/campaign_screen` | Campaign map, opened by "Play": regions, `level_cell` grid (stars, locks), `level_panel` (captures, sweep, fight). Fights go through `Campaign`. |
 | `scenes/home/home_screen` | Home: one card per mode, "Play", settings panel with the audio switches. |
 | `scenes/flow/prototype_encounter` | Fixed roster, enemy team and seed of the M1 flow, until encounters come from `data/` (E5-1). |
 | `scenes/placement/placement_screen` | Puts 5 monsters on the 2×3 grid (drag or tap-tap, undo) and hands over the C1 `teams.player`. `placement_board` holds the state, `order_panel` / `order_button` set the pre-combat orders. |

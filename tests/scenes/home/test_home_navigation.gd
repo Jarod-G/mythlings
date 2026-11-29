@@ -15,9 +15,11 @@ func before_each() -> void:
 func _open(rank := 1, chapters := 0) -> void:
 	var data := PlayerState.new_game(NOW).to_dict()
 	data["storyteller"]["rank"] = rank
+	# A chapter is finished when the last level of its region is won.
+	for i in chapters:
+		data["campaign"]["stars"][["dunes_20", "archipelago_20"][i]] = 1
 	_main = load(MAIN).instantiate()
 	_main.player = PlayerState.from_dict(data)
-	_main.chapters_done = chapters
 	_main.quit_app = func() -> void: _quits += 1
 	var frame := Control.new()
 	frame.size = Vector2(360, 640)

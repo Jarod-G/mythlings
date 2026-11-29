@@ -61,6 +61,20 @@ skill.storm_hare_passive.name,Double bond
 skill.storm_hare_passive.description,Chaque attaque frappe une seconde fois.
 skill.storm_hare_ultimate.name,Foudre bondissante
 skill.storm_hare_ultimate.description,Frappe très fort un seul ennemi.
+region.amber_dunes.name,Dunes d'Ambre
+region.deep_archipelago.name,Archipel des Abysses
+ui.campaign.back,Retour
+ui.campaign.captures,Monstres à capturer
+ui.campaign.enemy_level,Ennemis de niveau %d
+ui.campaign.fight,Combattre
+ui.campaign.fragments,%s : +%d fragments
+ui.campaign.gained,+%d or · +%d XP par monstre
+ui.campaign.guardian,Gardien
+ui.campaign.level,Niveau %d
+ui.campaign.need_team,Choisissez %d monstres dans l'onglet Équipe.
+ui.campaign.new_monster,%s capturé !
+ui.campaign.rewards,Victoire : %d or · %d XP par monstre
+ui.campaign.sweep,Balayer (%d / %d)
 ui.combat.skip,Passer
 ui.combat.result.victory,Victoire
 ui.combat.result.defeat,Défaite
