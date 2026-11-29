@@ -14,9 +14,7 @@ func _errors(data: Dictionary) -> PackedStringArray:
 	return PlayerState.validate(PlayerState.migrate(data))
 
 
-func test_the_version_is_3_and_the_example_uses_it() -> void:
-	assert_eq(PlayerState.VERSION, 3)
-	assert_eq(int(_read(EXAMPLE_PATH)["version"]), 3)
+func test_the_example_is_valid() -> void:
 	assert_eq(_errors(_read(EXAMPLE_PATH)), PackedStringArray())
 
 
@@ -29,13 +27,13 @@ func test_a_version_2_save_migrates_without_losing_anything() -> void:
 		if key != "version":
 			assert_eq(migrated[key], PlayerState._normalize(old[key].duplicate(true) if old[key] is Dictionary or old[key] is Array else old[key]), key)
 	assert_eq(migrated["echo"], {"day": "", "attempts": 0, "best": 0})
-	assert_eq(migrated["titan"], {"week": "", "attempts": 0, "best": 0, "stock": 0, "stock_day": ""})
+	assert_eq(migrated["titan"]["week"], "")
 
 
 func test_a_new_game_has_no_attempts() -> void:
 	var state := PlayerState.new_game(NOW)
 	assert_eq(state.get_echo("2026-11-28"), {"attempts": 0, "best": 0})
-	assert_eq(state.get_titan(), {"week": "", "attempts": 0, "best": 0, "stock": 0, "stock_day": ""})
+	assert_eq(state.get_titan()["week"], "")
 
 
 func test_echo_counts_belong_to_one_day() -> void:

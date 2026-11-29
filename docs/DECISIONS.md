@@ -111,6 +111,7 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | Expeditions, flat in M2 (tunable in data): each bench monster brings back 20 XP for itself, 10 gold and 1 essence of its element per 2 h; every bench monster goes, no slot limit; capped at `expedition_max_hours`; units counted on fixed time marks (gain = floor(now / unit) − floor(start / unit), start = last collection, at most `expedition_max_hours` ago), so frequent collections lose nothing (Reviewer, #32 follow-up). Scaling with progress or monster level is left to the balance report (#29) and the economy simulator (E9-3). | Reviewer, #32 |
 | C3 version 2 stores the best stars per campaign level, the sweeps used on one game day, and the highest Well floor cleared; a version 1 save migrates with empty progress. | #27 |
 | C3 version 3 stores the Echo attempts and best score of one game day, and the Titan week, attempts, best score and attempt stock; a version 2 save migrates with them empty. | #44 |
+| C3 version 4 adds a Balanced Titan section and, in both, the damage tiers paid this week and the last week whose rank reward was paid; a version 3 save migrates with them empty. | #45 |
 
 ## Campaign
 
