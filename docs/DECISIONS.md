@@ -122,6 +122,15 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | M1 fight: level 1 ember_fox, tide_sprite, granite_ram, lantern_wisp, storm_hare against a fixed level 1 team and seed (about 38 % of sampled placements win). Stand-in until encounters are data (E5-1). | #19 |
 | The temporary dev menu of #116 is removed; the demo scenes stay for desktop use. | #19 |
 
+## Home and navigation
+
+| Decision | Source |
+| --- | --- |
+| Home shows six mode cards (campaign, expeditions, daily quests, Echo, Titan, Well), as information only; "Jouer" starts the campaign stand-in. Balanced modes and the seasonal Well get cards when they exist. | #36 |
+| Locked modes are dimmed and say "Verrouillé" with the condition. The Boss tab holds Echo and Titan and opens with the first of the two. | #36 |
+| Tabs without a screen yet show a "Bientôt" placeholder; Android back returns from them to Home. | #36 |
+| The sound, music and vibration switches sit behind a "Réglages" button on Home. | #36 |
+
 ## Leaderboards
 
 | Decision | Source |

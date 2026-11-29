@@ -21,6 +21,7 @@ const PRESS_OFFSET := 3
 
 const CONTENT_MARGIN_H := 12
 const CONTENT_MARGIN_V := 8
+const NAV_MARGIN_H := 2
 
 
 static func build() -> Theme:
@@ -49,6 +50,20 @@ static func _add_buttons(theme: Theme) -> void:
 	# One main button per screen, bottom center (GDD §8).
 	theme.set_type_variation("PrimaryButton", "Button")
 	_style_button(theme, "PrimaryButton", UiPalette.PRIMARY, UiPalette.PRIMARY_TEXT)
+	_add_nav_button(theme)
+
+
+## Narrow tab of the navigation bar: small text, and the current tab (pressed) in the main color.
+static func _add_nav_button(theme: Theme) -> void:
+	theme.set_type_variation("NavButton", "Button")
+	_style_button(theme, "NavButton", UiPalette.PANEL_LIGHT, UiPalette.TEXT)
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		var box := theme.get_stylebox(state, "NavButton")
+		box.content_margin_left = NAV_MARGIN_H
+		box.content_margin_right = NAV_MARGIN_H
+	for state in ["font_pressed_color", "font_hover_pressed_color"]:
+		theme.set_color(state, "NavButton", UiPalette.PRIMARY)
+	theme.set_font_size("font_size", "NavButton", FONT_SIZE_SMALL)
 
 
 static func _style_button(theme: Theme, type: String, fill: Color, text: Color) -> void:

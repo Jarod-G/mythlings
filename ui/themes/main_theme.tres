@@ -49,9 +49,9 @@ bg_color = Color(0.89411765, 0.6509804, 0.44705883, 1)
 bg_color = Color(0.24313726, 0.5372549, 0.28235295, 1)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ehcm8"]
-content_margin_left = 12.0
+content_margin_left = 2.0
 content_margin_top = 8.0
-content_margin_right = 12.0
+content_margin_right = 2.0
 content_margin_bottom = 11.0
 texture = ExtResource("1_pscce")
 texture_margin_left = 4.0
@@ -60,21 +60,59 @@ texture_margin_right = 4.0
 texture_margin_bottom = 7.0
 modulate_color = Color(0.14901961, 0.16862746, 0.26666668, 1)
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_8m0ti"]
-content_margin_left = 12.0
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_8m0ti"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_peghj"]
+content_margin_left = 2.0
 content_margin_top = 8.0
-content_margin_right = 12.0
+content_margin_right = 2.0
 content_margin_bottom = 11.0
 texture = ExtResource("1_pscce")
 texture_margin_left = 4.0
 texture_margin_top = 4.0
 texture_margin_right = 4.0
 texture_margin_bottom = 7.0
-modulate_color = Color(0.14901961, 0.16862746, 0.26666668, 1)
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_peghj"]
+modulate_color = Color(0.22745098, 0.26666668, 0.4, 1)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_bw3ba"]
+content_margin_left = 2.0
+content_margin_top = 11.0
+content_margin_right = 2.0
+content_margin_bottom = 8.0
+texture = ExtResource("2_36xj7")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 4.0
+modulate_color = Color(0.22745098, 0.26666668, 0.4, 1)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_lf5pb"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 11.0
+texture = ExtResource("1_pscce")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 7.0
+modulate_color = Color(0.14901961, 0.16862746, 0.26666668, 1)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_rot1d"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 11.0
+texture = ExtResource("1_pscce")
+texture_margin_left = 4.0
+texture_margin_top = 4.0
+texture_margin_right = 4.0
+texture_margin_bottom = 7.0
+modulate_color = Color(0.14901961, 0.16862746, 0.26666668, 1)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_vau6o"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_q3x62"]
 content_margin_left = 12.0
 content_margin_top = 8.0
 content_margin_right = 12.0
@@ -86,7 +124,7 @@ texture_margin_right = 4.0
 texture_margin_bottom = 7.0
 modulate_color = Color(0.96862745, 0.4627451, 0.13333334, 1)
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_lf5pb"]
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_xwnui"]
 content_margin_left = 12.0
 content_margin_top = 11.0
 content_margin_right = 12.0
@@ -98,10 +136,10 @@ texture_margin_right = 4.0
 texture_margin_bottom = 4.0
 modulate_color = Color(0.96862745, 0.4627451, 0.13333334, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rot1d"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bpp7e"]
 bg_color = Color(0.22745098, 0.26666668, 0.4, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vau6o"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_htpop"]
 bg_color = Color(0.24313726, 0.5372549, 0.28235295, 1)
 
 [resource]
@@ -124,8 +162,22 @@ EnergyBar/styles/fill = SubResource("StyleBoxFlat_qjcco")
 HpBar/base_type = &"ProgressBar"
 HpBar/styles/fill = SubResource("StyleBoxFlat_v4asb")
 Label/colors/font_color = Color(0.7529412, 0.79607844, 0.8627451, 1)
-Panel/styles/panel = SubResource("StyleBoxTexture_ehcm8")
-PanelContainer/styles/panel = SubResource("StyleBoxTexture_ehcm8")
+NavButton/base_type = &"Button"
+NavButton/colors/font_color = Color(0.7529412, 0.79607844, 0.8627451, 1)
+NavButton/colors/font_disabled_color = Color(0.54509807, 0.60784316, 0.7058824, 1)
+NavButton/colors/font_focus_color = Color(0.7529412, 0.79607844, 0.8627451, 1)
+NavButton/colors/font_hover_color = Color(0.7529412, 0.79607844, 0.8627451, 1)
+NavButton/colors/font_hover_pressed_color = Color(0.96862745, 0.4627451, 0.13333334, 1)
+NavButton/colors/font_pressed_color = Color(0.96862745, 0.4627451, 0.13333334, 1)
+NavButton/font_sizes/font_size = 12
+NavButton/styles/disabled = SubResource("StyleBoxTexture_ehcm8")
+NavButton/styles/focus = SubResource("StyleBoxEmpty_8m0ti")
+NavButton/styles/hover = SubResource("StyleBoxTexture_peghj")
+NavButton/styles/hover_pressed = SubResource("StyleBoxTexture_bw3ba")
+NavButton/styles/normal = SubResource("StyleBoxTexture_peghj")
+NavButton/styles/pressed = SubResource("StyleBoxTexture_bw3ba")
+Panel/styles/panel = SubResource("StyleBoxTexture_lf5pb")
+PanelContainer/styles/panel = SubResource("StyleBoxTexture_lf5pb")
 PrimaryButton/base_type = &"Button"
 PrimaryButton/colors/font_color = Color(0.09411765, 0.078431375, 0.14509805, 1)
 PrimaryButton/colors/font_disabled_color = Color(0.54509807, 0.60784316, 0.7058824, 1)
@@ -133,15 +185,15 @@ PrimaryButton/colors/font_focus_color = Color(0.09411765, 0.078431375, 0.1450980
 PrimaryButton/colors/font_hover_color = Color(0.09411765, 0.078431375, 0.14509805, 1)
 PrimaryButton/colors/font_hover_pressed_color = Color(0.09411765, 0.078431375, 0.14509805, 1)
 PrimaryButton/colors/font_pressed_color = Color(0.09411765, 0.078431375, 0.14509805, 1)
-PrimaryButton/styles/disabled = SubResource("StyleBoxTexture_8m0ti")
-PrimaryButton/styles/focus = SubResource("StyleBoxEmpty_peghj")
-PrimaryButton/styles/hover = SubResource("StyleBoxTexture_bw3ba")
-PrimaryButton/styles/hover_pressed = SubResource("StyleBoxTexture_lf5pb")
-PrimaryButton/styles/normal = SubResource("StyleBoxTexture_bw3ba")
-PrimaryButton/styles/pressed = SubResource("StyleBoxTexture_lf5pb")
+PrimaryButton/styles/disabled = SubResource("StyleBoxTexture_rot1d")
+PrimaryButton/styles/focus = SubResource("StyleBoxEmpty_vau6o")
+PrimaryButton/styles/hover = SubResource("StyleBoxTexture_q3x62")
+PrimaryButton/styles/hover_pressed = SubResource("StyleBoxTexture_xwnui")
+PrimaryButton/styles/normal = SubResource("StyleBoxTexture_q3x62")
+PrimaryButton/styles/pressed = SubResource("StyleBoxTexture_xwnui")
 ProgressBar/constants/outline_size = 0
-ProgressBar/styles/background = SubResource("StyleBoxFlat_rot1d")
-ProgressBar/styles/fill = SubResource("StyleBoxFlat_vau6o")
+ProgressBar/styles/background = SubResource("StyleBoxFlat_bpp7e")
+ProgressBar/styles/fill = SubResource("StyleBoxFlat_htpop")
 SmallLabel/base_type = &"Label"
 SmallLabel/colors/font_color = Color(0.54509807, 0.60784316, 0.7058824, 1)
 SmallLabel/font_sizes/font_size = 12
