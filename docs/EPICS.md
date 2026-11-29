@@ -81,6 +81,7 @@ The reference backlog. The `/plan-backlog` command turns it into GitHub issues. 
 | E7-3 | Grimoire: grid, silhouettes, monster sheet, visible Thread of Fate | quentin | 5 | C3 |
 | E7-4 | Monster screen: level + awakening | quentin | 3 | E4-4 |
 | E7-6 | Monster screen: relics + talents | quentin | 3 | E4-4, E4-7 |
+| E7-7 | Home and navigation read the unlock rules from the core | quentin | 1 | E4-9 |
 | E7-5 | Team screen: pick 5, bench | quentin | 3 | C3 |
 | E8-2 | Sprite import pipeline to SpriteFrames | quentin | 2 | C2 |
 | E8-3 | Shaders: hit flash, KO dissolve, synergy glow, Hollow palette | quentin | 3 | E2-1, E1-7, E3-5 |
