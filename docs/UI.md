@@ -44,7 +44,7 @@ edge disappears and the label moves down. Text is outlined (4 px titles and butt
 | --- | --- |
 | Panels | `PanelContainer` with `OrnatePanel` (framed, glowing: one focal window), default, or `Card`. |
 | Buttons | `PrimaryButton` (one per screen), default, `ConfirmButton`, `DangerButton`, `GhostButton`, `CardButton` (list rows). |
-| Tab bar | `NavBar`. |
+| Tab bar | `NavBar`: `set_lock`, `set_badge`, `show_notice`. |
 | Badge | `Badge.show_lock()`, `show_new()`, `show_count(n)`. |
 | Currency chip | `CurrencyChip.show_amount(currency, amount)`. |
 | Section header | `SectionHeader.set_title(text)`. |

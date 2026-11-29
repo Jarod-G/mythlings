@@ -58,9 +58,6 @@ custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 theme_type_variation = &"PrimaryButton"
 
-[node name="Separator" type="HSeparator" parent="Layout/Scroll/Cards"]
-layout_mode = 2
-
 [node name="TitanInfo" type="Label" parent="Layout/Scroll/Cards"]
 unique_name_in_owner = true
 layout_mode = 2

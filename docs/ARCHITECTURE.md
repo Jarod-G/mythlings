@@ -107,9 +107,9 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/net/http_transport` | `HTTPRequest` calls for `core/net/`. |
 | `scenes/home/home_screen` | Home: one card per mode, "Play", settings panel with the audio switches. |
 | `scenes/story/dialogue_panel` | Story lines over the screen, one at a time, skippable; `main` plays them around campaign levels. |
-| `scenes/leaderboard/leaderboard_screen` | Top 100 and "my rank" per mode, from the Boss and Well tabs; reads through `ScoreService`. |
+| `scenes/leaderboard/leaderboard_screen` | Top 100 and "my rank" per mode, from the Echo, Titan and Well tabs; reads through `ScoreService`. |
 | `scenes/profile/name_popup` | The player name: from the settings, and offered once after the first campaign win. |
-| `scenes/boss/boss_screen` | Boss tab: the Daily Echo and the Titan of the week with attempts, best score and locks; starts an attempt through `Echo` or `Titan`. |
+| `scenes/boss/boss_screen` | Echo and Titan tabs (one at a time): attempts, best score and locks; starts an attempt through `Echo` or `Titan`. |
 | `scenes/flow/prototype_encounter` | Fixed roster, enemy team and seed of the M1 flow, until encounters come from `data/` (E5-1). |
 | `scenes/placement/placement_screen` | Puts 5 monsters on the 2×3 grid (drag or tap-tap, undo) and hands over the C1 `teams.player`. `placement_board` holds the state, `order_panel` / `order_button` set the pre-combat orders. |
 | `scenes/combat/combat_replay` | Replays a C1 log (x1, x2, x4, skip). `replay_timeline.gd` orders events in time, `combat_unit_view.gd` shows one unit, `unit_motion.gd` moves its monster, `combat_popups.gd` floats names and numbers, `unit_looks.gd` says which pulse with a synergy and which are Hollows. |
@@ -117,7 +117,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/fight/fight_screen` | One fight end to end: `CombatEngine` on a C1 input → replay → result; replays the same input. `fight_demo` runs it with real data. |
 | `scenes/result/result_screen` | Victory, defeat or time up from the C1 `end` event, the gains (`reward_list`) or a defeat hint; next level, edit team, replay and home or map buttons. |
 | `scenes/style_guide/` | Preview of the visual style. |
-| `ui/components/` | `header_banner`, `label_value_row`, `wind_label`, `ui_icons`, `currency_chip`, `badge`, `section_header` (UI kit, `docs/UI.md`), `glossary` terms, `info_button`, `info_tooltip`, `glossary_row` (definitions on a tap), `nav_bar` (bottom tabs), `mode_card`, `monster_portrait` (still portrait or silhouette), `long_press_button`, `number_format` (12.4k), `monster_placeholder` (shape + icon + colour, HP/energy bars), `monster_effects` (combat shader: flash, dissolve, pulse, Hollow), `element_badge`, `monster_sprites` (sprite strips → SpriteFrames, placeholder fallback). |
+| `ui/components/` | `header_banner`, `label_value_row`, `wind_label`, `ui_icons`, `currency_chip`, `badge`, `section_header` (UI kit, `docs/UI.md`), `glossary` terms, `info_button`, `info_tooltip`, `glossary_row` (definitions on a tap), `nav_bar` (seven bottom icon tabs, locks and "!" badges), `mode_card`, `monster_portrait` (still portrait or silhouette), `long_press_button`, `number_format` (12.4k), `monster_placeholder` (shape + icon + colour, HP/energy bars), `monster_effects` (combat shader: flash, dissolve, pulse, Hollow), `element_badge`, `monster_sprites` (sprite strips → SpriteFrames, placeholder fallback). |
 | `ui/themes/` | Palette (`ui_palette.gd`) and the Godot theme built from it. |
 
 ## Tools (`tools/`, owner: quentin)

@@ -355,11 +355,14 @@ ui.name.error_length,Entre 3 et 16 caractères.
 ui.name.error_characters,"Lettres, chiffres, espaces, - et _ seulement."
 ui.name.error_blocked,Ce nom n'est pas autorisé.
 ui.name.error_server,"Le serveur a refusé ce nom, choisissez-en un autre."
-ui.nav.home,Accueil
+ui.nav.home,Aventure
 ui.nav.team,Équipe
 ui.nav.grimoire,Grimoire
 ui.nav.well,Puits
-ui.nav.boss,Boss
+ui.nav.expeditions,Expéditions
+ui.nav.echo,Écho
+ui.nav.titan,Titan
+ui.nav.nothing_to_collect,Rien à récupérer pour l'instant.
 ui.nav.locked_rank,Rang %d
 ui.placement.front,Avant
 ui.placement.back,Arrière

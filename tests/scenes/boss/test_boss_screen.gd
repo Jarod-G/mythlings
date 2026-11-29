@@ -1,5 +1,5 @@
 extends GutTest
-## E6-10: the Boss tab with the Echo and the Titan, then placement and the attempt.
+## E6-10: the Echo and Titan tabs, then placement and the attempt.
 
 const MAIN := "res://scenes/main.tscn"
 const NOW := 1796083200
@@ -40,7 +40,7 @@ func _open(rank := 10, chapter := true, team_size := 5) -> void:
 	add_child_autofree(frame)
 	frame.add_child(_main)
 	await wait_process_frames(2)
-	_main.get_nav_bar().get_tab_button("boss").pressed.emit()
+	_main.show_tab("echo")
 	_screen = _main.get_boss()
 	await wait_process_frames(2)
 
@@ -98,6 +98,7 @@ func test_an_incomplete_team_cannot_fight() -> void:
 func test_a_boss_opens_placement_then_combat_and_back_returns_to_the_tab() -> void:
 	for boss: String in ["echo", "titan"]:
 		await _open()
+		_main.show_tab(boss)
 		_screen.get_fight_button(boss).pressed.emit()
 		var placement: PlacementScreen = _main.get_placement()
 		assert_true(placement.visible, boss)
@@ -130,7 +131,7 @@ func test_a_refused_game_version_is_told_on_home() -> void:
 	assert_false(notice.visible)
 	_scores.outdated.emit()
 	assert_true(notice.visible)
-	_main.show_tab("boss")
+	_main.show_tab("echo")
 	assert_false(notice.visible)
 
 

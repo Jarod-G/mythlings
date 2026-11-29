@@ -3,6 +3,8 @@ extends Control
 ## Today's quests and the login calendar (E5-6), opened from the Home card. `open_day` does the
 ## core's daily work (draw the quests, credit the login); the rest only shows it and claims.
 
+signal back_requested
+
 const COLUMNS := 7
 
 ## Current Unix time in seconds, given by the owner.
@@ -27,6 +29,8 @@ func _ready() -> void:
 	_title.text = tr("ui.mode.quests")
 	_calendar_title.text = tr("ui.dailies.calendar")
 	_grid.columns = COLUMNS
+	%BackButton.text = tr("ui.campaign.back")
+	%BackButton.pressed.connect(func() -> void: back_requested.emit())
 
 
 ## Call once, in the tree.

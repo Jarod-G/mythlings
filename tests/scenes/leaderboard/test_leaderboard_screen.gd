@@ -1,5 +1,5 @@
 extends GutTest
-## E6-3: the leaderboard screen, opened from the Boss and Well tabs.
+## E6-3: the leaderboard screen, opened from the Echo, Titan and Well tabs.
 
 const MAIN := "res://scenes/main.tscn"
 const NOW := 1796083200
@@ -68,7 +68,7 @@ func _open(online_game := true) -> void:
 
 func _from(tab: String) -> LeaderboardScreen:
 	_main.get_nav_bar().get_tab_button(tab).pressed.emit()
-	var source: Control = _main.get_boss() if tab == "boss" else _main.get_well()
+	var source: Control = _main.get_boss() if tab == "echo" else _main.get_well()
 	source.get_leaderboard_button().pressed.emit()
 	await wait_process_frames(3)
 	return _main.get_leaderboard()
@@ -86,9 +86,9 @@ func test_periods_follow_the_game_day() -> void:
 	assert_eq(LeaderboardScreen.period_of("titan_balanced", NOW), Titan.week_of(day))
 
 
-func test_the_boss_tab_opens_the_echo_top_and_my_rank() -> void:
+func test_the_echo_tab_opens_the_echo_top_and_my_rank() -> void:
 	await _open()
-	var screen := await _from("boss")
+	var screen := await _from("echo")
 	assert_true(screen.visible)
 	assert_eq(screen.get_mode(), "echo")
 	var rows := screen.get_row_texts()
@@ -103,7 +103,7 @@ func test_the_boss_tab_opens_the_echo_top_and_my_rank() -> void:
 
 func test_each_mode_asks_its_own_leaderboard() -> void:
 	await _open()
-	var screen := await _from("boss")
+	var screen := await _from("echo")
 	for mode: String in LeaderboardScreen.MODES:
 		_urls.clear()
 		screen.get_mode_button(mode).pressed.emit()
@@ -126,7 +126,7 @@ func test_without_a_score_it_says_so() -> void:
 	_rows = []
 	_mine = null
 	await _open()
-	var screen := await _from("boss")
+	var screen := await _from("echo")
 	assert_eq(screen.get_status_text(), tr("ui.leaderboard.empty"))
 	assert_eq(screen.get_mine_text(), tr("ui.leaderboard.unranked"))
 
@@ -134,20 +134,20 @@ func test_without_a_score_it_says_so() -> void:
 func test_offline_without_cache_or_server() -> void:
 	_online = false
 	await _open()
-	var screen := await _from("boss")
+	var screen := await _from("echo")
 	assert_eq(screen.get_status_text(), tr("ui.leaderboard.unavailable"))
 	assert_eq(screen.get_row_texts().size(), 0)
 	assert_eq(screen.get_mine_text(), "")
 	await _open(false)
-	screen = await _from("boss")
+	screen = await _from("echo")
 	assert_eq(screen.get_status_text(), tr("ui.leaderboard.unavailable"))
 
 
 func test_back_returns_to_the_tab_it_came_from() -> void:
 	await _open()
-	for tab: String in ["boss", "well"]:
+	for tab: String in ["echo", "well"]:
 		var screen := await _from(tab)
-		var source: Control = _main.get_boss() if tab == "boss" else _main.get_well()
+		var source: Control = _main.get_boss() if tab == "echo" else _main.get_well()
 		assert_false(source.visible, tab)
 		_back()
 		assert_false(screen.visible, tab)
@@ -155,6 +155,6 @@ func test_back_returns_to_the_tab_it_came_from() -> void:
 		screen = await _from(tab)
 		screen.get_back_button().pressed.emit()
 		assert_true(source.visible, tab)
-	await _from("boss")
+	await _from("echo")
 	_main.get_nav_bar().get_tab_button("home").pressed.emit()
 	assert_false(_main.get_leaderboard().visible)
