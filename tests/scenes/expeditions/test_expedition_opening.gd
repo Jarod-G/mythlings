@@ -135,6 +135,20 @@ func test_a_save_from_a_newer_game_blocks_without_overwriting() -> void:
 	assert_eq(FileAccess.get_file_as_bytes(PATH), before)
 
 
+func test_a_new_game_starts_with_the_starter_team() -> void:
+	await _open()
+	_main.get_nav_bar().get_tab_button("team").pressed.emit()
+	assert_eq(_main.get_team_screen().get_row_ids().size(), 5)
+	assert_eq(_saved_state().get_monster_ids().size(), 5)
+	assert_eq(_saved_state().get_team().size(), 5)
+
+
+func test_a_player_with_monsters_gets_no_starter_team() -> void:
+	_write_save()
+	await _open()
+	assert_eq(_saved_state().get_monster_ids().size(), 2)
+
+
 func test_a_failed_write_is_shown_to_the_player() -> void:
 	_main = load(MAIN).instantiate()
 	_main.save = GameSave.new(DIR + "/missing_folder/save.dat", "test-key")

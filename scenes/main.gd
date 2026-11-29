@@ -240,6 +240,8 @@ func _open_save() -> void:
 		save = GameSave.new()
 	save.save_failed.connect(_on_save_failed)
 	player = save.open(clock.call())
+	if player:
+		StarterTeam.load_from(DataLoader.new()).grant(player, clock.call())
 
 
 func _on_save_failed() -> void:
