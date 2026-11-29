@@ -41,6 +41,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `awakening.csv` | Cost and stat bonus of each awakening star. |
 | `relic_stats.csv` | Stat bonus of a relic, per stat and plus level. |
 | `economy.csv` | Currencies and economy values. |
+| `kit_values.csv` | Power-budget value of each monster's kit (GDD §7), core-internal. |
 | `i18n/strings.csv` | All player-facing French text (`key,fr`). Shared by both agents. |
 
 ## Display (`scenes/`, `ui/`, owner: quentin)

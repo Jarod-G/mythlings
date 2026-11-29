@@ -73,6 +73,10 @@ const SCHEMAS := {
 		"base_bonus": TYPE_FLOAT,
 		"bonus_per_plus": TYPE_FLOAT,
 	},
+	"kit_values": {
+		"id": TYPE_STRING,
+		"kit_value": TYPE_FLOAT,
+	},
 	"capture": {
 		"id": TYPE_STRING,
 		"chance": TYPE_FLOAT,

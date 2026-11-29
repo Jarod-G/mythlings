@@ -3,3 +3,12 @@ ember_fox_passive_shield,ember_fox_passive,start,shield,,,1.0,0
 ember_fox_ultimate_damage,ember_fox_ultimate,cast,damage,,,1.5,0
 tide_sprite_passive_heal,tide_sprite_passive,attack,heal,,,0.5,0
 tide_sprite_ultimate_heal,tide_sprite_ultimate,cast,heal,,,2.0,0
+granite_ram_passive_taunt,granite_ram_passive,start,taunt,,,0,8
+granite_ram_ultimate_shield,granite_ram_ultimate,cast,shield,,,3.0,0
+lantern_wisp_passive_splash,lantern_wisp_passive,attack,damage,,,0.2,0
+lantern_wisp_ultimate_damage,lantern_wisp_ultimate,cast,damage,,,1.4,0
+moss_toad_passive_drain,moss_toad_passive,attack,energy_drain,,,5,0
+moss_toad_ultimate_damage,moss_toad_ultimate,cast,damage,,,0.8,0
+moss_toad_ultimate_stun,moss_toad_ultimate,cast,stun,,,0,2.0
+storm_hare_passive_strike,storm_hare_passive,attack,damage,,,0.25,0
+storm_hare_ultimate_damage,storm_hare_ultimate,cast,damage,,,2.5,0
