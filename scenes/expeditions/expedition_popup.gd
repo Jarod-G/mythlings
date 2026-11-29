@@ -26,8 +26,9 @@ func _ready() -> void:
 ## `gains` as returned by `Expeditions.pending`.
 func show_gains(gains: Dictionary) -> void:
 	var seconds: int = gains["seconds"]
-	_duration.text = tr("ui.expeditions.duration") \
-			% [seconds / SECONDS_PER_HOUR, seconds % SECONDS_PER_HOUR / 60]
+	var hours := floori(seconds / float(SECONDS_PER_HOUR))
+	var minutes := floori((seconds % SECONDS_PER_HOUR) / 60.0)
+	_duration.text = tr("ui.expeditions.duration") % [hours, minutes]
 	_gold.text = tr("ui.expeditions.gold") % gains["gold"]
 	# Every bench monster brings back the same XP.
 	var xp: Dictionary = gains["xp"]
