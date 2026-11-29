@@ -197,6 +197,14 @@ ui.team.bench,Au banc
 ui.team.bench_hint,Les monstres au banc partent en expédition.
 ui.team.full,Équipe complète : retirez d'abord un monstre.
 ui.team.empty,Aucun monstre capturé pour le moment.
+ui.well.cleared,Franchi
+ui.well.done,Puits franchi
+ui.well.fight,Descendre à l'étage %d
+ui.well.floor,Étage %d
+ui.well.guardian,Gardien : %s
+ui.well.here,Vous êtes ici
+ui.well.need_team,Choisissez %d monstres dans l'onglet Équipe.
+ui.well.reward,%d or · %d éclats de Brume
 monster.scarab_ward.name,Scarabée Solaire
 monster.scarab_ward.description,Il pousse un petit soleil et ne recule jamais.
 monster.scarab_ward.grimoire,"Il roulait l'astre hors de la nuit, chaque matin, sous les chants. Les chants ont cessé ; il continue, de peur que le jour ne vienne plus."

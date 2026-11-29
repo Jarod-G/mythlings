@@ -6,7 +6,8 @@ extends Control
 ## kept, so the team is still there to be changed after a fight.
 ##
 ## For a player with monsters, "Play" opens the campaign map (E5-2): map, level, placement,
-## fight, back going the same way up.
+## fight, back going the same way up. The Well tab (E5-4) goes to placement and fight the same way;
+## after a cleared floor, back from the fight returns to the Well.
 ##
 ## It also opens the saved game (E4-1) and, on opening and on resume, offers to collect what the
 ## expeditions brought back (E4-6).
@@ -16,6 +17,9 @@ const FIGHT_SCENE := preload("res://scenes/fight/fight_screen.tscn")
 const GRIMOIRE_SCENE := preload("res://scenes/grimoire/grimoire_screen.tscn")
 const TEAM_SCENE := preload("res://scenes/team/team_screen.tscn")
 const CAMPAIGN_SCENE := preload("res://scenes/campaign/campaign_screen.tscn")
+const WELL_SCENE := preload("res://scenes/well/well_screen.tscn")
+## `_target` while a Well floor is placed or fought.
+const WELL_TARGET := "well"
 
 ## Leaves the game, swappable in tests.
 var quit_app: Callable = func() -> void: get_tree().quit()
@@ -37,8 +41,11 @@ var _grimoire: GrimoireScreen
 var _team: TeamScreen
 var _campaign_screen: CampaignScreen
 var _campaign: Campaign
-## The campaign level being placed or fought, "" for the prototype fight.
-var _level_id := ""
+## What is being placed or fought: a campaign level id, WELL_TARGET, or "" for the prototype fight.
+var _target := ""
+var _well: WellScreen
+## The Well floor just fought was cleared.
+var _floor_cleared := false
 
 @onready var _home: HomeScreen = %Home
 @onready var _soon: Control = %Soon
@@ -96,7 +103,7 @@ func show_home() -> void:
 	show_tab("home")
 
 
-## Shows a tab of the navigation bar. Home, Team and the Grimoire have their screen so far.
+## Shows a tab of the navigation bar. The Boss tab has no screen yet.
 func show_tab(tab: String) -> void:
 	_close_fight()
 	if _placement:
@@ -106,7 +113,11 @@ func show_tab(tab: String) -> void:
 	_refresh_progress()
 	_home.close_settings()
 	_home.visible = tab == "home"
-	_soon.visible = not tab in ["home", "team", "grimoire"]
+	_soon.visible = not tab in ["home", "team", "grimoire", "well"]
+	if tab == "well":
+		_open_well()
+	elif _well:
+		_well.hide()
 	if tab == "team":
 		_open_team()
 	elif _team:
@@ -151,16 +162,23 @@ func show_campaign() -> void:
 
 ## The prototype fight of M1: fixed roster and enemies. Coming back keeps the board.
 func show_placement() -> void:
-	var keep := _placement != null and _level_id == ""
-	_level_id = ""
+	var keep := _placement != null and _target == ""
+	_target = ""
 	_open_placement(PrototypeEncounter.roster(), keep)
 
 
 ## Placement of the saved team for a campaign level; coming back from its fight keeps the board.
 func show_level_placement(level_id: String) -> void:
-	var keep := _level_id == level_id and _fight != null
-	_level_id = level_id
+	var keep := _target == level_id and _fight != null
+	_target = level_id
 	_open_placement(_campaign_screen.team_roster(), keep)
+
+
+## Placement of the saved team for the current Well floor; coming back from a defeat keeps the board.
+func show_well_placement() -> void:
+	var keep := _target == WELL_TARGET and _fight != null
+	_target = WELL_TARGET
+	_open_placement(_well.team_roster(), keep)
 
 
 ## Fights `team` (C1 `teams.player` units) against the prototype enemy team.
@@ -199,7 +217,9 @@ func go_back() -> void:
 	elif _placement and _placement.visible:
 		if _placement.get_selected() >= 0:
 			_placement.deselect()
-		elif _level_id != "":
+		elif _target == WELL_TARGET:
+			show_tab("well")
+		elif _target != "":
 			_leave_level_placement()
 		else:
 			show_home()
@@ -211,7 +231,7 @@ func go_back() -> void:
 	elif _grimoire and _grimoire.visible and _grimoire.is_sheet_open():
 		_grimoire.go_back()
 	elif _soon.visible or (_team and _team.visible) \
-			or (_grimoire and _grimoire.visible):
+			or (_grimoire and _grimoire.visible) or (_well and _well.visible):
 		show_home()
 	elif _home.is_settings_open():
 		_home.close_settings()
@@ -234,6 +254,11 @@ func get_nav_bar() -> NavBar:
 ## The campaign map, or null before the first visit.
 func get_campaign() -> CampaignScreen:
 	return _campaign_screen
+
+
+## The Well, or null before the first visit.
+func get_well() -> WellScreen:
+	return _well
 
 
 ## The team screen, or null before the first visit.
@@ -336,6 +361,20 @@ func _open_team() -> void:
 	_team.show()
 
 
+func _open_well() -> void:
+	if _well == null:
+		_well = WELL_SCENE.instantiate()
+		add_child(_well)
+		move_child(_well, _soon.get_index())
+		_well.offset_bottom = _soon.offset_bottom
+		_well.clock = clock
+		_well.setup(DataLoader.new())
+		_well.fight_requested.connect(show_well_placement)
+		_audio.attach_buttons(_well)
+	_well.show()
+	_well.show_state(player)
+
+
 ## Places `roster` on a new board, or shows the board as it was when `keep`.
 func _open_placement(roster: Array[Dictionary], keep: bool) -> void:
 	_close_fight()
@@ -354,10 +393,19 @@ func _open_placement(roster: Array[Dictionary], keep: bool) -> void:
 
 
 func _on_team_confirmed(team: Array[Dictionary]) -> void:
-	if _level_id == "":
+	if _target == "":
 		start_fight(team)
 		return
-	var result := _campaign_screen.fight(_level_id, team)
+	if _target == WELL_TARGET:
+		var floor_result := _well.fight(team)
+		if floor_result["errors"].is_empty():
+			_floor_cleared = floor_result["won"]
+			_show_fight(floor_result["input"])
+		else:
+			push_warning("well: %s" % "; ".join(floor_result["errors"]))
+			show_tab("well")
+		return
+	var result := _campaign_screen.fight(_target, team)
 	if result["errors"].is_empty():
 		_show_fight(result["input"])
 	else:
@@ -381,15 +429,19 @@ func _show_fight(input: Dictionary) -> void:
 
 ## From a fight back to its placement.
 func _edit_team() -> void:
-	if _level_id == "":
+	if _target == "":
 		show_placement()
+	elif _target != WELL_TARGET:
+		show_level_placement(_target)
+	elif _floor_cleared:
+		show_tab("well")
 	else:
-		show_level_placement(_level_id)
+		show_well_placement()
 
 
 ## From a level's placement back to the map, its panel open.
 func _leave_level_placement() -> void:
-	var level_id := _level_id
+	var level_id := _target
 	show_campaign()
 	_campaign_screen.show_region(_campaign.level(level_id)["region"])
 	_campaign_screen.open_level(level_id)
@@ -400,6 +452,8 @@ func _hide_tabs() -> void:
 		_team.hide()
 	if _grimoire:
 		_grimoire.hide()
+	if _well:
+		_well.hide()
 	_home.hide()
 	_soon.hide()
 	_nav.hide()

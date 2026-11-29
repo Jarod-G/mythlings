@@ -148,6 +148,14 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | `team_power` = sum of the power budgets without kits at level, stars and relics; talents excluded. An attempt counts once simulated; a day earlier than the last attempt is refused. | #44 |
 | Pending #157 (in data): 20 essences per attempt whatever the score; bosses level 20, 60000 HP, 220 ATK, 200 DEF, 60 SPD. | #44 |
 
+## Well screen
+
+| Decision | Source |
+| --- | --- |
+| The Well tab lists floors from 1 at the top, scrolled to the current one; the lock before rank 5 is the greyed tab with its condition. | #34 |
+| A floor's placement starts from the saved team and is not saved as the team; fewer than 5 monsters cannot start. | #34 |
+| After a cleared floor, the result screen's "Modifier l'équipe" and back return to the Well; after a defeat, to the placement as it was. | #34 |
+
 ## Placement
 
 | Decision | Source |
