@@ -4,6 +4,9 @@ extends PanelContainer
 ## role, skills (held to read them), Grimoire text and Thread of Fate. A monster not owned yet
 ## keeps its stats, skills and text hidden. Every value comes from the core.
 
+## The player asked for the progression screen of an owned monster.
+signal upgrade_requested(monster_id: String)
+
 const LEVEL_GROWTH_ID := "stat_growth_per_level"
 const STATS: Array[String] = ["hp", "atk", "def", "spd"]
 
@@ -11,6 +14,7 @@ var _upgrades: Upgrades
 var _talents: Talents
 var _capture: CaptureRules
 var _level_growth := 0.0
+var _monster_id := ""
 
 @onready var _name: Label = %Name
 @onready var _portrait: MonsterPortrait = %Portrait
@@ -25,6 +29,7 @@ var _level_growth := 0.0
 @onready var _thread_bar: ProgressBar = %ThreadBar
 @onready var _thread_hint: Label = %ThreadHint
 @onready var _close_button: Button = %CloseButton
+@onready var _upgrade_button: Button = %UpgradeButton
 @onready var _passive: LongPressButton = %Passive
 @onready var _ultimate: LongPressButton = %Ultimate
 
@@ -32,6 +37,8 @@ var _level_growth := 0.0
 func _ready() -> void:
 	_close_button.text = tr("ui.grimoire.close")
 	_close_button.pressed.connect(hide)
+	_upgrade_button.text = tr("ui.grimoire.upgrade")
+	_upgrade_button.pressed.connect(func() -> void: upgrade_requested.emit(_monster_id))
 	for button: LongPressButton in [_passive, _ultimate]:
 		button.long_pressed.connect(_show_skill_detail.bind(button))
 		button.tapped.connect(func() -> void: _detail.text = tr("ui.grimoire.skill_hint"))
@@ -48,6 +55,8 @@ func setup(loader: DataLoader) -> void:
 func show_monster(definition: MonsterDef, state: PlayerState) -> void:
 	var id := definition.id
 	var owned := state.owns(id)
+	_monster_id = id
+	_upgrade_button.visible = owned
 	_name.text = tr("monster.%s.name" % id)
 	_portrait.show_monster(id, definition.element, owned)
 	_badge.element_id = definition.element
@@ -118,6 +127,10 @@ func get_ultimate_button() -> LongPressButton:
 
 func are_skills_shown() -> bool:
 	return _skills.visible
+
+
+func get_upgrade_button() -> Button:
+	return _upgrade_button
 
 
 func get_close_button() -> Button:

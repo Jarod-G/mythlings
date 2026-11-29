@@ -162,6 +162,14 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | A newcomer takes the first free cell (front row first, left to right); monsters that stay keep their cell and orders. A sixth pick is refused with a message. | #70 |
 | Monsters are listed by level (highest first), then id, so rows do not move on a tap. | #70 |
 
+## Monster screen
+
+| Decision | Source |
+| --- | --- |
+| The progression screen opens from "Faire évoluer" on the Grimoire sheet of an owned monster. | #38 |
+| Level up and awakening are confirmed by a long press; a short tap only says so. An action the core would refuse is disabled; each shows owned / cost. | #38 |
+| Until the server config gives the weeks since launch (E6-4), the level cap is that of week 0. | #38 |
+
 ## Leaderboards
 
 | Decision | Source |

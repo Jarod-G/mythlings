@@ -88,6 +88,7 @@ ui.grimoire.blank_page,Cette page est encore vierge.
 ui.grimoire.thread,Fil du Destin : %d / %d
 ui.grimoire.thread_hint,Capture assurée à la victoire n° %d.
 ui.grimoire.guardian_only,Seulement chez les Gardiens.
+ui.grimoire.upgrade,Faire évoluer
 ui.grimoire.close,Fermer
 ui.home.play,Jouer
 ui.home.settings,Réglages
@@ -103,6 +104,19 @@ ui.mode.quests,Quêtes du jour
 ui.mode.echo,Écho du jour
 ui.mode.titan,Titan
 ui.mode.well,Puits de l'Oubli
+ui.monster.level,Niveau %d / %d
+ui.monster.level_up,Monter de niveau
+ui.monster.level_max,Niveau maximum pour le moment.
+ui.monster.xp,XP
+ui.monster.gold,Or
+ui.monster.stars,Éveil %d / %d
+ui.monster.awaken,Éveiller
+ui.monster.stars_max,Éveil maximal.
+ui.monster.fragments,Fragments
+ui.monster.essences,Essences %s
+ui.monster.hold,Maintenez un bouton pour valider.
+ui.monster.done,C'est fait !
+ui.monster.back,Retour
 ui.nav.home,Accueil
 ui.nav.team,Équipe
 ui.nav.grimoire,Grimoire

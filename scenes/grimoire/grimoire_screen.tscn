@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scenes/grimoire/grimoire_screen.gd" id="1_screen"]
 [ext_resource type="PackedScene" path="res://scenes/grimoire/monster_sheet.tscn" id="2_sheet"]
+[ext_resource type="PackedScene" path="res://scenes/monster/monster_screen.tscn" id="3_upgrade"]
 
 [node name="GrimoireScreen" type="Control"]
 layout_mode = 3
@@ -49,6 +50,11 @@ theme_override_constants/h_separation = 8
 theme_override_constants/v_separation = 8
 
 [node name="Sheet" parent="." instance=ExtResource("2_sheet")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[node name="Upgrade" parent="." instance=ExtResource("3_upgrade")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1

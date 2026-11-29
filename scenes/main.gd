@@ -173,7 +173,7 @@ func go_back() -> void:
 		else:
 			show_home()
 	elif _grimoire and _grimoire.visible and _grimoire.is_sheet_open():
-		_grimoire.close_sheet()
+		_grimoire.go_back()
 	elif _soon.visible or (_team and _team.visible) \
 			or (_grimoire and _grimoire.visible):
 		show_home()
@@ -271,6 +271,7 @@ func _open_grimoire() -> void:
 		# Under the navigation bar and above nothing else of this scene.
 		move_child(_grimoire, _soon.get_index())
 		_grimoire.offset_bottom = _soon.offset_bottom
+		_grimoire.clock = clock
 		_grimoire.setup(DataLoader.new())
 		_audio.attach_buttons(_grimoire)
 	_grimoire.show_state(player)
