@@ -5,6 +5,8 @@ extends Control
 ## from the core's `UnlockRules`.
 
 signal play_requested
+## The player tapped the open card of the daily quests.
+signal quests_requested
 
 ## The modes shown, in card order.
 const MODES: Array[String] = ["campaign", "expeditions", "quests", "echo", "titan", "well"]
@@ -30,6 +32,7 @@ func _ready() -> void:
 		var card := ModeCard.new()
 		_cards_box.add_child(card)
 		_cards[mode] = card
+	_cards["quests"].tapped.connect(func() -> void: quests_requested.emit())
 	close_settings()
 
 
@@ -45,6 +48,8 @@ func show_progress(rank: int, chapters_done: int) -> void:
 		var status := ""
 		if locked:
 			status = "%s\n%s" % [tr("ui.home.locked"), _condition(mode)]
+		elif mode == "quests":
+			status = tr("ui.home.see_quests")
 		elif mode in ["campaign", "expeditions"]:
 			status = tr("ui.home.open")
 		else:
