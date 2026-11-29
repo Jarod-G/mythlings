@@ -409,6 +409,16 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | The sound, music and vibration switches sit behind a "Réglages" button on Home. | #36 |
 | Unlock thresholds are in `mode_unlocks.csv` (`UnlockRules`); an unlisted mode stays locked. Completed chapters are not stored on their own: `Campaign.chapters_done` derives them from the level stars of C3 v2. | #122; #27 |
 
+## Navigation bar
+
+| Decision | Source |
+| --- | --- |
+| Seven icon tabs: Équipe, Grimoire, Expéditions, Aventure (Home, raised), Puits, Écho, Titan; only the current one is named, under it. The Boss tab is split into Écho and Titan (replaces the single tab of #36 and #55). | Human, #219 |
+| A locked tab shows a padlock and tells its condition above the bar for 2.5 s. | #219 |
+| Expéditions opens no screen: it shows the gains panel over the current one, or says there is nothing to collect. | #219 |
+| "!" badges: expedition gains, a quest to claim (on Aventure), monsters new since the last Grimoire visit (or launch, not saved), Echo and Titan attempts left. | #219 |
+| Screens opened from the bar fade in over 0.15 s; Quests gets the same "Retour" button as the other sub-screens. | #219 |
+
 ## Grimoire
 
 | Decision | Source |

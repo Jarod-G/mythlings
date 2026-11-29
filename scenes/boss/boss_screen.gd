@@ -1,7 +1,7 @@
 class_name BossScreen
 extends Control
-## The Boss tab (E6-10): one card for the Daily Echo and one for the Titan of the week, each with
-## its attempts, best score and lock. A card's button asks for an attempt: the owner shows
+## The Echo and Titan tabs (E6-10, E10-8): one screen showing the card of one boss at a time, the
+## Daily Echo or the Titan of the week, with its attempts, best score and lock. A card's button asks for an attempt: the owner shows
 ## placement, then `fight` lets the core `Echo` or `Titan` fight it.
 
 ## The player wants to place a team against `boss` (ECHO or TITAN).
@@ -22,6 +22,8 @@ var _state: PlayerState
 var _cards := {}  # boss -> {"info": Label, "button": Button}
 ## A rank reward is being claimed: no Titan fight before it is.
 var _claiming := false
+## The boss shown.
+var _shown := ECHO
 var _rewards := PackedStringArray()
 
 @onready var _title: Label = %Title
@@ -29,7 +31,6 @@ var _rewards := PackedStringArray()
 
 
 func _ready() -> void:
-	_title.text = tr("ui.nav.boss")
 	%LeaderboardButton.text = tr("ui.leaderboard.open")
 	%LeaderboardButton.pressed.connect(func() -> void: leaderboard_requested.emit())
 	_cards = {ECHO: {"info": %EchoInfo, "button": %EchoButton},
@@ -37,6 +38,26 @@ func _ready() -> void:
 	for boss: String in _cards:
 		var button: Button = _cards[boss]["button"]
 		button.pressed.connect(func() -> void: fight_requested.emit(boss))
+	show_boss(_shown)
+
+
+## Shows the card of `boss` (ECHO or TITAN) only.
+func show_boss(boss: String) -> void:
+	_shown = boss
+	_title.text = tr("ui.mode.%s" % boss)
+	for other: String in _cards:
+		_cards[other]["info"].visible = other == boss
+		_cards[other]["button"].visible = other == boss
+	_show_rewards_label()
+
+
+func get_boss_shown() -> String:
+	return _shown
+
+
+## The rank rewards belong to the Titan.
+func _show_rewards_label() -> void:
+	%Rewards.visible = _shown == TITAN and not _rewards.is_empty()
 
 
 ## Call once, in the tree.
@@ -56,7 +77,7 @@ func show_state(state: PlayerState) -> void:
 	_show_card(TITAN, _titan_text(day), not _claiming and _titan.is_open(state)
 			and _titan.attempts_left(state, day) > 0 and complete)
 	%Rewards.text = "\n".join(_rewards)
-	%Rewards.visible = not _rewards.is_empty()
+	_show_rewards_label()
 	_hint.text = "" if complete else (tr("ui.well.need_team")
 			% CombatLogValidator.PLAYER_TEAM_SIZE)
 	_hint.visible = not complete
@@ -131,7 +152,7 @@ func _show_card(boss: String, text: String, can_fight: bool) -> void:
 
 
 func _echo_text(day: String) -> String:
-	var lines: PackedStringArray = [tr("ui.mode.echo")]
+	var lines := PackedStringArray()
 	if not _echo.is_open(_state):
 		lines.append(tr("ui.nav.locked_rank") % _unlocks.required_rank(ECHO))
 		return "\n".join(lines)
@@ -144,7 +165,7 @@ func _echo_text(day: String) -> String:
 
 
 func _titan_text(day: String) -> String:
-	var lines: PackedStringArray = [tr("ui.mode.titan")]
+	var lines := PackedStringArray()
 	if not _titan.is_open(_state):
 		lines.append(tr("ui.boss.locked_chapter") % _unlocks.required_chapter(TITAN))
 		return "\n".join(lines)

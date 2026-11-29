@@ -29,7 +29,7 @@ color = Color(0.109804, 0.0901961, 0.0784314, 1)
 [node name="Home" parent="." instance=ExtResource("2_home")]
 unique_name_in_owner = true
 layout_mode = 1
-offset_bottom = -72.0
+offset_bottom = -86.0
 
 [node name="Soon" type="Control" parent="."]
 unique_name_in_owner = true
@@ -38,7 +38,7 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_bottom = -72.0
+offset_bottom = -86.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -53,17 +53,17 @@ grow_vertical = 2
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="NavBar" type="HBoxContainer" parent="."]
+[node name="NavBar" type="Control" parent="."]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 4.0
-offset_top = -64.0
-offset_right = -4.0
-offset_bottom = -4.0
+offset_left = 2.0
+offset_top = -82.0
+offset_right = -2.0
+offset_bottom = -2.0
 grow_horizontal = 2
 grow_vertical = 0
 script = ExtResource("4_nav")

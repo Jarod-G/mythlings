@@ -79,8 +79,9 @@ func test_guardians_show_their_rewards() -> void:
 func test_locked_before_rank_5_with_the_condition() -> void:
 	await _open(0, 30, 5, 4)
 	var tab: Button = _main.get_nav_bar().get_tab_button("well")
-	assert_true(tab.disabled)
-	assert_string_contains(tab.text, "Rang 5")
+	tab.pressed.emit()
+	assert_true(_main.get_nav_bar().is_locked("well"))
+	assert_string_contains(_main.get_nav_bar().get_notice_text(), "Rang de Conteur 5")
 
 
 func test_an_incomplete_team_cannot_start() -> void:

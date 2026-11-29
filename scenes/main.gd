@@ -8,7 +8,8 @@ extends Control
 ## For a player with monsters, "Play" opens the campaign map (E5-2): map, level, placement,
 ## fight, back going the same way up. The Well tab (E5-4) goes to placement and fight the same way;
 ## after a cleared floor, back from the fight returns to the Well.
-## The Boss tab (E6-10) goes to placement and fight too; after an attempt, back returns to it.
+## The Echo and Titan tabs (E6-10) go to placement and fight too; after an attempt, back returns
+## to them. The expeditions tab only offers the gains, over the current screen (E10-8).
 ## A campaign level not yet won opens with its story lines, and its first win is followed by more
 ## once the fight is left (E5-9).
 ## The result of a won level offers the next level and the map (E5-10).
@@ -33,6 +34,8 @@ const DIALOGUE_SCENE := preload("res://scenes/story/dialogue_panel.tscn")
 const DAILIES_SCENE := preload("res://scenes/dailies/dailies_screen.tscn")
 ## Export feature the CI gives to its test builds.
 const TEST_BUILD_FEATURE := "test_build"
+## The short fade of a screen opened from the navigation bar.
+const FADE_SECONDS := 0.15
 ## How often waiting scores are tried again, which also catches the network coming back.
 const SCORE_FLUSH_SECONDS := 30.0
 ## `_target` while a Well floor is placed or fought.
@@ -68,6 +71,11 @@ var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system()
 var _placement: PlacementScreen
 var _fight: FightScreen
 var _expeditions: Expeditions
+var _echo: Echo
+var _titan: Titan
+var _quest_rules: Dailies
+## The monsters owned at the last visit of the Grimoire (or at launch): a new one gets a dot.
+var _seen_monsters := PackedStringArray()
 var _catalog: MonsterCatalog
 var _unlocks: UnlockRules
 ## The time the shown expedition gains were computed at: collecting gives exactly those.
@@ -104,7 +112,6 @@ var _floor_cleared := false
 
 @onready var _home: HomeScreen = %Home
 @onready var _soon: Control = %Soon
-@onready var _soon_label: Label = %SoonLabel
 @onready var _nav: NavBar = %NavBar
 @onready var _expedition_popup: ExpeditionPopup = %ExpeditionPopup
 @onready var _save_warning: Label = %SaveWarning
@@ -140,12 +147,16 @@ func _ready() -> void:
 	_campaign = Campaign.load_from(loader)
 	_reward_summary = RewardSummary.load_from(loader)
 	_dialogues = Dialogues.load_from(loader)
+	_echo = Echo.load_from(loader)
+	_titan = Titan.load_from(loader)
+	_quest_rules = Dailies.load_from(loader)
+	_seen_monsters = player.get_monster_ids()
 	_dialogue = DIALOGUE_SCENE.instantiate()
 	add_child(_dialogue)
 	_home.setup(_unlocks)
 	_home.play_requested.connect(play)
 	_home.quests_requested.connect(show_dailies)
-	_nav.tab_selected.connect(show_tab)
+	_nav.tab_selected.connect(_on_tab_selected)
 	_expedition_popup.collect_requested.connect(collect_expeditions)
 	_audio.attach_buttons(self)
 	%UpdatePopup.download_requested.connect(func(url: String) -> void: open_url.call(url))
@@ -185,8 +196,9 @@ func show_home() -> void:
 	show_tab("home")
 
 
-## Shows a tab of the navigation bar.
+## Shows a tab of the navigation bar (any of `NavBar.TABS` but "expeditions").
 func show_tab(tab: String) -> void:
+	var changed := tab != _nav.get_current()
 	_close_fight()
 	if _placement:
 		_placement.hide()
@@ -201,9 +213,8 @@ func show_tab(tab: String) -> void:
 	_home.visible = tab == "home"
 	if tab != "home":
 		%ScoresOutdated.hide()
-	_soon.visible = not tab in ["home", "team", "grimoire", "well", "boss"]
-	if tab == "boss":
-		_open_boss()
+	if tab in [BossScreen.ECHO, BossScreen.TITAN]:
+		_open_boss(tab)
 	elif _boss:
 		_boss.hide()
 	if tab == "well":
@@ -216,11 +227,15 @@ func show_tab(tab: String) -> void:
 		_team.hide()
 	if tab == "grimoire":
 		_open_grimoire()
+		_seen_monsters = player.get_monster_ids()
 	elif _grimoire:
 		_grimoire.hide()
-	_soon_label.text = "%s\n%s" % [tr("ui.nav.%s" % tab), tr("ui.home.soon")]
 	_nav.set_current(tab)
 	_nav.show()
+	_refresh_badges()
+	if changed:
+		_fade_in({"home": _home, "team": _team, "grimoire": _grimoire, "well": _well,
+				"echo": _boss, "titan": _boss}[tab])
 	_show_update()
 	if tab == "home":
 		_offer_name()
@@ -269,10 +284,10 @@ func show_dailies() -> void:
 ## The leaderboard of `mode`, over the tab `from`, under the navigation bar.
 func show_leaderboard(mode: String, from: String) -> void:
 	show_tab(from)
-	if from == "boss":
-		_boss.hide()
-	else:
+	if from == "well":
 		_well.hide()
+	else:
+		_boss.hide()
 	_leaderboard_tab = from
 	if _leaderboard == null:
 		_leaderboard = LEADERBOARD_SCENE.instantiate()
@@ -330,6 +345,7 @@ func _start_day() -> void:
 	_open_day()
 	if _home.visible:
 		offer_expeditions()
+	_refresh_badges()
 	_claim_ranks()
 
 
@@ -373,6 +389,7 @@ func collect_expeditions() -> void:
 	_expedition_popup.hide()
 	_save_together(func() -> void: _expeditions.collect(player, _catalog, _gains_time))
 	_refresh_progress()
+	_refresh_badges()
 
 
 ## One screen up: what Android back does. On the expedition panel it collects, like its button.
@@ -397,7 +414,7 @@ func go_back() -> void:
 		elif _target == WELL_TARGET:
 			show_tab("well")
 		elif _is_boss_target():
-			show_tab("boss")
+			show_tab(_target)
 		elif _target != "":
 			_leave_level_placement()
 		else:
@@ -411,7 +428,7 @@ func go_back() -> void:
 		show_tab(_leaderboard_tab)
 	elif _grimoire and _grimoire.visible and _grimoire.is_sheet_open():
 		_grimoire.go_back()
-	elif (_dailies and _dailies.visible) or _soon.visible or (_team and _team.visible) \
+	elif (_dailies and _dailies.visible) or (_team and _team.visible) \
 			or (_grimoire and _grimoire.visible) or (_well and _well.visible) \
 			or (_boss and _boss.visible):
 		show_home()
@@ -652,13 +669,53 @@ func _refresh_progress() -> void:
 	var rank := player.get_storyteller_rank()
 	var chapters_done := _campaign.chapters_done(player)
 	_home.show_progress(rank, chapters_done)
-	# The Boss tab holds both bosses: it opens with the first of them.
-	var boss_open := _unlocks.is_unlocked("echo", rank, chapters_done) \
-			or _unlocks.is_unlocked("titan", rank, chapters_done)
-	_nav.set_lock("well", "" if _unlocks.is_unlocked("well", rank, chapters_done)
-			else tr("ui.nav.locked_rank") % _unlocks.required_rank("well"))
-	_nav.set_lock("boss", "" if boss_open
-			else tr("ui.nav.locked_rank") % _unlocks.required_rank("echo"))
+	for mode: String in ["well", BossScreen.ECHO, BossScreen.TITAN]:
+		_nav.set_lock(mode, "" if _unlocks.is_unlocked(mode, rank, chapters_done)
+				else _lock_condition(mode))
+
+
+func _lock_condition(mode: String) -> String:
+	if _unlocks.required_chapter(mode) > 0:
+		return tr("ui.home.locked_chapter") % _unlocks.required_chapter(mode)
+	return tr("ui.home.locked_rank") % _unlocks.required_rank(mode)
+
+
+## The expeditions tab opens no screen: it offers the gains, or says there are none.
+func _on_tab_selected(tab: String) -> void:
+	if tab != "expeditions":
+		show_tab(tab)
+		return
+	offer_expeditions()
+	if not _expedition_popup.visible:
+		_nav.show_notice(tr("ui.nav.nothing_to_collect"))
+	_refresh_badges()
+
+
+## The "!" of the bar: claimable gains and quests, new monsters, boss attempts left.
+func _refresh_badges() -> void:
+	var now: int = clock.call()
+	var day := GameDay.of(now)
+	_nav.set_badge("expeditions",
+			not Expeditions.is_nothing(_expeditions.pending(player, _catalog, now)))
+	_nav.set_badge("home", _has_claimable_quest(day))
+	_nav.set_badge("grimoire", Array(player.get_monster_ids()).any(
+			func(id: String) -> bool: return not id in _seen_monsters))
+	_nav.set_badge(BossScreen.ECHO,
+			_echo.is_open(player) and _echo.attempts_left(player, day) > 0)
+	_nav.set_badge(BossScreen.TITAN,
+			_titan.is_open(player) and _titan.attempts_left(player, day) > 0)
+
+
+func _has_claimable_quest(day: String) -> bool:
+	var dailies := player.get_dailies()
+	return dailies["day"] == day and dailies["quests"].any(func(entry: Dictionary) -> bool:
+		var row := _quest_rules.quest(entry["id"])
+		return not entry["claimed"] and not row.is_empty() and entry["progress"] >= row["goal"])
+
+
+func _fade_in(screen: Control) -> void:
+	screen.modulate.a = 0.0
+	screen.create_tween().tween_property(screen, "modulate:a", 1.0, FADE_SECONDS)
 
 
 func _open_grimoire() -> void:
@@ -719,7 +776,7 @@ func _is_boss_target() -> bool:
 	return _target in [BossScreen.ECHO, BossScreen.TITAN]
 
 
-func _open_boss() -> void:
+func _open_boss(boss: String) -> void:
 	if _boss == null:
 		_boss = BOSS_SCENE.instantiate()
 		add_child(_boss)
@@ -728,9 +785,12 @@ func _open_boss() -> void:
 		_boss.clock = clock
 		_boss.setup(DataLoader.new())
 		_boss.fight_requested.connect(show_boss_placement)
-		_boss.leaderboard_requested.connect(show_leaderboard.bind("echo", "boss"))
+		_boss.leaderboard_requested.connect(func() -> void:
+			var shown := _boss.get_boss_shown()
+			show_leaderboard("echo" if shown == BossScreen.ECHO else "titan_free", shown))
 		_boss.set_claiming(_claiming_ranks)
 		_audio.attach_buttons(_boss)
+	_boss.show_boss(boss)
 	_boss.show()
 	_boss.show_state(player)
 	if not _unshown_ranks.is_empty():
@@ -749,6 +809,7 @@ func _open_day() -> void:
 		_dailies.offset_bottom = _soon.offset_bottom
 		_dailies.clock = clock
 		_dailies.setup(DataLoader.new())
+		_dailies.back_requested.connect(show_home)
 		_audio.attach_buttons(_dailies)
 	_save_together(func() -> void: _dailies.open_day(player))
 	_dailies.show_state(player)
@@ -799,7 +860,7 @@ func _on_team_confirmed(team: Array[Dictionary]) -> void:
 			_show_rewards(before, attempt)
 		else:
 			push_warning("%s: %s" % [_target, "; ".join(attempt["errors"])])
-			show_tab("boss")
+			show_tab(_target)
 		return
 	var unwon := player.get_level_stars(_target) == 0
 	var result := _campaign_screen.fight(_target, team)
@@ -868,7 +929,7 @@ func _edit_team() -> void:
 	if _target == "":
 		show_placement()
 	elif _is_boss_target():
-		show_tab("boss")
+		show_tab(_target)
 	elif _target != WELL_TARGET:
 		show_level_placement(_target)
 	elif _floor_cleared:
@@ -899,7 +960,6 @@ func _hide_tabs() -> void:
 	if _dailies:
 		_dailies.hide()
 	_home.hide()
-	_soon.hide()
 	_nav.hide()
 
 

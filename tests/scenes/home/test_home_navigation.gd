@@ -1,5 +1,5 @@
 extends GutTest
-## E7-2: bottom bar with 5 tabs, one card per mode, locked modes with their condition.
+## E7-2, E10-8: bottom bar with 7 tabs, one card per mode, locked modes with their condition.
 
 const MAIN := "res://scenes/main.tscn"
 const NOW := 1796083200
@@ -12,14 +12,19 @@ func before_each() -> void:
 	_quits = 0
 
 
-func _open(rank := 1, chapters := 0) -> void:
+## `bench` monsters are owned but in no team.
+func _open(rank := 1, chapters := 0, bench: Array[String] = []) -> void:
 	var data := PlayerState.new_game(NOW).to_dict()
+	for id in bench:
+		data["monsters"][id] = {"level": 1, "xp": 0, "stars": 0, "relics": [null, null],
+				"talents": [null, null, null], "obtained_at": NOW}
 	data["storyteller"]["rank"] = rank
 	# A chapter is finished when the last level of its region is won.
 	for i in chapters:
 		data["campaign"]["stars"][["dunes_20", "archipelago_20"][i]] = 1
 	_main = load(MAIN).instantiate()
 	_main.player = PlayerState.from_dict(data)
+	_main.clock = func() -> int: return NOW
 	_main.quit_app = func() -> void: _quits += 1
 	var frame := Control.new()
 	frame.size = Vector2(360, 640)
@@ -40,14 +45,19 @@ func _back() -> void:
 	_main.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 
 
-func test_five_tabs_at_the_bottom() -> void:
+func test_seven_tabs_at_the_bottom_adventure_raised_in_the_middle() -> void:
 	await _open()
-	var names := []
+	var nav: NavBar = _main.get_nav_bar()
+	assert_eq(NavBar.TABS, ["team", "grimoire", "expeditions", "home", "well", "echo",
+			"titan"] as Array[String])
 	for tab in NavBar.TABS:
-		names.append(_tab(tab).text.get_slice("\n", 0))
-	assert_eq(names, ["Accueil", "Équipe", "Grimoire", "Puits", "Boss"])
-	assert_eq(_main.get_nav_bar().get_current(), "home")
-	assert_gt(_main.get_nav_bar().get_global_rect().position.y, 640.0 * 0.8)
+		assert_not_null(_tab(tab).icon, tab)
+		if tab != "home":
+			assert_gt(_tab("home").size.y, _tab(tab).size.y, tab)
+			assert_gte(_tab(tab).size.y, 56.0, tab)
+	assert_eq(nav.get_current(), "home")
+	assert_eq(nav.get_caption(), "Aventure")
+	assert_gt(nav.get_global_rect().position.y, 640.0 * 0.8)
 
 
 func test_one_card_per_mode() -> void:
@@ -68,10 +78,15 @@ func test_a_new_player_sees_what_is_locked_and_why() -> void:
 	for mode: String in conditions:
 		assert_true(_card(mode).is_locked(), mode)
 		assert_eq(_card(mode).get_status(), "Verrouillé\n" + conditions[mode], mode)
-	assert_true(_tab("well").disabled)
-	assert_eq(_tab("well").text, "Puits\nRang 5")
-	assert_true(_tab("boss").disabled)
-	assert_eq(_tab("boss").text, "Boss\nRang 10")
+	var nav: NavBar = _main.get_nav_bar()
+	for tab: String in ["well", "echo", "titan"]:
+		assert_true(nav.is_locked(tab), tab)
+		assert_eq(_tab(tab).icon, UiIcons.texture("lock", 24), tab)
+		_tab(tab).pressed.emit()
+		assert_eq(nav.get_notice_text(), conditions[tab], tab)
+		assert_true(_main.is_home_shown(), tab)
+		assert_eq(nav.get_current(), "home", tab)
+		assert_false(nav.has_badge(tab), tab)
 
 
 ## The thresholds of the GDD, read by the screens from data/.
@@ -87,15 +102,59 @@ func test_modes_open_with_progress() -> void:
 
 func test_unlocked_tabs_lose_their_condition() -> void:
 	await _open(10)
-	assert_false(_tab("well").disabled)
-	assert_eq(_tab("well").text, "Puits")
-	assert_false(_tab("boss").disabled)
+	var nav: NavBar = _main.get_nav_bar()
+	assert_false(nav.is_locked("well"))
+	assert_false(nav.is_locked("echo"))
+	assert_true(nav.is_locked("titan"))
 	assert_false(_card("echo").is_locked())
+	assert_true(nav.has_badge("echo"), "attempts left")
+	_tab("echo").pressed.emit()
+	assert_eq(nav.get_current(), "echo")
+	assert_eq(nav.get_caption(), "Écho")
+	assert_eq(nav.get_notice_text(), "")
 
 
-func test_the_boss_tab_opens_with_the_titan_too() -> void:
+func test_the_titan_opens_on_its_own() -> void:
 	await _open(1, 1)
-	assert_false(_tab("boss").disabled)
+	assert_false(_main.get_nav_bar().is_locked("titan"))
+	assert_true(_main.get_nav_bar().is_locked("echo"))
+	_tab("titan").pressed.emit()
+	assert_eq(_main.get_boss().get_boss_shown(), "titan")
+	assert_false(_main.get_boss().get_fight_button("echo").visible)
+
+
+func test_the_expeditions_tab_offers_gains_or_says_there_are_none() -> void:
+	await _open()
+	var nav: NavBar = _main.get_nav_bar()
+	_tab("team").pressed.emit()
+	_tab("expeditions").pressed.emit()
+	assert_eq(nav.get_notice_text(), "Rien à récupérer pour l'instant.")
+	assert_false(nav.has_badge("expeditions"))
+	assert_eq(nav.get_current(), "team")
+
+
+func test_the_expeditions_tab_collects_over_the_current_screen() -> void:
+	await _open(1, 0, ["ember_fox"])
+	var nav: NavBar = _main.get_nav_bar()
+	_tab("team").pressed.emit()
+	_main.clock = func() -> int: return NOW + 7200
+	_tab("expeditions").pressed.emit()
+	assert_true(_main.get_expedition_popup().visible)
+	assert_true(nav.has_badge("expeditions"))
+	_main.collect_expeditions()
+	assert_false(nav.has_badge("expeditions"))
+	assert_eq(nav.get_current(), "team")
+
+
+func test_a_new_monster_is_marked_until_the_grimoire_is_seen() -> void:
+	await _open()
+	var nav: NavBar = _main.get_nav_bar()
+	assert_false(nav.has_badge("grimoire"))
+	_main.player.grant_starter_team([{"monster_id": "ember_fox", "row": 0, "col": 0}], NOW)
+	_main.show_home()
+	assert_true(nav.has_badge("grimoire"))
+	_tab("grimoire").pressed.emit()
+	assert_false(nav.has_badge("grimoire"))
 
 
 func test_tabs_switch_screens_and_back_returns_home() -> void:
@@ -140,12 +199,14 @@ func test_targets_are_big_apart_and_on_screen() -> void:
 	for tab in NavBar.TABS:
 		rects.append(_tab(tab).get_global_rect())
 	var screen := Rect2(_main.global_position, Vector2(360, 640))
+	# The seven tabs are packed side by side: apart means not overlapping for them.
 	for i in rects.size():
 		assert_gte(rects[i].size.x, 48.0, "target %d" % i)
 		assert_gte(rects[i].size.y, 48.0, "target %d" % i)
 		assert_true(screen.encloses(rects[i]), "target %d on screen" % i)
 		for j in range(i + 1, rects.size()):
-			assert_false(rects[i].grow(7.9).intersects(rects[j]), "targets %d and %d" % [i, j])
+			var margin := 0.0 if i >= 2 else 7.9
+			assert_false(rects[i].grow(margin).intersects(rects[j]), "targets %d and %d" % [i, j])
 	for mode in HomeScreen.MODES:
 		var card := _card(mode).get_global_rect()
 		assert_true(screen.encloses(card), mode)
