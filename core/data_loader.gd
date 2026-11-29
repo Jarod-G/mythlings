@@ -110,6 +110,18 @@ const SCHEMAS := {
 		"id": TYPE_STRING,
 		"level": TYPE_INT,
 	},
+	"affixes": {
+		"id": TYPE_STRING,
+		"effect": TYPE_STRING,
+		"value": TYPE_FLOAT,
+	},
+	"boss_phases": {
+		"id": TYPE_STRING,
+		"phase": TYPE_INT,
+		"threshold": TYPE_FLOAT,
+		"effect": TYPE_STRING,
+		"value": TYPE_FLOAT,
+	},
 	"mode_unlocks": {
 		"id": TYPE_STRING,
 		"rank": TYPE_INT,

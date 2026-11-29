@@ -28,6 +28,9 @@ var statuses := {}
 var synergy := {}
 ## Unit bonuses of its talents (Talents.combat_effects), same effect names.
 var talent_effects := {}
+## Titan phase from 1, 0 for any other unit; BossRules effect -> value from the phases and affix.
+var phase := 0
+var boss_bonus := {}
 var cancels_hit := false
 var dodges_control := false
 var ultimate_cost: int

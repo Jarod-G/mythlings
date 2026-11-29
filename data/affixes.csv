@@ -1,0 +1,9 @@
+id,effect,value
+cruel_mist,boss_atk,0.2
+thick_mist,boss_def,0.25
+swift_mist,boss_spd,0.2
+veiled_mist,boss_shield,0.05
+living_mist,boss_regen,0.02
+withering_mist,player_heal_cut,0.3
+numbing_mist,player_energy_cut,0.2
+unshaken_mist,boss_stun_immune,1

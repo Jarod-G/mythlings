@@ -194,6 +194,13 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | Opening or resuming the game draws the day's quests and credits the login silently, no panel. | #35 |
 | A finished quest is claimed with a short tap; the calendar fills its cells in the current round of 28, "+N" marking awakening shards (every day also gives scales). | #35 |
 
+## Titan phases and affixes
+
+| Decision | Source |
+| --- | --- |
+| Affixes and phases apply to version 4 boss fights; phase bonuses add to the affix. The affix of a week shifts by one at each full round of Titans, giving all 48 pairs. Regeneration is cut by the team's heal-reduction synergy. | #178 |
+| Pending #179 (in data): the eight affix values and the phase bonuses (below 66 % ATK +15 %, below 33 % SPD +15 %). | #178 |
+
 ## Placement
 
 | Decision | Source |
