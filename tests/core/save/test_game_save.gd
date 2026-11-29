@@ -171,7 +171,7 @@ func test_damaged_encrypted_file_does_not_crash() -> void:
 
 
 func test_valid_encryption_with_bad_content_is_rejected() -> void:
-	for text: String in ["", "{", "[1, 2]", "{\"version\": 1}", "{\"version\": \"1\"}"]:
+	for text: String in [" ", "{", "[1, 2]", "{\"version\": 1}", "{\"version\": \"1\"}"]:
 		_clear()
 		_write_encrypted(PATH, text)
 		var save := _save()
