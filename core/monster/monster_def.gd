@@ -20,6 +20,8 @@ var def: int
 var spd: int
 var passive_id: String
 var ultimate_id: String
+## From `enemies.csv`; always false for the player's monsters.
+var is_boss := false
 
 
 func _init(row: Dictionary) -> void:
@@ -34,6 +36,7 @@ func _init(row: Dictionary) -> void:
 	spd = row["spd"]
 	passive_id = row["passive_id"]
 	ultimate_id = row["ultimate_id"]
+	is_boss = row.get("is_boss", false)
 
 
 ## Power budget without the kit (GDD §7). `weights` holds the per-stat weights read from
@@ -63,5 +66,5 @@ func at_level(level: int, growth: float) -> MonsterDef:
 	return MonsterDef.new({
 		"id": id, "element": element, "rarity": rarity, "lineage": lineage, "role": role,
 		"hp": roundi(hp * factor), "atk": roundi(atk * factor), "def": roundi(def * factor), "spd": spd,
-		"passive_id": passive_id, "ultimate_id": ultimate_id,
+		"passive_id": passive_id, "ultimate_id": ultimate_id, "is_boss": is_boss,
 	})

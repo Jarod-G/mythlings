@@ -14,3 +14,5 @@ energy_per_basic_attack,25,Energy gained by a basic attack.
 energy_per_hit_taken,10,Energy gained when hit.
 combat_time_limit,60,Max simulated seconds.
 stat_growth_per_level,0.05,HP ATK DEF gained per level above 1.
+ultimate_boss_hp_threshold,0.5,Order boss_below_50: boss HP share under which the ultimate fires (GDD 5).
+ultimate_ally_hp_threshold,0.3,Order ally_below_30: ally HP share under which the ultimate fires (GDD 5).

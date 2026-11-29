@@ -18,6 +18,9 @@ var cell := Vector2i(-1, -1)
 var level := 1
 var gauge := 0
 var tie_rank := 0
+## C1 pre-combat orders (CombatOrders values).
+var target_order := "closest"
+var ultimate_order := "asap"
 
 
 ## `max_energy` is the energy needed for the ultimate, read from data (MonsterCatalog.energy_max).

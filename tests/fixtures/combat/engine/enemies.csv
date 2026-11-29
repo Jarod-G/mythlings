@@ -5,3 +5,4 @@ hollow_c,mist,hollow,stalker,600,100,30,73,false
 hollow_d,mist,hollow,arcanist,650,95,30,74,false
 hollow_e,mist,hollow,support,650,60,40,75,false
 hollow_boss,flame,colossus,guardian,500000,80,200,40,true
+hollow_small_boss,flame,colossus,guardian,20000,1,100,40,true
