@@ -82,3 +82,12 @@ func test_committed_sprites_follow_the_palette() -> void:
 func test_monster_id_of_a_strip_name() -> void:
 	assert_eq(PaletteQuantizer.monster_id_of("monster_ember_fox_idle.png"), "ember_fox")
 	assert_eq(PaletteQuantizer.monster_id_of("icon_element_flame.png"), "")
+
+
+## E8-6: no monster or enemy is left on its placeholder.
+func test_every_monster_and_enemy_has_its_idle_strip() -> void:
+	var loader := DataLoader.new()
+	var ids: Array = loader.load_table("monsters").keys() + loader.load_table("enemies").keys()
+	var missing := ids.filter(func(id: String) -> bool:
+		return MonsterSprites.frames_for(id) == null)
+	assert_eq(missing, [])

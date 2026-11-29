@@ -52,7 +52,7 @@ func test_an_attack_after_a_flash_clears_it() -> void:
 
 
 func test_the_effects_reach_the_sprite_and_the_badge() -> void:
-	for id: String in ["ember_fox", "sun_cobra"]:
+	for id: String in ["ember_fox", "no_such_monster"]:
 		var view := _view(id)
 		var body: Control = view.placeholder.get_node("Body")
 		assert_eq(body.material, view.get_effects(), id)
@@ -73,6 +73,7 @@ func test_each_unit_has_its_own_material() -> void:
 func test_only_hollow_enemies_are_dark() -> void:
 	assert_true(UnitLooks.shared().is_hollow("hollow_slime"))
 	assert_false(UnitLooks.shared().is_hollow("draugr_warrior"), "a collectible keeps its colors")
+	assert_false(UnitLooks.shared().is_hollow("echo_sylve"), "a boss of an element keeps its colors")
 	assert_true(_view("hollow_slime").get_effects().hollow)
 	assert_false(_view("draugr_warrior").get_effects().hollow)
 

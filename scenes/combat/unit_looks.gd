@@ -17,10 +17,10 @@ func _init(loader: DataLoader) -> void:
 	for table: Dictionary in [monsters, enemies]:
 		for id: String in table:
 			_lineage_of[id] = table[id]["lineage"]
-	# Hollows are dark versions: the enemies of the Hollow lineage. Collectible monsters of that
-	# lineage keep their own colors.
+	# Hollows are the corrupted dark versions, of the Mist element (GDD §4). Other monsters and
+	# bosses of the Hollow lineage keep their own element and colors.
 	for id: String in enemies:
-		if enemies[id]["lineage"] == "hollow":
+		if enemies[id]["lineage"] == "hollow" and enemies[id]["element"] == "mist":
 			_hollows[id] = true
 
 

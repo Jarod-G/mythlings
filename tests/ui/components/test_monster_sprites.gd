@@ -94,7 +94,7 @@ func test_a_shipped_sprite_keeps_its_element_icon() -> void:
 	add_child_autofree(placeholder)
 	assert_true(placeholder.has_sprite())
 	assert_eq(placeholder.get_corner_icon().texture, load(ElementBadge.ICON_PATH % "flame"))
-	placeholder.monster_id = "sun_cobra"
+	placeholder.monster_id = "no_such_monster"
 	assert_false(placeholder.has_sprite())
 	assert_null(placeholder.get_corner_icon())
 
@@ -121,7 +121,7 @@ func test_placement_draws_sprites_and_keeps_badges_for_the_others() -> void:
 	slot.show_monster(0, "flame", "ember_fox")
 	assert_true(slot.get_portrait().visible)
 	assert_false(slot.get_badge().visible)
-	slot.show_monster(1, "flame", "sun_cobra")
+	slot.show_monster(1, "flame", "no_such_monster")
 	assert_false(slot.get_portrait().visible)
 	assert_true(slot.get_badge().visible)
 	slot.show_monster(-1)
