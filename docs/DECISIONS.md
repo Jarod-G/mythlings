@@ -97,6 +97,7 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | A relic can be re-forged to another stat: it keeps its upgrade level (even at +10), costs the forge price again, with no refund. Re-forging to the same stat is refused. | Reviewer, #24; #98 |
 | Talents, accepted as proposed (tunable in data): 3 options per role and tier (not per monster); tiers unlock at level 10 / 25 / 40 for 30 / 80 / 160 essences of the monster's element; a choice can be changed by paying the tier again, no refund. | Reviewer, #62 |
 | Stat talents add up on one stat and apply on top of level, awakening and relics; talent texts are keyed by effect (`talent.<effect>.name`). | #62 |
+| Expeditions, flat in M2 (tunable in data): each bench monster brings back 20 XP for itself, 10 gold and 1 essence of its element per 2 h; every bench monster goes, no slot limit; capped at `expedition_max_hours`; whole units rounded down over the whole period. Scaling with progress or monster level is left to the balance report (#29) and the economy simulator (E9-3). | Reviewer, #32 |
 
 ## Placement
 
