@@ -140,6 +140,14 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | A Well win is applied as one change; campaign and Well share `EnemyTeam` for the enemy cells. | #28 |
 | Accepted (in data, tunable): every 10th floor has a Guardian, gives 100 x floor gold, floor Mist Shards and one capture roll of its legendary; other floors give nothing; a cleared floor cannot be replayed; the player fights with their own upgrades. | #28; Reviewer, #143 |
 
+## Daily Echo
+
+| Decision | Source |
+| --- | --- |
+| The boss and element come from the game day: one row of `echo_bosses.csv` per day, in order. The fight seed is the day number. The boss stands front centre. | #44 |
+| `team_power` = sum of the power budgets without kits at level, stars and relics; talents excluded. An attempt counts once simulated; a day earlier than the last attempt is refused. | #44 |
+| Pending #157 (in data): 20 essences per attempt whatever the score; bosses level 20, 60000 HP, 220 ATK, 200 DEF, 60 SPD. | #44 |
+
 ## Placement
 
 | Decision | Source |

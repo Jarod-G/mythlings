@@ -1,3 +1,9 @@
 id,element,lineage,role,hp,atk,def,spd,is_boss
 hollow_slime,mist,hollow,blade,800,60,40,70,false
 cinder_titan,flame,colossus,guardian,60000,300,250,60,true
+echo_flame,flame,hollow,guardian,60000,220,200,60,true
+echo_tide,tide,hollow,guardian,60000,220,200,60,true
+echo_sylve,sylve,hollow,guardian,60000,220,200,60,true
+echo_rock,rock,hollow,guardian,60000,220,200,60,true
+echo_storm,storm,hollow,guardian,60000,220,200,60,true
+echo_frost,frost,hollow,guardian,60000,220,200,60,true
