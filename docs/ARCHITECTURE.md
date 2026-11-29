@@ -30,7 +30,8 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `progression/talents.gd` | `Talents` | Talent options per role, tier unlocks and costs, their stat and unit bonuses. |
 | `capture/capture_rules.gd` | `CaptureRules` | Capture rates, guarantees, duplicate fragments. |
 | `save/game_save.gd` | `GameSave` | Owner: quentin. Encrypted local save of a `PlayerState` (C3 §5): saves on every change, backup copy, recovery. |
-| `net/`, `offline/` | — | Owner: quentin. Supabase client, expeditions (not built yet). |
+| `offline/expeditions.gd` | `Expeditions` | Owner: quentin. Bench monsters' gains from the elapsed time (`economy.csv`), credited through `PlayerState`. |
+| `net/` | — | Owner: quentin. Supabase client (not built yet). |
 
 ## Data (`data/`, owner: jarod)
 
@@ -53,7 +54,8 @@ Where things live, in one screen. Read this before opening files. Details are in
 
 | Path | Role |
 | --- | --- |
-| `scenes/main` | Root screen: navigation bar tabs, then home → placement → fight → result, Android back / Esc. |
+| `scenes/main` | Root screen: opens the save, offers expedition gains, navigation bar tabs, then home → placement → fight → result, Android back / Esc. |
+| `scenes/expeditions/expedition_popup` | "Welcome back" panel: the expedition gains and the collect button. |
 | `scenes/home/home_screen` | Home: one card per mode, "Play", settings panel with the audio switches. |
 | `scenes/flow/mode_unlocks` | `ModeUnlocks`: unlock thresholds of the modes (GDD §2), until the core reads them from data. |
 | `scenes/flow/prototype_encounter` | Fixed roster, enemy team and seed of the M1 flow, until encounters come from `data/` (E5-1). |

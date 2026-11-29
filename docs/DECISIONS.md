@@ -31,6 +31,14 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | A save from a newer game, in any of the three files, blocks loading and nothing is written. | #31 |
 | The file is written synchronously after every `PlayerState.changed`. | #31 |
 
+## Expeditions
+
+| Decision | Source |
+| --- | --- |
+| Gains show in a panel on opening and on resume to Home; "Récupérer" (or Android back) credits exactly what is shown, saved in one write. | #32 |
+| Collecting restarts the clock, so the part of a unit not yet earned is lost (**open question** on #32). Nothing due: the clock keeps running, except with an empty bench. | #32 |
+| An absence is counted in whole units per monster; the monsters on the bench at collection time are paid for the whole absence. | #32 |
+
 ## Time and resets
 
 | Decision | Source |

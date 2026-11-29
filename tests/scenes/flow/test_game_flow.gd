@@ -16,6 +16,8 @@ func before_each() -> void:
 	_quits = 0
 	_main = load(MAIN).instantiate()
 	_main.quit_app = func() -> void: _quits += 1
+	# No save: the developer's own file is never touched.
+	_main.player = PlayerState.new_game(int(Time.get_unix_time_from_system()))
 	add_child_autofree(_main)
 
 

@@ -4,37 +4,62 @@ extends Control
 ## core. Android back (or Esc) goes one screen up: result and fight → placement → home → quit
 ## (an open settings panel and the other tabs go back to home first). The placement screen is
 ## kept, so the team is still there to be changed after a fight.
+##
+## It also opens the saved game (E4-1) and, on opening and on resume, offers to collect what the
+## expeditions brought back (E4-6).
 
 const PLACEMENT_SCENE := preload("res://scenes/placement/placement_screen.tscn")
 const FIGHT_SCENE := preload("res://scenes/fight/fight_screen.tscn")
 
 ## Leaves the game, swappable in tests.
 var quit_app: Callable = func() -> void: get_tree().quit()
-## The player's progress, for what is unlocked. Set it before the node enters the tree (tests);
-## otherwise a new game, kept in memory until the home screen loads the save.
+## The player's progress. Set it before the node enters the tree to play without a save (tests);
+## otherwise it comes from `save`.
 var player: PlayerState
+## The local save. Set it before the node enters the tree to use another file (tests).
+var save: GameSave
+## Current Unix time in seconds, swappable in tests. The phone clock until server time (E6-4).
+var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
 ## No campaign progress exists yet (E5-1).
 var chapters_done := 0
 
 var _placement: PlacementScreen
 var _fight: FightScreen
+var _expeditions: Expeditions
+var _catalog: MonsterCatalog
+## The time the shown expedition gains were computed at: collecting gives exactly those.
+var _gains_time := 0
 
 @onready var _home: HomeScreen = %Home
 @onready var _soon: Control = %Soon
 @onready var _soon_label: Label = %SoonLabel
 @onready var _nav: NavBar = %NavBar
+@onready var _expedition_popup: ExpeditionPopup = %ExpeditionPopup
+@onready var _save_warning: Label = %SaveWarning
+@onready var _update_needed: Control = %UpdateNeeded
 @onready var _audio := AudioDirector.of(self)
 
 
 func _ready() -> void:
 	# Android back is handled here instead of closing the app.
 	get_tree().quit_on_go_back = false
+	_save_warning.text = tr("ui.save.failed")
+	%UpdateLabel.text = tr("ui.save.newer_version")
 	if player == null:
-		player = PlayerState.new_game(int(Time.get_unix_time_from_system()))
+		_open_save()
+	if player == null:
+		_hide_tabs()
+		_update_needed.show()
+		return
+	var loader := DataLoader.new()
+	_expeditions = Expeditions.load_from(loader)
+	_catalog = MonsterCatalog.load_from(loader)
 	_home.play_requested.connect(show_placement)
 	_nav.tab_selected.connect(show_tab)
+	_expedition_popup.collect_requested.connect(collect_expeditions)
 	_audio.attach_buttons(self)
 	show_home()
+	offer_expeditions()
 
 
 func _exit_tree() -> void:
@@ -44,6 +69,8 @@ func _exit_tree() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready():
 		go_back()
+	elif what == NOTIFICATION_APPLICATION_RESUMED and is_node_ready() and player and _home.visible:
+		offer_expeditions()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -100,9 +127,33 @@ func start_fight(team: Array[Dictionary]) -> void:
 		show_placement()
 
 
-## One screen up: what Android back does.
+## Shows what the expeditions brought back since the last collection, if anything.
+func offer_expeditions() -> void:
+	var now: int = clock.call()
+	var gains := _expeditions.pending(player, _catalog, now)
+	if Expeditions.is_nothing(gains):
+		# Nothing to show; with an empty bench this restarts the clock.
+		_save_together(func() -> void: _expeditions.collect(player, _catalog, now))
+		return
+	_gains_time = now
+	_expedition_popup.show_gains(gains)
+
+
+func collect_expeditions() -> void:
+	if not _expedition_popup.visible:
+		return
+	_expedition_popup.hide()
+	_save_together(func() -> void: _expeditions.collect(player, _catalog, _gains_time))
+	_refresh_progress()
+
+
+## One screen up: what Android back does. On the expedition panel it collects, like its button.
 func go_back() -> void:
-	if _fight:
+	if player == null:
+		quit_app.call()
+	elif _expedition_popup.visible:
+		collect_expeditions()
+	elif _fight:
 		show_placement()
 	elif _placement and _placement.visible:
 		if _placement.get_selected() >= 0:
@@ -141,6 +192,39 @@ func get_fight() -> FightScreen:
 
 func is_home_shown() -> bool:
 	return _home.visible
+
+
+func get_expedition_popup() -> ExpeditionPopup:
+	return _expedition_popup
+
+
+func is_save_warning_shown() -> bool:
+	return _save_warning.visible
+
+
+func is_update_needed_shown() -> bool:
+	return _update_needed.visible
+
+
+## Leaves `player` null when the save comes from a newer version of the game.
+func _open_save() -> void:
+	if save == null:
+		save = GameSave.new()
+	save.save_failed.connect(_on_save_failed)
+	player = save.open(clock.call())
+
+
+func _on_save_failed() -> void:
+	push_warning("save: %s" % "; ".join(save.errors))
+	_save_warning.show()
+
+
+## Runs `action` on the state and saves its changes in one write.
+func _save_together(action: Callable) -> void:
+	if save:
+		save.batch(action)
+	else:
+		action.call()
 
 
 func _refresh_progress() -> void:

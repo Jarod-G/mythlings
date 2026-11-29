@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scenes/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/home/home_screen.tscn" id="2_home"]
 [ext_resource type="Script" path="res://ui/components/nav_bar.gd" id="4_nav"]
+[ext_resource type="PackedScene" path="res://scenes/expeditions/expedition_popup.tscn" id="5_expeditions"]
 [ext_resource type="Theme" path="res://ui/themes/main_theme.tres" id="3_theme"]
 
 [node name="Main" type="Control"]
@@ -65,3 +66,46 @@ offset_bottom = -4.0
 grow_horizontal = 2
 grow_vertical = 0
 script = ExtResource("4_nav")
+
+[node name="ExpeditionPopup" parent="." instance=ExtResource("5_expeditions")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[node name="UpdateNeeded" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="UpdateLabel" type="Label" parent="UpdateNeeded"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_right = -24.0
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="SaveWarning" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 16.0
+offset_top = 68.0
+offset_right = -16.0
+offset_bottom = 84.0
+grow_horizontal = 2
+theme_type_variation = &"SmallLabel"
+horizontal_alignment = 1
