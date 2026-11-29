@@ -22,6 +22,7 @@ var _timeline: ReplayTimeline
 var _elements := {}
 var _views := {}  # uid -> CombatUnitView
 var _finished_emitted := false
+var _popups := CombatPopups.new()
 ## Plays sounds, music and vibration. Set it before the node enters the tree to inject one
 ## (tests); otherwise the shared AudioDirector is used.
 var audio: AudioDirector
@@ -34,6 +35,8 @@ var audio: AudioDirector
 
 
 func _ready() -> void:
+	add_child(_popups)
+	_popups.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_speed_button.pressed.connect(cycle_speed)
 	_skip_button.pressed.connect(skip_to_result)
 	_skip_button.text = tr("ui.combat.skip")
@@ -90,6 +93,7 @@ func skip_to_result() -> void:
 	_show_events(_timeline.skip_to_end(), false)
 	for view: CombatUnitView in _views.values():
 		view.settle()
+	_popups.clear()
 	_check_finished()
 
 
@@ -101,6 +105,10 @@ func get_unit_view(uid: String) -> CombatUnitView:
 func get_cell(side: String, row: int, col: int) -> Control:
 	var grid := _player_grid if side == "player" else _enemy_grid
 	return grid.get_child(_cell_index(side, row, col))
+
+
+func get_popups() -> CombatPopups:
+	return _popups
 
 
 func get_skip_button() -> Button:
@@ -152,15 +160,41 @@ func _play_live(event: Dictionary, casting: Dictionary = {}) -> void:
 		"damage":
 			if int(event.get("amount", 0)) > 0 and target:
 				target.flash(speed, delay)
+				var hard: bool = event.get("cause", "") == "ultimate" \
+						or event.get("effectiveness", "") == "advantage"
+				_pop_over(target, "-%d" % event["amount"],
+						CombatPopups.Style.HARD_HIT if hard else CombatPopups.Style.DAMAGE, delay)
 		"heal", "shield":
 			if int(event.get("amount", 0)) > 0 and target:
 				target.react(event["type"], speed, delay)
+				if event["type"] == "heal":
+					_pop_over(target, "+%d" % event["amount"], CombatPopups.Style.HEAL, delay)
+				else:
+					_pop_over(target, "[%d]" % event["amount"], CombatPopups.Style.SHIELD, delay)
 		"action", "ultimate":
 			if actor:
+				_pop_name(actor, event)
 				actor.act(event["type"] == "ultimate", speed)
 				if event["type"] == "action" and target:
 					actor.lunge(target.get_picture().global_position
 							- actor.get_picture().global_position, speed)
+
+
+## An amount over the middle of the monster.
+func _pop_over(view: CombatUnitView, text: String, style: CombatPopups.Style, delay: float) -> void:
+	var picture := view.get_picture().get_global_rect()
+	_popups.pop(view.uid, text, picture.get_center(), style, speed, delay)
+
+
+## The name of what `actor` does, above its head: the ultimate's own name, or a plain attack.
+func _pop_name(actor: CombatUnitView, event: Dictionary) -> void:
+	var picture := actor.get_picture().get_global_rect()
+	var ultimate: bool = event["type"] == "ultimate"
+	var text := tr("skill.%s.name" % event.get("skill_id", "")) if ultimate \
+			else tr("ui.combat.attack")
+	# Counted apart from the amounts, which sit lower.
+	_popups.pop(actor.uid + "/name", text, Vector2(picture.get_center().x, picture.position.y),
+			CombatPopups.Style.ULTIMATE if ultimate else CombatPopups.Style.ATTACK, speed)
 
 
 func _spawn_view(uid: String) -> void:
@@ -185,6 +219,7 @@ func _check_finished() -> void:
 
 
 func _clear() -> void:
+	_popups.clear()
 	for view: CombatUnitView in _views.values():
 		view.get_parent().remove_child(view)
 		view.queue_free()

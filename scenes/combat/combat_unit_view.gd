@@ -9,6 +9,8 @@ const HIT_FLASH_SECONDS := 0.15
 const ATTACK_FLASH := Color(1.25, 1.25, 1.25)
 const ULTIMATE_FLASH := Color(1.8, 1.5, 0.6)
 const ULTIMATE_FLASH_SECONDS := 0.4
+## Every unit has this width, whatever its status text says.
+const WIDTH := 96.0
 ## The monster dissolves, then the whole unit is gone.
 const KO_SECONDS := 0.6
 
@@ -26,12 +28,16 @@ var _motion: UnitMotion
 func _init() -> void:
 	alignment = BoxContainer.ALIGNMENT_CENTER
 	add_theme_constant_override("separation", 1)
+	custom_minimum_size.x = WIDTH
 	placeholder = PLACEHOLDER_SCENE.instantiate()
+	# The bars keep their own width.
+	placeholder.size_flags_horizontal = SIZE_SHRINK_CENTER
 	add_child(placeholder)
 	_motion = UnitMotion.new(placeholder.get_node("Body"))
 	_shield_bar = ProgressBar.new()
 	_shield_bar.custom_minimum_size = Vector2(48, 3)
 	_shield_bar.show_percentage = false
+	_shield_bar.size_flags_horizontal = SIZE_SHRINK_CENTER
 	var fill := StyleBoxFlat.new()
 	fill.bg_color = UiPalette.TEXT_DIM
 	_shield_bar.add_theme_stylebox_override("fill", fill)
@@ -39,6 +45,8 @@ func _init() -> void:
 	_status_label = Label.new()
 	_status_label.theme_type_variation = &"SmallLabel"
 	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_status_label.clip_text = true
+	_status_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	add_child(_status_label)
 
 
