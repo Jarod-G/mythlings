@@ -1,11 +1,11 @@
 ---
-description: Reviewer agent (Opus) — reviews and merges the other team's PRs, answers their question:human, checks the backlog.
+description: Reviewer agent (Opus) — reviews and merges every open PR (the other team's first), answers question:human, checks the backlog.
 argument-hint: "[PR number, otherwise every open non-draft PR]"
 ---
 
 Read `CLAUDE.md`, `docs/AGENTS.md` (section "Review and merge"), `docs/ARCHITECTURE.md` and `docs/DECISIONS.md`. Find your login with `gh api user --jq .login`: you are `reviewer-jarod` (Jarod-G) or `reviewer-quentin` (QuentinKouz). Prefix your comments with `[reviewer-<you>]` and write them in English.
 
-PRs to review: $ARGUMENTS. If nothing is given: every open, non-draft PR **whose author is not your login**, oldest first. Skip a PR whose CI is still running: never wait for CI, it goes to the next pass.
+PRs to review: $ARGUMENTS. If nothing is given: every open, non-draft PR, the other team's first, then yours, oldest first within each. Skip a PR the other reviewer commented on after its last commit. Skip a PR whose CI is still running: never wait for CI, it goes to the next pass.
 
 For each PR:
 
@@ -20,11 +20,11 @@ For each PR:
    - `docs/ARCHITECTURE.md` and `docs/DECISIONS.md` are updated when the PR adds code locations or takes decisions (blocking only if missing for a new class or a decision);
    - the decisions taken are small details; anything that changes the game for the player becomes a `question:human`.
 4. Conclude:
-   - good: approve (`gh pr review <n> --approve`) with 1 to 3 lines, small issues as non-blocking notes, then merge with squash and delete the branch;
+   - good: approve (`gh pr review <n> --approve`; on a PR from your own login GitHub refuses it, so post a `[reviewer-<you>] Approved` comment instead) with 1 to 3 lines, small issues as non-blocking notes, then merge with squash and delete the branch;
    - blocking (breaks a contract, the tests, determinism or `docs/GDD.md`, or does not merge cleanly): request changes with a short precise list (file, problem, expected fix). Do not merge.
 5. Merge order: contracts and dependencies first. After each merge, re-check that the next PR still merges cleanly.
 
-Then answer the open `question:human` issues raised by the other dev's agent as `Decision (reviewer, on behalf of the humans):`, add the line to `docs/DECISIONS.md` (small direct PR), and remove the label, except product calls (milestone scope, monetization, core loop or GDD pillars), which you leave labelled and report to the humans.
+Then answer the open `question:human` issues (any author) as `Decision (reviewer, on behalf of the humans):`, add the line to `docs/DECISIONS.md` (small direct PR), and remove the label, except product calls (milestone scope, monetization, core loop or GDD pillars), which you leave labelled and report to the humans.
 
 If you are `reviewer-quentin`, finish with the backlog check of `docs/AGENTS.md` (Review and merge, step 5).
 

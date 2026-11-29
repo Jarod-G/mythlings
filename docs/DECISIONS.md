@@ -11,8 +11,7 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | Player-facing French text only in `data/i18n/strings.csv` (`key,fr`); code uses keys. Fallback locale `fr`. | Human, #60, #73 |
 | An `agent:any` story may edit the other agent's folders, only the files it needs. | Human, #60 |
 | `strings.csv`: keys grouped in blocks by `<area>.<id>`; a new block goes in alphabetical order within its area, never appended at the end by default (fewer rebase conflicts). | Human |
-| Two Opus reviewers: `reviewer-jarod` (Jarod-G) reviews and merges Quentin's PRs, `reviewer-quentin` (QuentinKouz) reviews and merges Jarod's PRs and checks backlog health; each answers the other agent's `question:human`. Product calls go to the humans. Replaces the single reviewer of #88. | Human, #97 |
-| A reviewer may merge its own small direct docs PRs (decisions, process docs, no code or data) once CI is green. | Human |
+| Both reviewers review and merge every PR, whoever gets there first (other team's first), and answer any `question:human`; own-login PRs get an `Approved` comment instead of a GitHub review. Two Opus reviewers (#97); this replaces their one-team split. | Human |
 | Speed mode: agents decide small details, list them under "Decisions taken". WIP limit 3 open PRs, no stacked branches. | Human, #87 |
 
 ## Time and resets
