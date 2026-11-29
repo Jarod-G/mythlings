@@ -90,7 +90,7 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | Duplicate fragments: common 5, rare 10, epic 25, legendary 50. | Reviewer, #23 |
 | The 6 prototype monsters (stats, rarities, lineages, kits and kit values in `monsters.csv`, `skill_effects.csv`, `kit_values.csv`) are accepted as a first pass, not as balance targets: the simulators (E9-1, E9-3) retune them. Kit values live outside the C2 columns, in `kit_values.csv`. | Reviewer, #13 |
 | MVP roster (#106): 24 monsters, 4 per triangle element; `lantern_wisp` moves from Light to Sylve, Light and Mist monsters come with the launch roster. One common, rare, epic and legendary per element. Stats, kits and kit values are first-pass values that the balance report (#29) and the simulators retune. | Reviewer, #26 |
-| Playable Hollow-lineage monsters in the MVP (Scylla, Draugr, Likho, Tupilaq, non-Mist elements): **pending a human call** on #26 (GDD §4 "Hollows are Mist" vs the six lineages). Kept as merged meanwhile. | #26 |
+| Playable Hollow-lineage monsters in the MVP (Scylla, Draugr, Likho, Tupilaq) keep their non-Mist elements. "Hollows are Mist" applies to the Hollow versions of V2, not to the Hollow lineage (GDD §4 clarified). | Human, #26 |
 | Awakening raises HP, ATK and DEF (not SPD) by a total share per star; relics raise HP, ATK, DEF or SPD, add up on one stat, and multiply with awakening. Bonuses apply to the stats at the monster's level. | #24 |
 | A relic is forged at +0 in an empty slot; both slots may share a stat. | #24 |
 | Awakening and relic values accepted as proposed: fragments 10/20/40/70/110, element essences 20/40/80/140/220, +5 to +25 % HP/ATK/DEF; forge 500 gold, upgrade 200 × 1.35^n gold; HP/ATK/DEF +5 % then +1.5 % per plus, SPD +2 % then +0.5 % per plus. Tunable in data. | Reviewer, #24 |
@@ -120,6 +120,7 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | Android back / Esc goes one screen up: result and fight → placement (closing an open orders panel first on placement) → home → quit. Leaving a fight abandons its replay. | #19 |
 | The placed team and its orders are kept between fights while the app runs; nothing is saved yet. | #19 |
 | The result screen has a secondary "Accueil" button above the main "Rejouer" button. | #19 |
+| The result screen gets a third button, "Modifier l'équipe", back to placement with the team and orders kept; "Rejouer" keeps its name and still rewatches the same fight. | Human, #119 |
 | M1 fight: level 1 ember_fox, tide_sprite, granite_ram, lantern_wisp, storm_hare against a fixed level 1 team and seed (about 38 % of sampled placements win). Stand-in until encounters are data (E5-1). | #19 |
 | The temporary dev menu of #116 is removed; the demo scenes stay for desktop use. | #19 |
 

@@ -82,7 +82,7 @@ Each monster: Element + Lineage + Role + passive + ultimate. Team of 5. Rarity o
 ### Elements
 - Primal triangle: Flame > Sylve > Tide > Flame.
 - Celestial triangle: Rock > Storm > Frost > Rock.
-- Light and Mist fight each other, neutral against everything else. Hollows are Mist.
+- Light and Mist fight each other, neutral against everything else. Hollow versions (corrupted monsters, V2) are Mist; monsters of the Hollow lineage keep their own element.
 - Advantage +25 % damage dealt, disadvantage −20 %, neutral between triangles.
 
 ### Lineages (bonuses at 2 and 4)
