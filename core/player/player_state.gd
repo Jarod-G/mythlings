@@ -414,8 +414,8 @@ func level_up(monster_id: String, leveling: Leveling, weekly_cap: int, now: int)
 	if level >= cap:
 		return PackedStringArray(["level %d is at the level cap %d" % [level, cap]])
 	var errors: PackedStringArray = []
-	var xp_cost := leveling.xp_to_next(level)
-	var gold_cost := leveling.gold_to_next(level)
+	var xp_cost := leveling.xp_to_next(level, weekly_cap)
+	var gold_cost := leveling.gold_to_next(level, weekly_cap)
 	if monster["xp"] < xp_cost:
 		errors.append("not enough xp: %d of %d" % [monster["xp"], xp_cost])
 	if _data["currencies"]["gold"] < gold_cost:

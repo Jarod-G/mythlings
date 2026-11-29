@@ -138,6 +138,11 @@ const SCHEMAS := {
 		"scales": TYPE_INT,
 		"mist_shards": TYPE_INT,
 	},
+	"catchup_wind": {
+		"id": TYPE_STRING,
+		"min_gap": TYPE_INT,
+		"multiplier": TYPE_FLOAT,
+	},
 	"mode_unlocks": {
 		"id": TYPE_STRING,
 		"rank": TYPE_INT,
