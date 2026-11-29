@@ -11,7 +11,7 @@ Two dev agents (Claude Code, one on each dev's PC) build the game at the same ti
 | `reviewer-jarod` | Jarod (Claude chat, Opus) | `Jarod-G` | Reviews and merges **Quentin's** PRs; answers `question:human` raised by Quentin's agent. Writes no feature code. |
 | `reviewer-quentin` | Quentin (Claude Code, Opus, separate worktree) | `QuentinKouz` | Reviews and merges **Jarod's** PRs; answers `question:human` raised by Jarod's agent; checks backlog health. Writes no feature code. |
 
-A dev agent finds its identity with `gh api user --jq .login`, then looks up the matching row in this table. Each reviewer shares its login with a dev agent: reviewers are recognised by the `[reviewer-jarod]` / `[reviewer-quentin]` prefix of their comments (older comments use `[agent-reviewer]`). **Split rule: a reviewer only reviews and merges PRs whose author is NOT its own login**, so every approval is a real GitHub approval from the other account.
+A dev agent finds its identity with `gh api user --jq .login`, then looks up the matching row in this table. Each reviewer shares its login with a dev agent: reviewers are recognised by the `[reviewer-jarod]` / `[reviewer-quentin]` prefix of their comments (older comments use `[agent-reviewer]`). **Split rule: a reviewer only reviews and merges PRs whose author is NOT its own login**, so every approval is a real GitHub approval from the other account. **Exception:** a reviewer may merge its own small direct docs PRs (decision lines, process docs, no code or data) once CI is green, without waiting for the other reviewer; it says so in the Agent log.
 
 Shared folders (`docs/`, `CLAUDE.md`, `project.godot`) only change within a story that explicitly plans it.
 
