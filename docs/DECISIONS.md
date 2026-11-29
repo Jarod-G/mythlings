@@ -248,6 +248,13 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | --- | --- |
 | After a campaign win the result shows "Niveau suivant : n" (main button), "Rejouer", "Carte" instead of "Accueil", and "Modifier l'équipe" as a secondary button; the lines after a first win play before those of the next level. A defeat is unchanged. | #222 |
 
+## Rewards on the result screen
+
+| Decision | Source |
+| --- | --- |
+| Gains are the state difference around the fight plus the mode result; a monster never levels up in a fight, so a full XP bar says "Niveau disponible". Fragments of a captured duplicate show on its capture row. | #223 |
+| Rows appear one by one at the replay speed, a tap shows all; currencies are named, icons come with #213. A defeat of a campaign or Well fight shows a hint; sweeps keep their own panel. | #223 |
+
 ## Placement
 
 | Decision | Source |

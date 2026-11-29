@@ -364,6 +364,20 @@ ui.result.home,Accueil
 ui.result.map,Carte
 ui.result.next_level,Niveau suivant : %d
 ui.result.edit_team,Modifier l'équipe
+ui.reward.defeat_hint,"Monte le niveau de ton équipe, puis réessaie."
+ui.reward.duplicate,Doublon : +%d fragments
+ui.reward.essence,Essence %s
+ui.reward.floor,Étage %d franchi
+ui.reward.fragments,Fragments %s
+ui.reward.new,Nouveau !
+ui.reward.rank_up,Rang %d !
+ui.reward.ready,Niveau disponible
+ui.reward.score,Score %s · meilleur %s
+ui.reward.stars,Étoiles : %d / 3
+ui.reward.storyteller,XP de Conteur +%d
+ui.reward.thread,%s · Fil du destin %d / %d
+ui.reward.tier,Palier de dégâts %d
+ui.reward.xp,%s : +%d XP
 ui.save.failed,Sauvegarde impossible : vérifiez l'espace libre.
 ui.save.newer_version,"Cette sauvegarde vient d'une version plus récente. Mettez le jeu à jour."
 ui.score.outdated,Mettez le jeu à jour pour envoyer vos scores.

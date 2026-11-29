@@ -86,6 +86,7 @@ var _dialogues: Dialogues
 var _won_level := ""
 ## The result of the fight shown leads back to the campaign map instead of home.
 var _to_map := false
+var _reward_summary: RewardSummary
 var _dailies: DailiesScreen
 ## The Well floor just fought was cleared.
 var _floor_cleared := false
@@ -124,6 +125,7 @@ func _ready() -> void:
 	_catalog = MonsterCatalog.load_from(loader)
 	_unlocks = UnlockRules.load_from(loader)
 	_campaign = Campaign.load_from(loader)
+	_reward_summary = RewardSummary.load_from(loader)
 	_dialogues = Dialogues.load_from(loader)
 	_dialogue = DIALOGUE_SCENE.instantiate()
 	add_child(_dialogue)
@@ -669,11 +671,13 @@ func _on_team_confirmed(team: Array[Dictionary]) -> void:
 	if _target == "":
 		start_fight(team)
 		return
+	var before := PlayerState.from_dict(player.to_dict())
 	if _target == WELL_TARGET:
 		var floor_result := _well.fight(team)
 		if floor_result["errors"].is_empty():
 			_floor_cleared = floor_result["won"]
 			_show_fight(floor_result["input"])
+			_show_rewards(before, floor_result)
 		else:
 			push_warning("well: %s" % "; ".join(floor_result["errors"]))
 			show_tab("well")
@@ -685,6 +689,7 @@ func _on_team_confirmed(team: Array[Dictionary]) -> void:
 			if scores and not attempt["submission"].is_empty():
 				scores.submit(attempt["submission"])
 			_show_fight(attempt["input"])
+			_show_rewards(before, attempt)
 		else:
 			push_warning("%s: %s" % [_target, "; ".join(attempt["errors"])])
 			show_tab("boss")
@@ -693,6 +698,7 @@ func _on_team_confirmed(team: Array[Dictionary]) -> void:
 	var result := _campaign_screen.fight(_target, team)
 	if result["errors"].is_empty():
 		_show_fight(result["input"])
+		_show_rewards(before, result)
 		if unwon and result["stars"] > 0:
 			_won_level = _target
 		if result["stars"] > 0:
@@ -716,6 +722,12 @@ func _show_fight(input: Dictionary) -> void:
 		_placement.hide()
 	if not _fight.start(input, FightScreen.load_engine(), FightScreen.load_elements()):
 		_edit_team()
+
+
+## Puts what the fight gave on its result screen.
+func _show_rewards(before: PlayerState, result: Dictionary) -> void:
+	if _fight:
+		_fight.get_result_screen().set_rewards(_reward_summary.of(before, player, result))
 
 
 ## The result of a won campaign level offers the next one and the map.

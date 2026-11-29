@@ -33,6 +33,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `progression/talents.gd` | `Talents` | Talent options per role, tier unlocks and costs, their stat and unit bonuses. |
 | `progression/unlock_rules.gd` | `UnlockRules` | Rank and chapter that open each game mode. |
 | `progression/team_power.gd` | `TeamPower` | Power of a team for the leaderboards. |
+| `progression/reward_summary.gd` | `RewardSummary` | What a fight gave, for the result screen. |
 | `capture/capture_rules.gd` | `CaptureRules` | Capture rates, guarantees, duplicate fragments. |
 | `story/dialogues.gd` | `Dialogues` | Story lines before and after campaign levels. |
 | `titan/titan.gd` | `Titan` | Titan of the week, Free and Balanced: rotation, affix, attempts, scores, reward tiers and rank rewards, C4 submission. |
@@ -107,7 +108,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/combat/combat_replay` | Replays a C1 log (x1, x2, x4, skip). `replay_timeline.gd` orders events in time, `combat_unit_view.gd` shows one unit, `unit_motion.gd` moves its monster, `combat_popups.gd` floats names and numbers, `unit_looks.gd` says which pulse with a synergy and which are Hollows. |
 | `scenes/combat/replay_demo` | Demo scene feeding a sample log to the replay. |
 | `scenes/fight/fight_screen` | One fight end to end: `CombatEngine` on a C1 input → replay → result; replays the same input. `fight_demo` runs it with real data. |
-| `scenes/result/result_screen` | Victory, defeat or time up from the C1 `end` event; edit team, replay and home buttons. |
+| `scenes/result/result_screen` | Victory, defeat or time up from the C1 `end` event, the gains (`reward_list`) or a defeat hint; next level, edit team, replay and home or map buttons. |
 | `scenes/style_guide/` | Preview of the visual style. |
 | `ui/components/` | `glossary` terms, `info_button`, `info_tooltip`, `glossary_row` (definitions on a tap), `nav_bar` (bottom tabs), `mode_card`, `monster_portrait` (still portrait or silhouette), `long_press_button`, `number_format` (12.4k), `monster_placeholder` (shape + icon + colour, HP/energy bars), `monster_effects` (combat shader: flash, dissolve, pulse, Hollow), `element_badge`, `monster_sprites` (sprite strips → SpriteFrames, placeholder fallback). |
 | `ui/themes/` | Palette (`ui_palette.gd`) and the Godot theme built from it. |
