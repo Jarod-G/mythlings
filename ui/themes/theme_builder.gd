@@ -4,7 +4,9 @@ extends RefCounted
 ## fonts: rounded flat boxes. `ui/themes/main_theme.tres` is generated from it by
 ## `ui/themes/build_theme.gd` (see ui/themes/README.md): edit this file, not the .tres.
 
-const FONT_PATH := "res://assets/fonts/PixelifySans.ttf"
+## Body, buttons and numbers: a rounded vector font (OFL), with tabular digits (#214).
+const FONT_PATH := "res://assets/fonts/Nunito.ttf"
+const FONT_WEIGHT := 700
 const TITLE_FONT_PATH := "res://assets/fonts/Alagard.ttf"
 
 ## Font sizes, in virtual pixels (360×640 viewport ≈ dp on a phone). Never below 12.
@@ -29,7 +31,7 @@ const NAV_MARGIN_H := 2
 
 static func build() -> Theme:
 	var theme := Theme.new()
-	theme.default_font = load(FONT_PATH)
+	theme.default_font = _body_font()
 	theme.default_font_size = FONT_SIZE_DEFAULT
 
 	_add_labels(theme)
@@ -50,10 +52,20 @@ static func _add_labels(theme: Theme) -> void:
 	theme.set_font("font", "TitleLabel", _title_font())
 
 
+## The body font in bold, every digit the same width so that counters and stats do not move.
+static func _body_font() -> FontVariation:
+	var server := TextServerManager.get_primary_interface()
+	var font := FontVariation.new()
+	font.base_font = load(FONT_PATH)
+	font.variation_opentype = {server.name_to_tag("wght"): FONT_WEIGHT}
+	font.opentype_features = {server.name_to_tag("tnum"): 1, server.name_to_tag("liga"): 0}
+	return font
+
+
 static func _title_font() -> FontVariation:
 	var font := FontVariation.new()
 	font.base_font = load(TITLE_FONT_PATH)
-	font.fallbacks = [load(FONT_PATH)]
+	font.fallbacks = [_body_font()]
 	return font
 
 

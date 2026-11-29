@@ -1,7 +1,7 @@
 [gd_resource type="Theme" format=3]
 
 [ext_resource type="FontFile" path="res://assets/fonts/Alagard.ttf" id="1_pb6rs"]
-[ext_resource type="FontFile" path="res://assets/fonts/PixelifySans.ttf" id="2_pscce"]
+[ext_resource type="FontFile" path="res://assets/fonts/Nunito.ttf" id="2_pscce"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_36xj7"]
 content_margin_left = 4.0
@@ -287,11 +287,31 @@ corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
 [sub_resource type="FontVariation" id="FontVariation_7tm3j"]
-fallbacks = Array[Font]([ExtResource("2_pscce")])
+base_font = ExtResource("2_pscce")
+variation_opentype = {
+2003265652: 700
+}
+opentype_features = {
+1818847073: 0,
+1953396077: 1
+}
+
+[sub_resource type="FontVariation" id="FontVariation_nkhhs"]
+fallbacks = Array[Font]([SubResource("FontVariation_7tm3j")])
 base_font = ExtResource("1_pb6rs")
 
+[sub_resource type="FontVariation" id="FontVariation_aa80h"]
+base_font = ExtResource("2_pscce")
+variation_opentype = {
+2003265652: 700
+}
+opentype_features = {
+1818847073: 0,
+1953396077: 1
+}
+
 [resource]
-default_font = ExtResource("2_pscce")
+default_font = SubResource("FontVariation_aa80h")
 default_font_size = 16
 Badge/base_type = &"PanelContainer"
 Badge/styles/panel = SubResource("StyleBoxFlat_36xj7")
@@ -374,4 +394,4 @@ SmallLabel/colors/font_color = Color(0.54509807, 0.60784316, 0.7058824, 1)
 SmallLabel/font_sizes/font_size = 13
 TitleLabel/base_type = &"Label"
 TitleLabel/font_sizes/font_size = 32
-TitleLabel/fonts/font = SubResource("FontVariation_7tm3j")
+TitleLabel/fonts/font = SubResource("FontVariation_nkhhs")
