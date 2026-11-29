@@ -24,5 +24,29 @@ static func toggled(team: Array, monster_id: String) -> Array:
 	return result
 
 
+## `team` with the unit on the cell `from` moved to the cell `to`, swapping with the one there.
+## Cells are Vector2i(row, col); an empty `from` changes nothing.
+static func moved(team: Array, from: Vector2i, to: Vector2i) -> Array:
+	var result := team.duplicate(true)
+	var mover := unit_at(result, from)
+	if mover.is_empty():
+		return result
+	var other := unit_at(result, to)
+	mover["row"] = to.x
+	mover["col"] = to.y
+	if not other.is_empty():
+		other["row"] = from.x
+		other["col"] = from.y
+	return result
+
+
+## The unit of `team` on `cell` (not a copy), {} on an empty cell.
+static func unit_at(team: Array, cell: Vector2i) -> Dictionary:
+	for unit: Dictionary in team:
+		if unit["row"] == cell.x and unit["col"] == cell.y:
+			return unit
+	return {}
+
+
 static func has(team: Array, monster_id: String) -> bool:
 	return team.any(func(unit: Dictionary) -> bool: return unit["monster_id"] == monster_id)

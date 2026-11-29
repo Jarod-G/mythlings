@@ -402,12 +402,22 @@ ui.story.close,Fermer
 ui.story.next,Suivant
 ui.story.skip,Passer
 ui.team.count,Équipe : %d / %d
-ui.team.level,Niveau %d
+ui.team.level,Niv. %d
 ui.team.picked,En équipe
 ui.team.bench,Au banc
 ui.team.bench_hint,Les monstres au banc partent en expédition.
 ui.team.full,Équipe complète : retirez d'abord un monstre.
 ui.team.empty,Aucun monstre capturé pour le moment.
+ui.team.back,Ligne arrière : protégée par l'avant
+ui.team.empty_cell,Vide
+ui.team.filter_all,Tous
+ui.team.front,Ligne avant : encaisse les coups
+ui.team.move_hint,Touchez une case pour déplacer ou échanger.
+ui.team.power,Puissance : %s
+ui.team.sort.element,Élément
+ui.team.sort.level,Niveau
+ui.team.sort.power,Puissance
+ui.team.sort.role,Rôle
 ui.update.download,Télécharger
 ui.update.later,Plus tard
 ui.update.title,Nouvelle version disponible

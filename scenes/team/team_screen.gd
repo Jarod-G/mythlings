@@ -1,50 +1,99 @@
 class_name TeamScreen
 extends Control
-## The Team tab (E7-5): every owned monster, tapped to put it in the team or send it to the bench,
-## where it goes on expedition. Each change is saved through the core at once. Placing the team on
-## the grid stays on the placement screen.
+## The Team tab (E7-5, E10-4): the team on its 2x3 grid, where two taps move or swap monsters, over
+## every owned monster as a card, tapped to put it in the team or send it to the bench, where it goes
+## on expedition. Cards are sorted and filtered by element or role. Each change is saved through the
+## core at once.
 
-const ROW_HEIGHT := 64
-const MARGIN := 8
+const COLUMNS := 4
+const CARD_SIZE := Vector2(80, 128)
+const CELL_SIZE := Vector2(104, 64)
+const SORTS: Array[String] = ["level", "power", "element", "role"]
 
 ## Current Unix time in seconds, given by the owner (the state records when it changed).
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
 
 var _catalog: MonsterCatalog
 var _state: PlayerState
-var _rows := {}  # monster id -> Button
+var _power: TeamPower
+var _rows := {}  # monster id -> card
+var _powers := {}  # monster id -> int
+var _cells := {}  # Vector2i(row, col) -> Button
+var _selected := Vector2i(-1, -1)
+var _sort := SORTS[0]
+var _filter := ""  # "" for all, else an element or a role id
+var _filters := PackedStringArray([""])
+var _sort_button := OptionButton.new()
+var _filter_button := OptionButton.new()
 var _glossary := GlossaryRow.new()
 
 @onready var _title: Label = %Title
 @onready var _count: Label = %Count
-@onready var _list: VBoxContainer = %List
+@onready var _list: GridContainer = %List
+@onready var _total: Label = %Power
+@onready var _body: VBoxContainer = %Body
 @onready var _hint: Label = %Hint
 
 
 func _ready() -> void:
 	_title.text = tr("ui.nav.team")
 	_count.add_sibling(_glossary)
+	_list.columns = COLUMNS
+	_build_stage()
+	_build_choices()
 
 
 ## Call once, in the tree.
 func setup(loader: DataLoader) -> void:
 	_catalog = MonsterCatalog.load_from(loader)
+	var tables := {}
+	for table: String in ["monsters", "skills", "balance", "awakening", "relic_stats"]:
+		tables[table] = loader.load_table(table)
+	_power = TeamPower.new(loader, tables)
 
 
-## Lists the monsters `state` owns, highest level first.
+## Shows the team of `state` and the monsters it owns.
 func show_state(state: PlayerState) -> void:
 	_state = state
+	_selected = Vector2i(-1, -1)
 	for child in _list.get_children():
 		_list.remove_child(child)
 		child.queue_free()
 	_rows.clear()
-	var ids := Array(state.get_monster_ids()).filter(_catalog.has)
-	ids.sort_custom(func(a: String, b: String) -> bool:
-		return [-state.get_monster(a)["level"], a] < [-state.get_monster(b)["level"], b])
-	for id: String in ids:
-		var row := _make_row(id)
-		_list.add_child(row)
-		_rows[id] = row
+	_powers.clear()
+	for id: String in Array(state.get_monster_ids()).filter(_catalog.has):
+		_powers[id] = _power.of(state, [{"monster_id": id}])
+		var card := _make_card(id)
+		_list.add_child(card)
+		_rows[id] = card
+	_arrange()
+	_refresh()
+
+
+## Orders the cards by one of SORTS: highest level or power first, or grouped by element or role.
+func sort_by(sort: String) -> void:
+	_sort = sort
+	_sort_button.select(SORTS.find(sort))
+	_arrange()
+
+
+## Shows only the cards of an element or a role; "" shows all.
+func filter_by(filter: String) -> void:
+	_filter = filter
+	_filter_button.select(_filters.find(filter))
+	_arrange()
+
+
+## A tap on a cell of the grid: picks a monster up, then puts it on the cell tapped, swapping with
+## the monster there. A second tap on the same cell puts it back.
+func tap_cell(cell: Vector2i) -> void:
+	if _selected.x < 0:
+		if not TeamPicks.unit_at(_state.get_team(), cell).is_empty():
+			_selected = cell
+	else:
+		if cell != _selected:
+			_save(TeamPicks.moved(_state.get_team(), _selected, cell))
+		_selected = Vector2i(-1, -1)
 	_refresh()
 
 
@@ -53,9 +102,8 @@ func toggle(monster_id: String) -> void:
 	var team := _state.get_team()
 	var full := team.size() >= PlayerState.TEAM_SIZE_MAX and not TeamPicks.has(team, monster_id)
 	if not full:
-		var errors := _state.set_team(TeamPicks.toggled(team, monster_id), clock.call())
-		if not errors.is_empty():
-			push_warning("team: %s" % "; ".join(errors))
+		_selected = Vector2i(-1, -1)
+		_save(TeamPicks.toggled(_state.get_team(), monster_id))
 	_refresh()
 	if full:
 		_hint.text = tr("ui.team.full")
@@ -65,9 +113,39 @@ func get_row(monster_id: String) -> Button:
 	return _rows.get(monster_id)
 
 
-## Monster ids in list order.
+## Monster ids of the cards shown, in order.
 func get_row_ids() -> Array:
-	return _rows.keys()
+	return _list.get_children().filter(func(card: Control) -> bool: return card.visible).map(
+			func(card: Control) -> String: return card.get_meta(&"id"))
+
+
+func get_cell(cell: Vector2i) -> Button:
+	return _cells.get(cell)
+
+
+## The monster standing on `cell`, "" on an empty one.
+func get_cell_monster(cell: Vector2i) -> String:
+	return TeamPicks.unit_at(_state.get_team(), cell).get("monster_id", "")
+
+
+func get_selected_cell() -> Vector2i:
+	return _selected
+
+
+func get_power_text() -> String:
+	return _total.text
+
+
+func get_power_of(monster_id: String) -> int:
+	return _powers.get(monster_id, 0)
+
+
+func get_sort_button() -> OptionButton:
+	return _sort_button
+
+
+func get_filter_button() -> OptionButton:
+	return _filter_button
 
 
 func get_status_text(monster_id: String) -> String:
@@ -107,45 +185,176 @@ func _refresh() -> void:
 		status.add_theme_color_override("font_color",
 				UiPalette.GOLD if picked else UiPalette.TEXT_DIM)
 	_count.text = tr("ui.team.count") % [team.size(), PlayerState.TEAM_SIZE_MAX]
-	_hint.text = tr("ui.team.empty" if _rows.is_empty() else "ui.team.bench_hint")
+	_total.text = tr("ui.team.power") % NumberFormat.compact(_power.of(_state, team))
+	_hint.text = tr("ui.team.empty" if _rows.is_empty() else
+			"ui.team.bench_hint" if _selected.x < 0 else "ui.team.move_hint")
+	for cell: Vector2i in _cells:
+		_show_cell(cell, TeamPicks.unit_at(team, cell).get("monster_id", ""))
 
 
-func _make_row(id: String) -> Button:
-	var row := Button.new()
-	row.theme_type_variation = &"CardButton"
-	row.toggle_mode = true
-	row.custom_minimum_size = Vector2(0, ROW_HEIGHT)
+func _save(team: Array) -> void:
+	var errors := _state.set_team(team, clock.call())
+	if not errors.is_empty():
+		push_warning("team: %s" % "; ".join(errors))
+
+
+## The two rows of the grid, front first, each under what it means.
+func _build_stage() -> void:
+	var stage := VBoxContainer.new()
+	stage.add_theme_constant_override("separation", 8)
+	for row in PlayerState.GRID_ROWS:
+		var caption := Label.new()
+		caption.text = tr("ui.team.front" if row == 0 else "ui.team.back")
+		caption.theme_type_variation = &"SmallLabel"
+		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		stage.add_child(caption)
+		var line := HBoxContainer.new()
+		line.add_theme_constant_override("separation", 8)
+		line.alignment = BoxContainer.ALIGNMENT_CENTER
+		stage.add_child(line)
+		for col in PlayerState.GRID_COLS:
+			var cell := Button.new()
+			cell.theme_type_variation = &"CardButton"
+			cell.toggle_mode = true
+			cell.custom_minimum_size = CELL_SIZE
+			cell.mouse_filter = Control.MOUSE_FILTER_PASS
+			var portrait := MonsterPortrait.new()
+			portrait.set_anchors_preset(Control.PRESET_FULL_RECT)
+			cell.add_child(portrait)
+			cell.set_meta(&"portrait", portrait)
+			cell.pressed.connect(tap_cell.bind(Vector2i(row, col)))
+			line.add_child(cell)
+			_cells[Vector2i(row, col)] = cell
+	_body.add_child(stage)
+	_body.move_child(stage, 0)
+
+
+func _show_cell(cell: Vector2i, id: String) -> void:
+	var button: Button = _cells[cell]
+	var portrait: MonsterPortrait = button.get_meta(&"portrait")
+	portrait.visible = not id.is_empty() and _catalog.has(id)
+	if portrait.visible:
+		portrait.show_monster(id, _catalog.get_def(id).element, true)
+	button.text = "" if portrait.visible else tr("ui.team.empty_cell")
+	button.set_pressed_no_signal(cell == _selected)
+
+
+## The sort and filter choices, above the cards.
+func _build_choices() -> void:
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override("separation", 8)
+	for button: OptionButton in [_sort_button, _filter_button]:
+		button.custom_minimum_size = Vector2(0, 48)
+		button.size_flags_horizontal = SIZE_EXPAND_FILL
+		button.mouse_filter = Control.MOUSE_FILTER_PASS
+		line.add_child(button)
+	for sort in SORTS:
+		_sort_button.add_item(tr("ui.team.sort.%s" % sort))
+	_filter_button.add_item(tr("ui.team.filter_all"))
+	for element in MonsterDef.ELEMENTS:
+		_add_filter(element, "element.%s.name" % element)
+	for role in MonsterDef.ROLES:
+		_add_filter(role, "role.%s.name" % role)
+	_sort_button.item_selected.connect(func(index: int) -> void: sort_by(SORTS[index]))
+	_filter_button.item_selected.connect(
+			func(index: int) -> void: filter_by(_filters[index]))
+	_body.add_child(line)
+	_body.move_child(line, _list.get_index())
+
+
+func _add_filter(id: String, key: String) -> void:
+	_filters.append(id)
+	_filter_button.add_item(tr(key))
+
+
+func _arrange() -> void:
+	var ids := _rows.keys()
+	ids.sort_custom(func(a: String, b: String) -> bool: return _rank(a) < _rank(b))
+	for i in ids.size():
+		_list.move_child(_rows[ids[i]], i)
+		var definition := _catalog.get_def(ids[i])
+		_rows[ids[i]].visible = _filter in ["", definition.element, definition.role]
+
+
+## The sort key of a card: smaller comes first.
+func _rank(id: String) -> Array:
+	var level: int = _state.get_monster(id)["level"]
+	var definition := _catalog.get_def(id)
+	match _sort:
+		"power":
+			return [-_powers[id], id]
+		"element":
+			return [MonsterDef.ELEMENTS.find(definition.element), -level, id]
+		"role":
+			return [MonsterDef.ROLES.find(definition.role), -level, id]
+	return [-level, id]
+
+
+## A card: sprite, level and stars, element and role, power and where the monster is.
+func _make_card(id: String) -> Button:
+	var definition := _catalog.get_def(id)
+	var owned := _state.get_monster(id)
+	var card := Button.new()
+	card.theme_type_variation = &"CardButton"
+	card.toggle_mode = true
+	card.custom_minimum_size = CARD_SIZE
+	card.size_flags_horizontal = SIZE_EXPAND_FILL
+	card.tooltip_text = tr("monster.%s.name" % id)
 	# Lets a finger drag scroll the list.
-	row.mouse_filter = Control.MOUSE_FILTER_PASS
-	var box := HBoxContainer.new()
+	card.mouse_filter = Control.MOUSE_FILTER_PASS
+	var box := VBoxContainer.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.add_theme_constant_override("separation", MARGIN)
-	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, MARGIN)
-	row.add_child(box)
-	var badge := ElementBadge.new()
-	badge.element_id = _catalog.get_def(id).element
-	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	badge.size_flags_vertical = SIZE_SHRINK_CENTER
-	box.add_child(badge)
-	var names := VBoxContainer.new()
-	names.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	names.size_flags_horizontal = SIZE_EXPAND_FILL
-	names.alignment = BoxContainer.ALIGNMENT_CENTER
-	names.add_theme_constant_override("separation", 0)
-	box.add_child(names)
-	var title := Label.new()
-	title.text = tr("monster.%s.name" % id)
-	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	title.clip_text = true
-	names.add_child(title)
-	var level := Label.new()
-	level.text = tr("ui.team.level") % _state.get_monster(id)["level"]
-	level.theme_type_variation = &"SmallLabel"
-	names.add_child(level)
-	var status := Label.new()
-	status.theme_type_variation = &"SmallLabel"
-	status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	box.add_child(status)
-	row.set_meta(&"status", status)
-	row.pressed.connect(toggle.bind(id))
-	return row
+	box.add_theme_constant_override("separation", 0)
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	card.add_child(box)
+	var portrait := MonsterPortrait.new()
+	portrait.show_monster(id, definition.element, true)
+	box.add_child(portrait)
+	var traits := HBoxContainer.new()
+	traits.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	traits.alignment = BoxContainer.ALIGNMENT_CENTER
+	var element := ElementBadge.new()
+	element.element_id = definition.element
+	element.custom_minimum_size = Vector2(16, 16)
+	element.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	traits.add_child(element)
+	var role := TextureRect.new()
+	role.texture = UiIcons.texture("role_%s" % definition.role)
+	role.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	role.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	traits.add_child(role)
+	box.add_child(traits)
+	_add_level(box, owned)
+	card.set_meta(&"power", _small(box, NumberFormat.compact(_powers[id])))
+	card.set_meta(&"status", _small(box, ""))
+	card.set_meta(&"id", id)
+	card.pressed.connect(toggle.bind(id))
+	return card
+
+
+## "Niv. n", then a star and the number of awakening stars, if any.
+func _add_level(box: Container, owned: Dictionary) -> void:
+	var line := HBoxContainer.new()
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.alignment = BoxContainer.ALIGNMENT_CENTER
+	line.add_theme_constant_override("separation", 2)
+	box.add_child(line)
+	_small(line, tr("ui.team.level") % owned["level"])
+	if owned["stars"] == 0:
+		return
+	var star := TextureRect.new()
+	star.texture = UiIcons.texture("currency_awakening_shards")
+	star.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	star.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.add_child(star)
+	_small(line, str(owned["stars"]))
+
+
+func _small(box: Container, text: String) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.theme_type_variation = &"SmallLabel"
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(label)
+	return label
