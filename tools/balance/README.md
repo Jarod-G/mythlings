@@ -1,0 +1,19 @@
+# Balance report (E9-2)
+
+```sh
+godot --headless -s res://tools/balance/run_report.gd -- --out=balance_report.csv
+```
+
+Options: `--seed=1`, and `--matchups=N`, `--boss-runs=N`, `--level=N` to override the `report_*`
+values of `data/balance.csv`. Same data and seed give the same file.
+
+| Column | Meaning |
+| --- | --- |
+| `monster_id` | The monster. |
+| `games` | Team fights it took part in. |
+| `win_rate` | Share of them its team won (a fight reaching the time limit counts half). |
+| `impact` | `win_rate` minus the win rate of the teams without it. |
+| `boss_damage` | Average HP + shield it removes from a boss per fight. |
+| `outlier` | `true` when `win_rate` is outside the accepted range (45 % to 55 %). |
+
+The computation is `core/balance/balance_report.gd`; its header describes how teams are drawn.

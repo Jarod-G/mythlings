@@ -37,6 +37,9 @@ const BALANCE_IDS := {
 	"boss_threshold": "ultimate_boss_hp_threshold",
 	"ally_threshold": "ultimate_ally_hp_threshold",
 }
+## The DataLoader tables of a full engine.
+const TABLES: Array[String] = ["monsters", "skills", "skill_effects", "enemies", "lineages",
+		"balance", "awakening", "relic_stats", "talents", "talent_tiers"]
 const OFFENSIVE_SIDE := "enemy"
 const TIME_DECIMALS := 0.0001
 
@@ -110,11 +113,10 @@ func _init(loader: DataLoader, tables: Dictionary) -> void:
 			set(key, value)
 
 
-## Loads every table the engine needs from `data_dir`.
+## Loads every table the engine needs (TABLES) from `data_dir`.
 static func load_from(loader: DataLoader, data_dir: String = DataLoader.DATA_DIR) -> CombatEngine:
 	var tables := {}
-	for table: String in ["monsters", "skills", "skill_effects", "enemies", "lineages", "balance",
-			"awakening", "relic_stats", "talents", "talent_tiers"]:
+	for table: String in TABLES:
 		tables[table] = loader.load_table(table, data_dir)
 	return CombatEngine.new(loader, tables)
 

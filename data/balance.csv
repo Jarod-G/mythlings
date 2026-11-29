@@ -29,3 +29,8 @@ relic_forge_gold,500,Gold to forge a relic at +0 (proposal on #24).
 relic_upgrade_gold_base,200,Gold from relic +n to +n+1 = base x growth^n (proposal on #24).
 relic_upgrade_gold_growth,1.35,Growth of the relic upgrade gold cost per plus (proposal on #24).
 talent_bonus_cap,0.3,Largest bonus of a single talent (GDD 7: no single bonus > +30 %).
+report_matchups,1000,Balance report: pairs of random teams played from both sides (E9-2).
+report_boss_runs,500,Balance report: random teams sent against each boss (E9-2).
+report_level,30,Balance report: level of every monster (the launch level cap).
+report_win_rate_min,0.45,Balance report: lowest accepted win rate of a monster (GDD 7).
+report_win_rate_max,0.55,Balance report: highest accepted win rate of a monster (GDD 7).
