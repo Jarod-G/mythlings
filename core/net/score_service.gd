@@ -187,7 +187,10 @@ static func _top_result(cached: Dictionary, from_cache: bool, offline: bool) -> 
 ## A rank kept under a key, or under the expired key of an accepted score.
 static func _rank_result(cached: Dictionary, from_cache: bool, offline: bool) -> Dictionary:
 	var value: Variant = cached.get("value")
-	return {"ok": not cached.is_empty(), "row": _row(value) if value is Dictionary else null,
+	var row: Variant = null
+	if value is Dictionary:
+		row = _row(value)
+	return {"ok": not cached.is_empty(), "row": row,
 			"cached_at": cached.get("at", 0), "from_cache": from_cache, "offline": offline}
 
 

@@ -177,8 +177,8 @@ func _score(score: int) -> String:
 	return tr("ui.well.floor") % score if _mode == "well" else NumberFormat.compact(score)
 
 
+@warning_ignore_start("integer_division")
 ## How old a cached leaderboard is. Whole minutes and hours: integer divisions are meant.
-@warning_ignore("integer_division")
 func _age(cached_at: int) -> String:
 	var minutes := maxi(clock.call() - cached_at, 0) / 60
 	if minutes < 1:
