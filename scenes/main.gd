@@ -356,6 +356,8 @@ func _claim_ranks() -> void:
 ## Shows what the expeditions brought back since the last collection, if anything.
 func offer_expeditions() -> void:
 	var now: int = clock.call()
+	if server:
+		_expeditions.reference_rank = server.reference_rank()
 	var gains := _expeditions.pending(player, _catalog, now)
 	if Expeditions.is_nothing(gains):
 		# Nothing to show: restarts the clock, which loses nothing (fixed time marks).
