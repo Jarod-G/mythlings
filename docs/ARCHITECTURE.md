@@ -54,6 +54,8 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `net/score_service.gd` | `ScoreService` | Owner: quentin. Ranked scores to `submit_score` through a queue saved on disk (C4 §4–7). |
 | `net/leaderboard_cache.gd` | `LeaderboardCache` | Owner: quentin. Last leaderboard reads on disk, fresh for 5 minutes; used by `ScoreService.fetch_top` / `fetch_my_rank`. |
 | `net/update_check.gd` | `UpdateCheck` | Owner: quentin. Test builds: is a newer APK published (`build_info.json` against the release `version.json`)? |
+| `net/pseudo_rules.gd` | `PseudoRules` | Owner: quentin. What a player name may be (`pseudo_blocklist.csv`), as the server checks it. |
+| `net/player_profile.gd` | `PlayerProfile` | Owner: quentin. The leaderboard name, kept on the phone and sent to `players.pseudo`. |
 | `net/supabase_config.gd` | `SupabaseConfig` | Owner: quentin. Server URL and anon key from `config/env.cfg`. |
 
 ## Data (`data/`, owner: jarod)
@@ -82,6 +84,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `sim_profiles.csv` | Play profiles and catch-up targets of the economy simulator. |
 | `campaign_levels.csv` | Campaign levels: region, enemy team, capture list, rewards. |
 | `well_floors.csv` | Well floors: enemy team and level, Guardian rewards and capture. |
+| `pseudo_blocklist.csv` | Words refused in player names; copied in the server migration. |
 | `kit_values.csv` | Power-budget value of each monster's kit (GDD §7), core-internal. |
 | `i18n/strings.csv` | All player-facing French text (`key,fr`). Shared by both agents. |
 
@@ -102,6 +105,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/home/home_screen` | Home: one card per mode, "Play", settings panel with the audio switches. |
 | `scenes/story/dialogue_panel` | Story lines over the screen, one at a time, skippable; `main` plays them around campaign levels. |
 | `scenes/leaderboard/leaderboard_screen` | Top 100 and "my rank" per mode, from the Boss and Well tabs; reads through `ScoreService`. |
+| `scenes/profile/name_popup` | The player name: from the settings, and offered once after the first campaign win. |
 | `scenes/boss/boss_screen` | Boss tab: the Daily Echo and the Titan of the week with attempts, best score and locks; starts an attempt through `Echo` or `Titan`. |
 | `scenes/flow/prototype_encounter` | Fixed roster, enemy team and seed of the M1 flow, until encounters come from `data/` (E5-1). |
 | `scenes/placement/placement_screen` | Puts 5 monsters on the 2×3 grid (drag or tap-tap, undo) and hands over the C1 `teams.player`. `placement_board` holds the state, `order_panel` / `order_button` set the pre-combat orders. |
@@ -123,7 +127,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 
 ## Server (`server/`, owner: quentin)
 
-Supabase config, SQL migrations (`players`, `scores`, `config`, `leaderboard` view, `my_rank`, `server_state`) with their checks (`tests_*.sql`), and the `submit_score` Edge Function (`supabase/functions/submit_score/`: `rules.ts` payload and plausibility, `handler.ts` request, node tests); usage in `server/README.md`.
+Supabase config, SQL migrations (`players`, `scores`, `config`, `leaderboard` view, `my_rank`, `server_state`, player names) with their checks (`tests_*.sql`), and the `submit_score` Edge Function (`supabase/functions/submit_score/`: `rules.ts` payload and plausibility, `handler.ts` request, node tests); usage in `server/README.md`.
 
 ## Contracts (`docs/contracts/`)
 

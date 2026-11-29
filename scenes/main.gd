@@ -38,6 +38,7 @@ const SCORE_FLUSH_SECONDS := 30.0
 ## `_target` while a Well floor is placed or fought.
 const WELL_TARGET := "well"
 const LEADERBOARD_SCENE := preload("res://scenes/leaderboard/leaderboard_screen.tscn")
+const NAME_SCENE := preload("res://scenes/profile/name_popup.tscn")
 const BOSS_SCENE := preload("res://scenes/boss/boss_screen.tscn")
 
 ## Leaves the game, swappable in tests.
@@ -55,6 +56,8 @@ var update_check: UpdateCheck
 var scores: ScoreService
 ## What the server decides (time, level cap), null when the game stays offline; set it in tests.
 var server: ServerState
+## The player's leaderboard name, null in tests that do not set it.
+var profile: PlayerProfile
 ## Opens a web address on the device, swappable in tests.
 var open_url: Callable = func(url: String) -> void: OS.shell_open(url)
 ## Runs the requests of `core/net/`, made on first use.
@@ -80,6 +83,9 @@ var _boss: BossScreen
 var _leaderboard: LeaderboardScreen
 ## The tab the leaderboards were opened from.
 var _leaderboard_tab := ""
+var _name_popup: NamePopup
+## The first screen is up: later visits may offer things.
+var _started := false
 var _dialogue: DialoguePanel
 var _dialogues: Dialogues
 ## The level just won for the first time, whose lines play once its fight is left.
@@ -112,6 +118,8 @@ func _ready() -> void:
 		# Release exports never update themselves (Play Store rule): only CI tags test builds.
 		if OS.has_feature(TEST_BUILD_FEATURE):
 			update_check = _make_update_check()
+		if profile == null:
+			profile = PlayerProfile.new(PseudoRules.load_from(DataLoader.new()))
 	if server:
 		clock = server.now
 	if player == null:
@@ -137,11 +145,14 @@ func _ready() -> void:
 	_audio.attach_buttons(self)
 	%UpdatePopup.download_requested.connect(func(url: String) -> void: open_url.call(url))
 	_start_scores()
+	_start_profile()
 	show_home()
 	_start_day()
 	_flush_scores()
 	_sign_in()
+	_send_name()
 	_check_update()
+	_started = true
 
 
 func _exit_tree() -> void:
@@ -155,6 +166,7 @@ func _notification(what: int) -> void:
 		_start_day()
 		_flush_scores()
 		_sign_in()
+		_send_name()
 		_check_update()
 
 
@@ -205,6 +217,8 @@ func show_tab(tab: String) -> void:
 	_nav.set_current(tab)
 	_nav.show()
 	_show_update()
+	if tab == "home":
+		_offer_name()
 	_audio.play_music(&"menu")
 
 
@@ -233,6 +247,7 @@ func show_campaign() -> void:
 	_campaign_screen.show_state(player)
 	_campaign_screen.show()
 	_audio.attach_buttons(_campaign_screen)
+	_offer_name()
 	_audio.play_music(&"menu")
 
 
@@ -337,6 +352,8 @@ func go_back() -> void:
 		%UpdatePopup.dismiss()
 	elif InfoTooltip.close_open():
 		pass
+	elif _name_popup and _name_popup.visible and not _dialogue.visible:
+		_name_popup.close()
 	elif _dialogue.visible:
 		_dialogue.skip()
 	elif _expedition_popup.visible:
@@ -383,6 +400,11 @@ func get_home() -> HomeScreen:
 
 func get_nav_bar() -> NavBar:
 	return _nav
+
+
+## The name screen, or null without a profile.
+func get_name_popup() -> NamePopup:
+	return _name_popup
 
 
 ## The campaign map, or null before the first visit.
@@ -460,6 +482,49 @@ func is_update_needed_shown() -> bool:
 	return _update_needed.visible
 
 
+## The name screen over everything, and its button in the settings.
+func _start_profile() -> void:
+	if profile == null:
+		return
+	_name_popup = NAME_SCENE.instantiate()
+	_name_popup.hide()
+	add_child(_name_popup)
+	_audio.attach_buttons(_name_popup)
+	_name_popup.name_chosen.connect(_on_renamed)
+	_home.name_requested.connect(func() -> void: _name_popup.open(profile))
+	_home.show_player_name(profile.pseudo())
+	profile.refused.connect(_on_name_refused)
+
+
+## Once, on the way back to Home or the map after the first campaign win; never at launch, where
+## the expedition gains come first. A story scene stays above it.
+func _offer_name() -> void:
+	if _name_popup == null or not _started or profile.was_offered() \
+			or _expedition_popup.visible \
+			or player.get_level_stars(_campaign.level_ids()[0]) == 0:
+		return
+	profile.mark_offered()
+	_name_popup.open(profile)
+	if _dialogue.visible:
+		_dialogue.move_to_front()
+
+
+func _on_renamed() -> void:
+	_home.show_player_name(profile.pseudo())
+	_send_name()
+
+
+func _on_name_refused() -> void:
+	_home.show_player_name(profile.pseudo())
+	_name_popup.open(profile, "server")
+
+
+## Started and left running, like the sign in.
+func _send_name() -> void:
+	if profile:
+		profile.send()
+
+
 ## The account and score queue of the configured server; without one the game stays offline.
 func _go_online() -> void:
 	var config := SupabaseConfig.load_from()
@@ -470,6 +535,8 @@ func _go_online() -> void:
 	scores = ScoreService.new(config["url"], config["anon_key"], account, _send(),
 			ProjectSettings.get_setting("application/config/version"), ScoreService.DEFAULT_PATH,
 			server.now)
+	profile = PlayerProfile.new(PseudoRules.load_from(DataLoader.new()),
+			PlayerProfile.DEFAULT_PATH, account, config["url"], config["anon_key"], _send())
 
 
 func _start_scores() -> void:
@@ -480,6 +547,7 @@ func _start_scores() -> void:
 	timer.wait_time = SCORE_FLUSH_SECONDS
 	timer.autostart = true
 	timer.timeout.connect(scores.flush)
+	timer.timeout.connect(_send_name)
 	add_child(timer)
 
 

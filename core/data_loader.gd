@@ -62,6 +62,9 @@ const SCHEMAS := {
 		"gold": TYPE_INT,
 		"xp": TYPE_INT,
 	},
+	"pseudo_blocklist": {
+		"id": TYPE_STRING,
+	},
 	"starter_team": {
 		"id": TYPE_STRING,
 		"row": TYPE_INT,

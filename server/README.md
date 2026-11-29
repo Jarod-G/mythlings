@@ -12,6 +12,7 @@ npx -y supabase@3.4.0 db reset  # re-applies them (wipes the local data)
 docker exec -i supabase_db_mythlings psql -U postgres < tests_rls.sql
 docker exec -i supabase_db_mythlings psql -U postgres < tests_scores.sql
 docker exec -i supabase_db_mythlings psql -U postgres < tests_server_state.sql
+docker exec -i supabase_db_mythlings psql -U postgres < tests_pseudo.sql
 ```
 
 A local database made before the current migrations (tables `team_snapshots`…) needs the `db reset`.
@@ -33,6 +34,11 @@ npx -y supabase@3.4.0 functions deploy submit_score
 ```
 
 Enable anonymous sign-ins in the dashboard (Authentication).
+
+## Player names
+
+Same rules in `core/net/pseudo_rules.gd` and the `pseudo` migration. A new blocked word goes in
+`data/pseudo_blocklist.csv` and in the `pseudo_blocklist` table (new migration; update the test).
 
 ## Scores
 

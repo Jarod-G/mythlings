@@ -1,0 +1,130 @@
+class_name PlayerProfile
+extends RefCounted
+## The name shown on leaderboards (E6-12): chosen on the phone, kept there, and sent to the
+## player's `players` row when the server can be reached. Without a server it only stays local.
+
+## The server refused the name; the previous one is back.
+signal refused
+
+const DEFAULT_PATH := "user://net/profile.json"
+const NUMBERS := 10000
+
+var _rules: PseudoRules
+var _path: String
+var _account: PlayerAccount  # null when the game stays offline
+var _url: String
+var _anon_key: String
+var _transport: Callable
+## {pseudo, accepted (last one the server took, "" if none), pending, offered}
+var _data := {}
+var _busy := false
+
+
+func _init(rules: PseudoRules, path: String = DEFAULT_PATH, account: PlayerAccount = null,
+		url: String = "", anon_key: String = "", transport: Callable = Callable()) -> void:
+	_rules = rules
+	_path = path
+	_account = account
+	_url = url.trim_suffix("/")
+	_anon_key = anon_key
+	_transport = transport
+	_data = _read()
+	if _data.is_empty():
+		_data = {"pseudo": _new_default(), "accepted": "", "pending": true, "offered": false}
+		_write()
+
+
+func pseudo() -> String:
+	return _data["pseudo"]
+
+
+## Keeps `raw` as the new name. Returns "" or why not (`PseudoRules.error_of`).
+func rename(raw: String) -> String:
+	var error := _rules.error_of(raw)
+	if error == "" and PseudoRules.clean(raw) != pseudo():
+		_data["pseudo"] = PseudoRules.clean(raw)
+		_data["pending"] = true
+		_write()
+	return error
+
+
+## Sends the name if the server does not have it. True once it has it.
+func send() -> bool:
+	if not _data["pending"]:
+		return true
+	if _account == null or _busy:
+		return false
+	_busy = true
+	var sent: String = pseudo()
+	if await _account.ensure():
+		var reply: Dictionary = await _transport.call(HTTPClient.METHOD_PATCH,
+				_url + "/rest/v1/players?id=eq." + _account.player_id().uri_encode(),
+				PackedStringArray(["apikey: " + _anon_key, "Content-Type: application/json",
+				"Authorization: Bearer " + _account.access_token(),
+				"Prefer: return=representation"]), JSON.stringify({"pseudo": sent}))
+		_keep(reply, sent)
+	_busy = false
+	return not _data["pending"] and pseudo() == sent
+
+
+## The name screen was offered (once, after the first campaign win).
+func was_offered() -> bool:
+	return _data["offered"]
+
+
+func mark_offered() -> void:
+	_data["offered"] = true
+	_write()
+
+
+func _keep(reply: Dictionary, sent: String) -> void:
+	var json := JSON.new()
+	var parsed := json.parse(reply["body"]) == OK
+	if reply["status"] == 200 and parsed and json.data is Array and not json.data.is_empty():
+		_data["accepted"] = sent
+		# Renamed while this was on its way: the new name still has to go.
+		_data["pending"] = pseudo() != sent
+	elif reply["status"] == 400 and parsed and json.data is Dictionary \
+			and json.data.get("code") == "23514" and pseudo() == sent:
+		var previous: String = _data["accepted"]
+		_data["pseudo"] = _new_default() if previous == "" else previous
+		_data["pending"] = previous == ""
+		_write()
+		refused.emit()
+		return
+	elif reply["status"] == 401:
+		_account.expire()
+		return
+	else:
+		# No answer, or the profile row does not exist yet.
+		return
+	_write()
+
+
+## Not game randomness: only tells new players apart.
+static func _new_default() -> String:
+	return PseudoRules.default_name(Crypto.new().generate_random_bytes(4).decode_u32(0) % NUMBERS)
+
+
+func _read() -> Dictionary:
+	var json := JSON.new()
+	if not FileAccess.file_exists(_path) \
+			or json.parse(FileAccess.get_file_as_string(_path)) != OK or not json.data is Dictionary:
+		return {}
+	var data: Dictionary = json.data
+	var valid: bool = data.get("pseudo") is String and data.get("accepted") is String \
+			and data.get("pending") is bool and data.get("offered") is bool
+	return data if valid else {}
+
+
+## Through a temporary file, like the account session.
+func _write() -> void:
+	DirAccess.make_dir_recursive_absolute(_path.get_base_dir())
+	var file := FileAccess.open(_path + ".tmp", FileAccess.WRITE)
+	if file == null:
+		push_warning("profile: cannot write the name")
+		return
+	file.store_string(JSON.stringify(_data))
+	file.close()
+	if DirAccess.rename_absolute(_path + ".tmp", _path) != OK:
+		push_warning("profile: cannot replace the name")

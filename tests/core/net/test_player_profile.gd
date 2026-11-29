@@ -1,0 +1,131 @@
+extends GutTest
+## E6-12: the player name, kept on the phone and sent when online.
+
+const DIR := "user://test_profile"
+const PATH := DIR + "/profile.json"
+const NOW := 1796083200
+const URL := "http://server.test"
+
+var _online := true
+var _sent: Array[Dictionary] = []
+var _replies: Array[Dictionary] = []
+
+
+func before_each() -> void:
+	_online = true
+	_sent.clear()
+	_replies.clear()
+	DirAccess.make_dir_recursive_absolute(DIR)
+	for file in DirAccess.get_files_at(DIR):
+		DirAccess.remove_absolute(DIR.path_join(file))
+
+
+func after_all() -> void:
+	before_each()
+	DirAccess.remove_absolute(DIR)
+
+
+func _transport(method: int, url: String, headers: PackedStringArray, body: String) -> Dictionary:
+	if not _online:
+		return {"status": 0, "body": ""}
+	if url.contains("/auth/v1/"):
+		return {"status": 200, "body": JSON.stringify({"access_token": "token",
+				"refresh_token": "refresh", "expires_in": 3600, "user": {"id": "user-1"}})}
+	if method == HTTPClient.METHOD_POST:
+		return {"status": 201, "body": ""}
+	_sent.append({"method": method, "url": url, "headers": headers, "body": body})
+	if _replies.is_empty():
+		return {"status": 200, "body": "[{\"id\": \"user-1\"}]"}
+	return _replies.pop_front()
+
+
+func _profile(online_game := true) -> PlayerProfile:
+	var rules := PseudoRules.load_from(DataLoader.new())
+	if not online_game:
+		return PlayerProfile.new(rules, PATH)
+	var account := PlayerAccount.new(URL, "anon-key", _transport, DIR + "/session.json",
+			func() -> int: return NOW)
+	return PlayerProfile.new(rules, PATH, account, URL + "/", "anon-key", _transport)
+
+
+func test_a_new_player_has_a_default_name_that_stays() -> void:
+	var first := _profile(false).pseudo()
+	assert_not_null(RegEx.create_from_string(r"^Conteur-\d{4}$").search(first))
+	assert_eq(_profile(false).pseudo(), first)
+
+
+func test_the_default_name_is_sent_once() -> void:
+	var profile := _profile()
+	assert_true(await profile.send())
+	assert_eq(_sent[0]["method"], HTTPClient.METHOD_PATCH)
+	assert_eq(_sent[0]["url"], URL + "/rest/v1/players?id=eq.user-1")
+	assert_has(Array(_sent[0]["headers"]), "Authorization: Bearer token")
+	assert_has(Array(_sent[0]["headers"]), "Prefer: return=representation")
+	assert_eq(JSON.parse_string(_sent[0]["body"]), {"pseudo": profile.pseudo()})
+	await _profile().send()
+	assert_eq(_sent.size(), 1)
+
+
+func test_a_name_chosen_offline_leaves_later() -> void:
+	_online = false
+	var profile := _profile()
+	assert_eq(profile.rename("  Lune  "), "")
+	assert_false(await profile.send())
+	_online = true
+	var restarted := _profile()
+	assert_eq(restarted.pseudo(), "Lune")
+	assert_true(await restarted.send())
+	assert_eq(JSON.parse_string(_sent[0]["body"]), {"pseudo": "Lune"})
+
+
+func test_a_bad_name_is_not_kept() -> void:
+	var profile := _profile(false)
+	var before := profile.pseudo()
+	assert_eq(profile.rename("ab"), "length")
+	assert_eq(profile.rename("connard"), "blocked")
+	assert_eq(profile.pseudo(), before)
+
+
+func test_without_the_profile_row_the_name_waits() -> void:
+	_replies = [{"status": 200, "body": "[]"}, {"status": 500, "body": ""}]
+	var profile := _profile()
+	assert_false(await profile.send())
+	assert_false(await profile.send())
+	assert_true(await profile.send())
+	assert_eq(_sent.size(), 3)
+
+
+func test_a_refused_name_goes_back_to_the_last_accepted_one() -> void:
+	var profile := _profile()
+	profile.rename("Lune")
+	await profile.send()
+	profile.rename("Soleil")
+	_replies = [{"status": 400, "body": "{\"code\": \"23514\"}"}]
+	watch_signals(profile)
+	assert_false(await profile.send())
+	assert_signal_emitted(profile, "refused")
+	assert_eq(profile.pseudo(), "Lune")
+	await profile.send()
+	assert_eq(_sent.size(), 2, "nothing left to send")
+
+
+func test_a_first_name_refused_gives_a_default_one() -> void:
+	var profile := _profile()
+	profile.rename("Lune")
+	_replies = [{"status": 400, "body": "{\"code\": \"23514\"}"}]
+	await profile.send()
+	assert_string_starts_with(profile.pseudo(), "Conteur-")
+	await profile.send()
+	assert_eq(_sent.size(), 2)
+
+
+func test_the_offer_is_remembered() -> void:
+	var profile := _profile(false)
+	assert_false(profile.was_offered())
+	profile.mark_offered()
+	assert_true(_profile(false).was_offered())
+
+
+func test_a_damaged_file_starts_again() -> void:
+	FileAccess.open(PATH, FileAccess.WRITE).store_string("{\"pseudo\": 4")
+	assert_string_starts_with(_profile(false).pseudo(), "Conteur-")

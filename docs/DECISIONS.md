@@ -333,6 +333,14 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | Offline since ever: phone time and the launch level cap; offline later: the last difference, cap and reference rank. | #52 |
 | `config` holds `level_cap` (30) and `reference_rank` (0 = unknown) until the weekly job (E6-5) updates them. | #52 |
 
+## Player name
+
+| Decision | Source |
+| --- | --- |
+| The default `Conteur-<4 digits>` is drawn on the phone and sent like a chosen name; the server draws one for rows created without a name. | #211 |
+| Allowed letters: Latin ones with French and western accents; blocked words are searched without case, accents, spaces, `-` or `_`; the short list avoids words found inside normal ones. | #211 |
+| The name screen is offered on the first return to Home or the map after the first campaign win, never at launch; a name the server refuses goes back to the previous one. | #211 |
+
 ## Dev tooling
 
 | Decision | Source |
