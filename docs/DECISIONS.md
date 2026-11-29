@@ -154,6 +154,14 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | A skill's description shows when its button is held; a monster without a Grimoire text yet shows a blank page line. | #37 |
 | Numbers are exact below 10 000, then rounded to one decimal with k, M, B. | #37 |
 
+## Team screen
+
+| Decision | Source |
+| --- | --- |
+| A tap adds a monster to the team or sends it to the bench, saved at once; there is no confirm button. | #70 |
+| A newcomer takes the first free cell (front row first, left to right); monsters that stay keep their cell and orders. A sixth pick is refused with a message. | #70 |
+| Monsters are listed by level (highest first), then id, so rows do not move on a tap. | #70 |
+
 ## Leaderboards
 
 | Decision | Source |
