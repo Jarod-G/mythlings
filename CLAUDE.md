@@ -41,6 +41,15 @@ Agent commands (`.claude/commands/`, the only source): `/next` (work session), `
 - Keys are grouped in blocks by `<area>.<id>` prefix (`monster.ember_fox.*`, `ui.result.*`…). Add a key inside its block; a new block goes in alphabetical order among the blocks of its area (`ui.result.*` between `ui.placement.*` and `ui.settings.*`), never at the end of the file by default. Existing blocks do not move. On a rebase conflict in this file, keep both sides.
 
 
+## Writing style (save tokens)
+
+All agents, English, fewest words possible:
+- Terminal replies: caveman style. Result + blockers only, fragments OK, no narration, no step recaps.
+- PR body: `What` (bullets), `Test` (1 line), `Decisions` (bullets, only if any). Nothing else.
+- Issue, review and Agent log comments: 1 to 5 short lines.
+- Code comments: only where non-obvious.
+Player-facing text stays French in `strings.csv`.
+
 ## Layout and what each folder may contain
 
 | Folder     | Allowed content |
