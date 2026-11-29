@@ -79,6 +79,12 @@ const SCHEMAS := {
 		"level": TYPE_INT,
 		"essences": TYPE_INT,
 	},
+	"hidden_links": {
+		"id": TYPE_STRING,
+		"monster_a": TYPE_STRING,
+		"monster_b": TYPE_STRING,
+		"shield": TYPE_FLOAT,
+	},
 	"mode_unlocks": {
 		"id": TYPE_STRING,
 		"rank": TYPE_INT,

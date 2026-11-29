@@ -156,6 +156,13 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | A floor's placement starts from the saved team and is not saved as the team; fewer than 5 monsters cannot start. | #34 |
 | After a cleared floor, the result screen's "Modifier l'équipe" and back return to the Well; after a defeat, to the placement as it was. | #34 |
 
+## Hidden links
+
+| Decision | Source |
+| --- | --- |
+| Six pairs, one per myth. A pair is active when adjacent (same row, next column), on both sides; each of the two starts with a shield of 8 % max HP (cause `link`), after lineage and talent shields. | #63 |
+| The lore (`link.<id>.name`, `.lore`) is shown for active links; unlocking is not saved. | #63 |
+
 ## Placement
 
 | Decision | Source |

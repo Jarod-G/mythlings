@@ -23,6 +23,18 @@ role.arcanist.name,Arcaniste
 role.support.name,Soutien
 role.binder.name,Entraveur
 role.stalker.name,Traqueur
+link.cursed_gold.name,L'or maudit
+link.cursed_gold.lore,"Les nains forgèrent le trésor, le dragon s'y coucha. Aucun des deux ne se souvient de qui fut volé le premier."
+link.forest_night.name,Nuit de la forêt
+link.forest_night.lore,"Quand le tambour résonne, les petits esprits sortent des troncs. Ils ont cru longtemps que c'était la fête des hommes."
+link.lonely_hunt.name,La chasse solitaire
+link.lonely_hunt.lore,"L'un fut cousu pour traquer, l'autre est né pour cela. Sur la banquise, ils marchent côte à côte sans proie."
+link.old_misfortunes.name,Les vieux malheurs
+link.old_misfortunes.lore,"Aux mêmes veillées, on nommait l'une et l'autre pour effrayer les enfants. Les veillées se sont éteintes."
+link.sea_chariot.name,L'attelage des mers
+link.sea_chariot.lore,"Le cheval des mers portait les messages du fond. Un jour il vit ce qu'on avait fait d'elle, et ne repartit plus."
+link.solar_court.name,La cour du soleil
+link.solar_court.lore,"Le cobra veillait au front du soleil, le héron chantait son retour. À deux, ils se rappellent encore le matin."
 monster.echo_flame.name,Écho des Braises
 monster.echo_frost.name,Écho du Givre
 monster.echo_rock.name,Écho de la Roche
