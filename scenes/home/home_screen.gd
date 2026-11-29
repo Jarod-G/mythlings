@@ -1,9 +1,13 @@
 class_name HomeScreen
 extends Control
 ## Home (E7-2): one card per game mode, the main "Play" button bottom center, and the sound,
-## music and vibration switches behind a settings button. Display only.
+## music and vibration switches behind a settings button. Display only: what is unlocked comes
+## from the core's `UnlockRules`.
 
 signal play_requested
+
+## The modes shown, in card order.
+const MODES: Array[String] = ["campaign", "expeditions", "quests", "echo", "titan", "well"]
 
 @onready var _cards_box: GridContainer = %Cards
 @onready var _play_button: Button = %PlayButton
@@ -12,6 +16,7 @@ signal play_requested
 @onready var _close_button: Button = %CloseButton
 
 var _cards := {}  # mode -> ModeCard
+var _rules: UnlockRules
 
 
 func _ready() -> void:
@@ -21,17 +26,22 @@ func _ready() -> void:
 	_play_button.pressed.connect(func() -> void: play_requested.emit())
 	_settings_button.pressed.connect(_settings.show)
 	_close_button.pressed.connect(close_settings)
-	for mode in ModeUnlocks.MODES:
+	for mode in MODES:
 		var card := ModeCard.new()
 		_cards_box.add_child(card)
 		_cards[mode] = card
 	close_settings()
 
 
+## Call once, before `show_progress`.
+func setup(rules: UnlockRules) -> void:
+	_rules = rules
+
+
 ## Updates the cards for a player of this Storyteller Rank who finished `chapters_done` chapters.
 func show_progress(rank: int, chapters_done: int) -> void:
-	for mode in ModeUnlocks.MODES:
-		var locked := not ModeUnlocks.is_unlocked(mode, rank, chapters_done)
+	for mode in MODES:
+		var locked := not _rules.is_unlocked(mode, rank, chapters_done)
 		var status := ""
 		if locked:
 			status = "%s\n%s" % [tr("ui.home.locked"), _condition(mode)]
@@ -67,6 +77,6 @@ func get_close_button() -> Button:
 
 
 func _condition(mode: String) -> String:
-	if ModeUnlocks.required_chapter(mode) > 0:
-		return tr("ui.home.locked_chapter") % ModeUnlocks.required_chapter(mode)
-	return tr("ui.home.locked_rank") % ModeUnlocks.required_rank(mode)
+	if _rules.required_chapter(mode) > 0:
+		return tr("ui.home.locked_chapter") % _rules.required_chapter(mode)
+	return tr("ui.home.locked_rank") % _rules.required_rank(mode)
