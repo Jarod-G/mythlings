@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scenes/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://ui/components/audio_toggles.gd" id="2_toggles"]
+[ext_resource type="Script" path="res://scenes/dev/dev_menu.gd" id="3_dev"]
 
 [node name="Main" type="Control"]
 layout_mode = 3
@@ -52,3 +53,12 @@ offset_bottom = -16.0
 grow_horizontal = 2
 grow_vertical = 0
 script = ExtResource("2_toggles")
+
+[node name="DevMenu" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("3_dev")

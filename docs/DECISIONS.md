@@ -88,6 +88,13 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | Order details show on a 0.4 s press, which does not change the order; their thresholds are read from `balance.csv`. | #18 |
 | Orders are not part of the placement undo history, and stay on a monster sent back to the bench. | #18 |
 
+## Dev tooling
+
+| Decision | Source |
+| --- | --- |
+| Until E7-1 (#19), the home screen has a temporary dev menu with one button per demo scene. | Human, session of 2026-11-29 |
+| The debug APK is built on every pull request and on every push to `main` (artifact `mythlings-debug-main`). | Human, session of 2026-11-29 |
+
 ## Leaderboards
 
 | Decision | Source |

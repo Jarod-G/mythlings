@@ -56,6 +56,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/combat/combat_replay` | Replays a C1 log (x1, x2, x4, skip). `replay_timeline.gd` orders events in time, `combat_unit_view.gd` shows one unit. |
 | `scenes/combat/replay_demo` | Demo scene feeding a sample log to the replay. |
 | `scenes/style_guide/` | Preview of the visual style. |
+| `scenes/dev/dev_menu` | Temporary: home screen buttons that open each demo scene (APK testing). Removed with E7-1 (#19). |
 | `ui/components/` | `monster_placeholder` (shape + icon + colour, HP/energy bars), `element_badge`, `monster_sprites` (sprite strips → SpriteFrames, placeholder fallback). |
 | `ui/themes/` | Palette (`ui_palette.gd`) and the Godot theme built from it. |
 

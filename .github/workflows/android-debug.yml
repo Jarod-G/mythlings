@@ -2,6 +2,8 @@ name: Android APK (debug)
 
 on:
   pull_request:
+  push:
+    branches: [main]
 
 concurrency:
   group: android-debug-${{ github.ref }}
@@ -57,7 +59,7 @@ jobs:
       - name: Upload the APK as an artifact
         uses: actions/upload-artifact@v4
         with:
-          name: mythlings-debug-pr${{ github.event.pull_request.number }}
+          name: mythlings-debug-${{ github.event_name == 'push' && 'main' || format('pr{0}', github.event.pull_request.number) }}
           path: build/android/mythlings-debug.apk
           if-no-files-found: error
           retention-days: 14

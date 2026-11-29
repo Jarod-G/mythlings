@@ -68,6 +68,11 @@ ui.combat.result.time_up,Temps écoulé
 ui.combat.status.stun,Étourdi
 ui.combat.status.slow,Ralenti
 ui.combat.status.taunt,Provocation
+ui.dev.combat,Démo : rejeu de combat
+ui.dev.placement,Démo : placement
+ui.dev.fight,Démo : combat complet
+ui.dev.style_guide,Démo : guide de style
+ui.dev.back,Retour
 ui.placement.front,Avant
 ui.placement.back,Arrière
 ui.placement.undo,Annuler
