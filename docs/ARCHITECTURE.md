@@ -21,6 +21,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `combat/type_chart.gd` | `TypeChart` | Element matchups and multipliers. |
 | `combat/combat_orders.gd` | `CombatOrders` | Pre-combat orders: target priority, ultimate timing. |
 | `combat/skill_effects.gd` | `SkillEffects` | Loads `skill_effects.csv` (damage, heal, shield, stun, taunt, drain). |
+| `combat/lineages.gd` | `Lineages` | Lineage synergy bonuses at 2 and 4, from `lineages.csv`. |
 | `combat/combat_engine.gd` | `CombatEngine` | The deterministic fight loop: C1 input → C1 log. |
 | `combat/combat_log_validator.gd` | `CombatLogValidator` | Checks a C1 input and log. |
 | `player/player_state.gd` | `PlayerState` | Whole player progress (contract C3): collection, XP, levels, currencies, Thread of Fate, captures. Read API returns copies. |
@@ -36,6 +37,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `monsters.csv`, `enemies.csv` | Monsters and enemies (contract C2): element, lineage, role, rarity, stats, skills. |
 | `skills.csv` | Skills: target side, area shape (contract C2). |
 | `skill_effects.csv` | Effects of each skill, core-internal (C2 §5). |
+| `lineages.csv` | Lineage synergies: lineage, count, effect, value. |
 | `balance.csv` | Every tunable number: combat, damage, levels, ranks, order thresholds… |
 | `capture.csv` | Capture rate, guarantee and duplicate fragments per rarity. |
 | `awakening.csv` | Cost and stat bonus of each awakening star. |

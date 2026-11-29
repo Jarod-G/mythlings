@@ -20,6 +20,9 @@ extends RefCounted
 ## trigger is true; a unit holding one keeps attacking. A reachable taunting enemy beats the target
 ## order.
 ##
+## Lineage synergies (Lineages) are counted per side when the fight starts and go to the members of
+## the lineage; their start shields and energy come before the start passives.
+##
 ## A level scales HP, ATK and DEF (`stat_growth_per_level`), never SPD.
 
 const BALANCE_IDS := {
@@ -65,6 +68,7 @@ var _catalog: MonsterCatalog
 var _effects: SkillEffects
 var _enemies: Dictionary
 var _types: TypeChart
+var _lineages: Lineages
 
 # State of the fight being simulated.
 var _units: Array[CombatUnit] = []
@@ -73,10 +77,11 @@ var _step := 0
 var _t := 0.0
 var _mode := ""
 var _score := 0
+var _pack_targets := {}  # side -> the enemy its shared-target members attack
 
 
-## `tables` holds the DataLoader tables "monsters", "skills", "skill_effects", "enemies" and
-## "balance". Missing balance values go to `loader.errors`.
+## `tables` holds the DataLoader tables "monsters", "skills", "skill_effects", "enemies", "lineages"
+## and "balance". Missing balance values go to `loader.errors`.
 func _init(loader: DataLoader, tables: Dictionary) -> void:
 	_loader = loader
 	var balance: Dictionary = tables.get("balance", {})
@@ -85,6 +90,7 @@ func _init(loader: DataLoader, tables: Dictionary) -> void:
 	_catalog = MonsterCatalog.new(loader, tables.get("monsters", {}), skills, balance)
 	_effects = SkillEffects.new(loader, tables.get("skill_effects", {}), skills)
 	_types = TypeChart.new(loader, balance)
+	_lineages = Lineages.new(loader, tables.get("lineages", {}))
 	for key: String in BALANCE_IDS:
 		var id: String = BALANCE_IDS[key]
 		if not balance.has(id):
@@ -100,7 +106,7 @@ func _init(loader: DataLoader, tables: Dictionary) -> void:
 ## Loads every table the engine needs from `data_dir`.
 static func load_from(loader: DataLoader, data_dir: String = DataLoader.DATA_DIR) -> CombatEngine:
 	var tables := {}
-	for table: String in ["monsters", "skills", "skill_effects", "enemies", "balance"]:
+	for table: String in ["monsters", "skills", "skill_effects", "enemies", "lineages", "balance"]:
 		tables[table] = loader.load_table(table, data_dir)
 	return CombatEngine.new(loader, tables)
 
@@ -121,9 +127,12 @@ func simulate(input: Dictionary) -> Dictionary:
 	_t = 0.0
 	_mode = input["mode"]
 	_score = 0
+	_pack_targets = {}
 	_rank_ties(Rng.new(int(input["seed"])))
+	_assign_synergies()
 	for unit in _units:
 		_spawn(unit)
+	_start_synergies()
 	_run()
 	return {"version": CombatLogValidator.VERSION, "events": _events}
 
@@ -135,6 +144,7 @@ func _run() -> void:
 	var steps := roundi(time_limit / tick)
 	for step in range(1, steps):
 		_advance_to(step, snappedf(step * tick, TIME_DECIMALS))
+		_recharge_shields(step, steps)
 		if _cast_ready_ultimates():
 			return
 		var ready: Array[CombatUnit] = []
@@ -171,6 +181,81 @@ func _advance_to(step: int, t: float) -> void:
 				_emit("status", null, [unit], {"cause": cause, "status": status, "op": "remove"})
 
 
+# --- lineage synergies ---------------------------------------------------------------
+
+func _assign_synergies() -> void:
+	for unit in _units:
+		var lineage := unit.definition.lineage
+		var members := _side(unit.side).filter(
+				func(other: CombatUnit) -> bool: return other.definition.lineage == lineage).size()
+		unit.synergy = _lineages.bonuses(lineage, members)
+		unit.cancels_hit = unit.synergy.has(Lineages.CANCEL_FIRST_HIT)
+		unit.dodges_control = unit.synergy.has(Lineages.DODGE_FIRST_CONTROL)
+		var discount: float = unit.synergy.get(Lineages.FIRST_ULTIMATE_DISCOUNT, 0.0)
+		unit.ultimate_cost = roundi(unit.max_energy * (1.0 - discount))
+
+
+## Start shields and energy, in uid order.
+func _start_synergies() -> void:
+	for unit in _units:
+		_lineage_shield(unit, _start_shield(unit))
+		_gain_energy(null, unit, int(unit.synergy.get(Lineages.START_ENERGY, 0)), "lineage")
+
+
+## Refills the start shield of the units whose recharge time is this tick.
+func _recharge_shields(step: int, steps: int) -> void:
+	for unit in _living(""):
+		if unit.synergy.has(Lineages.SHIELD_RECHARGE) \
+				and step == roundi(steps * unit.synergy[Lineages.SHIELD_RECHARGE]):
+			_lineage_shield(unit, _start_shield(unit) - unit.shield)
+
+
+func _start_shield(unit: CombatUnit) -> int:
+	return roundi(unit.max_hp * unit.synergy.get(Lineages.START_SHIELD, 0.0))
+
+
+func _lineage_shield(unit: CombatUnit, amount: int) -> void:
+	if amount > 0:
+		unit.shield += amount
+		_emit("shield", null, [unit], {"cause": "lineage", "amount": amount, "shield": unit.shield})
+
+
+## ATK, raised for each living member of the lineage when the synergy says so, up to its cap.
+func _attack_of(unit: CombatUnit) -> int:
+	var per_member: float = unit.synergy.get(Lineages.ATTACK_PER_MEMBER, 0.0)
+	if per_member == 0.0:
+		return unit.definition.atk
+	var members := _living(unit.side).filter(func(other: CombatUnit) -> bool:
+		return other.definition.lineage == unit.definition.lineage).size()
+	var bonus := minf(per_member * members, unit.synergy.get(Lineages.ATTACK_CAP, INF))
+	return roundi(unit.definition.atk * (1.0 + bonus))
+
+
+## Share of the heals of `side` removed by the living members of the other side.
+func _heal_cut(side: String) -> float:
+	var cut := 0.0
+	var cap := 1.0
+	for unit in _living(_other(side)):
+		if unit.synergy.has(Lineages.ENEMY_HEAL_CUT):
+			cut += unit.synergy[Lineages.ENEMY_HEAL_CUT]
+			cap = unit.synergy.get(Lineages.ENEMY_HEAL_CUT_CAP, cap)
+	return minf(cut, cap)
+
+
+## Heals `target`; what exceeds its max HP becomes shield when the source's synergy says so.
+func _heal(source: CombatUnit, target: CombatUnit, power: int, cause: String) -> void:
+	var amount := roundi(power * (1.0 - _heal_cut(target.side)))
+	var before := target.hp
+	target.heal(amount)
+	var healed := target.hp - before
+	if healed > 0:
+		_emit("heal", source, [target], {"cause": cause, "amount": healed, "hp": target.hp})
+	var overheal := roundi((amount - healed) * source.synergy.get(Lineages.OVERHEAL_SHIELD, 0.0))
+	if overheal > 0:
+		target.shield += overheal
+		_emit("shield", source, [target], {"cause": "lineage", "amount": overheal, "shield": target.shield})
+
+
 # --- actions -------------------------------------------------------------------------
 
 ## Start-of-fight passives, fastest owner first. True when the fight ended.
@@ -192,6 +277,8 @@ func _start_passives() -> bool:
 
 func _basic_attack(attacker: CombatUnit) -> void:
 	var target := _basic_target(attacker)
+	if attacker.synergy.has(Lineages.SHARED_TARGET):
+		_pack_targets[attacker.side] = target
 	_emit("action", attacker, [target])
 	var outcome := Outcome.new()
 	_damage(attacker, target, 1.0, "basic", outcome)
@@ -205,7 +292,7 @@ func _cast_ready_ultimates() -> bool:
 	while true:
 		var ready: Array[CombatUnit] = []
 		for unit in _living(""):
-			if unit.definition.has_ultimate() and unit.is_energy_full() \
+			if unit.definition.has_ultimate() and unit.energy >= unit.ultimate_cost \
 					and not unit.has_status(SkillEffects.STUN) and _order_allows_ultimate(unit):
 				ready.append(unit)
 		if ready.is_empty():
@@ -235,7 +322,9 @@ func _ultimate(caster: CombatUnit) -> void:
 	var outcome := Outcome.new()
 	for i in rows.size():
 		_apply(caster, rows[i], targets_by_row[i], "ultimate", outcome)
-	_resolve(caster, outcome, -caster.max_energy, "ultimate_cast")
+	var cost := caster.ultimate_cost
+	caster.ultimate_cost = caster.max_energy
+	_resolve(caster, outcome, -cost, "ultimate_cast")
 
 
 ## The living units an effect row affects. Enemy areas are centred on `focus` (the attacked or
@@ -256,7 +345,7 @@ func _effect_targets(caster: CombatUnit, row: Dictionary, focus: Vector2i) -> Ar
 func _apply(source: CombatUnit, row: Dictionary, targets: Array[CombatUnit], cause: String,
 		outcome: Outcome) -> void:
 	var value: float = row["value"]
-	var power := roundi(source.definition.atk * value)
+	var power := roundi(_attack_of(source) * value)
 	for target in targets:
 		if not target.is_alive():
 			continue
@@ -264,10 +353,8 @@ func _apply(source: CombatUnit, row: Dictionary, targets: Array[CombatUnit], cau
 			SkillEffects.DAMAGE:
 				_damage(source, target, value, cause, outcome)
 			SkillEffects.HEAL:
-				var before := target.hp
-				target.heal(power)
-				if target.hp > before:
-					_emit("heal", source, [target], {"cause": cause, "amount": target.hp - before, "hp": target.hp})
+				var bonus: float = source.synergy.get(Lineages.HEAL_BONUS, 0.0)
+				_heal(source, target, roundi(power * (1.0 + bonus)), cause)
 			SkillEffects.SHIELD:
 				if power > 0:
 					target.shield += power
@@ -281,6 +368,9 @@ func _apply(source: CombatUnit, row: Dictionary, targets: Array[CombatUnit], cau
 ## A status already running is only refreshed when the new one lasts longer.
 func _apply_status(source: CombatUnit, target: CombatUnit, status: String, duration: float,
 		cause: String) -> void:
+	if status == SkillEffects.STUN and target.dodges_control and source.side != target.side:
+		target.dodges_control = false
+		return
 	var ticks := maxi(1, roundi(duration / tick))
 	if target.has_status(status) and target.statuses[status]["until"] >= _step + ticks:
 		return
@@ -302,17 +392,23 @@ func _resolve(source: CombatUnit, outcome: Outcome, source_energy: int, reason: 
 		_death(target, source)
 
 
-## A taunting enemy the attacker can reach, whatever its target order; otherwise the target order of
-## the attacker, within the targeting rules (CombatOrders, Grid).
+## A taunting enemy the attacker can reach, whatever its target order; then the shared target of its
+## lineage, if it can reach it; otherwise the target order of the attacker, within the targeting
+## rules (CombatOrders, Grid).
 func _basic_target(attacker: CombatUnit) -> CombatUnit:
 	var foes := _living(_other(attacker.side))
 	var stalker := attacker.definition.role == CombatOrders.STALKER_ROLE
+	var reachable := Grid.reachable(_cells(foes), stalker)
 	var taunting: Array[Vector2i] = []
-	for cell in Grid.reachable(_cells(foes), stalker):
+	for cell in reachable:
 		if _at(foes, cell).has_status(SkillEffects.TAUNT):
 			taunting.append(cell)
 	if not taunting.is_empty():
 		return _at(foes, Grid.closest(attacker.cell, taunting))
+	if attacker.synergy.has(Lineages.SHARED_TARGET):
+		var pack: CombatUnit = _pack_targets.get(attacker.side)
+		if pack != null and pack.is_alive() and pack.cell in reachable:
+			return pack
 	return CombatOrders.pick_target(attacker, foes)
 
 
@@ -322,13 +418,17 @@ func _order_allows_ultimate(caster: CombatUnit) -> bool:
 
 
 ## Deals one hit: ATK × multiplier × K / (K + DEF) × type chart, at least `damage_min`; the shield
-## absorbs first.
+## absorbs first. A cancelled hit deals 0 and gives no energy; lifesteal follows the damage.
 func _damage(attacker: CombatUnit, target: CombatUnit, multiplier: float, cause: String,
 		outcome: Outcome) -> void:
 	var attack := attacker.definition
 	var defence := target.definition
-	var raw := attack.atk * multiplier * defense_constant / (defense_constant + defence.def)
+	var raw := _attack_of(attacker) * multiplier * defense_constant / (defense_constant + defence.def)
 	var amount := maxi(damage_min, roundi(raw * _types.multiplier(attack.element, defence.element)))
+	var cancelled := target.cancels_hit
+	if cancelled:
+		target.cancels_hit = false
+		amount = 0
 	var absorbed := mini(target.shield, amount)
 	var hp_before := target.hp
 	target.shield -= absorbed
@@ -339,11 +439,15 @@ func _damage(attacker: CombatUnit, target: CombatUnit, multiplier: float, cause:
 		"cause": cause, "amount": amount, "absorbed": absorbed, "hp": target.hp,
 		"shield": target.shield, "effectiveness": _types.relation(attack.element, defence.element),
 	})
-	if not target in outcome.damaged:
+	if not cancelled and not target in outcome.damaged:
 		outcome.damaged.append(target)
 	if not target.is_alive():
 		target.statuses.clear()
 		outcome.killed.append(target)
+	var dealt := absorbed + hp_before - target.hp
+	var stolen := roundi(dealt * attacker.synergy.get(Lineages.LIFESTEAL, 0.0))
+	if stolen > 0:
+		_heal(attacker, attacker, stolen, "lineage")
 
 
 func _gain_energy(source: CombatUnit, target: CombatUnit, delta: int, reason: String) -> void:

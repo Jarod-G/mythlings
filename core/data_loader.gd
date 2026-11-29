@@ -61,6 +61,13 @@ const SCHEMAS := {
 		"value": TYPE_FLOAT,
 		"description": TYPE_STRING,
 	},
+	"lineages": {
+		"id": TYPE_STRING,
+		"lineage": TYPE_STRING,
+		"count": TYPE_INT,
+		"effect": TYPE_STRING,
+		"value": TYPE_FLOAT,
+	},
 	"awakening": {
 		"id": TYPE_STRING,
 		"stars": TYPE_INT,
