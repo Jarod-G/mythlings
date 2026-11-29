@@ -2,6 +2,7 @@ extends GutTest
 ## Style guide (E8-1): palette, font and generated theme.
 
 const THEME_PATH := "res://ui/themes/main_theme.tres"
+const FRENCH := "éèêëàâîïôùûüçœÉÈÊÀÇŒÔÎ«»’"
 const ELEMENT_IDS := ["flame", "tide", "sylve", "rock", "storm", "frost", "light", "mist"]
 
 
@@ -36,12 +37,35 @@ func test_font_sizes_never_below_12() -> void:
 	assert_gte(UiThemeBuilder.FONT_SIZE_DEFAULT, 12)
 
 
-func test_pixel_font_is_crisp_and_covers_french() -> void:
+## Pixelify Sans has no pixel grid that fits the text sizes: smoothed edges keep the strokes even at
+## every size and screen scale (#201).
+func test_pixel_font_is_smoothed_and_covers_french() -> void:
 	var font: FontFile = load(UiThemeBuilder.FONT_PATH)
 	assert_not_null(font)
-	assert_eq(font.antialiasing, TextServer.FONT_ANTIALIASING_NONE)
-	for character in "éèêëàâîïôùûüçœÉÈÀÇŒ«»’":
+	assert_eq(font.antialiasing, TextServer.FONT_ANTIALIASING_GRAY)
+	assert_eq(font.hinting, TextServer.HINTING_LIGHT)
+	for character in FRENCH:
 		assert_true(font.has_char(character.unicode_at(0)), "font lacks %s" % character)
+
+
+func test_titles_use_alagard_on_its_grid() -> void:
+	var theme := UiThemeBuilder.build()
+	var font: FontVariation = theme.get_font("font", "TitleLabel")
+	assert_eq(font.base_font.resource_path, UiThemeBuilder.TITLE_FONT_PATH)
+	assert_eq(theme.get_font_size("font_size", "TitleLabel") % UiThemeBuilder.TITLE_FONT_GRID, 0)
+
+
+## Alagard has no accents: Pixelify Sans draws the glyphs it lacks.
+func test_title_font_falls_back_for_french() -> void:
+	var font: Font = load(THEME_PATH).get_font("font", "TitleLabel")
+	assert_eq(font.fallbacks.size(), 1)
+	assert_eq(font.fallbacks[0].resource_path, UiThemeBuilder.FONT_PATH)
+	var server := TextServerManager.get_primary_interface()
+	var line := TextLine.new()
+	line.add_string(FRENCH, font, UiThemeBuilder.FONT_SIZE_TITLE)
+	for glyph: Dictionary in server.shaped_text_get_glyphs(line.get_rid()):
+		assert_true(glyph["font_rid"].is_valid() and glyph["index"] != 0,
+				"no glyph for %s" % FRENCH[glyph["start"]])
 
 
 ## The font's ligature glyphs render wrong ("confirmer" showed a stray letter): one glyph per

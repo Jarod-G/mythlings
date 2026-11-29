@@ -15,7 +15,7 @@ const WIDTH := 100.0
 ## The places taken in turn by the popups alive on one unit.
 const SPREAD: Array[Vector2] = [Vector2.ZERO, Vector2(-22, -12), Vector2(22, -12),
 		Vector2(0, -24), Vector2(-22, 12), Vector2(22, 12)]
-const FONT_SIZE := {Style.ATTACK: 10, Style.ULTIMATE: 16, Style.DAMAGE: 16, Style.HARD_HIT: 20,
+const FONT_SIZE := {Style.ATTACK: UiThemeBuilder.FONT_SIZE_SMALL, Style.ULTIMATE: 16, Style.DAMAGE: 16, Style.HARD_HIT: 20,
 		Style.HEAL: 16, Style.SHIELD: 16}
 const PUNCHED: Array[Style] = [Style.ULTIMATE, Style.HARD_HIT]
 const OUTLINE := 4

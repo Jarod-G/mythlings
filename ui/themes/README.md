@@ -44,19 +44,23 @@ Because `#ffffff` is Light's, interface text is `#c0cbdc`, never pure white.
 Desaturated backgrounds, saturated monsters (GDD §8 figure/ground): backgrounds and panels stay in the dark
 blue-greys above.
 
-## Font
+## Fonts
 
 [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans) (SIL OFL 1.1), `assets/fonts/PixelifySans.ttf`.
-It covers French (accents, `œ`, `« »`). Imported without antialiasing, hinting or subpixel positioning so it
-stays sharp.
+Body text. It covers French (accents, `œ`, `« »`). It has no pixel grid that fits the text sizes, so it is
+imported with gray antialiasing and light hinting (no subpixel positioning): strokes stay even at every size and
+screen scale.
+
+[Alagard](https://www.dafont.com/alagard.font) by Hewett Tsoi (free with credit), `assets/fonts/Alagard.ttf`:
+titles, crisp at multiples of 16 px. It has no accents; Pixelify Sans is its fallback.
 
 | Size | Use | Theme type |
 | --- | --- | --- |
-| 12 px (minimum) | details, captions | `SmallLabel` |
+| 13 px (minimum) | details, captions | `SmallLabel` |
 | 16 px | default | `Label`, `Button` |
-| 24 px | screen titles | `TitleLabel` |
+| 32 px | titles (Alagard) | `TitleLabel` |
 
-The 360×640 viewport maps about 1:1 to dp on a phone, so 12 px ≈ 12 sp.
+The 360×640 viewport maps about 1:1 to dp on a phone, so 13 px ≈ 13 sp.
 
 ## Theme
 

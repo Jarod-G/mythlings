@@ -232,3 +232,9 @@ func _assert_targets(buttons: Array[Button], screen: Rect2, nav: Rect2) -> void:
 		for j in range(i + 1, buttons.size()):
 			assert_false(rect.grow(7.9).intersects(buttons[j].get_global_rect()),
 					"%s / %s" % [buttons[i].text, buttons[j].text])
+
+
+func test_the_relic_panel_fits_the_screen() -> void:
+	await _open()
+	var panel := await _relics()
+	assert_lte(panel.get_combined_minimum_size().x, 360.0)
