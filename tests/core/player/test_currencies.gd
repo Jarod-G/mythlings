@@ -96,4 +96,5 @@ func test_economy_csv_holds_the_gdd_values_only() -> void:
 			"catchup_cost_discount": 0.3, "catchup_cost_discount_level_gap": 20.0,
 			"expedition_xp_per_monster_hour": 20.0, "expedition_gold_per_monster_hour": 10.0,
 			"expedition_essence_hours_per_unit": 2.0, "echo_daily_attempts": 3.0,
-			"daily_quest_count": 5.0})
+			"daily_quest_count": 5.0,
+			"titan_daily_attempts": 3.0, "titan_attempt_stock_max": 6.0})

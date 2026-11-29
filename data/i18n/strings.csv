@@ -316,6 +316,11 @@ monster.amarok_wolf.grimoire,"Il emportait ceux qui chassaient seuls la nuit. Le
 monster.aurora_spirit.name,Esprit des Aurores
 monster.aurora_spirit.description,Des lumières dansantes qui glacent au loin.
 monster.aurora_spirit.grimoire,"On disait que les morts jouaient dans le ciel du Nord. Elle danse encore, et plus personne ne lève la tête pour les reconnaître."
+monster.titan_frost.name,Titan des Neiges
+monster.titan_rock.name,Titan des Forges
+monster.titan_storm.name,Titan des Pics
+monster.titan_sylve.name,Titan des Lanternes
+monster.titan_tide.name,Titan des Marées
 monster.tornit_giant.name,Géant Tornit
 monster.tornit_giant.description,Un géant des glaces qui frappe sans hâte.
 monster.tornit_giant.grimoire,"Son peuple vivait près des hommes avant la brouille et le départ. Il revient la nuit regarder les lumières, trop grand pour frapper à la porte."

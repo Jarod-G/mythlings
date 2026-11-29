@@ -679,6 +679,24 @@ func credit_login(day: String, scales: int, shards: int, now: int) -> bool:
 	return true
 
 
+## Counts one Titan attempt of the ISO week `week` made on the game day `day`, keeps the best score
+## of the week and the attempts left in stock, in one change (E6-7; the rules belong to `Titan`).
+## False, with no change, for an invalid week or day, a day before the last attempt or a negative
+## value.
+func record_titan_attempt(week: String, day: String, score: int, stock: int, now: int) -> bool:
+	var errors: PackedStringArray = []
+	_check_week(errors, "week", week)
+	var titan: Dictionary = _data["titan"]
+	if week == "" or not errors.is_empty() or not is_day(day) or day < titan["stock_day"] \
+			or score < 0 or stock < 0:
+		return false
+	var same: bool = titan["week"] == week
+	_data["titan"] = {"week": week, "attempts": (titan["attempts"] if same else 0) + 1,
+			"best": maxi(titan["best"] if same else 0, score), "stock": stock, "stock_day": day}
+	_commit(now)
+	return true
+
+
 # --- for core mutations ------------------------------------------------------
 
 ## To call at the end of every core mutation.
