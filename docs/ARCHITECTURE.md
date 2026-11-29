@@ -93,6 +93,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/dailies/dailies_screen` | Today's quests (claim) and the 28-day calendar (`calendar_cell`), opened from the Home card; `open_day` draws and credits through `Dailies`. |
 | `scenes/net/http_transport` | `HTTPRequest` calls for `core/net/`. |
 | `scenes/home/home_screen` | Home: one card per mode, "Play", settings panel with the audio switches. |
+| `scenes/boss/boss_screen` | Boss tab: the Daily Echo and the Titan of the week with attempts, best score and locks; starts an attempt through `Echo` or `Titan`. |
 | `scenes/flow/prototype_encounter` | Fixed roster, enemy team and seed of the M1 flow, until encounters come from `data/` (E5-1). |
 | `scenes/placement/placement_screen` | Puts 5 monsters on the 2×3 grid (drag or tap-tap, undo) and hands over the C1 `teams.player`. `placement_board` holds the state, `order_panel` / `order_button` set the pre-combat orders. |
 | `scenes/combat/combat_replay` | Replays a C1 log (x1, x2, x4, skip). `replay_timeline.gd` orders events in time, `combat_unit_view.gd` shows one unit, `unit_motion.gd` moves its monster, `combat_popups.gd` floats names and numbers, `unit_looks.gd` says which pulse with a synergy and which are Hollows. |

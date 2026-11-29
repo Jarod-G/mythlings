@@ -151,6 +151,12 @@ skill.storm_hare_ultimate.description,Frappe très fort un seul ennemi.
 region.amber_dunes.name,Dunes d'Ambre
 region.deep_archipelago.name,Archipel Profond
 speaker.storyteller.name,Conteur
+ui.boss.attempts,Essais : %d / %d
+ui.boss.best,Meilleur score : %s
+ui.boss.element,Élément du jour : %s
+ui.boss.fight_echo,Affronter l'Écho
+ui.boss.fight_titan,Affronter le Titan
+ui.boss.locked_chapter,Terminez le chapitre %d
 ui.campaign.back,Retour
 ui.campaign.captures,Monstres à capturer
 ui.campaign.enemy_level,Ennemis de niveau %d

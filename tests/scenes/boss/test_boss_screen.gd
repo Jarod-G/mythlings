@@ -1,0 +1,105 @@
+extends GutTest
+## E6-10: the Boss tab with the Echo and the Titan, then placement and the attempt.
+
+const MAIN := "res://scenes/main.tscn"
+const NOW := 1796083200
+const TEAM := ["ember_fox", "tide_sprite", "granite_ram", "lantern_wisp", "storm_hare"]
+
+var _main: Control
+var _screen: BossScreen
+var _state: PlayerState
+
+
+## Opens the Boss tab for a player of `rank`, with chapter 1 finished when `chapter`.
+func _open(rank := 10, chapter := true, team_size := 5) -> void:
+	var data := PlayerState.new_game(NOW).to_dict()
+	data["storyteller"]["rank"] = rank
+	for i in TEAM.size():
+		data["monsters"][TEAM[i]] = {"level": 30, "xp": 0, "stars": 0, "relics": [null, null],
+				"talents": [null, null, null], "obtained_at": NOW}
+		if i < team_size:
+			data["team"].append({"monster_id": TEAM[i], "row": floori(i / 3.0), "col": i % 3})
+	if chapter:
+		for id in Campaign.load_from(DataLoader.new()).region_level_ids("amber_dunes"):
+			data["campaign"]["stars"][id] = 1
+	_state = PlayerState.from_dict(data)
+	_main = load(MAIN).instantiate()
+	_main.player = _state
+	_main.clock = func() -> int: return NOW
+	_main.quit_app = func() -> void: pass
+	var frame := Control.new()
+	frame.size = Vector2(360, 640)
+	add_child_autofree(frame)
+	frame.add_child(_main)
+	await wait_process_frames(2)
+	_main.get_nav_bar().get_tab_button("boss").pressed.emit()
+	_screen = _main.get_boss()
+	await wait_process_frames(2)
+
+
+func _back() -> void:
+	_main.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+
+
+func test_the_echo_card_shows_element_attempts_and_best() -> void:
+	await _open()
+	var text := _screen.get_info_text("echo")
+	var element: String = Echo.load_from(DataLoader.new()).of_day(GameDay.of(NOW))["element"]
+	assert_string_contains(text, tr("element.%s.name" % element))
+	assert_string_contains(text, "3 / 3")
+	assert_string_contains(text, tr("ui.boss.best") % "0")
+	assert_false(_screen.get_fight_button("echo").disabled)
+
+
+func test_the_titan_card_shows_boss_affix_attempts_and_best() -> void:
+	await _open()
+	var week := Titan.load_from(DataLoader.new()).of_day(GameDay.of(NOW))
+	var text := _screen.get_info_text("titan")
+	assert_string_contains(text, tr("monster.%s.name" % week["boss_id"]))
+	assert_string_contains(text, tr("affix.%s.name" % week["affix"]))
+	assert_string_contains(text, "3 / 6")
+	assert_false(_screen.get_fight_button("titan").disabled)
+
+
+func test_locks_are_shown() -> void:
+	await _open(10, false)
+	assert_string_contains(_screen.get_info_text("titan"), "chapitre 1")
+	assert_true(_screen.get_fight_button("titan").disabled)
+	await _open(9, true)
+	assert_string_contains(_screen.get_info_text("echo"), "10")
+	assert_true(_screen.get_fight_button("echo").disabled)
+	assert_false(_screen.get_fight_button("titan").disabled)
+
+
+func test_an_incomplete_team_cannot_fight() -> void:
+	await _open(10, true, 4)
+	assert_true(_screen.get_fight_button("echo").disabled)
+	assert_true(_screen.get_fight_button("titan").disabled)
+	assert_ne(_screen.get_hint_text(), "")
+
+
+func test_a_boss_opens_placement_then_combat_and_back_returns_to_the_tab() -> void:
+	for boss: String in ["echo", "titan"]:
+		await _open()
+		_screen.get_fight_button(boss).pressed.emit()
+		var placement: PlacementScreen = _main.get_placement()
+		assert_true(placement.visible, boss)
+		_back()
+		assert_true(_screen.visible, boss)
+		assert_false(placement.visible, boss)
+		_screen.get_fight_button(boss).pressed.emit()
+		var team: Array[Dictionary] = []
+		team.assign(_screen.team_roster().map(_with_level))
+		placement.team_confirmed.emit(team)
+		assert_not_null(_main.get_fight(), boss)
+		_back()
+		assert_null(_main.get_fight(), boss)
+		assert_true(_screen.visible, boss)
+		assert_string_contains(_screen.get_info_text(boss), "2 / ")
+
+
+## A saved team unit as placement hands it over.
+func _with_level(unit: Dictionary) -> Dictionary:
+	var copy := unit.duplicate(true)
+	copy["level"] = 30
+	return copy
