@@ -33,6 +33,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `progression/talents.gd` | `Talents` | Talent options per role, tier unlocks and costs, their stat and unit bonuses. |
 | `progression/unlock_rules.gd` | `UnlockRules` | Rank and chapter that open each game mode. |
 | `progression/team_power.gd` | `TeamPower` | Power of a team for the leaderboards. |
+| `progression/catch_up.gd` | `CatchUp` | Wind of the Ancients from the reference rank. |
 | `progression/reward_summary.gd` | `RewardSummary` | What a fight gave, for the result screen. |
 | `capture/capture_rules.gd` | `CaptureRules` | Capture rates, guarantees, duplicate fragments. |
 | `story/dialogues.gd` | `Dialogues` | Story lines before and after campaign levels. |
@@ -73,6 +74,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `talents.csv`, `talent_tiers.csv` | Talent options per role and tier; unlock level and essence cost of each tier. |
 | `economy.csv` | Currencies and economy values. |
 | `mode_unlocks.csv` | Storyteller Rank and campaign chapter needed by each mode. |
+| `catchup_wind.csv` | Wind of the Ancients multipliers by rank gap. |
 | `affixes.csv`, `boss_phases.csv` | The Mist affixes and the Titan phase thresholds and bonuses. |
 | `dialogues.csv` | Which lines play before or after which level, and who speaks. |
 | `titans.csv` | The Titans in rotation order and their level. |

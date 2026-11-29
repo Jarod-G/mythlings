@@ -10,6 +10,7 @@ extends RefCounted
 
 ## DataLoader tables the campaign needs on top of the engine's.
 const OWN_TABLES: Array[String] = ["campaign_levels", "capture", "economy", "quests", "calendar",
+		"catchup_wind",
 		"mode_unlocks"]
 const SWEEP_LIMIT_ID := "campaign_sweep_daily_limit"
 ## balance.csv ids: the most KO of the player team for each star count.
@@ -19,6 +20,9 @@ const STARS_MAX := PlayerState.LEVEL_STARS_MAX
 
 var _engine: CombatEngine
 var _dailies: Dailies  # null without the quest tables
+var _catch_up: CatchUp
+## The server's reference rank, 0 while unknown: it drives the Wind of the Ancients.
+var reference_rank := 0
 var _catalog: MonsterCatalog
 var _capture: CaptureRules
 var _leveling: Leveling
@@ -34,6 +38,7 @@ var _three_star_max_ko := 0
 func _init(loader: DataLoader, tables: Dictionary) -> void:
 	var balance: Dictionary = tables.get("balance", {})
 	_engine = CombatEngine.new(loader, tables)
+	_catch_up = CatchUp.new(loader, tables.get("catchup_wind", {}))
 	if tables.has("quests"):
 		_dailies = Dailies.new(loader, tables)
 	_catalog = MonsterCatalog.new(loader, tables.get("monsters", {}), tables.get("skills", {}), balance)
@@ -210,12 +215,13 @@ static func _empty_result() -> Dictionary:
 ## writes them in `result`.
 func _reward(state: PlayerState, data: Dictionary, team: Array, result: Dictionary, rng: Rng,
 		now: int) -> void:
-	result["gold"] = data["gold"]
-	result["xp"] = data["xp"]
-	state.add_currency("gold", data["gold"], now)
+	var rank := state.get_storyteller_rank()
+	result["gold"] = _catch_up.boost(data["gold"], rank, reference_rank)
+	result["xp"] = _catch_up.boost(data["xp"], rank, reference_rank)
+	state.add_currency("gold", result["gold"], now)
 	var monster_xp := {}
 	for unit: Dictionary in team:
-		monster_xp[unit["monster_id"]] = data["xp"]
+		monster_xp[unit["monster_id"]] = result["xp"]
 	state.grant_win_xp(monster_xp, _leveling, now)
 	for monster_id: String in data["captures"]:
 		var capture := state.roll_capture(_catalog.get_def(monster_id), _capture,

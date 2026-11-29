@@ -261,6 +261,13 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | --- | --- |
 | Dark fantasy kawaii (`docs/UI.md`): flat rounded boxes replace the Kenney 9-slices (files kept), candle-gold frames; icons are original 12 x 12 masks written at 16 and 24 px; element icons stay. Fonts are unchanged until #214. | #213 |
 
+## Catch-up
+
+| Decision | Source |
+| --- | --- |
+| The Wind of the Ancients uses the Storyteller Rank before the reward; it raises campaign XP and gold (fights and sweeps, so Storyteller XP too) and Well gold, never captures or other currencies. Expeditions and quests are not raised yet. | #47 |
+| The level discount applies to XP and gold when the level is at least 20 under the weekly cap (the server cap). | #47 |
+
 ## Placement
 
 | Decision | Source |

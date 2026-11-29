@@ -7,12 +7,15 @@ extends RefCounted
 
 ## DataLoader tables the Well needs on top of the engine's.
 const OWN_TABLES: Array[String] = ["well_floors", "capture", "mode_unlocks", "quests", "calendar",
-		"economy"]
+		"economy", "catchup_wind"]
 const MODE := "well"
 const GUARDIAN_EVERY := 10
 
 var _engine: CombatEngine
 var _dailies: Dailies  # null without the quest tables
+var _catch_up: CatchUp
+## The server's reference rank, 0 while unknown: it drives the Wind of the Ancients (gold).
+var reference_rank := 0
 var _catalog: MonsterCatalog
 var _capture: CaptureRules
 var _unlocks: UnlockRules
@@ -23,6 +26,7 @@ var _floors: Array[Dictionary] = []  # index = floor - 1
 ## the first missing or invalid floor; every problem goes to `loader.errors`.
 func _init(loader: DataLoader, tables: Dictionary) -> void:
 	_engine = CombatEngine.new(loader, tables)
+	_catch_up = CatchUp.new(loader, tables.get("catchup_wind", {}))
 	if tables.has("quests"):
 		_dailies = Dailies.new(loader, tables)
 	_catalog = MonsterCatalog.new(loader, tables.get("monsters", {}), tables.get("skills", {}),
@@ -112,10 +116,10 @@ func fight(state: PlayerState, team: Array, rng: Rng, now: int) -> Dictionary:
 	if not result["won"]:
 		return result
 	var data: Dictionary = _floors[number - 1]
-	result["gold"] = data["gold"]
+	result["gold"] = _catch_up.boost(data["gold"], state.get_storyteller_rank(), reference_rank)
 	result["mist_shards"] = data["mist_shards"]
 	state.batch(func() -> void:
-		state.clear_well_floor(number, data["gold"], data["mist_shards"], now)
+		state.clear_well_floor(number, result["gold"], data["mist_shards"], now)
 		if data["guardian"]:
 			result["capture"] = state.roll_capture(_catalog.get_def(data["capture"]), _capture,
 					true, rng, now)

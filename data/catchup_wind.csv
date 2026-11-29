@@ -1,0 +1,4 @@
+id,min_gap,multiplier
+wind_1,5,1.25
+wind_2,10,1.75
+wind_3,21,2.5
