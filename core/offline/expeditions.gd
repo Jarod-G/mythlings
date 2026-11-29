@@ -2,7 +2,7 @@ class_name Expeditions
 extends RefCounted
 ## Offline gains (E4-6): the owned monsters that are not in the team are away on expedition and
 ## bring back XP, gold and essences of their element, for the time since the last collection, up
-## to a cap. Rates come from `economy.csv`.
+## to a cap. Rates come from `economy.csv`. The Wind of the Ancients raises the XP and gold (E6-9b).
 ##
 ## Units are counted on fixed time marks (one every 3 minutes for 20 XP an hour): a unit is earned
 ## each time a mark is passed, so collecting often loses nothing.
@@ -23,10 +23,17 @@ var max_hours := 0.0
 var xp_per_hour := 0.0
 var gold_per_hour := 0.0
 var essence_hours := 0.0
+## The server's reference rank, 0 while unknown: it drives the Wind of the Ancients.
+var reference_rank := 0
+
+var _catch_up: CatchUp  # null without the wind table
 
 
-## `economy` is the DataLoader "economy" table. Missing values go to `loader.errors`.
-func _init(loader: DataLoader, economy: Dictionary) -> void:
+## `economy` and `wind` are the DataLoader "economy" and "catchup_wind" tables; without `wind`
+## nothing is raised. Missing values go to `loader.errors`.
+func _init(loader: DataLoader, economy: Dictionary, wind := {}) -> void:
+	if not wind.is_empty():
+		_catch_up = CatchUp.new(loader, wind)
 	for field: String in ECONOMY_IDS:
 		var id: String = ECONOMY_IDS[field]
 		if economy.has(id):
@@ -36,7 +43,8 @@ func _init(loader: DataLoader, economy: Dictionary) -> void:
 
 
 static func load_from(loader: DataLoader, data_dir: String = DataLoader.DATA_DIR) -> Expeditions:
-	return Expeditions.new(loader, loader.load_table("economy", data_dir))
+	return Expeditions.new(loader, loader.load_table("economy", data_dir),
+			loader.load_table("catchup_wind", data_dir))
 
 
 ## The monsters away on expedition: owned and not in the team, sorted.
@@ -69,6 +77,7 @@ func pending(state: PlayerState, catalog: MonsterCatalog, now: int) -> Dictionar
 		if essences > 0 and catalog.has(id):
 			var element := catalog.get_def(id).element
 			gains["essences"][element] = gains["essences"].get(element, 0) + essences
+	_raise(state, gains)
 	return gains
 
 
@@ -85,6 +94,16 @@ func collect(state: PlayerState, catalog: MonsterCatalog, now: int) -> Dictionar
 		state.add_essence(element, gains["essences"][element], now)
 	state.mark_expeditions_collected(now)
 	return gains
+
+
+## The wind on the XP of each monster and on the gold total.
+func _raise(state: PlayerState, gains: Dictionary) -> void:
+	if _catch_up == null:
+		return
+	var rank := state.get_storyteller_rank()
+	gains["gold"] = _catch_up.boost(gains["gold"], rank, reference_rank)
+	for id: String in gains["xp"]:
+		gains["xp"][id] = _catch_up.boost(gains["xp"][id], rank, reference_rank)
 
 
 static func is_nothing(gains: Dictionary) -> bool:

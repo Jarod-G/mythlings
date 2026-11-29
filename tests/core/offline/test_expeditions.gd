@@ -160,3 +160,20 @@ func test_missing_values_are_errors() -> void:
 	var loader := DataLoader.new()
 	Expeditions.new(loader, {})
 	assert_eq(loader.errors.size(), 4)
+
+
+## E6-9b: the Wind of the Ancients raises expedition XP and gold, not essences.
+func test_the_wind_raises_expedition_xp_and_gold() -> void:
+	var state := _state()
+	var now := state.get_expeditions_last_collected_at() + 8 * 3600
+	var plain := expeditions.pending(state, catalog, now)
+	expeditions.reference_rank = state.get_storyteller_rank() + 30
+	var boosted := expeditions.pending(state, catalog, now)
+	assert_eq(boosted["gold"], roundi(plain["gold"] * 2.5))
+	for id: String in plain["xp"]:
+		assert_eq(boosted["xp"][id], roundi(plain["xp"][id] * 2.5), id)
+	assert_eq(boosted["essences"], plain["essences"])
+	var collected := expeditions.collect(state, catalog, now)
+	assert_eq(state.get_currency("gold"), collected["gold"])
+	assert_eq(collected, boosted)
+	expeditions.reference_rank = 0
