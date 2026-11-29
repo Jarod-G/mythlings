@@ -52,9 +52,29 @@ Two GitHub Actions workflows run in the
 | Workflow | When | What it does |
 |----------|------|--------------|
 | `Tests` (`.github/workflows/tests.yml`), job `GUT tests (headless)` | every PR and every push to `main` | runs the GUT tests headless; fails if a test fails |
-| `Android APK (debug)` (`.github/workflows/android-debug.yml`), job `Build debug APK` | every PR | builds an arm64-v8a debug APK and attaches it as an artifact |
+| `Android APK (debug)` (`.github/workflows/android-debug.yml`), job `Build debug APK` | every PR and every push to `main` | builds an arm64-v8a debug APK and attaches it as an artifact; from `main`, publishes it as the test release |
 
-The debug keystore is generated inside the job: no secret is stored in the repo.
+No key is stored in the repo: builds are signed with the keystore of the repo secret
+`ANDROID_DEBUG_KEYSTORE_BASE64`.
+
+### Test builds and updates
+
+Every push to `main` publishes the APK to the
+[`test-latest` pre-release](https://github.com/Jarod-G/mythlings/releases/tag/test-latest) with a
+`version.json`. An installed test build compares it with its own version code on launch and offers
+the download. Release exports never check.
+
+**One-time setup (repo admin).** Create the keystore, store it as a secret, keep a private copy
+(losing it means testers must uninstall once):
+
+```sh
+keytool -genkeypair -keystore debug.keystore -alias androiddebugkey -keyalg RSA -keysize 2048 \
+  -validity 10000 -storepass android -keypass android -dname "CN=Android Debug,O=Android,C=US"
+base64 -w0 debug.keystore | gh secret set ANDROID_DEBUG_KEYSTORE_BASE64
+```
+
+The alias and passwords must stay these. Until the secret exists, each build has a throwaway key and
+nothing is published.
 
 ## Testing a PR on an Android phone
 
@@ -80,8 +100,9 @@ The debug keystore is generated inside the job: no secret is stored in the repo.
 - **Without a cable**: send the APK to the phone (Drive, email…), open it and allow installing unknown
   apps for the app you used when Android asks.
 
-Each PR APK is signed with a different debug keystore: if Android refuses the update ("app not
-installed", incompatible signatures), uninstall the previous Mythlings first.
+If Android refuses the update ("app not installed", incompatible signatures), the previous build
+was signed with another key (before the secret existed, or on your machine): uninstall it first.
+Android also refuses a build with a lower version code, such as an older PR build.
 
 To export yourself from the editor: *Editor → Editor Settings → Export → Android*, set the JDK 17 and
 Android SDK paths, then *Project → Export… → Android*.

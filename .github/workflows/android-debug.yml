@@ -11,6 +11,8 @@ concurrency:
 
 env:
   GODOT_VERSION: 4.7.2
+  # Fixed pre-release holding the latest test build of main (E9-9).
+  RELEASE_TAG: test-latest
 
 jobs:
   apk-debug:
@@ -19,6 +21,8 @@ jobs:
     container:
       image: barichello/godot-ci:4.7.2
     timeout-minutes: 20
+    outputs:
+      fixed_key: ${{ steps.keystore.outputs.fixed_key }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -32,19 +36,52 @@ jobs:
             mv /root/.config/godot ~/.config/godot
           fi
 
-      - name: Generate a throwaway debug keystore
-        # No secret in the repo: the keystore is created here, for this job only.
+      - name: Set up the debug keystore
+        id: keystore
+        # The same key on every build lets Android install one APK over the previous one. It comes
+        # from a repo secret (never from the repo); without it (forks, secret not created yet) a
+        # throwaway key is made for this job and nothing gets published.
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_BASE64 }}
         run: |
           KEYSTORE="$RUNNER_TEMP/debug.keystore"
-          keytool -genkeypair -v -keystore "$KEYSTORE" -alias androiddebugkey \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -storepass android -keypass android \
-            -dname "CN=Android Debug,O=Android,C=US"
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE"
+            keytool -list -keystore "$KEYSTORE" -storepass android -alias androiddebugkey > /dev/null
+            echo "fixed_key=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::ANDROID_DEBUG_KEYSTORE_BASE64 is not set: throwaway key, no test release."
+            keytool -genkeypair -v -keystore "$KEYSTORE" -alias androiddebugkey \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass android -keypass android \
+              -dname "CN=Android Debug,O=Android,C=US"
+            echo "fixed_key=false" >> "$GITHUB_OUTPUT"
+          fi
           {
             echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$KEYSTORE"
             echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey"
             echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android"
           } >> "$GITHUB_ENV"
+
+      - name: Stamp the version and mark a test build
+        # The run number only grows, so a later build always has a higher version code. The
+        # `test_build` feature and build_info.json turn the in-game update check on; release
+        # exports have neither.
+        env:
+          CODE: ${{ github.run_number }}
+          COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+          VERSION_URL: ${{ github.server_url }}/${{ github.repository }}/releases/download/${{ env.RELEASE_TAG }}/version.json
+        run: |
+          BASE=$(sed -n 's/^version\/name="\(.*\)"$/\1/p' export_presets.cfg)
+          NAME="$BASE-$CODE"
+          sed -i "s|^version/code=.*|version/code=$CODE|" export_presets.cfg
+          sed -i "s|^version/name=.*|version/name=\"$NAME\"|" export_presets.cfg
+          sed -i 's|^custom_features=""|custom_features="test_build"|' export_presets.cfg
+          grep -qx "version/code=$CODE" export_presets.cfg
+          grep -qx 'custom_features="test_build"' export_presets.cfg
+          printf '{"code": %s, "name": "%s", "commit": "%s", "version_url": "%s"}\n' \
+            "$CODE" "$NAME" "$COMMIT" "$VERSION_URL" > build_info.json
+          cat build_info.json
 
       - name: Import the project
         run: godot --headless --import
@@ -54,12 +91,51 @@ jobs:
           mkdir -p build/android
           godot --headless --export-debug "Android" build/android/mythlings-debug.apk
           test -s build/android/mythlings-debug.apk
+          unzip -l build/android/mythlings-debug.apk | grep -q 'assets/build_info.json'
+          cp build_info.json build/android/
           ls -lh build/android
 
       - name: Upload the APK as an artifact
         uses: actions/upload-artifact@v4
         with:
           name: mythlings-debug-${{ github.event_name == 'push' && 'main' || format('pr{0}', github.event.pull_request.number) }}
-          path: build/android/mythlings-debug.apk
+          path: |
+            build/android/mythlings-debug.apk
+            build/android/build_info.json
           if-no-files-found: error
           retention-days: 14
+
+  publish:
+    name: Publish the test release
+    needs: apk-debug
+    # Only main, and only with the fixed key: another key could not be installed as an update.
+    if: github.event_name == 'push' && needs.apk-debug.outputs.fixed_key == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Download the APK
+        uses: actions/download-artifact@v4
+        with:
+          name: mythlings-debug-main
+          path: apk
+
+      - name: Update the pre-release
+        # version.json goes last: it only announces an APK that is already there.
+        run: |
+          URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$RELEASE_TAG"
+          jq --arg apk_url "$URL/mythlings-debug.apk" '{code, name, commit, apk_url: $apk_url}' \
+            apk/build_info.json > apk/version.json
+          NOTES="Latest test build of main: $(jq -r .name apk/version.json), commit $GITHUB_SHA."
+          if gh release view "$RELEASE_TAG" > /dev/null 2>&1; then
+            gh release edit "$RELEASE_TAG" --prerelease --notes "$NOTES"
+          else
+            gh release create "$RELEASE_TAG" --prerelease --target "$GITHUB_SHA" \
+              --title "Test build" --notes "$NOTES"
+          fi
+          gh release upload "$RELEASE_TAG" apk/mythlings-debug.apk --clobber
+          gh release upload "$RELEASE_TAG" apk/version.json --clobber

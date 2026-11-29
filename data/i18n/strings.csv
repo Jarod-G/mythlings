@@ -287,6 +287,10 @@ ui.team.bench,Au banc
 ui.team.bench_hint,Les monstres au banc partent en expédition.
 ui.team.full,Équipe complète : retirez d'abord un monstre.
 ui.team.empty,Aucun monstre capturé pour le moment.
+ui.update.download,Télécharger
+ui.update.later,Plus tard
+ui.update.title,Nouvelle version disponible
+ui.update.version,Version %s
 ui.well.cleared,Franchi
 ui.well.done,Puits franchi
 ui.well.fight,Descendre à l'étage %d

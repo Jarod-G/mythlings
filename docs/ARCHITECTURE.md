@@ -48,6 +48,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `offline/expeditions.gd` | `Expeditions` | Owner: quentin. Bench monsters' gains from the elapsed time (`economy.csv`), credited through `PlayerState`. |
 | `offline/game_day.gd` | `GameDay` | Owner: quentin. The game day of an instant (C3 §1): Europe/Paris, reset at 04:00. |
 | `net/player_account.gd` | `PlayerAccount` | Owner: quentin. Anonymous Supabase account: sign up, session on disk, refresh, profile row. Takes its transport. |
+| `net/update_check.gd` | `UpdateCheck` | Owner: quentin. Test builds: is a newer APK published (`build_info.json` against the release `version.json`)? |
 | `net/supabase_config.gd` | `SupabaseConfig` | Owner: quentin. Server URL and anon key from `config/env.cfg`. |
 
 ## Data (`data/`, owner: jarod)
@@ -91,6 +92,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/campaign/campaign_screen` | Campaign map, opened by "Play": regions, `level_cell` grid (stars, locks), `level_panel` (captures, sweep, fight). Fights go through `Campaign`. |
 | `scenes/well/well_screen` | Well tab: the 50 floors on one vertical path (`well_step`), Guardian rewards; the current floor goes to placement and `Well.fight`. |
 | `scenes/dailies/dailies_screen` | Today's quests (claim) and the 28-day calendar (`calendar_cell`), opened from the Home card; `open_day` draws and credits through `Dailies`. |
+| `scenes/update/update_popup` | "New version" panel of the test builds: download or later. |
 | `scenes/net/http_transport` | `HTTPRequest` calls for `core/net/`. |
 | `scenes/home/home_screen` | Home: one card per mode, "Play", settings panel with the audio switches. |
 | `scenes/boss/boss_screen` | Boss tab: the Daily Echo and the Titan of the week with attempts, best score and locks; starts an attempt through `Echo` or `Titan`. |

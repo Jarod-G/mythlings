@@ -4,6 +4,8 @@
 *.translation
 
 # Exports et builds
+# Written by CI into test builds (E9-9)
+build_info.json
 export/
 build/
 builds/

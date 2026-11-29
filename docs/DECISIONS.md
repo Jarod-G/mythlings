@@ -256,6 +256,14 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | A basic attack pops "Attaque" (small, dim), an ultimate its skill name (big, yellow). Numbers: "-12" damage (red and bigger for ultimates and super-effective hits), "+12" green heal, "[12]" blue shield; nothing for 0. | #183 |
 | Popups live in a layer over the replay, rise and fade in 1 s at x1, and spread around a unit; unit views are 96 px wide and cut a long status text. | #183 |
 
+## Test build updates
+
+| Decision | Source |
+| --- | --- |
+| CI signs with the `ANDROID_DEBUG_KEYSTORE_BASE64` secret (alias `androiddebugkey`, password `android`); without it the key is throwaway and nothing is published. | #190 |
+| `version/code` is the APK workflow's run number; CI tags its builds `test_build` and writes `build_info.json`, which the game needs to check at all. | #190 |
+| The popup shows only over Home; "Plus tard" holds until a newer build or the next launch; only `https` addresses are opened. | #190 |
+
 ## Dev tooling
 
 | Decision | Source |
