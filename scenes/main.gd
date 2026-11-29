@@ -77,6 +77,11 @@ var _campaign: Campaign
 var _target := ""
 var _well: WellScreen
 var _boss: BossScreen
+## Null until needed, and without a server.
+var _titan_ranks: TitanRanks
+## Rank rewards paid before the Boss tab was built.
+var _unshown_ranks: Array[Dictionary] = []
+var _claiming_ranks := false
 var _leaderboard: LeaderboardScreen
 ## The tab the leaderboards were opened from.
 var _leaderboard_tab := ""
@@ -291,7 +296,8 @@ func show_well_placement() -> void:
 ## Placement of the saved team for an attempt against `boss` (BossScreen.ECHO or TITAN).
 func show_boss_placement(boss: String) -> void:
 	_target = boss
-	_open_placement(_boss.team_roster(), false)
+	var tired := _boss.exhausted() if boss == BossScreen.TITAN else PackedStringArray()
+	_open_placement(_boss.team_roster(), false, tired)
 
 
 ## Fights `team` (C1 `teams.player` units) against the prototype enemy team.
@@ -307,6 +313,27 @@ func _start_day() -> void:
 	_open_day()
 	if _home.visible:
 		offer_expeditions()
+	_claim_ranks()
+
+
+## Claims the rank rewards of finished Titan weeks, before a new attempt replaces them. The Titan
+## button of the Boss tab waits for the answer.
+func _claim_ranks() -> void:
+	if scores == null or _claiming_ranks:
+		return
+	if _titan_ranks == null:
+		var titan := _boss.get_titan_rules() if _boss else Titan.load_from(DataLoader.new())
+		_titan_ranks = TitanRanks.new(titan, scores)
+	_claiming_ranks = true
+	if _boss:
+		_boss.set_claiming(true)
+	var paid: Array[Dictionary] = await _titan_ranks.claim(player, clock.call())
+	_claiming_ranks = false
+	if _boss:
+		_boss.set_claiming(false)
+		_boss.show_rewards(paid)
+	else:
+		_unshown_ranks.append_array(paid)
 
 
 ## Shows what the expeditions brought back since the last collection, if anything.
@@ -628,9 +655,14 @@ func _open_boss() -> void:
 		_boss.setup(DataLoader.new())
 		_boss.fight_requested.connect(show_boss_placement)
 		_boss.leaderboard_requested.connect(show_leaderboard.bind("echo", "boss"))
+		_boss.set_claiming(_claiming_ranks)
 		_audio.attach_buttons(_boss)
 	_boss.show()
 	_boss.show_state(player)
+	if not _unshown_ranks.is_empty():
+		_boss.show_rewards(_unshown_ranks)
+		_unshown_ranks.clear()
+	_claim_ranks()
 
 
 ## Draws the day's quests and credits its login; the screen is built here, hidden.
@@ -649,14 +681,15 @@ func _open_day() -> void:
 
 
 ## Places `roster` on a new board, or shows the board as it was when `keep`.
-func _open_placement(roster: Array[Dictionary], keep: bool) -> void:
+func _open_placement(roster: Array[Dictionary], keep: bool,
+		exhausted := PackedStringArray()) -> void:
 	_close_fight()
 	if _placement == null:
 		_placement = PLACEMENT_SCENE.instantiate()
 		add_child(_placement)
 		_placement.team_confirmed.connect(_on_team_confirmed)
 	if not keep:
-		_placement.setup(roster, FightScreen.load_elements())
+		_placement.setup(roster, FightScreen.load_elements(), exhausted)
 	_audio.attach_buttons(_placement)
 	_hide_tabs()
 	if _boss:

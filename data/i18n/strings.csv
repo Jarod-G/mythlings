@@ -224,9 +224,11 @@ speaker.storyteller.name,Conteur
 ui.boss.attempts,Essais : %d / %d
 ui.boss.best,Meilleur score : %s
 ui.boss.element,Élément du jour : %s
+ui.boss.exhausted,Épuisés cette semaine : %s
 ui.boss.fight_echo,Affronter l'Écho
 ui.boss.fight_titan,Affronter le Titan
 ui.boss.locked_chapter,Terminez le chapitre %d
+ui.boss.rank_reward,Récompense du Titan : rang %d / %d · +%d écailles · +%d éclats de Brume
 ui.campaign.back,Retour
 ui.campaign.captures,Monstres à capturer
 ui.campaign.enemy_level,Ennemis de niveau %d
@@ -352,6 +354,7 @@ ui.placement.front,Avant
 ui.placement.back,Arrière
 ui.placement.undo,Annuler
 ui.placement.confirm,Combattre
+ui.placement.exhausted,Monstre épuisé : remplacez-le dans l'onglet Équipe.
 ui.order.closest.detail,"Cible : l'ennemi le plus proche."
 ui.order.weakest.detail,"Cible : l'ennemi qui a le moins de PV."
 ui.order.back_row.detail,"Cible : la ligne arrière ennemie."

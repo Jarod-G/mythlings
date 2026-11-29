@@ -133,3 +133,40 @@ func test_a_refused_game_version_is_told_on_home() -> void:
 	_main.show_tab("boss")
 	assert_false(notice.visible)
 
+
+
+## E6-11: a monster resting after a top 100 week.
+func test_exhausted_monsters_are_shown_and_cannot_be_placed() -> void:
+	await _open()
+	var day := GameDay.of(NOW)
+	assert_true(_state.record_top_100("2026-W01", Titan.week_of(day),
+			PackedStringArray(["ember_fox"]), NOW))
+	_screen.show_state(_state)
+	assert_string_contains(_screen.get_info_text("titan"),
+			tr("ui.boss.exhausted") % tr("monster.ember_fox.name"))
+	_screen.get_fight_button("titan").pressed.emit()
+	var placement: PlacementScreen = _main.get_placement()
+	assert_false(placement.board.is_placed(0))
+	assert_eq(placement.get_notice_text(), tr("ui.placement.exhausted"))
+	placement.tap(placement.get_bench_slot(0))
+	assert_eq(placement.get_selected(), -1)
+	placement.drop(placement.get_cell(1, 2), 0)
+	assert_false(placement.board.is_placed(0))
+	assert_true(placement.get_confirm_button().disabled)
+	_back()
+	_screen.get_fight_button("echo").pressed.emit()
+	assert_true(placement.board.is_complete(), "the Echo has no fatigue")
+	assert_eq(placement.get_notice_text(), "")
+
+
+func test_the_titan_waits_for_the_rank_claim() -> void:
+	await _open()
+	_screen.set_claiming(true)
+	assert_true(_screen.get_fight_button("titan").disabled)
+	assert_false(_screen.get_fight_button("echo").disabled)
+	_screen.set_claiming(false)
+	assert_false(_screen.get_fight_button("titan").disabled)
+	var paid: Array[Dictionary] = [{"week": "2026-W01", "balanced": false, "rank": 3,
+			"total": 200, "scales": 120, "mist_shards": 72}]
+	_screen.show_rewards(paid)
+	assert_string_contains(_screen.get_rewards_text(), "3 / 200")

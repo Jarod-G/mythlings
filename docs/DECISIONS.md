@@ -316,6 +316,14 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | A player without a name shows as "Joueur anonyme"; the own row is highlighted and the own rank stays under the list. | #51 |
 | A cached list shows its age, with "Hors ligne" when the server did not answer; the cache keeps the 24 last reads, the own rank per account. | #51 |
 
+## Titan rank rewards
+
+| Decision | Source |
+| --- | --- |
+| Finished weeks are claimed when the day starts and when the Boss tab opens, from a rank read after the week closed (reset + 10 min); the last week played and last week are asked. Offline, nothing blocks the next attempt. | #204 |
+| The reward is one line on the Boss tab; the Titan button waits while claiming. | #204 |
+| Exhausted monsters are named on the Titan card and greyed on the placement bench, which then cannot be confirmed: the team is changed in the Team tab. | #204 |
+
 ## Score server
 
 | Decision | Source |

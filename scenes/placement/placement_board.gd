@@ -14,16 +14,24 @@ var roster: Array[Dictionary] = []
 
 var _cells: Array[Vector2i] = []  # roster index -> cell (BENCH when not placed)
 var _history: Array[Array] = []  # snapshots of `_cells`, most recent last
+var _blocked := PackedStringArray()  # monster ids that cannot be placed
 
 
-func _init(entries: Array[Dictionary] = []) -> void:
+## `blocked` monsters stay on the bench.
+func _init(entries: Array[Dictionary] = [], blocked: PackedStringArray = []) -> void:
+	_blocked = blocked
 	roster = entries.duplicate(true)
-	for entry in roster:
+	for i in roster.size():
+		var entry := roster[i]
 		var cell := Vector2i(entry.get("row", -1), entry.get("col", -1))
 		entry.erase("row")
 		entry.erase("col")
-		var free := is_valid_cell(cell.x, cell.y) and not cell in _cells
+		var free := is_valid_cell(cell.x, cell.y) and not cell in _cells and not is_blocked(i)
 		_cells.append(cell if free else BENCH)
+
+
+func is_blocked(index: int) -> bool:
+	return roster[index].get("monster_id", "") in _blocked
 
 
 ## Cell `Vector2i(row, col)` of roster monster `index`, or BENCH.
@@ -47,7 +55,7 @@ func placed_count() -> int:
 ## Puts monster `index` on `row` / `col`. A monster already there swaps with it (it goes back to
 ## the cell `index` came from, or to the bench). Returns false when nothing changes.
 func place(index: int, row: int, col: int) -> bool:
-	if not _is_valid_index(index) or not is_valid_cell(row, col):
+	if not _is_valid_index(index) or not is_valid_cell(row, col) or is_blocked(index):
 		return false
 	var target := Vector2i(row, col)
 	var from := _cells[index]
