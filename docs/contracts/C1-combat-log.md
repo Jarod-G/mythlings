@@ -4,8 +4,8 @@
 | --- | --- |
 | Owner | `jarod` (core) |
 | Consumers | `quentin` (placement E2-2, orders UI E2-5, replay scene E2-1, simulator E9-1, server re-simulation later) |
-| Version | 2 (input only: `stars` and `relics`; the log is unchanged since version 1) |
-| Status | Approved (version 2, #102) — frozen; changes go through a contract PR (see `docs/AGENTS.md`) |
+| Version | 3 (input only: version 2 added `stars` and `relics`, version 3 adds `talents`; the log is unchanged since version 1) |
+| Status | Version 2 approved (#102); version 3 frozen once this contract PR is approved (see `docs/AGENTS.md`) |
 
 The core takes a **combat input**, simulates the fight, and returns a **combat log**. The display never
 computes anything: it only replays the log. Same input → same log, event by event (determinism rule of
@@ -48,7 +48,7 @@ document. The fixture files are the canonical copy.
 
 | Key | Type | Values |
 | --- | --- | --- |
-| `version` | int | `1` or `2`. Version 2 adds the optional unit keys `stars` and `relics`; a version 1 input stays valid and never carries them. |
+| `version` | int | `1`, `2` or `3`. Version 2 adds the optional unit keys `stars` and `relics`, version 3 adds `talents`. Lower versions stay valid and never carry the later keys. |
 | `mode` | string | `"tower"`: reaching the time limit is a defeat. `"boss"`: reaching the time limit ends scoring and the `end` event carries a `score`. Which game mode uses which rule is decided on the core side, not by this contract. |
 | `seed` | int | Seed of the fight's `Rng`. Only breaks exact ties. |
 | `teams.player` | array | Exactly **5** units, one cell left empty. |
@@ -65,6 +65,7 @@ A `<unit>`:
 | `col` | int | yes | `0`, `1` or `2`. Two units of a side never share a cell. |
 | `stars` | int | no, default `0` | Version 2. Awakening, `0` to `5`. |
 | `relics` | array of 2 | no, default `[null, null]` | Version 2. One entry per slot, the format of contract C3: `null` or `{"stat": <stat>, "plus": 0..10}`, with `<stat>` an id of `data/relic_stats.csv` (`"hp"`, `"atk"`, `"def"`, `"spd"`). |
+| `talents` | array of 3 | no, default `[null, null, null]` | Version 3. One entry per tier, the format of contract C3: `null` or the id of a `data/talents.csv` row of the monster's role and of that tier. |
 | `orders` | object | no | Pre-combat orders, below. A missing key takes its default. |
 
 `orders`:
@@ -82,8 +83,15 @@ to `closest` when the preferred target cannot be reached. Their exact behaviour 
 `spawn` event's `hp` and `max_hp` already include them. `stars` and `relics` are only allowed on a unit
 whose `source` is `"monsters"`. The `<log>` keeps `"version": 1`: no event or key changes.
 
-Later versions will add fields to `<unit>` (talents in M2). They come through a new contract PR that bumps
-`version`.
+**Version 3** (E4-7, #62). Same rules for `talents`: the caller copies it from the owned monster, the core
+applies it (`Talents`), a talent that raises a stat shows in the `spawn` event's `hp` and `max_hp`, and the
+key is only allowed on a `"monsters"` unit. An id that is not a talent of the monster's role at that tier is
+an invalid input. Effects at the start of the fight (shield, energy) emit the usual `shield` / `energy`
+events at `t = 0` with the reason or cause `"passive"`. No new event, key or value: the `<log>` keeps
+`"version": 1`. Version 3 is implemented (validator and engine) after this contract is approved; until then
+the core accepts versions 1 and 2.
+
+Later versions come through a new contract PR that bumps `version`.
 
 ## 3. Combat log
 
