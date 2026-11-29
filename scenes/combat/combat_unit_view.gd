@@ -20,6 +20,7 @@ var _status_label: Label
 var _statuses: Array = []
 var _alive := true
 var _tween: Tween
+var _motion: UnitMotion
 
 
 func _init() -> void:
@@ -27,6 +28,7 @@ func _init() -> void:
 	add_theme_constant_override("separation", 1)
 	placeholder = PLACEHOLDER_SCENE.instantiate()
 	add_child(placeholder)
+	_motion = UnitMotion.new(placeholder.get_node("Body"))
 	_shield_bar = ProgressBar.new()
 	_shield_bar.custom_minimum_size = Vector2(48, 3)
 	_shield_bar.show_percentage = false
@@ -65,14 +67,47 @@ func refresh(unit: Dictionary, animate: bool, speed: float = 1.0) -> void:
 		_play_ko(animate, speed)
 
 
-## Brief white flash when the unit takes a hit.
-func flash(speed: float = 1.0) -> void:
+## Brief white flash and shake when the unit takes a hit, after `delay` seconds (at x1).
+func flash(speed: float = 1.0, delay: float = 0.0) -> void:
 	if not _alive:
 		return
 	_restart_tween()
-	placeholder.play("hit")
-	get_effects().flash = 1.0
-	_tween.tween_property(get_effects(), "flash", 0.0, HIT_FLASH_SECONDS / speed)
+	if delay > 0.0:
+		_tween.tween_interval(delay / speed)
+		_tween.tween_callback(placeholder.play.bind("hit"))
+	else:
+		placeholder.play("hit")
+		get_effects().flash = 1.0
+	_tween.tween_property(get_effects(), "flash", 0.0, HIT_FLASH_SECONDS / speed).from(1.0)
+	_motion.recoil(speed, delay)
+
+
+## Toward `direction` and back, for a basic attack.
+func lunge(direction: Vector2, speed: float = 1.0) -> void:
+	if _alive:
+		_motion.lunge(direction, speed)
+
+
+## The cue of a heal or a shield received.
+func react(type: String, speed: float = 1.0, delay: float = 0.0) -> void:
+	if not _alive:
+		return
+	if type == "heal":
+		_motion.heal(speed, delay)
+	else:
+		_motion.shield(speed, delay)
+
+
+## Ends every animation at once (skip to result).
+func settle() -> void:
+	if _tween:
+		_tween.kill()
+	placeholder.modulate = Color.WHITE
+	get_effects().flash = 0.0
+	_motion.settle()
+	if not _alive:
+		get_effects().dissolve = 1.0
+		modulate.a = 0.0
 
 
 ## Brief glow when the unit starts a basic attack (`ultimate` false) or casts its ultimate.
@@ -84,6 +119,17 @@ func act(ultimate: bool, speed: float = 1.0) -> void:
 	placeholder.modulate = ULTIMATE_FLASH if ultimate else ATTACK_FLASH
 	var seconds := ULTIMATE_FLASH_SECONDS if ultimate else HIT_FLASH_SECONDS
 	_tween.tween_property(placeholder, "modulate", Color.WHITE, seconds / speed)
+	if ultimate:
+		_motion.wind_up(speed)
+
+
+func get_motion() -> UnitMotion:
+	return _motion
+
+
+## The monster's picture, for aiming a lunge.
+func get_picture() -> Control:
+	return placeholder.get_node("Body")
 
 
 func get_effects() -> MonsterEffects:
@@ -104,6 +150,7 @@ func get_statuses() -> Array:
 
 func _play_ko(animate: bool, speed: float) -> void:
 	placeholder.play("ko")
+	_motion.settle()
 	if not animate or not is_inside_tree():
 		get_effects().dissolve = 1.0
 		modulate.a = 0.0
