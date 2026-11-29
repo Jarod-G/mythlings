@@ -35,7 +35,7 @@ func show_progress(rank: int, chapters_done: int) -> void:
 		var status := ""
 		if locked:
 			status = "%s\n%s" % [tr("ui.home.locked"), _condition(mode)]
-		elif mode == "campaign":
+		elif mode in ["campaign", "expeditions"]:
 			status = tr("ui.home.open")
 		else:
 			status = tr("ui.home.soon")

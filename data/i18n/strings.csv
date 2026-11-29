@@ -68,6 +68,11 @@ ui.combat.result.time_up,Temps écoulé
 ui.combat.status.stun,Étourdi
 ui.combat.status.slow,Ralenti
 ui.combat.status.taunt,Provocation
+ui.expeditions.title,Retour d'expédition
+ui.expeditions.duration,Absence : %d h %02d
+ui.expeditions.gold,+%d or
+ui.expeditions.xp,+%d XP par monstre (%d au banc)
+ui.expeditions.collect,Récupérer
 ui.home.play,Jouer
 ui.home.settings,Réglages
 ui.home.close,Fermer
@@ -102,6 +107,8 @@ ui.order.ally_below_30.detail,"Ultime : quand un allié passe sous %d %% de PV."
 ui.result.replay,Rejouer
 ui.result.home,Accueil
 ui.result.edit_team,Modifier l'équipe
+ui.save.failed,Sauvegarde impossible : vérifiez l'espace libre.
+ui.save.newer_version,"Cette sauvegarde vient d'une version plus récente. Mettez le jeu à jour."
 ui.settings.sound,Sons
 ui.settings.music,Musique
 ui.settings.vibration,Vibrations

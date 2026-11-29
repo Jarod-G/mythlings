@@ -210,6 +210,29 @@ func test_version_1_save_loads_at_the_current_version() -> void:
 	assert_eq(typeof(state.get_monster("ember_fox")["level"]), TYPE_INT)
 
 
+func test_a_batch_is_written_once_at_its_end() -> void:
+	var save := _save()
+	var state := save.open(NOW)
+	var seen: Array[int] = []
+	save.batch(func() -> void:
+		state.add_currency("gold", 10, NOW + 1)
+		seen.append(_gold_in(PATH))
+		state.add_currency("gold", 5, NOW + 2)
+		seen.append(_gold_in(PATH)))
+	assert_eq(seen, [0, 0] as Array[int], "nothing written inside the batch")
+	assert_eq(_gold_in(PATH), 15)
+	assert_eq(_gold_in(save.backup_path()), 0, "one write for the whole batch")
+	state.add_currency("gold", 1, NOW + 3)
+	assert_eq(_gold_in(PATH), 16, "changes are saved one by one again")
+
+
+func test_a_batch_without_changes_writes_nothing() -> void:
+	var save := _save()
+	save.open(NOW)
+	save.batch(func() -> void: pass)
+	assert_false(FileAccess.file_exists(save.backup_path()))
+
+
 func test_failed_write_is_reported() -> void:
 	var save := GameSave.new(DIR + "/missing_folder/save.dat", KEY)
 	watch_signals(save)

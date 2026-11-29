@@ -35,6 +35,8 @@ var errors: PackedStringArray = []
 var _path: String
 var _password: String
 var _state: PlayerState
+var _batching := false
+var _batch_changed := false
 
 
 func _init(path := DEFAULT_PATH, password := DEFAULT_PASSWORD) -> void:
@@ -109,6 +111,17 @@ func write() -> bool:
 	return true
 
 
+## Runs `action`, which may change the state several times, and writes once at its end, so that
+## an interruption never leaves it half saved.
+func batch(action: Callable) -> void:
+	_batching = true
+	_batch_changed = false
+	action.call()
+	_batching = false
+	if _batch_changed:
+		write()
+
+
 func _close() -> void:
 	if _state != null and _state.changed.is_connected(_on_state_changed):
 		_state.changed.disconnect(_on_state_changed)
@@ -117,7 +130,10 @@ func _close() -> void:
 
 
 func _on_state_changed() -> void:
-	write()
+	if _batching:
+		_batch_changed = true
+	else:
+		write()
 
 
 ## {result: _File, state: PlayerState (only when VALID)}
