@@ -57,6 +57,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `net/leaderboard_cache.gd` | `LeaderboardCache` | Owner: quentin. Last leaderboard reads on disk, fresh for 5 minutes; used by `ScoreService.fetch_top` / `fetch_my_rank`. |
 | `net/rank_report.gd` | `RankReport` | Owner: quentin. Sends the Storyteller Rank to `players` for the reference rank. |
 | `net/titan_ranks.gd` | `TitanRanks` | Owner: quentin. Claims finished Titan weeks with the server rank (`my_rank`) through `Titan.claim_rank`. |
+| `net/well_catch_up.gd` | `WellCatchUp` | Owner: quentin. Sends the best Well floor once at launch if the server does not have it. |
 | `net/update_check.gd` | `UpdateCheck` | Owner: quentin. Test builds: is a newer APK published (`build_info.json` against the release `version.json`)? |
 | `net/pseudo_rules.gd` | `PseudoRules` | Owner: quentin. What a player name may be (`pseudo_blocklist.csv`), as the server checks it. |
 | `net/player_profile.gd` | `PlayerProfile` | Owner: quentin. The leaderboard name, kept on the phone and sent to `players.pseudo`. |

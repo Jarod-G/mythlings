@@ -167,3 +167,49 @@ func test_floors_are_cleared_in_order_only() -> void:
 	assert_eq(state.to_dict(), before)
 	assert_true(state.clear_well_floor(1, 0, 0, NOW))
 	assert_false(state.clear_well_floor(1, 0, 0, NOW))
+
+
+# --- leaderboard -------------------------------------------------------------------
+
+func test_a_won_floor_gives_its_c4_submission() -> void:
+	var units := _solution(12)
+	var state := _state(units, 5, 11)
+	var result := well.fight(state, _team(units), Rng.new(1), NOW)
+	var submission: Dictionary = result["submission"]
+	assert_eq(submission["mode"], "well")
+	assert_eq(submission["period"], "all")
+	assert_eq(submission["score"], 12)
+	assert_eq(submission["seed"], 12)
+	assert_eq(submission["attempts"], 1)
+	assert_eq(submission["team"], result["input"]["teams"]["player"])
+	assert_eq(submission["team_power"],
+			TeamPower.new(DataLoader.new(), _power_tables()).of(state, _team(units)))
+
+
+func test_a_defeat_gives_no_submission() -> void:
+	var units := _solution(1)
+	var state := _state(units, 5, 49)
+	var result := well.fight(state, _team(units), Rng.new(1), NOW)
+	assert_false(result["won"])
+	assert_eq(result["submission"], {})
+
+
+func test_the_best_floor_can_be_sent_with_the_saved_team() -> void:
+	var units := _solution(1)
+	var state := _state(units, 5, 8)
+	assert_eq(well.best_floor_submission(state), {}, "no saved team")
+	state.set_team(_team(units), NOW)
+	var submission := well.best_floor_submission(state)
+	assert_eq(submission["score"], 8)
+	assert_eq(submission["team"].size(), 5)
+	assert_gt(submission["team_power"], 0)
+	var fresh := _state(units, 5, 0)
+	fresh.set_team(_team(units), NOW)
+	assert_eq(well.best_floor_submission(fresh), {}, "no floor cleared")
+
+
+func _power_tables() -> Dictionary:
+	var tables := {}
+	for table: String in CombatEngine.TABLES:
+		tables[table] = loader.load_table(table)
+	return tables

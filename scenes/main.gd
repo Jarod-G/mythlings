@@ -186,6 +186,7 @@ func _ready() -> void:
 	show_home()
 	_start_day()
 	_flush_scores()
+	_catch_up_well()
 	_sign_in()
 	_send_name()
 	_send_rank()
@@ -677,6 +678,12 @@ func _start_scores() -> void:
 	add_child(timer)
 
 
+## Left running: sends the best Well floor once if the server does not have it.
+func _catch_up_well() -> void:
+	if scores and player.get_well_floor() > 0:
+		WellCatchUp.run(Well.load_from(DataLoader.new()), scores, player)
+
+
 ## Started and left running, like the sign in.
 func _flush_scores() -> void:
 	if scores:
@@ -950,6 +957,7 @@ func _on_team_confirmed(team: Array[Dictionary]) -> void:
 	if _target == WELL_TARGET:
 		var floor_result := _well.fight(team)
 		if floor_result["errors"].is_empty():
+			_submit(floor_result)
 			_floor_cleared = floor_result["won"]
 			_show_fight(floor_result["input"])
 			_show_rewards(before, floor_result)
@@ -962,9 +970,7 @@ func _on_team_confirmed(team: Array[Dictionary]) -> void:
 	if _is_boss_target():
 		var attempt := _boss.fight(_target, team)
 		if attempt["errors"].is_empty():
-			# Left running: the fight does not wait for the network.
-			if scores and not attempt["submission"].is_empty():
-				scores.submit(attempt["submission"])
+			_submit(attempt)
 			_show_fight(attempt["input"])
 			_show_rewards(before, attempt)
 		else:
@@ -999,6 +1005,13 @@ func _show_fight(input: Dictionary) -> void:
 		_placement.hide()
 	if not _fight.start(input, FightScreen.load_engine(), FightScreen.load_elements()):
 		_edit_team()
+
+
+## Queues the score of a ranked fight, if it gave one. Left running: the fight does not wait for
+## the network.
+func _submit(result: Dictionary) -> void:
+	if scores and not result["submission"].is_empty():
+		scores.submit(result["submission"])
 
 
 ## Puts what the fight gave on its result screen.
