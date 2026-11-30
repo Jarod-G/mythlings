@@ -94,6 +94,8 @@ var _unlocks: UnlockRules
 var _gains_time := 0
 var _grimoire: GrimoireScreen
 var _team: TeamScreen
+## The Grimoire sheet shown was opened from the team.
+var _sheet_from_team := false
 var _campaign_screen: CampaignScreen
 var _campaign: Campaign
 ## What is being placed or fought: a campaign level id, WELL_TARGET, or "" for the prototype fight.
@@ -228,6 +230,7 @@ func show_home() -> void:
 
 ## Shows a tab of the navigation bar (any of `NavBar.TABS`).
 func show_tab(tab: String) -> void:
+	_sheet_from_team = false
 	var changed := tab != _nav.get_current()
 	_close_fight()
 	if _placement:
@@ -456,8 +459,12 @@ func go_back() -> void:
 			show_home()
 	elif _leaderboard and _leaderboard.visible:
 		show_tab(_leaderboard_tab)
+	elif _team and _team.visible and _team.get_panel().visible:
+		_team.get_panel().hide()
 	elif _grimoire and _grimoire.visible and _grimoire.is_sheet_open():
 		_grimoire.go_back()
+		if _sheet_from_team and not _grimoire.is_sheet_open():
+			show_tab("team")
 	elif (_dailies and _dailies.visible) or (_team and _team.visible) \
 			or (_grimoire and _grimoire.visible) or (_well and _well.visible) \
 			or (_boss and _boss.visible):
@@ -894,6 +901,14 @@ func _open_grimoire() -> void:
 	_grimoire.show()
 
 
+## "Détails" of a team card: its Grimoire sheet, back leading to the team.
+func _show_sheet_from_team(monster_id: String) -> void:
+	show_tab("grimoire")
+	_grimoire.open_sheet(monster_id)
+	_sheet_from_team = true
+
+
+
 func _open_team() -> void:
 	if _team == null:
 		_team = TEAM_SCENE.instantiate()
@@ -902,7 +917,10 @@ func _open_team() -> void:
 		move_child(_team, _soon.get_index())
 		_team.offset_bottom = _soon.offset_bottom
 		_team.clock = clock
+		if server:
+			_team.cap_source = server.level_cap
 		_team.setup(DataLoader.new())
+		_team.details_requested.connect(_show_sheet_from_team)
 	_team.show_state(player)
 	_audio.attach_buttons(_team)
 	_team.show()

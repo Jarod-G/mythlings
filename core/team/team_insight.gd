@@ -1,0 +1,79 @@
+class_name TeamInsight
+extends RefCounted
+## What the Team tab explains (E10-4b): a monster's current stats, whether it can be upgraded now,
+## and what a team brings together: elements covered, lineage bonuses and hidden links.
+
+var _catalog: MonsterCatalog
+var _upgrades: Upgrades
+var _talents: Talents
+var _leveling: Leveling
+var _lineages: Lineages
+var _links: HiddenLinks
+var _growth := 0.0
+
+
+static func load_from(loader: DataLoader, data_dir: String = DataLoader.DATA_DIR) -> TeamInsight:
+	var insight := TeamInsight.new()
+	insight._catalog = MonsterCatalog.load_from(loader, data_dir)
+	insight._upgrades = Upgrades.load_from(loader, data_dir)
+	insight._talents = Talents.load_from(loader, data_dir)
+	insight._leveling = Leveling.load_from(loader, data_dir)
+	insight._lineages = Lineages.new(loader, loader.load_table("lineages", data_dir))
+	insight._links = HiddenLinks.load_from(loader, data_dir)
+	insight._growth = loader.load_table("balance", data_dir)["stat_growth_per_level"]["value"]
+	return insight
+
+
+## An owned monster as it fights: level, awakening and relics, then stat talents.
+func stats(state: PlayerState, monster_id: String) -> MonsterDef:
+	var owned := state.get_monster(monster_id)
+	return _talents.boosted(_upgrades.combat_definition(_catalog.get_def(monster_id), owned,
+			_growth), owned["talents"])
+
+
+## True when a level, a star or a new talent can be paid now, under the level cap the server gave
+## (`server_cap`, 0 if unknown). Relics are left out: gold alone would mark almost everyone.
+func is_upgradable(state: PlayerState, monster_id: String, server_cap := 0) -> bool:
+	if not state.owns(monster_id):
+		return false
+	# Tried on a copy: a refused change leaves it as it was, the first accepted one answers.
+	var copy := PlayerState.from_dict(state.to_dict())
+	var now := copy.get_updated_at()
+	if copy.level_up(monster_id, _leveling, _leveling.effective_cap(server_cap), now).is_empty():
+		return true
+	var definition := _catalog.get_def(monster_id)
+	if copy.awaken(definition, _upgrades, now).is_empty():
+		return true
+	var tier: int = copy.get_monster(monster_id)["talents"].find(null) + 1
+	if tier == 0:
+		return false
+	var options := _talents.options(definition.role, tier)
+	return not options.is_empty() \
+			and copy.choose_talent(definition, tier, options[0], _talents, now).is_empty()
+
+
+## What `team` (C3 units) brings: {elements (ids, in the order of C2), strong_against (the
+## elements they beat), lineages: [{lineage, count}] for those whose bonus is active, links:
+## [active hidden link ids]}.
+func synergies(team: Array) -> Dictionary:
+	var units := team.filter(
+			func(unit: Dictionary) -> bool: return _catalog.has(unit["monster_id"]))
+	var elements := {}
+	var counts := {}
+	for unit: Dictionary in units:
+		var definition := _catalog.get_def(unit["monster_id"])
+		elements[definition.element] = true
+		counts[definition.lineage] = counts.get(definition.lineage, 0) + 1
+	var covered := MonsterDef.ELEMENTS.filter(
+			func(element: String) -> bool: return elements.has(element))
+	var strong := MonsterDef.ELEMENTS.filter(func(element: String) -> bool:
+		return covered.any(
+				func(own: String) -> bool: return element in TypeChart.BEATS.get(own, [])))
+	var lineages := []
+	for lineage: String in MonsterDef.LINEAGES:
+		var count: int = counts.get(lineage, 0)
+		if count > 0 and not _lineages.bonuses(lineage, count).is_empty():
+			lineages.append({"lineage": lineage, "count": count})
+	return {"elements": covered, "strong_against": strong, "lineages": lineages,
+			"links": _links.active(units).map(
+					func(link: Dictionary) -> String: return link["id"])}

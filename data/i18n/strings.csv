@@ -450,6 +450,13 @@ ui.team.picked,En équipe
 ui.team.bench,Au banc
 ui.team.bench_hint,Les monstres au banc partent en expédition.
 ui.team.full,Équipe complète : retirez d'abord un monstre.
+ui.team.details,Détails
+ui.team.elements,Éléments : %s
+ui.team.equip,Équiper
+ui.team.lineages,Lignées actives : %s
+ui.team.links,Liens actifs : %s
+ui.team.no_lineage,Aucun bonus de lignée
+ui.team.remove,Retirer
 ui.team.empty,Aucun monstre capturé pour le moment.
 ui.team.back,Ligne arrière : protégée par l'avant
 ui.team.empty_cell,Vide
