@@ -23,7 +23,9 @@ jobs:
           node-version: 24
 
       - name: Test the CI scripts
-        run: sh .github/scripts/test_write_env_cfg.sh
+        run: |
+          sh .github/scripts/test_write_env_cfg.sh
+          sh .github/scripts/test_weekly_maintenance.sh
 
       # The SQL checks need a database: see server/README.md.
       - name: Test the Edge Functions
