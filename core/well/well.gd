@@ -10,6 +10,9 @@ const OWN_TABLES: Array[String] = ["well_floors", "capture", "mode_unlocks", "qu
 		"economy", "catchup_wind"]
 const MODE := "well"
 const GUARDIAN_EVERY := 10
+## The one leaderboard period of the Well (C4 §1).
+const PERIOD := "all"
+const TEAM_SIZE := 5
 
 var _engine: CombatEngine
 var _dailies: Dailies  # null without the quest tables
@@ -19,6 +22,7 @@ var reference_rank := 0
 var _catalog: MonsterCatalog
 var _capture: CaptureRules
 var _unlocks: UnlockRules
+var _power: TeamPower
 var _floors: Array[Dictionary] = []  # index = floor - 1
 
 
@@ -33,6 +37,7 @@ func _init(loader: DataLoader, tables: Dictionary) -> void:
 			tables.get("balance", {}))
 	_capture = CaptureRules.new(loader, tables.get("capture", {}))
 	_unlocks = UnlockRules.new(loader, tables.get("mode_unlocks", {}))
+	_power = TeamPower.new(loader, tables)
 	for row: Dictionary in tables.get("well_floors", {}).values():
 		var parsed := _parse_floor(loader, row, _floors.size() + 1)
 		if parsed.is_empty():
@@ -95,12 +100,14 @@ func combat_input(number: int, team: Array, state: PlayerState) -> Dictionary:
 
 
 ## Fights the next floor with `team` and applies a win to `state`; `rng` only rolls the capture of a
-## Guardian floor. Returns {errors, floor, input, log, won, gold, mist_shards, capture}; `errors`
-## non-empty means nothing was fought. A defeat changes nothing.
+## Guardian floor. Returns {errors, floor, input, log, won, gold, mist_shards, capture,
+## submission}; `errors`
+## non-empty means nothing was fought. A defeat changes nothing. A win also gives its `submission`
+## (contract C4 §3), {} otherwise.
 func fight(state: PlayerState, team: Array, rng: Rng, now: int) -> Dictionary:
 	var number := next_floor(state)
 	var result := {"errors": PackedStringArray(), "floor": number, "input": {}, "log": {},
-			"won": false, "gold": 0, "mist_shards": 0, "capture": {}}
+			"won": false, "gold": 0, "mist_shards": 0, "capture": {}, "submission": {}}
 	if not is_open(state):
 		result["errors"].append("the Well opens at rank %d" % _unlocks.required_rank(MODE))
 	if number == 0:
@@ -130,7 +137,26 @@ func fight(state: PlayerState, team: Array, rng: Rng, now: int) -> Dictionary:
 					true, rng, now)
 		if _dailies:
 			_dailies.record_fight(state, input, combat_log, now))
+	result["submission"] = _submission(input, state)
 	return result
+
+
+## The C4 submission of the best floor with the saved team, for a floor cleared but never sent: {}
+## before the first floor or without a team of 5.
+func best_floor_submission(state: PlayerState) -> Dictionary:
+	var number := state.get_well_floor()
+	var team := state.get_team()
+	if number == 0 or team.size() != TEAM_SIZE:
+		return {}
+	var input := combat_input(number, team, state)
+	return {} if input.is_empty() else _submission(input, state)
+
+
+## The Well does not count tries: `attempts` is always 1.
+func _submission(input: Dictionary, state: PlayerState) -> Dictionary:
+	var team: Array = input["teams"]["player"]
+	return {"mode": MODE, "period": PERIOD, "score": input["seed"], "team": team.duplicate(true),
+			"team_power": _power.of(state, team), "attempts": 1, "seed": input["seed"]}
 
 
 ## The floor of a CSV row, which must be floor `number`, or {} with the reasons in `loader.errors`.
