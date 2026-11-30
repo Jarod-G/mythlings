@@ -142,6 +142,16 @@ The reference backlog. The `/plan-backlog` command turns it into GitHub issues. 
 | E10-9 | Storyteller's Book: in-game guide to rules and goals | any | 3 | E10-1 |
 | E10-10 | Simple, cute element icons and badges | any | 2 | E10-1 |
 | E10-11 | Chunky kawaii style, dark fantasy palette (kit v2) | any | 3 | E10-1 |
+| E5-13 | "Tout récupérer" for daily quests | any | 1 | — |
+| E5-14 | "Étage suivant" after a Well win | any | 1 | — |
+| E5-15 | Remove the 28-day calendar | any | 2 | — |
+| E10-12 | Juice pass: cute motion and feedback everywhere | any | 3 | E10-11 |
+| E10-13 | Home background: idle auto-battle of the team (AFK scene) | any | 5 | E10-11 |
+| E10-14 | Apply palette A "Candle and moss" | any | 1 | — |
+| E10-15 | Declutter pass: simple and efficient UI everywhere | any | 3 | — |
+| E10-16 | AFK chest: one place, nicer chest, coins fly into it | any | 2 | — |
+| E10-17 | Result screen redesign: beautiful and readable | any | 3 | — |
+| E10-18 | Storyteller profile: avatar choice, pseudo and stats | any | 3 | — |
 
 ## M5 Store & telemetry
 
