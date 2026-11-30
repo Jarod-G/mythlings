@@ -9,7 +9,6 @@ extends PanelContainer
 signal upgrade_requested(monster_id: String)
 
 const LEVEL_GROWTH_ID := "stat_growth_per_level"
-const ENERGY_ID := "energy_max"
 const STATS: Array[String] = ["hp", "atk", "def", "spd"]
 ## Sections in page order.
 const SECTIONS: Array[String] = ["identity", "stats", "matchups", "skills", "lineage", "links",
@@ -26,8 +25,9 @@ var _talents: Talents
 var _leveling: Leveling
 var _capture: CaptureRules
 var _info: Grimoire
+var _skill_info: SkillInfo
+var _skill_cards: Array[SkillCard] = []
 var _level_growth := 0.0
-var _energy := 0
 var _monster_id := ""
 var _sections := {}  # section -> VBoxContainer
 var _rows := {}  # section -> GlossaryRow
@@ -70,9 +70,9 @@ func setup(loader: DataLoader) -> void:
 	_leveling = Leveling.load_from(loader)
 	_capture = CaptureRules.load_from(loader)
 	_info = Grimoire.load_from(loader)
+	_skill_info = SkillInfo.load_from(loader)
 	var balance := loader.load_table("balance")
 	_level_growth = balance[LEVEL_GROWTH_ID]["value"]
-	_energy = int(balance[ENERGY_ID]["value"])
 
 
 func show_monster(definition: MonsterDef, state: PlayerState) -> void:
@@ -181,6 +181,11 @@ func get_stat_button(stat: String) -> Button:
 
 
 
+func get_skill_cards() -> Array[SkillCard]:
+	return _skill_cards
+
+
+
 func get_upgrade_button() -> Button:
 	return _upgrade_button
 
@@ -281,16 +286,7 @@ func _show_owned(definition: MonsterDef, owned: Dictionary) -> void:
 				% NumberFormat.compact(current.get(stat))
 	_progress.text = "%s · %s" % [tr("ui.grimoire.level") % owned["level"],
 			tr("ui.grimoire.awakening") % [owned["stars"], PlayerState.STARS_MAX]]
-	var skills: PackedStringArray = []
-	for entry: Array in [["passive", definition.passive_id], ["ultimate", definition.ultimate_id]]:
-		if entry[1] == "":
-			continue
-		var text := "%s\n%s" % [tr("ui.grimoire.%s" % entry[0]) % tr("skill.%s.name" % entry[1]),
-				tr("skill.%s.description" % entry[1])]
-		if entry[0] == "ultimate":
-			text += "\n" + tr("ui.grimoire.ultimate_cost") % _energy
-		skills.append(text)
-	_texts["skills"].text = "\n\n".join(skills)
+	_show_skills(definition)
 	_show_terms("skills", ["energy", "ultimate"])
 	_subtitle.text = tr("monster.%s.description" % definition.id)
 	var key := "monster.%s.grimoire" % definition.id
@@ -298,6 +294,24 @@ func _show_owned(definition: MonsterDef, owned: Dictionary) -> void:
 	_texts["lore"].text = tr("ui.grimoire.blank_page") if story == key else story
 	_texts["upgrades"].text = _upgrades_text(owned)
 	_show_terms("upgrades", ["stars", "relics", "talents"])
+
+
+## A card for the passive and one for the ultimate.
+func _show_skills(definition: MonsterDef) -> void:
+	for card in _skill_cards:
+		card.get_parent().remove_child(card)
+		card.queue_free()
+	_skill_cards.clear()
+	_texts["skills"].hide()
+	for skill_id: String in [definition.passive_id, definition.ultimate_id]:
+		if skill_id == "":
+			continue
+		var card := SkillCard.new()
+		_sections["skills"].add_child(card)
+		_sections["skills"].move_child(card, _rows["skills"].get_index())
+		card.show_skill(skill_id, _skill_info.describe(skill_id))
+		_skill_cards.append(card)
+
 
 
 ## What each upgrade costs next and what it improves.

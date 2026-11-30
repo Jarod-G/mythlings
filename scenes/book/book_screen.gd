@@ -9,7 +9,7 @@ const BUTTON_SIZE := Vector2(48, 48)
 const ICON_SIDE := 48
 ## The UiIcons of each chapter; a glossary page of an element, role or currency shows its own.
 const CHAPTER_ICONS := {
-	"goal": "nav_adventure", "fight": "stat_atk", "placement": "role_guardian",
+	"goal": "nav_adventure", "fight": "stat_atk", "skills": "skill_ultimate", "placement": "role_guardian",
 	"elements": "stat_spd", "roles": "role_blade", "lineages": "nav_team",
 	"progression": "currency_awakening_shards", "campaign": "mode_campaign",
 	"well": "mode_well", "echo": "mode_echo", "titan": "mode_titan",
@@ -31,6 +31,7 @@ var _list := ScrollContainer.new()
 var _chapter_buttons := {}  # chapter -> Button
 var _page := VBoxContainer.new()
 var _element := ElementBadge.new()
+var _skill := SkillCard.new()
 var _icon := TextureRect.new()
 var _title := Label.new()
 var _text := Label.new()
@@ -130,6 +131,11 @@ func get_chapter_button(chapter: String) -> Button:
 	return _chapter_buttons.get(chapter)
 
 
+func get_skill_card() -> SkillCard:
+	return _skill
+
+
+
 func get_previous_button() -> Button:
 	return _previous
 
@@ -166,6 +172,7 @@ func _build_page(layout: VBoxContainer) -> void:
 	for child: Control in [_element, _icon, _title, _text]:
 		child.mouse_filter = MOUSE_FILTER_IGNORE
 		_page.add_child(child)
+	_page.add_child(_skill)
 	_turn.alignment = BoxContainer.ALIGNMENT_CENTER
 	_turn.add_theme_constant_override("separation", 24)
 	layout.add_child(_turn)
@@ -222,6 +229,8 @@ func _show_page() -> void:
 	elif page.has("link"):
 		title = tr("link.%s.name" % page["link"])
 		text = tr("link.%s.lore" % page["link"])
+	elif page.has("skill"):
+		pass  # The card says it all.
 	elif page.has("locked_mode"):
 		icon = "lock"
 		text = HomeScreen.lock_text(_book.unlock_rules(), page["locked_mode"],
@@ -230,9 +239,13 @@ func _show_page() -> void:
 		text = tr(page["key"])
 		if not page["args"].is_empty():
 			text = text % page["args"]
+	_skill.visible = page.has("skill")
+	if _skill.visible:
+		_skill.show_kind(page["skill"])
 	_element.element_id = element
 	_element.visible = element != ""
-	_icon.visible = element == ""
+	_icon.visible = element == "" and not _skill.visible
+	_text.visible = not _skill.visible
 	_icon.texture = UiIcons.texture(icon, 24)
 	_title.text = title
 	_title.visible = title != ""

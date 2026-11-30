@@ -74,9 +74,8 @@ func test_the_sheet_of_an_owned_monster() -> void:
 	assert_eq(sheet.get_stats_text(), "PV 4725\nATQ 394\nDÉF 189\nVIT 105")
 	assert_eq(sheet.get_progress_text(), "Niveau 11 · Éveil 1/5")
 	assert_true(sheet.is_section_shown("skills"))
-	assert_string_starts_with(sheet.get_section_text("skills"),
-			"Passif : Pelage ardent\nCommence le combat avec un bouclier.")
-	assert_string_contains(sheet.get_section_text("skills"), "Coût : 100 d'énergie")
+	assert_eq(sheet.get_skill_cards()[0].get_name_text(), "Pelage ardent")
+	assert_has(sheet.get_skill_cards()[1].get_chip_texts(), "Énergie 100")
 	assert_eq(sheet.get_section_text("matchups"), "Fort contre : Sylve\nFaible contre : Marée")
 	assert_string_contains(sheet.get_section_text("sources"), "Dunes d'Ambre : niveaux")
 	assert_string_contains(sheet.get_section_text("upgrades"), "Niveau 12 : ")

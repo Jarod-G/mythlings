@@ -59,6 +59,7 @@ book.progression.talents,"Les talents s'ouvrent aux niveaux %d, %d et %d : un ch
 book.quests.title,Quêtes
 book.quests.daily,"%d quêtes chaque jour. Réclamez leurs récompenses avant le lendemain."
 book.roles.title,Rôles
+book.skills.title,Compétences
 book.roles.intro,Chaque monstre a un rôle qui dit comment il combat.
 book.titan.title,Titan
 book.titan.boss,Chaque semaine un Titan à plusieurs phases. Infligez le plus de dégâts possible.
@@ -327,8 +328,6 @@ ui.grimoire.atk,ATQ %s
 ui.grimoire.def,DÉF %s
 ui.grimoire.spd,VIT %s
 ui.grimoire.not_captured,À capturer
-ui.grimoire.passive,Passif : %s
-ui.grimoire.ultimate,Ultime : %s
 ui.grimoire.blank_page,Cette page est encore vierge.
 ui.grimoire.thread,Fil du Destin : %d / %d
 ui.grimoire.guardian_only,Seulement chez les Gardiens.
@@ -363,7 +362,6 @@ ui.grimoire.source_levels,"%s : niveaux %s"
 ui.grimoire.source_none,Introuvable pour le moment.
 ui.grimoire.source_well,Puits : étage %s
 ui.grimoire.strong,Fort contre : %s
-ui.grimoire.ultimate_cost,Coût : %d d'énergie
 ui.grimoire.unknown_name,???
 ui.grimoire.weak,Faible contre : %s
 ui.home.book,Livre
@@ -498,6 +496,28 @@ ui.settings.reduce_motion,Réduire les animations
 ui.settings.sound,Sons
 ui.settings.music,Musique
 ui.settings.vibration,Vibrations
+ui.skill.attack,Attaque
+ui.skill.attack.about,Le coup de base. Chaque attaque donne de l'énergie.
+ui.skill.effect.damage,Dégâts %s %%
+ui.skill.effect.energy_drain,Énergie -%s
+ui.skill.effect.heal,Soin %s %%
+ui.skill.effect.shield,Bouclier %s %%
+ui.skill.effect.stun,Étourdit %s s
+ui.skill.effect.taunt,Provoque %s s
+ui.skill.energy,Énergie %d
+ui.skill.passive,Passif
+ui.skill.passive.about,Un pouvoir qui agit tout seul pendant le combat.
+ui.skill.shape.adjacent,voisins
+ui.skill.shape.all,tous
+ui.skill.shape.column,colonne
+ui.skill.shape.cross,croix
+ui.skill.shape.line,ligne
+ui.skill.shape.self,Lui-même
+ui.skill.shape.single,cible unique
+ui.skill.side.ally,Alliés
+ui.skill.side.enemy,Ennemis
+ui.skill.ultimate,Ultime
+ui.skill.ultimate.about,La compétence la plus forte. Elle part quand l'énergie est pleine.
 ui.story.close,Fermer
 ui.story.next,Suivant
 ui.story.skip,Passer

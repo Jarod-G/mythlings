@@ -31,6 +31,8 @@ func test_every_chapter_and_page_has_its_texts() -> void:
 		for page in pages:
 			if page.has("key"):
 				_assert_text(page["key"], page["args"])
+			elif page.has("skill"):
+				_assert_text("ui.skill.%s.about" % page["skill"], [])
 			else:
 				assert_has(Glossary.TERMS, page["term"])
 				_assert_text(Glossary.text_key(page["term"]), [])
