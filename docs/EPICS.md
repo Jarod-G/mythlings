@@ -186,6 +186,12 @@ The reference backlog. The `/plan-backlog` command turns it into GitHub issues. 
 | E10-33 | Team lineup: tap to unequip, long press to move | quentin | 2 | — |
 | E10-34 | Upgrade badges in the Grimoire | quentin | 1 | — |
 | E10-35 | More storyteller avatars: one per owned monster | quentin | 2 | — |
+| E10-36 | Element affinity chart: the two triangles | quentin | 2 | — |
+| E10-37 | No hover look on touch screens | quentin | 1 | — |
+| E10-38 | Smaller secondary buttons on the result screen | quentin | 1 | — |
+| E10-39 | Swipe between the bottom bar screens | quentin | 2 | — |
+| E10-40 | Element style for Grimoire cells and monster pages | quentin | 2 | — |
+| E10-41 | Game icon: simple, unique, recognisable | jarod | 2 | — |
 
 ## M5 Store & telemetry
 
