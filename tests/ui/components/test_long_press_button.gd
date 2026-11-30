@@ -53,3 +53,38 @@ func test_a_new_press_starts_from_empty() -> void:
 	_button.button_up.emit()
 	_button.button_down.emit()
 	assert_eq(_button.get_fill_ratio(), 0.0)
+
+
+func test_the_fill_stands_out_on_every_button_style() -> void:
+	var theme := UiThemeBuilder.build()
+	for style: String in ["Button", "PrimaryButton", "ConfirmButton", "DangerButton", "CardButton",
+			"GhostButton", "RoundButton", "NavButton"]:
+		for state: String in ["normal", "pressed"]:
+			var box: StyleBoxFlat = theme.get_stylebox(state, style)
+			var color := UiPalette.BACKGROUND.blend(box.bg_color)
+			assert_gte(LongPressButton.contrast(LongPressButton.fill_for(color), color), 3.0,
+					"%s %s" % [style, state])
+
+
+func test_the_fill_is_the_style_under_the_label_while_held() -> void:
+	_button.theme = UiThemeBuilder.build()
+	_button.theme_type_variation = &"PrimaryButton"
+	var before := _button.get_theme_stylebox("normal")
+	_button.button_down.emit()
+	await wait_seconds(LongPressButton.LONG_PRESS_SECONDS * 0.5)
+	var held := _button.get_theme_stylebox("pressed") as HoldFillBox
+	assert_not_null(held)
+	assert_between(held.share, 0.1, 0.9)
+	assert_eq(held.fill.bg_color, UiPalette.PRIMARY_EDGE, "dark on a light button")
+	assert_eq(_button.get_theme_color("font_pressed_color"), UiPalette.TEXT)
+	_button.button_up.emit()
+	_button.pressed.emit()
+	await wait_seconds(0.3)
+	assert_eq(_button.get_theme_stylebox("normal"), before, "back to its own look")
+	assert_false(_button.has_theme_color_override("font_color"))
+
+
+func test_a_full_hold_gives_the_button_its_look_back() -> void:
+	_button.button_down.emit()
+	await wait_for_signal(_button.long_pressed, 2.0)
+	assert_false(_button.get_theme_stylebox("pressed") is HoldFillBox)
