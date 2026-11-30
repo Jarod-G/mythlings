@@ -152,6 +152,7 @@ The reference backlog. The `/plan-backlog` command turns it into GitHub issues. 
 | E10-16 | AFK chest: one place, nicer chest, coins fly into it | any | 2 | — |
 | E10-17 | Result screen redesign: beautiful and readable | any | 3 | — |
 | E10-18 | Storyteller profile: avatar choice, pseudo and stats | any | 3 | — |
+| E9-11 | Test builds: in-app download and install of the update | quentin | 5 | — |
 
 ## M5 Store & telemetry
 
