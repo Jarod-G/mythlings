@@ -39,6 +39,8 @@ func _init() -> void:
 	for tab in TABS:
 		_add_tab(tab)
 	_caption.theme_type_variation = &"SmallLabel"
+	# Full contrast on the background (4.5:1 at least), not the dimmed small text.
+	_caption.add_theme_color_override("font_color", UiPalette.TEXT)
 	add_child(_caption)
 	_notice.theme_type_variation = &"Card"
 	_notice.mouse_filter = MOUSE_FILTER_IGNORE

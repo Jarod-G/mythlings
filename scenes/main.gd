@@ -132,6 +132,9 @@ var _dailies: DailiesScreen
 ## The Well floor just fought was cleared.
 var _floor_cleared := false
 
+## Keeps every screen clear of the notch and the gesture bar (E10-23). Tests give it a fake screen.
+var safe_area := SafeArea.new()
+
 @onready var _home: HomeScreen = %Home
 @onready var _soon: Control = %Soon
 @onready var _nav: NavBar = %NavBar
@@ -144,6 +147,7 @@ var _floor_cleared := false
 func _ready() -> void:
 	# Android back is handled here instead of closing the app.
 	get_tree().quit_on_go_back = false
+	add_child(safe_area)
 	_save_warning.text = tr("ui.save.failed")
 	%UpdateLabel.text = tr("ui.save.newer_version")
 	# Neither given a state nor a save file: the player's own game, which may go online.
