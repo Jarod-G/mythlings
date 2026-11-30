@@ -22,7 +22,6 @@ var _claim_all_button := Button.new()
 
 func _ready() -> void:
 	_title.text = tr("ui.mode.quests")
-	%BackButton.text = tr("ui.campaign.back")
 	%BackButton.pressed.connect(func() -> void: back_requested.emit())
 	_summary.theme_type_variation = &"SectionLabel"
 	_summary.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -33,8 +32,9 @@ func _ready() -> void:
 	_claim_all_button.theme_type_variation = &"PrimaryButton"
 	_claim_all_button.pressed.connect(_claim_all)
 	for control: Control in [_summary, _claim_all_button]:
-		%BackButton.get_parent().add_child(control)
-		%BackButton.get_parent().move_child(control, %BackButton.get_index())
+		_title.get_parent().add_child(control)
+	ScreenTemplate.apply(_title.get_parent(), _title, %BackButton)
+	ScreenTemplate.pin_primary(%Quests.get_parent().get_parent().get_parent(), [_claim_all_button])
 	# The summary of the last "claim all" only lasts for the visit.
 	visibility_changed.connect(func() -> void:
 		if not visible:

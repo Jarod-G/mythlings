@@ -9,8 +9,9 @@ signal book_requested(chapter: String)
 
 
 const COLUMNS := 4
-## Room for a name on three lines and the capture place of a met monster.
-const CELL_SIZE := Vector2(80, 136)
+## Room for a name on three lines and the capture place of a met monster; four columns and the
+## scroll bar fit between the screen margins.
+const CELL_SIZE := Vector2(78, 136)
 const NAME_LINES := 3
 ## Narrow, so that the longest names fit without splitting a word.
 const CELL_MARGIN := 1
@@ -45,6 +46,7 @@ var _elements := PackedStringArray()
 
 func _ready() -> void:
 	_title.text = tr("ui.nav.grimoire")
+	ScreenTemplate.apply(_title.get_parent(), _title)
 	_grid.columns = COLUMNS
 	_regions.theme_type_variation = &"SmallLabel"
 	_regions.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

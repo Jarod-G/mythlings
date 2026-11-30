@@ -32,7 +32,8 @@ func _ready() -> void:
 	color = DIM
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	var panel := PanelContainer.new()
-	panel.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, 12)
+	panel.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE,
+			int(ScreenTemplate.MARGIN))
 	add_child(panel)
 	var layout := VBoxContainer.new()
 	layout.add_theme_constant_override("separation", 8)
@@ -81,12 +82,8 @@ func _ready() -> void:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		body.add_child(label)
 	_updated.theme_type_variation = &"SmallLabel"
-	_close_button.text = tr("ui.home.close")
-	_close_button.theme_type_variation = &"PrimaryButton"
-	_close_button.custom_minimum_size = Vector2(200, 48)
-	_close_button.size_flags_horizontal = SIZE_SHRINK_CENTER
 	_close_button.pressed.connect(hide)
-	layout.add_child(_close_button)
+	ScreenTemplate.add_header(layout, banner, _close_button)
 
 
 ## Call once, in the tree.

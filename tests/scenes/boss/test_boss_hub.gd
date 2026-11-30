@@ -126,3 +126,9 @@ func test_adventure_is_exactly_in_the_middle() -> void:
 			_main.get_global_rect().get_center().x, 0.5)
 	for tab: String in ["team", "grimoire", "well", "boss"]:
 		assert_almost_eq(nav.get_tab_button(tab).size.x, nav.get_tab_button("team").size.x, 1.0, tab)
+
+
+func test_both_cards_show_without_scrolling() -> void:
+	await _open()
+	var scroll: ScrollContainer = _hub.get_card("titan").get_parent().get_parent()
+	assert_true(scroll.get_global_rect().encloses(_hub.get_card("titan").get_global_rect()))

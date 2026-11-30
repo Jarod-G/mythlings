@@ -59,7 +59,6 @@ var _chest := AfkChest.new()
 func _ready() -> void:
 	_play_button.text = tr("ui.home.play")
 	_settings_button.text = tr("ui.home.settings")
-	_close_button.text = tr("ui.home.close")
 	_play_button.pressed.connect(func() -> void: play_requested.emit())
 	_settings_button.pressed.connect(_settings.show)
 	_close_button.pressed.connect(close_settings)
@@ -419,3 +418,4 @@ func _build_settings() -> void:
 	_settings_book_button.pressed.connect(func() -> void: book_requested.emit())
 	box.add_child(_settings_book_button)
 	box.move_child(_settings_book_button, _close_button.get_index())
+	ScreenTemplate.add_header(box, banner, _close_button)

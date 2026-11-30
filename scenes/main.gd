@@ -1068,6 +1068,7 @@ func _open_boss(boss: String) -> void:
 		_boss.clock = clock
 		_boss.setup(DataLoader.new())
 		_boss.fight_requested.connect(show_boss_placement)
+		_boss.back_requested.connect(show_tab.bind("boss"))
 		_boss.leaderboard_requested.connect(func() -> void:
 			var shown := _boss.get_boss_shown()
 			show_leaderboard("echo" if shown == BossScreen.ECHO else "titan_free", shown))
