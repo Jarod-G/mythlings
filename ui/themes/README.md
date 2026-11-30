@@ -11,7 +11,7 @@ included (PixelLab generation, E8-4: use the palette as the color constraint).
 ### Elements (reserved)
 
 Each element has one color, used **for nothing else**. A color never shows an element on its own: the
-element icon (16×16) and the frame shape carry it too (GDD §8).
+element icon and its symbol carry it too (GDD §8).
 
 | Element | French | Color |
 | --- | --- | --- |
@@ -82,25 +82,27 @@ godot --headless -s res://ui/themes/build_theme.gd
 
 `tests/ui/test_ui_theme.gd` fails if the `.tres` is out of date.
 
-## Element placeholders (E2-3)
+## Element placeholders (E2-3, icons E10-10)
 
 Until the sprites exist, a monster is a `ui/components/monster_placeholder.tscn`: an `ElementBadge`
-(frame + icon) above an HP bar and an energy bar. An element is always shown by three things together:
-its color, its 16×16 icon (`assets/sprites/icon_element_<element>.png`, contract C2) and its frame shape.
+above an HP bar and an energy bar. An element is always shown by two things together: its color and
+its symbol, on a round badge (`assets/sprites/icon_element_<element>.png`, contract C2, 16 px, with
+`_24` and `_32` versions).
 
-| Element | Frame shape | Icon |
-| --- | --- | --- |
-| `flame` | triangle | flame |
-| `tide` | circle | waves |
-| `sylve` | pentagon | leaf |
-| `rock` | square | boulder |
-| `storm` | diamond | lightning bolt |
-| `frost` | hexagon | snowflake |
-| `light` | 8-point star | sun |
-| `mist` | shield | cloud |
+| Element | Symbol |
+| --- | --- |
+| `flame` | flame |
+| `tide` | drop |
+| `sylve` | leaf |
+| `rock` | mountain |
+| `storm` | lightning bolt |
+| `frost` | snowflake |
+| `light` | sun |
+| `mist` | wind lines |
 
-Each icon uses its element color, the outline `#181425` and shades that are not element colors (checked
-by `tests/ui/components/test_monster_placeholder.gd`). The bars take `set_hp(hp, max_hp)` and
+The icons are drawn by `tools/icons/build_icons.gd`: their element color, no outline, and symbol and
+highlight colors that are not element colors (checked by
+`tests/ui/components/test_monster_placeholder.gd`). The bars take `set_hp(hp, max_hp)` and
 `set_energy(energy, max_energy)` straight from the combat log (C1) and show the ratio from 0 to 100.
 
 ## Pixel art

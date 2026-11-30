@@ -12,27 +12,33 @@ func test_every_element_has_a_16px_icon() -> void:
 			assert_eq(icon.get_size(), Vector2(16, 16), element_id)
 
 
-func test_every_element_has_its_own_shape() -> void:
-	var shapes := {}
-	for element_id in UiPalette.ELEMENTS:
-		assert_true(ElementBadge.SHAPES.has(element_id), "no shape for %s" % element_id)
-		shapes[ElementBadge.SHAPES.get(element_id)] = true
-	assert_eq(shapes.size(), UiPalette.ELEMENTS.size(), "two elements share a frame shape")
+func test_every_element_has_its_own_icon_at_every_size() -> void:
+	for size: int in ElementBadge.SIZES:
+		var symbols := {}
+		for element_id: String in UiPalette.ELEMENTS:
+			var icon := ElementBadge.icon(element_id, size)
+			assert_not_null(icon, "%s %d" % [element_id, size])
+			assert_eq(icon.get_size(), Vector2(size, size), element_id)
+			# The silhouette of the symbol: shapes differ, not only colors.
+			var image := icon.get_image()
+			var badge := image.get_pixel(size / 2, 1)
+			var mask := ""
+			for y in range(size / 8, size - size / 8):
+				for x in range(size / 8, size - size / 8):
+					mask += "0" if image.get_pixel(x, y).is_equal_approx(badge) else "1"
+			symbols[mask] = true
+		assert_eq(symbols.size(), UiPalette.ELEMENTS.size(), "%d: two icons look alike" % size)
 
 
-func test_shapes_fit_in_their_rect() -> void:
-	var rect := Rect2(2, 2, 44, 44)
-	for shape in ElementBadge.SHAPES.values():
-		var points := ElementBadge.shape_points(shape, rect)
-		assert_gte(points.size(), 3, shape)
-		for p in points:
-			assert_true(rect.grow(0.01).has_point(p), "%s point %s outside" % [shape, p])
-		assert_true(rect.has_point(ElementBadge.icon_center(shape, rect)), shape)
+func test_a_badge_scales_its_icon_by_whole_steps() -> void:
+	for entry: Array in [[8, 16, 1], [16, 16, 1], [24, 24, 1], [32, 32, 1], [48, 24, 2],
+			[96, 32, 3], [112, 32, 3]]:
+		assert_eq(ElementBadge.fit(entry[0]), Vector2i(entry[1], entry[2]), str(entry[0]))
 
 
 func test_icons_use_no_other_element_color() -> void:
 	for element_id in UiPalette.ELEMENTS:
-		var image: Image = load(ElementBadge.ICON_PATH % element_id).get_image()
+		var image: Image = ElementBadge.icon(element_id, 32).get_image()
 		for y in image.get_height():
 			for x in image.get_width():
 				var pixel := image.get_pixel(x, y)
