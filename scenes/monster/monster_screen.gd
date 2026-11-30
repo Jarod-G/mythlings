@@ -2,7 +2,7 @@ class_name MonsterScreen
 extends ProgressionPanel
 ## Progression of one owned monster (E7-4): level and awakening, each showing what the player has
 ## against what it costs, confirmed by a long press (GDD §8: irreversible actions), and the way to
-## its relics and talents (E7-6). Embedded in the sheet's upgrade tab (E10-23): holding "Niveau +1"
+## its relics and talents (E7-6). Embedded in the sheet's stats tab (E10-31): holding "Niveau +1"
 ## goes on level after level, and the next level's gain shows under its cost.
 
 const LEVEL_GROWTH_ID := "stat_growth_per_level"
@@ -72,15 +72,12 @@ func setup(loader: DataLoader) -> void:
 	_insight = TeamInsight.load_from(loader)
 
 
-## Lays the screen out for the sheet's upgrade tab: no name, portrait, glossary or back button (the
+## Lays the screen out for the sheet's stats tab: no name, portrait, glossary or back button (the
 ## sheet has them), each action under what it costs. The relic and talent panels, too tall for the
 ## tab, open over `host`.
 func embed(host: Control) -> void:
 	quiet = true
-	# The relics and talents first, in sight.
-	var links: Node = get_relics_button().get_parent()
-	links.get_parent().move_child(links, 0)
-	links.get_parent().add_theme_constant_override("separation", 4)
+	get_relics_button().get_parent().get_parent().add_theme_constant_override("separation", 4)
 	_level.get_parent().add_theme_constant_override("separation", 4)
 	for panel: ProgressionPanel in [_relics, _talent_panel]:
 		panel.quiet = true

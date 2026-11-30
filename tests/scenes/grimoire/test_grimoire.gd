@@ -172,7 +172,7 @@ func test_targets_fit_the_screen_above_the_navigation_bar() -> void:
 	assert_true(screen.encloses(close))
 	assert_lte(close.end.y, nav.position.y)
 	assert_lt(close.get_center().x, screen.get_center().x, "back at the top left")
-	for button: Button in [sheet.get_upgrade_button(), sheet.get_info_button(),
+	for button: Button in [sheet.get_tab_button("stats"), sheet.get_info_button(),
 			sheet.get_previous_button(), sheet.get_next_button()]:
 		assert_gte(button.get_global_rect().size.y, 48.0)
 		assert_lte(button.get_global_rect().end.x, screen.end.x)

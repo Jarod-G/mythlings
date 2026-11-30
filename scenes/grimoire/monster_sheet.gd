@@ -2,18 +2,18 @@ class_name MonsterSheet
 extends PanelContainer
 ## One monster (E10-23), from the Grimoire or the team: a header that stays (sprite in its rarity
 ## frame, element and role, level, stars, power, arrows or a swipe to the neighbours, an "i" recap
-## leading to the Book) over four tabs: stats, skills, upgrades (the progression screen, put there
-## by the owner) and story. A monster not owned keeps its stats, skills and lore hidden, one never
-## met its name too. Every value comes from the core.
+## leading to the Book) over three tabs: stats with the upgrades under them (the progression
+## screen, put there by the owner, E10-31), skills and story. A monster not owned keeps its stats,
+## skills and lore hidden, one never met its name too. Every value comes from the core.
 
-## The upgrade tab shows an owned monster: the owner fills it.
+## The stats tab shows an owned monster: the owner fills its upgrades.
 signal upgrade_requested(monster_id: String)
 ## The player asked for the monster `step` places away in the list the sheet was opened from.
 signal step_requested(step: int)
 ## The player wants the Book chapter about what the recap names.
 signal book_requested(chapter: String)
 
-const TABS: Array[String] = ["stats", "skills", "upgrade", "story"]
+const TABS: Array[String] = ["stats", "skills", "story"]
 const STATS: Array[String] = ["hp", "atk", "def", "spd"]
 ## The sections of the stats, skills and story tabs.
 const SECTIONS: Array[String] = ["stats", "skills", "lore", "lineage", "links", "sources",
@@ -36,6 +36,8 @@ var _insight: TeamInsight
 var _skill_info: SkillInfo
 var _skill_cards: Array[SkillCard] = []
 var _monster_id := ""
+var _owned := false
+var _upgrades := VBoxContainer.new()
 var _tab := TABS[0]
 var _drag_from := NAN
 var _tab_buttons := {}  # tab -> Button
@@ -73,6 +75,7 @@ func _ready() -> void:
 	_build_header(layout)
 	_build_tabs(layout)
 	_build_stats()
+	_pages["stats"].add_child(_upgrades)
 	_build_story()
 	_build_recap()
 
@@ -90,7 +93,11 @@ func show_monster(definition: MonsterDef, state: PlayerState) -> void:
 	var owned := state.owns(id)
 	if not visible:
 		_tab = TABS[0]
+	# Another monster starts at the top; a refresh after an upgrade stays where it was.
+	if not visible or id != _monster_id:
+		_scroll.scroll_vertical = 0
 	_monster_id = id
+	_owned = owned
 	_recap.hide()
 	var known := Grimoire.status(state, id) != Grimoire.UNKNOWN
 	_name.text = tr("monster.%s.name" % id) if known else tr(UNKNOWN_NAME_KEY)
@@ -104,8 +111,8 @@ func show_monster(definition: MonsterDef, state: PlayerState) -> void:
 	_progress.visible = owned
 	for section in OWNED_ONLY:
 		_sections[section].visible = owned
-	for tab: String in ["skills", "upgrade"]:
-		_tab_buttons[tab].visible = owned
+	_tab_buttons["skills"].visible = owned
+	_upgrades.visible = owned
 	for stat in STATS:
 		_stat_cells[stat].visible = owned
 	_texts["stats"].visible = not owned
@@ -116,7 +123,7 @@ func show_monster(definition: MonsterDef, state: PlayerState) -> void:
 	_show_story(definition, state)
 	_recap_text.text = _recap_of(definition)
 	show()
-	show_tab(_tab if owned or _tab in ["stats", "story"] else TABS[0])
+	show_tab(_tab if owned or _tab != "skills" else TABS[0])
 
 
 func show_tab(tab: String) -> void:
@@ -124,8 +131,7 @@ func show_tab(tab: String) -> void:
 	for other in TABS:
 		_pages[other].visible = other == tab
 		_tab_buttons[other].set_pressed_no_signal(other == tab)
-	_scroll.scroll_vertical = 0
-	if tab == "upgrade":
+	if tab == "stats" and _owned:
 		upgrade_requested.emit(_monster_id)
 
 
@@ -135,9 +141,13 @@ func set_neighbours(has_previous: bool, has_next: bool) -> void:
 	_next.disabled = not has_next
 
 
-## Where the owner puts the progression screen.
-func get_upgrade_page() -> VBoxContainer:
-	return _pages["upgrade"]
+## Where the owner puts the progression screen, under the stats.
+func get_upgrade_box() -> VBoxContainer:
+	return _upgrades
+
+
+func get_scroll() -> ScrollContainer:
+	return _scroll
 
 
 func get_monster_id() -> String:
@@ -150,10 +160,6 @@ func get_tab() -> String:
 
 func get_tab_button(tab: String) -> Button:
 	return _tab_buttons[tab]
-
-
-func get_upgrade_button() -> Button:
-	return _tab_buttons["upgrade"]
 
 
 func get_name_text() -> String:
@@ -328,7 +334,9 @@ func _build_tabs(layout: VBoxContainer) -> void:
 		button.size_flags_horizontal = SIZE_EXPAND_FILL
 		button.add_theme_font_size_override(&"font_size", 13)
 		_narrow(button)
-		button.pressed.connect(show_tab.bind(tab))
+		button.pressed.connect(func() -> void:
+			_scroll.scroll_vertical = 0
+			show_tab(tab))
 		bar.add_child(button)
 		_tab_buttons[tab] = button
 		var page := VBoxContainer.new()

@@ -346,7 +346,6 @@ ui.grimoire.blank_page,Cette page est encore vierge.
 ui.grimoire.tab.skills,Compétences
 ui.grimoire.tab.stats,Stats
 ui.grimoire.tab.story,Histoire
-ui.grimoire.tab.upgrade,Améliorer
 ui.grimoire.thread,Fil du Destin : %d / %d
 ui.grimoire.guardian_only,Seulement chez les Gardiens.
 ui.grimoire.close,Fermer

@@ -105,5 +105,5 @@ func test_the_level_cap_comes_from_the_server() -> void:
 	_main.get_nav_bar().get_tab_button("grimoire").pressed.emit()
 	var grimoire: GrimoireScreen = _main.get_grimoire()
 	grimoire.get_cell(ID).pressed.emit()
-	grimoire.get_sheet().get_upgrade_button().pressed.emit()
+	grimoire.get_sheet().get_tab_button("stats").pressed.emit()
 	assert_string_contains(grimoire.get_upgrade_screen().get_level_text(), "34")
