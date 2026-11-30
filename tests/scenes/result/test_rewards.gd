@@ -118,3 +118,14 @@ func test_stars_a_new_capture_and_a_ready_monster_stand_out() -> void:
 	var stars: StarRow = list.find_children("*", "StarRow", true, false)[0]
 	assert_eq(stars.earned, 2)
 	assert_eq(stars.progress, 1.0)
+
+
+## The very start of the pop is too small to draw: no engine error.
+func test_a_star_just_appearing_draws_cleanly() -> void:
+	var stars := StarRow.new()
+	stars.earned = 3
+	add_child_autofree(stars)
+	for progress: float in [0.0, 0.00001, 0.01, 0.34, 1.0]:
+		stars.progress = progress
+		await wait_process_frames(2)
+	assert_eq(stars.progress, 1.0)

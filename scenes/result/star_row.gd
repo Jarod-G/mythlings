@@ -4,6 +4,7 @@ extends Control
 
 const STARS := 3
 const RADIUS := 18.0
+const MIN_RADIUS := 1.0
 const SPACING := 52.0
 
 ## Stars earned.
@@ -31,6 +32,9 @@ func _draw() -> void:
 
 
 func _star(center: Vector2, radius: float, color: Color) -> void:
+	# A polygon this small cannot be triangulated.
+	if radius < MIN_RADIUS:
+		return
 	var points := PackedVector2Array()
 	for i in 10:
 		var angle := -PI / 2.0 + PI * i / 5.0
