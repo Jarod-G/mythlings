@@ -10,6 +10,13 @@ export/
 build/
 builds/
 *.apk
+# Built from plugins/android_installer by CI (E9-11), and its build folders
+addons/mythlings_installer/bin/
+plugins/*/build/
+plugins/*/.gradle/
+plugins/*/.kotlin/
+# Godot's Android build template, installed at export time
+/android/
 *.aab
 *.idsig
 export_credentials.cfg
