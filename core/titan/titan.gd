@@ -44,6 +44,7 @@ var _balanced_level := 0
 var _exhausted_count := 0
 var _first_top_multiplier := 1
 var _titans: Array[Dictionary] = []
+var _elements := {}  # boss id -> element
 var _daily := 0
 var _stock_max := 0
 
@@ -70,6 +71,7 @@ func _init(loader: DataLoader, tables: Dictionary) -> void:
 			loader.errors.append("titans: invalid Titan \"%s\"" % row["id"])
 			continue
 		_titans.append({"boss_id": row["id"], "level": row["level"]})
+		_elements[row["id"]] = enemies[row["id"]]["element"]
 
 
 static func load_from(loader: DataLoader, data_dir: String = DataLoader.DATA_DIR) -> Titan:
@@ -101,6 +103,11 @@ func of_day(day: String) -> Dictionary:
 		var shift := week / _titans.size() + posmod(week, _titans.size())
 		boss["affix"] = affixes[posmod(shift, affixes.size())]
 	return boss
+
+
+## The element of a Titan of the rotation, "" for another id.
+func boss_element(boss_id: String) -> String:
+	return _elements.get(boss_id, "")
 
 
 func is_open(state: PlayerState, balanced := false) -> bool:

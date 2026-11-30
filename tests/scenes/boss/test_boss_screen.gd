@@ -186,4 +186,37 @@ func test_the_affix_effect_waits_behind_its_name() -> void:
 	button.button_pressed = true
 	assert_ne(_screen.get_affix_text(), "")
 	_screen.show_boss(BossScreen.ECHO)
-	assert_false(button.visible)
+	assert_false(button.is_visible_in_tree())
+
+
+func test_the_boss_of_the_day_stands_large_with_its_weakness() -> void:
+	await _open()
+	var today := Echo.load_from(DataLoader.new()).of_day(GameDay.of(NOW))
+	var card := _screen.get_card(BossScreen.ECHO)
+	assert_eq(card.banner.get_title(), tr("monster.%s.name" % today["boss_id"]))
+	assert_false(card.stage.get_portrait().is_silhouette())
+	assert_eq(card.stage.get_portrait().size, Vector2.ONE * BossStage.SPRITE_SIDE)
+	assert_eq(card.stage.get_stage_color(), UiPalette.element(today["element"]))
+	for element in Grimoire.weak_against(today["element"]):
+		assert_string_contains(_screen.get_info_text("echo"), tr("element.%s.name" % element))
+
+
+func test_a_locked_boss_is_a_silhouette_with_its_condition() -> void:
+	await _open(9, false)
+	for boss: String in [BossScreen.ECHO, BossScreen.TITAN]:
+		assert_true(_screen.get_card(boss).stage.get_portrait().is_silhouette(), boss)
+	assert_false(_screen.get_affix_button().visible)
+
+
+func test_the_buttons_fit_above_the_navigation_bar() -> void:
+	await _open()
+	var area := Rect2(_main.global_position, Vector2(360, 640))
+	var nav: Rect2 = _main.get_nav_bar().get_global_rect()
+	for boss: String in [BossScreen.ECHO, BossScreen.TITAN]:
+		_main.show_tab(boss)
+		await wait_process_frames(2)
+		for button: Button in [_screen.get_fight_button(boss), _screen.get_leaderboard_button()]:
+			var rect := button.get_global_rect()
+			assert_true(area.encloses(rect), boss)
+			assert_gte(rect.size.y, 48.0, boss)
+			assert_lte(rect.end.y, nav.position.y, boss)

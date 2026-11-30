@@ -19,10 +19,8 @@ var _echo: Echo
 var _titan: Titan
 var _unlocks: UnlockRules
 var _state: PlayerState
-var _cards := {}  # boss -> {"info": Label, "button": Button}
-## The Titan's affix: its name unfolds what it does.
-var _affix_button := Button.new()
-var _affix_text := Label.new()
+var _cards := {}  # boss -> BossCard
+var _buttons := {}  # boss -> Button
 ## A rank reward is being claimed: no Titan fight before it is.
 var _claiming := false
 ## The boss shown.
@@ -34,24 +32,26 @@ var _rewards := PackedStringArray()
 
 
 func _ready() -> void:
-	%LeaderboardButton.text = tr("ui.leaderboard.open")
-	%LeaderboardButton.pressed.connect(func() -> void: leaderboard_requested.emit())
-	%LeaderboardButton.size_flags_horizontal = SIZE_SHRINK_CENTER
-	_affix_button.toggle_mode = true
-	_affix_button.custom_minimum_size = Vector2(0, 48)
-	_affix_button.size_flags_horizontal = SIZE_SHRINK_CENTER
-	_affix_button.toggled.connect(func(on: bool) -> void: _affix_text.visible = on)
-	_affix_text.theme_type_variation = &"SmallLabel"
-	_affix_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_affix_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_affix_text.hide()
-	%TitanButton.add_sibling(_affix_button)
-	_affix_button.add_sibling(_affix_text)
-	_cards = {ECHO: {"info": %EchoInfo, "button": %EchoButton},
-			TITAN: {"info": %TitanInfo, "button": %TitanButton}}
-	for boss: String in _cards:
-		var button: Button = _cards[boss]["button"]
+	var ranking: Button = %LeaderboardButton
+	ranking.icon = UiIcons.texture("menu_ranking", 24)
+	ranking.tooltip_text = tr("ui.leaderboard.open")
+	ranking.custom_minimum_size = Vector2(56, 48)
+	ranking.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ranking.size_flags_horizontal = SIZE_SHRINK_CENTER
+	ranking.pressed.connect(func() -> void: leaderboard_requested.emit())
+	_buttons = {ECHO: %EchoButton, TITAN: %TitanButton}
+	for boss: String in _buttons:
+		var card := BossCard.new()
+		_cards[boss] = card
+		%Rewards.add_sibling(card)
+		# The fight button stays in sight under the scrolling card.
+		var below: Node = ranking.get_parent()
+		_buttons[boss].reparent(below)
+		below.move_child(_buttons[boss], ranking.get_index())
+		var button: Button = _buttons[boss]
 		button.pressed.connect(func() -> void: fight_requested.emit(boss))
+	%EchoInfo.queue_free()
+	%TitanInfo.queue_free()
 	show_boss(_shown)
 
 
@@ -60,35 +60,13 @@ func show_boss(boss: String) -> void:
 	_shown = boss
 	_title.text = tr("ui.mode.%s" % boss)
 	for other: String in _cards:
-		_cards[other]["info"].visible = other == boss
-		_cards[other]["button"].visible = other == boss
-	_show_affix()
+		_cards[other].visible = other == boss
+		_buttons[other].visible = other == boss
 	_show_rewards_label()
 
 
 func get_boss_shown() -> String:
 	return _shown
-
-
-## The affix of the week, on the open Titan card only.
-func _show_affix() -> void:
-	var shown := _shown == TITAN and _state != null and _titan.is_open(_state)
-	_affix_button.visible = shown
-	if not shown:
-		_affix_button.button_pressed = false
-		return
-	var affix: String = _titan.of_day(GameDay.of(clock.call()))["affix"]
-	_affix_button.text = tr("affix.%s.name" % affix)
-	_affix_text.text = tr("affix.%s.description" % affix)
-
-
-func get_affix_button() -> Button:
-	return _affix_button
-
-
-## What the affix does, "" while it is folded.
-func get_affix_text() -> String:
-	return _affix_text.text if _affix_text.visible else ""
 
 
 ## The rank rewards belong to the Titan.
@@ -108,12 +86,15 @@ func show_state(state: PlayerState) -> void:
 	_state = state
 	var day := GameDay.of(clock.call())
 	var complete := state.get_team().size() == CombatLogValidator.PLAYER_TEAM_SIZE
-	_show_card(ECHO, _echo_text(day), _echo.is_open(state) and _echo.attempts_left(state, day) > 0
-			and complete)
-	_show_card(TITAN, _titan_text(day), not _claiming and _titan.is_open(state)
+	_show_echo(day)
+	_show_titan(day)
+	_buttons[ECHO].disabled = not (_echo.is_open(state)
+			and _echo.attempts_left(state, day) > 0 and complete)
+	_buttons[TITAN].disabled = not (not _claiming and _titan.is_open(state)
 			and _titan.attempts_left(state, day) > 0 and complete)
+	for boss: String in _buttons:
+		_buttons[boss].text = tr("ui.boss.fight_%s" % boss)
 	%Rewards.text = "\n".join(_rewards)
-	_show_affix()
 	_show_rewards_label()
 	_hint.text = "" if complete else (tr("ui.well.need_team")
 			% CombatLogValidator.PLAYER_TEAM_SIZE)
@@ -166,11 +147,24 @@ func team_roster() -> Array[Dictionary]:
 
 
 func get_info_text(boss: String) -> String:
-	return _cards[boss]["info"].text
+	return _cards[boss].get_text()
+
+
+func get_card(boss: String) -> BossCard:
+	return _cards[boss]
+
+
+func get_affix_button() -> Button:
+	return _cards[TITAN].affix_button
+
+
+## What the affix does, "" while it is folded.
+func get_affix_text() -> String:
+	return _cards[TITAN].get_affix_text()
 
 
 func get_fight_button(boss: String) -> Button:
-	return _cards[boss]["button"]
+	return _buttons[boss]
 
 
 func get_leaderboard_button() -> Button:
@@ -181,40 +175,41 @@ func get_hint_text() -> String:
 	return _hint.text
 
 
-func _show_card(boss: String, text: String, can_fight: bool) -> void:
-	_cards[boss]["info"].text = text
-	var button: Button = _cards[boss]["button"]
-	button.text = tr("ui.boss.fight_%s" % boss)
-	button.disabled = not can_fight
-
-
-func _echo_text(day: String) -> String:
-	var lines := PackedStringArray()
-	if not _echo.is_open(_state):
-		lines.append(tr("ui.nav.locked_rank") % _unlocks.required_rank(ECHO))
-		return "\n".join(lines)
+func _show_echo(day: String) -> void:
+	var card: BossCard = _cards[ECHO]
 	var today := _echo.of_day(day)
-	lines.append(tr("ui.boss.element") % tr("element.%s.name" % today["element"]))
-	lines.append(tr("ui.boss.attempts") % [_echo.attempts_left(_state, day),
-			_echo.daily_attempts()])
-	lines.append(tr("ui.boss.best") % NumberFormat.compact(_state.get_echo(day)["best"]))
-	return "\n".join(lines)
+	var open := _echo.is_open(_state)
+	card.banner.set_title(tr("monster.%s.name" % today["boss_id"]))
+	card.stage.show_boss(today["boss_id"], today["element"], UiPalette.element(today["element"]),
+			not open)
+	if not open:
+		card.show_locked()
+		card.show_note(tr("ui.nav.locked_rank") % _unlocks.required_rank(ECHO))
+		return
+	card.show_open(today["element"], Grimoire.weak_against(today["element"]),
+			tr("ui.boss.attempts") % [_echo.attempts_left(_state, day), _echo.daily_attempts()],
+			tr("ui.boss.best") % NumberFormat.compact(_state.get_echo(day)["best"]))
+	card.show_note("")
 
 
-func _titan_text(day: String) -> String:
-	var lines := PackedStringArray()
-	if not _titan.is_open(_state):
-		lines.append(tr("ui.boss.locked_chapter") % _unlocks.required_chapter(TITAN))
-		return "\n".join(lines)
+func _show_titan(day: String) -> void:
+	var card: BossCard = _cards[TITAN]
 	var week := _titan.of_day(day)
-	lines.append(tr("monster.%s.name" % week["boss_id"]))
-	lines.append(tr("ui.boss.attempts") % [_titan.attempts_left(_state, day),
-			_titan.attempt_limit()])
+	var open := _titan.is_open(_state)
+	var element := _titan.boss_element(week["boss_id"])
+	card.banner.set_title(tr("monster.%s.name" % week["boss_id"]))
+	card.stage.show_boss(week["boss_id"], element, BossStage.affix_color(week["affix"]), not open)
+	if not open:
+		card.show_locked()
+		card.show_note(tr("ui.boss.locked_chapter") % _unlocks.required_chapter(TITAN))
+		return
 	var progress := _state.get_titan()
 	var best: int = progress["best"] if progress["week"] == Titan.week_of(day) else 0
-	lines.append(tr("ui.boss.best") % NumberFormat.compact(best))
+	card.show_open(element, Grimoire.weak_against(element),
+			tr("ui.boss.attempts") % [_titan.attempts_left(_state, day), _titan.attempt_limit()],
+			tr("ui.boss.best") % NumberFormat.compact(best))
+	card.show_affix(tr("affix.%s.name" % week["affix"]),
+			tr("affix.%s.description" % week["affix"]))
 	var tired := Array(_titan.exhausted(_state, day))
-	if not tired.is_empty():
-		lines.append(tr("ui.boss.exhausted") % ", ".join(tired.map(
-				func(id: String) -> String: return tr("monster.%s.name" % id))))
-	return "\n".join(lines)
+	card.show_note("" if tired.is_empty() else tr("ui.boss.exhausted") % ", ".join(tired.map(
+			func(id: String) -> String: return tr("monster.%s.name" % id))))

@@ -284,6 +284,7 @@ ui.boss.fight_echo,Combattre
 ui.boss.fight_titan,Combattre
 ui.boss.locked_chapter,Terminez le chapitre %d
 ui.boss.rank_reward,Récompense du Titan : rang %d / %d · +%d écailles · +%d éclats de Brume
+ui.boss.weak,Faible
 ui.book.chapters,Chapitres
 ui.book.title,Livre du Conteur
 ui.campaign.back,Retour
