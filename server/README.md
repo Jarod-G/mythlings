@@ -13,6 +13,7 @@ docker exec -i supabase_db_mythlings psql -U postgres < tests_rls.sql
 docker exec -i supabase_db_mythlings psql -U postgres < tests_scores.sql
 docker exec -i supabase_db_mythlings psql -U postgres < tests_server_state.sql
 docker exec -i supabase_db_mythlings psql -U postgres < tests_pseudo.sql
+docker exec -i supabase_db_mythlings psql -U postgres < tests_weekly.sql
 ```
 
 A local database made before the current migrations (tables `team_snapshots`…) needs the `db reset`.
@@ -34,6 +35,20 @@ npx -y supabase@3.4.0 functions deploy submit_score
 ```
 
 Enable anonymous sign-ins in the dashboard (Authentication).
+
+## Weekly job
+
+`.github/workflows/weekly.yml` calls `weekly_maintenance` on Monday after the reset (level cap, reference
+rank, purge of old Echo scores) and only reads the server on Thursday, so that the Free project stays active.
+It can be started by hand (Actions → Weekly maintenance → Run workflow). The Titan and its affix need no
+job: the game derives them from the week. Once:
+
+1. `db push` (above);
+2. add the `SUPABASE_SERVICE_ROLE_KEY` secret on GitHub (`SUPABASE_URL` and `SUPABASE_ANON_KEY` are already used by the APK build);
+3. at launch, set the `config` row `launch_date` to the day, as a JSON string (`"2027-03-01"`).
+
+GitHub disables scheduled workflows after 60 days without activity in the repository: re-enable it in the
+Actions tab if that happens.
 
 ## Player names
 

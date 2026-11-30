@@ -1,0 +1,38 @@
+name: Weekly maintenance
+
+on:
+  schedule:
+    # Monday, after the 04:00 Europe/Paris reset in winter (03:00 UTC) and summer (02:00 UTC).
+    - cron: "15 3 * * 1"
+    # Thursday: only a read, so that the Supabase Free project is never a week without activity.
+    - cron: "15 3 * * 4"
+  workflow_dispatch:
+
+concurrency:
+  group: weekly-maintenance
+
+permissions:
+  contents: read
+
+jobs:
+  maintenance:
+    name: Supabase maintenance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Keep the project active
+        if: github.event.schedule == '15 3 * * 4'
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: sh .github/scripts/weekly_maintenance.sh ping
+
+      - name: Update the level cap and reference rank, purge old scores
+        if: github.event.schedule != '15 3 * * 4'
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: sh .github/scripts/weekly_maintenance.sh maintain

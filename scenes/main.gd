@@ -68,6 +68,8 @@ var server: ServerState
 var profile: PlayerProfile
 ## The first-launch guide, null in tests that do not set it.
 var tutorial: TutorialProgress
+## Reports the Storyteller Rank (E6-5), null when the game stays offline; set it in tests.
+var rank_report: RankReport
 ## Opens a web address on the device, swappable in tests.
 var open_url: Callable = func(url: String) -> void: OS.shell_open(url)
 ## Runs the requests of `core/net/`, made on first use.
@@ -186,6 +188,7 @@ func _ready() -> void:
 	_flush_scores()
 	_sign_in()
 	_send_name()
+	_send_rank()
 	_check_update()
 	_started = true
 
@@ -202,6 +205,7 @@ func _notification(what: int) -> void:
 		_flush_scores()
 		_sign_in()
 		_send_name()
+		_send_rank()
 		_check_update()
 
 
@@ -658,6 +662,7 @@ func _go_online() -> void:
 			server.now)
 	profile = PlayerProfile.new(PseudoRules.load_from(DataLoader.new()),
 			PlayerProfile.DEFAULT_PATH, account, config["url"], config["anon_key"], _send())
+	rank_report = RankReport.new(config["url"], config["anon_key"], account, _send())
 
 
 func _start_scores() -> void:
@@ -713,6 +718,12 @@ func _show_update() -> void:
 func _sign_in() -> void:
 	if account:
 		account.ensure()
+
+
+## Started and left running, like the sign in.
+func _send_rank() -> void:
+	if rank_report:
+		rank_report.send(player.get_storyteller_rank())
 
 
 ## What the chest of Home shows as waiting.
