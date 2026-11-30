@@ -26,6 +26,9 @@ The reference backlog. The `/plan-backlog` command turns it into GitHub issues. 
 | E8 | Assets, effects, audio | Quentin |
 | E9 | Balancing, tooling, release | Jarod + Quentin |
 | E10 | UI redesign and onboarding (dark fantasy kawaii) | Quentin + any |
+| E11 | UI unification: navigation, screen template, components | any |
+| E12 | Onboarding: tutorials, capture clarity, vocabulary | any |
+| E13 | Balancing pass: audit, pacing targets, tuning | Jarod + any |
 
 ## Contracts (first in each milestone)
 
@@ -192,6 +195,16 @@ The reference backlog. The `/plan-backlog` command turns it into GitHub issues. 
 | E10-39 | Swipe between the bottom bar screens | quentin | 2 | — |
 | E10-40 | Element style for Grimoire cells and monster pages | quentin | 2 | — |
 | E10-41 | Game icon: simple, unique, recognisable | jarod | 2 | — |
+| E10-42 | Patch notes: data, unread logic and the player-facing rule | any | 2 | — |
+| E10-43 | "Nouveautés": letter icon and popup | any | 2 | — |
+| E10-44 | First letter: welcome and recent highlights | any | 1 | — |
+| E10-46 | Remember the fight speed (x1 / x2 / x4) | any | 1 | — |
+| E13-1 | Balance audit: where the game stands today | jarod | 3 | — |
+| E13-2 | Pacing targets (human decision) | jarod | 1 | E13-1 |
+| E13-3 | Tune the economy to the targets | jarod | 3 | E13-2 |
+| E13-4 | Tune the difficulty curve: campaign and Well | jarod | 3 | E13-2 |
+| E13-5 | Reward rhythm and feedback | any | 2 | E13-2 |
+| E13-6 | Balance regression check in CI | any | 2 | E13-2 |
 
 ## M5 Store & telemetry
 
@@ -201,3 +214,4 @@ The reference backlog. The `/plan-backlog` command turns it into GitHub issues. 
 | E9-6 | Play Store listing, icon, screenshots | quentin | 2 | E8-1, E8-4, E8-6 |
 | E9-7 | Signed release export + closed test rollout | quentin | 3 | E9-6 |
 | E9-8 | Balance patch #1 from telemetry | jarod | 3 | E9-5 |
+| E10-45 | Remote announcements in Nouveautés (no new build) | any | 2 | E10-42, E10-43 |
