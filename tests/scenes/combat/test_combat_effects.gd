@@ -27,7 +27,7 @@ func _units(side: String, ids: Array) -> Dictionary:
 func test_a_hit_flashes_then_fades() -> void:
 	var view := _view()
 	view.flash()
-	assert_eq(view.get_effects().flash, 1.0)
+	assert_eq(view.get_effects().flash, CombatUnitView.HIT_FLASH_STRENGTH)
 	await wait_seconds(CombatUnitView.HIT_FLASH_SECONDS + 0.1)
 	assert_eq(view.get_effects().flash, 0.0)
 

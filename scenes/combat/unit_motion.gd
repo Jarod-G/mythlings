@@ -53,17 +53,19 @@ func wind_up(speed: float) -> void:
 	_swell(WIND_UP_SCALE, WIND_UP_SECONDS / speed)
 
 
-func heal(speed: float, delay: float = 0.0) -> void:
+func heal(speed: float, delay: float = 0.0, bright: bool = true) -> void:
 	_restart(delay / speed)
-	_tint(HEAL_TINT)
+	if bright:
+		_tint(HEAL_TINT)
 	_move(Vector2(0, -HEAL_PIXELS), CUE_SECONDS / speed / 2.0)
 	_move(Vector2.ZERO, CUE_SECONDS / speed / 2.0)
 	_fade_tint(CUE_SECONDS / speed / 2.0)
 
 
-func shield(speed: float, delay: float = 0.0) -> void:
+func shield(speed: float, delay: float = 0.0, bright: bool = true) -> void:
 	_restart(delay / speed)
-	_tint(SHIELD_TINT)
+	if bright:
+		_tint(SHIELD_TINT)
 	_swell(SHIELD_SCALE, CUE_SECONDS / speed)
 	_fade_tint(CUE_SECONDS / speed / 2.0)
 

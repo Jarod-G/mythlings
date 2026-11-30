@@ -6,6 +6,8 @@ extends VBoxContainer
 
 const PLACEHOLDER_SCENE := preload("res://ui/components/monster_placeholder.tscn")
 const HIT_FLASH_SECONDS := 0.15
+## How white a hit turns the monster: bright enough to see, never fully white (E10-20b).
+const HIT_FLASH_STRENGTH := 0.65
 ## Visual twins of the attack and ultimate sounds (GDD §8: playable without sound).
 const ATTACK_FLASH := Color(1.25, 1.25, 1.25)
 const ULTIMATE_FLASH := Color(1.8, 1.5, 0.6)
@@ -87,8 +89,9 @@ func refresh(unit: Dictionary, animate: bool, speed: float = 1.0) -> void:
 		_play_ko(animate, speed)
 
 
-## Brief white flash and shake when the unit takes a hit, after `delay` seconds (at x1).
-func flash(speed: float = 1.0, delay: float = 0.0) -> void:
+## Brief white flash and shake when the unit takes a hit, after `delay` seconds (at x1). Not
+## `bright` (see `FlashBudget`): the shake only.
+func flash(speed: float = 1.0, delay: float = 0.0, bright: bool = true) -> void:
 	if not _alive:
 		return
 	_restart_tween()
@@ -97,8 +100,13 @@ func flash(speed: float = 1.0, delay: float = 0.0) -> void:
 		_tween.tween_callback(placeholder.play.bind("hit"))
 	else:
 		placeholder.play("hit")
-		get_effects().flash = 1.0
-	_tween.tween_property(get_effects(), "flash", 0.0, HIT_FLASH_SECONDS / speed).from(1.0)
+		if bright:
+			get_effects().flash = HIT_FLASH_STRENGTH
+	if bright:
+		_tween.tween_property(get_effects(), "flash", 0.0, HIT_FLASH_SECONDS / speed) \
+				.from(HIT_FLASH_STRENGTH)
+	elif delay <= 0.0:
+		_tween.kill()
 	_motion.recoil(speed, delay)
 
 
@@ -109,13 +117,13 @@ func lunge(direction: Vector2, speed: float = 1.0) -> void:
 
 
 ## The cue of a heal or a shield received.
-func react(type: String, speed: float = 1.0, delay: float = 0.0) -> void:
+func react(type: String, speed: float = 1.0, delay: float = 0.0, bright: bool = true) -> void:
 	if not _alive:
 		return
 	if type == "heal":
-		_motion.heal(speed, delay)
+		_motion.heal(speed, delay, bright)
 	else:
-		_motion.shield(speed, delay)
+		_motion.shield(speed, delay, bright)
 
 
 ## Ends every animation at once (skip to result).
@@ -131,14 +139,17 @@ func settle() -> void:
 
 
 ## Brief glow when the unit starts a basic attack (`ultimate` false) or casts its ultimate.
-func act(ultimate: bool, speed: float = 1.0) -> void:
+func act(ultimate: bool, speed: float = 1.0, bright: bool = true) -> void:
 	if not _alive:
 		return
 	_restart_tween()
 	placeholder.play("cast" if ultimate else "attack")
-	placeholder.modulate = ULTIMATE_FLASH if ultimate else ATTACK_FLASH
-	var seconds := ULTIMATE_FLASH_SECONDS if ultimate else HIT_FLASH_SECONDS
-	_tween.tween_property(placeholder, "modulate", Color.WHITE, seconds / speed)
+	if bright:
+		placeholder.modulate = ULTIMATE_FLASH if ultimate else ATTACK_FLASH
+		var seconds := ULTIMATE_FLASH_SECONDS if ultimate else HIT_FLASH_SECONDS
+		_tween.tween_property(placeholder, "modulate", Color.WHITE, seconds / speed)
+	else:
+		_tween.kill()
 	if ultimate:
 		_motion.wind_up(speed)
 

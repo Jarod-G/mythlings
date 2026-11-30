@@ -2,8 +2,8 @@ class_name CombatReplay
 extends Control
 ## Replays a contract C1 combat log (E2-1): enemy grid on top, player grid at the bottom, speeds
 ## x1 / x2 / x4 and "skip to result" for a fight already won (GDD §5), over the scenery of the place
-## (E10-20), with the fight clock and the boss bar of the Echo and the Titan. Display only: every
-## value comes from the log through ReplayTimeline.
+## (E10-20), with the fight clock and the boss bar of the Echo and the Titan, and the effects of
+## each hit (E10-20b). Display only: every value comes from the log through ReplayTimeline.
 
 ## Emitted once, when the replay reaches the `end` event (played or skipped).
 signal finished(end_event: Dictionary)
@@ -12,6 +12,8 @@ signal finished(end_event: Dictionary)
 const SPEEDS: Array[int] = [1, 2, 4]
 ## The places whose single enemy gets the boss bar.
 const BOSS_PLACES: Array[String] = ["echo", "titan"]
+## A hit taking this share of the target's health shakes the screen.
+const BIG_HIT_SHARE := 0.2
 const RESULT_KEYS := {
 	"player": "ui.combat.result.victory",
 	"enemy": "ui.combat.result.defeat",
@@ -26,6 +28,8 @@ var _elements := {}
 var _views := {}  # uid -> CombatUnitView
 var _finished_emitted := false
 var _popups := CombatPopups.new()
+var _effects := FightEffects.new()
+var _flashes := FlashBudget.new()
 var _backdrop := FightBackdrop.new()
 var _boss_bar := BossBar.new()
 var _clock := Label.new()
@@ -50,6 +54,9 @@ func _ready() -> void:
 	_enemy_grid.add_sibling(_boss_bar)
 	_boss_bar.get_parent().move_child(_boss_bar, _enemy_grid.get_index())
 	_build_clock()
+	add_child(_effects)
+	_effects.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_effects.shaken = [_enemy_grid, _player_grid]
 	add_child(_popups)
 	_popups.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_speed_button.pressed.connect(cycle_speed)
@@ -111,6 +118,7 @@ func skip_to_result() -> void:
 	_show_events(_timeline.skip_to_end(), false)
 	for view: CombatUnitView in _views.values():
 		view.settle()
+	_effects.clear()
 	_popups.clear()
 	_update_clock()
 	_check_finished()
@@ -151,6 +159,14 @@ func get_cell(side: String, row: int, col: int) -> Control:
 
 func get_popups() -> CombatPopups:
 	return _popups
+
+
+func get_effects() -> FightEffects:
+	return _effects
+
+
+func get_flash_budget() -> FlashBudget:
+	return _flashes
 
 
 func get_skip_button() -> Button:
@@ -202,16 +218,21 @@ func _play_live(event: Dictionary, casting: Dictionary = {}) -> void:
 			and casting.has(event["actor"]["uid"]):
 		delay = UnitMotion.WIND_UP_SECONDS
 	match event["type"]:
+		"death":
+			if actor:
+				_effects.knockout(_center(actor), _element_of(actor), speed, delay)
+				_effects.shake(speed, delay)
 		"damage":
 			if int(event.get("amount", 0)) > 0 and target:
-				target.flash(speed, delay)
+				target.flash(speed, delay, _flashes.allow(delay / speed))
+				_show_hit(event, actor, target, delay)
 				var hard: bool = event.get("cause", "") == "ultimate" \
 						or event.get("effectiveness", "") == "advantage"
 				_pop_over(target, "-%d" % event["amount"],
 						CombatPopups.Style.HARD_HIT if hard else CombatPopups.Style.DAMAGE, delay)
 		"heal", "shield":
 			if int(event.get("amount", 0)) > 0 and target:
-				target.react(event["type"], speed, delay)
+				target.react(event["type"], speed, delay, _flashes.allow(delay / speed))
 				if event["type"] == "heal":
 					_pop_over(target, "+%d" % event["amount"], CombatPopups.Style.HEAL, delay)
 				else:
@@ -219,10 +240,31 @@ func _play_live(event: Dictionary, casting: Dictionary = {}) -> void:
 		"action", "ultimate":
 			if actor:
 				_pop_name(actor, event)
-				actor.act(event["type"] == "ultimate", speed)
-				if event["type"] == "action" and target:
+				actor.act(event["type"] == "ultimate", speed, _flashes.allow())
+				if event["type"] == "ultimate":
+					_effects.charge(_center(actor), _element_of(actor), speed)
+				elif target:
 					actor.lunge(target.get_picture().global_position
 							- actor.get_picture().global_position, speed)
+					_effects.trail(_center(actor), _center(target), _element_of(actor), speed)
+
+
+## The impact in the attacker's element (the target's own when nobody attacks), and the shake of a
+## big hit.
+func _show_hit(event: Dictionary, actor: CombatUnitView, target: CombatUnitView,
+		delay: float) -> void:
+	_effects.impact(_center(target), _element_of(actor if actor else target), speed, delay)
+	var max_hp: int = _timeline.units.get(target.uid, {}).get("max_hp", 0)
+	if max_hp > 0 and int(event["amount"]) >= max_hp * BIG_HIT_SHARE:
+		_effects.shake(speed, delay)
+
+
+func _element_of(view: CombatUnitView) -> String:
+	return view.placeholder.element_id
+
+
+func _center(view: CombatUnitView) -> Vector2:
+	return view.get_picture().get_global_rect().get_center()
 
 
 ## An amount over the middle of the monster.
@@ -317,6 +359,7 @@ func _check_finished() -> void:
 
 
 func _clear() -> void:
+	_effects.clear()
 	_popups.clear()
 	_boss_uid = ""
 	_boss_bar.hide()
