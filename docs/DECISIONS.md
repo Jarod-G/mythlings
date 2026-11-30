@@ -484,7 +484,8 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 
 | Decision | Source |
 | --- | --- |
-| Monsters are listed by element, then rarity. Names always show, owned or not. | #37 |
+| Monsters are listed by element, then rarity. A monster is owned, seen (not owned, Thread of Fate above 0) or unknown; an unknown one shows "???" instead of its name (replaces "names always show" of #37). | #37, #218 |
+| Completion = owned share, per region (its campaign captures) and per element; a hidden link shows on a sheet once both monsters are owned; skills show their text and the ultimate its energy cost (no cooldown exists; replaces the hold to read of #37). | #218 |
 | A monster not owned shows its silhouette, element, rarity, lineage, role and Thread of Fate; stats, skills and Grimoire text stay hidden. | #37 |
 | Stats on a sheet are the monster's current ones (level, awakening, relics, stat talents), computed by the core in fight order. | #37 |
 | A skill's description shows when its button is held; a monster without a Grimoire text yet shows a blank page line. | #37 |

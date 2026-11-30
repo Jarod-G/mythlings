@@ -1,7 +1,8 @@
 class_name GrimoireScreen
 extends Control
 ## The Grimoire (E7-3): every monster in a grid, grey silhouettes for those not owned, and a sheet
-## on tap; the sheet of an owned monster opens its progression screen (E7-4).
+## on tap; the sheet of an owned monster opens its progression screen (E7-4). The grid shows the
+## completion per region and element and filters by element and by state (E10-5).
 
 const COLUMNS := 4
 const CELL_SIZE := Vector2(80, 112)
@@ -19,6 +20,12 @@ var _catalog: MonsterCatalog
 var _state: PlayerState
 var _cells := {}  # monster id -> Button
 var _upgrade_id := ""
+var _info: Grimoire
+var _regions := Label.new()
+var _element_filter := OptionButton.new()
+var _status_filter := OptionButton.new()
+## The elements offered, in filter order after "all".
+var _elements := PackedStringArray()
 
 @onready var _title: Label = %Title
 @onready var _count: Label = %Count
@@ -30,6 +37,22 @@ var _upgrade_id := ""
 func _ready() -> void:
 	_title.text = tr("ui.nav.grimoire")
 	_grid.columns = COLUMNS
+	_regions.theme_type_variation = &"SmallLabel"
+	_regions.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_regions.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_count.add_sibling(_regions)
+	var filters := HBoxContainer.new()
+	filters.add_theme_constant_override("separation", 8)
+	_regions.add_sibling(filters)
+	for filter: OptionButton in [_element_filter, _status_filter]:
+		filter.custom_minimum_size = Vector2(0, 48)
+		filter.size_flags_horizontal = SIZE_EXPAND_FILL
+		filter.clip_text = true
+		filter.item_selected.connect(func(_index: int) -> void: _apply_filters())
+		filters.add_child(filter)
+	_status_filter.add_item(tr("ui.grimoire.filter.all_states"))
+	for status in Grimoire.STATUSES:
+		_status_filter.add_item(tr("ui.grimoire.filter.%s" % status))
 	_sheet.upgrade_requested.connect(open_upgrade)
 	# The sheet under the progression screen shows the new level and stats at once.
 	_upgrade.upgraded.connect(func() -> void: open_sheet(_upgrade_id))
@@ -40,10 +63,17 @@ func setup(loader: DataLoader) -> void:
 	_catalog = MonsterCatalog.load_from(loader)
 	_sheet.setup(loader)
 	_upgrade.setup(loader)
+	_info = Grimoire.load_from(loader)
 	for id in _sorted_ids():
 		var cell := _make_cell(id)
 		_grid.add_child(cell)
 		_cells[id] = cell
+		var element := _catalog.get_def(id).element
+		if not element in _elements:
+			_elements.append(element)
+	_element_filter.add_item(tr("ui.grimoire.filter.all_elements"))
+	for element in _elements:
+		_element_filter.add_item(element)
 
 
 ## Updates the grid for `state` and closes the sheet.
@@ -55,12 +85,39 @@ func show_state(state: PlayerState) -> void:
 		owned += int(has)
 		var portrait: MonsterPortrait = _cells[id].get_meta(&"portrait")
 		portrait.show_monster(id, _catalog.get_def(id).element, has)
+		_cells[id].get_meta(&"label").text = tr(MonsterSheet.UNKNOWN_NAME_KEY) \
+				if Grimoire.status(state, id) == Grimoire.UNKNOWN else tr("monster.%s.name" % id)
 	_count.text = tr("ui.grimoire.count") % [owned, _cells.size()]
+	_regions.text = " · ".join(PackedStringArray(Array(_info.regions()).map(
+			func(region: String) -> String: return tr("ui.grimoire.completion") % [
+					tr("region.%s.name" % region), _info.region_completion(state, region)])))
+	for i in _elements.size():
+		_element_filter.set_item_text(i + 1, tr("ui.grimoire.completion") % [
+				tr("element.%s.name" % _elements[i]),
+				_info.element_completion(state, _elements[i])])
+	_apply_filters()
 	close_sheet()
 
 
 func open_sheet(monster_id: String) -> void:
+	_sheet.cap_source = cap_source
 	_sheet.show_monster(_catalog.get_def(monster_id), _state)
+
+
+## Shows only the monsters of `element` ("" for all) in `status` (of `Grimoire.STATUSES`, "" for
+## all).
+func filter_by(element: String, status: String) -> void:
+	_element_filter.select(_elements.find(element) + 1)
+	_status_filter.select(Grimoire.STATUSES.find(status) + 1)
+	_apply_filters()
+
+
+func get_shown_ids() -> Array:
+	return _cells.keys().filter(func(id: String) -> bool: return _cells[id].visible)
+
+
+func get_regions_text() -> String:
+	return _regions.text
 
 
 ## Opens the progression screen of an owned monster, over its sheet.
@@ -109,6 +166,14 @@ func get_count_text() -> String:
 	return _count.text
 
 
+func _apply_filters() -> void:
+	var element := _element_filter.selected - 1
+	var status := _status_filter.selected - 1
+	for id: String in _cells:
+		_cells[id].visible = (element < 0 or _catalog.get_def(id).element == _elements[element]) \
+				and (status < 0 or Grimoire.status(_state, id) == Grimoire.STATUSES[status])
+
+
 ## By element, then from common to legendary.
 func _sorted_ids() -> Array:
 	var ids := Array(_catalog.ids())
@@ -146,5 +211,6 @@ func _make_cell(id: String) -> Button:
 	label.add_theme_constant_override("line_spacing", 0)
 	box.add_child(label)
 	cell.set_meta(&"portrait", portrait)
+	cell.set_meta(&"label", label)
 	cell.pressed.connect(open_sheet.bind(id))
 	return cell

@@ -77,6 +77,8 @@ glossary.ultimate.text,"La compétence la plus forte, lancée quand l'énergie e
 glossary.ultimate.title,Ultime
 glossary.stars.text,"L'éveil, avec des fragments et des essences. Chaque étoile renforce le monstre."
 glossary.stars.title,Étoiles
+glossary.rarity.text,"Commun, rare, épique ou légendaire. Plus un monstre est rare, plus sa capture est longue."
+glossary.rarity.title,Rareté
 glossary.relics.text,Deux objets forgés avec de l'or qui renforcent une statistique au choix.
 glossary.relics.title,Reliques
 glossary.talents.text,"Un choix parmi trois à chaque palier, payé en essences."
@@ -271,13 +273,43 @@ ui.grimoire.spd,VIT %s
 ui.grimoire.not_captured,À capturer
 ui.grimoire.passive,Passif : %s
 ui.grimoire.ultimate,Ultime : %s
-ui.grimoire.skill_hint,Maintenez une capacité pour la lire.
 ui.grimoire.blank_page,Cette page est encore vierge.
 ui.grimoire.thread,Fil du Destin : %d / %d
 ui.grimoire.thread_hint,Capture assurée à la victoire n° %d.
 ui.grimoire.guardian_only,Seulement chez les Gardiens.
 ui.grimoire.upgrade,Faire évoluer
 ui.grimoire.close,Fermer
+ui.grimoire.completion,%s %d %%
+ui.grimoire.filter.all_elements,Tous les éléments
+ui.grimoire.filter.all_states,Tous les états
+ui.grimoire.filter.owned,Capturés
+ui.grimoire.filter.seen,Vus
+ui.grimoire.filter.unknown,Inconnus
+ui.grimoire.link_with,%s (avec %s)
+ui.grimoire.next_level,"Niveau %d : %s or, %s XP. PV, ATQ et DÉF +%d %%."
+ui.grimoire.next_level_max,Niveau maximum atteint.
+ui.grimoire.next_relic,"Relique : %s or. Une statistique au choix."
+ui.grimoire.next_star,"Éveil %d : %d fragments, %d essences. PV, ATQ et DÉF +%d %% en tout."
+ui.grimoire.next_star_max,Éveil maximum atteint.
+ui.grimoire.next_talent,"Talent %d : niveau %d, %d essences. Un bonus au choix."
+ui.grimoire.next_talent_max,Tous les talents sont choisis.
+ui.grimoire.section.identity,Identité
+ui.grimoire.section.links,Liens découverts
+ui.grimoire.section.lineage,Lignée
+ui.grimoire.section.lore,Récit
+ui.grimoire.section.matchups,Affinités
+ui.grimoire.section.skills,Compétences
+ui.grimoire.section.sources,Où le capturer
+ui.grimoire.section.stats,Statistiques
+ui.grimoire.section.thread,Fil du Destin
+ui.grimoire.section.upgrades,Évolution
+ui.grimoire.source_levels,"%s : niveaux %s"
+ui.grimoire.source_none,Introuvable pour le moment.
+ui.grimoire.source_well,Puits : étage %s
+ui.grimoire.strong,Fort contre : %s
+ui.grimoire.ultimate_cost,Coût : %d d'énergie
+ui.grimoire.unknown_name,???
+ui.grimoire.weak,Faible contre : %s
 ui.home.play,Jouer
 ui.home.settings,Réglages
 ui.home.close,Fermer

@@ -73,9 +73,14 @@ func test_the_sheet_of_an_owned_monster() -> void:
 	# Level 11 = +50 %, 1 star = +5 % on HP, ATK and DEF; SPD never grows with them.
 	assert_eq(sheet.get_stats_text(), "PV 4725\nATQ 394\nDÉF 189\nVIT 105")
 	assert_eq(sheet.get_progress_text(), "Niveau 11 · Éveil 1/5")
-	assert_true(sheet.are_skills_shown())
-	assert_eq(sheet.get_passive_button().text, "Passif : Pelage ardent")
-	assert_string_starts_with(sheet.get_ultimate_button().text, "Ultime : ")
+	assert_true(sheet.is_section_shown("skills"))
+	assert_string_starts_with(sheet.get_section_text("skills"),
+			"Passif : Pelage ardent\nCommence le combat avec un bouclier.")
+	assert_string_contains(sheet.get_section_text("skills"), "Coût : 100 d'énergie")
+	assert_eq(sheet.get_section_text("matchups"), "Fort contre : Sylve\nFaible contre : Marée")
+	assert_string_contains(sheet.get_section_text("sources"), "Dunes d'Ambre : niveaux")
+	assert_string_contains(sheet.get_section_text("upgrades"), "Niveau 12 : ")
+	assert_false(sheet.is_section_shown("links"), "no partner owned")
 	assert_eq(sheet.get_subtitle_text(), "Un renard dont la queue garde la chaleur des vieux contes.")
 	assert_eq(sheet.get_story_text(), tr("monster.ember_fox.grimoire"))
 	assert_string_starts_with(sheet.get_story_text(), "Les anciens")
@@ -87,7 +92,8 @@ func test_a_monster_not_owned_keeps_its_secrets_but_shows_its_thread() -> void:
 	assert_eq(sheet.get_name_text(), "Ondine des Marées")
 	assert_eq(sheet.get_traits_text(), "Marée · Rare\nSylphes · Soutien")
 	assert_eq(sheet.get_stats_text(), "À capturer")
-	assert_false(sheet.are_skills_shown())
+	for section: String in MonsterSheet.OWNED_ONLY:
+		assert_false(sheet.is_section_shown(section), section)
 	assert_true(sheet.get_portrait().is_silhouette())
 	assert_true(sheet.get_element_badge().visible, "its element still shows")
 	assert_eq(sheet.get_thread_text(), "Fil du Destin : 21 / 75")
@@ -112,17 +118,23 @@ func test_legendaries_say_where_they_are_found() -> void:
 	fail_test("no legendary monster in the data")
 
 
-func test_holding_a_skill_shows_its_detail() -> void:
-	var sheet: MonsterSheet = await _open("ember_fox")
-	var button := sheet.get_passive_button()
-	assert_eq(sheet.get_detail_text(), "Maintenez une capacité pour la lire.")
-	watch_signals(button)
-	button.button_down.emit()
-	await wait_seconds(LongPressButton.LONG_PRESS_SECONDS + 0.1)
-	button.button_up.emit()
-	button.pressed.emit()
-	assert_eq(sheet.get_detail_text(), "Commence le combat avec un bouclier.")
-	assert_signal_not_emitted(button, "tapped")
+func test_a_monster_never_met_has_no_name() -> void:
+	var sheet: MonsterSheet = await _open("granite_ram")
+	assert_eq(sheet.get_name_text(), "???")
+	assert_eq(_grimoire.get_cell("granite_ram").get_meta(&"label").text, "???")
+	assert_eq(_grimoire.get_cell("tide_sprite").get_meta(&"label").text, "Ondine des Marées")
+
+
+func test_filters_by_element_and_state() -> void:
+	_grimoire.filter_by("flame", "")
+	var catalog := MonsterCatalog.load_from(DataLoader.new())
+	for id: String in _grimoire.get_shown_ids():
+		assert_eq(catalog.get_def(id).element, "flame", id)
+	_grimoire.filter_by("", Grimoire.SEEN)
+	assert_eq(_grimoire.get_shown_ids(), ["tide_sprite"])
+	_grimoire.filter_by("flame", Grimoire.OWNED)
+	assert_eq(_grimoire.get_shown_ids(), ["ember_fox"])
+	assert_string_contains(_grimoire.get_regions_text(), "Archipel Profond 0 %")
 
 
 func test_numbers_are_rounded() -> void:
@@ -162,7 +174,7 @@ func test_targets_fit_the_screen_above_the_navigation_bar() -> void:
 	assert_true(screen.encloses(close))
 	assert_lte(close.end.y, nav.position.y)
 	assert_almost_eq(close.get_center().x, screen.get_center().x, 1.0)
-	for button: Button in [sheet.get_passive_button(), sheet.get_ultimate_button()]:
+	for button: Button in [sheet.get_upgrade_button()]:
 		assert_gte(button.get_global_rect().size.y, 48.0)
 		assert_lte(button.get_global_rect().end.x, screen.end.x)
 

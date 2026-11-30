@@ -16,6 +16,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `data_loader.gd` | `DataLoader` | Loads `data/*.csv` into typed dictionaries; every column declared in `SCHEMAS`; errors collected, never crashes. |
 | `monster/monster_def.gd` | `MonsterDef` | One row of `monsters.csv` / `enemies.csv` (contract C2); stats at a level. Never changes during a fight. |
 | `monster/monster_catalog.gd` | `MonsterCatalog` | All `MonsterDef`s, power budget check (GDD §7). |
+| `monster/grimoire.gd` | `Grimoire` | What the Grimoire shows: owned / seen / unknown, completion, matchups, capture places, found links. |
 | `monster/combat_unit.gd` | `CombatUnit` | Changing state of one unit in a fight: HP, energy, gauge, shield, statuses, cell. |
 | `combat/grid.gd` | `Grid` | 2×3 grid, protection, distance, melee and Stalker targets, area shapes. Pure functions. |
 | `combat/type_chart.gd` | `TypeChart` | Element matchups and multipliers. |
