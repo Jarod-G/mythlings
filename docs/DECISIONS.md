@@ -250,6 +250,12 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | The chest shows the gold waiting and a "!" for any gain, counted again every 20 s; it opens the expedition panel. | #243 |
 | Home is capped at 30 fps and the loop stops off Home or in the background; `set_reduce_motion` freezes it, the setting itself comes with #242. | #243 |
 
+## Sideways lists
+
+| Decision | Source |
+| --- | --- |
+| Sideways lists scroll by dragging (8 px before it counts) or the wheel; the bar is hidden and the engine's edge fade marks the side with more. | #251 |
+
 ## Next level
 
 | Decision | Source |

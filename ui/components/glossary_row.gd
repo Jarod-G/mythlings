@@ -1,5 +1,5 @@
 class_name GlossaryRow
-extends ScrollContainer
+extends SideScroll
 ## One line of InfoButtons, scrolled sideways when they do not fit (E10-6).
 
 var _box := HBoxContainer.new()
@@ -7,7 +7,7 @@ var _buttons := {}  # term -> InfoButton
 
 
 func _init() -> void:
-	vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	super()
 	custom_minimum_size = Vector2(0, InfoButton.MIN_SIZE.y)
 	_box.add_theme_constant_override(&"separation", 8)
 	add_child(_box)
@@ -22,6 +22,8 @@ func show_terms(terms: Array) -> void:
 	for term: String in terms:
 		if term in Glossary.TERMS and not _buttons.has(term):
 			_buttons[term] = InfoButton.new(term)
+			# Lets a drag scroll the line.
+			_buttons[term].mouse_filter = Control.MOUSE_FILTER_PASS
 			_box.add_child(_buttons[term])
 
 
