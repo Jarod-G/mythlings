@@ -113,7 +113,7 @@ func test_stars_a_new_capture_and_a_ready_monster_stand_out() -> void:
 	assert_eq(texts[0], "2/3")
 	assert_string_contains(texts[1], "Niv +1")
 	assert_string_contains(texts[1], "+30 XP")
-	assert_string_contains(texts[2], "Nouveau !")
+	assert_string_contains(texts[2], "Capturé !")
 	assert_string_contains(texts[2], tr("monster.moss_toad.name"))
 	var stars: StarRow = list.find_children("*", "StarRow", true, false)[0]
 	assert_eq(stars.earned, 2)
@@ -129,3 +129,36 @@ func test_a_star_just_appearing_draws_cleanly() -> void:
 		stars.progress = progress
 		await wait_process_frames(2)
 	assert_eq(stars.progress, 1.0)
+
+
+func test_a_capture_a_duplicate_and_a_miss_are_told_apart() -> void:
+	var list := RewardList.new()
+	add_child_autofree(list)
+	list.show_entries([{"kind": "capture", "monster_id": "moss_toad", "new": true, "fragments": 0},
+			{"kind": "capture", "monster_id": "ember_fox", "new": false, "fragments": 5},
+			{"kind": "thread", "monster_id": "granite_ram", "thread": 7, "guaranteed_at": 30}])
+	list.finish()
+	var texts := list.get_texts()
+	assert_string_contains(texts[0], "Capturé !")
+	assert_string_contains(texts[1], "+5 fragments")
+	assert_string_contains(texts[1], "Déjà capturé")
+	assert_eq(texts[2], "Raté Fil 7/30")
+
+
+## The fight itself is random: these gains are the ones that must fit, a capture and two misses.
+func test_a_capture_and_two_misses_fit_without_scrolling() -> void:
+	var result := await _fight("dunes_10", 60)
+	var entries: Array = [{"kind": "stars", "value": 3},
+			{"kind": "currency", "id": "gold", "amount": 44},
+			{"kind": "storyteller", "amount": 10, "rank": 1, "rank_up": 0},
+			{"kind": "capture", "monster_id": "kodama_sprout", "new": true, "fragments": 0},
+			{"kind": "thread", "monster_id": "lantern_wisp", "thread": 7, "guaranteed_at": 30},
+			{"kind": "thread", "monster_id": "granite_ram", "thread": 70, "guaranteed_at": 75}]
+	for id: String in TEAM:
+		entries.append({"kind": "xp", "monster_id": id, "amount": 56, "from": 0, "to": 56,
+				"cost": 100, "ready": false})
+	result.set_rewards(entries)
+	result.get_rewards().finish()
+	await wait_process_frames(3)
+	var scroll: ScrollContainer = result.get_rewards().get_parent().get_parent()
+	assert_lte(result.get_rewards().size.y, scroll.size.y)

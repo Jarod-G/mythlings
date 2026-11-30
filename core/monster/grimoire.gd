@@ -87,6 +87,17 @@ func sources(monster_id: String) -> Dictionary:
 	return {"campaign": campaign, "well": floors}
 
 
+## The earliest place to capture `monster_id`, the campaign before the Well: {region, number},
+## region "" for a Well floor; {} when there is none.
+func first_source(monster_id: String) -> Dictionary:
+	var all := sources(monster_id)
+	for region: String in all["campaign"]:
+		return {"region": region, "number": all["campaign"][region][0]}
+	if all["well"].is_empty():
+		return {}
+	return {"region": "", "number": all["well"][0]}
+
+
 ## The hidden links of `monster_id` the player has found, by owning both monsters:
 ## [{id, partner}].
 func found_links(state: PlayerState, monster_id: String) -> Array[Dictionary]:

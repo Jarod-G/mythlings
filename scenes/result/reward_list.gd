@@ -1,9 +1,9 @@
 class_name RewardList
 extends VBoxContainer
-## The gains of a fight (E5-11, E10-17): the campaign stars, a grid of icon tiles, a card for each
-## captured monster and the team with its XP bars. They appear one after another with their numbers
-## counting up and bars filling; a tap shows everything at once. The entries come from
-## `RewardSummary`.
+## The gains of a fight (E5-11, E10-17, E12-2): the campaign stars, a grid of icon tiles (with a
+## "missed" one and its Thread of Fate per monster that escaped), a card for each captured monster
+## and the team with its XP bars. They appear one after another with their numbers counting up and
+## bars filling; a tap shows everything at once. The entries come from `RewardSummary`.
 
 const STEP_SECONDS := 0.2
 const COUNT_SECONDS := 0.3
@@ -187,8 +187,8 @@ func _tile(entry: Dictionary) -> Array:
 				caption = tr("ui.reward.rank_up") % entry["rank"]
 		"thread":
 			_portrait(box, entry["monster_id"], SMALL_PORTRAIT)
-			value.text = "%d/%d" % [entry["thread"], entry["guaranteed_at"]]
-			caption = tr("ui.reward.thread")
+			value.text = tr("ui.reward.missed")
+			caption = tr("ui.reward.thread") % [entry["thread"], entry["guaranteed_at"]]
 			tile.tooltip_text = _name_of(entry["monster_id"])
 		"floor":
 			value.text = str(entry["value"])
@@ -251,7 +251,9 @@ func _capture_card(entry: Dictionary) -> Control:
 			else tr("ui.reward.duplicate") % entry["fragments"], &"SectionLabel")
 	headline.add_theme_color_override("font_color", UiPalette.GOLD)
 	_label(box, _name_of(definition.id), &"")
-	_label(box, tr("rarity.%s.name" % definition.rarity), &"SmallLabel")
+	var rarity := tr("rarity.%s.name" % definition.rarity)
+	_label(box, rarity if entry["new"]
+			else "%s · %s" % [rarity, tr("ui.reward.duplicate_reason")], &"SmallLabel")
 	return card
 
 
