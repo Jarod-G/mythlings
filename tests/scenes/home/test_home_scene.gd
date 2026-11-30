@@ -41,12 +41,12 @@ func test_the_chest_shows_the_core_gains_and_opens_the_collect_panel() -> void:
 	var gains := Expeditions.load_from(DataLoader.new()).pending(_main.player,
 			MonsterCatalog.load_from(DataLoader.new()), NOW + 7200)
 	assert_gt(gains["gold"], 0)
-	assert_eq(chest.text, NumberFormat.compact(gains["gold"]))
+	assert_eq(chest.get_amount_text(), NumberFormat.compact(gains["gold"]))
 	assert_true(chest.is_claimable())
 	chest.pressed.emit()
 	assert_true(_main.get_expedition_popup().visible)
 	_main.collect_expeditions()
-	assert_eq(chest.text, "0")
+	assert_eq(chest.get_amount_text(), "")
 	assert_false(chest.is_claimable())
 
 
@@ -70,6 +70,18 @@ func test_the_scene_pauses_off_screen_and_in_the_background() -> void:
 	assert_false(_backdrop().is_running())
 	_backdrop().notification(Node.NOTIFICATION_APPLICATION_RESUMED)
 	assert_true(_backdrop().is_running())
+
+
+func test_the_coins_fly_into_the_chest_and_bounce_it() -> void:
+	var home: HomeScreen = _main.get_home()
+	var chest := home.get_chest()
+	var mouth := _backdrop().get_global_transform() * _backdrop().chest_point
+	assert_true(chest.get_global_rect().has_point(mouth), "aimed at the chest, not a corner")
+	watch_signals(_backdrop())
+	for i in 300:
+		_backdrop().step(1.0 / 30.0)
+	assert_signal_emitted(_backdrop(), "coin_landed")
+	assert_true(chest.is_bouncing())
 
 
 func test_reduce_motion_freezes_a_still_picture() -> void:

@@ -9,7 +9,7 @@ extends Control
 ## fight, back going the same way up. The Well tab (E5-4) goes to placement and fight the same way;
 ## after a cleared floor, back from the fight returns to the Well.
 ## The Echo and Titan tabs (E6-10) go to placement and fight too; after an attempt, back returns
-## to them. The expeditions tab only offers the gains, over the current screen (E10-8).
+## to them. The chest of Home offers the expedition gains (E10-16).
 ## A campaign level not yet won opens with its story lines, and its first win is followed by more
 ## once the fight is left (E5-9).
 ## The result of a won level offers the next level and the map (E5-10).
@@ -168,13 +168,13 @@ func _ready() -> void:
 	_home.setup(_unlocks)
 	_home.play_requested.connect(play)
 	_home.quests_requested.connect(show_dailies)
-	_nav.tab_selected.connect(_on_tab_selected)
+	_nav.tab_selected.connect(show_tab)
 	_expedition_popup.collect_requested.connect(collect_expeditions)
 	_audio.attach_buttons(self)
 	%UpdatePopup.download_requested.connect(func(url: String) -> void: open_url.call(url))
 	_start_scores()
 	_start_profile()
-	_home.collect_requested.connect(offer_expeditions)
+	_home.collect_requested.connect(_on_chest_tapped)
 	var chest_timer := Timer.new()
 	chest_timer.wait_time = CHEST_SECONDS
 	chest_timer.autostart = true
@@ -215,7 +215,7 @@ func show_home() -> void:
 	show_tab("home")
 
 
-## Shows a tab of the navigation bar (any of `NavBar.TABS` but "expeditions").
+## Shows a tab of the navigation bar (any of `NavBar.TABS`).
 func show_tab(tab: String) -> void:
 	var changed := tab != _nav.get_current()
 	_close_fight()
@@ -773,23 +773,19 @@ func _show_top_of_home(rank: int) -> void:
 	_home.show_next_level(level["region"], level["number"], stars, ids.size() * 3)
 
 
-## The expeditions tab opens no screen: it offers the gains, or says there are none.
-func _on_tab_selected(tab: String) -> void:
-	if tab != "expeditions":
-		show_tab(tab)
-		return
+## The chest offers the gains, or says there are none.
+func _on_chest_tapped() -> void:
 	offer_expeditions()
 	if not _expedition_popup.visible:
 		_nav.show_notice(tr("ui.nav.nothing_to_collect"))
 	_refresh_badges()
 
 
-## The "!" of the bar: claimable gains and quests, new monsters, boss attempts left.
+## The "!" of the bar: claimable quests, new monsters, boss attempts left. The gains show on the
+## chest of Home.
 func _refresh_badges() -> void:
 	var now: int = clock.call()
 	var day := GameDay.of(now)
-	_nav.set_badge("expeditions",
-			not Expeditions.is_nothing(_expeditions.pending(player, _catalog, now)))
 	var claimable := _has_claimable_quest(day)
 	_nav.set_badge("home", claimable)
 	_home.set_quests_alert(claimable)

@@ -247,7 +247,7 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | Decision | Source |
 | --- | --- |
 | The backdrop and the wild monsters are drawn in code (placeholders until the assets); each attack pops "Attaque"; one forest for every region for now. | #243 |
-| The chest shows the gold waiting and a "!" for any gain, counted again every 20 s; it opens the expedition panel. | #243 |
+| The chest is a pixel chest drawn in code: closed and still with nothing due; open, glowing, wiggling, with a "!" and the gold on a pill for any gain ("0" if only XP or essences). Counted again every 20 s; a tap opens the expedition panel or says there is nothing; it bounces when coins land. | #243, #271 |
 | Home is capped at 30 fps and the loop stops off Home or in the background; `set_reduce_motion` freezes it, the setting itself comes with #242. | #243 |
 
 ## Tutorial
@@ -454,10 +454,9 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 
 | Decision | Source |
 | --- | --- |
-| Seven icon tabs: Équipe, Grimoire, Expéditions, Aventure (Home, raised), Puits, Écho, Titan; only the current one is named, under it. The Boss tab is split into Écho and Titan (replaces the single tab of #36 and #55). | Human, #219 |
+| Six icon tabs: Équipe, Grimoire, Aventure (Home, raised), Puits, Écho, Titan (Expéditions removed, human, #271: the chest of Home only); only the current one is named, under it. The Boss tab is split into Écho and Titan (replaces the single tab of #36 and #55). | Human, #219 |
 | A locked tab shows a padlock and tells its condition above the bar for 2.5 s. | #219 |
-| Expéditions opens no screen: it shows the gains panel over the current one, or says there is nothing to collect. | #219 |
-| "!" badges: expedition gains, a quest to claim (on Aventure), monsters new since the last Grimoire visit (or launch, not saved), Echo and Titan attempts left. | #219 |
+| "!" badges: a quest to claim (on Aventure), monsters new since the last Grimoire visit (or launch, not saved), Echo and Titan attempts left. | #219 |
 | Screens opened from the bar fade in over 0.15 s; Quests gets the same "Retour" button as the other sub-screens. | #219 |
 
 ## Grimoire
