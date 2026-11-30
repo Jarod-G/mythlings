@@ -288,6 +288,10 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | Each ground has its own props, on the sides and between the grids: ruins, skull and cactus (Dunes); sandbanks, coral and a wreck (Archipelago); well mouth, chains and candles (Well); floating crystals and a runic circle in the element color (Echo); broken pillars, ash cracks and a carved glyph (Titan). | Human, #301 |
 | The clock shows the elapsed fight time. The boss bar shows for the single enemy of the Echo and the Titan; notches and "Phase n / 3" for the Titan only. | #291 |
 | Statuses are 16 px icons (name as tooltip), replacing the status text of #183. | #291 |
+| Effects: a trail on basic attacks and an impact in the attacker's element (the target's own without an attacker), a charge with a darkened ring (one at a time) around an ultimate's caster, whose swell stands for the zoom, a KO burst. At most 24 alive. | #299 |
+| A 3 px, 0.2 s sideways shake of the two grids on a KO or a hit of at least 20 % of the target's max HP. | #299 |
+| Flashes: the whole replay starts at most 3 in any second (changes within 20 ms count as one); beyond that a hit only shakes and attack, ultimate, heal and shield keep their move without brightening. The hit flash peaks at 65 % white. | #299 |
+| "Réduire les animations" also removes the particles, trails and darkening, and every brightening of a unit. | #299 |
 
 ## Sideways lists
 
