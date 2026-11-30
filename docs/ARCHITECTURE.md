@@ -109,7 +109,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/update/update_popup` | "New version" panel of the test builds: download or later. |
 | `scenes/tutorial/tutorial_guide` | The Storyteller's guidance over the screens: dim, highlight, one line, skip; `main` tells it the screen and its targets. |
 | `scenes/net/http_transport` | `HTTPRequest` calls for `core/net/`. |
-| `scenes/home/home_screen` | Home: top bar (name, rank, XP, currencies), quests and settings buttons, "Play" naming the next level; settings panel with the audio switches; `home_backdrop` (idle battle of the team, seeded, display only) behind it and `afk_chest` (gains waiting). |
+| `scenes/home/home_screen` | Home: top bar (name, rank, XP, currencies), quests button (left) and settings button (right), "Play" naming the next level; settings panel with the audio switches; `home_backdrop` (idle battle of the team, seeded, display only) behind it and `afk_chest` (gains waiting). |
 | `scenes/story/dialogue_panel` | Story lines over the screen, one at a time, skippable; `main` plays them around campaign levels. |
 | `scenes/leaderboard/leaderboard_screen` | Top 100 and "my rank" per mode, from the Echo, Titan and Well tabs; reads through `ScoreService`. |
 | `scenes/profile/name_popup` | The player name: from the settings, and offered once after the first campaign win. |

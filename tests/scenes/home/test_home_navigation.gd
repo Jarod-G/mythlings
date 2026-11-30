@@ -238,3 +238,14 @@ func test_the_screens_follow_the_data() -> void:
 	home.setup(rules)
 	home.show_progress(1, 0)
 	assert_eq(home.get_quests_status(), "")
+
+
+func test_settings_sit_on_the_right_edge_apart_from_quests() -> void:
+	await _open()
+	var home: HomeScreen = _main.get_home()
+	var settings := home.get_settings_button().get_global_rect()
+	var quests := home.get_quests_button().get_global_rect()
+	var middle: float = _main.global_position.x + 180.0
+	assert_gt(settings.position.x, middle)
+	assert_lt(quests.end.x, middle)
+	assert_almost_eq(settings.position.y, quests.position.y, 0.1)
