@@ -52,6 +52,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `combat/enemy_team.gd` | `EnemyTeam` | Parses an enemy team written in a CSV cell. |
 | `balance/balance_report.gd` | `BalanceReport` | Win rate, impact and boss damage per monster from seeded fights; command in `tools/balance/`. |
 | `balance/economy_simulator.gd` | `EconomySimulator` | Days each play profile needs to reach the power target; command in `tools/balance/`. |
+| `balance/balance_audit.gd` | `BalanceAudit` | 60 days of a play profile through the real rules: milestones, income and sinks, win rates, walls; command in `tools/balance/`, findings in `docs/BALANCE.md`. |
 | `balance/team_search.gd` | `TeamSearch` | Genetic search of the best team per Titan and affix; command in `tools/balance/`. |
 | `save/game_save.gd` | `GameSave` | Owner: quentin. Encrypted local save of a `PlayerState` (C3 §5): saves on every change, backup copy, recovery. |
 | `save/tutorial_progress.gd` | `TutorialProgress` | Owner: quentin. The current step of each tutorial, in `user://tutorial.cfg`: which step shows on a screen, next, skip, replay. |
