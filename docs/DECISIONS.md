@@ -344,6 +344,13 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | Order details show on a 0.4 s press, which does not change the order; their thresholds are read from `balance.csv`. | #18 |
 | Orders are not part of the placement undo history, and stay on a monster sent back to the bench. | #18 |
 
+## Juice
+
+| Decision | Source |
+| --- | --- |
+| "Réduire les animations" (settings, off by default, in `user://settings.cfg`) stops every move below, the Home idle battle, the combat shake and the hit flash. | #242, #291 |
+| Buttons squash and bounce, panels over a dim background pop in, badges wiggle on appearing, owned portraits breathe and hop on a tap, "Jouer" and the next level or floor pulse, Home currencies tick up with flying icons, a capture card sparkles gold (no flash). The Home battle keeps its own idle moves. | #242 |
+
 ## Element icons
 
 | Decision | Source |

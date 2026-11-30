@@ -72,11 +72,20 @@ func go_back() -> void:
 
 
 func level_up() -> void:
-	_apply(_state.level_up(_definition.id, _leveling, _weekly_cap(), clock.call()))
+	_celebrate(_state.level_up(_definition.id, _leveling, _weekly_cap(), clock.call()))
 
 
 func awaken() -> void:
-	_apply(_state.awaken(_definition, _upgrades, clock.call()))
+	_celebrate(_state.awaken(_definition, _upgrades, clock.call()))
+
+
+## A level or a star gained sparkles on the portrait.
+func _celebrate(errors: PackedStringArray) -> void:
+	if errors.is_empty():
+		Motion.sparkle(_portrait)
+		_portrait.hop()
+	_apply(errors)
+
 
 
 func get_glossary() -> GlossaryRow:

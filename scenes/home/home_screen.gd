@@ -47,6 +47,7 @@ var _stars := Label.new()
 var _quests_locked := true
 var _rules: UnlockRules
 var _profile_button := Button.new()
+var _motion_toggle := CheckButton.new()
 var _backdrop := HomeBackdrop.new()
 var _chest := AfkChest.new()
 
@@ -60,7 +61,10 @@ func _ready() -> void:
 	_close_button.pressed.connect(close_settings)
 	_quests_button.pressed.connect(_on_menu.bind(_quests_button, quests_requested))
 	_build_settings()
+	_build_motion_toggle()
 	_build_scene()
+	_backdrop.set_reduce_motion(Motion.is_reduced())
+	Motion.pulse(_play_button)
 	_build_top_bar()
 	_build_menu()
 	move_child(_settings, -1)
@@ -182,6 +186,11 @@ func show_player_name(pseudo: String) -> void:
 
 func show_avatar(index: int) -> void:
 	Avatars.show_on(_profile_button, index)
+
+
+func get_motion_toggle() -> CheckButton:
+	return _motion_toggle
+
 
 
 func get_profile_button() -> Button:
@@ -367,6 +376,18 @@ func _build_scene() -> void:
 
 func _aim_coins() -> void:
 	_backdrop.chest_point = _chest.position + AfkChest.MOUTH
+
+
+## The "reduce motion" switch, under the audio ones.
+func _build_motion_toggle() -> void:
+	_motion_toggle.text = tr("ui.settings.reduce_motion")
+	_motion_toggle.custom_minimum_size = Vector2(0, 48)
+	_motion_toggle.button_pressed = Motion.is_reduced()
+	_motion_toggle.toggled.connect(func(on: bool) -> void:
+		Motion.set_reduced(on, get_tree())
+		_backdrop.set_reduce_motion(on))
+	%AudioToggles.add_sibling(_motion_toggle)
+
 
 
 ## The settings window: a banner over the game settings.

@@ -8,8 +8,8 @@ const SHADER := preload("res://ui/components/monster_effects.gdshader")
 
 var flash := 0.0:
 	set(value):
-		flash = value
-		set_shader_parameter(&"flash", value)
+		flash = 0.0 if Motion.is_reduced() else value
+		set_shader_parameter(&"flash", flash)
 var dissolve := 0.0:
 	set(value):
 		dissolve = value

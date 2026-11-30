@@ -1,19 +1,26 @@
 class_name MonsterPortrait
 extends Control
 ## A still portrait of a monster: its sprite when there is one, otherwise its element badge. A
-## monster the player does not own shows as a grey silhouette (GDD §8, closure). Display only.
+## monster the player does not own shows as a grey silhouette (GDD §8, closure). An owned one
+## breathes (E10-12). Display only.
 
 const SILHOUETTE := UiPalette.MUTED
 const MARK_SIZE := 24
 ## Large portraits: the 48 px sprite at twice its size, so its pixels stay square.
 const LARGE := Vector2(96, 96)
 
+## A tap on this portrait makes its monster hop.
+var _tappable := false
 ## Folder the sprite strips are read from (tests point it at fixtures).
 var sprites_dir := MonsterSprites.SPRITES_DIR
 
 var _owned := false
 var _badge := ElementBadge.new()
 var _sprite := TextureRect.new()
+
+
+func _ready() -> void:
+	_breathe()
 
 
 func _init() -> void:
@@ -37,11 +44,38 @@ func show_monster(monster_id: String, element_id: String, owned: bool) -> void:
 	_sprite.visible = texture != null
 	_badge.element_id = element_id
 	_badge.visible = texture == null and owned
+	_breathe()
 	queue_redraw()
 
 
 func is_silhouette() -> bool:
 	return not _owned
+
+
+## A happy hop of an owned monster.
+func hop() -> void:
+	if _owned:
+		Motion.hop(_sprite if _sprite.visible else _badge)
+
+
+## Lets a tap on the portrait make it hop.
+func make_tappable() -> void:
+	_tappable = true
+	mouse_filter = Control.MOUSE_FILTER_PASS
+
+
+func _gui_input(event: InputEvent) -> void:
+	var button := event as InputEventMouseButton
+	if _tappable and button and button.button_index == MOUSE_BUTTON_LEFT and not button.pressed:
+		hop()
+
+
+## Owned monsters breathe; silhouettes stay still.
+func _breathe() -> void:
+	if _owned and _sprite.visible:
+		Motion.breathe(_sprite)
+	else:
+		Motion.stop_loop(_sprite)
 
 
 ## True when a sprite is shown (its silhouette for a monster not owned).

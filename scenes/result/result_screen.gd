@@ -64,6 +64,7 @@ func offer_well(next_label: String) -> void:
 ## Without a next step, "Continue" does what the map or home button would: only one of them shows.
 func _offer_next(next_label: String) -> void:
 	_next_button.text = next_label
+	Motion.pulse(_next_button)
 	_next_button.visible = next_label != ""
 	_continue_button.visible = not _next_button.visible
 	_home_button.visible = _next_button.visible
