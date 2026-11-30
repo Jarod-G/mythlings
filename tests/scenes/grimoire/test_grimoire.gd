@@ -97,7 +97,7 @@ func test_a_monster_not_owned_keeps_its_secrets_but_shows_its_thread() -> void:
 	assert_true(sheet.get_portrait().is_silhouette())
 	assert_true(sheet.get_element_badge().visible, "its element still shows")
 	assert_eq(sheet.get_thread_text(), "Fil du Destin : 21 / 75")
-	assert_eq(sheet.get_thread_hint_text(), "Capture assurée à la victoire n° 75.")
+	assert_eq(sheet.get_thread_hint_text(), "", "the thread says it all")
 
 
 func test_every_monster_has_a_page() -> void:
@@ -188,3 +188,23 @@ func test_no_monster_name_is_split_inside_a_word() -> void:
 	for id: String in MonsterCatalog.load_from(DataLoader.new()).ids():
 		for word: String in tr("monster.%s.name" % id).split(" "):
 			assert_lte(font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x, room, word)
+
+
+func test_region_completion_waits_behind_its_button() -> void:
+	assert_false(_grimoire.is_completion_shown())
+	_grimoire.get_regions_button().button_pressed = true
+	assert_true(_grimoire.is_completion_shown())
+
+
+func test_a_tap_on_a_stat_tells_what_it_means() -> void:
+	var sheet: MonsterSheet = await _open("ember_fox")
+	sheet.get_stat_button("atk").pressed.emit()
+	assert_true(InfoTooltip.is_open())
+	InfoTooltip.close_open()
+
+
+func test_the_header_fits_the_screen() -> void:
+	var screen := Rect2(_main.global_position, Vector2(360, 640))
+	var button := _grimoire.get_regions_button().get_global_rect()
+	assert_true(screen.encloses(button))
+	assert_gte(button.size.y, 48.0)

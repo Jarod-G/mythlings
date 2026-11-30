@@ -32,7 +32,7 @@ var _monster_id := ""
 var _sections := {}  # section -> VBoxContainer
 var _rows := {}  # section -> GlossaryRow
 var _texts := {}  # section -> Label
-var _stat_values := {}  # stat -> Label
+var _stat_cells := {}  # stat -> Button
 var _traits := Label.new()
 var _progress := Label.new()
 var _thread := Label.new()
@@ -99,13 +99,13 @@ func show_monster(definition: MonsterDef, state: PlayerState) -> void:
 			_elements_line("ui.grimoire.weak", Grimoire.weak_against(definition.element))])
 	_show_terms("matchups", Array(Grimoire.strong_against(definition.element))
 			+ Array(Grimoire.weak_against(definition.element)))
-	_texts["lineage"].text = tr(Glossary.text_key(definition.lineage))
+	_texts["lineage"].hide()
 	_show_terms("lineage", [definition.lineage])
 	_show_links(state, id)
 	_texts["sources"].text = _sources_text(id)
 	_show_thread(definition.rarity, state.get_thread_of_fate(id))
 	for stat in STATS:
-		_stat_values[stat].get_parent().get_parent().visible = owned
+		_stat_cells[stat].visible = owned
 	_texts["stats"].visible = not owned
 	_texts["stats"].text = tr("ui.grimoire.not_captured")
 	if owned:
@@ -125,7 +125,7 @@ func get_traits_text() -> String:
 func get_stats_text() -> String:
 	if _texts["stats"].visible:
 		return _texts["stats"].text
-	return "\n".join(STATS.map(func(stat: String) -> String: return _stat_values[stat].text))
+	return "\n".join(STATS.map(func(stat: String) -> String: return _stat_cells[stat].text))
 
 
 func get_progress_text() -> String:
@@ -163,6 +163,8 @@ func get_terms() -> Array:
 	for section: String in _rows:
 		if _sections[section].visible:
 			terms.append_array(_rows[section].get_terms())
+	if _stat_cells[STATS[0]].visible:
+		terms.append_array(STATS)
 	return terms
 
 
@@ -172,6 +174,11 @@ func get_portrait() -> MonsterPortrait:
 
 func get_element_badge() -> ElementBadge:
 	return _badge
+
+
+func get_stat_button(stat: String) -> Button:
+	return _stat_cells[stat]
+
 
 
 func get_upgrade_button() -> Button:
@@ -226,30 +233,24 @@ func _build_identity() -> void:
 	box.move_child(_rows["identity"], -1)
 
 
-## One line per stat: its icon, its value and what it means.
+## Two columns of stats, each its icon and value; a tap tells what it means.
 func _build_stats() -> void:
 	var box: VBoxContainer = _sections["stats"]
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override(&"h_separation", 8)
+	grid.add_theme_constant_override(&"v_separation", 8)
+	box.add_child(grid)
 	for stat in STATS:
-		var line := HBoxContainer.new()
-		line.add_theme_constant_override(&"separation", 8)
-		var icon := TextureRect.new()
-		icon.texture = UiIcons.texture("stat_%s" % stat, 24)
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-		line.add_child(icon)
-		var texts := VBoxContainer.new()
-		texts.size_flags_horizontal = SIZE_EXPAND_FILL
-		texts.add_theme_constant_override(&"separation", 0)
-		line.add_child(texts)
-		var value := Label.new()
-		texts.add_child(value)
-		var meaning := _label(&"SmallLabel")
-		meaning.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		meaning.text = tr(Glossary.text_key(stat))
-		texts.add_child(meaning)
-		box.add_child(line)
-		_stat_values[stat] = value
-	box.move_child(_rows["stats"], -1)
-	_show_terms("stats", STATS)
+		var cell := Button.new()
+		cell.theme_type_variation = &"CardButton"
+		cell.icon = UiIcons.texture("stat_%s" % stat, 24)
+		cell.custom_minimum_size = Vector2(0, 48)
+		cell.size_flags_horizontal = SIZE_EXPAND_FILL
+		cell.mouse_filter = Control.MOUSE_FILTER_PASS
+		cell.pressed.connect(func() -> void: InfoTooltip.show_term(cell, stat))
+		grid.add_child(cell)
+		_stat_cells[stat] = cell
 
 
 func _build_thread() -> void:
@@ -276,7 +277,7 @@ func _show_owned(definition: MonsterDef, owned: Dictionary) -> void:
 	var current := _talents.boosted(
 			_upgrades.combat_definition(definition, owned, _level_growth), owned["talents"])
 	for stat in STATS:
-		_stat_values[stat].text = tr("ui.grimoire.%s" % stat) \
+		_stat_cells[stat].text = tr("ui.grimoire.%s" % stat) \
 				% NumberFormat.compact(current.get(stat))
 	_progress.text = "%s · %s" % [tr("ui.grimoire.level") % owned["level"],
 			tr("ui.grimoire.awakening") % [owned["stars"], PlayerState.STARS_MAX]]
@@ -366,7 +367,6 @@ func _show_thread(rarity: String, thread: int) -> void:
 	_thread.text = tr("ui.grimoire.thread") % [thread, guaranteed]
 	_thread_bar.max_value = guaranteed
 	_thread_bar.value = thread
-	var hint := tr("ui.grimoire.thread_hint") % guaranteed
-	if rarity == CaptureRules.GUARDIAN_ONLY_RARITY:
-		hint += "\n" + tr("ui.grimoire.guardian_only")
-	_thread_hint.text = hint
+	var guardian := rarity == CaptureRules.GUARDIAN_ONLY_RARITY
+	_thread_hint.text = tr("ui.grimoire.guardian_only") if guardian else ""
+	_thread_hint.visible = guardian

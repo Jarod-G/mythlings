@@ -3,7 +3,7 @@ extends Control
 ## The Team tab (E7-5, E10-4): the team on its 2x3 grid, where two taps move or swap monsters, over
 ## every owned monster as a card, to put in the team or send to the bench, where it goes
 ## on expedition. A tap on a card opens its quick panel; cards and cells can be dragged (E10-4b).
-## Under the grid, what the team brings together; a "!" marks an upgradable monster. Cards are sorted
+## Under the grid, a button unfolds what the team brings together; a "!" marks an upgradable monster. Cards are sorted
 ## and filtered by element or role. Each change is saved through the
 ## core at once.
 
@@ -39,6 +39,9 @@ var _glossary := GlossaryRow.new()
 var _insight: TeamInsight
 var _panel := TeamPanel.new()
 var _synergies := Label.new()
+## Opens `_details`: what the team brings and its glossary buttons.
+var _synergy_button := Button.new()
+var _details := VBoxContainer.new()
 ## When the card under the finger was pressed.
 var _pressed_at := 0
 
@@ -52,15 +55,25 @@ var _pressed_at := 0
 
 func _ready() -> void:
 	_title.text = tr("ui.nav.team")
-	_count.add_sibling(_glossary)
 	_list.columns = COLUMNS
 	_build_stage()
 	_build_choices()
 	_synergies.theme_type_variation = &"SmallLabel"
 	_synergies.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_synergies.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_body.add_child(_synergies)
-	_body.move_child(_synergies, 1)
+	_synergy_button.text = tr("ui.team.synergies")
+	_synergy_button.toggle_mode = true
+	_synergy_button.custom_minimum_size = Vector2(160, 48)
+	_synergy_button.size_flags_horizontal = SIZE_SHRINK_CENTER
+	_synergy_button.mouse_filter = Control.MOUSE_FILTER_PASS
+	_synergy_button.toggled.connect(func(on: bool) -> void: _details.visible = on)
+	_body.add_child(_synergy_button)
+	_body.move_child(_synergy_button, 1)
+	_details.hide()
+	_details.add_child(_synergies)
+	_details.add_child(_glossary)
+	_body.add_child(_details)
+	_body.move_child(_details, 2)
 	_list.set_drag_forwarding(Callable(), _can_drop_on_bench, _drop_on_bench)
 	add_child(_panel)
 	_panel.toggle_requested.connect(_on_panel_toggle)
@@ -230,6 +243,16 @@ func get_status_text(monster_id: String) -> String:
 	return _rows[monster_id].get_meta(&"status").text
 
 
+func get_synergy_button() -> Button:
+	return _synergy_button
+
+
+## True once the synergies and glossary are unfolded.
+func are_details_shown() -> bool:
+	return _details.visible
+
+
+
 func get_glossary() -> GlossaryRow:
 	return _glossary
 
@@ -264,9 +287,13 @@ func _refresh() -> void:
 				UiPalette.GOLD if picked else UiPalette.TEXT_DIM)
 	_count.text = tr("ui.team.count") % [team.size(), PlayerState.TEAM_SIZE_MAX]
 	_synergies.text = _synergy_text(team)
+	_synergy_button.visible = not team.is_empty()
+	if team.is_empty():
+		_synergy_button.button_pressed = false
 	_total.text = tr("ui.team.power") % NumberFormat.compact(_power.of(_state, team))
-	_hint.text = tr("ui.team.empty" if _rows.is_empty() else
-			"ui.team.bench_hint" if _selected.x < 0 else "ui.team.move_hint")
+	# A line only when there is something to do.
+	_hint.text = tr("ui.team.empty") if _rows.is_empty() \
+			else "" if _selected.x < 0 else tr("ui.team.move_hint")
 	for cell: Vector2i in _cells:
 		_show_cell(cell, TeamPicks.unit_at(team, cell).get("monster_id", ""))
 

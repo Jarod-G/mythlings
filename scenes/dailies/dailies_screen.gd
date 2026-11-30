@@ -12,7 +12,7 @@ var seed_source: Callable = func() -> int: return hash([clock.call(), Time.get_t
 
 var _dailies: Dailies
 var _state: PlayerState
-var _rows := {}  # quest id -> {label: Label, button: Button}
+var _rows := {}  # quest id -> {label: Label, rewards: HBoxContainer, button: Button}
 var _summary := Label.new()
 var _claim_all_button := Button.new()
 
@@ -62,8 +62,12 @@ func get_quest_ids() -> Array:
 	return _rows.keys()
 
 
+## The quest, its progress and its rewards, as shown.
 func get_quest_text(id: String) -> String:
-	return _rows[id]["label"].text
+	var texts := PackedStringArray([_rows[id]["label"].text])
+	for reward: Node in _rows[id]["rewards"].get_children():
+		texts.append(reward.get_amount_text() if reward is CurrencyChip else reward.text)
+	return " ".join(texts)
 
 
 func get_claim_button(id: String) -> Button:
@@ -108,15 +112,17 @@ func _show_quests() -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 8)
 		_quests.add_child(row)
+		var column := VBoxContainer.new()
+		column.size_flags_horizontal = SIZE_EXPAND_FILL
+		row.add_child(column)
 		var label := Label.new()
 		label.theme_type_variation = &"SmallLabel"
-		label.size_flags_horizontal = SIZE_EXPAND_FILL
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		label.add_theme_constant_override("line_spacing", 0)
-		label.text = "%s\n%s\n%s" % [tr("quest.%s.name" % id),
-				tr("ui.dailies.progress") % [entry["progress"], data["goal"]],
-				tr("ui.dailies.reward") % [data["scales"], data["awakening_shards"], data["xp"]]]
-		row.add_child(label)
+		label.text = "%s\n%s" % [tr("quest.%s.name" % id),
+				tr("ui.dailies.progress") % [entry["progress"], data["goal"]]]
+		column.add_child(label)
+		var rewards := _reward_line(data)
+		column.add_child(rewards)
 		var button := Button.new()
 		button.custom_minimum_size = Vector2(88, 48)
 		button.size_flags_vertical = SIZE_SHRINK_CENTER
@@ -128,4 +134,20 @@ func _show_quests() -> void:
 			button.theme_type_variation = &"PrimaryButton"
 		button.pressed.connect(_claim.bind(id))
 		row.add_child(button)
-		_rows[id] = {"label": label, "button": button}
+		_rows[id] = {"label": label, "rewards": rewards, "button": button}
+
+
+## What the quest pays: a chip per currency, then the Storyteller XP.
+func _reward_line(data: Dictionary) -> HBoxContainer:
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override("separation", 8)
+	for currency: String in ["scales", "awakening_shards"]:
+		var chip := CurrencyChip.new()
+		chip.mouse_filter = Control.MOUSE_FILTER_PASS
+		chip.show_amount(currency, data[currency])
+		line.add_child(chip)
+	var xp := Label.new()
+	xp.theme_type_variation = &"SmallLabel"
+	xp.text = tr("ui.dailies.xp") % data["xp"]
+	line.add_child(xp)
+	return line

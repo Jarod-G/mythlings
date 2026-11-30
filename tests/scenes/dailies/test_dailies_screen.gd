@@ -50,7 +50,7 @@ func test_five_quests_with_progress_and_rewards() -> void:
 	var ids := _screen.get_quest_ids()
 	assert_eq(ids.size(), 5)
 	var text := _screen.get_quest_text(ids[0])
-	for part in ["0 / ", "10 écailles", "1 éclat", "40 XP"]:
+	for part in ["0 / ", "10", "1", "40 XP"]:
 		assert_string_contains(text, part)
 	assert_true(_screen.get_claim_button(ids[0]).disabled)
 
