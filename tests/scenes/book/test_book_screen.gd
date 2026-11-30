@@ -1,0 +1,116 @@
+extends GutTest
+## E10-9: the book from Home, Settings and the "?" of each screen.
+
+const MAIN := "res://scenes/main.tscn"
+const NOW := 1796083200
+
+var _main: Control
+
+
+func before_each() -> void:
+	var data := PlayerState.new_game(NOW).to_dict()
+	data["storyteller"]["rank"] = 12
+	data["campaign"]["stars"] = {"dunes_20": 1}
+	data["monsters"]["ember_fox"] = {"level": 1, "xp": 0, "stars": 0, "relics": [null, null],
+			"talents": [null, null, null], "obtained_at": NOW}
+	_main = load(MAIN).instantiate()
+	_main.player = PlayerState.from_dict(data)
+	_main.clock = func() -> int: return NOW
+	_main.quit_app = func() -> void: pass
+	var frame := Control.new()
+	frame.size = Vector2(360, 640)
+	add_child_autofree(frame)
+	frame.add_child(_main)
+	await wait_process_frames(3)
+
+
+func _back() -> void:
+	_main.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+
+
+func test_home_opens_the_list_and_back_goes_up_one_step() -> void:
+	_main.get_home().get_book_button().pressed.emit()
+	var book: BookScreen = _main.get_book()
+	assert_true(book.visible)
+	assert_eq(book.get_chapter(), "")
+	book.get_chapter_button("fight").pressed.emit()
+	assert_eq(book.get_chapter(), "fight")
+	_back()
+	assert_true(book.visible)
+	assert_eq(book.get_chapter(), "")
+	_back()
+	assert_false(book.visible)
+	assert_true(_main.is_home_shown())
+
+
+func test_the_settings_open_it_too() -> void:
+	var home: HomeScreen = _main.get_home()
+	home.get_settings_button().pressed.emit()
+	home.get_settings_book_button().pressed.emit()
+	assert_true(_main.get_book().visible)
+	_back()
+	assert_true(home.is_settings_open())
+
+
+func test_arrows_and_swipes_turn_the_pages() -> void:
+	_main.show_book("fight")
+	var book: BookScreen = _main.get_book()
+	await wait_process_frames(2)
+	assert_string_starts_with(book.get_indicator_text(), "1 / ")
+	assert_true(book.get_previous_button().disabled)
+	book.get_next_button().pressed.emit()
+	assert_string_starts_with(book.get_indicator_text(), "2 / ")
+	assert_string_contains(book.get_page_text(), "100")
+	for entry: Array in [[true, 200.0], [false, 60.0]]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = entry[0]
+		event.position = Vector2(entry[1], 100)
+		book.get_page_area().gui_input.emit(event)
+	assert_string_starts_with(book.get_indicator_text(), "3 / ")
+
+
+func test_the_question_mark_of_each_screen_opens_its_chapter() -> void:
+	assert_false(_main.get_help_button().visible, "Home has the book button")
+	var screens := {"team": "placement", "grimoire": "captures", "well": "well", "echo": "echo",
+			"titan": "titan", "campaign": "campaign", "quests": "quests"}
+	for screen: String in screens:
+		if screen == "campaign":
+			_main.show_campaign()
+		elif screen == "quests":
+			_main.show_dailies()
+		else:
+			_main.show_tab(screen)
+		await wait_process_frames(2)
+		var help: Button = _main.get_help_button()
+		assert_true(help.visible, screen)
+		help.pressed.emit()
+		var book: BookScreen = _main.get_book()
+		assert_eq(book.get_chapter(), screens[screen], screen)
+		_back()
+		assert_false(book.visible, "back returns to the screen")
+
+
+func test_no_question_mark_over_a_monster_sheet() -> void:
+	_main.show_tab("grimoire")
+	_main.get_grimoire().open_sheet("ember_fox")
+	await wait_process_frames(2)
+	assert_false(_main.get_help_button().visible)
+
+
+func test_a_locked_chapter_tells_its_condition() -> void:
+	_main.show_book("echo")
+	assert_false(_main.get_book().get_page_text().begins_with("book."))
+	_main.player.add_currency("gold", 1, NOW)
+	assert_eq(_main.get_book().get_indicator_text().get_slice(" / ", 1), "2")
+
+
+func test_it_fits_the_screen() -> void:
+	_main.show_book("lineages")
+	await wait_process_frames(3)
+	var book: BookScreen = _main.get_book()
+	var area := Rect2(_main.global_position, Vector2(360, 640))
+	for button: Button in [book.get_previous_button(), book.get_next_button(),
+			book.get_back_button()]:
+		assert_true(area.encloses(button.get_global_rect()))
+		assert_gte(button.get_global_rect().size.y, 48.0)

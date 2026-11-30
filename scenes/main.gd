@@ -46,6 +46,9 @@ const WELL_TARGET := "well"
 const LEADERBOARD_SCENE := preload("res://scenes/leaderboard/leaderboard_screen.tscn")
 const NAME_SCENE := preload("res://scenes/profile/name_popup.tscn")
 const PROFILE_SCENE := preload("res://scenes/profile/profile_screen.tscn")
+const BOOK_SCENE := preload("res://scenes/book/book_screen.tscn")
+const HELP_SIZE := Vector2(48, 48)
+const HELP_MARGIN := 8.0
 const BOSS_SCENE := preload("res://scenes/boss/boss_screen.tscn")
 ## How often the AFK chest of Home counts the gains again.
 const CHEST_SECONDS := 20.0
@@ -112,6 +115,9 @@ var _leaderboard: LeaderboardScreen
 var _leaderboard_tab := ""
 var _name_popup: NamePopup
 var _profile_screen: ProfileScreen
+var _book: BookScreen
+## The "?" at the top right of the screens that have a chapter in the book.
+var _help := Button.new()
 ## The first screen is up: later visits may offer things.
 var _started := false
 var _dialogue: DialoguePanel
@@ -179,6 +185,8 @@ func _ready() -> void:
 	_nav.tab_selected.connect(show_tab)
 	_home.profile_requested.connect(show_profile)
 	_build_motion()
+	_home.book_requested.connect(show_book)
+	_build_help()
 	_expedition_popup.collect_requested.connect(collect_expeditions)
 	_audio.attach_buttons(self)
 	%UpdatePopup.download_requested.connect(func(url: String) -> void: open_url.call(url))
@@ -437,6 +445,8 @@ func go_back() -> void:
 		%UpdatePopup.dismiss()
 	elif InfoTooltip.close_open():
 		pass
+	elif _book and _book.visible:
+		_book.go_back()
 	elif _name_popup and _name_popup.visible and not _dialogue.visible:
 		_name_popup.close()
 	elif _profile_screen and _profile_screen.visible:
@@ -505,6 +515,26 @@ func show_profile() -> void:
 ## The profile screen, or null before the first visit.
 func get_profile_screen() -> ProfileScreen:
 	return _profile_screen
+
+
+## The Storyteller's Book over the screen shown: its chapters, or `chapter` straight away.
+func show_book(chapter := "") -> void:
+	if _book == null:
+		_book = BOOK_SCENE.instantiate()
+		_book.hide()
+		add_child(_book)
+		_book.setup(DataLoader.new())
+		_audio.attach_buttons(_book)
+	_book.open(player, _campaign.chapters_done(player), chapter)
+
+
+## The book, or null before it is opened.
+func get_book() -> BookScreen:
+	return _book
+
+
+func get_help_button() -> Button:
+	return _help
 
 
 ## The name screen, or null without a profile.
@@ -623,7 +653,7 @@ func _start_tutorial() -> void:
 func _guided_screen() -> String:
 	if _dialogue.visible or _expedition_popup.visible or %UpdatePopup.visible \
 			or (_name_popup and _name_popup.visible) or InfoTooltip.is_open() \
-			or (_profile_screen and _profile_screen.visible):
+			or (_profile_screen and _profile_screen.visible) or (_book and _book.visible):
 		return ""
 	if _fight:
 		return "result" if _fight.get_result_screen().visible else "fight"
@@ -847,6 +877,48 @@ func _build_motion() -> void:
 	var director := MotionDirector.new()
 	add_child(director)
 	director.watch(self)
+
+
+## Above the tabs and the screens opened from them, under the panels.
+func _build_help() -> void:
+	_help.text = "?"
+	_help.theme_type_variation = &"RoundButton"
+	_help.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_help.offset_left = -HELP_SIZE.x - HELP_MARGIN
+	_help.offset_right = -HELP_MARGIN
+	_help.offset_top = HELP_MARGIN
+	_help.offset_bottom = HELP_MARGIN + HELP_SIZE.y
+	_help.pressed.connect(func() -> void: show_book(_help_chapter()))
+	_help.hide()
+	add_child(_help)
+	move_child(_help, _soon.get_index() + 1)
+
+
+## The book chapter of the screen shown, "" for none.
+func _help_chapter() -> String:
+	if _fight or (_placement and _placement.visible):
+		return ""
+	if _campaign_screen and _campaign_screen.visible:
+		return "campaign"
+	if _leaderboard and _leaderboard.visible:
+		return ""
+	if _dailies and _dailies.visible:
+		return "quests"
+	if _team and _team.visible:
+		return "placement"
+	if _grimoire and _grimoire.visible:
+		return "" if _grimoire.is_sheet_open() else "captures"
+	if _well and _well.visible:
+		return "well"
+	if _boss and _boss.visible:
+		return _boss.get_boss_shown()
+	return ""
+
+
+## The "?" follows whatever screen is shown.
+func _process(_delta: float) -> void:
+	if player:
+		_help.visible = _help_chapter() != ""
 
 
 ## The chest offers the gains, or says there are none.

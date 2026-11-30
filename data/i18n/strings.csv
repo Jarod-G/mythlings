@@ -15,6 +15,58 @@ affix.veiled_mist.name,Brume voilée
 affix.veiled_mist.description,Le Titan commence avec un bouclier.
 affix.withering_mist.name,Brume flétrissante
 affix.withering_mist.description,Les soins de ton équipe sont réduits.
+book.captures.title,Captures
+book.captures.win,Gagner un combat de campagne donne une chance de capturer les monstres du niveau.
+book.captures.thread,"Le Fil du Destin garantit la capture. Victoires au plus : commun %d, rare %d, épique %d, légendaire %d."
+book.captures.guardians,Les légendaires ne se capturent que chez les Gardiens. Un doublon donne des fragments.
+book.campaign.title,Campagne
+book.campaign.levels,"La campagne avance niveau après niveau. Chaque région compte %d niveaux."
+book.campaign.stars,"Jusqu'à 3 étoiles : 3 sans aucun KO, 2 avec au plus %d KO."
+book.campaign.sweep,"Un niveau à 3 étoiles se balaie sans combattre, %d fois par jour."
+book.currencies.title,Monnaies
+book.echo.title,Écho
+book.echo.boss,Chaque jour un boss différent. Votre score est le total des dégâts.
+book.echo.attempts,"Vous avez %d essais par jour. Seul le meilleur compte au classement."
+book.elements.title,Éléments
+book.elements.intro,"Un élément fort inflige %d %% de dégâts en plus, un élément faible %d %% en moins."
+book.elements.light_mist,Lumière et Brume sont fortes l'une contre l'autre et neutres contre le reste.
+book.expeditions.title,Expéditions
+book.expeditions.bench,Les monstres hors de l'équipe partent en expédition. Ouvrez le coffre de l'accueil.
+book.expeditions.gains,"Chacun rapporte par heure %d XP et %d or, et une essence toutes les %d heures."
+book.expeditions.limit,"Les gains s'arrêtent après %d heures d'absence."
+book.fight.title,Combat
+book.fight.auto,Les combats se jouent seuls. Votre rôle : choisir l'équipe et la placer.
+book.fight.energy,"Une attaque donne %d d'énergie, un coup reçu %d. L'ultime part à %d."
+book.fight.ultimate,"L'ultime est la compétence la plus forte. Après elle, l'énergie repart de zéro."
+book.fight.orders,"Avant le combat, un ordre choisit la cible d'un monstre et le moment de son ultime."
+book.fight.time,"Un combat dure au plus %d secondes."
+book.goal.title,But du jeu
+book.goal.story,Vous êtes le Conteur. La Brume efface les mythes : ramenez-les.
+book.goal.collect,"Capturez des créatures mythiques et remplissez le Grimoire."
+book.goal.grow,"Renforcez votre équipe pour avancer dans la campagne et grimper les classements."
+book.lineages.title,Lignées
+book.lineages.intro,"Réunir des monstres d'une même lignée active un bonus."
+book.placement.title,Placement
+book.placement.grid,"Placez %d monstres sur une grille de %d lignes et %d colonnes."
+book.placement.rows,La ligne avant reçoit les coups. Mettez-y les plus solides.
+book.placement.back,"Un monstre derrière est protégé tant qu'un allié se tient devant lui. Les Traqueurs le visent quand même."
+book.progression.title,Progression
+book.progression.level,"Un niveau coûte de l'or et de l'XP. Il ajoute %d %% de PV, d'ATQ et de DÉF."
+book.progression.cap,"Niveau maximum : %d au départ, +%d par semaine, et jamais plus que votre rang de Conteur +%d."
+book.progression.stars,"L'éveil monte jusqu'à %d étoiles, pour +%d %% de PV, d'ATQ et de DÉF."
+book.progression.relics,"%d emplacements de reliques par monstre. En forger une coûte %d or."
+book.progression.talents,"Les talents s'ouvrent aux niveaux %d, %d et %d : un choix sur trois à chaque fois."
+book.quests.title,Quêtes
+book.quests.daily,"%d quêtes chaque jour. Réclamez leurs récompenses avant le lendemain."
+book.roles.title,Rôles
+book.roles.intro,Chaque monstre a un rôle qui dit comment il combat.
+book.titan.title,Titan
+book.titan.boss,Chaque semaine un Titan à plusieurs phases. Infligez le plus de dégâts possible.
+book.titan.attempts,"%d essais gagnés par jour, %d en réserve au plus."
+book.titan.rewards,Les paliers de dégâts et le rang de la semaine donnent des récompenses.
+book.well.title,Puits de l'Oubli
+book.well.floors,"%d étages à descendre. Chacun est une énigme : le même placement donne le même combat."
+book.well.guardians,"Tous les %d étages, un Gardien : une récompense et une chance de capturer son légendaire."
 element.flame.name,Flamme
 element.tide.name,Marée
 element.sylve.name,Sylve
@@ -232,6 +284,8 @@ ui.boss.fight_echo,Affronter l'Écho
 ui.boss.fight_titan,Affronter le Titan
 ui.boss.locked_chapter,Terminez le chapitre %d
 ui.boss.rank_reward,Récompense du Titan : rang %d / %d · +%d écailles · +%d éclats de Brume
+ui.book.chapters,Chapitres
+ui.book.title,Livre du Conteur
 ui.campaign.back,Retour
 ui.campaign.captures,Monstres à capturer
 ui.campaign.enemy_level,Ennemis de niveau %d
@@ -310,6 +364,7 @@ ui.grimoire.strong,Fort contre : %s
 ui.grimoire.ultimate_cost,Coût : %d d'énergie
 ui.grimoire.unknown_name,???
 ui.grimoire.weak,Faible contre : %s
+ui.home.book,Livre
 ui.home.play,Jouer
 ui.home.settings,Réglages
 ui.home.close,Fermer
