@@ -22,6 +22,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `combat/type_chart.gd` | `TypeChart` | Element matchups and multipliers. |
 | `combat/combat_orders.gd` | `CombatOrders` | Pre-combat orders: target priority, ultimate timing. |
 | `combat/skill_effects.gd` | `SkillEffects` | Loads `skill_effects.csv` (damage, heal, shield, stun, taunt, drain). |
+| `combat/skill_info.gd` | `SkillInfo` | What a skill card shows: kind, target, energy cost and effect numbers. |
 | `combat/lineages.gd` | `Lineages` | Lineage synergy bonuses at 2 and 4, from `lineages.csv`. |
 | `combat/boss_rules.gd` | `BossRules` | Titan phases and weekly Mist affixes (C1 version 4). |
 | `combat/hidden_links.gd` | `HiddenLinks` | Pairs of the same myth, active when adjacent; their start shield. |
@@ -127,7 +128,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/fight/fight_screen` | One fight end to end: `CombatEngine` on a C1 input → replay → result; replays the same input. `fight_demo` runs it with real data. |
 | `scenes/result/result_screen` | Victory, defeat or time up from the C1 `end` event on a ribbon (`result_banner`), the gains (`reward_list`, `star_row`) or a defeat hint; one main button (next level or floor, else Continue) over replay, team and map or home. |
 | `scenes/style_guide/` | Preview of the visual style. |
-| `ui/components/` | `header_banner`, `label_value_row`, `wind_label`, `ui_icons`, `currency_chip`, `badge`, `section_header` (UI kit, `docs/UI.md`), `glossary` terms, `info_button`, `side_scroll` (sideways drag with edge fades), `info_tooltip`, `glossary_row` (definitions on a tap), `nav_bar` (six bottom icon tabs, locks and "!" badges), `monster_portrait` (still portrait or silhouette), `long_press_button`, `number_format` (12.4k), `avatars` (the 4 avatar portraits), `boss_stage` (a boss large on its platform), `motion` (squash, pop, hop, breath, sparkles and the reduce motion setting), `motion_director` (gives them to every screen), `monster_placeholder` (shape + icon + colour, HP/energy bars), `monster_effects` (combat shader: flash, dissolve, pulse, Hollow), `element_badge`, `monster_sprites` (sprite strips → SpriteFrames, placeholder fallback). |
+| `ui/components/` | `header_banner`, `label_value_row`, `wind_label`, `ui_icons`, `currency_chip`, `badge`, `section_header` (UI kit, `docs/UI.md`), `glossary` terms, `info_button`, `side_scroll` (sideways drag with edge fades), `info_tooltip`, `glossary_row` (definitions on a tap), `nav_bar` (six bottom icon tabs, locks and "!" badges), `monster_portrait` (still portrait or silhouette), `long_press_button`, `number_format` (12.4k), `avatars` (the 4 avatar portraits), `boss_stage` (a boss large on its platform), `skill_card` (a skill with its kind icon, line and number chips), `motion` (squash, pop, hop, breath, sparkles and the reduce motion setting), `motion_director` (gives them to every screen), `monster_placeholder` (shape + icon + colour, HP/energy bars), `monster_effects` (combat shader: flash, dissolve, pulse, Hollow), `element_badge`, `monster_sprites` (sprite strips → SpriteFrames, placeholder fallback). |
 | `ui/themes/` | Palette (`ui_palette.gd`) and the Godot theme built from it. |
 
 ## Tools (`tools/`, owner: quentin)

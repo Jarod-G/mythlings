@@ -14,14 +14,19 @@ var _panel := PanelContainer.new()
 
 ## Shows the entry of `term` over the screen holding `from`.
 static func show_term(from: Control, term: String) -> InfoTooltip:
+	return show_text(from, from.tr(Glossary.title_key(term)), from.tr(Glossary.text_key(term)))
+
+
+## A title and a text of the caller's, shown the same way.
+static func show_text(from: Control, title: String, text: String) -> InfoTooltip:
 	close_open()
 	var root: Control = from
 	while root.get_parent() is Control:
 		root = root.get_parent()
 	var tooltip := InfoTooltip.new()
 	root.add_child(tooltip)
-	tooltip._title.text = tooltip.tr(Glossary.title_key(term))
-	tooltip._text.text = tooltip.tr(Glossary.text_key(term))
+	tooltip._title.text = title
+	tooltip._text.text = text
 	_open = tooltip
 	return tooltip
 

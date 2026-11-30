@@ -371,6 +371,12 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | --- | --- |
 | Explanations wait behind a tap: Team synergies and glossary under "Synergies"; Grimoire region completion under "Régions"; sheet stats are cells that open their definition, the lineage shows its button only, the Thread of Fate its count (and "Seulement chez les Gardiens"); quests show name, count and reward chips. Short row captions "Avant" / "Arrière"; no bench hint. | #265 |
 
+## Skill cards
+
+| Decision | Source |
+| --- | --- |
+| Chips: effect numbers (damage, heal, shield as % of ATK; stun and taunt seconds; energy drained), target, and the energy of an ultimate; no cooldown exists. The Book gets a "Compétences" chapter (passive, ultimate, attack). | #306 |
+
 ## Element icons
 
 | Decision | Source |

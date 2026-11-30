@@ -15,6 +15,7 @@ var _name := Label.new()
 var _portrait := MonsterPortrait.new()
 var _level := Label.new()
 var _stats := Label.new()
+var _skills := VBoxContainer.new()
 var _toggle := Button.new()
 var _details := Button.new()
 var _close := Button.new()
@@ -41,6 +42,8 @@ func _init() -> void:
 	box.add_child(_portrait)
 	box.add_child(_level)
 	box.add_child(_stats)
+	_skills.add_theme_constant_override("separation", 4)
+	box.add_child(_skills)
 	for label: Label in [_name, _level, _stats]:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -59,7 +62,9 @@ func _ready() -> void:
 
 
 ## `stats` is the monster as it fights now; a bench monster cannot join a `full` team.
-func show_monster(stats: MonsterDef, level: int, in_team: bool, full: bool) -> void:
+func show_monster(stats: MonsterDef, level: int, in_team: bool, full: bool,
+		skills: SkillInfo) -> void:
+	_show_skills(stats, skills)
 	_monster_id = stats.id
 	_name.text = tr("monster.%s.name" % stats.id)
 	_portrait.show_monster(stats.id, stats.element, true)
@@ -69,6 +74,24 @@ func show_monster(stats: MonsterDef, level: int, in_team: bool, full: bool) -> v
 	_toggle.text = tr("ui.team.remove" if in_team else "ui.team.equip")
 	_toggle.disabled = full and not in_team
 	show()
+
+
+func get_skill_cards() -> Array:
+	return _skills.get_children()
+
+
+## Its passive and ultimate: icon and name, the rest on a tap.
+func _show_skills(monster: MonsterDef, skills: SkillInfo) -> void:
+	for card in _skills.get_children():
+		_skills.remove_child(card)
+		card.queue_free()
+	for skill_id: String in [monster.passive_id, monster.ultimate_id]:
+		if skill_id == "":
+			continue
+		var card := SkillCard.new()
+		_skills.add_child(card)
+		card.show_skill(skill_id, skills.describe(skill_id), true)
+
 
 
 func get_monster_id() -> String:

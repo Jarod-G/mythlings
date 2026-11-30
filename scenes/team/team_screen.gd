@@ -37,6 +37,7 @@ var _sort_button := OptionButton.new()
 var _filter_button := OptionButton.new()
 var _glossary := GlossaryRow.new()
 var _insight: TeamInsight
+var _skill_info: SkillInfo
 var _panel := TeamPanel.new()
 var _synergies := Label.new()
 ## Opens `_details`: what the team brings and its glossary buttons.
@@ -90,6 +91,7 @@ func setup(loader: DataLoader) -> void:
 		tables[table] = loader.load_table(table)
 	_power = TeamPower.new(loader, tables)
 	_insight = TeamInsight.load_from(loader)
+	_skill_info = SkillInfo.load_from(loader)
 
 
 ## Shows the team of `state` and the monsters it owns.
@@ -142,7 +144,8 @@ func tap_cell(cell: Vector2i) -> void:
 func open_panel(monster_id: String) -> void:
 	var team := _state.get_team()
 	_panel.show_monster(_insight.stats(_state, monster_id), _state.get_monster(monster_id)["level"],
-			TeamPicks.has(team, monster_id), team.size() >= PlayerState.TEAM_SIZE_MAX)
+			TeamPicks.has(team, monster_id), team.size() >= PlayerState.TEAM_SIZE_MAX,
+			_skill_info)
 	# The card shows whether it is in the team, not whether it was tapped.
 	_refresh()
 

@@ -238,6 +238,7 @@ func test_a_card_opens_its_panel_with_stats() -> void:
 	assert_true(panel.visible)
 	assert_signal_not_emitted(_state, "changed")
 	assert_string_contains(panel.get_stats_text(), "PV ")
+	assert_eq(panel.get_skill_cards().size(), 2)
 	assert_eq(panel.get_toggle_button().text, "Équiper")
 	panel.get_toggle_button().pressed.emit()
 	assert_false(panel.visible)
@@ -309,3 +310,14 @@ func test_synergies_and_terms_wait_behind_their_button() -> void:
 	assert_false(_screen.are_details_shown())
 	_screen.get_synergy_button().button_pressed = true
 	assert_true(_screen.are_details_shown())
+
+
+func test_the_panel_fits_the_screen_with_the_longest_names() -> void:
+	await _open()
+	var screen := Rect2(_main.global_position, Vector2(360, 640))
+	for id: String in OWNED:
+		_screen.open_panel(id)
+		await wait_process_frames(2)
+		var panel := _screen.get_panel()
+		assert_true(screen.encloses(panel.get_close_button().get_global_rect()), id)
+		assert_true(screen.encloses(panel.get_skill_cards()[0].get_global_rect()), id)

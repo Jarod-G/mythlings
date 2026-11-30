@@ -2,14 +2,16 @@ class_name StorytellerBook
 extends RefCounted
 ## The pages of the Storyteller's Book (E10-9): chapters explaining the game, one idea per page.
 ## A page is {key, args (numbers read from the data, for the text of `key`)}, {term} (a glossary
-## entry), {link} (a hidden link the player found) or {locked_mode} (the only page of a mode not
+## entry), {link} (a hidden link the player found), {skill} (a kind of skill) or {locked_mode} (the
+## only page of a mode not
 ## open yet).
 
-const CHAPTERS: Array[String] = ["goal", "fight", "placement", "elements", "roles", "lineages",
+const CHAPTERS: Array[String] = ["goal", "fight", "skills", "placement", "elements", "roles", "lineages",
 		"progression", "campaign", "well", "echo", "titan", "expeditions", "quests", "currencies",
 		"captures"]
 ## Chapters about a mode of `mode_unlocks`, of the same id.
 const MODE_CHAPTERS: Array[String] = ["campaign", "well", "echo", "titan", "expeditions", "quests"]
+const SKILL_KINDS: Array[String] = ["passive", "ultimate", "attack"]
 const ELEMENT_TERMS: Array[String] = ["flame", "tide", "sylve", "rock", "storm", "frost"]
 const ROLE_TERMS: Array[String] = ["guardian", "blade", "arcanist", "support", "binder", "stalker"]
 const LINEAGE_TERMS: Array[String] = ["totem_beast", "colossus", "wandering_spirit", "sylph",
@@ -70,6 +72,9 @@ func pages(chapter: String, state: PlayerState) -> Array[Dictionary]:
 					_value("energy_per_hit_taken"), _value("energy_max")]),
 					_page(chapter, "ultimate"), _page(chapter, "orders"),
 					_page(chapter, "time", [_value("combat_time_limit")])])
+		"skills":
+			for kind in SKILL_KINDS:
+				result.append({"skill": kind})
 		"placement":
 			result.append_array([_page(chapter, "grid", [PlayerState.TEAM_SIZE_MAX,
 					PlayerState.GRID_ROWS, PlayerState.GRID_COLS]), _page(chapter, "rows"),
