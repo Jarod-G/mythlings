@@ -30,7 +30,7 @@ func test_continue_is_the_only_main_button_without_a_next_step() -> void:
 	assert_eq(main.theme_type_variation, &"PrimaryButton")
 	assert_false(_screen.get_home_button().visible, "Continue does what it would")
 	assert_false(_screen.get_next_button().visible)
-	assert_eq(_screen.get_replay_button().text, "Rejouer")
+	assert_eq(_screen.get_replay_button().text, "Revoir")
 	assert_eq(_screen.get_edit_team_button().text, "Équipe")
 	for button: Button in [_screen.get_replay_button(), _screen.get_edit_team_button()]:
 		assert_not_null(button.icon, button.text)

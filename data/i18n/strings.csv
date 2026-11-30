@@ -471,7 +471,7 @@ ui.profile.title,Profil
 ui.profile.updated_hours,Mis à jour il y a %d h
 ui.profile.updated_now,Mis à jour à l'instant
 ui.profile.well,Meilleur étage du Puits : %d
-ui.result.replay,Rejouer
+ui.result.replay,Revoir
 ui.result.home,Accueil
 ui.result.back,Retour
 ui.result.continue,Continuer
