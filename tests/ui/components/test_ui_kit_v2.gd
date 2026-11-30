@@ -102,3 +102,17 @@ func test_card_buttons_keep_dim_and_gold_text_readable() -> void:
 	var normal: StyleBoxFlat = _theme.get_stylebox("normal", "CardButton")
 	for color: Color in [UiPalette.TEXT, UiPalette.TEXT_DIM, UiPalette.GOLD]:
 		assert_gte(_contrast(color, normal.bg_color), 4.5, color.to_html(false))
+
+
+func test_green_is_only_for_confirming_and_toggles_on() -> void:
+	for type: String in ["Button", "CardButton"]:
+		var normal: StyleBoxFlat = _theme.get_stylebox("normal", type)
+		assert_eq(normal.bg_color, UiPalette.PANEL_LIGHT, type)
+		for state: String in ["hover", "pressed"]:
+			var selected: StyleBoxFlat = _theme.get_stylebox(state, type)
+			assert_eq(selected.bg_color, UiPalette.PANEL_LIGHT, "%s %s" % [type, state])
+			assert_eq(selected.border_color, UiPalette.FRAME, "%s %s" % [type, state])
+	var on: StyleBoxFlat = _theme.get_stylebox("pressed", "CheckButton")
+	assert_eq(on.bg_color, UiPalette.CONFIRM)
+	var confirm: StyleBoxFlat = _theme.get_stylebox("normal", "ConfirmButton")
+	assert_eq(confirm.bg_color, UiPalette.CONFIRM)
