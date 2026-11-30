@@ -12,6 +12,7 @@ const IDS: Array[String] = [
 	"currency_awakening_shards", "currency_fragments",
 	"mode_campaign", "mode_well", "mode_echo", "mode_titan", "mode_expeditions", "mode_quests",
 	"nav_team", "nav_grimoire", "nav_adventure",
+	"menu_calendar", "menu_settings",
 	"lock",
 ]
 

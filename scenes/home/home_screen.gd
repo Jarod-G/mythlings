@@ -1,13 +1,15 @@
 class_name HomeScreen
 extends Control
 ## Home (E7-2, E10-3): the idle battle of the team and the chest of the AFK gains (E10-13), under a
-## top bar (name, Storyteller Rank and XP, currencies, a tap defines each), a side menu (daily
-## quests, settings) and the big "Play" button naming the next campaign level. The modes are in the
+## top bar (name, Storyteller Rank and XP, currencies, a tap defines each), a side menu of round
+## buttons (daily quests, calendar, settings) and the big "Play" button naming the next campaign level. The modes are in the
 ## navigation bar. Display only: what is unlocked comes from the core's `UnlockRules`.
 
 signal play_requested
 ## The player tapped the open daily quests button.
 signal quests_requested
+## The player tapped the open calendar button.
+signal calendar_requested
 ## The player wants to change their name.
 signal name_requested
 ## The player tapped the AFK chest.
@@ -19,6 +21,10 @@ const CURRENCIES: Array[String] = ["gold", "scales", "mist_shards"]
 const BAND_COLOR := Color(0, 0, 0, 0.45)
 const TOP_BAND := 112.0
 const BOTTOM_BAND := 104.0
+const ROUND_SIZE := Vector2(56, 56)
+## Width of a side menu entry: a round button over its name.
+const MENU_WIDTH := 72.0
+const NOTICE_SECONDS := 2.5
 const CHEST_RECT := Rect2(-72, -88, 64, 72)  # from the bottom right corner
 
 @onready var _play_button: Button = %PlayButton
@@ -32,7 +38,12 @@ var _xp := ProgressBar.new()
 var _chips := {}  # currency -> CurrencyChip
 var _quests_button := Button.new()
 var _quests_badge := Badge.new()
-var _quests_status := Label.new()
+var _calendar_button := Button.new()
+var _quests_name := Label.new()
+var _quests_status := ""
+var _notice := PanelContainer.new()
+var _notice_label := Label.new()
+var _notice_timer := Timer.new()
 var _stars := Label.new()
 var _quests_locked := true
 var _rules: UnlockRules
@@ -48,9 +59,8 @@ func _ready() -> void:
 	_play_button.pressed.connect(func() -> void: play_requested.emit())
 	_settings_button.pressed.connect(_settings.show)
 	_close_button.pressed.connect(close_settings)
-	_quests_button.pressed.connect(func() -> void:
-		if not _quests_locked:
-			quests_requested.emit())
+	_quests_button.pressed.connect(_on_menu.bind(_quests_button, quests_requested))
+	_calendar_button.pressed.connect(_on_menu.bind(_calendar_button, calendar_requested))
 	%NameButton.pressed.connect(func() -> void: name_requested.emit())
 	_build_settings()
 	_build_scene()
@@ -68,9 +78,15 @@ func setup(rules: UnlockRules) -> void:
 ## What a player of this Storyteller Rank who finished `chapters_done` chapters can open.
 func show_progress(rank: int, chapters_done: int) -> void:
 	_quests_locked = not _rules.is_unlocked("quests", rank, chapters_done)
-	_quests_button.disabled = _quests_locked
-	_quests_status.text = lock_text(_rules, "quests", rank, chapters_done) if _quests_locked else ""
-	_quests_status.visible = _quests_locked
+	_quests_status = lock_text(_rules, "quests", rank, chapters_done) if _quests_locked else ""
+	for button: Button in [_quests_button, _calendar_button]:
+		button.tooltip_text = _quests_status
+	_quests_button.icon = UiIcons.texture("lock" if _quests_locked else "mode_quests", 24)
+	_calendar_button.icon = UiIcons.texture("lock" if _quests_locked else "menu_calendar", 24)
+	# A locked entry shows how far the player is, a tap tells the whole condition.
+	_quests_name.text = "%d/%d" % [rank, _rules.required_rank("quests")] if _quests_locked \
+			else tr("ui.home.quests")
+	_notice.hide()
 	if _quests_locked:
 		_quests_badge.hide()
 
@@ -114,7 +130,20 @@ func has_quests_alert() -> bool:
 
 
 func get_quests_status() -> String:
-	return _quests_status.text
+	return _quests_status
+
+
+func get_quests_name_text() -> String:
+	return _quests_name.text
+
+
+func get_calendar_button() -> Button:
+	return _calendar_button
+
+
+## The message shown beside the side menu, "" when none is.
+func get_notice_text() -> String:
+	return _notice_label.text if _notice.visible else ""
 
 
 func get_rank_text() -> String:
@@ -228,41 +257,76 @@ func _build_top_bar() -> void:
 		chip.set_meta(&"info", info)
 
 
-## The side buttons under the top bar, and the stars of the region over "Play".
+## Round buttons stacked on the left edge under the top bar, and the stars of the region over
+## "Play".
 func _build_menu() -> void:
 	var menu := VBoxContainer.new()
-	menu.set_anchors_preset(PRESET_TOP_RIGHT)
-	menu.grow_horizontal = GROW_DIRECTION_BEGIN
-	menu.offset_left = -16.0
-	menu.offset_right = -16.0
-	menu.offset_top = TOP_BAND + 16.0
+	menu.position = Vector2(8, TOP_BAND + 16.0)
 	menu.add_theme_constant_override("separation", 8)
 	menu.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(menu)
-	_quests_button.text = tr("ui.home.quests")
-	_quests_button.icon = UiIcons.texture("mode_quests", 24)
-	_quests_badge.show_alert()
-	_quests_badge.hide()
-	_quests_badge.set_anchors_preset(PRESET_TOP_LEFT)
-	_quests_badge.position = Vector2(-8, -8)
-	_quests_button.add_child(_quests_badge)
-	_settings_button.reparent(menu, false)
+	_settings_button.get_parent().remove_child(_settings_button)
+	_settings_button.text = ""
+	_settings_button.tooltip_text = tr("ui.home.settings")
+	_settings_button.icon = UiIcons.texture("menu_settings", 24)
+	_menu_entry(menu, _quests_button, _quests_name)
+	var calendar_name := Label.new()
+	calendar_name.text = tr("ui.home.calendar")
+	_menu_entry(menu, _calendar_button, calendar_name)
+	var settings_name := Label.new()
+	settings_name.text = tr("ui.home.settings")
+	_menu_entry(menu, _settings_button, settings_name)
 	_settings_button.owner = self
 	_settings_button.unique_name_in_owner = true
-	for button: Button in [_quests_button, _settings_button]:
-		button.custom_minimum_size = Vector2(128, 48)
-		button.size_flags_horizontal = SIZE_SHRINK_END
-	menu.add_child(_quests_button)
-	_quests_status.theme_type_variation = &"SmallLabel"
-	_quests_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	menu.add_child(_quests_status)
-	menu.move_child(_settings_button, -1)
+	_quests_badge.show_alert()
+	_quests_badge.hide()
+	_quests_badge.set_anchors_preset(PRESET_TOP_RIGHT)
+	_quests_badge.offset_left = -20.0
+	_quests_badge.offset_top = -4.0
+	_quests_button.add_child(_quests_badge)
+	_notice.theme_type_variation = &"Card"
+	_notice.mouse_filter = MOUSE_FILTER_IGNORE
+	_notice.add_child(_notice_label)
+	_notice.hide()
+	add_child(_notice)
+	_notice_timer.one_shot = true
+	_notice_timer.wait_time = NOTICE_SECONDS
+	_notice_timer.timeout.connect(_notice.hide)
+	add_child(_notice_timer)
 	_stars.theme_type_variation = &"SmallLabel"
 	_stars.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_stars.set_anchors_preset(PRESET_BOTTOM_WIDE)
 	_stars.offset_top = -BOTTOM_BAND
 	_stars.offset_bottom = -BOTTOM_BAND + 18.0
 	add_child(_stars)
+
+
+func _menu_entry(menu: VBoxContainer, button: Button, caption: Label) -> void:
+	var entry := VBoxContainer.new()
+	entry.custom_minimum_size.x = MENU_WIDTH
+	entry.add_theme_constant_override("separation", 0)
+	entry.mouse_filter = MOUSE_FILTER_IGNORE
+	menu.add_child(entry)
+	button.theme_type_variation = &"RoundButton"
+	button.custom_minimum_size = ROUND_SIZE
+	button.size_flags_horizontal = SIZE_SHRINK_CENTER
+	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	entry.add_child(button)
+	caption.theme_type_variation = &"SmallLabel"
+	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	entry.add_child(caption)
+
+
+## A locked entry tells its condition beside it; an open one asks for its screen.
+func _on_menu(button: Button, requested: Signal) -> void:
+	if not _quests_locked:
+		requested.emit()
+		return
+	_notice_label.text = _quests_status
+	_notice.show()
+	_notice.reset_size()
+	_notice.global_position = button.global_position + Vector2(button.size.x + 16.0, 8.0)
+	_notice_timer.start()
 
 
 ## The backdrop and its dimmed bands go under everything; the chest under the settings.

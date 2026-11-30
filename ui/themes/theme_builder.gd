@@ -18,6 +18,8 @@ const FONT_SIZE_TITLE := 32
 
 ## Corner radius and borders, in virtual pixels; spacing follows an 8 px grid.
 const RADIUS := 8
+## Half of a 56 px round button.
+const ROUND_RADIUS := 28
 const CHIP_RADIUS := 12
 const BORDER := 2
 ## Depth of a button: its dark lower edge, which a press takes away.
@@ -97,6 +99,7 @@ static func _add_buttons(theme: Theme) -> void:
 	_style_button(theme, "CardButton", UiPalette.PANEL_LIGHT, UiPalette.TEXT)
 	_add_gold_trim(theme, "CardButton")
 	_add_nav_button(theme)
+	_add_round_button(theme)
 
 
 ## A gold trim around a hovered or selected button.
@@ -116,6 +119,18 @@ static func _add_toggle(theme: Theme) -> void:
 		var box: StyleBoxFlat = theme.get_stylebox(state, "Button").duplicate()
 		box.bg_color = UiPalette.CONFIRM
 		theme.set_stylebox(state, "CheckButton", box)
+
+
+## A round icon button of a side menu: a panel with a gold trim.
+static func _add_round_button(theme: Theme) -> void:
+	theme.set_type_variation("RoundButton", "Button")
+	_style_button(theme, "RoundButton", UiPalette.PANEL, UiPalette.TEXT)
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		var box: StyleBoxFlat = theme.get_stylebox(state, "RoundButton")
+		box.set_corner_radius_all(ROUND_RADIUS)
+		box.border_color = UiPalette.FRAME
+		box.set_border_width_all(BORDER)
+		box.set_content_margin_all(8)
 
 
 ## Narrow tab of the navigation bar: small text, and the current tab (pressed) in the main color.
