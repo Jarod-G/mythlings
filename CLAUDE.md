@@ -50,6 +50,12 @@ All agents, English, fewest words possible:
 - Code comments: only where non-obvious.
 Player-facing text stays French in `strings.csv`.
 
+## Session speed (save time and tokens)
+
+- While developing, run only the test file you touch (`-gtest=res://tests/...`); run the full suite **once**, just before the commit.
+- Captures only for stories with a visible change, in **one pass at the end**; none for core-only work.
+- Do not loop on the same failing step: after 2 tries, open the PR as draft or ask.
+
 ## Layout and what each folder may contain
 
 | Folder     | Allowed content |
