@@ -40,7 +40,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `titan/titan.gd` | `Titan` | Titan of the week, Free and Balanced: rotation, affix, attempts, scores, reward tiers and rank rewards, C4 submission. |
 | `titan/ranking.gd` | `Ranking` | The leaderboard order of contract C4. |
 | `echo/echo.gd` | `Echo` | Daily Echo: boss of the game day, rank gate, attempts, 60 s score, essences, C4 submission. |
-| `daily/dailies.gd` | `Dailies` | Daily quest draw, progress from fights, claims, and the login calendar. |
+| `daily/dailies.gd` | `Dailies` | Daily quest draw, progress from fights and claims. |
 | `campaign/campaign.gd` | `Campaign` | Campaign levels, level order, stars, rewards and captures of a win, sweeps. Builds the fight from the saved team and applies it to `PlayerState`. |
 | `well/well.gd` | `Well` | Well floors: rank gate, next floor, fixed seed per floor, Guardian rewards and captures. |
 | `combat/enemy_team.gd` | `EnemyTeam` | Parses an enemy team written in a CSV cell. |
@@ -82,7 +82,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `titan_tiers.csv`, `titan_ranks.csv` | Damage reward tiers and rank rewards of the Titan. |
 | `echo_bosses.csv` | The Daily Echo bosses in rotation order: level, essences per attempt. |
 | `hidden_links.csv` | Hidden link pairs and their shield. |
-| `quests.csv`, `calendar.csv` | Daily quest pool and rewards; the 28 day login calendar. |
+| `quests.csv` | Daily quest pool and rewards. |
 | `starter_team.csv` | The new player's monsters and their cells. |
 | `sim_profiles.csv` | Play profiles and catch-up targets of the economy simulator. |
 | `campaign_levels.csv` | Campaign levels: region, enemy team, capture list, rewards. |
@@ -102,7 +102,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/monster/monster_screen` | Progression of an owned monster (level, awakening), opened from its Grimoire sheet; `relic_panel` and `talent_panel` open over it. All three extend `progression_panel`; every action is a `PlayerState` call. |
 | `scenes/campaign/campaign_screen` | Campaign map, opened by "Play": regions, `level_cell` grid (stars, locks), `level_panel` (captures, sweep, fight). Fights go through `Campaign`. |
 | `scenes/well/well_screen` | Well tab: the 50 floors on one vertical path (`well_step`), Guardian rewards; the current floor goes to placement and `Well.fight`. |
-| `scenes/dailies/dailies_screen` | Today's quests (claim) and the 28-day calendar (`calendar_cell`), opened from the Home card; `open_day` draws and credits through `Dailies`. |
+| `scenes/dailies/dailies_screen` | Today's quests (claim), opened from the Home side menu; `open_day` draws them through `Dailies`. |
 | `scenes/update/update_popup` | "New version" panel of the test builds: download or later. |
 | `scenes/net/http_transport` | `HTTPRequest` calls for `core/net/`. |
 | `scenes/home/home_screen` | Home: top bar (name, rank, XP, currencies), quests and settings buttons, "Play" naming the next level; settings panel with the audio switches; `home_backdrop` (idle battle of the team, seeded, display only) behind it and `afk_chest` (gains waiting). |

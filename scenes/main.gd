@@ -14,8 +14,8 @@ extends Control
 ## once the fight is left (E5-9).
 ## The result of a won level offers the next level and the map (E5-10).
 ##
-## The Home quests card opens the daily quests and calendar (E5-6); opening and resuming the game
-## credits the day's login, with no panel.
+## The Home quests button opens the daily quests (E5-6); opening and resuming the game draws the
+## day's quests, with no panel.
 ##
 ## With a server configured, it signs the player in quietly (E6-1); nothing waits for it.
 ##
@@ -160,7 +160,6 @@ func _ready() -> void:
 	_home.setup(_unlocks)
 	_home.play_requested.connect(play)
 	_home.quests_requested.connect(show_dailies)
-	_home.calendar_requested.connect(show_calendar)
 	_nav.tab_selected.connect(_on_tab_selected)
 	_expedition_popup.collect_requested.connect(collect_expeditions)
 	_audio.attach_buttons(self)
@@ -287,18 +286,12 @@ func show_campaign() -> void:
 	_audio.play_music(&"menu")
 
 
-## The daily quests and calendar, over Home, under the navigation bar.
+## The daily quests, over Home, under the navigation bar.
 func show_dailies() -> void:
 	show_home()
 	_home.hide()
 	_open_day()
 	_dailies.show()
-
-
-## The daily quests screen, scrolled to its calendar.
-func show_calendar() -> void:
-	show_dailies()
-	_dailies.show_calendar_section()
 
 
 ## The leaderboard of `mode`, over the tab `from`, under the navigation bar.
@@ -835,7 +828,7 @@ func _open_boss(boss: String) -> void:
 	_claim_ranks()
 
 
-## Draws the day's quests and credits its login; the screen is built here, hidden.
+## Draws the day's quests; the screen is built here, hidden.
 func _open_day() -> void:
 	if _dailies == null:
 		_dailies = DAILIES_SCENE.instantiate()

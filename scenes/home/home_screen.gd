@@ -2,14 +2,12 @@ class_name HomeScreen
 extends Control
 ## Home (E7-2, E10-3): the idle battle of the team and the chest of the AFK gains (E10-13), under a
 ## top bar (name, Storyteller Rank and XP, currencies, a tap defines each), a side menu of round
-## buttons (daily quests, calendar, settings) and the big "Play" button naming the next campaign level. The modes are in the
+## buttons (daily quests, settings) and the big "Play" button naming the next campaign level. The modes are in the
 ## navigation bar. Display only: what is unlocked comes from the core's `UnlockRules`.
 
 signal play_requested
 ## The player tapped the open daily quests button.
 signal quests_requested
-## The player tapped the open calendar button.
-signal calendar_requested
 ## The player wants to change their name.
 signal name_requested
 ## The player tapped the AFK chest.
@@ -38,7 +36,6 @@ var _xp := ProgressBar.new()
 var _chips := {}  # currency -> CurrencyChip
 var _quests_button := Button.new()
 var _quests_badge := Badge.new()
-var _calendar_button := Button.new()
 var _quests_name := Label.new()
 var _quests_status := ""
 var _notice := PanelContainer.new()
@@ -60,7 +57,6 @@ func _ready() -> void:
 	_settings_button.pressed.connect(_settings.show)
 	_close_button.pressed.connect(close_settings)
 	_quests_button.pressed.connect(_on_menu.bind(_quests_button, quests_requested))
-	_calendar_button.pressed.connect(_on_menu.bind(_calendar_button, calendar_requested))
 	%NameButton.pressed.connect(func() -> void: name_requested.emit())
 	_build_settings()
 	_build_scene()
@@ -79,10 +75,8 @@ func setup(rules: UnlockRules) -> void:
 func show_progress(rank: int, chapters_done: int) -> void:
 	_quests_locked = not _rules.is_unlocked("quests", rank, chapters_done)
 	_quests_status = lock_text(_rules, "quests", rank, chapters_done) if _quests_locked else ""
-	for button: Button in [_quests_button, _calendar_button]:
-		button.tooltip_text = _quests_status
+	_quests_button.tooltip_text = _quests_status
 	_quests_button.icon = UiIcons.texture("lock" if _quests_locked else "mode_quests", 24)
-	_calendar_button.icon = UiIcons.texture("lock" if _quests_locked else "menu_calendar", 24)
 	# A locked entry shows how far the player is, a tap tells the whole condition.
 	_quests_name.text = "%d/%d" % [rank, _rules.required_rank("quests")] if _quests_locked \
 			else tr("ui.home.quests")
@@ -135,10 +129,6 @@ func get_quests_status() -> String:
 
 func get_quests_name_text() -> String:
 	return _quests_name.text
-
-
-func get_calendar_button() -> Button:
-	return _calendar_button
 
 
 ## The message shown beside the side menu, "" when none is.
@@ -270,9 +260,6 @@ func _build_menu() -> void:
 	_settings_button.tooltip_text = tr("ui.home.settings")
 	_settings_button.icon = UiIcons.texture("menu_settings", 24)
 	_menu_entry(menu, _quests_button, _quests_name)
-	var calendar_name := Label.new()
-	calendar_name.text = tr("ui.home.calendar")
-	_menu_entry(menu, _calendar_button, calendar_name)
 	var settings_name := Label.new()
 	settings_name.text = tr("ui.home.settings")
 	_menu_entry(menu, _settings_button, settings_name)

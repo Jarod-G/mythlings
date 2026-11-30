@@ -1,12 +1,11 @@
 class_name Dailies
 extends RefCounted
-## Daily quests and the login calendar (E5-5, GDD §2), open at the Storyteller Rank of
-## `mode_unlocks` "quests". Each game day draws quests from `quests.csv`, at most two per kind and
-## only ones the player's monsters can do. The calendar (`calendar.csv`) moves one step per login
-## day, never goes back and starts over after its last day. Progress lives in PlayerState.
+## Daily quests (E5-5, GDD §2), open at the Storyteller Rank of `mode_unlocks` "quests". Each
+## game day draws quests from `quests.csv`, at most two per kind and only ones the player's
+## monsters can do. Progress lives in PlayerState.
 
-const OWN_TABLES: Array[String] = ["quests", "calendar", "monsters", "skills", "balance",
-		"mode_unlocks", "economy"]
+const OWN_TABLES: Array[String] = ["quests", "monsters", "skills", "balance", "mode_unlocks",
+		"economy"]
 const MODE := "quests"
 const COUNT_ID := "daily_quest_count"
 const KINDS: Array[String] = ["win", "win_element", "win_role", "ultimates", "flawless"]
@@ -16,7 +15,6 @@ var _catalog: MonsterCatalog
 var _unlocks: UnlockRules
 var _leveling: Leveling
 var _quests := {}  # id -> row
-var _calendar: Array[Dictionary] = []  # index = day - 1
 var _count := 0
 
 
@@ -37,11 +35,6 @@ func _init(loader: DataLoader, tables: Dictionary) -> void:
 			loader.errors.append("quests: invalid quest \"%s\"" % row["id"])
 			continue
 		_quests[row["id"]] = row
-	for row: Dictionary in tables.get("calendar", {}).values():
-		if row["day"] != _calendar.size() + 1:
-			loader.errors.append("calendar: expected day %d" % (_calendar.size() + 1))
-			break
-		_calendar.append(row)
 
 
 static func load_from(loader: DataLoader, data_dir: String = DataLoader.DATA_DIR) -> Dailies:
@@ -125,18 +118,6 @@ func claim(state: PlayerState, id: String, now: int) -> PackedStringArray:
 			row["awakening_shards"], row["xp"], _leveling, now):
 		return PackedStringArray(["quest \"%s\" cannot be claimed" % id])
 	return PackedStringArray()
-
-
-## The login of the game day `day`: advances the calendar and pays its step. Returns {day (1 to
-## the calendar length), scales, awakening_shards}, {} when nothing is due.
-func login(state: PlayerState, day: String, now: int) -> Dictionary:
-	if not is_open(state) or _calendar.is_empty():
-		return {}
-	var step: Dictionary = _calendar[state.get_calendar()["days"] % _calendar.size()]
-	if not state.credit_login(day, step["scales"], step["awakening_shards"], now):
-		return {}
-	return {"day": step["day"], "scales": step["scales"],
-			"awakening_shards": step["awakening_shards"]}
 
 
 func _can_do(state: PlayerState, row: Dictionary) -> bool:

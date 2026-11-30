@@ -1,6 +1,5 @@
 extends GutTest
-## E5-5: 5 daily quests drawn for variety, their progress and rewards, and the 28 day login
-## calendar, from Storyteller Rank 3.
+## E5-5: 5 daily quests drawn for variety, their progress and rewards, from Storyteller Rank 3.
 
 const NOW := 1796083200
 ## The game day of NOW.
@@ -87,11 +86,10 @@ func test_a_draw_is_varied_playable_and_seeded() -> void:
 		assert_eq(_progress(again), _progress(state))
 
 
-func test_quests_and_calendar_open_at_rank_three() -> void:
+func test_quests_open_at_rank_three() -> void:
 	var state := _state(2)
 	assert_false(dailies.is_open(state))
 	assert_false(dailies.refresh(state, DAY, Rng.new(1), NOW))
-	assert_eq(dailies.login(state, DAY, NOW), {})
 	assert_true(dailies.is_open(_state(3)))
 
 
@@ -124,27 +122,6 @@ func test_progress_stops_at_the_goal_and_a_quest_is_claimed_once() -> void:
 	assert_gt(dailies.claim(state, "win_sylve", NOW).size(), 0)
 	assert_gt(dailies.claim(state, "win_any", NOW).size(), 0, "not drawn")
 	assert_eq(state.to_dict(), before)
-
-
-# --- calendar -------------------------------------------------------------------------
-
-func test_the_calendar_advances_once_per_login_day_and_never_resets() -> void:
-	var state := _state()
-	var first := dailies.login(state, DAY, NOW)
-	assert_eq(first["day"], 1)
-	assert_eq(state.get_currency("scales"), first["scales"])
-	assert_eq(dailies.login(state, DAY, NOW), {})
-	assert_eq(dailies.login(state, "2020-01-01", NOW), {}, "clock set back")
-	assert_eq(dailies.login(state, "2027-03-01", NOW)["day"], 2, "a long absence loses nothing")
-	assert_eq(state.get_calendar(), {"days": 2, "last_login_day": "2027-03-01"})
-
-
-func test_after_day_28_the_calendar_starts_a_new_round() -> void:
-	var data := _state().to_dict()
-	data["calendar"] = {"days": 28, "last_login_day": DAY}
-	var state := PlayerState.from_dict(data)
-	assert_eq(dailies.login(state, NEXT, NOW)["day"], 1)
-	assert_eq(state.get_calendar()["days"], 29)
 
 
 func test_every_quest_has_its_french_text() -> void:

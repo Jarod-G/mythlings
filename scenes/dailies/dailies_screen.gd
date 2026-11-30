@@ -1,11 +1,9 @@
 class_name DailiesScreen
 extends Control
-## Today's quests and the login calendar (E5-6), opened from the Home card. `open_day` does the
-## core's daily work (draw the quests, credit the login); the rest only shows it and claims.
+## Today's quests (E5-6), opened from the Home side menu. `open_day` draws them through the core;
+## the rest only shows them and claims.
 
 signal back_requested
-
-const COLUMNS := 7
 
 ## Current Unix time in seconds, given by the owner.
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
@@ -13,22 +11,15 @@ var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system()
 var seed_source: Callable = func() -> int: return hash([clock.call(), Time.get_ticks_usec()])
 
 var _dailies: Dailies
-var _calendar := {}  # DataLoader "calendar" table, in day order
 var _state: PlayerState
 var _rows := {}  # quest id -> {label: Label, button: Button}
-var _cells: Array[CalendarCell] = []
 
 @onready var _title: Label = %Title
 @onready var _quests: VBoxContainer = %Quests
-@onready var _calendar_title: Label = %CalendarTitle
-@onready var _grid: GridContainer = %Grid
-@onready var _legend: Label = %Legend
 
 
 func _ready() -> void:
 	_title.text = tr("ui.mode.quests")
-	_calendar_title.text = tr("ui.dailies.calendar")
-	_grid.columns = COLUMNS
 	%BackButton.text = tr("ui.campaign.back")
 	%BackButton.pressed.connect(func() -> void: back_requested.emit())
 
@@ -36,34 +27,17 @@ func _ready() -> void:
 ## Call once, in the tree.
 func setup(loader: DataLoader) -> void:
 	_dailies = Dailies.load_from(loader)
-	_calendar = loader.load_table("calendar")
-	for i in _calendar.size():
-		var cell := CalendarCell.new()
-		_grid.add_child(cell)
-		_cells.append(cell)
-	_legend.text = tr("ui.dailies.legend")
 
 
-## Scrolls down to the calendar.
-func show_calendar_section() -> void:
-	var scroll: ScrollContainer = _grid.get_parent().get_parent()
-	# Once the quests above have their size.
-	await get_tree().process_frame
-	scroll.scroll_vertical = int(_calendar_title.position.y)
-
-
-## Draws today's quests and credits today's login, each once a day; nothing before the rank.
+## Draws today's quests, once a day; nothing before the rank.
 func open_day(state: PlayerState) -> void:
 	var now: int = clock.call()
-	var day := GameDay.of(now)
-	_dailies.refresh(state, day, Rng.new(seed_source.call()), now)
-	_dailies.login(state, day, now)
+	_dailies.refresh(state, GameDay.of(now), Rng.new(seed_source.call()), now)
 
 
 func show_state(state: PlayerState) -> void:
 	_state = state
 	_show_quests()
-	_show_calendar()
 
 
 func get_quest_ids() -> Array:
@@ -76,16 +50,6 @@ func get_quest_text(id: String) -> String:
 
 func get_claim_button(id: String) -> Button:
 	return _rows[id]["button"]
-
-
-func get_calendar_size() -> int:
-	return _cells.size()
-
-
-## Days filled in the current round of the calendar.
-func get_days_done() -> int:
-	var days: int = _state.get_calendar()["days"]
-	return 0 if days == 0 else (days - 1) % _cells.size() + 1
 
 
 func _claim(id: String) -> void:
@@ -129,10 +93,3 @@ func _show_quests() -> void:
 		button.pressed.connect(_claim.bind(id))
 		row.add_child(button)
 		_rows[id] = {"label": label, "button": button}
-
-
-func _show_calendar() -> void:
-	var done := get_days_done()
-	var rows := _calendar.values()
-	for i in _cells.size():
-		_cells[i].show_day(rows[i]["day"], rows[i]["awakening_shards"], i < done)

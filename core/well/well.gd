@@ -6,7 +6,7 @@ extends RefCounted
 ## reward) pay it once and roll the capture of their legendary. Progress lives in PlayerState.
 
 ## DataLoader tables the Well needs on top of the engine's.
-const OWN_TABLES: Array[String] = ["well_floors", "capture", "mode_unlocks", "quests", "calendar",
+const OWN_TABLES: Array[String] = ["well_floors", "capture", "mode_unlocks", "quests",
 		"economy", "catchup_wind"]
 const MODE := "well"
 const GUARDIAN_EVERY := 10

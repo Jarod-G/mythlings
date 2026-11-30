@@ -37,7 +37,6 @@ Unlocks: campaign and expeditions from the start; quests at Storyteller Rank 3; 
 - Daily reset at 04:00 Europe/Paris (quests, Echo, daily counters). Weekly reset on Monday at 04:00 Europe/Paris (Titan).
 - 5 quests drawn from a pool that encourages variety ("win 3 fights with a Sylve").
 - Daily Echo: the element changes every day. Kept score = best of the 3 daily attempts (not the sum).
-- 28-day login calendar: only advances when you log in, never resets.
 
 ### Titan of the week
 - 6 Titans in rotation, one Mist affix per week (pool of at least 8 affixes).

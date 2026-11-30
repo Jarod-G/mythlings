@@ -45,24 +45,6 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="CalendarTitle" type="Label" parent="Layout/Scroll/Body"]
-unique_name_in_owner = true
-layout_mode = 2
-horizontal_alignment = 1
-
-[node name="Grid" type="GridContainer" parent="Layout/Scroll/Body"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/h_separation = 4
-theme_override_constants/v_separation = 4
-
-[node name="Legend" type="Label" parent="Layout/Scroll/Body"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"SmallLabel"
-horizontal_alignment = 1
-autowrap_mode = 3
-
 [node name="BackButton" type="Button" parent="Layout"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
