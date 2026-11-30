@@ -348,9 +348,9 @@ func _build_tabs(layout: VBoxContainer) -> void:
 
 ## A tab keeps its whole name: small side margins.
 static func _narrow(button: Button) -> void:
-	var theme: Theme = load("res://ui/themes/main_theme.tres")
+	var shared: Theme = load("res://ui/themes/main_theme.tres")
 	for state: StringName in [&"normal", &"hover", &"pressed", &"disabled"]:
-		var box: StyleBox = theme.get_stylebox(state, &"Button").duplicate()
+		var box: StyleBox = shared.get_stylebox(state, &"Button").duplicate()
 		box.content_margin_left = 2.0
 		box.content_margin_right = 2.0
 		button.add_theme_stylebox_override(state, box)
