@@ -46,6 +46,7 @@ func _ready() -> void:
 	add_child(_backdrop)
 	# Over the plain background, under everything else.
 	move_child(_backdrop, 1)
+	_backdrop.set_reduce_motion(Motion.is_reduced())
 	_enemy_grid.add_sibling(_boss_bar)
 	_boss_bar.get_parent().move_child(_boss_bar, _enemy_grid.get_index())
 	_build_clock()

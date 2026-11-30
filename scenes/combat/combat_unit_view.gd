@@ -18,7 +18,8 @@ const ENERGY_HEIGHT := 4.0
 const SHIELD_HEIGHT := 3.0
 const SHIELD_COLOR := Color("8fd3ff")
 const PLATE_MARGIN := 3.0
-const SHADOW := Color(0, 0, 0, 0.35)
+## Two layers of it make a soft shadow.
+const SHADOW := Color(0, 0, 0, 0.22)
 const STATUS_SIZE := 16.0
 ## The monster dissolves, then the whole unit is gone.
 const KO_SECONDS := 0.6
@@ -175,7 +176,8 @@ func get_status_icons() -> Array:
 func _draw() -> void:
 	var feet := placeholder.position + Vector2(placeholder.size.x / 2.0, 44.0)
 	draw_set_transform(feet, 0.0, Vector2(1.0, 0.3))
-	draw_circle(Vector2.ZERO, 22.0, SHADOW)
+	draw_circle(Vector2.ZERO, 26.0, SHADOW)
+	draw_circle(Vector2.ZERO, 19.0, SHADOW)
 	draw_set_transform(Vector2.ZERO)
 	var hp: Control = placeholder.get_node("HpBar")
 	var top := placeholder.position.y + hp.position.y

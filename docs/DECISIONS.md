@@ -284,6 +284,7 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | Decision | Source |
 | --- | --- |
 | Scenery drawn in code per place (the two regions, Well, Echo tinted by the boss element, Titan; forest otherwise), saturation and brightness capped. | #291 |
+| The scenery is a ground seen at 3/4 from above, no horizon or sky: sand, shallows, flagstones with runes and side mist, light vignette, soft shadow under each unit. It stays still with "reduce motion". | Human, #301 |
 | The clock shows the elapsed fight time. The boss bar shows for the single enemy of the Echo and the Titan; notches and "Phase n / 3" for the Titan only. | #291 |
 | Statuses are 16 px icons (name as tooltip), replacing the status text of #183. | #291 |
 

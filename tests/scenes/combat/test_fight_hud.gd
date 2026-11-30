@@ -36,9 +36,9 @@ func test_each_place_has_its_own_muted_scenery() -> void:
 		_replay.set_place(place, "flame")
 		var backdrop := _replay.get_backdrop()
 		var colors := backdrop.colors()
-		assert_does_not_have(seen, colors["low"], place)
-		seen.append(colors["low"])
-		for key: String in ["sky", "low", "far", "near", "ground"]:
+		assert_does_not_have(seen, colors["ground"], place)
+		seen.append(colors["ground"])
+		for key: String in ["ground", "shade", "light", "detail", "mist"]:
 			assert_lte(colors[key].v, FightBackdrop.MAX_VALUE + 0.01, "%s %s" % [place, key])
 			assert_lte(colors[key].s, 0.75, "%s %s" % [place, key])
 		await wait_process_frames(2)
@@ -48,11 +48,27 @@ func test_each_place_has_its_own_muted_scenery() -> void:
 func test_the_echo_takes_the_color_of_the_element() -> void:
 	var backdrop := _replay.get_backdrop()
 	backdrop.set_place("echo", "flame")
-	var flame: Color = backdrop.colors()["low"]
+	var flame: Color = backdrop.colors()["ground"]
 	backdrop.set_place("echo", "tide")
-	assert_ne(backdrop.colors()["low"], flame)
+	assert_ne(backdrop.colors()["ground"], flame)
 	backdrop.set_reduce_motion(true)
 	assert_false(backdrop.is_processing())
+
+
+func test_the_scenery_follows_the_reduce_motion_setting() -> void:
+	var path := Motion.path
+	Motion.path = "user://test_fight_motion.cfg"
+	Motion.set_reduced(true)
+	var still: CombatReplay = load(SCENE).instantiate()
+	add_child_autofree(still)
+	assert_false(still.get_backdrop().is_processing())
+	Motion.set_reduced(false)
+	var moving: CombatReplay = load(SCENE).instantiate()
+	add_child_autofree(moving)
+	assert_true(moving.get_backdrop().is_processing())
+	DirAccess.remove_absolute(Motion.path)
+	Motion.path = path
+	Motion.load_setting()
 
 
 func test_the_clock_follows_the_fight() -> void:
