@@ -100,6 +100,38 @@ const ICONS := {
 }
 
 
+## Element icons (E10-10): a round badge of the element color, a highlight and one 8×8 symbol
+## ("#"), kept at the C2 path for 16 px and suffixed with the size above.
+const ELEMENT_OUTPUT := "res://assets/sprites/icon_element_%s.png"
+const ELEMENT_SIZED_OUTPUT := "res://assets/sprites/icon_element_%s_%d.png"
+## Icon size -> whole scale of the symbol.
+const ELEMENT_SIZES := {16: 1, 24: 2, 32: 3}
+## element -> [badge, symbol, highlight], Endesga 32.
+const ELEMENT_COLORS := {
+	"flame": ["e43b44", "fee761", "f6757a"], "tide": ["0099db", "ead4aa", "c0cbdc"],
+	"sylve": ["63c74d", "193c3e", "ead4aa"], "rock": ["b86f50", "3e2731", "e4a672"],
+	"storm": ["feae34", "3e2731", "fee761"], "frost": ["2ce8f5", "124e89", "c0cbdc"],
+	"light": ["ffffff", "f77622", "fee761"], "mist": ["b55088", "ead4aa", "f6757a"],
+}
+const ELEMENT_SYMBOLS := {
+	"flame": ["...#....", "...##...", "..###.#.", ".####.#.", ".######.", "###..###",
+		"##....##", ".##..##."],
+	"tide": ["...##...", "...##...", "..####..", ".######.", "########", "##.#####",
+		".#..###.", "..####.."],
+	"sylve": [".....###", "...#####", "..####.#", ".####.##", ".###.###", ".##.###.",
+		"..#.##..", ".#......"],
+	"rock": ["........", "...##...", "..####..", "..####..", ".##..##.", ".######.",
+		"########", "########"],
+	"storm": ["....###.", "...###..", "..###...", ".######.", "...###..", "..###...",
+		"..##....", ".#......"],
+	"frost": ["...##...", ".#.##.#.", "..####..", "###..###", "###..###", "..####..",
+		".#.##.#.", "...##..."],
+	"light": ["...##...", ".#....#.", "...##...", "#.####.#", "#.####.#", "...##...",
+		".#....#.", "...##..."],
+	"mist": ["........", ".####...", "......#.", "########", "........", "..######",
+		".#......", "...####."],
+}
+
 func _init() -> void:
 	DirAccess.make_dir_recursive_absolute(OUTPUT.get_base_dir())
 	for id: String in ICONS:
@@ -112,8 +144,38 @@ func _init() -> void:
 		_outline(large)
 		small.save_png(OUTPUT % [id, 16])
 		large.save_png(OUTPUT % [id, 24])
-	print("%d icons written" % ICONS.size())
+	for id: String in ELEMENT_SYMBOLS:
+		for icon_size: int in ELEMENT_SIZES:
+			var path := ELEMENT_OUTPUT % id if icon_size == 16 \
+					else ELEMENT_SIZED_OUTPUT % [id, icon_size]
+			draw_element(id, icon_size).save_png(path)
+	print("%d icons written" % (ICONS.size() + ELEMENT_SYMBOLS.size()))
 	quit()
+
+
+static func draw_element(id: String, icon_size: int) -> Image:
+	var colors: Array = ELEMENT_COLORS[id]
+	var image := Image.create(icon_size, icon_size, false, Image.FORMAT_RGBA8)
+	var middle := Vector2.ONE * icon_size / 2.0
+	var radius := icon_size / 2.0
+	for y in icon_size:
+		for x in icon_size:
+			var from := Vector2(x + 0.5, y + 0.5) - middle
+			if from.length() > radius:
+				continue
+			# The highlight: a short arc near the top left edge.
+			var lit := from.length() > radius - 2.2 and from.length() < radius - 0.8 \
+					and absf(from.angle() + PI * 0.75) < 0.45
+			image.set_pixel(x, y, Color(colors[2] if lit else colors[0]))
+	var scale_by: int = ELEMENT_SIZES[icon_size]
+	var symbol: Array = ELEMENT_SYMBOLS[id]
+	var corner := Vector2i.ONE * ((icon_size - 8 * scale_by) / 2)
+	for y in 8:
+		for x in 8:
+			if (symbol[y] as String)[x] == "#":
+				image.fill_rect(Rect2i(corner + Vector2i(x, y) * scale_by, Vector2i.ONE * scale_by),
+						Color(colors[1]))
+	return image
 
 
 static func draw(mask: Array) -> Image:

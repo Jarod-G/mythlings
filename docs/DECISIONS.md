@@ -294,7 +294,7 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 
 | Decision | Source |
 | --- | --- |
-| Dark fantasy kawaii (`docs/UI.md`): flat rounded boxes replace the Kenney 9-slices (files kept), candle-gold frames; icons are original 12 x 12 masks written at 16 and 24 px; element icons stay. Body font: see #214. | #213 |
+| Dark fantasy kawaii (`docs/UI.md`): flat rounded boxes replace the Kenney 9-slices (files kept), candle-gold frames; icons are original 12 x 12 masks written at 16 and 24 px; element icons are redrawn by #231. Body font: see #214. | #213 |
 
 ## Fonts
 
@@ -342,6 +342,12 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | The orders panel shows above the grid for the selected monster; a tap on an order keeps the monster selected. | #18 |
 | Order details show on a 0.4 s press, which does not change the order; their thresholds are read from `balance.csv`. | #18 |
 | Orders are not part of the placement undo history, and stay on a monster sent back to the bench. | #18 |
+
+## Element icons
+
+| Decision | Source |
+| --- | --- |
+| A flat round badge of the element color, a one-colour symbol and a highlight, no outline, at 16, 24 and 32 px, scaled by whole steps; the frame shapes are gone: the symbol (flame, drop, leaf, mountain, bolt, snowflake, sun, wind lines) tells the element. A silhouette without sprite is a grey disc. | #231 |
 
 ## Sprites
 

@@ -11,7 +11,6 @@ const LARGE := Vector2(96, 96)
 ## Folder the sprite strips are read from (tests point it at fixtures).
 var sprites_dir := MonsterSprites.SPRITES_DIR
 
-var _element := ""
 var _owned := false
 var _badge := ElementBadge.new()
 var _sprite := TextureRect.new()
@@ -29,7 +28,6 @@ func _init() -> void:
 
 
 func show_monster(monster_id: String, element_id: String, owned: bool) -> void:
-	_element = element_id
 	_owned = owned
 	var frames := MonsterSprites.frames_for(monster_id, sprites_dir)
 	var texture: Texture2D = frames.get_frame_texture(&"idle", 0) if frames else null
@@ -62,14 +60,12 @@ static func silhouette_of(texture: Texture2D) -> Texture2D:
 	return ImageTexture.create_from_image(image)
 
 
-## Without a sprite, an unknown monster is its element's frame shape in grey, with a question mark.
+## Without a sprite, an unknown monster is a grey disc with a question mark.
 func _draw() -> void:
 	if _owned or _sprite.visible:
 		return
-	var rect := Rect2(Vector2.ZERO, size).grow(-ElementBadge.BORDER_WIDTH)
-	var shape: String = ElementBadge.SHAPES.get(_element, "square")
-	draw_colored_polygon(ElementBadge.shape_points(shape, rect), SILHOUETTE)
+	var center := size / 2.0
+	draw_circle(center, minf(size.x, size.y) / 2.0 - 2.0, SILHOUETTE)
 	var font := get_theme_default_font()
-	var center := ElementBadge.icon_center(shape, rect)
 	draw_string(font, Vector2(0, center.y + MARK_SIZE * 0.35), "?", HORIZONTAL_ALIGNMENT_CENTER,
 			size.x, MARK_SIZE, UiPalette.BACKGROUND)

@@ -34,5 +34,5 @@ Over a sprite, combat and placement draw the element icon in the bottom left cor
 
 ## Other files
 
-- `icon_element_<element>.png`: 16 × 16 element icons (C2), one per element.
+- `icon_element_<element>.png`: 16 × 16 element icons (C2), one per element, with `_24` and `_32` versions; drawn by `tools/icons/build_icons.gd`.
 - `ui/`: Kenney Pixel UI Pack 9-slices used by the theme (see `assets/LICENSES.md`).
