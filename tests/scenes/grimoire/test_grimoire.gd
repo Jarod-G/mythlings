@@ -89,7 +89,7 @@ func test_a_monster_not_owned_keeps_its_secrets_but_shows_its_thread() -> void:
 	var sheet: MonsterSheet = await _open("tide_sprite")
 	assert_eq(sheet.get_name_text(), "Ondine des Marées")
 	assert_eq(sheet.get_traits_text(), "Marée · Rare\nSylphes · Soutien")
-	assert_eq(sheet.get_stats_text(), "À capturer")
+	assert_eq(sheet.get_stats_text(), "Rencontré, pas encore capturé.")
 	for section: String in MonsterSheet.OWNED_ONLY:
 		assert_false(sheet.is_section_shown(section), section)
 	assert_true(sheet.get_portrait().is_silhouette())
@@ -207,3 +207,25 @@ func test_the_header_fits_the_screen() -> void:
 	var button := _grimoire.get_regions_button().get_global_rect()
 	assert_true(screen.encloses(button))
 	assert_gte(button.size.y, 48.0)
+
+
+func test_a_met_monster_says_where_to_capture_it() -> void:
+	var data := PlayerState.new_game(0).to_dict()
+	data["thread_of_fate"] = {"moss_toad": 3, "lantern_wisp": 1}
+	var grimoire: GrimoireScreen = load("res://scenes/grimoire/grimoire_screen.tscn").instantiate()
+	var frame := Control.new()
+	frame.size = Vector2(360, 640)
+	frame.theme = load("res://ui/themes/main_theme.tres")
+	add_child_autofree(frame)
+	frame.add_child(grimoire)
+	grimoire.setup(DataLoader.new())
+	grimoire.show_state(PlayerState.from_dict(data))
+	assert_eq(grimoire.get_cell_source_text("moss_toad"), "Dunes 1")
+	assert_eq(grimoire.get_cell_source_text("ember_fox"), "", "unknown")
+	grimoire.open_sheet("moss_toad")
+	assert_string_contains(grimoire.get_sheet().get_section_text("stats"), "Rencontré")
+	grimoire.close_sheet()
+	await wait_process_frames(3)
+	var cell := grimoire.get_cell("lantern_wisp")
+	var source: Label = cell.get_meta(&"source")
+	assert_true(cell.get_global_rect().encloses(source.get_global_rect()), "under a long name")

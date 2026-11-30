@@ -1,6 +1,7 @@
 class_name LevelPanel
 extends PanelContainer
-## One campaign level (E5-2): its capturable monsters with their Thread of Fate, its rewards, the
+## One campaign level (E5-2, E12-2): its capturable monsters with their state, chance per win and
+## Thread of Fate, its rewards, the
 ## fight button and, on a 3 star level, the sweep button. Display only: rules come from the core.
 
 signal fight_requested(level_id: String)
@@ -120,7 +121,11 @@ func _show_captures(ids: Array, state: PlayerState) -> void:
 		label.theme_type_variation = &"SmallLabel"
 		label.size_flags_horizontal = SIZE_EXPAND_FILL
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		label.text = "%s\n%s" % [tr("monster.%s.name" % id), tr("ui.campaign.thread")
-				% [state.get_thread_of_fate(id), _capture.guaranteed_at(definition.rarity)]]
+		var status := tr("ui.capture.status.%s" % Grimoire.status(state, id))
+		var thread := tr("ui.campaign.thread") % [state.get_thread_of_fate(id),
+				_capture.guaranteed_at(definition.rarity)]
+		label.text = "%s · %s\n%s\n%s" % [tr("monster.%s.name" % id), status,
+				tr("ui.capture.chance") % NumberFormat.percent(_capture.chance(definition.rarity)),
+				thread]
 		row.add_child(label)
 		_captures[id] = label

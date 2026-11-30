@@ -562,6 +562,15 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | Numbers are exact below 10 000, then rounded to one decimal with k, M, B. | #37 |
 | The sheet shows the description as a subtitle under the name and the Grimoire entry in the body, both only once owned. | #156 |
 
+## Capture clarity
+
+| Decision | Source |
+| --- | --- |
+| "Rencontré" keeps its #E10-5 meaning: not owned, with a Thread of Fate above 0 (a win could have captured it). | #326 |
+| A met cell shows the earliest capture place only (campaign first, else the Well); the sheet lists them all. | #326 |
+| The level panel shows the chance and Thread of Fate of every capturable monster, owned ones too (a duplicate gives fragments). | #326 |
+| On the result, escaped monsters are small "Raté · Fil n/max" chips; a duplicate card is headed "+n fragments" and says "Déjà capturé". | #326 |
+
 ## Team screen
 
 | Decision | Source |

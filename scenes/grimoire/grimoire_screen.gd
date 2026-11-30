@@ -9,7 +9,8 @@ signal book_requested(chapter: String)
 
 
 const COLUMNS := 4
-const CELL_SIZE := Vector2(80, 112)
+## Room for a name on three lines and the capture place of a met monster.
+const CELL_SIZE := Vector2(80, 136)
 const NAME_LINES := 3
 ## Narrow, so that the longest names fit without splitting a word.
 const CELL_MARGIN := 1
@@ -107,8 +108,7 @@ func show_state(state: PlayerState) -> void:
 		owned += int(has)
 		var portrait: MonsterPortrait = _cells[id].get_meta(&"portrait")
 		portrait.show_monster(id, _catalog.get_def(id).element, has)
-		_cells[id].get_meta(&"label").text = tr(MonsterSheet.UNKNOWN_NAME_KEY) \
-				if Grimoire.status(state, id) == Grimoire.UNKNOWN else tr("monster.%s.name" % id)
+		_show_cell_texts(id, Grimoire.status(state, id))
 	_count.text = tr("ui.grimoire.count") % [owned, _cells.size()]
 	_regions.text = " · ".join(PackedStringArray(Array(_info.regions()).map(
 			func(region: String) -> String: return tr("ui.grimoire.completion") % [
@@ -119,6 +119,28 @@ func show_state(state: PlayerState) -> void:
 				_info.element_completion(state, _elements[i])])
 	_apply_filters()
 	close_sheet()
+
+
+## The name under the portrait ("???" while unknown) and, for a met monster, where to capture it.
+func _show_cell_texts(id: String, status: String) -> void:
+	var label: Label = _cells[id].get_meta(&"label")
+	label.text = tr(MonsterSheet.UNKNOWN_NAME_KEY) if status == Grimoire.UNKNOWN \
+			else tr("monster.%s.name" % id)
+	var place := _info.first_source(id) if status == Grimoire.SEEN else {}
+	var source: Label = _cells[id].get_meta(&"source")
+	source.visible = not place.is_empty()
+	if place.is_empty():
+		source.text = ""
+	elif place["region"] == "":
+		source.text = tr("ui.grimoire.cell_source_well") % place["number"]
+	else:
+		source.text = tr("ui.grimoire.cell_source") % [
+				tr("region.%s.short" % place["region"]), place["number"]]
+
+
+## Where a met monster can be captured, "" on the other cells.
+func get_cell_source_text(monster_id: String) -> String:
+	return _cells[monster_id].get_meta(&"source").text
 
 
 ## Opens the sheet of a monster; the arrows go through `sequence`, the cards shown by default.
@@ -265,5 +287,13 @@ func _make_cell(id: String) -> Button:
 	box.add_child(label)
 	cell.set_meta(&"portrait", portrait)
 	cell.set_meta(&"label", label)
+	var source := Label.new()
+	source.theme_type_variation = &"SmallLabel"
+	source.add_theme_color_override("font_color", UiPalette.GOLD)
+	source.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	source.clip_text = true
+	source.hide()
+	box.add_child(source)
+	cell.set_meta(&"source", source)
 	cell.pressed.connect(open_sheet.bind(id))
 	return cell

@@ -1,7 +1,8 @@
 class_name RewardList
 extends VBoxContainer
-## The gains of a fight (E5-11, E10-17): the campaign stars, a grid of icon tiles, a card for each
-## captured monster and the team with its XP bars. They appear one after another with their numbers
+## The gains of a fight (E5-11, E10-17, E12-2): the campaign stars, a grid of icon tiles, a card for each
+## captured monster, a "missed" chip with its Thread of Fate for each one that escaped and the team
+## with its XP bars. They appear one after another with their numbers
 ## counting up and bars filling; a tap shows everything at once. The entries come from
 ## `RewardSummary`.
 
@@ -17,7 +18,7 @@ const PORTRAIT := Vector2(48, 48)
 const CARD_PORTRAIT := Vector2(64, 64)
 ## Entry kinds shown as tiles.
 const TILES: Array[String] = ["floor", "score", "tier", "currency", "essence", "fragments",
-		"storyteller", "thread"]
+		"storyteller"]
 
 ## Playback speed of the fight: the gains come this much faster.
 var speed := 1.0
@@ -25,6 +26,7 @@ var speed := 1.0
 var _catalog := MonsterCatalog.load_from(DataLoader.new())
 var _grid := HFlowContainer.new()
 var _captures := VBoxContainer.new()
+var _misses := HFlowContainer.new()
 var _team := HBoxContainer.new()
 var _items: Array[Control] = []  # in the order of the entries
 var _finishers: Array[Callable] = []  # sets each item's numbers and bars to their end
@@ -38,9 +40,12 @@ func _init() -> void:
 	_grid.add_theme_constant_override(&"h_separation", GAP)
 	_grid.add_theme_constant_override(&"v_separation", GAP)
 	_captures.add_theme_constant_override(&"separation", GAP)
+	_misses.alignment = FlowContainer.ALIGNMENT_CENTER
+	_misses.add_theme_constant_override(&"h_separation", GAP)
+	_misses.add_theme_constant_override(&"v_separation", GAP)
 	_team.alignment = BoxContainer.ALIGNMENT_CENTER
 	_team.add_theme_constant_override(&"separation", GAP)
-	for box: Control in [_grid, _captures, _team]:
+	for box: Control in [_grid, _captures, _misses, _team]:
 		box.mouse_filter = Control.MOUSE_FILTER_PASS
 		box.hide()
 		add_child(box)
@@ -53,7 +58,7 @@ func show_entries(entries: Array) -> void:
 		item.queue_free()
 	_items.clear()
 	_finishers.clear()
-	for box: Control in [_grid, _captures, _team]:
+	for box: Control in [_grid, _captures, _misses, _team]:
 		box.hide()
 	for entry: Dictionary in entries:
 		var kind: String = entry["kind"]
@@ -76,6 +81,9 @@ func show_entries(entries: Array) -> void:
 		elif kind == "capture":
 			item = _capture_card(entry)
 			_add_to(_captures, item)
+		elif kind == "thread":
+			item = _miss_chip(entry)
+			_add_to(_misses, item)
 		elif kind in TILES:
 			var tile := _tile(entry)
 			item = tile[0]
@@ -185,11 +193,6 @@ func _tile(entry: Dictionary) -> Array:
 			caption = tr("ui.reward.storyteller")
 			if entry["rank_up"] > 0:
 				caption = tr("ui.reward.rank_up") % entry["rank"]
-		"thread":
-			_portrait(box, entry["monster_id"], SMALL_PORTRAIT)
-			value.text = "%d/%d" % [entry["thread"], entry["guaranteed_at"]]
-			caption = tr("ui.reward.thread")
-			tile.tooltip_text = _name_of(entry["monster_id"])
 		"floor":
 			value.text = str(entry["value"])
 			caption = tr("ui.reward.floor")
@@ -251,8 +254,23 @@ func _capture_card(entry: Dictionary) -> Control:
 			else tr("ui.reward.duplicate") % entry["fragments"], &"SectionLabel")
 	headline.add_theme_color_override("font_color", UiPalette.GOLD)
 	_label(box, _name_of(definition.id), &"")
-	_label(box, tr("rarity.%s.name" % definition.rarity), &"SmallLabel")
+	var rarity := tr("rarity.%s.name" % definition.rarity)
+	_label(box, rarity if entry["new"]
+			else "%s · %s" % [rarity, tr("ui.reward.duplicate_reason")], &"SmallLabel")
 	return card
+
+
+## A monster that escaped: its portrait and how far its Thread of Fate is.
+func _miss_chip(entry: Dictionary) -> Control:
+	var chip := PanelContainer.new()
+	chip.theme_type_variation = &"Card"
+	chip.tooltip_text = _name_of(entry["monster_id"])
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 4)
+	chip.add_child(row)
+	_portrait(row, entry["monster_id"], SMALL_PORTRAIT)
+	_label(row, tr("ui.reward.missed") % [entry["thread"], entry["guaranteed_at"]], &"SmallLabel")
+	return chip
 
 
 func _column(parent: Control) -> VBoxContainer:

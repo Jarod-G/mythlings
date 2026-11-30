@@ -66,3 +66,18 @@ func test_a_link_is_found_by_owning_both_monsters() -> void:
 	assert_eq(_grimoire.found_links(state, "sun_cobra"),
 			[{"id": "solar_court", "partner": "bennu_phoenix"}] as Array[Dictionary])
 	assert_eq(_grimoire.found_links(state, "bennu_phoenix")[0]["partner"], "sun_cobra")
+
+
+func test_the_first_source_is_the_earliest_campaign_level_then_the_well() -> void:
+	var info := Grimoire.load_from(DataLoader.new())
+	var catalog := MonsterCatalog.load_from(DataLoader.new())
+	for id in catalog.ids():
+		var all := info.sources(id)
+		var first := info.first_source(id)
+		if not all["campaign"].is_empty():
+			var region: String = all["campaign"].keys()[0]
+			assert_eq(first, {"region": region, "number": all["campaign"][region][0]}, id)
+		elif not all["well"].is_empty():
+			assert_eq(first, {"region": "", "number": all["well"][0]}, id)
+		else:
+			assert_eq(first, {}, id)

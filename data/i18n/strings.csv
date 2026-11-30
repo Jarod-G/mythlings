@@ -274,7 +274,9 @@ skill.storm_hare_passive.description,Chaque attaque frappe une seconde fois.
 skill.storm_hare_ultimate.name,Foudre bondissante
 skill.storm_hare_ultimate.description,Frappe très fort un seul ennemi.
 region.amber_dunes.name,Dunes d'Ambre
+region.amber_dunes.short,Dunes
 region.deep_archipelago.name,Archipel Profond
+region.deep_archipelago.short,Archipel
 speaker.storyteller.name,Conteur
 ui.badge.new,Nouveau
 ui.boss.attempts,Essais %d / %d
@@ -289,6 +291,10 @@ ui.boss.rank_reward,Récompense du Titan : rang %d / %d · +%d écailles · +%d 
 ui.boss.weak,Faible
 ui.book.chapters,Chapitres
 ui.book.title,Livre du Conteur
+ui.capture.chance,%s %% par victoire
+ui.capture.status.owned,Capturé
+ui.capture.status.seen,Rencontré
+ui.capture.status.unknown,Inconnu
 ui.campaign.back,Retour
 ui.campaign.captures,Captures
 ui.campaign.enemy_level,Ennemis niv. %d
@@ -301,7 +307,7 @@ ui.campaign.need_team,Équipe de %d requise
 ui.campaign.new_monster,%s capturé !
 ui.campaign.rewards,%d or · %d XP
 ui.campaign.sweep,Balayer (%d / %d)
-ui.campaign.thread,Fil %d / %d
+ui.campaign.thread,Fil du Destin %d / %d
 ui.combat.attack,Attaque
 ui.combat.phase,Phase %d / %d
 ui.combat.skip,Passer
@@ -330,6 +336,9 @@ ui.grimoire.atk,ATQ %s
 ui.grimoire.def,DÉF %s
 ui.grimoire.spd,VIT %s
 ui.grimoire.not_captured,À capturer
+ui.grimoire.seen_not_captured,"Rencontré, pas encore capturé."
+ui.grimoire.cell_source,%s %d
+ui.grimoire.cell_source_well,Puits %d
 ui.grimoire.blank_page,Cette page est encore vierge.
 ui.grimoire.tab.skills,Compétences
 ui.grimoire.tab.stats,Stats
@@ -341,9 +350,9 @@ ui.grimoire.close,Fermer
 ui.grimoire.completion,%s %d %%
 ui.grimoire.filter.all_elements,Tous les éléments
 ui.grimoire.filter.all_states,Tous les états
-ui.grimoire.filter.owned,Capturés
-ui.grimoire.filter.seen,Vus
-ui.grimoire.filter.unknown,Inconnus
+ui.grimoire.filter.owned,Capturé
+ui.grimoire.filter.seen,Rencontré
+ui.grimoire.filter.unknown,Inconnu
 ui.grimoire.link_with,%s (avec %s)
 ui.grimoire.regions,Régions
 ui.grimoire.section.links,Liens découverts
@@ -475,13 +484,14 @@ ui.result.next_level,Niveau suivant : %d
 ui.result.edit_team,Équipe
 ui.reward.best,Record %s
 ui.reward.defeat_hint,"Monte le niveau de ton équipe, puis réessaie."
-ui.reward.duplicate,Doublon : +%d fragments
+ui.reward.duplicate,+%d fragments
+ui.reward.duplicate_reason,Déjà capturé
+ui.reward.missed,Raté · Fil %d/%d
 ui.reward.floor,Étage
 ui.reward.level_up,Niv +1
-ui.reward.new,Nouveau !
+ui.reward.new,Capturé !
 ui.reward.rank_up,Rang %d !
 ui.reward.storyteller,Conteur
-ui.reward.thread,Destin
 ui.reward.tier,Palier
 ui.save.failed,Sauvegarde impossible : vérifiez l'espace libre.
 ui.save.newer_version,"Cette sauvegarde vient d'une version plus récente. Mettez le jeu à jour."

@@ -113,7 +113,7 @@ func test_stars_a_new_capture_and_a_ready_monster_stand_out() -> void:
 	assert_eq(texts[0], "2/3")
 	assert_string_contains(texts[1], "Niv +1")
 	assert_string_contains(texts[1], "+30 XP")
-	assert_string_contains(texts[2], "Nouveau !")
+	assert_string_contains(texts[2], "Capturé !")
 	assert_string_contains(texts[2], tr("monster.moss_toad.name"))
 	var stars: StarRow = list.find_children("*", "StarRow", true, false)[0]
 	assert_eq(stars.earned, 2)
@@ -129,3 +129,17 @@ func test_a_star_just_appearing_draws_cleanly() -> void:
 		stars.progress = progress
 		await wait_process_frames(2)
 	assert_eq(stars.progress, 1.0)
+
+
+func test_a_capture_a_duplicate_and_a_miss_are_told_apart() -> void:
+	var list := RewardList.new()
+	add_child_autofree(list)
+	list.show_entries([{"kind": "capture", "monster_id": "moss_toad", "new": true, "fragments": 0},
+			{"kind": "capture", "monster_id": "ember_fox", "new": false, "fragments": 5},
+			{"kind": "thread", "monster_id": "granite_ram", "thread": 7, "guaranteed_at": 30}])
+	list.finish()
+	var texts := list.get_texts()
+	assert_string_contains(texts[0], "Capturé !")
+	assert_string_contains(texts[1], "+5 fragments")
+	assert_string_contains(texts[1], "Déjà capturé")
+	assert_eq(texts[2], "Raté · Fil 7/30")

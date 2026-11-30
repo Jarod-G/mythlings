@@ -109,7 +109,8 @@ func show_monster(definition: MonsterDef, state: PlayerState) -> void:
 	for stat in STATS:
 		_stat_cells[stat].visible = owned
 	_texts["stats"].visible = not owned
-	_texts["stats"].text = tr("ui.grimoire.not_captured")
+	_texts["stats"].text = tr("ui.grimoire.seen_not_captured"
+			if Grimoire.status(state, definition.id) == Grimoire.SEEN else "ui.grimoire.not_captured")
 	if owned:
 		_show_owned(definition, state)
 	_show_story(definition, state)

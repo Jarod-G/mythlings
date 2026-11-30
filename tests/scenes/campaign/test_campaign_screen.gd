@@ -80,7 +80,10 @@ func test_the_panel_lists_captures_with_their_thread() -> void:
 	_screen.get_cell("dunes_01").pressed.emit()
 	assert_true(_panel().visible)
 	assert_eq(_panel().get_capture_ids(), ["ember_fox", "moss_toad"])
-	assert_string_contains(_panel().get_capture_text("moss_toad"), "Fil 0 /")
+	var text := _panel().get_capture_text("moss_toad")
+	assert_string_contains(text, "10 % par victoire")
+	assert_string_contains(text, "Fil du Destin 0 / 30")
+	assert_string_contains(text, "Inconnu")
 	assert_false(_panel().get_sweep_button().visible)
 
 
