@@ -79,8 +79,10 @@ static func _title_font() -> FontVariation:
 
 
 static func _add_buttons(theme: Theme) -> void:
-	_style_button(theme, "Button", UiPalette.SECONDARY, UiPalette.TEXT, UiPalette.DEEP,
-			UiPalette.DEEP)
+	# A brown inset; green is kept for confirming and for toggles that are on.
+	_style_button(theme, "Button", UiPalette.PANEL_LIGHT, UiPalette.TEXT)
+	_add_gold_trim(theme, "Button")
+	_add_toggle(theme)
 	for kind: Array in [["ConfirmButton", UiPalette.CONFIRM, UiPalette.DEEP],
 			["DangerButton", UiPalette.DANGER, UiPalette.DANGER_EDGE]]:
 		theme.set_type_variation(kind[0], "Button")
@@ -90,10 +92,30 @@ static func _add_buttons(theme: Theme) -> void:
 	_style_button(theme, "PrimaryButton", UiPalette.PRIMARY, UiPalette.PRIMARY_TEXT,
 			UiPalette.PRIMARY_EDGE, UiPalette.PRIMARY_EDGE)
 	_add_ghost_button(theme)
-	# A list row that is a button: dark enough for its dim second line to stay readable.
+	# A list row or card that is a button: dark enough for its dim second line to stay readable.
 	theme.set_type_variation("CardButton", "Button")
-	_style_button(theme, "CardButton", UiPalette.PANEL, UiPalette.TEXT, UiPalette.DEEP)
+	_style_button(theme, "CardButton", UiPalette.PANEL_LIGHT, UiPalette.TEXT)
+	_add_gold_trim(theme, "CardButton")
 	_add_nav_button(theme)
+
+
+## A gold trim around a hovered or selected button.
+static func _add_gold_trim(theme: Theme, type: String) -> void:
+	for state in ["hover", "pressed", "hover_pressed"]:
+		var box: StyleBoxFlat = theme.get_stylebox(state, type).duplicate()
+		var lower := box.border_width_bottom
+		box.border_color = UiPalette.FRAME
+		box.set_border_width_all(BORDER)
+		box.border_width_bottom = maxi(lower, BORDER)
+		theme.set_stylebox(state, type, box)
+
+
+## A switch row: green while on.
+static func _add_toggle(theme: Theme) -> void:
+	for state in ["pressed", "hover_pressed"]:
+		var box: StyleBoxFlat = theme.get_stylebox(state, "Button").duplicate()
+		box.bg_color = UiPalette.CONFIRM
+		theme.set_stylebox(state, "CheckButton", box)
 
 
 ## Narrow tab of the navigation bar: small text, and the current tab (pressed) in the main color.
