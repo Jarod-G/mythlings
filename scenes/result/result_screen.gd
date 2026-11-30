@@ -20,12 +20,15 @@ signal next_requested
 @onready var _hint: Label = %Hint
 
 var _rewards := RewardList.new()
+var _guide_slot := Control.new()
 ## A defeat in a mode with rewards shows the hint.
 var _has_rewards := false
 
 
 func _ready() -> void:
 	_gains.add_child(_rewards)
+	_home_button.add_sibling(_guide_slot)
+	_guide_slot.get_parent().move_child(_guide_slot, _home_button.get_index())
 	_hint.text = tr("ui.reward.defeat_hint")
 	_replay_button.text = tr("ui.result.replay")
 	_replay_button.pressed.connect(func() -> void: replay_requested.emit())
@@ -81,6 +84,11 @@ func set_reward_speed(speed: float) -> void:
 
 func get_rewards() -> RewardList:
 	return _rewards
+
+
+## Empty room above the buttons, for the bubble of the tutorial (it gives it its height).
+func get_guide_slot() -> Control:
+	return _guide_slot
 
 
 func get_hint_text() -> String:

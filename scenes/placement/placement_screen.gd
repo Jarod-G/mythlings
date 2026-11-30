@@ -110,6 +110,11 @@ func get_order_panel() -> OrderPanel:
 	return _orders
 
 
+## The grid, the bench and Confirm: what a first placement uses.
+func get_play_area() -> Array[Control]:
+	return [_front_row, _back_row, _bench_row, _confirm_button]
+
+
 ## Cancels the current selection.
 func deselect() -> void:
 	_selected = -1

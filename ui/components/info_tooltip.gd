@@ -26,6 +26,10 @@ static func show_term(from: Control, term: String) -> InfoTooltip:
 	return tooltip
 
 
+static func is_open() -> bool:
+	return is_instance_valid(_open) and _open.is_inside_tree()
+
+
 ## Closes the open tooltip. False when there was none.
 static func close_open() -> bool:
 	if not is_instance_valid(_open) or not _open.is_inside_tree():
