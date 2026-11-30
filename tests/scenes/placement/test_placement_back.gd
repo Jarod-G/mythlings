@@ -69,7 +69,7 @@ func test_back_from_the_echo_and_the_titan_returns_to_their_tab() -> void:
 		_main.get_boss().get_fight_button(boss).pressed.emit()
 		_press_back(before)
 		assert_true(_main.get_boss().visible, boss)
-		assert_eq(_main.get_nav_bar().get_current(), boss)
+		assert_eq(_main.get_nav_bar().get_current(), "boss")
 
 
 func test_back_leaves_at_once_with_a_monster_selected() -> void:

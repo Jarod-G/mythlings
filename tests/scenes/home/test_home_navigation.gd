@@ -1,5 +1,5 @@
 extends GutTest
-## E7-2, E10-8: bottom bar with 7 tabs, one card per mode, locked modes with their condition.
+## E7-2, E10-8: bottom bar with 5 tabs, one card per mode, locked modes with their condition.
 
 const MAIN := "res://scenes/main.tscn"
 const NOW := 1796083200
@@ -41,11 +41,11 @@ func _back() -> void:
 	_main.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 
 
-func test_six_tabs_at_the_bottom_adventure_raised_in_the_middle() -> void:
+func test_five_tabs_at_the_bottom_adventure_raised_in_the_middle() -> void:
 	await _open()
 	var nav: NavBar = _main.get_nav_bar()
-	assert_eq(NavBar.TABS, ["team", "grimoire", "home", "well", "echo",
-			"titan"] as Array[String])
+	assert_eq(NavBar.TABS, ["team", "grimoire", "home", "well",
+			"boss"] as Array[String])
 	for tab in NavBar.TABS:
 		assert_not_null(_tab(tab).icon, tab)
 		if tab != "home":
@@ -94,8 +94,8 @@ func test_a_new_player_sees_what_is_locked_and_why() -> void:
 	home.get_quests_button().pressed.emit()
 	assert_eq(home.get_notice_text(), "Rang de Conteur 3 : 1/3")
 	assert_signal_not_emitted(home, "quests_requested")
-	var conditions := {"well": "Rang de Conteur 5 : 1/5", "echo": "Rang de Conteur 10 : 1/10",
-			"titan": "Après le chapitre 1 : 0/1"}
+	var conditions := {"well": "Rang de Conteur 5 : 1/5",
+			"boss": "Écho : Rang de Conteur 10 : 1/10\nTitan : Après le chapitre 1 : 0/1"}
 	var nav: NavBar = _main.get_nav_bar()
 	for tab: String in conditions:
 		assert_true(nav.is_locked(tab), tab)
@@ -122,21 +122,20 @@ func test_unlocked_tabs_lose_their_condition() -> void:
 	await _open(10)
 	var nav: NavBar = _main.get_nav_bar()
 	assert_false(nav.is_locked("well"))
-	assert_false(nav.is_locked("echo"))
-	assert_true(nav.is_locked("titan"))
+	assert_false(nav.is_locked("boss"))
 	assert_eq(_main.get_home().get_quests_status(), "")
-	assert_true(nav.has_badge("echo"), "attempts left")
-	_tab("echo").pressed.emit()
-	assert_eq(nav.get_current(), "echo")
-	assert_eq(nav.get_caption(), "Écho")
+	assert_true(nav.has_badge("boss"), "attempts left")
+	_tab("boss").pressed.emit()
+	assert_eq(nav.get_current(), "boss")
+	assert_eq(nav.get_caption(), "Boss")
 	assert_eq(nav.get_notice_text(), "")
 
 
 func test_the_titan_opens_on_its_own() -> void:
 	await _open(1, 1)
-	assert_false(_main.get_nav_bar().is_locked("titan"))
-	assert_true(_main.get_nav_bar().is_locked("echo"))
-	_tab("titan").pressed.emit()
+	assert_false(_main.get_nav_bar().is_locked("boss"))
+	_tab("boss").pressed.emit()
+	_main.get_boss_hub().get_card("titan").pressed.emit()
 	assert_eq(_main.get_boss().get_boss_shown(), "titan")
 	assert_false(_main.get_boss().get_fight_button("echo").visible)
 
@@ -213,7 +212,7 @@ func test_targets_are_big_apart_and_on_screen() -> void:
 	for tab in NavBar.TABS:
 		rects.append(_tab(tab).get_global_rect())
 	var screen := Rect2(_main.global_position, Vector2(360, 640))
-	# The six tabs are packed side by side: apart means not overlapping for them.
+	# The tabs are packed side by side: apart means not overlapping for them.
 	for i in rects.size():
 		assert_gte(rects[i].size.x, 48.0, "target %d" % i)
 		assert_gte(rects[i].size.y, 48.0, "target %d" % i)

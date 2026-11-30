@@ -67,7 +67,7 @@ func _open(online_game := true) -> void:
 
 
 func _from(tab: String) -> LeaderboardScreen:
-	_main.get_nav_bar().get_tab_button(tab).pressed.emit()
+	_main.show_tab(tab)
 	var source: Control = _main.get_boss() if tab == "echo" else _main.get_well()
 	source.get_leaderboard_button().pressed.emit()
 	await wait_process_frames(3)
