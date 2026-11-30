@@ -8,8 +8,9 @@ extends Control
 ## For a player with monsters, "Play" opens the campaign map (E5-2): map, level, placement,
 ## fight, back going the same way up. The Well tab (E5-4) goes to placement and fight the same way;
 ## after a cleared floor, back from the fight returns to the Well.
-## The Echo and Titan tabs (E6-10) go to placement and fight too; after an attempt, back returns
-## to them. The chest of Home offers the expedition gains (E10-16).
+## The Boss tab (E11-1) is a hub opening the Echo and Titan screens (E6-10), which go to placement
+## and fight too; after an attempt, back returns to them, then to the hub.
+## The chest of Home offers the expedition gains (E10-16).
 ## A campaign level not yet won opens with its story lines, and its first win is followed by more
 ## once the fight is left (E5-9).
 ## The result of a won level offers the next level and the map (E5-10).
@@ -105,6 +106,9 @@ var _campaign: Campaign
 var _target := ""
 var _well: WellScreen
 var _boss: BossScreen
+var _boss_hub: BossHub
+## The tab or boss screen shown last, to fade in a new one only.
+var _page := ""
 ## Null until needed, and without a server.
 var _titan_ranks: TitanRanks
 ## Rank rewards paid before the Boss tab was built.
@@ -240,10 +244,13 @@ func show_home() -> void:
 	show_tab("home")
 
 
-## Shows a tab of the navigation bar (any of `NavBar.TABS`).
+## Shows a tab of the navigation bar (any of `NavBar.TABS`), or the screen of a boss
+## (BossScreen.ECHO or TITAN), which belongs to the Boss tab.
 func show_tab(tab: String) -> void:
 	_sheet_from_team = false
-	var changed := tab != _nav.get_current()
+	var changed := tab != _page
+	_page = tab
+	var nav_tab := "boss" if tab in [BossScreen.ECHO, BossScreen.TITAN] else tab
 	_close_fight()
 	if _placement:
 		_placement.hide()
@@ -263,6 +270,10 @@ func show_tab(tab: String) -> void:
 		_open_boss(tab)
 	elif _boss:
 		_boss.hide()
+	if tab == "boss":
+		_open_boss_hub()
+	elif _boss_hub:
+		_boss_hub.hide()
 	if tab == "well":
 		_open_well()
 	elif _well:
@@ -276,12 +287,12 @@ func show_tab(tab: String) -> void:
 		_seen_monsters = player.get_monster_ids()
 	elif _grimoire:
 		_grimoire.hide()
-	_nav.set_current(tab)
+	_nav.set_current(nav_tab)
 	_nav.show()
 	_refresh_badges()
 	if changed and not Motion.is_reduced():
 		_fade_in({"home": _home, "team": _team, "grimoire": _grimoire, "well": _well,
-				"echo": _boss, "titan": _boss}[tab])
+				"boss": _boss_hub, "echo": _boss, "titan": _boss}[tab])
 	_show_update()
 	if tab == "home":
 		_offer_name()
@@ -335,7 +346,7 @@ func show_leaderboard(mode: String, from: String) -> void:
 	show_tab(from)
 	if from == "well":
 		_well.hide()
-	else:
+	elif _boss:
 		_boss.hide()
 	_leaderboard_tab = from
 	if _leaderboard == null:
@@ -399,7 +410,7 @@ func _start_day() -> void:
 
 
 ## Claims the rank rewards of finished Titan weeks, before a new attempt replaces them. The Titan
-## button of the Boss tab waits for the answer.
+## button of the boss screen waits for the answer.
 func _claim_ranks() -> void:
 	if scores == null or _claiming_ranks:
 		return
@@ -479,9 +490,11 @@ func go_back() -> void:
 		_grimoire.go_back()
 		if _sheet_from_team and not _grimoire.is_sheet_open():
 			show_tab("team")
+	elif _boss and _boss.visible:
+		show_tab("boss")
 	elif (_dailies and _dailies.visible) or (_team and _team.visible) \
 			or (_grimoire and _grimoire.visible) or (_well and _well.visible) \
-			or (_boss and _boss.visible):
+			or (_boss_hub and _boss_hub.visible):
 		show_home()
 	elif _home.is_settings_open():
 		_home.close_settings()
@@ -556,7 +569,12 @@ func get_well() -> WellScreen:
 	return _well
 
 
-## The Boss tab, or null before the first visit.
+## The Boss hub, or null before the first visit.
+func get_boss_hub() -> BossHub:
+	return _boss_hub
+
+
+## The Echo and Titan screen, or null before the first visit.
 func get_boss() -> BossScreen:
 	return _boss
 
@@ -856,9 +874,20 @@ func _refresh_progress() -> void:
 	var chapters_done := _campaign.chapters_done(player)
 	_home.show_progress(rank, chapters_done)
 	_show_top_of_home(rank)
-	for mode: String in ["well", BossScreen.ECHO, BossScreen.TITAN]:
-		_nav.set_lock(mode, "" if _unlocks.is_unlocked(mode, rank, chapters_done)
-				else HomeScreen.lock_text(_unlocks, mode, rank, chapters_done))
+	_nav.set_lock("well", "" if _unlocks.is_unlocked("well", rank, chapters_done)
+			else HomeScreen.lock_text(_unlocks, "well", rank, chapters_done))
+	_nav.set_lock("boss", _boss_lock(rank, chapters_done))
+
+
+## The Boss tab opens with its first boss: until then it tells both conditions.
+func _boss_lock(rank: int, chapters_done: int) -> String:
+	var lines := PackedStringArray()
+	for boss: String in [BossScreen.ECHO, BossScreen.TITAN]:
+		if _unlocks.is_unlocked(boss, rank, chapters_done):
+			return ""
+		lines.append(tr("ui.boss.lock_line") % [tr("ui.nav.%s" % boss),
+				HomeScreen.lock_text(_unlocks, boss, rank, chapters_done)])
+	return "\n".join(lines)
 
 
 ## The rank, the currencies and the next campaign level on Home.
@@ -943,10 +972,9 @@ func _refresh_badges() -> void:
 	_home.set_quests_alert(claimable)
 	_nav.set_badge("grimoire", Array(player.get_monster_ids()).any(
 			func(id: String) -> bool: return not id in _seen_monsters))
-	_nav.set_badge(BossScreen.ECHO,
-			_echo.is_open(player) and _echo.attempts_left(player, day) > 0)
-	_nav.set_badge(BossScreen.TITAN,
-			_titan.is_open(player) and _titan.attempts_left(player, day) > 0)
+	_nav.set_badge("boss",
+			(_echo.is_open(player) and _echo.attempts_left(player, day) > 0)
+			or (_titan.is_open(player) and _titan.attempts_left(player, day) > 0))
 
 
 func _has_claimable_quest(day: String) -> bool:
@@ -1052,6 +1080,20 @@ func _open_boss(boss: String) -> void:
 		_boss.show_rewards(_unshown_ranks)
 		_unshown_ranks.clear()
 	_claim_ranks()
+
+
+func _open_boss_hub() -> void:
+	if _boss_hub == null:
+		_boss_hub = BossHub.new()
+		add_child(_boss_hub)
+		move_child(_boss_hub, _soon.get_index())
+		_boss_hub.offset_bottom = _soon.offset_bottom
+		_boss_hub.clock = clock
+		_boss_hub.setup(DataLoader.new())
+		_boss_hub.boss_requested.connect(show_tab)
+		_audio.attach_buttons(_boss_hub)
+	_boss_hub.show_state(player)
+	_boss_hub.show()
 
 
 ## Draws the day's quests; the screen is built here, hidden.
@@ -1251,6 +1293,8 @@ func _leave_level_placement() -> void:
 
 
 func _hide_tabs() -> void:
+	if _boss_hub:
+		_boss_hub.hide()
 	if _leaderboard:
 		_leaderboard.hide()
 	if _boss:

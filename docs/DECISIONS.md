@@ -620,3 +620,10 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | The result screen appears 1 s after the last event, so the final KO stays visible; outcome texts reuse the `ui.combat.result.*` keys. | #17 |
 | "Skip to result" shows on a replay only after that fight was won on the same screen; a new input resets it. Keeping it across sessions belongs to the save (M2). | #17 |
 
+## Boss hub
+
+| Decision | Source |
+| --- | --- |
+| The Boss tab uses the Titan icon; it is locked only while both bosses are, and then tells both conditions. | #317 |
+| A locked boss card is disabled and shows its condition; the Boss badge shows if either boss has an attempt left. | #317 |
+| Tapping the Boss tab on an Echo or Titan screen returns to the hub (no on-screen back button); the hub has no "?" help. | #317 |

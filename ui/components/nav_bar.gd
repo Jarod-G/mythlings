@@ -1,13 +1,13 @@
 class_name NavBar
 extends Control
-## Bottom navigation bar (E7-2, E10-8): six square icon buttons, the adventure one (home) raised,
+## Bottom navigation bar (E7-2, E10-8, E11-1): five square icon buttons, the adventure one (home) raised,
 ## the middle, the current one pressed in with its name under it. A locked tab shows a padlock and
 ## tells its condition on a tap; a red "!" marks something waiting. Display only.
 
 signal tab_selected(tab: String)
 
-const TABS: Array[String] = ["team", "grimoire", "home", "well", "echo", "titan"]
-const ICONS := {"team": "nav_team", "grimoire": "nav_grimoire", "home": "nav_adventure", "well": "mode_well", "echo": "mode_echo", "titan": "mode_titan"}
+const TABS: Array[String] = ["team", "grimoire", "home", "well", "boss"]
+const ICONS := {"team": "nav_team", "grimoire": "nav_grimoire", "home": "nav_adventure", "well": "mode_well", "boss": "mode_titan"}
 const CENTRE := "home"
 const TAB_SIZE := Vector2(48, 56)
 const CENTRE_SIZE := Vector2(56, 64)
