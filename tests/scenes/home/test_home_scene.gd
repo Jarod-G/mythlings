@@ -109,3 +109,21 @@ func test_the_loop_is_deterministic_and_drops_coins() -> void:
 		assert_true(dropped)
 		runs.append(scene.snapshot())
 	assert_eq(runs[0], runs[1])
+
+
+func test_the_team_stands_on_the_path() -> void:
+	var scene := _backdrop()
+	var feet := scene.get_team_feet()
+	assert_eq(feet.size(), TEAM.size())
+	for foot in feet:
+		assert_lt(absf(foot.y - HomeScenery.path_y(scene.size, foot.x)), HomeScenery.PATH_HALF)
+
+
+func test_the_path_runs_between_the_top_bar_and_the_play_button() -> void:
+	var scene := _backdrop()
+	var origin := scene.global_position.y
+	var play: float = _main.get_play_button().get_global_rect().position.y
+	for x in range(0, int(scene.size.x) + 1, 20):
+		var middle := origin + HomeScenery.path_y(scene.size, x)
+		assert_gt(middle - HomeScenery.PATH_HALF, _main.global_position.y + 640.0 * 0.4)
+		assert_lt(middle + HomeScenery.PATH_HALF, play)
