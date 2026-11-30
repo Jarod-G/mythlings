@@ -2,7 +2,8 @@ class_name LongPressButton
 extends Button
 ## A button whose detail shows when it is held (GDD §8: details on long press). A hold emits
 ## `long_pressed` and no `tapped`; a short press emits `tapped`. While held it fills from left to
-## right (E10-19), so that the player sees the hold counting. Display only.
+## right (E10-19), so that the player sees the hold counting: amber on a dark button, dark brown
+## on a light one, under a light outlined label (E10-27). Display only.
 
 signal tapped
 signal long_pressed
@@ -11,8 +12,14 @@ const LONG_PRESS_SECONDS := 0.4
 ## Share of the fill lost per second once released.
 const DRAIN_PER_SECOND := 6.0
 const FLASH_SECONDS := 0.2
-## Over the button's own colour, so that the filled part is a lighter shade of it.
-const FILL := Color(1, 1, 1, 0.18)
+## The two fills; each button takes the one standing out more from its own color.
+const FILLS: Array[Color] = [UiPalette.PRIMARY, UiPalette.PRIMARY_EDGE]
+## The boxes a held button can show.
+const BOXES: Array[String] = ["normal", "hover", "pressed", "hover_pressed"]
+## The label colors overridden while it fills, to stay readable on both parts.
+const TEXT_STATES: Array[String] = ["font_color", "font_hover_color", "font_pressed_color",
+		"font_hover_pressed_color"]
+const TEXT_OUTLINE := 4
 const FLASH := Color(1, 1, 1, 0.5)
 
 var _timer := Timer.new()
@@ -20,6 +27,7 @@ var _held := false  # the current press already was a long press
 var _fill := 0.0
 var _flash := 0.0  # seconds left
 var _box := StyleBoxFlat.new()
+var _hold_box: HoldFillBox  # the style while filling, else null
 
 
 func _init() -> void:
@@ -46,30 +54,74 @@ func is_flashing() -> bool:
 	return _flash > 0.0
 
 
+## The fill of a button of color `button_color`.
+static func fill_for(button_color: Color) -> Color:
+	return FILLS[0] if contrast(FILLS[0], button_color) > contrast(FILLS[1], button_color) \
+			else FILLS[1]
+
+
+## The WCAG contrast ratio of two opaque colors, 1 to 21.
+static func contrast(a: Color, b: Color) -> float:
+	var first := a.srgb_to_linear().get_luminance()
+	var second := b.srgb_to_linear().get_luminance()
+	return (maxf(first, second) + 0.05) / (minf(first, second) + 0.05)
+
+
 func _process(delta: float) -> void:
 	if _timer.is_stopped():
 		_fill = move_toward(_fill, 0.0, DRAIN_PER_SECOND * delta)
 	else:
 		_fill = 1.0 - _timer.time_left / LONG_PRESS_SECONDS
 	_flash = maxf(_flash - delta, 0.0)
+	_update_fill()
 	if _timer.is_stopped() and _fill == 0.0 and _flash == 0.0:
 		set_process(false)
 	queue_redraw()
 
 
+## Only the end flash is drawn over the button; the fill is part of its style.
 func _draw() -> void:
-	if _flash == 0.0 and _fill == 0.0:
+	if _flash == 0.0:
 		return
 	var shape := get_theme_stylebox("pressed") as StyleBoxFlat
-	var radius := shape.corner_radius_top_left if shape else 0
-	_box.set_corner_radius_all(radius)
-	var share := 1.0 if _flash > 0.0 else _fill
-	if share < 1.0:
-		# A straight front while filling.
-		_box.corner_radius_top_right = 0
-		_box.corner_radius_bottom_right = 0
-	_box.bg_color = Color(FLASH, FLASH.a * _flash / FLASH_SECONDS) if _flash > 0.0 else FILL
-	draw_style_box(_box, Rect2(0, 0, size.x * share, size.y))
+	_box.set_corner_radius_all(shape.corner_radius_top_left if shape else 0)
+	_box.bg_color = Color(FLASH, FLASH.a * _flash / FLASH_SECONDS)
+	draw_style_box(_box, Rect2(Vector2.ZERO, size))
+
+
+func _start_fill() -> void:
+	_end_fill()
+	var box := get_theme_stylebox("pressed")
+	var flat_box := box as StyleBoxFlat
+	var color := flat_box.bg_color if flat_box else UiPalette.BACKGROUND
+	# A see-through button shows the screen behind it.
+	_hold_box = HoldFillBox.new(box, fill_for(UiPalette.BACKGROUND.blend(color)))
+	for state in BOXES:
+		add_theme_stylebox_override(state, _hold_box)
+	for state in TEXT_STATES:
+		add_theme_color_override(state, UiPalette.TEXT)
+	add_theme_color_override("font_outline_color", UiPalette.OUTLINE)
+	add_theme_constant_override("outline_size", TEXT_OUTLINE)
+
+
+func _update_fill() -> void:
+	if _hold_box == null:
+		return
+	if _fill == 0.0 and _timer.is_stopped():
+		_end_fill()
+	else:
+		_hold_box.share = _fill
+
+
+func _end_fill() -> void:
+	if _hold_box == null:
+		return
+	_hold_box = null
+	for state in BOXES:
+		remove_theme_stylebox_override(state)
+	for state in TEXT_STATES + ["font_outline_color"]:
+		remove_theme_color_override(state)
+	remove_theme_constant_override("outline_size")
 
 
 func _on_down() -> void:
@@ -77,6 +129,7 @@ func _on_down() -> void:
 	if is_inside_tree():
 		_fill = 0.0
 		_flash = 0.0
+		_start_fill()
 		_timer.start()
 		set_process(true)
 
@@ -85,6 +138,7 @@ func _on_held() -> void:
 	_held = true
 	_fill = 0.0
 	_flash = FLASH_SECONDS
+	_end_fill()
 	queue_redraw()
 	long_pressed.emit()
 
