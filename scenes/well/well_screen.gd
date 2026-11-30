@@ -35,6 +35,7 @@ func _ready() -> void:
 	_title.add_sibling(_wind)
 	%LeaderboardButton.text = tr("ui.leaderboard.open")
 	%LeaderboardButton.pressed.connect(func() -> void: leaderboard_requested.emit())
+	%LeaderboardButton.size_flags_horizontal = SIZE_SHRINK_CENTER
 	_fight_button.pressed.connect(func() -> void: fight_requested.emit())
 
 

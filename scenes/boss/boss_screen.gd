@@ -20,6 +20,9 @@ var _titan: Titan
 var _unlocks: UnlockRules
 var _state: PlayerState
 var _cards := {}  # boss -> {"info": Label, "button": Button}
+## The Titan's affix: its name unfolds what it does.
+var _affix_button := Button.new()
+var _affix_text := Label.new()
 ## A rank reward is being claimed: no Titan fight before it is.
 var _claiming := false
 ## The boss shown.
@@ -33,6 +36,17 @@ var _rewards := PackedStringArray()
 func _ready() -> void:
 	%LeaderboardButton.text = tr("ui.leaderboard.open")
 	%LeaderboardButton.pressed.connect(func() -> void: leaderboard_requested.emit())
+	%LeaderboardButton.size_flags_horizontal = SIZE_SHRINK_CENTER
+	_affix_button.toggle_mode = true
+	_affix_button.custom_minimum_size = Vector2(0, 48)
+	_affix_button.size_flags_horizontal = SIZE_SHRINK_CENTER
+	_affix_button.toggled.connect(func(on: bool) -> void: _affix_text.visible = on)
+	_affix_text.theme_type_variation = &"SmallLabel"
+	_affix_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_affix_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_affix_text.hide()
+	%TitanButton.add_sibling(_affix_button)
+	_affix_button.add_sibling(_affix_text)
 	_cards = {ECHO: {"info": %EchoInfo, "button": %EchoButton},
 			TITAN: {"info": %TitanInfo, "button": %TitanButton}}
 	for boss: String in _cards:
@@ -48,11 +62,33 @@ func show_boss(boss: String) -> void:
 	for other: String in _cards:
 		_cards[other]["info"].visible = other == boss
 		_cards[other]["button"].visible = other == boss
+	_show_affix()
 	_show_rewards_label()
 
 
 func get_boss_shown() -> String:
 	return _shown
+
+
+## The affix of the week, on the open Titan card only.
+func _show_affix() -> void:
+	var shown := _shown == TITAN and _state != null and _titan.is_open(_state)
+	_affix_button.visible = shown
+	if not shown:
+		_affix_button.button_pressed = false
+		return
+	var affix: String = _titan.of_day(GameDay.of(clock.call()))["affix"]
+	_affix_button.text = tr("affix.%s.name" % affix)
+	_affix_text.text = tr("affix.%s.description" % affix)
+
+
+func get_affix_button() -> Button:
+	return _affix_button
+
+
+## What the affix does, "" while it is folded.
+func get_affix_text() -> String:
+	return _affix_text.text if _affix_text.visible else ""
 
 
 ## The rank rewards belong to the Titan.
@@ -77,6 +113,7 @@ func show_state(state: PlayerState) -> void:
 	_show_card(TITAN, _titan_text(day), not _claiming and _titan.is_open(state)
 			and _titan.attempts_left(state, day) > 0 and complete)
 	%Rewards.text = "\n".join(_rewards)
+	_show_affix()
 	_show_rewards_label()
 	_hint.text = "" if complete else (tr("ui.well.need_team")
 			% CombatLogValidator.PLAYER_TEAM_SIZE)
@@ -171,8 +208,6 @@ func _titan_text(day: String) -> String:
 		return "\n".join(lines)
 	var week := _titan.of_day(day)
 	lines.append(tr("monster.%s.name" % week["boss_id"]))
-	lines.append("%s : %s" % [tr("affix.%s.name" % week["affix"]),
-			tr("affix.%s.description" % week["affix"])])
 	lines.append(tr("ui.boss.attempts") % [_titan.attempts_left(_state, day),
 			_titan.attempt_limit()])
 	var progress := _state.get_titan()
