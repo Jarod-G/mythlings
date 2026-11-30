@@ -55,6 +55,43 @@ func test_the_echo_takes_the_color_of_the_element() -> void:
 	assert_false(backdrop.is_processing())
 
 
+func test_each_place_has_its_own_props() -> void:
+	var expected := {
+		"amber_dunes": ["ruin", "skull", "cracked_earth", "cactus", "palm"],
+		"deep_archipelago": ["sandbank", "rock", "coral", "driftwood", "wreck"],
+		"well": ["well_rim", "chain", "rubble", "candles"],
+		"echo": ["crystal", "runic_circle"],
+		"titan": ["ash_crack", "pillar", "fallen_pillar", "glyph"],
+	}
+	for place: String in FightBackdrop.PLACES:
+		for id: String in expected[place]:
+			assert_has(FightProps.ids(place), id, place)
+		for id in FightProps.ids(place):
+			for other: String in FightBackdrop.PLACES:
+				if other != place:
+					assert_does_not_have(FightProps.ids(other), id, "%s only in %s" % [id, place])
+
+
+## Props keep to the sides and the band between the two grids.
+func test_props_leave_the_grids_readable() -> void:
+	for place: String in FightProps.LAYOUT:
+		for prop: Array in FightProps.LAYOUT[place]:
+			var on_a_side: bool = prop[1] <= 0.08 or prop[1] >= 0.9
+			var between: bool = prop[2] >= 0.5 and prop[2] <= 0.63
+			assert_true(on_a_side or between, "%s %s" % [place, prop])
+			if not on_a_side and prop[0] in FightProps.CENTRE_PROPS:
+				assert_between(prop[1], 0.45, 0.55, prop[0])
+
+
+func test_the_echo_crystals_take_the_color_of_the_element() -> void:
+	var backdrop := _replay.get_backdrop()
+	backdrop.set_place("echo", "flame")
+	var flame := backdrop.glow_color()
+	backdrop.set_place("echo", "tide")
+	assert_ne(backdrop.glow_color(), flame)
+	assert_lte(backdrop.glow_color().v, FightBackdrop.MAX_VALUE + 0.01)
+
+
 func test_the_scenery_follows_the_reduce_motion_setting() -> void:
 	var path := Motion.path
 	Motion.path = "user://test_fight_motion.cfg"

@@ -1,7 +1,7 @@
 class_name FightBackdrop
 extends Control
 ## The ground a fight stands on (E10-20), seen from above like the grids and drawn in code like the
-## Home backdrop: one ground per place with slow ambient motion. Muted, dark and low in contrast,
+## Home backdrop: one ground per place with its own props (`FightProps`) and slow ambient motion. Muted, dark and low in contrast,
 ## so that the monsters and the numbers stand out (GDD §8). A picture only; seeded, so it always
 ## looks the same.
 
@@ -15,14 +15,11 @@ const MAX_VALUE := 0.5
 const ECHO_TINT := 0.3
 const MOTES := 18
 const SPOTS := 64
-## A floor tile, wider than tall: the 3/4 view.
-const TILE := Vector2(52, 40)
+## The floor tile of each stone place, wider than tall (the 3/4 view): cobbles, slabs, blocks.
+const TILES := {"well": Vector2(36, 28), "echo": Vector2(72, 54), "titan": Vector2(60, 44)}
 const VIGNETTE_SIZE := 72.0
 const VIGNETTE := Color(0, 0, 0, 0.35)
 const FOREST := "forest"
-## Sandbanks as screen shares, spread between and beside the two grids.
-const SANDBANKS: Array[Vector2] = [Vector2(0.86, 0.1), Vector2(0.1, 0.2), Vector2(0.74, 0.43),
-		Vector2(0.2, 0.55), Vector2(0.93, 0.66), Vector2(0.06, 0.86), Vector2(0.78, 0.93)]
 ## Per place: the ground, its darker and lighter patches, the small things on it, the mist or foam
 ## and the motes.
 const COLORS := {
@@ -35,7 +32,7 @@ const COLORS := {
 			"mote": Color("9fd0dc")},
 	"well": {"ground": Color("25232f"), "shade": Color("15141c"), "light": Color("302d3c"),
 			"detail": Color("5d5880"), "mist": Color("454058"), "mote": Color("a9a4c8")},
-	"echo": {"ground": Color("2a2440"), "shade": Color("181428"), "light": Color("362e50"),
+	"echo": {"ground": Color("1d1932"), "shade": Color("100d1e"), "light": Color("28223e"),
 			"detail": Color("6c5c80"), "mist": Color("4c4268"), "mote": Color("cfc4ee")},
 	"titan": {"ground": Color("34252a"), "shade": Color("1e1418"), "light": Color("422f32"),
 			"detail": Color("80533a"), "mist": Color("593a36"), "mote": Color("e0a070")},
@@ -88,6 +85,13 @@ static func muted(color: Color) -> Color:
 	return Color.from_hsv(color.h, minf(color.s, MAX_SATURATION), minf(color.v, MAX_VALUE))
 
 
+## The color of the Echo crystals and circle: the element's, muted.
+func glow_color() -> Color:
+	if UiPalette.ELEMENTS.has(_element):
+		return muted(UiPalette.element(_element))
+	return colors()["detail"]
+
+
 ## Stops the ambient motion.
 func set_reduce_motion(reduce: bool) -> void:
 	_reduce_motion = reduce
@@ -111,6 +115,9 @@ func _draw() -> void:
 			_draw_stone_floor(tint)
 		_:
 			_draw_forest_floor(tint)
+	FightProps.draw(self, _place, size, tint, glow_color(), _time)
+	if _place in TILES:
+		_draw_mist(tint["mist"])
 	_draw_motes(tint["mote"])
 	_draw_vignette()
 
@@ -130,64 +137,41 @@ func _draw_sand(tint: Dictionary) -> void:
 		row += 1
 	for spot in _slice(14, 18):
 		_draw_stone(spot, tint["shade"], tint["detail"])
-	for spot in _slice(32, 5):
+	for spot in _slice(32, 3):
 		_draw_bone(_at(spot), spot.z * TAU, Color(tint["detail"].lightened(0.15), 0.8))
 	for spot in _slice(37, 10):
 		_draw_tuft(_at(spot), 8.0, tint["shade"].darkened(0.2))
 
 
-## Shallow water over sandbanks: foam breathing around them, shells, moving glints.
+## Open water: darker channels and moving glints; the banks are props.
 func _draw_shallows(tint: Dictionary) -> void:
 	_draw_patches(tint["shade"], tint["ground"].lightened(0.08))
-	for index in SANDBANKS.size():
-		var spot := _spots[14 + index]
-		var at := SANDBANKS[index] * size
-		var radius := 24.0 + spot.z * 30.0
-		var swell := sin(_time * 0.7 + spot.z * TAU) * 2.0
-		_ellipse(at, radius + 9.0 + swell, 0.5, Color(tint["mist"], 0.35))
-		_ellipse(at, radius + 4.0, 0.5, Color(tint["light"], 0.5))
-		_ellipse(at, radius, 0.5, tint["light"])
-		for i in 2:
-			var shell := at + Vector2((i * 2 - 1) * radius * 0.4, (spot.x - 0.5) * radius * 0.3)
-			draw_arc(shell, 3.5, PI, TAU, 8, tint["detail"], 2.0)
-	for spot in _slice(24, 26):
+	for spot in _slice(24, 34):
 		var at := _at(spot)
 		at.x += sin(_time * 0.5 + spot.z * TAU) * 7.0
 		_draw_ripple(at, 22.0, 2.0, Color(tint["mist"], 0.3))
 
 
-## Flagstones with a few runes and mist drifting in from the sides; the Echo spreads rings over
-## them, the Titan has cracked them with embers.
+## Flagstones with a few runes.
 func _draw_stone_floor(tint: Dictionary) -> void:
 	var rng := Rng.new(SCENE_SEED)
+	var tile_size: Vector2 = TILES[_place]
 	var row := 0
 	var y := 0.0
 	while y < size.y:
-		var x := -TILE.x / 2.0 if row % 2 == 1 else 0.0
+		var x := -tile_size.x / 2.0 if row % 2 == 1 else 0.0
 		while x < size.x:
 			var tone: Color = tint["ground"].lerp(tint["light"], rng.next_float())
-			var tile := Rect2(Vector2(x, y), TILE - Vector2(2, 2))
-			draw_rect(Rect2(Vector2(x, y), TILE), tint["shade"])
+			var tile := Rect2(Vector2(x, y), tile_size - Vector2(2, 2))
+			draw_rect(Rect2(Vector2(x, y), tile_size), tint["shade"])
 			draw_rect(tile, tone)
 			draw_rect(Rect2(tile.position, Vector2(tile.size.x, 2)), Color(tint["light"], 0.6))
-			if rng.chance(0.07):
+			if _place != "titan" and rng.chance(0.05):
 				var glow := 0.45 + 0.2 * sin(_time + rng.next_float() * TAU)
 				_draw_rune(tile.get_center(), rng.int_range(0, 2), Color(tint["detail"], glow))
-			x += TILE.x
-		y += TILE.y
+			x += tile_size.x
+		y += tile_size.y
 		row += 1
-	if _place == "echo":
-		var center := Vector2(size.x / 2.0, size.y * 0.27)
-		for i in 3:
-			var share := fposmod(_time / 12.0 + i / 3.0, 1.0)
-			draw_set_transform(center, 0.0, Vector2(1.0, 0.6))
-			draw_arc(Vector2.ZERO, 30.0 + share * 170.0, 0.0, TAU, 48,
-					Color(tint["mote"], 0.16 * (1.0 - share)), 3.0)
-			draw_set_transform(Vector2.ZERO)
-	elif _place == "titan":
-		for spot in _slice(0, 9):
-			_draw_crack(_at(spot), spot.z, tint)
-	_draw_mist(tint["mist"])
 
 
 func _draw_forest_floor(tint: Dictionary) -> void:
@@ -266,15 +250,6 @@ func _draw_rune(center: Vector2, sign_index: int, color: Color) -> void:
 			draw_polyline(PackedVector2Array([Vector2(-8, -8), Vector2(8, -2), Vector2(-8, 3),
 					Vector2(8, 9)]), color, 2.0)
 	draw_set_transform(Vector2.ZERO)
-
-
-## A crack with a dim ember light breathing slowly in it.
-func _draw_crack(from: Vector2, share: float, tint: Dictionary) -> void:
-	var points := PackedVector2Array([from])
-	for i in range(1, 6):
-		points.append(from + Vector2(i * 13.0, (i % 2) * 9.0 + i * (share - 0.5) * 14.0))
-	draw_polyline(points, tint["shade"], 4.0)
-	draw_polyline(points, Color(tint["detail"], 0.5 + 0.2 * sin(_time * 0.9 + share * TAU)), 1.0)
 
 
 func _draw_mist(color: Color) -> void:
