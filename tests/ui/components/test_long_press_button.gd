@@ -9,6 +9,8 @@ func before_each() -> void:
 	_button.size = Vector2(200, 56)
 	add_child_autofree(_button)
 	watch_signals(_button)
+	# A first long frame (alone, the file starts cold) would swallow the timings.
+	await wait_process_frames(2)
 
 
 func test_the_fill_follows_the_hold_time() -> void:
