@@ -68,7 +68,7 @@ func test_a_finished_quest_is_claimed_once() -> void:
 	assert_eq(_state.get_currency("scales"), scales + 10)
 	button = _screen.get_claim_button(id)
 	assert_true(button.disabled)
-	assert_eq(button.text, "Reçu")
+	assert_eq(button.text, "Récupéré")
 
 
 ## Finishes the first `count` quests of the screen.
