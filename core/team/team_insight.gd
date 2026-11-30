@@ -9,6 +9,7 @@ var _talents: Talents
 var _leveling: Leveling
 var _lineages: Lineages
 var _links: HiddenLinks
+var _power: TeamPower
 var _growth := 0.0
 
 
@@ -21,6 +22,10 @@ static func load_from(loader: DataLoader, data_dir: String = DataLoader.DATA_DIR
 	insight._lineages = Lineages.new(loader, loader.load_table("lineages", data_dir))
 	insight._links = HiddenLinks.load_from(loader, data_dir)
 	insight._growth = loader.load_table("balance", data_dir)["stat_growth_per_level"]["value"]
+	var tables := {}
+	for table: String in ["monsters", "skills", "balance", "awakening", "relic_stats"]:
+		tables[table] = loader.load_table(table, data_dir)
+	insight._power = TeamPower.new(loader, tables)
 	return insight
 
 
@@ -29,6 +34,22 @@ func stats(state: PlayerState, monster_id: String) -> MonsterDef:
 	var owned := state.get_monster(monster_id)
 	return _talents.boosted(_upgrades.combat_definition(_catalog.get_def(monster_id), owned,
 			_growth), owned["talents"])
+
+
+## The power of an owned monster alone (C4 `team_power`).
+func power(state: PlayerState, monster_id: String) -> int:
+	return _power.of(state, [{"monster_id": monster_id}])
+
+
+## What the next level adds to the stats an owned monster fights with: {hp, atk, def}.
+func level_gain(state: PlayerState, monster_id: String) -> Dictionary:
+	var now := stats(state, monster_id)
+	var owned := state.get_monster(monster_id)
+	owned["level"] += 1
+	var next := _talents.boosted(_upgrades.combat_definition(_catalog.get_def(monster_id), owned,
+			_growth), owned["talents"])
+	return {"hp": next.hp - now.hp, "atk": next.atk - now.atk, "def": next.def - now.def}
+
 
 
 ## True when a level, a star or a new talent can be paid now, under the level cap the server gave

@@ -1,8 +1,12 @@
 class_name GrimoireScreen
 extends Control
 ## The Grimoire (E7-3): every monster in a grid, grey silhouettes for those not owned, and a sheet
-## on tap; the sheet of an owned monster opens its progression screen (E7-4). The grid shows the
+## on tap; the sheet of an owned monster holds its progression screen (E7-4, E10-23). The grid shows the
 ## completion per region and element and filters by element and by state (E10-5).
+
+## The sheet asked for a chapter of the Book.
+signal book_requested(chapter: String)
+
 
 const COLUMNS := 4
 const CELL_SIZE := Vector2(80, 112)
@@ -20,6 +24,8 @@ var _catalog: MonsterCatalog
 var _state: PlayerState
 var _cells := {}  # monster id -> Button
 var _upgrade_id := ""
+## The monsters the arrows of the sheet go through.
+var _sequence: Array = []
 var _info: Grimoire
 var _regions := Label.new()
 ## Shows the completion per region.
@@ -63,8 +69,12 @@ func _ready() -> void:
 	for status in Grimoire.STATUSES:
 		_status_filter.add_item(tr("ui.grimoire.filter.%s" % status))
 	_sheet.upgrade_requested.connect(open_upgrade)
+	# Closing the sheet with its button closes the progression screen too.
+	_sheet.hidden.connect(func() -> void: _upgrade.hide())
+	_sheet.step_requested.connect(_step)
+	_sheet.book_requested.connect(func(chapter: String) -> void: book_requested.emit(chapter))
 	# The sheet under the progression screen shows the new level and stats at once.
-	_upgrade.upgraded.connect(func() -> void: open_sheet(_upgrade_id))
+	_upgrade.upgraded.connect(func() -> void: _show_sheet(_upgrade_id))
 
 
 ## Builds the grid from `loader`'s data tables. Call once, in the tree.
@@ -72,6 +82,9 @@ func setup(loader: DataLoader) -> void:
 	_catalog = MonsterCatalog.load_from(loader)
 	_sheet.setup(loader)
 	_upgrade.setup(loader)
+	_upgrade.reparent(_sheet.get_upgrade_page())
+	_upgrade.owner = self
+	_upgrade.embed(self)
 	_info = Grimoire.load_from(loader)
 	for id in _sorted_ids():
 		var cell := _make_cell(id)
@@ -108,9 +121,23 @@ func show_state(state: PlayerState) -> void:
 	close_sheet()
 
 
-func open_sheet(monster_id: String) -> void:
-	_sheet.cap_source = cap_source
+## Opens the sheet of a monster; the arrows go through `sequence`, the cards shown by default.
+func open_sheet(monster_id: String, sequence: Array = []) -> void:
+	_sequence = sequence if not sequence.is_empty() else get_shown_ids()
+	_show_sheet(monster_id)
+
+
+func _show_sheet(monster_id: String) -> void:
+	var at := _sequence.find(monster_id)
+	_sheet.set_neighbours(at > 0, at >= 0 and at < _sequence.size() - 1)
 	_sheet.show_monster(_catalog.get_def(monster_id), _state)
+
+
+func _step(step: int) -> void:
+	var at := _sequence.find(_sheet.get_monster_id()) + step
+	if at >= 0 and at < _sequence.size():
+		_upgrade.hide()
+		_show_sheet(_sequence[at])
 
 
 ## Shows only the monsters of `element` ("" for all) in `status` (of `Grimoire.STATUSES`, "" for
@@ -138,20 +165,28 @@ func get_regions_text() -> String:
 	return _regions.text
 
 
-## Opens the progression screen of an owned monster, over its sheet.
+## Fills the upgrade tab of the sheet with the progression screen of an owned monster.
 func open_upgrade(monster_id: String) -> void:
+	if _sheet.get_tab() != "upgrade":
+		_sheet.show_tab("upgrade")
+		return
+	# Refreshed after an upgrade: an open relic or talent panel stays.
+	if _upgrade.visible and _upgrade_id == monster_id:
+		return
 	_upgrade_id = monster_id
 	_upgrade.clock = clock
 	_upgrade.cap_source = cap_source
 	_upgrade.show_monster(_catalog.get_def(monster_id), _state)
 
 
-## Closes what is on top: a panel of the progression screen, that screen, otherwise the sheet.
+## Closes what is on top: a relic or talent panel or the recap, otherwise the sheet.
 func go_back() -> void:
-	if _upgrade.visible:
+	if _sheet.close_recap():
+		return
+	if _sheet.get_tab() == "upgrade" and _upgrade.visible and _upgrade.has_open_panel():
 		_upgrade.go_back()
 	else:
-		_sheet.hide()
+		close_sheet()
 
 
 func close_sheet() -> void:

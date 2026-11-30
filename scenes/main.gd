@@ -968,6 +968,7 @@ func _open_grimoire() -> void:
 		if server:
 			_grimoire.cap_source = server.level_cap
 		_grimoire.setup(DataLoader.new())
+		_grimoire.book_requested.connect(show_book)
 		_audio.attach_buttons(_grimoire)
 	_grimoire.show_state(player)
 	_grimoire.show()
@@ -976,7 +977,7 @@ func _open_grimoire() -> void:
 ## "Détails" of a team card: its Grimoire sheet, back leading to the team.
 func _show_sheet_from_team(monster_id: String) -> void:
 	show_tab("grimoire")
-	_grimoire.open_sheet(monster_id)
+	_grimoire.open_sheet(monster_id, _team.get_row_ids())
 	_sheet_from_team = true
 
 

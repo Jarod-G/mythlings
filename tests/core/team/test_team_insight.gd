@@ -64,3 +64,14 @@ func test_only_lineages_with_a_bonus_are_listed() -> void:
 	assert_eq(_insight.synergies([_unit(beasts[0], 0, 0), _unit(beasts[1], 0, 1)])["lineages"],
 			[{"lineage": "totem_beast", "count": 2}])
 	assert_eq(_insight.synergies([])["elements"], [])
+
+
+func test_power_and_the_gain_of_a_level() -> void:
+	var state := _state()
+	assert_gt(_insight.power(state, "ember_fox"), 0)
+	var gain := _insight.level_gain(state, "ember_fox")
+	var data := state.to_dict()
+	data["monsters"]["ember_fox"]["level"] = 2
+	var next := _insight.stats(PlayerState.from_dict(data), "ember_fox")
+	assert_eq(gain["hp"], next.hp - _insight.stats(state, "ember_fox").hp)
+	assert_gt(gain["atk"], 0)

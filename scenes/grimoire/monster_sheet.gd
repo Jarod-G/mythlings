@@ -1,116 +1,158 @@
 class_name MonsterSheet
 extends PanelContainer
-## One page of the Grimoire (E7-3, E10-5), in headed sections: identity, stats, matchups, skills,
-## lineage, found hidden links, where to capture, Thread of Fate, lore and the next upgrades. Each
-## section has its glossary buttons. A monster not owned keeps its stats, skills and lore hidden,
-## one never met its name too. Every value comes from the core.
+## One monster (E10-23), from the Grimoire or the team: a header that stays (sprite in its rarity
+## frame, element and role, level, stars, power, arrows or a swipe to the neighbours, an "i" recap
+## leading to the Book) over four tabs: stats, skills, upgrades (the progression screen, put there
+## by the owner) and story. A monster not owned keeps its stats, skills and lore hidden, one never
+## met its name too. Every value comes from the core.
 
-## The player asked for the progression screen of an owned monster.
+## The upgrade tab shows an owned monster: the owner fills it.
 signal upgrade_requested(monster_id: String)
+## The player asked for the monster `step` places away in the list the sheet was opened from.
+signal step_requested(step: int)
+## The player wants the Book chapter about what the recap names.
+signal book_requested(chapter: String)
 
-const LEVEL_GROWTH_ID := "stat_growth_per_level"
+const TABS: Array[String] = ["stats", "skills", "upgrade", "story"]
 const STATS: Array[String] = ["hp", "atk", "def", "spd"]
-## Sections in page order.
-const SECTIONS: Array[String] = ["identity", "stats", "matchups", "skills", "lineage", "links",
-		"sources", "thread", "lore", "upgrades"]
+## The sections of the stats, skills and story tabs.
+const SECTIONS: Array[String] = ["stats", "skills", "lore", "lineage", "links", "sources",
+		"thread"]
 ## The sections only an owned monster shows.
-const OWNED_ONLY: Array[String] = ["skills", "lore", "upgrades"]
+const OWNED_ONLY: Array[String] = ["skills", "lore"]
+## The Book chapters the recap leads to.
+const CHAPTERS: Array[String] = ["elements", "roles", "lineages"]
 const UNKNOWN_NAME_KEY := "ui.grimoire.unknown_name"
+## Frame colour of each rarity, none of them an element colour.
+const RARITY_COLORS := {"common": Color("8b9bb4"), "rare": Color("124e89"),
+		"epic": Color("68386c"), "legendary": UiPalette.GOLD}
+const SWIPE_DISTANCE := 48.0
+const BUTTON := Vector2(48, 48)
+const FRAME_BORDER := 4
 
-## The level cap of the week given by the server, 0 if unknown; set by the owner.
-var cap_source: Callable = func() -> int: return 0
-
-var _upgrades: Upgrades
-var _talents: Talents
-var _leveling: Leveling
 var _capture: CaptureRules
 var _info: Grimoire
+var _insight: TeamInsight
 var _skill_info: SkillInfo
 var _skill_cards: Array[SkillCard] = []
-var _level_growth := 0.0
 var _monster_id := ""
+var _tab := TABS[0]
+var _drag_from := NAN
+var _tab_buttons := {}  # tab -> Button
+var _pages := {}  # tab -> VBoxContainer
 var _sections := {}  # section -> VBoxContainer
-var _rows := {}  # section -> GlossaryRow
 var _texts := {}  # section -> Label
 var _stat_cells := {}  # stat -> Button
+var _header := HBoxContainer.new()
+var _frame := PanelContainer.new()
+var _portrait := MonsterPortrait.new()
+var _badge := ElementBadge.new()
+var _role := TextureRect.new()
 var _traits := Label.new()
 var _progress := Label.new()
+var _name := Label.new()
+var _close_button := Button.new()
+var _info_button := Button.new()
+var _previous := Button.new()
+var _next := Button.new()
+var _recap := ColorRect.new()
+var _recap_text := Label.new()
+var _chapter_buttons := {}  # chapter -> Button
 var _thread := Label.new()
 var _thread_bar := ProgressBar.new()
 var _thread_hint: Label
-var _badge := ElementBadge.new()
-
-@onready var _name: Label = %Name
-@onready var _subtitle: Label = %Subtitle
-@onready var _body: VBoxContainer = %Body
-@onready var _close_button: Button = %CloseButton
-@onready var _upgrade_button: Button = %UpgradeButton
-@onready var _portrait: MonsterPortrait = %Portrait
+var _subtitle: Label
+var _scroll := ScrollContainer.new()
 
 
 func _ready() -> void:
-	_close_button.text = tr("ui.grimoire.close")
-	_close_button.pressed.connect(hide)
-	_upgrade_button.text = tr("ui.grimoire.upgrade")
-	_upgrade_button.pressed.connect(func() -> void: upgrade_requested.emit(_monster_id))
-	_portrait.custom_minimum_size = MonsterPortrait.LARGE
-	_portrait.make_tappable()
-	for section in SECTIONS:
-		_add_section(section)
-	_build_identity()
+	var layout := VBoxContainer.new()
+	layout.add_theme_constant_override(&"separation", 4)
+	add_child(layout)
+	_build_title(layout)
+	_build_header(layout)
+	_build_tabs(layout)
 	_build_stats()
-	_build_thread()
-	# The button closes the page's last section.
-	_upgrade_button.reparent(_sections["upgrades"])
+	_build_story()
+	_build_recap()
 
 
 func setup(loader: DataLoader) -> void:
-	_upgrades = Upgrades.load_from(loader)
-	_talents = Talents.load_from(loader)
-	_leveling = Leveling.load_from(loader)
 	_capture = CaptureRules.load_from(loader)
 	_info = Grimoire.load_from(loader)
+	_insight = TeamInsight.load_from(loader)
 	_skill_info = SkillInfo.load_from(loader)
-	var balance := loader.load_table("balance")
-	_level_growth = balance[LEVEL_GROWTH_ID]["value"]
 
 
+## Shows `definition`; the tab is kept while the sheet stays open.
 func show_monster(definition: MonsterDef, state: PlayerState) -> void:
 	var id := definition.id
 	var owned := state.owns(id)
+	if not visible:
+		_tab = TABS[0]
 	_monster_id = id
-	_upgrade_button.visible = owned
+	_recap.hide()
 	var known := Grimoire.status(state, id) != Grimoire.UNKNOWN
 	_name.text = tr("monster.%s.name" % id) if known else tr(UNKNOWN_NAME_KEY)
 	_portrait.show_monster(id, definition.element, owned)
+	_frame.add_theme_stylebox_override(&"panel", _rarity_frame(definition.rarity))
 	_badge.element_id = definition.element
-	# The portrait of an owned monster without a sprite already is this badge.
-	_badge.visible = not owned or _portrait.has_sprite()
+	_role.texture = UiIcons.texture("role_%s" % definition.role, 24)
 	_traits.text = "%s · %s\n%s · %s" % [tr("element.%s.name" % definition.element),
 			tr("rarity.%s.name" % definition.rarity), tr("lineage.%s.name" % definition.lineage),
 			tr("role.%s.name" % definition.role)]
+	_progress.visible = owned
 	for section in OWNED_ONLY:
 		_sections[section].visible = owned
-	_subtitle.visible = owned
-	_progress.visible = owned
-	_show_terms("identity", [definition.element, "rarity", definition.role])
-	_texts["matchups"].text = "\n".join([
-			_elements_line("ui.grimoire.strong", Grimoire.strong_against(definition.element)),
-			_elements_line("ui.grimoire.weak", Grimoire.weak_against(definition.element))])
-	_show_terms("matchups", Array(Grimoire.strong_against(definition.element))
-			+ Array(Grimoire.weak_against(definition.element)))
-	_texts["lineage"].hide()
-	_show_terms("lineage", [definition.lineage])
-	_show_links(state, id)
-	_texts["sources"].text = _sources_text(id)
-	_show_thread(definition.rarity, state.get_thread_of_fate(id))
+	for tab: String in ["skills", "upgrade"]:
+		_tab_buttons[tab].visible = owned
 	for stat in STATS:
 		_stat_cells[stat].visible = owned
 	_texts["stats"].visible = not owned
 	_texts["stats"].text = tr("ui.grimoire.not_captured")
 	if owned:
-		_show_owned(definition, state.get_monster(id))
+		_show_owned(definition, state)
+	_show_story(definition, state)
+	_recap_text.text = _recap_of(definition)
 	show()
+	show_tab(_tab if owned or _tab in ["stats", "story"] else TABS[0])
+
+
+func show_tab(tab: String) -> void:
+	_tab = tab
+	for other in TABS:
+		_pages[other].visible = other == tab
+		_tab_buttons[other].set_pressed_no_signal(other == tab)
+	_scroll.scroll_vertical = 0
+	if tab == "upgrade":
+		upgrade_requested.emit(_monster_id)
+
+
+## Whether there is a monster before and after this one in the list.
+func set_neighbours(has_previous: bool, has_next: bool) -> void:
+	_previous.disabled = not has_previous
+	_next.disabled = not has_next
+
+
+## Where the owner puts the progression screen.
+func get_upgrade_page() -> VBoxContainer:
+	return _pages["upgrade"]
+
+
+func get_monster_id() -> String:
+	return _monster_id
+
+
+func get_tab() -> String:
+	return _tab
+
+
+func get_tab_button(tab: String) -> Button:
+	return _tab_buttons[tab]
+
+
+func get_upgrade_button() -> Button:
+	return _tab_buttons["upgrade"]
 
 
 func get_name_text() -> String:
@@ -128,6 +170,7 @@ func get_stats_text() -> String:
 	return "\n".join(STATS.map(func(stat: String) -> String: return _stat_cells[stat].text))
 
 
+## Level, stars and power, as the header says them.
 func get_progress_text() -> String:
 	return _progress.text
 
@@ -157,17 +200,6 @@ func get_thread_hint_text() -> String:
 	return _thread_hint.text
 
 
-## The glossary terms offered on the page.
-func get_terms() -> Array:
-	var terms := []
-	for section: String in _rows:
-		if _sections[section].visible:
-			terms.append_array(_rows[section].get_terms())
-	if _stat_cells[STATS[0]].visible:
-		terms.append_array(STATS)
-	return terms
-
-
 func get_portrait() -> MonsterPortrait:
 	return _portrait
 
@@ -176,38 +208,166 @@ func get_element_badge() -> ElementBadge:
 	return _badge
 
 
+func get_frame_color() -> Color:
+	return (_frame.get_theme_stylebox(&"panel") as StyleBoxFlat).border_color
+
+
 func get_stat_button(stat: String) -> Button:
 	return _stat_cells[stat]
-
 
 
 func get_skill_cards() -> Array[SkillCard]:
 	return _skill_cards
 
 
-
-func get_upgrade_button() -> Button:
-	return _upgrade_button
-
-
 func get_close_button() -> Button:
 	return _close_button
 
 
-## A header, the glossary buttons and a text, hidden while empty.
-func _add_section(section: String) -> void:
+func get_previous_button() -> Button:
+	return _previous
+
+
+func get_next_button() -> Button:
+	return _next
+
+
+func get_info_button() -> Button:
+	return _info_button
+
+
+## The line of the arrows and the sprite, where a swipe changes monster.
+func get_header() -> Control:
+	return _header
+
+
+func is_recap_shown() -> bool:
+	return _recap.visible
+
+
+func get_recap_text() -> String:
+	return _recap_text.text
+
+
+func get_chapter_button(chapter: String) -> Button:
+	return _chapter_buttons[chapter]
+
+
+## Closes the recap. False when it was not open.
+func close_recap() -> bool:
+	var open := _recap.visible
+	_recap.hide()
+	return open
+
+
+## Back at the top left, the name, the recap at the top right.
+func _build_title(layout: VBoxContainer) -> void:
+	var line := HBoxContainer.new()
+	layout.add_child(line)
+	_close_button.text = "×"
+	_close_button.tooltip_text = tr("ui.grimoire.close")
+	_close_button.custom_minimum_size = BUTTON
+	_close_button.pressed.connect(hide)
+	line.add_child(_close_button)
+	_name.theme_type_variation = &"SectionLabel"
+	_name.size_flags_horizontal = SIZE_EXPAND_FILL
+	_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	line.add_child(_name)
+	_info_button.text = "i"
+	_info_button.theme_type_variation = &"RoundButton"
+	_info_button.custom_minimum_size = BUTTON
+	_info_button.pressed.connect(func() -> void: _recap.show())
+	line.add_child(_info_button)
+
+
+## The arrows around the framed sprite, then the icons, the traits and the progress.
+func _build_header(layout: VBoxContainer) -> void:
+	_header.alignment = BoxContainer.ALIGNMENT_CENTER
+	_header.add_theme_constant_override(&"separation", 16)
+	_header.mouse_filter = MOUSE_FILTER_STOP
+	_header.gui_input.connect(_on_header_input)
+	layout.add_child(_header)
+	for entry: Array in [[_previous, "<", -1], [_next, ">", 1]]:
+		var button: Button = entry[0]
+		button.text = entry[1]
+		button.custom_minimum_size = BUTTON
+		button.size_flags_vertical = SIZE_SHRINK_CENTER
+		button.pressed.connect(func() -> void: step_requested.emit(entry[2]))
+	_header.add_child(_previous)
+	_portrait.custom_minimum_size = MonsterPortrait.LARGE
+	_portrait.make_tappable()
+	_frame.add_child(_portrait)
+	_header.add_child(_frame)
+	_header.add_child(_next)
+	var traits := HBoxContainer.new()
+	traits.alignment = BoxContainer.ALIGNMENT_CENTER
+	traits.add_theme_constant_override(&"separation", 8)
+	layout.add_child(traits)
+	_badge.custom_minimum_size = Vector2(32, 32)
+	_badge.size_flags_vertical = SIZE_SHRINK_CENTER
+	traits.add_child(_badge)
+	_role.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	traits.add_child(_role)
+	_traits.theme_type_variation = &"SmallLabel"
+	traits.add_child(_traits)
+	_progress.theme_type_variation = &"SmallLabel"
+	_progress.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	layout.add_child(_progress)
+
+
+func _build_tabs(layout: VBoxContainer) -> void:
+	var bar := HBoxContainer.new()
+	bar.add_theme_constant_override(&"separation", 2)
+	layout.add_child(bar)
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.size_flags_vertical = SIZE_EXPAND_FILL
+	layout.add_child(_scroll)
+	var body := VBoxContainer.new()
+	body.size_flags_horizontal = SIZE_EXPAND_FILL
+	_scroll.add_child(body)
+	for tab in TABS:
+		var button := Button.new()
+		button.text = tr("ui.grimoire.tab.%s" % tab)
+		button.toggle_mode = true
+		button.custom_minimum_size = BUTTON
+		button.size_flags_horizontal = SIZE_EXPAND_FILL
+		button.add_theme_font_size_override(&"font_size", 13)
+		_narrow(button)
+		button.pressed.connect(show_tab.bind(tab))
+		bar.add_child(button)
+		_tab_buttons[tab] = button
+		var page := VBoxContainer.new()
+		page.add_theme_constant_override(&"separation", 8)
+		page.hide()
+		body.add_child(page)
+		_pages[tab] = page
+	for section in SECTIONS:
+		_add_section(section, section if section in ["stats", "skills"] else "story")
+
+
+## A tab keeps its whole name: small side margins.
+static func _narrow(button: Button) -> void:
+	var theme: Theme = load("res://ui/themes/main_theme.tres")
+	for state: StringName in [&"normal", &"hover", &"pressed", &"disabled"]:
+		var box: StyleBox = theme.get_stylebox(state, &"Button").duplicate()
+		box.content_margin_left = 2.0
+		box.content_margin_right = 2.0
+		button.add_theme_stylebox_override(state, box)
+
+
+
+## A box with a text; the story tab also names each section.
+func _add_section(section: String, tab: String) -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override(&"separation", 4)
-	_body.add_child(box)
-	box.add_child(SectionHeader.new("ui.grimoire.section.%s" % section))
+	_pages[tab].add_child(box)
+	if tab == "story":
+		box.add_child(SectionHeader.new("ui.grimoire.section.%s" % section))
 	var text := _label(&"")
 	box.add_child(text)
-	var row := GlossaryRow.new()
-	row.visible = false
-	box.add_child(row)
 	_sections[section] = box
 	_texts[section] = text
-	_rows[section] = row
 
 
 func _label(variation: StringName) -> Label:
@@ -218,34 +378,13 @@ func _label(variation: StringName) -> Label:
 	return label
 
 
-## The portrait, then the element badge beside the traits.
-func _build_identity() -> void:
-	var box: VBoxContainer = _sections["identity"]
-	_texts["identity"].hide()
-	_portrait.reparent(box)
-	_portrait.size_flags_horizontal = SIZE_SHRINK_CENTER
-	var line := HBoxContainer.new()
-	line.alignment = BoxContainer.ALIGNMENT_CENTER
-	line.add_theme_constant_override(&"separation", 16)
-	_badge.custom_minimum_size = Vector2(48, 48)
-	_badge.size_flags_vertical = SIZE_SHRINK_CENTER
-	line.add_child(_badge)
-	_traits.theme_type_variation = &"SmallLabel"
-	line.add_child(_traits)
-	box.add_child(line)
-	_progress.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(_progress)
-	box.move_child(_rows["identity"], -1)
-
-
 ## Two columns of stats, each its icon and value; a tap tells what it means.
 func _build_stats() -> void:
-	var box: VBoxContainer = _sections["stats"]
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override(&"h_separation", 8)
 	grid.add_theme_constant_override(&"v_separation", 8)
-	box.add_child(grid)
+	_sections["stats"].add_child(grid)
 	for stat in STATS:
 		var cell := Button.new()
 		cell.theme_type_variation = &"CardButton"
@@ -258,7 +397,11 @@ func _build_stats() -> void:
 		_stat_cells[stat] = cell
 
 
-func _build_thread() -> void:
+## The subtitle over the lore, and the Thread of Fate with its bar.
+func _build_story() -> void:
+	_subtitle = _label(&"SmallLabel")
+	_sections["lore"].add_child(_subtitle)
+	_sections["lore"].move_child(_subtitle, 1)
 	var box: VBoxContainer = _sections["thread"]
 	_texts["thread"].hide()
 	_thread.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -268,32 +411,81 @@ func _build_thread() -> void:
 	box.add_child(_thread_bar)
 	_thread_hint = _label(&"SmallLabel")
 	box.add_child(_thread_hint)
-	box.move_child(_rows["thread"], -1)
-	_show_terms("thread", ["thread_of_fate"])
 
 
-func _show_terms(section: String, terms: Array) -> void:
-	_rows[section].show_terms(terms)
-	_rows[section].visible = not _rows[section].get_terms().is_empty()
+## Over the sheet: what the element, role and lineage mean, and the way to the Book.
+func _build_recap() -> void:
+	_recap.color = Color(0, 0, 0, 0.8)
+	_recap.hide()
+	add_child(_recap)
+	var panel := PanelContainer.new()
+	panel.set_anchors_and_offsets_preset(PRESET_HCENTER_WIDE)
+	panel.grow_vertical = GROW_DIRECTION_BOTH
+	_recap.add_child(panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override(&"separation", 8)
+	panel.add_child(box)
+	_recap_text.theme_type_variation = &"SmallLabel"
+	_recap_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_recap_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(_recap_text)
+	var links := VBoxContainer.new()
+	links.add_theme_constant_override(&"separation", 8)
+	box.add_child(links)
+	for chapter in CHAPTERS:
+		var button := Button.new()
+		button.text = tr("book.%s.title" % chapter)
+		button.icon = UiIcons.texture("nav_grimoire")
+		button.custom_minimum_size = BUTTON
+		button.pressed.connect(func() -> void:
+			_recap.hide()
+			book_requested.emit(chapter))
+		links.add_child(button)
+		_chapter_buttons[chapter] = button
+	var close := Button.new()
+	close.text = tr("ui.grimoire.close")
+	close.theme_type_variation = &"PrimaryButton"
+	close.custom_minimum_size = BUTTON
+	close.pressed.connect(_recap.hide)
+	box.add_child(close)
 
 
-func _show_owned(definition: MonsterDef, owned: Dictionary) -> void:
-	# Same order as in a fight: level, awakening and relics, then stat talents.
-	var current := _talents.boosted(
-			_upgrades.combat_definition(definition, owned, _level_growth), owned["talents"])
+## Element matchups, then the role and the lineage in their glossary words.
+func _recap_of(definition: MonsterDef) -> String:
+	return "\n".join(PackedStringArray([
+			_elements_line("ui.grimoire.strong", Grimoire.strong_against(definition.element)),
+			_elements_line("ui.grimoire.weak", Grimoire.weak_against(definition.element)),
+			"", tr(Glossary.title_key(definition.role)),
+			tr(Glossary.text_key(definition.role)),
+			"", tr(Glossary.title_key(definition.lineage)),
+			tr(Glossary.text_key(definition.lineage))]))
+
+
+static func _rarity_frame(rarity: String) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = UiPalette.PANEL_LIGHT
+	box.border_color = RARITY_COLORS.get(rarity, UiPalette.MUTED)
+	box.set_border_width_all(FRAME_BORDER)
+	box.set_corner_radius_all(8)
+	box.set_content_margin_all(FRAME_BORDER)
+	return box
+
+
+func _show_owned(definition: MonsterDef, state: PlayerState) -> void:
+	var id := definition.id
+	var owned := state.get_monster(id)
+	var current := _insight.stats(state, id)
 	for stat in STATS:
 		_stat_cells[stat].text = tr("ui.grimoire.%s" % stat) \
 				% NumberFormat.compact(current.get(stat))
-	_progress.text = "%s · %s" % [tr("ui.grimoire.level") % owned["level"],
-			tr("ui.grimoire.awakening") % [owned["stars"], PlayerState.STARS_MAX]]
+	_progress.text = "%s · %s · %s" % [tr("ui.grimoire.level") % owned["level"],
+			tr("ui.grimoire.awakening") % [owned["stars"], PlayerState.STARS_MAX],
+			tr("ui.team.power") % NumberFormat.compact(_insight.power(state, id))]
 	_show_skills(definition)
-	_show_terms("skills", ["energy", "ultimate"])
-	_subtitle.text = tr("monster.%s.description" % definition.id)
-	var key := "monster.%s.grimoire" % definition.id
+	_subtitle.text = tr("monster.%s.description" % id)
+	var key := "monster.%s.grimoire" % id
 	var story := tr(key)
 	_texts["lore"].text = tr("ui.grimoire.blank_page") if story == key else story
-	_texts["upgrades"].text = _upgrades_text(owned)
-	_show_terms("upgrades", ["stars", "relics", "talents"])
 
 
 ## A card for the passive and one for the ultimate.
@@ -308,50 +500,21 @@ func _show_skills(definition: MonsterDef) -> void:
 			continue
 		var card := SkillCard.new()
 		_sections["skills"].add_child(card)
-		_sections["skills"].move_child(card, _rows["skills"].get_index())
 		card.show_skill(skill_id, _skill_info.describe(skill_id))
 		_skill_cards.append(card)
 
 
-
-## What each upgrade costs next and what it improves.
-func _upgrades_text(owned: Dictionary) -> String:
-	var level: int = owned["level"]
-	var cap := _leveling.effective_cap(cap_source.call())
-	var lines: PackedStringArray = []
-	if _leveling.xp_to_next(level, cap) == 0:
-		lines.append(tr("ui.grimoire.next_level_max"))
-	else:
-		lines.append(tr("ui.grimoire.next_level") % [level + 1,
-				NumberFormat.compact(_leveling.gold_to_next(level, cap)),
-				NumberFormat.compact(_leveling.xp_to_next(level, cap)),
-				roundi(_level_growth * 100)])
-	var stars: int = owned["stars"]
-	if stars >= PlayerState.STARS_MAX:
-		lines.append(tr("ui.grimoire.next_star_max"))
-	else:
-		var cost := _upgrades.awakening_cost(stars + 1)
-		lines.append(tr("ui.grimoire.next_star") % [stars + 1, cost["fragments"], cost["essences"],
-				roundi(_upgrades.awakening_bonus(stars + 1) * 100)])
-	lines.append(tr("ui.grimoire.next_relic") % NumberFormat.compact(_upgrades.forge_gold()))
-	var tier: int = owned["talents"].find(null) + 1
-	if tier == 0:
-		lines.append(tr("ui.grimoire.next_talent_max"))
-	else:
-		var cost := _talents.tier_cost(tier)
-		lines.append(tr("ui.grimoire.next_talent") % [tier, cost["min_level"], cost["essences"]])
-	return "\n".join(lines)
-
-
-func _show_links(state: PlayerState, id: String) -> void:
-	var lines: PackedStringArray = []
-	for link: Dictionary in _info.found_links(state, id):
-		lines.append("%s\n%s" % [tr("ui.grimoire.link_with") % [
+func _show_story(definition: MonsterDef, state: PlayerState) -> void:
+	_texts["lineage"].text = tr("lineage.%s.name" % definition.lineage)
+	var links: PackedStringArray = []
+	for link: Dictionary in _info.found_links(state, definition.id):
+		links.append("%s\n%s" % [tr("ui.grimoire.link_with") % [
 				tr("link.%s.name" % link["id"]), tr("monster.%s.name" % link["partner"])],
 				tr("link.%s.lore" % link["id"])])
-	_sections["links"].visible = not lines.is_empty()
-	_texts["links"].text = "\n\n".join(lines)
-	_show_terms("links", ["hidden_links"])
+	_sections["links"].visible = not links.is_empty()
+	_texts["links"].text = "\n\n".join(links)
+	_texts["sources"].text = _sources_text(definition.id)
+	_show_thread(definition.rarity, state.get_thread_of_fate(definition.id))
 
 
 func _elements_line(key: String, elements: PackedStringArray) -> String:
@@ -384,3 +547,18 @@ func _show_thread(rarity: String, thread: int) -> void:
 	var guardian := rarity == CaptureRules.GUARDIAN_ONLY_RARITY
 	_thread_hint.text = tr("ui.grimoire.guardian_only") if guardian else ""
 	_thread_hint.visible = guardian
+
+
+## A swipe to the left goes to the next monster, to the right to the one before.
+func _on_header_input(event: InputEvent) -> void:
+	var button := event as InputEventMouseButton
+	if button == null or button.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if button.pressed:
+		_drag_from = button.position.x
+	elif not is_nan(_drag_from):
+		var moved := button.position.x - _drag_from
+		_drag_from = NAN
+		var step := 1 if moved < 0.0 else -1
+		if absf(moved) >= SWIPE_DISTANCE and not (_next if step > 0 else _previous).disabled:
+			step_requested.emit(step)
