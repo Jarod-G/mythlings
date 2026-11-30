@@ -142,4 +142,23 @@ func test_a_capture_a_duplicate_and_a_miss_are_told_apart() -> void:
 	assert_string_contains(texts[0], "Capturé !")
 	assert_string_contains(texts[1], "+5 fragments")
 	assert_string_contains(texts[1], "Déjà capturé")
-	assert_eq(texts[2], "Raté · Fil 7/30")
+	assert_eq(texts[2], "Raté Fil 7/30")
+
+
+## The fight itself is random: these gains are the ones that must fit, a capture and two misses.
+func test_a_capture_and_two_misses_fit_without_scrolling() -> void:
+	var result := await _fight("dunes_10", 60)
+	var entries: Array = [{"kind": "stars", "value": 3},
+			{"kind": "currency", "id": "gold", "amount": 44},
+			{"kind": "storyteller", "amount": 10, "rank": 1, "rank_up": 0},
+			{"kind": "capture", "monster_id": "kodama_sprout", "new": true, "fragments": 0},
+			{"kind": "thread", "monster_id": "lantern_wisp", "thread": 7, "guaranteed_at": 30},
+			{"kind": "thread", "monster_id": "granite_ram", "thread": 70, "guaranteed_at": 75}]
+	for id: String in TEAM:
+		entries.append({"kind": "xp", "monster_id": id, "amount": 56, "from": 0, "to": 56,
+				"cost": 100, "ready": false})
+	result.set_rewards(entries)
+	result.get_rewards().finish()
+	await wait_process_frames(3)
+	var scroll: ScrollContainer = result.get_rewards().get_parent().get_parent()
+	assert_lte(result.get_rewards().size.y, scroll.size.y)

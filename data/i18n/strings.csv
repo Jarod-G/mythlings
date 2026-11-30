@@ -486,12 +486,13 @@ ui.reward.best,Record %s
 ui.reward.defeat_hint,"Monte le niveau de ton équipe, puis réessaie."
 ui.reward.duplicate,+%d fragments
 ui.reward.duplicate_reason,Déjà capturé
-ui.reward.missed,Raté · Fil %d/%d
+ui.reward.missed,Raté
 ui.reward.floor,Étage
 ui.reward.level_up,Niv +1
 ui.reward.new,Capturé !
 ui.reward.rank_up,Rang %d !
 ui.reward.storyteller,Conteur
+ui.reward.thread,Fil %d/%d
 ui.reward.tier,Palier
 ui.save.failed,Sauvegarde impossible : vérifiez l'espace libre.
 ui.save.newer_version,"Cette sauvegarde vient d'une version plus récente. Mettez le jeu à jour."
