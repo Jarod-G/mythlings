@@ -1,6 +1,6 @@
 class_name HomeBackdrop
 extends Control
-## The idle auto-battle behind Home (E10-13): a moonlit forest clearing in three drifting layers,
+## The idle auto-battle behind Home (E10-13), on the path of a twilight forest (`HomeScenery`):
 ## the team on the left and little wild monsters coming from the right, hit, popped into sparkles
 ## and dropping coins and sparkles that fly into the chest. A picture only: no combat, nothing is won here. Seeded,
 ## so a seed always plays the same loop. It runs only while shown, capped at `MAX_FPS`.
@@ -10,11 +10,9 @@ signal coin_landed
 
 const MAX_FPS := 30
 const SCENE_SEED := 243
-## Height of the ground above the bottom edge: the Play button and the chest stay under it.
-const GROUND_MARGIN := 96.0
-## Feet of the five team monsters: x from the left, y from the ground.
-const TEAM_SPOTS: Array[Vector2] = [Vector2(28, -16), Vector2(52, 4), Vector2(88, -22),
-		Vector2(112, 0), Vector2(148, -10)]
+## Feet of the five team monsters: x from the left, y from the middle of the path.
+const TEAM_SPOTS: Array[Vector2] = [Vector2(28, -14), Vector2(58, 16), Vector2(88, -22),
+		Vector2(116, 10), Vector2(150, -8)]
 const FRONT_X := 188.0
 const WILD_GAP := 34.0
 const WILD_SPEED := 60.0
@@ -28,16 +26,10 @@ const SPARKS := 6
 ## Sparkles following each coin into the chest, one after the other.
 const TRAIL := 3
 const TRAIL_GAP := 0.08
-## Drift of the far, middle and near layers, in pixels per second.
-const DRIFT: Array[float] = [2.0, 5.0, 9.0]
-const SKY := Color("1e1636")
-const SKY_LOW := Color("3b2a55")
-const MOON := Color("f4ecd0")
-const TREES: Array[Color] = [Color("2c2145"), Color("1f1832"), Color("140f21")]
-const GROUND := Color("17121c")
-const FOG := Color(0.75, 0.7, 0.9, 0.07)
-const MUSHROOM := Color("7ee0c0")
-const LANTERN := Color("f3b45a")
+const WILD_SHADOW := 14.0
+const TEAM_SHADOW := 17.0
+const EYES := Color("17121c")
+const SPARK := Color("f4ecd0")
 const WILD_COLORS := {"slime": Color("6fb86a"), "wisp": Color("8fd3ff"), "bat": Color("8a5aa8")}
 
 ## Where the drops fly to, in local coordinates.
@@ -49,7 +41,6 @@ var _cooldown := ATTACK_SECONDS
 var _wild: Array[Dictionary] = []  # {kind, x, hits}
 var _sparks: Array[Dictionary] = []  # {at, age}
 var _drops: Array[Dictionary] = []  # {from, age (negative before it leaves), coin}
-var _trees: Array[Array] = []  # per layer: {x (share of the width), height, width}
 var _team := PackedStringArray()
 var _bodies: Array[Control] = []
 var _motions: Array[UnitMotion] = []
@@ -62,14 +53,6 @@ var _previous_fps := -1
 func _init() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	clip_contents = true
-	var scenery := Rng.new(SCENE_SEED)
-	for layer in DRIFT.size():
-		var trees: Array = []
-		for i in 7:
-			trees.append({"x": (i + scenery.next_float()) / 7.0,
-					"height": scenery.float_range(70.0, 130.0) + layer * 20.0,
-					"width": scenery.float_range(28.0, 52.0)})
-		_trees.append(trees)
 	_popups.set_anchors_preset(PRESET_FULL_RECT)
 	add_child(_popups)
 
@@ -182,7 +165,7 @@ func snapshot() -> Dictionary:
 
 func _attack() -> void:
 	var attacker := _rng.int_range(0, _bodies.size() - 1)
-	var target := Vector2(_wild[0]["x"], _ground() - 16.0)
+	var target := Vector2(_wild[0]["x"], _path_y(_wild[0]["x"]) - 16.0)
 	_motions[attacker].lunge(target - _bodies[attacker].position, 1.0)
 	if is_inside_tree():
 		_popups.pop(str(attacker), tr("ui.combat.attack"), get_global_transform()
@@ -219,43 +202,42 @@ func _cap_fps(capped: bool) -> void:
 		_previous_fps = -1
 
 
-func _ground() -> float:
-	return size.y - GROUND_MARGIN
+func _path_y(x: float) -> float:
+	return HomeScenery.path_y(size, x)
 
 
+## The team on its spots along the path, the lowest in front.
 func _place_team() -> void:
 	for i in _bodies.size():
-		_bodies[i].position = Vector2(0, _ground()) + TEAM_SPOTS[i]
+		var spot := TEAM_SPOTS[i]
+		_bodies[i].position = Vector2(spot.x, _path_y(spot.x) + spot.y)
+	var ordered := _bodies.duplicate()
+	ordered.sort_custom(func(a: Control, b: Control) -> bool: return a.position.y < b.position.y)
+	for body: Control in ordered:
+		move_child(body, -1)
+	move_child(_popups, -1)
 	queue_redraw()
 
 
+## Where each team monster stands, in the order of the team.
+func get_team_feet() -> PackedVector2Array:
+	var feet := PackedVector2Array()
+	for body in _bodies:
+		feet.append(body.position)
+	return feet
+
+
 func _draw() -> void:
-	var ground := _ground()
-	draw_rect(Rect2(0, 0, size.x, ground), SKY)
-	draw_rect(Rect2(0, ground * 0.6, size.x, ground * 0.4), SKY_LOW)
-	var moon := Vector2(size.x * 0.74, 140.0)
-	draw_circle(moon, 52.0, Color(MOON, 0.12))
-	draw_circle(moon, 36.0, MOON)
-	for layer in DRIFT.size():
-		_draw_trees(layer, ground)
-		draw_rect(Rect2(0, ground - 70.0 + layer * 24.0, size.x, 18.0), FOG)
-	draw_rect(Rect2(0, ground - 12.0, size.x, size.y - ground + 12.0), GROUND)
-	for i in 5:
-		var at := Vector2(20.0 + i * 79.0, ground + 6.0 + (i % 2) * 10.0)
-		draw_circle(at, 10.0, Color(MUSHROOM, 0.15))
-		draw_rect(Rect2(at + Vector2(-1.5, 0), Vector2(3, 6)), MOON.darkened(0.3))
-		draw_circle(at, 4.0, MUSHROOM)
-	for i in 3:
-		var at := Vector2(50.0 + i * 130.0, ground - 110.0 + sin(_time * 1.5 + i * 2.0) * 5.0)
-		draw_circle(at, 12.0, Color(LANTERN, 0.18))
-		draw_rect(Rect2(at - Vector2(4, 5), Vector2(8, 10)), LANTERN)
+	HomeScenery.draw(self, size, _time)
+	for body in _bodies:
+		HomeScenery.draw_shadow(self, body.position, TEAM_SHADOW)
 	for i in _wild.size():
-		_draw_wild(_wild[i], i, ground)
+		_draw_wild(_wild[i], i)
 	for spark in _sparks:
 		var share: float = spark["age"] / SPARK_SECONDS
 		for i in SPARKS:
 			var at: Vector2 = spark["at"] + Vector2.from_angle(TAU * i / SPARKS) * 24.0 * share
-			draw_rect(Rect2(at - Vector2(2, 2), Vector2(4, 4)), Color(MOON, 1.0 - share))
+			draw_rect(Rect2(at - Vector2(2, 2), Vector2(4, 4)), Color(SPARK, 1.0 - share))
 	for drop in _drops:
 		if drop["age"] < 0.0:
 			continue
@@ -266,36 +248,24 @@ func _draw() -> void:
 			draw_circle(at, 5.0, UiPalette.OUTLINE)
 			draw_circle(at, 4.0, UiPalette.GOLD)
 		else:
-			draw_rect(Rect2(at - Vector2(1, 3), Vector2(2, 6)), MOON)
-			draw_rect(Rect2(at - Vector2(3, 1), Vector2(6, 2)), MOON)
+			draw_rect(Rect2(at - Vector2(1, 3), Vector2(2, 6)), SPARK)
+			draw_rect(Rect2(at - Vector2(3, 1), Vector2(6, 2)), SPARK)
 
 
-func _draw_trees(layer: int, ground: float) -> void:
-	var span := size.x + 80.0
-	for tree: Dictionary in _trees[layer]:
-		var x := fposmod(tree["x"] * span - _time * DRIFT[layer], span) - 40.0
-		var height: float = tree["height"]
-		var width: float = tree["width"]
-		var top := Vector2(x, ground - height)
-		draw_colored_polygon(PackedVector2Array([Vector2(x - width / 2.0, ground), top,
-				Vector2(x + width / 2.0, ground)]), TREES[layer])
-		# A twisted branch.
-		draw_polyline(PackedVector2Array([top + Vector2(0, height * 0.5),
-				top + Vector2(width * 0.5, height * 0.35), top + Vector2(width * 0.45, height * 0.2)]),
-				TREES[layer], 4.0)
-
-
-func _draw_wild(wild: Dictionary, index: int, ground: float) -> void:
+## A little wild monster hopping or flying over its shadow.
+func _draw_wild(wild: Dictionary, index: int) -> void:
 	var kind: String = wild["kind"]
 	var color: Color = WILD_COLORS[kind]
 	var hop := absf(sin(_time * 6.0 + index)) * 4.0
-	var at := Vector2(wild["x"], ground - 12.0 - hop - (0.0 if kind == "slime" else 18.0))
+	var feet := Vector2(wild["x"], _path_y(wild["x"]))
+	HomeScenery.draw_shadow(self, feet, WILD_SHADOW)
+	var at := feet + Vector2(0, -13.0 - hop - (0.0 if kind == "slime" else 18.0))
 	if kind == "bat":
 		for side: float in [-1.0, 1.0]:
-			draw_colored_polygon(PackedVector2Array([at, at + Vector2(18.0 * side, -8.0 + hop),
-					at + Vector2(12.0 * side, 5.0)]), color)
+			draw_colored_polygon(PackedVector2Array([at, at + Vector2(23.0 * side, -10.0 + hop),
+					at + Vector2(15.0 * side, 6.0)]), color)
 	elif kind == "wisp":
-		draw_circle(at, 15.0, Color(color, 0.25))
-	draw_circle(at, 10.0, color)
-	for side: float in [-4.0, 4.0]:
-		draw_circle(at + Vector2(side - 2.0, -2.0), 2.0, GROUND)
+		draw_circle(at, 19.0, Color(color, 0.25))
+	draw_circle(at, 13.0, color)
+	for side: float in [-5.0, 5.0]:
+		draw_circle(at + Vector2(side - 2.0, -2.0), 2.5, EYES)

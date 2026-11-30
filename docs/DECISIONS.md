@@ -627,3 +627,10 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | The Boss tab uses the Titan icon; it is locked only while both bosses are, and then tells both conditions. | #317 |
 | A locked boss card is disabled and shows its condition; the Boss badge shows if either boss has an attempt left. | #317 |
 | Tapping the Boss tab on an Echo or Titan screen returns to the hub (no on-screen back button); the hub has no "?" help. | #317 |
+
+## Home path
+
+| Decision | Source |
+| --- | --- |
+| The Home path winds gently across the lower middle (170 px above the bottom, 80 px wide); the team and wild monsters follow its curve, each on a soft shadow. | #318 |
+| The parallax drift and the moon are gone: the ambient motion is fireflies, mist, lantern flicker and swaying plants. Monsters stay at 1x, their pixels kept square. | #318 |
