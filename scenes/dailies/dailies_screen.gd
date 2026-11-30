@@ -1,7 +1,7 @@
 class_name DailiesScreen
 extends Control
 ## Today's quests (E5-6), opened from the Home side menu. `open_day` draws them through the core;
-## the rest only shows them and claims.
+## the rest only shows them and claims, one by one or all at once (E5-13).
 
 signal back_requested
 
@@ -13,6 +13,8 @@ var seed_source: Callable = func() -> int: return hash([clock.call(), Time.get_t
 var _dailies: Dailies
 var _state: PlayerState
 var _rows := {}  # quest id -> {label: Label, button: Button}
+var _summary := Label.new()
+var _claim_all_button := Button.new()
 
 @onready var _title: Label = %Title
 @onready var _quests: VBoxContainer = %Quests
@@ -22,6 +24,21 @@ func _ready() -> void:
 	_title.text = tr("ui.mode.quests")
 	%BackButton.text = tr("ui.campaign.back")
 	%BackButton.pressed.connect(func() -> void: back_requested.emit())
+	_summary.theme_type_variation = &"SectionLabel"
+	_summary.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_summary.hide()
+	_claim_all_button.text = tr("ui.dailies.claim_all")
+	_claim_all_button.custom_minimum_size = Vector2(0, 56)
+	_claim_all_button.theme_type_variation = &"PrimaryButton"
+	_claim_all_button.pressed.connect(_claim_all)
+	for control: Control in [_summary, _claim_all_button]:
+		%BackButton.get_parent().add_child(control)
+		%BackButton.get_parent().move_child(control, %BackButton.get_index())
+	# The summary of the last "claim all" only lasts for the visit.
+	visibility_changed.connect(func() -> void:
+		if not visible:
+			_summary.hide())
 
 
 ## Call once, in the tree.
@@ -38,6 +55,7 @@ func open_day(state: PlayerState) -> void:
 func show_state(state: PlayerState) -> void:
 	_state = state
 	_show_quests()
+	_claim_all_button.visible = _dailies.claimable_ids(state).size() >= 2
 
 
 func get_quest_ids() -> Array:
@@ -50,6 +68,24 @@ func get_quest_text(id: String) -> String:
 
 func get_claim_button(id: String) -> Button:
 	return _rows[id]["button"]
+
+
+func get_claim_all_button() -> Button:
+	return _claim_all_button
+
+
+## What the last "claim all" paid, "" when it is not shown.
+func get_summary_text() -> String:
+	return _summary.text if _summary.visible else ""
+
+
+func _claim_all() -> void:
+	var paid := _dailies.claim_all(_state, clock.call())
+	if not paid.is_empty():
+		_summary.text = tr("ui.dailies.claimed_all") \
+				% [paid["scales"], paid["awakening_shards"], paid["xp"]]
+		_summary.show()
+	show_state(_state)
 
 
 func _claim(id: String) -> void:

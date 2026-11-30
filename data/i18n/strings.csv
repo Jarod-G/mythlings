@@ -252,6 +252,8 @@ ui.combat.status.slow,Ralenti
 ui.combat.status.taunt,Provocation
 ui.dailies.claim,Recevoir
 ui.dailies.claimed,Reçu
+ui.dailies.claim_all,Tout récupérer
+ui.dailies.claimed_all,Reçu : %d écailles · %d éclat(s) d'éveil · %d XP de Conteur
 ui.dailies.progress,Progrès : %d / %d
 ui.dailies.reward,%d écailles · %d éclat d'éveil · %d XP de Conteur
 ui.expeditions.title,Retour d'expédition

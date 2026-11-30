@@ -71,6 +71,44 @@ func test_a_finished_quest_is_claimed_once() -> void:
 	assert_eq(button.text, "Reçu")
 
 
+## Finishes the first `count` quests of the screen.
+func _finish(count: int) -> Array:
+	var rules := Dailies.load_from(DataLoader.new())
+	var ids := _screen.get_quest_ids().slice(0, count)
+	for id: String in ids:
+		_state.add_quest_progress(id, 100, rules.quest(id)["goal"], NOW)
+	_screen.show_state(_state)
+	return ids
+
+
+func test_claim_all_shows_from_two_finished_quests() -> void:
+	await _open()
+	await _tap_card()
+	assert_false(_screen.get_claim_all_button().visible)
+	_finish(1)
+	assert_false(_screen.get_claim_all_button().visible)
+	_finish(2)
+	assert_true(_screen.get_claim_all_button().visible)
+	assert_eq(_screen.get_claim_all_button().text, "Tout récupérer")
+
+
+func test_claim_all_pays_once_and_sums_up() -> void:
+	await _open()
+	await _tap_card()
+	var ids := _finish(3)
+	assert_eq(_screen.get_summary_text(), "")
+	_screen.get_claim_all_button().pressed.emit()
+	assert_eq(_state.get_currency("scales"), 30)
+	assert_false(_screen.get_claim_all_button().visible)
+	for id: String in ids:
+		assert_true(_screen.get_claim_button(id).disabled)
+	for part in ["30 écailles", "3 éclat", "120 XP"]:
+		assert_string_contains(_screen.get_summary_text(), part)
+	_back()
+	await _tap_card()
+	assert_eq(_screen.get_summary_text(), "", "gone on the next visit")
+
+
 func test_the_old_calendar_data_is_kept_and_grants_nothing() -> void:
 	await _open(3, 6)
 	assert_eq(_state.get_calendar(), {"days": 6, "last_login_day": "2026-01-01"})

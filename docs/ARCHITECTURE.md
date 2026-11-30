@@ -103,7 +103,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/monster/monster_screen` | Progression of an owned monster (level, awakening), opened from its Grimoire sheet; `relic_panel` and `talent_panel` open over it. All three extend `progression_panel`; every action is a `PlayerState` call. |
 | `scenes/campaign/campaign_screen` | Campaign map, opened by "Play": regions, `level_cell` grid (stars, locks), `level_panel` (captures, sweep, fight). Fights go through `Campaign`. |
 | `scenes/well/well_screen` | Well tab: the 50 floors on one vertical path (`well_step`), Guardian rewards; the current floor goes to placement and `Well.fight`. |
-| `scenes/dailies/dailies_screen` | Today's quests (claim), opened from the Home side menu; `open_day` draws them through `Dailies`. |
+| `scenes/dailies/dailies_screen` | Today's quests (claim, claim all), opened from the Home side menu; `open_day` draws them through `Dailies`. |
 | `scenes/update/update_popup` | "New version" panel of the test builds: download or later. |
 | `scenes/tutorial/tutorial_guide` | The Storyteller's guidance over the screens: dim, highlight, one line, skip; `main` tells it the screen and its targets. |
 | `scenes/net/http_transport` | `HTTPRequest` calls for `core/net/`. |
