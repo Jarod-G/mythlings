@@ -4,7 +4,7 @@ affix.cruel_mist.description,Le Titan frappe plus fort.
 affix.living_mist.name,Brume vive
 affix.living_mist.description,Le Titan se soigne régulièrement.
 affix.numbing_mist.name,Brume engourdie
-affix.numbing_mist.description,Ton équipe gagne moins d'énergie.
+affix.numbing_mist.description,Votre équipe gagne moins d'énergie.
 affix.swift_mist.name,Brume agile
 affix.swift_mist.description,Le Titan agit plus vite.
 affix.thick_mist.name,Brume épaisse
@@ -14,7 +14,7 @@ affix.unshaken_mist.description,Le Titan ne peut pas être étourdi.
 affix.veiled_mist.name,Brume voilée
 affix.veiled_mist.description,Le Titan commence avec un bouclier.
 affix.withering_mist.name,Brume flétrissante
-affix.withering_mist.description,Les soins de ton équipe sont réduits.
+affix.withering_mist.description,Les soins de votre équipe sont réduits.
 book.captures.title,Captures
 book.captures.win,Gagner un combat de campagne donne une chance de capturer les monstres du niveau.
 book.captures.thread,"Le Fil du Destin garantit la capture. Victoires au plus : commun %d, rare %d, épique %d, légendaire %d."
@@ -57,7 +57,7 @@ book.progression.stars,"L'éveil monte jusqu'à %d étoiles, pour +%d %% de PV, 
 book.progression.relics,"%d emplacements de reliques par monstre. En forger une coûte %d or."
 book.progression.talents,"Les talents s'ouvrent aux niveaux %d, %d et %d : un choix sur trois à chaque fois."
 book.quests.title,Quêtes
-book.quests.daily,"%d quêtes chaque jour. Réclamez leurs récompenses avant le lendemain."
+book.quests.daily,"%d quêtes chaque jour. Récupérez leurs récompenses avant le lendemain."
 book.roles.title,Rôles
 book.skills.title,Compétences
 book.roles.intro,Chaque monstre a un rôle qui dit comment il combat.
@@ -102,7 +102,7 @@ glossary.support.text,"Reste derrière, soigne et protège ses alliés."
 glossary.support.title,Soutien
 glossary.binder.text,"Étourdit, ralentit et vide l'énergie des ennemis."
 glossary.binder.title,Entraveur
-glossary.stalker.text,Bondit sur la rangée arrière ennemie.
+glossary.stalker.text,Bondit sur la ligne arrière ennemie.
 glossary.stalker.title,Traqueur
 glossary.totem_beast.text,"À 2, plus d'attaque pour chaque Bête en vie. À 4, elles visent la même cible."
 glossary.totem_beast.title,Bêtes Totems
@@ -149,7 +149,7 @@ glossary.mist_shards.title,Éclats de Brume
 glossary.awakening_shards.text,Une récompense rare des quêtes.
 glossary.awakening_shards.title,Éclats d'éveil
 glossary.thread_of_fate.text,"Il compte les victoires contre un monstre : au bout du fil, la capture est sûre."
-glossary.thread_of_fate.title,Fil du destin
+glossary.thread_of_fate.title,Fil du Destin
 glossary.hidden_links.text,"Deux monstres d'un même mythe, placés côte à côte, se renforcent."
 glossary.hidden_links.title,Liens cachés
 lineage.totem_beast.name,Bêtes Totems
@@ -234,21 +234,21 @@ monster.storm_hare.description,Il bondit sur l'arrière-garde plus vite que le t
 monster.storm_hare.grimoire,"Il court entre deux éclairs pour que son nom ne retombe pas à terre. Le jour où il s'arrêtera, l'orage l'oubliera."
 monster.hollow_slime.name,Gelée Creuse
 monster.cinder_titan.name,Titan de Cendres
-quest.flawless.name,Gagne 2 combats sans aucun KO
-quest.ultimates.name,Lance 10 ultimes
-quest.win_any.name,Gagne 5 combats
-quest.win_arcanist.name,Gagne 3 combats avec un Arcaniste
-quest.win_binder.name,Gagne 3 combats avec un Entraveur
-quest.win_blade.name,Gagne 3 combats avec une Lame
-quest.win_flame.name,Gagne 3 combats avec un monstre Flamme
-quest.win_frost.name,Gagne 3 combats avec un monstre Givre
-quest.win_guardian.name,Gagne 3 combats avec un Gardien
-quest.win_rock.name,Gagne 3 combats avec un monstre Roche
-quest.win_stalker.name,Gagne 3 combats avec un Traqueur
-quest.win_storm.name,Gagne 3 combats avec un monstre Orage
-quest.win_support.name,Gagne 3 combats avec un Soutien
-quest.win_sylve.name,Gagne 3 combats avec un monstre Sylve
-quest.win_tide.name,Gagne 3 combats avec un monstre Marée
+quest.flawless.name,Gagnez 2 combats sans aucun KO
+quest.ultimates.name,Lancez 10 ultimes
+quest.win_any.name,Gagnez 5 combats
+quest.win_arcanist.name,Gagnez 3 combats avec un Arcaniste
+quest.win_binder.name,Gagnez 3 combats avec un Entraveur
+quest.win_blade.name,Gagnez 3 combats avec une Lame
+quest.win_flame.name,Gagnez 3 combats avec un monstre Flamme
+quest.win_frost.name,Gagnez 3 combats avec un monstre Givre
+quest.win_guardian.name,Gagnez 3 combats avec un Gardien
+quest.win_rock.name,Gagnez 3 combats avec un monstre Roche
+quest.win_stalker.name,Gagnez 3 combats avec un Traqueur
+quest.win_storm.name,Gagnez 3 combats avec un monstre Orage
+quest.win_support.name,Gagnez 3 combats avec un Soutien
+quest.win_sylve.name,Gagnez 3 combats avec un monstre Sylve
+quest.win_tide.name,Gagnez 3 combats avec un monstre Marée
 skill.ember_fox_passive.name,Pelage ardent
 skill.ember_fox_passive.description,Commence le combat avec un bouclier.
 skill.ember_fox_ultimate.name,Vague de braises
@@ -305,7 +305,7 @@ ui.campaign.guardian,Gardien
 ui.campaign.level,Niveau %d
 ui.campaign.locked_level,Terminez le niveau %d pour ouvrir ce niveau.
 ui.campaign.locked_region,Terminez le niveau %d de %s pour ouvrir ce niveau.
-ui.campaign.need_team,Équipe de %d requise
+ui.campaign.need_team,Équipe de %d monstres requise
 ui.campaign.new_monster,%s capturé !
 ui.campaign.region_title,%s · Étoiles %d / %d
 ui.campaign.rewards,%d or · %d XP
@@ -320,10 +320,10 @@ ui.combat.result.time_up,Temps écoulé
 ui.combat.status.stun,Étourdi
 ui.combat.status.slow,Ralenti
 ui.combat.status.taunt,Provocation
-ui.dailies.claim,Recevoir
-ui.dailies.claimed,Reçu
+ui.dailies.claim,Récupérer
+ui.dailies.claimed,Récupéré
 ui.dailies.claim_all,Tout récupérer
-ui.dailies.claimed_all,Reçu : %d écailles · %d éclat(s) d'éveil · %d XP de Conteur
+ui.dailies.claimed_all,Récupéré : %d écailles · %d éclat(s) d'éveil · %d XP de Conteur
 ui.dailies.progress,%d / %d
 ui.dailies.xp,%d XP
 ui.expeditions.title,Retour d'expédition
@@ -461,7 +461,7 @@ ui.pause.title,Pause
 ui.pause.resume,Reprendre
 ui.pause.restart,Recommencer
 ui.pause.quit,Quitter
-ui.pause.confirm,Votre tentative reste comptée. Quitter le combat ?
+ui.pause.confirm,Votre essai reste compté. Quitter le combat ?
 ui.pause.stay,Annuler
 ui.placement.front,Avant
 ui.placement.back,Arrière
@@ -475,7 +475,7 @@ ui.order.support.detail,"Cible : le Soutien ennemi."
 ui.order.asap.detail,"Ultime : dès que possible."
 ui.order.boss_below_50.detail,"Ultime : quand le boss passe sous %d %% de PV."
 ui.order.ally_below_30.detail,"Ultime : quand un allié passe sous %d %% de PV."
-ui.profile.monsters,Mythlings : %d / %d
+ui.profile.monsters,Monstres : %d / %d
 ui.profile.no_team,Aucune équipe enregistrée.
 ui.profile.stars,Étoiles de campagne : %d / %d
 ui.profile.team,Équipe
@@ -492,7 +492,7 @@ ui.result.next_floor,Étage suivant : %d
 ui.result.next_level,Niveau suivant : %d
 ui.result.edit_team,Équipe
 ui.reward.best,Record %s
-ui.reward.defeat_hint,"Monte le niveau de ton équipe, puis réessaie."
+ui.reward.defeat_hint,"Montez le niveau de votre équipe, puis réessayez."
 ui.reward.duplicate,+%d fragments
 ui.reward.duplicate_reason,Déjà capturé
 ui.reward.missed,Raté
@@ -560,12 +560,12 @@ ui.team.sort.level,Niveau
 ui.team.sort.power,Puissance
 ui.team.sort.role,Rôle
 ui.tutorial.echo,"Écho du jour : frappez fort avant la fin du temps. Essais limités chaque jour."
-ui.tutorial.fight,Le combat se joue tout seul : regardez vos Mythlings agir.
-ui.tutorial.grimoire,Votre Grimoire consigne chaque Mythling. Touchez-en un pour lire sa page.
+ui.tutorial.fight,Le combat se joue tout seul : regardez vos monstres agir.
+ui.tutorial.grimoire,Votre Grimoire consigne chaque monstre. Touchez-en un pour lire sa page.
 ui.tutorial.home,"Bienvenue, Conteur ! Touchez « Jouer » pour partir à l'aventure."
 ui.tutorial.level,Premier niveau ! Ses créatures peuvent se capturer. Touchez « Combattre ».
 ui.tutorial.ok,Compris
-ui.tutorial.placement,"Placez vos Mythlings : devant ils encaissent, derrière ils sont protégés."
+ui.tutorial.placement,"Placez vos monstres : devant ils encaissent, derrière ils sont protégés."
 ui.tutorial.result,Vos gains ! Un monstre capturé rejoint votre Grimoire.
 ui.tutorial.team,Ouvrez « Équipe » pour choisir qui combat.
 ui.tutorial.titan,"Titan de la semaine : un colosse à entamer, vos meilleurs dégâts comptent."
@@ -739,7 +739,7 @@ talent.lifesteal.description,Soigne une partie des dégâts infligés.
 talent.heal_bonus.name,Mains douces
 talent.heal_bonus.description,Augmente les soins donnés.
 talent.first_ultimate_discount.name,Impatience
-talent.first_ultimate_discount.description,La première capacité ultime coûte moins d'énergie.
+talent.first_ultimate_discount.description,Le premier ultime coûte moins d'énergie.
 talent.cancel_first_hit.name,Esquive
 talent.cancel_first_hit.description,Annule le premier coup reçu.
 talent.dodge_first_control.name,Volonté
