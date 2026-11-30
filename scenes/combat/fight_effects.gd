@@ -200,14 +200,14 @@ func _draw_burst(effect: Dictionary, style: Dictionary, share: float) -> void:
 
 
 func _draw_particle(style: Dictionary, at: Vector2, heading: Vector2, color: Color,
-		size: float) -> void:
-	var along := heading.normalized() * size
+		scale_px: float) -> void:
+	var along := heading.normalized() * scale_px
 	var across := along.orthogonal()
 	match style["shape"]:
 		"ember":
-			draw_rect(Rect2(at - Vector2.ONE * size / 2.0, Vector2.ONE * size), color)
+			draw_rect(Rect2(at - Vector2.ONE * scale_px / 2.0, Vector2.ONE * scale_px), color)
 		"drop":
-			draw_circle(at, size * 0.6, color)
+			draw_circle(at, scale_px * 0.6, color)
 			draw_line(at, at - along * 1.5, color, 1.0)
 		"leaf":
 			draw_colored_polygon(PackedVector2Array([at + along * 1.4, at + across * 0.6,
@@ -221,7 +221,7 @@ func _draw_particle(style: Dictionary, at: Vector2, heading: Vector2, color: Col
 		"ray":
 			draw_line(at, at + along * 2.5, color, 1.5)
 		"puff":
-			draw_circle(at, size * 1.4, Color(color, color.a * 0.45))
+			draw_circle(at, scale_px * 1.4, Color(color, color.a * 0.45))
 		_:
 			draw_colored_polygon(PackedVector2Array([at + along, at + across, at - along * 0.6]),
 					color)
