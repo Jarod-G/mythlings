@@ -4,7 +4,9 @@ extends Control
 ## log, then the result screen offers to replay the same input. No game logic here: the outcome
 ## is whatever CombatEngine returns.
 
-## The player asked to leave the result screen for home.
+## The player asked to leave the result screen, back to where the fight came from.
+signal leave_requested
+## The player asked to go straight home from the result screen.
 signal home_requested
 ## The player asked to go back to placement from the result screen.
 signal edit_team_requested
@@ -28,6 +30,7 @@ var _run := 0  # invalidates a pending result when the fight restarts
 func _ready() -> void:
 	_replay.finished.connect(_on_replay_finished)
 	_result.replay_requested.connect(play)
+	_result.leave_requested.connect(func() -> void: leave_requested.emit())
 	_result.home_requested.connect(func() -> void: home_requested.emit())
 	_result.edit_team_requested.connect(func() -> void: edit_team_requested.emit())
 	_result.next_requested.connect(func() -> void: next_requested.emit())
