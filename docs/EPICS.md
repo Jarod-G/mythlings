@@ -156,6 +156,9 @@ The reference backlog. The `/plan-backlog` command turns it into GitHub issues. 
 | E10-19 | Hold buttons fill left to right while held | quentin | 1 | — |
 | E10-20 | Fight screen redesign: backgrounds, HUD and effects | quentin | 5 | — |
 | E10-21 | Result screen: "Rejouer" becomes "Revoir" | quentin | 1 | — |
+| E10-22 | Skill cards with icons for passive and ultimate | any | 2 | — |
+| E10-23 | Safe area and responsive layout for every phone and tablet | quentin | 3 | — |
+| E10-24 | Boss showcase on Echo and Titan screens | any | 2 | — |
 
 ## M5 Store & telemetry
 
