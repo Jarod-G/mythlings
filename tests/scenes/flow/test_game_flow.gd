@@ -68,7 +68,7 @@ func test_play_leads_to_placement_then_fight_then_result() -> void:
 func test_changing_the_placement_changes_the_result() -> void:
 	assert_eq(_fight_with(LOSING), "Défaite")
 	_back()
-	assert_eq(_fight_with(WINNING), "Victoire")
+	assert_eq(_fight_with(WINNING), "Victoire !")
 
 
 func test_replay_from_the_result_replays_the_same_fight() -> void:

@@ -50,10 +50,8 @@ func test_a_win_shows_the_core_gains() -> void:
 	var list := result.get_rewards()
 	list.finish()
 	var texts := "\n".join(list.get_texts())
-	assert_string_contains(texts, "%s +%d" % [tr("glossary.gold.title"),
-			_state.get_currency("gold")])
-	assert_string_contains(texts, tr("ui.reward.xp") % [tr("monster.ember_fox.name"),
-			_state.get_monster("ember_fox")["xp"]])
+	assert_string_contains(texts, "+%d" % _state.get_currency("gold"))
+	assert_string_contains(texts, "+%d XP" % _state.get_monster("ember_fox")["xp"])
 	assert_eq(result.get_hint_text(), "")
 	assert_true(result.get_next_button().visible)
 
@@ -83,19 +81,40 @@ func test_the_screen_fits_with_every_row() -> void:
 	for button: Button in [result.get_next_button(), result.get_replay_button(),
 			result.get_home_button(), result.get_edit_team_button()]:
 		assert_true(screen.encloses(button.get_global_rect()), button.text)
+	var scroll: ScrollContainer = result.get_rewards().get_parent().get_parent()
+	assert_lte(result.get_rewards().size.y, scroll.size.y, "no scrolling for a normal fight")
 
 
-func test_currencies_essences_and_fragments_are_chips_with_their_icons() -> void:
+func test_gains_are_tiles_with_their_icons_and_numbers() -> void:
 	var list := RewardList.new()
 	add_child_autofree(list)
 	list.show_entries([{"kind": "currency", "id": "mist_shards", "amount": 3},
 			{"kind": "essence", "element": "flame", "amount": 20},
 			{"kind": "fragments", "monster_id": "ember_fox", "amount": 5}])
 	list.finish()
-	var chips := list.find_children("*", "CurrencyChip", true, false)
-	assert_eq(chips.map(func(c: CurrencyChip) -> Texture2D: return c.get_icon()),
-			[UiIcons.texture("currency_mist_shards"), UiIcons.texture("currency_essences"),
-			UiIcons.texture("currency_fragments")])
-	assert_eq(chips.map(func(c: CurrencyChip) -> String: return c.get_amount_text()),
-			["+3", "+20", "+5"])
-	assert_string_contains("\n".join(list.get_texts()), tr("element.flame.name"))
+	assert_eq(list.get_texts(), PackedStringArray(["+3", "+20", "+5"]))
+	var icons := list.find_children("*", "TextureRect", true, false).map(
+			func(icon: TextureRect) -> Texture2D: return icon.texture)
+	assert_has(icons, UiIcons.texture("currency_mist_shards", 24))
+	assert_has(icons, UiIcons.texture("currency_fragments"))
+	assert_eq(list.find_children("*", "ElementBadge", true, false).filter(
+			func(badge: ElementBadge) -> bool: return badge.visible).size(), 1)
+
+
+func test_stars_a_new_capture_and_a_ready_monster_stand_out() -> void:
+	var list := RewardList.new()
+	add_child_autofree(list)
+	list.show_entries([{"kind": "stars", "value": 2},
+			{"kind": "xp", "monster_id": "ember_fox", "amount": 30, "from": 80, "to": 110,
+					"cost": 100, "level": 1, "ready": true},
+			{"kind": "capture", "monster_id": "moss_toad", "new": true, "fragments": 0}])
+	list.finish()
+	var texts := list.get_texts()
+	assert_eq(texts[0], "2/3")
+	assert_string_contains(texts[1], "Niv +1")
+	assert_string_contains(texts[1], "+30 XP")
+	assert_string_contains(texts[2], "Nouveau !")
+	assert_string_contains(texts[2], tr("monster.moss_toad.name"))
+	var stars: StarRow = list.find_children("*", "StarRow", true, false)[0]
+	assert_eq(stars.earned, 2)
+	assert_eq(stars.progress, 1.0)

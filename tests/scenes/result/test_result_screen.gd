@@ -1,6 +1,6 @@
 extends GutTest
-## E2-4, E2-6: the result screen shows the outcome of the C1 `end` event, the main "Edit team" button,
-## and the Replay and Home buttons above it.
+## E2-4, E10-17: the result screen shows the outcome of the C1 `end` event on its ribbon, one main
+## button at the bottom and the secondary icon buttons under it.
 
 const SCENE := "res://scenes/result/result_screen.tscn"
 
@@ -13,22 +13,51 @@ func before_each() -> void:
 
 
 func test_outcome_comes_from_the_end_event() -> void:
-	for case: Array in [["player", "Victoire"], ["enemy", "Défaite"], ["none", "Temps écoulé"]]:
+	for case: Array in [["player", "Victoire !"], ["enemy", "Défaite"], ["none", "Temps écoulé"]]:
 		_screen.show_result({"type": "end", "winner": case[0]})
 		assert_eq(_screen.get_outcome_text(), case[1], case[0])
 
 
-func test_edit_team_is_the_main_button_and_the_others_secondary() -> void:
-	var buttons := _screen.find_children("*", "BaseButton", true, false).filter(
-			func(button: Node) -> bool: return button.visible)  # "next level" is for campaign wins
-	assert_eq(buttons.size(), 3)
-	var main := _screen.get_edit_team_button()
-	assert_eq(main.text, "Modifier l'équipe")
+func _shown_buttons() -> Array:
+	return _screen.find_children("*", "BaseButton", true, false).filter(
+			func(button: Button) -> bool: return button.visible)
+
+
+func test_continue_is_the_only_main_button_without_a_next_step() -> void:
+	assert_eq(_shown_buttons().size(), 3)
+	var main := _screen.get_continue_button()
+	assert_eq(main.text, "Continuer")
 	assert_eq(main.theme_type_variation, &"PrimaryButton")
+	assert_false(_screen.get_home_button().visible, "Continue does what it would")
+	assert_false(_screen.get_next_button().visible)
 	assert_eq(_screen.get_replay_button().text, "Rejouer")
-	assert_eq(_screen.get_home_button().text, "Accueil")
-	for button: Button in [_screen.get_replay_button(), _screen.get_home_button()]:
+	assert_eq(_screen.get_edit_team_button().text, "Équipe")
+	for button: Button in [_screen.get_replay_button(), _screen.get_edit_team_button()]:
+		assert_not_null(button.icon, button.text)
 		assert_eq(button.theme_type_variation, &"", button.text)
+
+
+func test_a_next_step_is_the_main_button_with_three_secondary_ones() -> void:
+	_screen.offer_campaign("Niveau suivant : 3")
+	assert_eq(_shown_buttons().size(), 4)
+	assert_false(_screen.get_continue_button().visible)
+	assert_true(_screen.get_next_button().visible)
+	assert_eq(_screen.get_next_button().theme_type_variation, &"PrimaryButton")
+	assert_eq(_screen.get_home_button().text, "Carte")
+	assert_not_null(_screen.get_home_button().icon)
+
+
+func test_continue_leaves_the_result() -> void:
+	watch_signals(_screen)
+	_screen.get_continue_button().pressed.emit()
+	assert_signal_emit_count(_screen, "home_requested", 1)
+
+
+func test_the_ribbon_shines_for_a_victory_only() -> void:
+	_screen.show_result({"type": "end", "winner": "player"})
+	assert_true(_screen.get_banner().is_victory())
+	_screen.show_result({"type": "end", "winner": "enemy"})
+	assert_false(_screen.get_banner().is_victory())
 
 
 func test_pressing_edit_team_asks_for_placement_only() -> void:
@@ -46,22 +75,27 @@ func test_pressing_home_asks_for_home() -> void:
 	assert_signal_not_emitted(_screen, "replay_requested")
 
 
-func test_main_button_is_at_the_bottom_center_and_targets_are_big() -> void:
+func test_main_button_is_over_the_secondary_ones_and_targets_are_big() -> void:
 	var frame := Control.new()
 	frame.size = Vector2(360, 640)
 	add_child_autofree(frame)
 	_screen.reparent(frame, false)
+	_screen.offer_campaign("Niveau suivant : 3")
 	await wait_process_frames(2)
-	var main := _screen.get_edit_team_button().get_global_rect()
+	var main := _screen.get_next_button().get_global_rect()
 	assert_almost_eq(main.get_center().x, 180.0, 1.0)
-	assert_gt(main.get_center().y, 560.0)
-	var above := [_screen.get_home_button(), _screen.get_replay_button()]
-	var rects: Array = above.map(func(button: Button) -> Rect2: return button.get_global_rect())
+	assert_gt(main.get_center().y, 480.0)
+	var rects: Array[Rect2] = []
+	for button: Button in [_screen.get_replay_button(), _screen.get_edit_team_button(),
+			_screen.get_home_button()]:
+		rects.append(button.get_global_rect())
+		assert_gte(rects[-1].position.y - main.end.y, 8.0, button.text)
+		assert_true(frame.get_global_rect().encloses(rects[-1]), button.text)
 	rects.append(main)
 	for i in rects.size():
 		assert_gte(rects[i].size.y, 48.0, "button %d" % i)
-		if i > 0:
-			assert_gte(rects[i].position.y - rects[i - 1].end.y, 8.0, "gap above button %d" % i)
+		for j in range(i + 1, rects.size()):
+			assert_false(rects[i].grow(7.9).intersects(rects[j]), "buttons %d and %d" % [i, j])
 
 
 func test_pressing_replay_asks_for_a_replay() -> void:
