@@ -120,6 +120,28 @@ func claim(state: PlayerState, id: String, now: int) -> PackedStringArray:
 	return PackedStringArray()
 
 
+## The finished quests of the state that still wait to be claimed.
+func claimable_ids(state: PlayerState) -> PackedStringArray:
+	var ids := PackedStringArray()
+	for entry: Dictionary in state.get_dailies()["quests"]:
+		var row: Dictionary = _quests.get(entry["id"], {})
+		if not row.is_empty() and not entry["claimed"] and entry["progress"] >= row["goal"]:
+			ids.append(entry["id"])
+	return ids
+
+
+## Pays every finished quest in one change. Returns the sums paid {scales, awakening_shards, xp
+## (Storyteller)}, {} when there was nothing to claim.
+func claim_all(state: PlayerState, now: int) -> Dictionary:
+	var paid := {}
+	state.batch(func() -> void:
+		for id in claimable_ids(state):
+			if claim(state, id, now).is_empty():
+				for reward: String in ["scales", "awakening_shards", "xp"]:
+					paid[reward] = paid.get(reward, 0) + _quests[id][reward])
+	return paid
+
+
 func _can_do(state: PlayerState, row: Dictionary) -> bool:
 	if row["target"] == "":
 		return true

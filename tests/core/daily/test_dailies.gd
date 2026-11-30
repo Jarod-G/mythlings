@@ -124,6 +124,28 @@ func test_progress_stops_at_the_goal_and_a_quest_is_claimed_once() -> void:
 	assert_eq(state.to_dict(), before)
 
 
+func test_claim_all_pays_the_sum_of_the_finished_quests_in_one_change() -> void:
+	var state := _with_quests(["win_any", "win_sylve", "ultimates"])
+	for id: String in ["win_any", "win_sylve"]:
+		state.add_quest_progress(id, 100, dailies.quest(id)["goal"], NOW)
+	assert_eq(dailies.claimable_ids(state), PackedStringArray(["win_any", "win_sylve"]))
+	var xp := state.get_storyteller_xp()
+	var expected := {"scales": 0, "awakening_shards": 0, "xp": 0}
+	for id: String in ["win_any", "win_sylve"]:
+		for reward: String in expected:
+			expected[reward] += dailies.quest(id)[reward]
+	watch_signals(state)
+	assert_eq(dailies.claim_all(state, NOW), expected)
+	assert_signal_emit_count(state, "changed", 1)
+	assert_eq(state.get_currency("scales"), expected["scales"])
+	assert_eq(state.get_currency("awakening_shards"), expected["awakening_shards"])
+	assert_eq(state.get_storyteller_xp(), xp + expected["xp"])
+	var before := state.to_dict()
+	assert_eq(dailies.claim_all(state, NOW), {}, "nothing left")
+	assert_eq(state.to_dict(), before)
+	assert_eq(dailies.claimable_ids(state), PackedStringArray())
+
+
 func test_every_quest_has_its_french_text() -> void:
 	var text := FileAccess.get_file_as_string("res://data/i18n/strings.csv")
 	for id in dailies.quest_ids():
