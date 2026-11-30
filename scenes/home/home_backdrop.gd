@@ -2,8 +2,11 @@ class_name HomeBackdrop
 extends Control
 ## The idle auto-battle behind Home (E10-13): a moonlit forest clearing in three drifting layers,
 ## the team on the left and little wild monsters coming from the right, hit, popped into sparkles
-## and dropping coins that fly to the chest. A picture only: no combat, nothing is won here. Seeded,
+## and dropping coins and sparkles that fly into the chest. A picture only: no combat, nothing is won here. Seeded,
 ## so a seed always plays the same loop. It runs only while shown, capped at `MAX_FPS`.
+
+## A coin or a sparkle reached the chest.
+signal coin_landed
 
 const MAX_FPS := 30
 const SCENE_SEED := 243
@@ -22,6 +25,9 @@ const ATTACK_SECONDS := 0.7
 const SPARK_SECONDS := 0.5
 const DROP_SECONDS := 0.8
 const SPARKS := 6
+## Sparkles following each coin into the chest, one after the other.
+const TRAIL := 3
+const TRAIL_GAP := 0.08
 ## Drift of the far, middle and near layers, in pixels per second.
 const DRIFT: Array[float] = [2.0, 5.0, 9.0]
 const SKY := Color("1e1636")
@@ -42,7 +48,7 @@ var _time := 0.0
 var _cooldown := ATTACK_SECONDS
 var _wild: Array[Dictionary] = []  # {kind, x, hits}
 var _sparks: Array[Dictionary] = []  # {at, age}
-var _drops: Array[Dictionary] = []  # {from, age}
+var _drops: Array[Dictionary] = []  # {from, age (negative before it leaves), coin}
 var _trees: Array[Array] = []  # per layer: {x (share of the width), height, width}
 var _team := PackedStringArray()
 var _bodies: Array[Control] = []
@@ -157,7 +163,11 @@ func step(delta: float) -> void:
 		for item in list:
 			item["age"] += delta
 	_sparks = _sparks.filter(func(s: Dictionary) -> bool: return s["age"] < SPARK_SECONDS)
-	_drops = _drops.filter(func(d: Dictionary) -> bool: return d["age"] < DROP_SECONDS)
+	var flying := _drops.filter(func(d: Dictionary) -> bool: return d["age"] < DROP_SECONDS)
+	var landed := _drops.size() - flying.size()
+	_drops = flying
+	for i in landed:
+		coin_landed.emit()
 	_cooldown -= delta
 	if _cooldown <= 0.0 and _wild[0]["x"] <= FRONT_X and not _bodies.is_empty():
 		_cooldown = ATTACK_SECONDS
@@ -181,7 +191,10 @@ func _attack() -> void:
 	if _wild[0]["hits"] <= 0:
 		_wild.remove_at(0)
 		_sparks.append({"at": target, "age": 0.0})
-		_drops.append({"from": target, "age": 0.0})
+		_drops.append({"from": target, "age": 0.0, "coin": true})
+		for i in TRAIL:
+			var from := target + Vector2.from_angle(TAU * i / TRAIL) * 16.0
+			_drops.append({"from": from, "age": -TRAIL_GAP * (i + 1), "coin": false})
 
 
 func _update_running() -> void:
@@ -244,10 +257,17 @@ func _draw() -> void:
 			var at: Vector2 = spark["at"] + Vector2.from_angle(TAU * i / SPARKS) * 24.0 * share
 			draw_rect(Rect2(at - Vector2(2, 2), Vector2(4, 4)), Color(MOON, 1.0 - share))
 	for drop in _drops:
+		if drop["age"] < 0.0:
+			continue
 		var share: float = drop["age"] / DROP_SECONDS
 		var at: Vector2 = (drop["from"] as Vector2).lerp(chest_point, share * share)
 		at.y -= sin(share * PI) * 40.0
-		draw_circle(at, 4.0, UiPalette.GOLD)
+		if drop["coin"]:
+			draw_circle(at, 5.0, UiPalette.OUTLINE)
+			draw_circle(at, 4.0, UiPalette.GOLD)
+		else:
+			draw_rect(Rect2(at - Vector2(1, 3), Vector2(2, 6)), MOON)
+			draw_rect(Rect2(at - Vector2(3, 1), Vector2(6, 2)), MOON)
 
 
 func _draw_trees(layer: int, ground: float) -> void:

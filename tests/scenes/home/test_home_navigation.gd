@@ -41,10 +41,10 @@ func _back() -> void:
 	_main.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 
 
-func test_seven_tabs_at_the_bottom_adventure_raised_in_the_middle() -> void:
+func test_six_tabs_at_the_bottom_adventure_raised_in_the_middle() -> void:
 	await _open()
 	var nav: NavBar = _main.get_nav_bar()
-	assert_eq(NavBar.TABS, ["team", "grimoire", "expeditions", "home", "well", "echo",
+	assert_eq(NavBar.TABS, ["team", "grimoire", "home", "well", "echo",
 			"titan"] as Array[String])
 	for tab in NavBar.TABS:
 		assert_not_null(_tab(tab).icon, tab)
@@ -141,27 +141,21 @@ func test_the_titan_opens_on_its_own() -> void:
 	assert_false(_main.get_boss().get_fight_button("echo").visible)
 
 
-func test_the_expeditions_tab_offers_gains_or_says_there_are_none() -> void:
+func test_the_chest_says_when_there_is_nothing_to_collect() -> void:
 	await _open()
-	var nav: NavBar = _main.get_nav_bar()
-	_tab("team").pressed.emit()
-	_tab("expeditions").pressed.emit()
-	assert_eq(nav.get_notice_text(), "Rien à récupérer pour l'instant.")
-	assert_false(nav.has_badge("expeditions"))
-	assert_eq(nav.get_current(), "team")
+	_main.get_home().get_chest().pressed.emit()
+	assert_eq(_main.get_nav_bar().get_notice_text(), "Rien à récupérer pour l'instant.")
+	assert_false(_main.get_expedition_popup().visible)
 
 
-func test_the_expeditions_tab_collects_over_the_current_screen() -> void:
+func test_the_chest_collects_the_gains() -> void:
 	await _open(1, 0, ["ember_fox"])
-	var nav: NavBar = _main.get_nav_bar()
-	_tab("team").pressed.emit()
+	var chest: AfkChest = _main.get_home().get_chest()
 	_main.clock = func() -> int: return NOW + 7200
-	_tab("expeditions").pressed.emit()
+	chest.pressed.emit()
 	assert_true(_main.get_expedition_popup().visible)
-	assert_true(nav.has_badge("expeditions"))
 	_main.collect_expeditions()
-	assert_false(nav.has_badge("expeditions"))
-	assert_eq(nav.get_current(), "team")
+	assert_false(chest.is_claimable())
 
 
 func test_a_new_monster_is_marked_until_the_grimoire_is_seen() -> void:
@@ -218,13 +212,13 @@ func test_targets_are_big_apart_and_on_screen() -> void:
 	for tab in NavBar.TABS:
 		rects.append(_tab(tab).get_global_rect())
 	var screen := Rect2(_main.global_position, Vector2(360, 640))
-	# The seven tabs are packed side by side: apart means not overlapping for them.
+	# The six tabs are packed side by side: apart means not overlapping for them.
 	for i in rects.size():
 		assert_gte(rects[i].size.x, 48.0, "target %d" % i)
 		assert_gte(rects[i].size.y, 48.0, "target %d" % i)
 		assert_true(screen.encloses(rects[i]), "target %d on screen" % i)
 		for j in range(i + 1, rects.size()):
-			var margin := 0.0 if i >= 4 else 7.9
+			var margin := 0.0 if i >= 3 else 7.9
 			assert_false(rects[i].grow(margin).intersects(rects[j]), "targets %d and %d" % [i, j])
 	assert_gt(home.get_play_button().get_global_rect().position.y, screen.position.y + 640.0 * 0.7)
 

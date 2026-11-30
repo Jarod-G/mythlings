@@ -353,7 +353,14 @@ func _build_scene() -> void:
 	_chest.pressed.connect(func() -> void: collect_requested.emit())
 	add_child(_chest)
 	move_child(_chest, %Settings.get_index())
-	resized.connect(func() -> void: _backdrop.chest_point = size + CHEST_RECT.get_center())
+	_backdrop.coin_landed.connect(_chest.bounce)
+	# The coins aim at where the chest really is, from the first layout on.
+	_chest.item_rect_changed.connect(_aim_coins)
+	_aim_coins.call_deferred()
+
+
+func _aim_coins() -> void:
+	_backdrop.chest_point = _chest.position + AfkChest.MOUTH
 
 
 ## The settings window: a banner, then the player name as a label and value row (E10-11).
