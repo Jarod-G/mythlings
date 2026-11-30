@@ -9,6 +9,8 @@ extends Control
 signal play_requested
 ## The player tapped the open daily quests button.
 signal quests_requested
+## The player asked for the Storyteller's Book.
+signal book_requested
 ## The player tapped their avatar.
 signal profile_requested
 ## The player tapped the AFK chest.
@@ -48,6 +50,8 @@ var _quests_locked := true
 var _rules: UnlockRules
 var _profile_button := Button.new()
 var _motion_toggle := CheckButton.new()
+var _book_button := Button.new()
+var _settings_book_button := Button.new()
 var _backdrop := HomeBackdrop.new()
 var _chest := AfkChest.new()
 
@@ -192,6 +196,13 @@ func get_motion_toggle() -> CheckButton:
 	return _motion_toggle
 
 
+func get_book_button() -> Button:
+	return _book_button
+
+
+func get_settings_book_button() -> Button:
+	return _settings_book_button
+
 
 func get_profile_button() -> Button:
 	return _profile_button
@@ -269,6 +280,12 @@ func _build_menu() -> void:
 	_settings_button.tooltip_text = tr("ui.home.settings")
 	_settings_button.icon = UiIcons.texture("menu_settings", 24)
 	_menu_entry(menu, _quests_button, _quests_name)
+	_book_button.tooltip_text = tr("ui.book.title")
+	_book_button.icon = UiIcons.texture("nav_grimoire", 24)
+	_book_button.pressed.connect(func() -> void: book_requested.emit())
+	var book_name := Label.new()
+	book_name.text = tr("ui.home.book")
+	_menu_entry(menu, _book_button, book_name)
 	_profile_button.tooltip_text = tr("ui.profile.title")
 	_profile_button.pressed.connect(func() -> void: profile_requested.emit())
 	var profile_name := Label.new()
@@ -397,3 +414,8 @@ func _build_settings() -> void:
 	banner.set_title(tr("ui.home.settings"))
 	box.add_child(banner)
 	box.move_child(banner, 0)
+	_settings_book_button.text = tr("ui.book.title")
+	_settings_book_button.custom_minimum_size = Vector2(0, 48)
+	_settings_book_button.pressed.connect(func() -> void: book_requested.emit())
+	box.add_child(_settings_book_button)
+	box.move_child(_settings_book_button, _close_button.get_index())
