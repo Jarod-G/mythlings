@@ -48,6 +48,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `balance/economy_simulator.gd` | `EconomySimulator` | Days each play profile needs to reach the power target; command in `tools/balance/`. |
 | `balance/team_search.gd` | `TeamSearch` | Genetic search of the best team per Titan and affix; command in `tools/balance/`. |
 | `save/game_save.gd` | `GameSave` | Owner: quentin. Encrypted local save of a `PlayerState` (C3 §5): saves on every change, backup copy, recovery. |
+| `save/tutorial_progress.gd` | `TutorialProgress` | Owner: quentin. First-launch tutorial step and read hints, in `user://tutorial.cfg`. |
 | `offline/expeditions.gd` | `Expeditions` | Owner: quentin. Bench monsters' gains from the elapsed time (`economy.csv`), credited through `PlayerState`. |
 | `offline/game_day.gd` | `GameDay` | Owner: quentin. The game day of an instant (C3 §1): Europe/Paris, reset at 04:00. |
 | `net/server_state.gd` | `ServerState` | Owner: quentin. Server time, level cap and reference rank (`server_state` function), last answer kept for offline use. |
@@ -104,6 +105,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/well/well_screen` | Well tab: the 50 floors on one vertical path (`well_step`), Guardian rewards; the current floor goes to placement and `Well.fight`. |
 | `scenes/dailies/dailies_screen` | Today's quests (claim) and the 28-day calendar (`calendar_cell`), opened from the Home card; `open_day` draws and credits through `Dailies`. |
 | `scenes/update/update_popup` | "New version" panel of the test builds: download or later. |
+| `scenes/tutorial/tutorial_guide` | The Storyteller's guidance over the screens: dim, highlight, one line, skip; `main` tells it the screen and its targets. |
 | `scenes/net/http_transport` | `HTTPRequest` calls for `core/net/`. |
 | `scenes/home/home_screen` | Home: top bar (name, rank, XP, currencies), quests and settings buttons, "Play" naming the next level; settings panel with the audio switches; `home_backdrop` (idle battle of the team, seeded, display only) behind it and `afk_chest` (gains waiting). |
 | `scenes/story/dialogue_panel` | Story lines over the screen, one at a time, skippable; `main` plays them around campaign levels. |

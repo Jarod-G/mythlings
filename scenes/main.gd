@@ -21,6 +21,9 @@ extends Control
 ##
 ## A CI test build offers the newer one, on Home, when there is one (E9-9).
 ##
+## A new player is guided by the Storyteller on a first session (E10-7), and each of some tabs
+## explains itself on a first visit.
+##
 ## It also opens the saved game (E4-1) and, on opening and on resume, offers to collect what the
 ## expeditions brought back (E4-6).
 
@@ -63,6 +66,8 @@ var scores: ScoreService
 var server: ServerState
 ## The player's leaderboard name, null in tests that do not set it.
 var profile: PlayerProfile
+## The first-launch guide, null in tests that do not set it.
+var tutorial: TutorialProgress
 ## Opens a web address on the device, swappable in tests.
 var open_url: Callable = func(url: String) -> void: OS.shell_open(url)
 ## Runs the requests of `core/net/`, made on first use.
@@ -103,6 +108,7 @@ var _name_popup: NamePopup
 ## The first screen is up: later visits may offer things.
 var _started := false
 var _dialogue: DialoguePanel
+var _guide: TutorialGuide
 var _dialogues: Dialogues
 ## The level just won for the first time, whose lines play once its fight is left.
 var _won_level := ""
@@ -135,6 +141,8 @@ func _ready() -> void:
 			update_check = _make_update_check()
 		if profile == null:
 			profile = PlayerProfile.new(PseudoRules.load_from(DataLoader.new()))
+		if tutorial == null:
+			tutorial = TutorialProgress.new()
 	if server:
 		clock = server.now
 	if player == null:
@@ -173,6 +181,7 @@ func _ready() -> void:
 	chest_timer.autostart = true
 	chest_timer.timeout.connect(_refresh_chest)
 	add_child(chest_timer)
+	_start_tutorial()
 	show_home()
 	_start_day()
 	_flush_scores()
@@ -489,6 +498,11 @@ func get_dialogue() -> DialoguePanel:
 	return _dialogue
 
 
+## The guide over the screens, or null without a tutorial.
+func get_guide() -> TutorialGuide:
+	return _guide
+
+
 ## The campaign level being placed or fought.
 func get_placement_level() -> String:
 	return _target
@@ -558,11 +572,63 @@ func _start_profile() -> void:
 	profile.refused.connect(_on_name_refused)
 
 
+func _start_tutorial() -> void:
+	if tutorial == null:
+		return
+	tutorial.begin(player.get_level_stars(_campaign.level_ids()[0]) > 0)
+	_guide = TutorialGuide.new(tutorial)
+	_guide.screen_source = _guided_screen
+	_guide.targets_source = _guided_targets
+	_guide.slot_source = func(step: String) -> Control:
+		return _fight.get_result_screen().get_guide_slot() if step == "result" else null
+	add_child(_guide)
+	_audio.attach_buttons(_guide)
+
+
+## What the tutorial calls the screen shown, "" while a panel is over it or it has no step.
+func _guided_screen() -> String:
+	if _dialogue.visible or _expedition_popup.visible or %UpdatePopup.visible \
+			or (_name_popup and _name_popup.visible) or InfoTooltip.is_open():
+		return ""
+	if _fight:
+		return "result" if _fight.get_result_screen().visible else "fight"
+	if _placement and _placement.visible:
+		# The guide follows the campaign: other modes explain themselves on their tab.
+		return "" if _target in ["", WELL_TARGET] or _is_boss_target() else "placement"
+	if _campaign_screen and _campaign_screen.visible:
+		return "level" if _campaign_screen.get_level_panel().visible else ""
+	if _home.visible:
+		return "" if _home.is_settings_open() else "home"
+	if _team and _team.visible:
+		return "team"
+	if _grimoire and _grimoire.visible:
+		return "grimoire"
+	if _well and _well.visible:
+		return "well"
+	if _boss and _boss.visible:
+		return _boss.get_boss_shown()
+	return ""
+
+
+## What the guide highlights for a step. The fight, the result and the tab hints stay undimmed.
+func _guided_targets(step: String) -> Array[Control]:
+	match step:
+		"home":
+			return [get_play_button()]
+		"level":
+			return [_campaign_screen.get_level_panel().get_fight_button()]
+		"placement":
+			return _placement.get_play_area()
+		"team":
+			return [_nav.get_tab_button("team")]
+	return []
+
+
 ## Once, on the way back to Home or the map after the first campaign win; never at launch, where
-## the expedition gains come first. A story scene stays above it.
+## the expedition gains come first, and after the tutorial. A story scene stays above it.
 func _offer_name() -> void:
 	if _name_popup == null or not _started or profile.was_offered() \
-			or _expedition_popup.visible \
+			or _expedition_popup.visible or (tutorial and not tutorial.is_done()) \
 			or player.get_level_stars(_campaign.level_ids()[0]) == 0:
 		return
 	profile.mark_offered()
