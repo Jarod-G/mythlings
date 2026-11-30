@@ -32,6 +32,11 @@ func ids() -> PackedStringArray:
 	return PackedStringArray(_rows.keys())
 
 
+## [monster_a, monster_b] of a link of `ids()`.
+func pair(id: String) -> PackedStringArray:
+	return PackedStringArray([_rows[id]["monster_a"], _rows[id]["monster_b"]])
+
+
 ## The active links of one side's `team` ([{monster_id, row, col}], C1 or C3 units):
 ## [{id, shield (share of max HP), units: [index of monster_a, index of monster_b]}].
 func active(team: Array) -> Array:

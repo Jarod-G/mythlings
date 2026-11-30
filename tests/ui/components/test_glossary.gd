@@ -68,7 +68,7 @@ func test_the_screens_show_their_terms() -> void:
 	sheet.setup(DataLoader.new())
 	sheet.show_monster(catalog.get_def("ember_fox"), state)
 	for term: String in ["flame", "blade", "totem_beast", "thread_of_fate"]:
-		assert_has(sheet.get_glossary().get_terms(), term)
+		assert_has(sheet.get_terms(), term)
 	var screen: MonsterScreen = load("res://scenes/monster/monster_screen.tscn").instantiate()
 	_frame.add_child(screen)
 	assert_has(screen.get_glossary().get_terms(), "essences")
