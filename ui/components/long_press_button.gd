@@ -92,8 +92,8 @@ func _draw() -> void:
 func _start_fill() -> void:
 	_end_fill()
 	var box := get_theme_stylebox("pressed")
-	var flat := box as StyleBoxFlat
-	var color := flat.bg_color if flat else UiPalette.BACKGROUND
+	var flat_box := box as StyleBoxFlat
+	var color := flat_box.bg_color if flat_box else UiPalette.BACKGROUND
 	# A see-through button shows the screen behind it.
 	_hold_box = HoldFillBox.new(box, fill_for(UiPalette.BACKGROUND.blend(color)))
 	for state in BOXES:
