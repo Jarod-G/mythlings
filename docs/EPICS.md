@@ -154,6 +154,7 @@ The reference backlog. The `/plan-backlog` command turns it into GitHub issues. 
 | E10-18 | Storyteller profile: avatar choice, pseudo and stats | any | 3 | — |
 | E9-11 | Test builds: in-app download and install of the update | quentin | 5 | — |
 | E10-19 | Hold buttons fill left to right while held | quentin | 1 | — |
+| E10-20 | Fight screen redesign: backgrounds, HUD and effects | quentin | 5 | — |
 
 ## M5 Store & telemetry
 
