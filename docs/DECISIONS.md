@@ -182,8 +182,8 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | --- | --- |
 | 5 quests per game day, at most 2 per kind, only ones the owned monsters can do; a day earlier than the drawn one redraws nothing. Progress comes from `Dailies.record_fight`; a finished quest is claimed by hand. | #43 |
 | Quests move only when drawn for the current game day. Campaign and Well wins and every Echo attempt count; a sweep counts as a win, with no ultimate and not flawless. | #162 |
-| The calendar step is (days credited mod 28) + 1; quests and calendar open at rank 3. | #43 |
-| Accepted (in data, tunable): 10 scales, 1 shard, 40 Storyteller XP per quest; calendar 10 scales a day, 3 shards every 7th. | #43; Reviewer, #160 |
+| The login calendar is removed, with its rewards (replaces its rules of #43, #35 and #160); quests open at rank 3. The `calendar` save key stays in C3, validated and unused. | Human, #263 |
+| Accepted (in data, tunable): 10 scales, 1 shard, 40 Storyteller XP per quest; no other daily reward. | #43; Reviewer, #160 |
 
 ## Story
 
@@ -203,8 +203,8 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | Decision | Source |
 | --- | --- |
 | Opened by the "Quêtes" button on Home (replaces the card of #35); before rank 3 it is disabled with its condition under it. | #35 |
-| Opening or resuming the game draws the day's quests and credits the login silently, no panel. | #35 |
-| A finished quest is claimed with a short tap; the calendar fills its cells in the current round of 28, "+N" marking awakening shards (every day also gives scales). | #35 |
+| Opening or resuming the game draws the day's quests silently, no panel. | #35, #263 |
+| A finished quest is claimed with a short tap. | #35 |
 
 ## Titan phases and affixes
 
@@ -448,7 +448,7 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 
 | Decision | Source |
 | --- | --- |
-| Round gold-trimmed icon buttons on the left edge: Quêtes, Calendrier (the quests screen, scrolled to it), Réglages; Livre comes with #224. Locked entries show a padlock and "rank/needed", a tap tells the condition for 2.5 s (replaces the disabled button of #216). | Human, #259 |
+| Round gold-trimmed icon buttons on the left edge: Quêtes, Réglages (Calendrier removed, #263); Livre comes with #224. Locked entries show a padlock and "rank/needed", a tap tells the condition for 2.5 s (replaces the disabled button of #216). | Human, #259 |
 
 ## Navigation bar
 

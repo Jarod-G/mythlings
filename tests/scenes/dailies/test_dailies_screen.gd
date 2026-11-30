@@ -1,5 +1,5 @@
 extends GutTest
-## E5-6: today's quests and the 28-day calendar, opened from the Home card.
+## E5-6: today's quests, opened from the Home side menu. The login calendar is gone (E5-12).
 
 const MAIN := "res://scenes/main.tscn"
 const NOW := 1796083200
@@ -11,7 +11,7 @@ var _state: PlayerState
 var _now := NOW
 
 
-## Opens Home for a player of `rank` who logged in `days` days before today.
+## Opens Home for a player of `rank` whose save still holds `days` days of the old calendar.
 func _open(rank := 3, days := 0) -> void:
 	_now = NOW
 	var data := PlayerState.new_game(NOW).to_dict()
@@ -71,28 +71,24 @@ func test_a_finished_quest_is_claimed_once() -> void:
 	assert_eq(button.text, "Reçu")
 
 
-func test_opening_the_game_credits_one_calendar_day() -> void:
-	await _open()
-	assert_eq(_state.get_calendar()["days"], 1)
-	await _tap_card()
-	assert_eq(_state.get_calendar()["days"], 1, "once a day")
-	assert_eq(_screen.get_calendar_size(), 28)
-	assert_eq(_screen.get_days_done(), 1)
-
-
-func test_a_missed_day_loses_nothing() -> void:
+func test_the_old_calendar_data_is_kept_and_grants_nothing() -> void:
 	await _open(3, 6)
-	await _tap_card()
-	assert_eq(_screen.get_days_done(), 7)
-	_now = NOW + 10 * DAY
+	assert_eq(_state.get_calendar(), {"days": 6, "last_login_day": "2026-01-01"})
+	assert_eq(_state.get_currency("scales"), 0)
+	assert_eq(_state.get_currency("awakening_shards"), 0)
+	_now = NOW + DAY
 	_main.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
-	assert_eq(_screen.get_days_done(), 8)
+	assert_eq(_state.get_calendar()["days"], 6)
+	assert_eq(_state.get_currency("scales"), 0)
 
 
-func test_the_calendar_starts_over_after_day_28() -> void:
-	await _open(3, 28)
+func test_a_new_day_draws_new_quests() -> void:
+	await _open()
 	await _tap_card()
-	assert_eq(_screen.get_days_done(), 1)
+	var day: String = _state.get_dailies()["day"]
+	_now = NOW + DAY
+	_main.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	assert_gt(_state.get_dailies()["day"], day)
 
 
 func test_no_popup() -> void:
@@ -103,7 +99,7 @@ func test_no_popup() -> void:
 
 func test_locked_before_rank_3() -> void:
 	await _open(2)
-	assert_eq(_state.get_calendar()["days"], 0)
+	assert_eq(_state.get_dailies()["quests"].size(), 0)
 	assert_string_contains(_main.get_home().get_quests_status(), "Rang de Conteur 3")
 	await _tap_card()
 	assert_false(_screen.visible)
@@ -118,12 +114,3 @@ func test_back_and_the_home_tab_leave_the_screen() -> void:
 	await _tap_card()
 	_main.get_nav_bar().get_tab_button("home").pressed.emit()
 	assert_false(_screen.visible)
-
-
-func test_the_calendar_button_opens_the_screen() -> void:
-	await _open()
-	_main.get_home().get_calendar_button().pressed.emit()
-	await wait_process_frames(3)
-	var screen: DailiesScreen = _main.get_dailies_screen()
-	assert_true(screen.visible)
-	assert_false(_main.is_home_shown())

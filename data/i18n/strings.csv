@@ -91,7 +91,7 @@ glossary.scales.text,"Gagnées avec les quêtes et le Titan, pour la boutique de
 glossary.scales.title,Écailles
 glossary.mist_shards.text,"Gagnés au Titan et dans le Puits, pour des objets rares."
 glossary.mist_shards.title,Éclats de Brume
-glossary.awakening_shards.text,Une récompense rare des quêtes et du calendrier.
+glossary.awakening_shards.text,Une récompense rare des quêtes.
 glossary.awakening_shards.title,Éclats d'éveil
 glossary.thread_of_fate.text,"Il compte les victoires contre un monstre : au bout du fil, la capture est sûre."
 glossary.thread_of_fate.title,Fil du destin
@@ -250,10 +250,8 @@ ui.combat.result.time_up,Temps écoulé
 ui.combat.status.stun,Étourdi
 ui.combat.status.slow,Ralenti
 ui.combat.status.taunt,Provocation
-ui.dailies.calendar,Calendrier
 ui.dailies.claim,Recevoir
 ui.dailies.claimed,Reçu
-ui.dailies.legend,"Un jour par connexion, jamais remis à zéro. +N : éclats d'éveil."
 ui.dailies.progress,Progrès : %d / %d
 ui.dailies.reward,%d écailles · %d éclat d'éveil · %d XP de Conteur
 ui.expeditions.title,Retour d'expédition
@@ -280,7 +278,6 @@ ui.grimoire.upgrade,Faire évoluer
 ui.grimoire.close,Fermer
 ui.home.play,Jouer
 ui.home.settings,Réglages
-ui.home.calendar,Calendrier
 ui.home.close,Fermer
 ui.home.next_level,%s · Niv. %d
 ui.home.quests,Quêtes

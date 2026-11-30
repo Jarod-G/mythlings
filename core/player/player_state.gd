@@ -681,18 +681,6 @@ func claim_quest(quest_id: String, goal: int, scales: int, shards: int, xp: int,
 	return true
 
 
-## Credits the login of the game day `day` on the calendar. False, with no change, unless `day` is
-## later than the last login day.
-func credit_login(day: String, scales: int, shards: int, now: int) -> bool:
-	if not is_day(day) or day <= _data["calendar"]["last_login_day"] or scales < 0 or shards < 0:
-		return false
-	_data["calendar"] = {"days": _data["calendar"]["days"] + 1, "last_login_day": day}
-	_data["currencies"]["scales"] += scales
-	_data["currencies"]["awakening_shards"] += shards
-	_commit(now)
-	return true
-
-
 ## Counts one Titan attempt of the ISO week `week` made on the game day `day`, keeps the best score
 ## of the week and the attempts left in stock, in one change (E6-7; the rules belong to `Titan`).
 ## False, with no change, for an invalid week or day, a day before the last attempt or a negative

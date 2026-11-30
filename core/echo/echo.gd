@@ -9,7 +9,7 @@ extends RefCounted
 # Day and week numbers are whole: integer divisions are meant.
 @warning_ignore_start("integer_division")
 
-const OWN_TABLES: Array[String] = ["echo_bosses", "economy", "mode_unlocks", "quests", "calendar"]
+const OWN_TABLES: Array[String] = ["echo_bosses", "economy", "mode_unlocks", "quests"]
 const MODE := "echo"
 const ATTEMPTS_ID := "echo_daily_attempts"
 ## The boss stands in the middle of the front row.

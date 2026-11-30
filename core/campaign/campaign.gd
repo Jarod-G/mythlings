@@ -9,7 +9,7 @@ extends RefCounted
 ## finished when its last level is won.
 
 ## DataLoader tables the campaign needs on top of the engine's.
-const OWN_TABLES: Array[String] = ["campaign_levels", "capture", "economy", "quests", "calendar",
+const OWN_TABLES: Array[String] = ["campaign_levels", "capture", "economy", "quests",
 		"catchup_wind",
 		"mode_unlocks"]
 const SWEEP_LIMIT_ID := "campaign_sweep_daily_limit"

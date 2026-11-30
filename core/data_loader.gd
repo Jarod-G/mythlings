@@ -97,12 +97,6 @@ const SCHEMAS := {
 		"awakening_shards": TYPE_INT,
 		"xp": TYPE_INT,
 	},
-	"calendar": {
-		"id": TYPE_STRING,
-		"day": TYPE_INT,
-		"scales": TYPE_INT,
-		"awakening_shards": TYPE_INT,
-	},
 	"dialogues": {
 		"id": TYPE_STRING,
 		"level_id": TYPE_STRING,
