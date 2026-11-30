@@ -1,73 +1,132 @@
 class_name RewardList
 extends VBoxContainer
-## The gains of a fight (E5-11), one row after another with a pop, numbers counting up and XP bars
-## filling; a tap shows everything at once. The entries come from `RewardSummary`.
+## The gains of a fight (E5-11, E10-17): the campaign stars, a grid of icon tiles, a card for each
+## captured monster and the team with its XP bars. They appear one after another with their numbers
+## counting up and bars filling; a tap shows everything at once. The entries come from
+## `RewardSummary`.
 
-const STEP_SECONDS := 0.35
+const STEP_SECONDS := 0.2
 const COUNT_SECONDS := 0.3
+const TILE_SIZE := Vector2(76, 76)
+const MEMBER_WIDTH := 60.0
+## Between the gains: four tiles and their gaps fit the 360 px screen.
+const GAP := 8
+const ICON_SIZE := Vector2(28, 28)
+const SMALL_PORTRAIT := Vector2(36, 36)
+const PORTRAIT := Vector2(48, 48)
+const CARD_PORTRAIT := Vector2(64, 64)
+## Entry kinds shown as tiles.
+const TILES: Array[String] = ["floor", "score", "tier", "currency", "essence", "fragments",
+		"storyteller", "thread"]
 
-## Playback speed of the fight: the rows come this much faster.
+## Playback speed of the fight: the gains come this much faster.
 var speed := 1.0
 
 var _catalog := MonsterCatalog.load_from(DataLoader.new())
-var _rows: Array[Control] = []
-var _finishers: Array[Callable] = []  # sets each row's numbers and bars to their end
+var _grid := HFlowContainer.new()
+var _captures := VBoxContainer.new()
+var _team := HBoxContainer.new()
+var _items: Array[Control] = []  # in the order of the entries
+var _finishers: Array[Callable] = []  # sets each item's numbers and bars to their end
 var _tween: Tween
 
 
 func _init() -> void:
-	add_theme_constant_override(&"separation", 8)
+	add_theme_constant_override(&"separation", GAP)
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	_grid.alignment = FlowContainer.ALIGNMENT_CENTER
+	_grid.add_theme_constant_override(&"h_separation", GAP)
+	_grid.add_theme_constant_override(&"v_separation", GAP)
+	_captures.add_theme_constant_override(&"separation", GAP)
+	_team.alignment = BoxContainer.ALIGNMENT_CENTER
+	_team.add_theme_constant_override(&"separation", GAP)
+	for box: Control in [_grid, _captures, _team]:
+		box.mouse_filter = Control.MOUSE_FILTER_PASS
+		box.hide()
+		add_child(box)
 
 
-## Replaces the rows with one per entry, hidden until `play`.
+## Replaces the gains with one item per entry, hidden until `play`.
 func show_entries(entries: Array) -> void:
-	for row in _rows:
-		remove_child(row)
-		row.queue_free()
-	_rows.clear()
+	for item in _items:
+		item.get_parent().remove_child(item)
+		item.queue_free()
+	_items.clear()
 	_finishers.clear()
+	for box: Control in [_grid, _captures, _team]:
+		box.hide()
 	for entry: Dictionary in entries:
-		var row := _make_row(entry)
-		row.mouse_filter = Control.MOUSE_FILTER_PASS
-		row.modulate.a = 0.0
-		add_child(row)
-		_rows.append(row)
+		var kind: String = entry["kind"]
+		var item: Control
+		var finisher := Callable()
+		if kind == "stars":
+			var stars := StarRow.new()
+			stars.earned = entry["value"]
+			stars.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			stars.set_meta(&"text", "%d/%d" % [entry["value"], StarRow.STARS])
+			add_child(stars)
+			move_child(stars, 0)
+			item = stars
+			finisher = func(share: float) -> void: stars.progress = share
+		elif kind == "xp":
+			var member := _member(entry)
+			item = member[0]
+			finisher = member[1]
+			_add_to(_team, item)
+		elif kind == "capture":
+			item = _capture_card(entry)
+			_add_to(_captures, item)
+		elif kind in TILES:
+			var tile := _tile(entry)
+			item = tile[0]
+			finisher = tile[1]
+			_add_to(_grid, item)
+		else:
+			push_warning("result: unknown reward \"%s\"" % kind)
+			continue
+		item.mouse_filter = Control.MOUSE_FILTER_PASS
+		item.modulate.a = 0.0
+		_items.append(item)
+		_finishers.append(finisher)
+		if finisher.is_valid():
+			finisher.call(0.0)
 
 
-## Reveals the rows one after another.
+## Reveals the gains one after another.
 func play() -> void:
-	if _rows.is_empty() or not is_inside_tree():
+	if _items.is_empty() or not is_inside_tree():
 		return
 	if _tween:
 		_tween.kill()
 	_tween = create_tween().set_speed_scale(speed)
-	for i in _rows.size():
-		_rows[i].modulate.a = 0.0
-		_tween.tween_property(_rows[i], "modulate:a", 1.0, STEP_SECONDS)
+	for i in _items.size():
+		_items[i].modulate.a = 0.0
+		_tween.tween_property(_items[i], "modulate:a", 1.0, STEP_SECONDS)
 		_tween.parallel().tween_method(_progress.bind(i), 0.0, 1.0, COUNT_SECONDS)
 
 
-## Shows every row at its final value.
+## Shows everything at its final value.
 func finish() -> void:
 	if _tween:
 		_tween.kill()
-	for i in _rows.size():
-		_rows[i].modulate.a = 1.0
+	for i in _items.size():
+		_items[i].modulate.a = 1.0
 		_progress(1.0, i)
 
 
 func is_finished() -> bool:
-	return _rows.all(func(row: Control) -> bool: return row.modulate.a >= 1.0)
+	return _items.all(func(item: Control) -> bool: return item.modulate.a >= 1.0)
 
 
-## The text of every row, once finished.
+## What every item says, in the order of the entries, once finished.
 func get_texts() -> PackedStringArray:
 	var texts := PackedStringArray()
-	for row in _rows:
-		var labels := row.find_children("*", "Label", true, false)
-		if row is Label:
-			labels = [row]
+	for item in _items:
+		if item.has_meta(&"text"):
+			texts.append(item.get_meta(&"text"))
+			continue
+		var labels := item.find_children("*", "Label", true, false).filter(
+				func(label: Label) -> bool: return label.visible and not label.text.is_empty())
 		texts.append(" ".join(labels.map(func(label: Label) -> String: return label.text)))
 	return texts
 
@@ -86,83 +145,147 @@ func _progress(share: float, index: int) -> void:
 		_finishers[index].call(share)
 
 
-func _make_row(entry: Dictionary) -> Control:
-	var label := Label.new()
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+func _add_to(box: Control, item: Control) -> void:
+	box.add_child(item)
+	box.show()
+
+
+## An icon, a big number and at most a word under it. Returns [tile, finisher].
+func _tile(entry: Dictionary) -> Array:
+	var tile := PanelContainer.new()
+	tile.theme_type_variation = &"Card"
+	tile.custom_minimum_size = TILE_SIZE
+	var box := _column(tile)
+	var value := _label(box, "", &"SectionLabel")
 	var finisher := Callable()
-	var row: Control = label
+	var amount := ""  # the key of the number that counts up
+	var caption := ""
 	match entry["kind"]:
-		"stars":
-			label.text = tr("ui.reward.stars") % entry["value"]
-		"floor":
-			label.text = tr("ui.reward.floor") % entry["value"]
-		"score":
-			label.text = tr("ui.reward.score") % [NumberFormat.compact(entry["value"]),
-					NumberFormat.compact(entry["best"])]
-		"tier":
-			label.text = tr("ui.reward.tier") % entry["value"]
-		"currency", "essence", "fragments":
-			var box := HBoxContainer.new()
-			box.alignment = BoxContainer.ALIGNMENT_CENTER
-			box.add_theme_constant_override(&"separation", 8)
-			label.autowrap_mode = TextServer.AUTOWRAP_OFF
-			label.text = _gain_title(entry)
-			var chip := CurrencyChip.new()
-			var icon: String = {"essence": "essences", "fragments": "fragments"}.get(entry["kind"],
-					entry.get("id", ""))
-			box.add_child(label)
-			box.add_child(chip)
-			row = box
-			finisher = func(share: float) -> void:
-				chip.show_amount(icon, roundi(entry["amount"] * share), "+")
+		"currency":
+			_icon(box, UiIcons.texture("currency_" + entry["id"], 24))
+			tile.tooltip_text = tr(Glossary.title_key(entry["id"]))
+			amount = "amount"
+		"essence":
+			var badge := ElementBadge.new()
+			badge.custom_minimum_size = ICON_SIZE
+			badge.element_id = entry["element"]
+			badge.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			box.add_child(badge)
+			tile.tooltip_text = tr("element.%s.name" % entry["element"])
+			amount = "amount"
+		"fragments":
+			_portrait(box, entry["monster_id"], SMALL_PORTRAIT)
+			_icon(box, UiIcons.texture("currency_fragments"))
+			amount = "amount"
 		"storyteller":
-			label.text = tr("ui.reward.storyteller") % entry["amount"]
+			_icon(box, UiIcons.texture("nav_grimoire", 24))
+			amount = "amount"
+			caption = tr("ui.reward.storyteller")
 			if entry["rank_up"] > 0:
-				label.text += " · " + tr("ui.reward.rank_up") % entry["rank"]
+				caption = tr("ui.reward.rank_up") % entry["rank"]
 		"thread":
-			label.text = tr("ui.reward.thread") % [_name_of(entry["monster_id"]), entry["thread"],
-					entry["guaranteed_at"]]
-		"xp":
-			var box := VBoxContainer.new()
-			var bar := ProgressBar.new()
-			bar.show_percentage = false
-			bar.custom_minimum_size = Vector2(0, 8)
-			bar.max_value = maxi(entry["cost"], 1)
-			label.text = tr("ui.reward.xp") % [_name_of(entry["monster_id"]), entry["amount"]]
-			if entry["ready"]:
-				label.text += " · " + tr("ui.reward.ready")
-			box.add_child(label)
-			box.add_child(bar)
-			row = box
-			finisher = func(share: float) -> void:
-				bar.value = lerpf(entry["from"], entry["to"], share)
-		"capture":
-			var box := HBoxContainer.new()
-			box.alignment = BoxContainer.ALIGNMENT_CENTER
-			var definition := _catalog.get_def(entry["monster_id"])
-			var portrait := MonsterPortrait.new()
-			box.add_child(portrait)
-			portrait.show_monster(definition.id, definition.element, true)
-			label.autowrap_mode = TextServer.AUTOWRAP_OFF
-			var rarity := tr("rarity.%s.name" % definition.rarity)
-			label.text = "%s\n%s · %s" % [_name_of(definition.id), tr("ui.reward.new"), rarity] \
-					if entry["new"] else "%s\n%s" % [_name_of(definition.id),
-					tr("ui.reward.duplicate") % entry["fragments"]]
-			box.add_child(label)
-			row = box
-	_finishers.append(finisher)
-	if finisher.is_valid():
-		finisher.call(0.0)
-	return row
+			_portrait(box, entry["monster_id"], SMALL_PORTRAIT)
+			value.text = "%d/%d" % [entry["thread"], entry["guaranteed_at"]]
+			caption = tr("ui.reward.thread")
+			tile.tooltip_text = _name_of(entry["monster_id"])
+		"floor":
+			value.text = str(entry["value"])
+			caption = tr("ui.reward.floor")
+		"tier":
+			value.text = str(entry["value"])
+			caption = tr("ui.reward.tier")
+		"score":
+			value.text = NumberFormat.compact(entry["value"])
+			caption = tr("ui.reward.best") % NumberFormat.compact(entry["best"])
+	# The number goes under the icon.
+	box.move_child(value, -1)
+	if caption != "":
+		var under := _label(box, caption, &"SmallLabel")
+		if entry["kind"] == "storyteller" and entry["rank_up"] > 0:
+			under.add_theme_color_override("font_color", UiPalette.GOLD)
+	if amount != "":
+		var total: int = entry[amount]
+		finisher = func(share: float) -> void:
+			value.text = "+" + NumberFormat.compact(roundi(total * share))
+	return [tile, finisher]
 
 
-func _gain_title(entry: Dictionary) -> String:
-	if entry["kind"] == "currency":
-		return tr(Glossary.title_key(entry["id"]))
-	if entry["kind"] == "essence":
-		return tr("ui.reward.essence") % tr("element.%s.name" % entry["element"])
-	return tr("ui.reward.fragments") % _name_of(entry["monster_id"])
+## A monster of the team: portrait, XP bar and XP gained, "Niv +1" when it can level up. Returns
+## [item, finisher].
+func _member(entry: Dictionary) -> Array:
+	var box := VBoxContainer.new()
+	box.custom_minimum_size.x = MEMBER_WIDTH
+	box.add_theme_constant_override(&"separation", 2)
+	box.tooltip_text = _name_of(entry["monster_id"])
+	var badge := _label(box, tr("ui.reward.level_up"), &"SmallLabel")
+	badge.add_theme_color_override("font_color", UiPalette.GOLD)
+	# Keeps its line when hidden, so that the portraits stay level.
+	if not entry["ready"]:
+		badge.text = " "
+	_portrait(box, entry["monster_id"], PORTRAIT)
+	var bar := ProgressBar.new()
+	bar.show_percentage = false
+	bar.custom_minimum_size = Vector2(0, 8)
+	bar.max_value = maxi(entry["cost"], 1)
+	box.add_child(bar)
+	var gained := _label(box, "", &"SmallLabel")
+	var finisher := func(share: float) -> void:
+		bar.value = lerpf(entry["from"], entry["to"], share)
+		gained.text = "+%d XP" % roundi(entry["amount"] * share)
+	return [box, finisher]
+
+
+## The featured card of a captured monster, new or not.
+func _capture_card(entry: Dictionary) -> Control:
+	var card := PanelContainer.new()
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override(&"separation", 16)
+	card.add_child(row)
+	var definition := _catalog.get_def(entry["monster_id"])
+	_portrait(row, definition.id, CARD_PORTRAIT)
+	var box := _column(row)
+	var headline := _label(box, tr("ui.reward.new") if entry["new"]
+			else tr("ui.reward.duplicate") % entry["fragments"], &"SectionLabel")
+	headline.add_theme_color_override("font_color", UiPalette.GOLD)
+	_label(box, _name_of(definition.id), &"")
+	_label(box, tr("rarity.%s.name" % definition.rarity), &"SmallLabel")
+	return card
+
+
+func _column(parent: Control) -> VBoxContainer:
+	var box := VBoxContainer.new()
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override(&"separation", 0)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(box)
+	return box
+
+
+func _label(parent: Control, text: String, variation: StringName) -> Label:
+	var label := Label.new()
+	label.theme_type_variation = variation
+	label.text = text
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	parent.add_child(label)
+	return label
+
+
+func _icon(parent: Control, texture: Texture2D) -> void:
+	var icon := TextureRect.new()
+	icon.texture = texture
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(icon)
+
+
+func _portrait(parent: Control, monster_id: String, portrait_size: Vector2) -> void:
+	var portrait := MonsterPortrait.new()
+	portrait.custom_minimum_size = portrait_size
+	portrait.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	parent.add_child(portrait)
+	portrait.show_monster(monster_id, _catalog.get_def(monster_id).element, true)
 
 
 func _name_of(monster_id: String) -> String:

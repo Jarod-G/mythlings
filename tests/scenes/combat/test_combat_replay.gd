@@ -103,7 +103,7 @@ func test_texts_come_from_the_translation_file() -> void:
 	_replay.setup(_example_log(), {}, true)
 	assert_eq(_replay.get_skip_button().text, "Passer")
 	_replay.skip_to_result()
-	assert_eq(_replay.get_node("%ResultLabel").text, "Victoire")
+	assert_eq(_replay.get_node("%ResultLabel").text, "Victoire !")
 	_replay.setup(_example_log())
 	_replay.step(2.6)
 	assert_eq(tr("ui.combat.status.stun"), "Étourdi")

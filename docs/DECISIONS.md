@@ -260,6 +260,14 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | Progress is in `user://tutorial.cfg`, not in PlayerState (C3). A save that already won the first level never sees the steps; the name screen waits for the end of the tutorial. | #220 |
 | Grimoire, Well, Echo and Titan show a one-line hint on their first visit once open, until "Compris". | #220 |
 
+## Result screen
+
+| Decision | Source |
+| --- | --- |
+| One main button: the next level or floor, else "Continuer" (leaves to home, map or Well as before); the map / home icon shows only beside a next step. A defeat's main button is "Continuer" too (replaces "Modifier l'équipe" as main, #119). | #272 |
+| Gains are stars, 76 px icon tiles (the monster's name and currency names are tooltips), a card per capture and the team with XP bars; failed captures are a "Destin x/y" tile. | #272 |
+| "Niv +1" marks a monster whose level-up is available: fights never level up by themselves. "Victoire !" replaces "Victoire" everywhere. | #272 |
+
 ## Sideways lists
 
 | Decision | Source |
@@ -270,7 +278,7 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 
 | Decision | Source |
 | --- | --- |
-| After a campaign win the result shows "Niveau suivant : n" (main button), "Rejouer", "Carte" instead of "Accueil", and "Modifier l'équipe" as a secondary button; the lines after a first win play before those of the next level. A defeat is unchanged. | #222 |
+| After a campaign win the main button is "Niveau suivant : n", with Rejouer, Équipe and Carte under it; the lines after a first win play before those of the next level. | #222, #272 |
 | After a Well win the result shows "Étage suivant : n" (main button, placement of that floor with the same board), "Rejouer" and "Retour" to the Well, without "Modifier l'équipe". The last floor has no next button. | #270 |
 
 ## Rewards on the result screen
@@ -278,7 +286,7 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | Decision | Source |
 | --- | --- |
 | Gains are the state difference around the fight plus the mode result; a monster never levels up in a fight, so a full XP bar says "Niveau disponible". Fragments of a captured duplicate show on its capture row. | #223 |
-| Rows appear one by one at the replay speed, a tap shows all; currencies, essences and fragments are a name and an icon chip. A defeat of a campaign or Well fight shows a hint; sweeps keep their own panel. | #223 |
+| Gains appear one by one at the replay speed, a tap shows all. A defeat of a campaign or Well fight shows a tip; sweeps keep their own panel. | #223, #272 |
 
 ## UI kit
 
@@ -440,8 +448,7 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | --- | --- |
 | Android back / Esc goes one screen up: result and fight → placement (closing an open orders panel first on placement) → home → quit. Leaving a fight abandons its replay. | #19 |
 | The placed team and its orders are kept between fights while the app runs; nothing is saved yet. | #19 |
-| Result screen buttons, top to bottom: "Accueil", "Rejouer", then "Modifier l'équipe" as the main button, the same after a win or a loss (replaces the #19 layout). | #119 |
-| The result screen gets a third button, "Modifier l'équipe", back to placement with the team and orders kept; "Rejouer" keeps its name and still rewatches the same fight. | Human, #119 |
+| "Modifier l'équipe" (now the "Équipe" icon) goes back to placement with the team and orders kept; "Rejouer" rewatches the same fight. | Human, #119, #272 |
 | M1 fight: level 1 ember_fox, tide_sprite, granite_ram, lantern_wisp, storm_hare against a fixed level 1 team and seed (about 38 % of sampled placements win). Stand-in until encounters are data (E5-1). | #19 |
 | The temporary dev menu of #116 is removed; the demo scenes stay for desktop use. | #19 |
 

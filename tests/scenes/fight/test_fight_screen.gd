@@ -35,7 +35,7 @@ func test_result_shows_only_once_the_replay_is_over() -> void:
 	assert_false(_screen.get_result_screen().visible)
 	_finish()
 	assert_true(_screen.get_result_screen().visible)
-	assert_eq(_screen.get_result_screen().get_outcome_text(), "Victoire")
+	assert_eq(_screen.get_result_screen().get_outcome_text(), "Victoire !")
 
 
 func test_replay_gives_the_same_log_and_result() -> void:

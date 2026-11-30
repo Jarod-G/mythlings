@@ -13,6 +13,7 @@ const IDS: Array[String] = [
 	"mode_campaign", "mode_well", "mode_echo", "mode_titan", "mode_expeditions", "mode_quests",
 	"nav_team", "nav_grimoire", "nav_adventure",
 	"menu_settings",
+	"result_replay",
 	"lock",
 ]
 

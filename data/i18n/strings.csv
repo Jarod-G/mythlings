@@ -244,7 +244,7 @@ ui.campaign.rewards,Victoire : %d or · %d XP par monstre
 ui.campaign.sweep,Balayer (%d / %d)
 ui.combat.attack,Attaque
 ui.combat.skip,Passer
-ui.combat.result.victory,Victoire
+ui.combat.result.victory,Victoire !
 ui.combat.result.defeat,Défaite
 ui.combat.result.time_up,Temps écoulé
 ui.combat.status.stun,Étourdi
@@ -377,24 +377,21 @@ ui.order.ally_below_30.detail,"Ultime : quand un allié passe sous %d %% de PV."
 ui.result.replay,Rejouer
 ui.result.home,Accueil
 ui.result.back,Retour
+ui.result.continue,Continuer
 ui.result.map,Carte
 ui.result.next_floor,Étage suivant : %d
 ui.result.next_level,Niveau suivant : %d
-ui.result.edit_team,Modifier l'équipe
+ui.result.edit_team,Équipe
+ui.reward.best,Record %s
 ui.reward.defeat_hint,"Monte le niveau de ton équipe, puis réessaie."
 ui.reward.duplicate,Doublon : +%d fragments
-ui.reward.essence,Essence %s
-ui.reward.floor,Étage %d franchi
-ui.reward.fragments,Fragments %s
+ui.reward.floor,Étage
+ui.reward.level_up,Niv +1
 ui.reward.new,Nouveau !
 ui.reward.rank_up,Rang %d !
-ui.reward.ready,Niveau disponible
-ui.reward.score,Score %s · meilleur %s
-ui.reward.stars,Étoiles : %d / 3
-ui.reward.storyteller,XP de Conteur +%d
-ui.reward.thread,%s · Fil du destin %d / %d
-ui.reward.tier,Palier de dégâts %d
-ui.reward.xp,%s : +%d XP
+ui.reward.storyteller,Conteur
+ui.reward.thread,Destin
+ui.reward.tier,Palier
 ui.save.failed,Sauvegarde impossible : vérifiez l'espace libre.
 ui.save.newer_version,"Cette sauvegarde vient d'une version plus récente. Mettez le jeu à jour."
 ui.score.outdated,Mettez le jeu à jour pour envoyer vos scores.
