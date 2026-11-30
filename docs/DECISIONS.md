@@ -271,6 +271,12 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | "Niv +1" marks a monster whose level-up is available: fights never level up by themselves. "Victoire !" replaces "Victoire" everywhere. | #272 |
 | The result button that rewatches the fight says "Revoir", not "Rejouer": fights are deterministic, a real retry goes through "Équipe". | Human, #295 |
 
+## Hold buttons
+
+| Decision | Source |
+| --- | --- |
+| The fill is a translucent white over the button, drained in about 0.17 s on release; a 0.2 s flash when full, the action fires at once. | #288 |
+
 ## Sideways lists
 
 | Decision | Source |
