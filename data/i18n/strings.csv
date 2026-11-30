@@ -563,7 +563,7 @@ ui.tutorial.echo,"Écho du jour : frappez fort avant la fin du temps. Essais lim
 ui.tutorial.fight,Le combat se joue tout seul : regardez vos Mythlings agir.
 ui.tutorial.grimoire,Votre Grimoire consigne chaque Mythling. Touchez-en un pour lire sa page.
 ui.tutorial.home,"Bienvenue, Conteur ! Touchez « Jouer » pour partir à l'aventure."
-ui.tutorial.level,Premier niveau ! Ses créatures peuvent se capturer. Touchez « Combattre ».
+ui.tutorial.level,Premier niveau ! Ses créatures peuvent se capturer. Touchez-le, puis « Combattre ».
 ui.tutorial.ok,Compris
 ui.tutorial.placement,"Placez vos Mythlings : devant ils encaissent, derrière ils sont protégés."
 ui.tutorial.result,Vos gains ! Un monstre capturé rejoint votre Grimoire.

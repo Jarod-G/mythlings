@@ -71,7 +71,7 @@ func test_the_top_bar_shows_rank_xp_and_currencies() -> void:
 	assert_true(InfoTooltip.close_open())
 
 
-func test_play_names_the_next_level_and_opens_it() -> void:
+func test_play_names_the_next_level_and_shows_it_on_the_map() -> void:
 	await _open(1, 0, ["ember_fox"])
 	var home: HomeScreen = _main.get_home()
 	assert_eq(home.get_play_button().text, "Jouer\nDunes d'Ambre · Niv. 1")
@@ -82,7 +82,16 @@ func test_play_names_the_next_level_and_opens_it() -> void:
 	assert_eq(home.get_stars_text(), "Étoiles : 2 / 60")
 	home.get_play_button().pressed.emit()
 	assert_true(_main.get_campaign().visible)
-	assert_true(_main.get_campaign().get_level_panel().visible)
+	var map: CampaignScreen = _main.get_campaign()
+	assert_false(map.get_level_panel().visible, "the player picks the level (E10-29)")
+	assert_true(map.get_current_cell().is_current())
+	assert_eq(map.get_current_cell(), map.get_cell("dunes_02"))
+	await wait_process_frames(4)
+	assert_true(map.get_scroll().get_global_rect().encloses(
+			map.get_current_cell().get_global_rect()), "scrolled to the node")
+	assert_false(map.get_cell("dunes_01").is_current())
+	map.get_current_cell().pressed.emit()
+	assert_true(map.get_level_panel().visible)
 
 
 func test_a_new_player_sees_what_is_locked_and_why() -> void:

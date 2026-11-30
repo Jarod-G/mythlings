@@ -47,6 +47,7 @@ func test_back_from_a_campaign_level_opens_its_panel() -> void:
 	_main.play()
 	_main.get_dialogue().skip()
 	var map: CampaignScreen = _main.get_campaign()
+	map.get_current_cell().pressed.emit()
 	map.get_level_panel().get_fight_button().pressed.emit()
 	_main.get_dialogue().skip()
 	_press_back(before)
