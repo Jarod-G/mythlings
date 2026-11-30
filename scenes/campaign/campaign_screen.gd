@@ -1,14 +1,15 @@
 class_name CampaignScreen
 extends Control
-## The campaign map (E5-2): one region at a time, its levels with stars and locks; a tap opens the
-## level panel. Starting a level goes to placement (the owner switches screens), then `fight` saves
+## The campaign map (E5-2, E11-7): one region at a time, its levels on a winding path over the
+## ground of the region, centred on the level to play; a tap opens the
+## level panel (a locked level tells its condition). Starting a level goes to placement (the owner switches screens), then `fight` saves
 ## that placement as the team and lets the core `Campaign` fight it.
 
 signal home_requested
 ## The player wants to place the team for this level.
 signal fight_requested(level_id: String)
 
-const COLUMNS := 4
+const NOTICE_SECONDS := 2.5
 
 ## Current Unix time in seconds, given by the owner.
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
@@ -22,10 +23,17 @@ var _state: PlayerState
 var _region_buttons := {}  # region -> Button
 var _cells := {}  # level id -> LevelCell, of the shown region
 var _wind := Label.new()
+var _region := ""
+var _region_title := SectionHeader.new()
+var _backdrop := FightBackdrop.new()
+var _scroll := ScrollContainer.new()
+var _path := LevelPath.new()
+var _notice := PanelContainer.new()
+var _notice_label := Label.new()
+var _notice_timer := Timer.new()
 
 @onready var _title: Label = %Title
 @onready var _regions: HBoxContainer = %Regions
-@onready var _grid: GridContainer = %Grid
 @onready var _back_button: Button = %BackButton
 @onready var _panel: LevelPanel = %LevelPanel
 
@@ -37,10 +45,11 @@ func _ready() -> void:
 	_title.add_sibling(_wind)
 	_back_button.text = tr("ui.campaign.back")
 	_back_button.pressed.connect(func() -> void: home_requested.emit())
-	_grid.columns = COLUMNS
 	_panel.fight_requested.connect(func(id: String) -> void: fight_requested.emit(id))
 	_panel.sweep_requested.connect(sweep)
 	_panel.closed.connect(close_level)
+	_build_map()
+	visibility_changed.connect(_centre_later)
 
 
 ## Call once, in the tree.
@@ -75,19 +84,22 @@ func show_state(state: PlayerState) -> void:
 
 
 func show_region(region: String) -> void:
+	_region = region
+	_notice.hide()
 	for other: String in _region_buttons:
 		_region_buttons[other].set_pressed_no_signal(other == region)
 		_region_buttons[other].theme_type_variation = &"PrimaryButton" if other == region else &""
-	for cell: LevelCell in _cells.values():
-		_grid.remove_child(cell)
-		cell.queue_free()
+	_backdrop.set_place(region)
 	_cells.clear()
+	var cells: Array[LevelCell] = []
 	for id in _campaign.region_level_ids(region):
 		var cell := LevelCell.new()
-		_grid.add_child(cell)
+		cells.append(cell)
 		_cells[id] = cell
-		cell.pressed.connect(open_level.bind(id))
+		cell.pressed.connect(_on_cell_pressed.bind(id))
+	_path.show_cells(cells)
 	_refresh_cells()
+	_centre_later()
 
 
 func open_level(level_id: String) -> void:
@@ -96,6 +108,23 @@ func open_level(level_id: String) -> void:
 
 func get_wind_text() -> String:
 	return _wind.text if _wind.visible else ""
+
+
+## The condition of the locked level tapped, "" when none shows.
+func get_notice_text() -> String:
+	return _notice_label.text if _notice.visible else ""
+
+
+func get_region_title() -> String:
+	return _region_title.get_title()
+
+
+func get_backdrop() -> FightBackdrop:
+	return _backdrop
+
+
+func get_scroll() -> ScrollContainer:
+	return _scroll
 
 
 func close_level() -> void:
@@ -153,6 +182,77 @@ func get_level_panel() -> LevelPanel:
 
 
 func _refresh_cells() -> void:
+	var current := _campaign.current_level(_state)
+	var ids := _campaign.region_level_ids(_region)
+	var won := 0
 	for id: String in _cells:
-		_cells[id].show_level(_campaign.level(id)["number"], _state.get_level_stars(id),
-				_campaign.is_unlocked(id, _state))
+		var level := _campaign.level(id)
+		var stars := _state.get_level_stars(id)
+		won += stars
+		_cells[id].show_level(level["number"], stars, _campaign.is_unlocked(id, _state),
+				id == current and stars == 0, level["guardian"])
+	_path.queue_redraw()
+	_region_title.set_title(tr("ui.campaign.region_title") % [tr("region.%s.name" % _region),
+			won, ids.size() * Campaign.STARS_MAX])
+
+
+## The region name and stars over the map: the ground of the region, the path scrolling on it, and
+## the notice of a locked level at the bottom.
+func _build_map() -> void:
+	_regions.add_sibling(_region_title)
+	var map := Control.new()
+	map.size_flags_vertical = SIZE_EXPAND_FILL
+	map.clip_contents = true
+	_region_title.add_sibling(map)
+	_backdrop.set_anchors_preset(PRESET_FULL_RECT)
+	_backdrop.set_reduce_motion(Motion.is_reduced())
+	map.add_child(_backdrop)
+	_scroll.set_anchors_preset(PRESET_FULL_RECT)
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	map.add_child(_scroll)
+	_scroll.add_child(_path)
+	_notice.theme_type_variation = &"Card"
+	_notice.mouse_filter = MOUSE_FILTER_IGNORE
+	_notice.set_anchors_preset(PRESET_BOTTOM_WIDE)
+	_notice.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_notice_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_notice_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_notice.add_child(_notice_label)
+	_notice.hide()
+	map.add_child(_notice)
+	_notice_timer.one_shot = true
+	_notice_timer.wait_time = NOTICE_SECONDS
+	_notice_timer.timeout.connect(_notice.hide)
+	add_child(_notice_timer)
+
+
+func _on_cell_pressed(level_id: String) -> void:
+	if not _cells[level_id].locked:
+		_notice.hide()
+		open_level(level_id)
+		return
+	var before := _campaign.level(_campaign.previous_level(level_id))
+	_notice_label.text = tr("ui.campaign.locked_level") % before["number"] \
+			if before["region"] == _region else tr("ui.campaign.locked_region") \
+			% [before["number"], tr("region.%s.name" % before["region"])]
+	_notice.show()
+	_notice_timer.start()
+
+
+## Once the containers have their sizes.
+func _centre_later() -> void:
+	if is_visible_in_tree():
+		_centre.call_deferred()
+
+
+## Scrolls to the level to play; in a region without it, to its start, or to its end once won.
+func _centre() -> void:
+	await get_tree().process_frame
+	if _cells.is_empty():
+		return
+	var ids := _cells.keys()
+	var at := ids.find(_campaign.current_level(_state))
+	if at < 0:
+		at = ids.size() - 1 if _state.get_level_stars(ids[-1]) > 0 else 0
+	_scroll.scroll_vertical = int(_path.centre_of(at).y - _scroll.size.y / 2.0)

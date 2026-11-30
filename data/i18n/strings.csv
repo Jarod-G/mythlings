@@ -303,8 +303,11 @@ ui.campaign.fragments,%s : +%d fragments
 ui.campaign.gained,+%d or · +%d XP par monstre
 ui.campaign.guardian,Gardien
 ui.campaign.level,Niveau %d
+ui.campaign.locked_level,Terminez le niveau %d pour ouvrir ce niveau.
+ui.campaign.locked_region,Terminez le niveau %d de %s pour ouvrir ce niveau.
 ui.campaign.need_team,Équipe de %d requise
 ui.campaign.new_monster,%s capturé !
+ui.campaign.region_title,%s · Étoiles %d / %d
 ui.campaign.rewards,%d or · %d XP
 ui.campaign.sweep,Balayer (%d / %d)
 ui.campaign.thread,Fil du Destin %d / %d

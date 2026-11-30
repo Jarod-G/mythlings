@@ -60,10 +60,10 @@ func test_two_regions_of_twenty_levels() -> void:
 func test_stars_and_locks() -> void:
 	await _open({"dunes_01": 2})
 	assert_eq(_screen.get_cell("dunes_01").stars, 2)
-	assert_false(_screen.get_cell("dunes_01").disabled)
+	assert_false(_screen.get_cell("dunes_01").locked)
 	assert_eq(_screen.get_cell("dunes_02").stars, 0)
-	assert_false(_screen.get_cell("dunes_02").disabled)
-	assert_true(_screen.get_cell("dunes_03").disabled)
+	assert_false(_screen.get_cell("dunes_02").locked)
+	assert_true(_screen.get_cell("dunes_03").locked)
 
 
 func test_opens_on_the_region_in_progress() -> void:

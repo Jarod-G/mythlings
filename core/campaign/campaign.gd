@@ -98,6 +98,13 @@ func is_unlocked(level_id: String, state: PlayerState) -> bool:
 	return index == 0 or (index > 0 and state.get_level_stars(ids[index - 1]) > 0)
 
 
+## The level to win to open `level_id`, "" for the first one and an unknown one.
+func previous_level(level_id: String) -> String:
+	var ids := level_ids()
+	var index := ids.find(level_id)
+	return ids[index - 1] if index > 0 else ""
+
+
 ## The level to play after `level_id` (the next one, across regions) if it is open, else "".
 func next_level(level_id: String, state: PlayerState) -> String:
 	var ids := level_ids()
