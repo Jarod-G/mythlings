@@ -79,7 +79,7 @@ func test_the_screen_fits_with_every_row() -> void:
 	await wait_process_frames(2)
 	var screen := Rect2(_main.global_position, Vector2(360, 640))
 	for button: Button in [result.get_next_button(), result.get_replay_button(),
-			result.get_home_button(), result.get_edit_team_button()]:
+			result.get_home_button(), result.get_leave_button(), result.get_edit_team_button()]:
 		assert_true(screen.encloses(button.get_global_rect()), button.text)
 	var scroll: ScrollContainer = result.get_rewards().get_parent().get_parent()
 	assert_lte(result.get_rewards().size.y, scroll.size.y, "no scrolling for a normal fight")

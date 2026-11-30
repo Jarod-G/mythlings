@@ -268,7 +268,7 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 
 | Decision | Source |
 | --- | --- |
-| One main button: the next level or floor, else "Continuer" (leaves to home, map or Well as before); the map / home icon shows only beside a next step. A defeat's main button is "Continuer" too (replaces "Modifier l'équipe" as main, #119). | #272 |
+| One main button: the next level or floor, else "Continuer" (leaves to home, map or Well as before); the map / Well icon shows only beside a next step; "Accueil" is always among the secondary icons and goes straight home (replaces "the map / home icon shows only beside a next step"). A defeat's main button is "Continuer" too (replaces "Modifier l'équipe" as main, #119). | #272, #335 |
 | Gains are stars, 76 px icon tiles (the monster's name and currency names are tooltips), a card per capture and the team with XP bars; failed captures are a "Destin x/y" tile. | #272 |
 | "Niv +1" marks a monster whose level-up is available: fights never level up by themselves. "Victoire !" replaces "Victoire" everywhere. | #272 |
 | The result button that rewatches the fight says "Revoir", not "Rejouer": fights are deterministic, a real retry goes through "Équipe". Its icon is a rewind (two arrows to the left). | Human, #295 |
@@ -303,7 +303,7 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 
 | Decision | Source |
 | --- | --- |
-| After a campaign win the main button is "Niveau suivant : n", with Revoir, Équipe and Carte under it; the lines after a first win play before those of the next level. | #222, #272 |
+| After a campaign win the main button is "Niveau suivant : n", with Revoir, Équipe, Carte and Accueil under it; the lines after a first win play before those of the next level. | #222, #272 |
 | After a Well win the result shows "Étage suivant : n" (main button, placement of that floor with the same board), "Revoir" and "Retour" to the Well, without "Modifier l'équipe". The last floor has no next button. | #270 |
 
 ## Rewards on the result screen

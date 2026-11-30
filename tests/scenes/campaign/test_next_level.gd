@@ -71,7 +71,7 @@ func test_a_win_offers_the_next_level_and_the_map() -> void:
 	assert_true(result.visible)
 	assert_true(result.get_next_button().visible)
 	assert_string_contains(result.get_next_button().text, "3")
-	assert_eq(result.get_home_button().text, tr("ui.result.map"))
+	assert_eq(result.get_leave_button().text, tr("ui.result.map"))
 	result.get_next_button().pressed.emit()
 	assert_null(_main.get_fight())
 	assert_true(_main.get_placement().visible)
@@ -80,7 +80,7 @@ func test_a_win_offers_the_next_level_and_the_map() -> void:
 
 func test_the_map_button_opens_the_map() -> void:
 	var result := await _fight("dunes_02")
-	result.get_home_button().pressed.emit()
+	result.get_leave_button().pressed.emit()
 	assert_null(_main.get_fight())
 	assert_true(_main.get_campaign().visible)
 
@@ -99,11 +99,12 @@ func test_the_last_level_of_a_region_leads_to_the_next_region() -> void:
 func test_the_very_last_level_offers_the_map_only() -> void:
 	var result := await _fight("archipelago_20")
 	assert_false(result.get_next_button().visible)
-	assert_eq(result.get_home_button().text, tr("ui.result.map"))
+	assert_eq(result.get_leave_button().text, tr("ui.result.map"))
 
 
 func test_a_defeat_offers_neither() -> void:
 	var result := await _fight("archipelago_19", 1)
 	assert_true(result.visible)
 	assert_false(result.get_next_button().visible)
-	assert_eq(result.get_home_button().text, tr("ui.result.home"))
+	assert_false(result.get_leave_button().visible, "Continue leaves")
+	assert_true(result.get_home_button().visible)

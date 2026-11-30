@@ -1180,7 +1180,8 @@ func _show_fight(input: Dictionary) -> void:
 	_fight = FIGHT_SCENE.instantiate()
 	add_child(_fight)
 	_to_map = false
-	_fight.home_requested.connect(_leave_result)
+	_fight.leave_requested.connect(_leave_result)
+	_fight.home_requested.connect(show_home)
 	_fight.next_requested.connect(_play_next)
 	_fight.edit_team_requested.connect(_edit_team)
 	_audio.attach_buttons(_fight)

@@ -24,11 +24,14 @@ func _shown_buttons() -> Array:
 
 
 func test_continue_is_the_only_main_button_without_a_next_step() -> void:
-	assert_eq(_shown_buttons().size(), 3)
+	assert_eq(_shown_buttons().size(), 4)
 	var main := _screen.get_continue_button()
 	assert_eq(main.text, "Continuer")
 	assert_eq(main.theme_type_variation, &"PrimaryButton")
-	assert_false(_screen.get_home_button().visible, "Continue does what it would")
+	assert_false(_screen.get_leave_button().visible, "Continue does what it would")
+	assert_true(_screen.get_home_button().visible)
+	assert_eq(_screen.get_home_button().text, "Accueil")
+	assert_eq(_screen.get_home_button().icon, UiIcons.texture("nav_home", 24))
 	assert_false(_screen.get_next_button().visible)
 	assert_eq(_screen.get_replay_button().text, "Revoir")
 	assert_eq(_screen.get_edit_team_button().text, "Équipe")
@@ -37,20 +40,22 @@ func test_continue_is_the_only_main_button_without_a_next_step() -> void:
 		assert_eq(button.theme_type_variation, &"", button.text)
 
 
-func test_a_next_step_is_the_main_button_with_three_secondary_ones() -> void:
+func test_a_next_step_is_the_main_button_with_four_secondary_ones() -> void:
 	_screen.offer_campaign("Niveau suivant : 3")
-	assert_eq(_shown_buttons().size(), 4)
+	assert_eq(_shown_buttons().size(), 5)
 	assert_false(_screen.get_continue_button().visible)
 	assert_true(_screen.get_next_button().visible)
 	assert_eq(_screen.get_next_button().theme_type_variation, &"PrimaryButton")
-	assert_eq(_screen.get_home_button().text, "Carte")
-	assert_not_null(_screen.get_home_button().icon)
+	assert_eq(_screen.get_leave_button().text, "Carte")
+	assert_not_null(_screen.get_leave_button().icon)
+	assert_true(_screen.get_home_button().visible)
 
 
 func test_continue_leaves_the_result() -> void:
 	watch_signals(_screen)
 	_screen.get_continue_button().pressed.emit()
-	assert_signal_emit_count(_screen, "home_requested", 1)
+	assert_signal_emit_count(_screen, "leave_requested", 1)
+	assert_signal_not_emitted(_screen, "home_requested")
 
 
 func test_the_ribbon_shines_for_a_victory_only() -> void:
@@ -75,6 +80,23 @@ func test_pressing_home_asks_for_home() -> void:
 	assert_signal_not_emitted(_screen, "replay_requested")
 
 
+func test_home_shows_in_every_mode_win_or_defeat() -> void:
+	for winner: String in ["player", "enemy"]:
+		for mode: String in ["campaign", "well", "boss"]:
+			var screen: ResultScreen = load(SCENE).instantiate()
+			add_child_autofree(screen)
+			if mode == "campaign":
+				screen.offer_campaign("Niveau suivant : 3" if winner == "player" else "")
+			elif mode == "well":
+				screen.offer_well("Étage suivant : 3" if winner == "player" else "")
+			screen.show_result({"type": "end", "winner": winner})
+			assert_true(screen.get_home_button().visible, "%s %s" % [mode, winner])
+			watch_signals(screen)
+			screen.get_home_button().pressed.emit()
+			assert_signal_emitted(screen, "home_requested", "%s %s" % [mode, winner])
+			assert_signal_not_emitted(screen, "leave_requested")
+
+
 func test_main_button_is_over_the_secondary_ones_and_targets_are_big() -> void:
 	var frame := Control.new()
 	frame.size = Vector2(360, 640)
@@ -87,7 +109,7 @@ func test_main_button_is_over_the_secondary_ones_and_targets_are_big() -> void:
 	assert_gt(main.get_center().y, 480.0)
 	var rects: Array[Rect2] = []
 	for button: Button in [_screen.get_replay_button(), _screen.get_edit_team_button(),
-			_screen.get_home_button()]:
+			_screen.get_leave_button(), _screen.get_home_button()]:
 		rects.append(button.get_global_rect())
 		assert_gte(rects[-1].position.y - main.end.y, 8.0, button.text)
 		assert_true(frame.get_global_rect().encloses(rects[-1]), button.text)

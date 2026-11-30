@@ -60,7 +60,7 @@ func test_the_first_session_is_guided_to_the_team_tab() -> void:
 	await _expect("result")
 	var result := fight.get_result_screen()
 	for control: Control in [result.get_rewards().get_parent().get_parent(),
-			result.get_home_button(), result.get_edit_team_button()]:
+			result.get_home_button(), result.get_leave_button(), result.get_edit_team_button()]:
 		assert_false(_guide.get_bubble().get_global_rect().intersects(control.get_global_rect()),
 				"the gains and the way out stay free")
 	_main.show_home()
