@@ -1,0 +1,65 @@
+extends GutTest
+## E12-1: the tutorials read from tutorials.csv and the facts their triggers wait for.
+
+const NOW := 1796083200
+
+var _rules: Tutorials
+
+
+func before_all() -> void:
+	_rules = Tutorials.load_from(DataLoader.new())
+
+
+func _table(rows: Array) -> Dictionary:
+	var table := {}
+	for row: Array in rows:
+		table[row[0]] = {"id": row[0], "trigger": row[1], "target": row[2],
+				"text_key": "ui.tutorial.home", "next": row[3]}
+	return table
+
+
+func test_the_data_loads_without_errors() -> void:
+	var loader := DataLoader.new()
+	Tutorials.load_from(loader)
+	assert_eq(loader.errors, PackedStringArray())
+
+
+func test_each_chain_starts_where_no_step_leads() -> void:
+	assert_eq(_rules.ids(),
+			PackedStringArray(["first_session", "grimoire", "well", "echo", "titan"]))
+	assert_eq(_rules.chain("first_session"), PackedStringArray(["first_session", "first_level",
+			"first_placement", "first_fight", "first_result", "first_team"]))
+	assert_eq(_rules.chain("well"), PackedStringArray(["well"]))
+	assert_eq(_rules.chain("nowhere"), PackedStringArray())
+
+
+func test_a_step_waits_for_a_screen_and_maybe_a_fact() -> void:
+	var rules := Tutorials.new(DataLoader.new(),
+			_table([["relic", "home:first_relic", "", ""]]))
+	assert_false(rules.matches("relic", "home", PackedStringArray()))
+	assert_false(rules.matches("relic", "well", PackedStringArray(["first_relic"])))
+	assert_true(rules.matches("relic", "home", PackedStringArray(["first_relic"])))
+
+
+func test_bad_rows_are_refused() -> void:
+	for rows: Array in [[["a", "", "", ""]], [["a", "home", "", "gone"]],
+			[["a", "home:first_dragon", "", ""]],
+			[["a", "home", "", "b"], ["b", "home", "", "a"]]]:
+		var loader := DataLoader.new()
+		var rules := Tutorials.new(loader, _table(rows))
+		assert_ne(loader.errors.size(), 0, str(rows))
+		assert_eq(rules.ids(), PackedStringArray(), str(rows))
+
+
+func test_the_facts_follow_the_state() -> void:
+	var unlocks := UnlockRules.load_from(DataLoader.new())
+	assert_eq(Tutorials.facts(PlayerState.new_game(NOW), unlocks, 0), PackedStringArray())
+	var data := PlayerState.new_game(NOW).to_dict()
+	data["storyteller"]["rank"] = 10
+	data["fragments"] = {"ember_fox": 3}
+	data["monsters"]["ember_fox"] = {"level": 1, "xp": 0, "stars": 0,
+			"relics": [{"stat": "atk", "plus": 0}, null], "talents": [null, null, null],
+			"obtained_at": NOW}
+	assert_eq(Tutorials.facts(PlayerState.from_dict(data), unlocks, 1),
+			PackedStringArray(["unlocked_quests", "unlocked_well", "unlocked_echo",
+			"unlocked_titan", "first_fragment", "first_relic"]))

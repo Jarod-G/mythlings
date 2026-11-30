@@ -137,6 +137,13 @@ const SCHEMAS := {
 		"min_gap": TYPE_INT,
 		"multiplier": TYPE_FLOAT,
 	},
+	"tutorials": {
+		"id": TYPE_STRING,
+		"trigger": TYPE_STRING,
+		"target": TYPE_STRING,
+		"text_key": TYPE_STRING,
+		"next": TYPE_STRING,
+	},
 	"mode_unlocks": {
 		"id": TYPE_STRING,
 		"rank": TYPE_INT,

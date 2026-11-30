@@ -3,6 +3,9 @@ extends ColorRect
 ## The Storyteller's Book (E10-9), over any screen: the list of chapters, then one idea per page,
 ## turned with the arrows or a swipe. Display only: pages and locks come from `StorytellerBook`.
 
+## The player wants to see a tutorial again.
+signal replay_requested(tutorial_id: String)
+
 const DIM := Color(0, 0, 0, 0.7)
 const SWIPE_DISTANCE := 48.0
 const BUTTON_SIZE := Vector2(48, 48)
@@ -29,6 +32,11 @@ var _drag_from := NAN
 var _banner := HeaderBanner.new()
 var _list := ScrollContainer.new()
 var _chapter_buttons := {}  # chapter -> Button
+var _chapters := VBoxContainer.new()
+## Opens the list of tutorials to see again, hidden without any.
+var _replays_button := Button.new()
+var _replays := VBoxContainer.new()
+var _replay_buttons := {}  # tutorial id -> Button
 var _page := VBoxContainer.new()
 var _element := ElementBadge.new()
 var _skill := SkillCard.new()
@@ -56,10 +64,13 @@ func _ready() -> void:
 	_list.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_list.size_flags_vertical = SIZE_EXPAND_FILL
 	layout.add_child(_list)
-	var chapters := VBoxContainer.new()
-	chapters.size_flags_horizontal = SIZE_EXPAND_FILL
-	chapters.add_theme_constant_override("separation", 8)
-	_list.add_child(chapters)
+	var entries := VBoxContainer.new()
+	entries.size_flags_horizontal = SIZE_EXPAND_FILL
+	entries.add_theme_constant_override("separation", 8)
+	_list.add_child(entries)
+	for box: VBoxContainer in [_chapters, _replays]:
+		box.add_theme_constant_override("separation", 8)
+		entries.add_child(box)
 	for chapter in StorytellerBook.CHAPTERS:
 		var button := Button.new()
 		button.custom_minimum_size = BUTTON_SIZE
@@ -67,8 +78,15 @@ func _ready() -> void:
 		button.mouse_filter = MOUSE_FILTER_PASS
 		button.text = tr("book.%s.title" % chapter)
 		button.pressed.connect(_show_chapter.bind(chapter))
-		chapters.add_child(button)
+		_chapters.add_child(button)
 		_chapter_buttons[chapter] = button
+	_replays_button.text = tr("ui.tutorial.replays")
+	_replays_button.custom_minimum_size = BUTTON_SIZE
+	_replays_button.theme_type_variation = &"CardButton"
+	_replays_button.mouse_filter = MOUSE_FILTER_PASS
+	_replays_button.pressed.connect(show_replays)
+	_replays_button.hide()
+	_chapters.add_child(_replays_button)
 	_build_page(layout)
 	_back.pressed.connect(go_back)
 	ScreenTemplate.add_header(layout, _banner, _back)
@@ -77,6 +95,41 @@ func _ready() -> void:
 ## Call once, in the tree.
 func setup(loader: DataLoader) -> void:
 	_book = StorytellerBook.load_from(loader)
+
+
+## The tutorials the list offers to see again. Call once, in the tree.
+func set_tutorials(ids: PackedStringArray) -> void:
+	for id in ids:
+		var button := Button.new()
+		button.text = tr("ui.tutorial.name.%s" % id)
+		button.custom_minimum_size = BUTTON_SIZE
+		button.theme_type_variation = &"CardButton"
+		button.mouse_filter = MOUSE_FILTER_PASS
+		button.pressed.connect(func() -> void: replay_requested.emit(id))
+		_replays.add_child(button)
+		_replay_buttons[id] = button
+	_replays_button.visible = not ids.is_empty()
+
+
+## The list of tutorials, one tap to see one again.
+func show_replays() -> void:
+	_banner.set_title(tr("ui.tutorial.replays"))
+	_chapters.hide()
+	_replays.show()
+	_list.scroll_vertical = 0
+
+
+## True on the list of tutorials.
+func is_showing_replays() -> bool:
+	return _list.visible and _replays.visible
+
+
+func get_replays_button() -> Button:
+	return _replays_button
+
+
+func get_replay_button(tutorial_id: String) -> Button:
+	return _replay_buttons.get(tutorial_id)
 
 
 ## Opens the list of chapters, or `chapter` straight away.
@@ -92,9 +145,9 @@ func open(state: PlayerState, chapters_done: int, chapter := "") -> void:
 	move_to_front()
 
 
-## From a chapter to the list it was opened from; otherwise closes the book.
+## From a chapter or the tutorials to the list; otherwise closes the book.
 func go_back() -> void:
-	if _chapter != "" and not _direct:
+	if is_showing_replays() or (_chapter != "" and not _direct):
 		_show_list()
 	else:
 		hide()
@@ -187,6 +240,8 @@ func _build_page(layout: VBoxContainer) -> void:
 func _show_list() -> void:
 	_chapter = ""
 	_banner.set_title(tr("ui.book.title"))
+	_chapters.show()
+	_replays.hide()
 	_list.show()
 	_page.hide()
 	_turn.hide()
@@ -202,6 +257,7 @@ func _show_chapter(chapter: String) -> void:
 	_index = 0
 	_banner.set_title(tr("book.%s.title" % chapter))
 	_list.hide()
+	_replays.hide()
 	_page.show()
 	_turn.show()
 	_show_page()

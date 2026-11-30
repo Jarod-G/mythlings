@@ -542,6 +542,9 @@ func show_book(chapter := "") -> void:
 		_book.hide()
 		add_child(_book)
 		_book.setup(DataLoader.new())
+		if tutorial:
+			_book.set_tutorials(tutorial.rules().ids())
+			_book.replay_requested.connect(_replay_tutorial)
 		_audio.attach_buttons(_book)
 	_book.open(player, _campaign.chapters_done(player), chapter)
 
@@ -666,8 +669,10 @@ func _start_tutorial() -> void:
 	_guide = TutorialGuide.new(tutorial)
 	_guide.screen_source = _guided_screen
 	_guide.targets_source = _guided_targets
+	_guide.facts_source = func() -> PackedStringArray:
+		return Tutorials.facts(player, _unlocks, _campaign.chapters_done(player))
 	_guide.slot_source = func(step: String) -> Control:
-		return _fight.get_result_screen().get_guide_slot() if step == "result" else null
+		return _fight.get_result_screen().get_guide_slot() if step == "first_result" else null
 	add_child(_guide)
 	_audio.attach_buttons(_guide)
 
@@ -698,12 +703,12 @@ func _guided_screen() -> String:
 	return ""
 
 
-## What the guide highlights for a step. The fight, the result and the tab hints stay undimmed.
-func _guided_targets(step: String) -> Array[Control]:
-	match step:
-		"home":
+## The controls of a target of `tutorials.csv`; a step without one leaves the screen undimmed.
+func _guided_targets(target: String) -> Array[Control]:
+	match target:
+		"play":
 			return [get_play_button()]
-		"level":
+		"level_fight":
 			var panel := _campaign_screen.get_level_panel()
 			if panel.visible:
 				return [panel.get_fight_button()]
@@ -714,9 +719,21 @@ func _guided_targets(step: String) -> Array[Control]:
 			return targets
 		"placement":
 			return _placement.get_play_area()
-		"team":
+		"nav_team":
 			return [_nav.get_tab_button("team")]
 	return []
+
+
+## From the Book: the tutorial starts again, on its first screen when it is a tab the player has.
+func _replay_tutorial(tutorial_id: String) -> void:
+	tutorial.replay(tutorial_id)
+	_book.hide()
+	var screen := tutorial.rules().screen_of(tutorial_id)
+	var locked := screen in ["well", BossScreen.ECHO, BossScreen.TITAN] and not _unlocks.is_unlocked(
+			screen, player.get_storyteller_rank(), _campaign.chapters_done(player))
+	if not locked and screen in ["home", "team", "grimoire", "well", BossScreen.ECHO,
+			BossScreen.TITAN]:
+		show_tab(screen)
 
 
 ## Once, on the way back to Home or the map after the first campaign win; never at launch, where

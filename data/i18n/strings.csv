@@ -564,8 +564,15 @@ ui.tutorial.fight,Le combat se joue tout seul : regardez vos monstres agir.
 ui.tutorial.grimoire,Votre Grimoire consigne chaque monstre. Touchez-en un pour lire sa page.
 ui.tutorial.home,"Bienvenue, Conteur ! Touchez « Jouer » pour partir à l'aventure."
 ui.tutorial.level,Premier niveau ! Ses créatures peuvent se capturer. Touchez-le, puis « Combattre ».
+ui.tutorial.name.echo,L'Écho du jour
+ui.tutorial.name.first_session,Premiers pas
+ui.tutorial.name.grimoire,Le Grimoire
+ui.tutorial.name.titan,Le Titan
+ui.tutorial.name.well,Le Puits
+ui.tutorial.next,Suivant
 ui.tutorial.ok,Compris
 ui.tutorial.placement,"Placez vos monstres : devant ils encaissent, derrière ils sont protégés."
+ui.tutorial.replays,Revoir les tutoriels
 ui.tutorial.result,Vos gains ! Un monstre capturé rejoint votre Grimoire.
 ui.tutorial.team,Ouvrez « Équipe » pour choisir qui combat.
 ui.tutorial.titan,"Titan de la semaine : un colosse à entamer, vos meilleurs dégâts comptent."

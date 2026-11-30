@@ -1,0 +1,11 @@
+id,trigger,target,text_key,next
+first_session,home,play,ui.tutorial.home,first_level
+first_level,level,level_fight,ui.tutorial.level,first_placement
+first_placement,placement,placement,ui.tutorial.placement,first_fight
+first_fight,fight,,ui.tutorial.fight,first_result
+first_result,result,,ui.tutorial.result,first_team
+first_team,home,nav_team,ui.tutorial.team,
+grimoire,grimoire,,ui.tutorial.grimoire,
+well,well,,ui.tutorial.well,
+echo,echo,,ui.tutorial.echo,
+titan,titan,,ui.tutorial.titan,
