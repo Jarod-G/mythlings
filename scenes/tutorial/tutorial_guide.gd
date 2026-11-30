@@ -1,8 +1,9 @@
 class_name TutorialGuide
 extends Control
-## The Storyteller's guidance over the game (E10-7): everything but the highlighted controls is
+## The Storyteller's guidance over the game (E10-7, E12-1): everything but the highlighted controls is
 ## dimmed, with one line in a bubble that can be skipped. The dimming never takes a touch, so the
-## player can't get stuck. Display only: `TutorialProgress` says what to show.
+## player can't get stuck. A step that points at nothing has "next"; a longer tutorial can be skipped.
+## Display only: `TutorialProgress` says what to show.
 
 const DIM := Color(0, 0, 0, 0.6)
 const MARGIN := 8.0
@@ -11,10 +12,12 @@ const PADDING := 4.0
 ## Height kept free under a bubble at the bottom: the navigation bar.
 const BOTTOM_CLEARANCE := 92.0
 
-## The screen shown now (a `TutorialProgress` step or hint screen), "" to stay out of the way.
+## The screen shown now, as the triggers of the tutorials name it, "" to stay out of the way.
 var screen_source: Callable = func() -> String: return ""
-## The controls to highlight for a step or hint; none leaves the screen undimmed.
-var targets_source: Callable = func(_id: String) -> Array[Control]: return []
+## The facts the triggers may wait for (`Tutorials.facts`).
+var facts_source: Callable = func() -> PackedStringArray: return PackedStringArray()
+## The controls to highlight for a target of the data; none leaves the screen undimmed.
+var targets_source: Callable = func(_target: String) -> Array[Control]: return []
 ## An empty control of the screen where the bubble of a step goes, null to place it freely. The
 ## guide gives it the height of the bubble, so that it covers nothing.
 var slot_source: Callable = func(_id: String) -> Control: return null
@@ -25,7 +28,9 @@ var _focus := Rect2()
 var _slot: Control
 var _bubble := PanelContainer.new()
 var _line := Label.new()
+## Skips a longer tutorial, or closes a single line.
 var _button := Button.new()
+var _next := Button.new()
 
 
 func _init(progress: TutorialProgress) -> void:
@@ -44,6 +49,10 @@ func _ready() -> void:
 	header.add_child(speaker)
 	_button.custom_minimum_size = Vector2(112, 48)
 	_button.pressed.connect(dismiss)
+	_next.custom_minimum_size = Vector2(112, 48)
+	_next.text = tr("ui.tutorial.next")
+	_next.pressed.connect(advance)
+	header.add_child(_next)
 	header.add_child(_button)
 	box.add_child(header)
 	_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -60,35 +69,36 @@ func _process(_delta: float) -> void:
 ## Follows the screen shown and the controls on it.
 func refresh() -> void:
 	var screen: String = screen_source.call()
-	var id := "" if screen == "" else _progress.visit(screen)
+	var id := "" if screen == "" else _progress.visit(screen, facts_source.call())
 	if id != _shown:
 		_shown = id
 		visible = id != ""
 		_free_slot()
 		if visible:
-			_line.text = tr("ui.tutorial.%s" % id)
-			_button.text = tr("ui.tutorial.ok" if id in TutorialProgress.HINTS
-					else "ui.story.skip")
+			_show_line(id)
 	if not visible:
 		return
 	if get_index() < get_parent().get_child_count() - 1:
 		move_to_front()
-	_focus = _rect_of(targets_source.call(id))
+	_focus = _rect_of(targets_source.call(_progress.rules().step(id)["target"]))
 	_slot = slot_source.call(id)
 	_place_bubble()
 	queue_redraw()
 
 
-## "Skip" ends the guide; on a hint, the button only closes that hint.
+## "Skip" ends the tutorial shown; on a single line, the button reads it.
 func dismiss() -> void:
-	if _shown in TutorialProgress.HINTS:
-		_progress.dismiss_hint(_shown)
-	else:
-		_progress.finish()
+	_progress.skip(_progress.tutorial_of(_shown))
 	refresh()
 
 
-## The step or hint shown, "" when hidden.
+## "Next": the step shown is read, the one after it waits for its screen.
+func advance() -> void:
+	_progress.next(_shown)
+	refresh()
+
+
+## The step shown, "" when hidden.
 func get_shown() -> String:
 	return _shown
 
@@ -106,8 +116,21 @@ func get_focus_rect() -> Rect2:
 	return _focus
 
 
+func get_next_button() -> Button:
+	return _next
+
+
 func get_bubble() -> Control:
 	return _bubble
+
+
+func _show_line(step_id: String) -> void:
+	var rules := _progress.rules()
+	var data := rules.step(step_id)
+	var single := rules.chain(_progress.tutorial_of(step_id)).size() == 1
+	_line.text = tr(data["text_key"])
+	_button.text = tr("ui.tutorial.ok" if single else "ui.story.skip")
+	_next.visible = not single and data["target"] == "" and data["next"] != ""
 
 
 func _draw() -> void:
