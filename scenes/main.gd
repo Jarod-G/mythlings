@@ -1140,8 +1140,23 @@ func _show_fight(input: Dictionary) -> void:
 	_hide_tabs()
 	if _placement:
 		_placement.hide()
-	if not _fight.start(input, FightScreen.load_engine(), FightScreen.load_elements()):
+	var elements := FightScreen.load_elements()
+	_set_fight_place(input, elements)
+	if not _fight.start(input, FightScreen.load_engine(), elements):
 		_edit_team()
+
+
+## The scenery of the fight: the region of the level, the Well, or the Echo or Titan tinted by the
+## element of its boss.
+func _set_fight_place(input: Dictionary, elements: Dictionary) -> void:
+	if _target == "":
+		return
+	if _is_boss_target():
+		_fight.set_place(_target, elements.get(input["teams"]["enemy"][0]["monster_id"], ""))
+	elif _target == WELL_TARGET:
+		_fight.set_place(WELL_TARGET)
+	else:
+		_fight.set_place(_campaign.level(_target)["region"])
 
 
 ## Queues the score of a ranked fight, if it gave one. Left running: the fight does not wait for

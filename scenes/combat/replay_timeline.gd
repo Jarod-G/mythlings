@@ -37,6 +37,11 @@ func skip_to_end() -> Array[Dictionary]:
 	return _apply_until(INF)
 
 
+## The events applied so far, in order.
+func applied_events() -> Array:
+	return _events.slice(0, _next)
+
+
 func is_finished() -> bool:
 	return _next >= _events.size()
 

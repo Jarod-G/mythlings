@@ -302,6 +302,7 @@ ui.campaign.rewards,%d or · %d XP
 ui.campaign.sweep,Balayer (%d / %d)
 ui.campaign.thread,Fil %d / %d
 ui.combat.attack,Attaque
+ui.combat.phase,Phase %d / %d
 ui.combat.skip,Passer
 ui.combat.result.victory,Victoire !
 ui.combat.result.defeat,Défaite

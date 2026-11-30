@@ -1,14 +1,17 @@
 class_name CombatReplay
 extends Control
 ## Replays a contract C1 combat log (E2-1): enemy grid on top, player grid at the bottom, speeds
-## x1 / x2 / x4 and "skip to result" for a fight already won (GDD §5). Display only: every value
-## comes from the log through ReplayTimeline.
+## x1 / x2 / x4 and "skip to result" for a fight already won (GDD §5), over the scenery of the place
+## (E10-20), with the fight clock and the boss bar of the Echo and the Titan. Display only: every
+## value comes from the log through ReplayTimeline.
 
 ## Emitted once, when the replay reaches the `end` event (played or skipped).
 signal finished(end_event: Dictionary)
 
 ## Playback speeds, GDD §5.
 const SPEEDS: Array[int] = [1, 2, 4]
+## The places whose single enemy gets the boss bar.
+const BOSS_PLACES: Array[String] = ["echo", "titan"]
 const RESULT_KEYS := {
 	"player": "ui.combat.result.victory",
 	"enemy": "ui.combat.result.defeat",
@@ -23,6 +26,10 @@ var _elements := {}
 var _views := {}  # uid -> CombatUnitView
 var _finished_emitted := false
 var _popups := CombatPopups.new()
+var _backdrop := FightBackdrop.new()
+var _boss_bar := BossBar.new()
+var _clock := Label.new()
+var _boss_uid := ""
 ## Plays sounds, music and vibration. Set it before the node enters the tree to inject one
 ## (tests); otherwise the shared AudioDirector is used.
 var audio: AudioDirector
@@ -35,6 +42,13 @@ var audio: AudioDirector
 
 
 func _ready() -> void:
+	_backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_backdrop)
+	# Over the plain background, under everything else.
+	move_child(_backdrop, 1)
+	_enemy_grid.add_sibling(_boss_bar)
+	_boss_bar.get_parent().move_child(_boss_bar, _enemy_grid.get_index())
+	_build_clock()
 	add_child(_popups)
 	_popups.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_speed_button.pressed.connect(cycle_speed)
@@ -67,6 +81,8 @@ func setup(combat_log: Dictionary, elements: Dictionary = {}, allow_skip: bool =
 	speed = SPEEDS[0]
 	_update_speed_text()
 	_show_events(_timeline.advance(0.0), false)
+	_show_boss()
+	_update_clock()
 	for uid: String in UnitLooks.shared().glowing(_timeline.units):
 		if _views.has(uid):
 			_views[uid].get_effects().glow = true
@@ -79,6 +95,7 @@ func step(delta: float) -> void:
 	if _timeline == null or _timeline.is_finished():
 		return
 	_show_events(_timeline.advance(delta * speed), true)
+	_update_clock()
 	_check_finished()
 
 
@@ -94,7 +111,31 @@ func skip_to_result() -> void:
 	for view: CombatUnitView in _views.values():
 		view.settle()
 	_popups.clear()
+	_update_clock()
 	_check_finished()
+
+
+## Where the fight happens (a `FightBackdrop` place), with the element tinting the Echo. Call it
+## before or after `setup`.
+func set_place(place: String, element := "") -> void:
+	_backdrop.set_place(place, element)
+	_show_boss()
+
+
+func set_reduce_motion(reduce: bool) -> void:
+	_backdrop.set_reduce_motion(reduce)
+
+
+func get_backdrop() -> FightBackdrop:
+	return _backdrop
+
+
+func get_boss_bar() -> BossBar:
+	return _boss_bar
+
+
+func get_clock_text() -> String:
+	return _clock.text
 
 
 func get_unit_view(uid: String) -> CombatUnitView:
@@ -128,6 +169,8 @@ func _show_events(events: Array[Dictionary], animate: bool) -> void:
 		if event["type"] == "spawn":
 			_spawn_view(event["actor"]["uid"])
 			continue
+		if event["type"] == "phase":
+			_boss_bar.set_phase(int(event["phase"]))
 		for ref: Dictionary in event.get("targets", []):
 			touched[ref["uid"]] = true
 		if event["type"] == "death":
@@ -139,6 +182,7 @@ func _show_events(events: Array[Dictionary], animate: bool) -> void:
 	for uid: String in touched:
 		if _views.has(uid) and _timeline.units.has(uid):
 			_views[uid].refresh(_timeline.units[uid], animate, speed)
+	_update_boss_hp()
 
 
 ## Sound, vibration and the visual that stands for each of them, for an event shown live.
@@ -205,6 +249,59 @@ func _spawn_view(uid: String) -> void:
 	_views[uid] = view
 
 
+## The boss bar, when the place has one and the other side is a single unit.
+func _show_boss() -> void:
+	_boss_uid = ""
+	_boss_bar.hide()
+	if _timeline == null or not _backdrop.get_place() in BOSS_PLACES:
+		return
+	var enemies := _timeline.units.keys().filter(func(uid: String) -> bool:
+		return _timeline.units[uid]["side"] == "enemy")
+	if enemies.size() != 1:
+		return
+	_boss_uid = enemies[0]
+	var thresholds := []
+	# Only the Titans have phases (contract C1 version 4).
+	if _backdrop.get_place() == "titan":
+		for row: Dictionary in DataLoader.new().load_table("boss_phases").values():
+			thresholds.append(row["threshold"])
+	_boss_bar.show_boss(tr("monster.%s.name" % _timeline.units[_boss_uid]["monster_id"]),
+			thresholds)
+	# Set up again after some events: the phase already reached shows too.
+	for event in _timeline.applied_events():
+		if event["type"] == "phase":
+			_boss_bar.set_phase(int(event["phase"]))
+	_update_boss_hp()
+
+
+func _update_boss_hp() -> void:
+	if _boss_uid == "" or not _timeline.units.has(_boss_uid):
+		return
+	var unit: Dictionary = _timeline.units[_boss_uid]
+	_boss_bar.set_hp(MonsterPlaceholder.ratio_percent(unit["hp"], unit["max_hp"]))
+
+
+## A chip in the middle of the top bar.
+func _build_clock() -> void:
+	var chip := PanelContainer.new()
+	chip.theme_type_variation = &"Chip"
+	_clock.theme_type_variation = &"SectionLabel"
+	_clock.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_clock.custom_minimum_size.x = 56.0
+	chip.add_child(_clock)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	center.add_child(chip)
+	_speed_button.get_parent().get_node("Spacer").add_child(center)
+
+
+## The fight time shown, in minutes and seconds.
+func _update_clock() -> void:
+	var seconds := floori(minf(_timeline.time, _timeline.duration()))
+	_clock.text = "%d:%02d" % [floori(seconds / 60.0), seconds % 60]
+
+
 func _check_finished() -> void:
 	if _finished_emitted or not _timeline.is_finished():
 		return
@@ -220,6 +317,8 @@ func _check_finished() -> void:
 
 func _clear() -> void:
 	_popups.clear()
+	_boss_uid = ""
+	_boss_bar.hide()
 	for view: CombatUnitView in _views.values():
 		view.get_parent().remove_child(view)
 		view.queue_free()

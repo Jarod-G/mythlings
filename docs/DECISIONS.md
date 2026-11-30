@@ -279,6 +279,14 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | --- | --- |
 | The fill is a translucent white over the button, drained in about 0.17 s on release; a 0.2 s flash when full, the action fires at once. | #288 |
 
+## Fight screen
+
+| Decision | Source |
+| --- | --- |
+| Scenery drawn in code per place (the two regions, Well, Echo tinted by the boss element, Titan; forest otherwise), saturation and brightness capped. | #291 |
+| The clock shows the elapsed fight time. The boss bar shows for the single enemy of the Echo and the Titan; notches and "Phase n / 3" for the Titan only. | #291 |
+| Statuses are 16 px icons (name as tooltip), replacing the status text of #183. | #291 |
+
 ## Sideways lists
 
 | Decision | Source |
