@@ -89,10 +89,13 @@ func test_a_new_player_sees_what_is_locked_and_why() -> void:
 	await _open()
 	var home: HomeScreen = _main.get_home()
 	assert_eq(home.get_quests_status(), "Rang de Conteur 3 : 1/3")
-	assert_true(home.get_quests_button().disabled)
+	assert_eq(home.get_quests_name_text(), "1/3")
 	watch_signals(home)
-	home.get_quests_button().pressed.emit()
+	for button: Button in [home.get_quests_button(), home.get_calendar_button()]:
+		button.pressed.emit()
+		assert_eq(home.get_notice_text(), "Rang de Conteur 3 : 1/3")
 	assert_signal_not_emitted(home, "quests_requested")
+	assert_signal_not_emitted(home, "calendar_requested")
 	var conditions := {"well": "Rang de Conteur 5 : 1/5", "echo": "Rang de Conteur 10 : 1/10",
 			"titan": "Après le chapitre 1 : 0/1"}
 	var nav: NavBar = _main.get_nav_bar()
@@ -123,7 +126,7 @@ func test_unlocked_tabs_lose_their_condition() -> void:
 	assert_false(nav.is_locked("well"))
 	assert_false(nav.is_locked("echo"))
 	assert_true(nav.is_locked("titan"))
-	assert_false(_main.get_home().get_quests_button().disabled)
+	assert_eq(_main.get_home().get_quests_status(), "")
 	assert_true(nav.has_badge("echo"), "attempts left")
 	_tab("echo").pressed.emit()
 	assert_eq(nav.get_current(), "echo")
@@ -213,7 +216,8 @@ func test_targets_are_big_apart_and_on_screen() -> void:
 	var home: HomeScreen = _main.get_home()
 	var rects: Array[Rect2] = [home.get_play_button().get_global_rect(),
 			home.get_settings_button().get_global_rect(),
-			home.get_quests_button().get_global_rect(), home.get_chest().get_global_rect()]
+			home.get_quests_button().get_global_rect(), home.get_chest().get_global_rect(),
+			home.get_calendar_button().get_global_rect()]
 	for tab in NavBar.TABS:
 		rects.append(_tab(tab).get_global_rect())
 	var screen := Rect2(_main.global_position, Vector2(360, 640))
@@ -223,7 +227,7 @@ func test_targets_are_big_apart_and_on_screen() -> void:
 		assert_gte(rects[i].size.y, 48.0, "target %d" % i)
 		assert_true(screen.encloses(rects[i]), "target %d on screen" % i)
 		for j in range(i + 1, rects.size()):
-			var margin := 0.0 if i >= 4 else 7.9
+			var margin := 0.0 if i >= 5 else 7.9
 			assert_false(rects[i].grow(margin).intersects(rects[j]), "targets %d and %d" % [i, j])
 	assert_gt(home.get_play_button().get_global_rect().position.y, screen.position.y + 640.0 * 0.7)
 
@@ -236,4 +240,4 @@ func test_the_screens_follow_the_data() -> void:
 	var home: HomeScreen = _main.get_home()
 	home.setup(rules)
 	home.show_progress(1, 0)
-	assert_false(home.get_quests_button().disabled)
+	assert_eq(home.get_quests_status(), "")

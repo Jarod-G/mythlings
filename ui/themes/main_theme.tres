@@ -613,7 +613,63 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
-[sub_resource type="FontVariation" id="FontVariation_0p3g4"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0p3g4"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(0.16862746, 0.12941177, 0.10980392, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.7882353, 0.6392157, 0.35686275, 1)
+corner_radius_top_left = 28
+corner_radius_top_right = 28
+corner_radius_bottom_right = 28
+corner_radius_bottom_left = 28
+shadow_color = Color(0.07058824, 0.05490196, 0.047058824, 1)
+shadow_size = 2
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_6l8xp"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wpurn"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(0.16862746, 0.12941177, 0.10980392, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.7882353, 0.6392157, 0.35686275, 1)
+corner_radius_top_left = 28
+corner_radius_top_right = 28
+corner_radius_bottom_right = 28
+corner_radius_bottom_left = 28
+shadow_color = Color(0.07058824, 0.05490196, 0.047058824, 1)
+shadow_size = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_swo5s"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(0.16862746, 0.12941177, 0.10980392, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.7882353, 0.6392157, 0.35686275, 1)
+corner_radius_top_left = 28
+corner_radius_top_right = 28
+corner_radius_bottom_right = 28
+corner_radius_bottom_left = 28
+shadow_color = Color(0.07058824, 0.05490196, 0.047058824, 1)
+shadow_size = 2
+
+[sub_resource type="FontVariation" id="FontVariation_5xd28"]
 base_font = ExtResource("2_pscce")
 variation_opentype = {
 2003265652: 700
@@ -623,11 +679,11 @@ opentype_features = {
 1953396077: 1
 }
 
-[sub_resource type="FontVariation" id="FontVariation_6l8xp"]
-fallbacks = Array[Font]([SubResource("FontVariation_0p3g4")])
+[sub_resource type="FontVariation" id="FontVariation_xgbl4"]
+fallbacks = Array[Font]([SubResource("FontVariation_5xd28")])
 base_font = ExtResource("1_pb6rs")
 
-[sub_resource type="FontVariation" id="FontVariation_wpurn"]
+[sub_resource type="FontVariation" id="FontVariation_q2atq"]
 base_font = ExtResource("2_pscce")
 variation_opentype = {
 2003265652: 700
@@ -638,7 +694,7 @@ opentype_features = {
 }
 
 [resource]
-default_font = SubResource("FontVariation_wpurn")
+default_font = SubResource("FontVariation_q2atq")
 default_font_size = 16
 AlertBadge/base_type = &"PanelContainer"
 AlertBadge/styles/panel = SubResource("StyleBoxFlat_36xj7")
@@ -781,6 +837,21 @@ PrimaryButton/styles/pressed = SubResource("StyleBoxFlat_5u8ig")
 ProgressBar/constants/outline_size = 0
 ProgressBar/styles/background = SubResource("StyleBoxFlat_lar2x")
 ProgressBar/styles/fill = SubResource("StyleBoxFlat_oohd7")
+RoundButton/base_type = &"Button"
+RoundButton/colors/font_color = Color(0.9647059, 0.91764706, 0.8235294, 1)
+RoundButton/colors/font_disabled_color = Color(0.7882353, 0.72156864, 0.6039216, 1)
+RoundButton/colors/font_focus_color = Color(0.9647059, 0.91764706, 0.8235294, 1)
+RoundButton/colors/font_hover_color = Color(0.9647059, 0.91764706, 0.8235294, 1)
+RoundButton/colors/font_hover_pressed_color = Color(0.9647059, 0.91764706, 0.8235294, 1)
+RoundButton/colors/font_outline_color = Color(0.07058824, 0.05490196, 0.047058824, 1)
+RoundButton/colors/font_pressed_color = Color(0.9647059, 0.91764706, 0.8235294, 1)
+RoundButton/constants/outline_size = 4
+RoundButton/styles/disabled = SubResource("StyleBoxFlat_0p3g4")
+RoundButton/styles/focus = SubResource("StyleBoxEmpty_6l8xp")
+RoundButton/styles/hover = SubResource("StyleBoxFlat_wpurn")
+RoundButton/styles/hover_pressed = SubResource("StyleBoxFlat_swo5s")
+RoundButton/styles/normal = SubResource("StyleBoxFlat_wpurn")
+RoundButton/styles/pressed = SubResource("StyleBoxFlat_swo5s")
 SectionLabel/base_type = &"Label"
 SectionLabel/colors/font_color = Color(0.9647059, 0.91764706, 0.8235294, 1)
 SectionLabel/colors/font_outline_color = Color(0.07058824, 0.05490196, 0.047058824, 1)
@@ -795,4 +866,4 @@ TitleLabel/colors/font_color = Color(0.9529412, 0.8156863, 0.5411765, 1)
 TitleLabel/colors/font_outline_color = Color(0.07058824, 0.05490196, 0.047058824, 1)
 TitleLabel/constants/outline_size = 4
 TitleLabel/font_sizes/font_size = 32
-TitleLabel/fonts/font = SubResource("FontVariation_6l8xp")
+TitleLabel/fonts/font = SubResource("FontVariation_xgbl4")

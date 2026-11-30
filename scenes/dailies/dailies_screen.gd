@@ -44,6 +44,14 @@ func setup(loader: DataLoader) -> void:
 	_legend.text = tr("ui.dailies.legend")
 
 
+## Scrolls down to the calendar.
+func show_calendar_section() -> void:
+	var scroll: ScrollContainer = _grid.get_parent().get_parent()
+	# Once the quests above have their size.
+	await get_tree().process_frame
+	scroll.scroll_vertical = int(_calendar_title.position.y)
+
+
 ## Draws today's quests and credits today's login, each once a day; nothing before the rank.
 func open_day(state: PlayerState) -> void:
 	var now: int = clock.call()

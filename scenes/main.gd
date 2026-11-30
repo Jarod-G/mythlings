@@ -160,6 +160,7 @@ func _ready() -> void:
 	_home.setup(_unlocks)
 	_home.play_requested.connect(play)
 	_home.quests_requested.connect(show_dailies)
+	_home.calendar_requested.connect(show_calendar)
 	_nav.tab_selected.connect(_on_tab_selected)
 	_expedition_popup.collect_requested.connect(collect_expeditions)
 	_audio.attach_buttons(self)
@@ -292,6 +293,12 @@ func show_dailies() -> void:
 	_home.hide()
 	_open_day()
 	_dailies.show()
+
+
+## The daily quests screen, scrolled to its calendar.
+func show_calendar() -> void:
+	show_dailies()
+	_dailies.show_calendar_section()
 
 
 ## The leaderboard of `mode`, over the tab `from`, under the navigation bar.

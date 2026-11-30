@@ -280,6 +280,7 @@ ui.grimoire.upgrade,Faire évoluer
 ui.grimoire.close,Fermer
 ui.home.play,Jouer
 ui.home.settings,Réglages
+ui.home.calendar,Calendrier
 ui.home.close,Fermer
 ui.home.next_level,%s · Niv. %d
 ui.home.quests,Quêtes

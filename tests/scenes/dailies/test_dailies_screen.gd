@@ -118,3 +118,12 @@ func test_back_and_the_home_tab_leave_the_screen() -> void:
 	await _tap_card()
 	_main.get_nav_bar().get_tab_button("home").pressed.emit()
 	assert_false(_screen.visible)
+
+
+func test_the_calendar_button_opens_the_screen() -> void:
+	await _open()
+	_main.get_home().get_calendar_button().pressed.emit()
+	await wait_process_frames(3)
+	var screen: DailiesScreen = _main.get_dailies_screen()
+	assert_true(screen.visible)
+	assert_false(_main.is_home_shown())

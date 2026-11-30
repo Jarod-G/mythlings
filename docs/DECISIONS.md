@@ -435,6 +435,12 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | The sound, music and vibration switches sit behind a "Réglages" button on Home. | #36 |
 | Unlock thresholds are in `mode_unlocks.csv` (`UnlockRules`); an unlisted mode stays locked. Completed chapters are not stored on their own: `Campaign.chapters_done` derives them from the level stars of C3 v2. | #122; #27 |
 
+## Home side menu
+
+| Decision | Source |
+| --- | --- |
+| Round gold-trimmed icon buttons on the left edge: Quêtes, Calendrier (the quests screen, scrolled to it), Réglages; Livre comes with #224. Locked entries show a padlock and "rank/needed", a tap tells the condition for 2.5 s (replaces the disabled button of #216). | Human, #259 |
+
 ## Navigation bar
 
 | Decision | Source |
