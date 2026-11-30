@@ -15,6 +15,12 @@ signal back_requested
 const CELL_SIZE := Vector2(96, 88)
 const BENCH_SLOT_SIZE := Vector2(56, 56)
 const GAP := 8
+## Below this height the screen goes compact (E10-23): lower cells, narrow margins, no bench gap.
+const FULL_HEIGHT := 660.0
+const COMPACT_CELL_SIZE := Vector2(96, 64)
+const COMPACT_BENCH_SLOT_SIZE := Vector2(56, 48)
+const MARGIN := 16
+const COMPACT_MARGIN := 8
 const EXHAUSTED_TINT := Color(1, 1, 1, 0.35)
 
 var board := PlacementBoard.new()
@@ -51,6 +57,8 @@ func _ready() -> void:
 	_orders.order_chosen.connect(set_order)
 	_undo_button.pressed.connect(undo)
 	_confirm_button.pressed.connect(confirm)
+	resized.connect(_fit)
+	_fit()
 	_refresh()
 
 
@@ -74,6 +82,7 @@ func setup(roster: Array[Dictionary], elements: Dictionary = {},
 	var tired := range(roster.size()).any(board.is_blocked)
 	%Notice.visible = tired
 	%Notice.text = tr("ui.placement.exhausted") if tired else ""
+	_fit()
 	_refresh()
 
 
@@ -166,6 +175,20 @@ func undo() -> void:
 func confirm() -> void:
 	if board.is_complete():
 		team_confirmed.emit(board.to_team())
+
+
+## Everything stays on the screen, however short.
+func _fit() -> void:
+	if not is_node_ready():
+		return
+	var compact := size.y < FULL_HEIGHT
+	for cell: PlacementSlot in _cells.values():
+		cell.custom_minimum_size = COMPACT_CELL_SIZE if compact else CELL_SIZE
+	for slot in _bench:
+		slot.custom_minimum_size = COMPACT_BENCH_SLOT_SIZE if compact else BENCH_SLOT_SIZE
+	$Margin/Layout/BenchGap.visible = not compact
+	for side: String in ["margin_top", "margin_bottom"]:
+		$Margin.add_theme_constant_override(side, COMPACT_MARGIN if compact else MARGIN)
 
 
 func _make_slot(row: int, col: int, min_size: Vector2) -> PlacementSlot:
