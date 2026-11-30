@@ -27,12 +27,12 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 16.0
-offset_top = 16.0
+offset_top = 8.0
 offset_right = -16.0
-offset_bottom = -16.0
+offset_bottom = -8.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 8
 
 [node name="Title" type="Label" parent="Layout"]
 unique_name_in_owner = true
@@ -44,14 +44,6 @@ horizontal_alignment = 1
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 8
-
-[node name="Grid" type="GridContainer" parent="Layout"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 6
-theme_override_constants/h_separation = 8
-theme_override_constants/v_separation = 8
 
 [node name="BackButton" type="Button" parent="Layout"]
 unique_name_in_owner = true
