@@ -178,6 +178,14 @@ The reference backlog. The `/plan-backlog` command turns it into GitHub issues. 
 | E12-6 | Tutorial: building a team | any | 2 | — |
 | E12-7 | Unified vocabulary | any | 2 | — |
 | E12-8 | New-player test | any | 1 | — |
+| E10-28 | Pause button in fights: resume, restart, quit | quentin | 2 | — |
+| E10-29 | Home "Jouer" opens the campaign map | quentin | 1 | — |
+| E10-30 | Team drag and drop: monster shown above the finger | quentin | 1 | — |
+| E10-31 | Monster sheet: upgrades move into the Stats tab | quentin | 2 | — |
+| E10-32 | Themed scrollbars and dropdowns | quentin | 2 | — |
+| E10-33 | Team lineup: tap to unequip, long press to move | quentin | 2 | — |
+| E10-34 | Upgrade badges in the Grimoire | quentin | 1 | — |
+| E10-35 | More storyteller avatars: one per owned monster | quentin | 2 | — |
 
 ## M5 Store & telemetry
 
