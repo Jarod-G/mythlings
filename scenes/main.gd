@@ -176,6 +176,7 @@ func _ready() -> void:
 	_home.quests_requested.connect(show_dailies)
 	_nav.tab_selected.connect(show_tab)
 	_home.profile_requested.connect(show_profile)
+	_build_motion()
 	_expedition_popup.collect_requested.connect(collect_expeditions)
 	_audio.attach_buttons(self)
 	%UpdatePopup.download_requested.connect(func(url: String) -> void: open_url.call(url))
@@ -237,9 +238,10 @@ func show_tab(tab: String) -> void:
 		_dailies.hide()
 	if _leaderboard:
 		_leaderboard.hide()
-	_refresh_progress()
 	_home.close_settings()
 	_home.visible = tab == "home"
+	# After, so that a gain shows on Home as it ticks up.
+	_refresh_progress()
 	if tab != "home":
 		%ScoresOutdated.hide()
 	if tab in [BossScreen.ECHO, BossScreen.TITAN]:
@@ -262,7 +264,7 @@ func show_tab(tab: String) -> void:
 	_nav.set_current(tab)
 	_nav.show()
 	_refresh_badges()
-	if changed:
+	if changed and not Motion.is_reduced():
 		_fade_in({"home": _home, "team": _team, "grimoire": _grimoire, "well": _well,
 				"echo": _boss, "titan": _boss}[tab])
 	_show_update()
@@ -831,6 +833,13 @@ func _show_top_of_home(rank: int) -> void:
 	for id in ids:
 		stars += player.get_level_stars(id)
 	_home.show_next_level(level["region"], level["number"], stars, ids.size() * 3)
+
+
+## Buttons, panels and badges of every screen move from here on.
+func _build_motion() -> void:
+	var director := MotionDirector.new()
+	add_child(director)
+	director.watch(self)
 
 
 ## The chest offers the gains, or says there are none.

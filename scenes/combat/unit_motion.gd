@@ -39,6 +39,9 @@ func lunge(direction: Vector2, speed: float) -> void:
 
 ## A shake away from the hit, after `delay`.
 func recoil(speed: float, delay: float = 0.0) -> void:
+	if Motion.is_reduced():
+		settle()
+		return
 	_restart(delay / speed)
 	for x: float in [-RECOIL_PIXELS, RECOIL_PIXELS, -RECOIL_PIXELS / 2.0, 0.0]:
 		_move(Vector2(x, 0), SHAKE_SECONDS / speed)

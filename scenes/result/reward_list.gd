@@ -103,6 +103,8 @@ func play() -> void:
 		_items[i].modulate.a = 0.0
 		_tween.tween_property(_items[i], "modulate:a", 1.0, STEP_SECONDS)
 		_tween.parallel().tween_method(_progress.bind(i), 0.0, 1.0, COUNT_SECONDS)
+		if _items[i].get_parent() == _captures:
+			_tween.parallel().tween_callback(Motion.sparkle.bind(_items[i]))
 
 
 ## Shows everything at its final value.

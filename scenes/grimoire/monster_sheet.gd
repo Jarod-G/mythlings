@@ -54,6 +54,7 @@ func _ready() -> void:
 	_upgrade_button.text = tr("ui.grimoire.upgrade")
 	_upgrade_button.pressed.connect(func() -> void: upgrade_requested.emit(_monster_id))
 	_portrait.custom_minimum_size = MonsterPortrait.LARGE
+	_portrait.make_tappable()
 	for section in SECTIONS:
 		_add_section(section)
 	_build_identity()
