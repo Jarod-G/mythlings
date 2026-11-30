@@ -113,6 +113,7 @@ func test_a_floor_opens_placement_then_fight() -> void:
 func test_after_a_win_edit_team_returns_to_the_well() -> void:
 	await _open()
 	_start().confirm()
+	_main.get_fight().get_replay().skip_to_result()
 	_back()
 	assert_null(_main.get_fight())
 	assert_true(_screen.visible)
@@ -167,6 +168,7 @@ func test_after_a_defeat_the_board_is_kept() -> void:
 	var placement := _start()
 	placement.drop(placement.get_cell(1, 2), 0)
 	placement.confirm()
+	_main.get_fight().get_replay().skip_to_result()
 	_back()
 	assert_true(placement.visible)
 	assert_eq(placement.board.monster_at(1, 2), 0)

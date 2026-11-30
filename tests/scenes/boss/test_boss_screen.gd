@@ -112,6 +112,7 @@ func test_a_boss_opens_placement_then_combat_and_back_returns_to_the_tab() -> vo
 		placement.team_confirmed.emit(team)
 		assert_not_null(_main.get_fight(), boss)
 		assert_eq(_scores.pending(), 1, "%s score queued" % boss)
+		_main.get_fight().get_replay().skip_to_result()
 		_back()
 		assert_null(_main.get_fight(), boss)
 		assert_true(_screen.visible, boss)

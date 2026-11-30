@@ -122,11 +122,13 @@ func test_back_on_the_result_returns_to_placement() -> void:
 	assert_true(_main.get_placement().visible)
 
 
-func test_back_during_the_fight_returns_to_placement() -> void:
+func test_quitting_a_running_fight_returns_to_placement() -> void:
 	_main.get_play_button().pressed.emit()
 	_place(WINNING)
 	_main.get_placement().get_confirm_button().pressed.emit()
 	_back()
+	assert_true(_main.get_fight().get_pause_popup().visible, "back pauses first (E10-28)")
+	_main.get_fight().get_pause_popup().get_quit_button().pressed.emit()
 	assert_null(_main.get_fight())
 	assert_true(_main.get_placement().visible)
 

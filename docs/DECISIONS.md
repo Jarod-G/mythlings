@@ -284,6 +284,7 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 
 | Decision | Source |
 | --- | --- |
+| Pause shows while the replay runs; "Quitter" goes where back went (placement, or the Well after a cleared floor). Only the Echo and Titan ask again, saying the attempt stays counted (gains are applied when the fight starts). Restart plays the same log from 0:00 at x1. Music goes on. | #337 |
 | Scenery drawn in code per place (the two regions, Well, Echo tinted by the boss element, Titan; forest otherwise), saturation and brightness capped. | #291 |
 | The scenery is a ground seen at 3/4 from above, no horizon or sky: sand, shallows, flagstones with runes and side mist, light vignette, soft shadow under each unit. It stays still with "reduce motion". | Human, #301 |
 | Each ground has its own props, on the sides and between the grids: ruins, skull and cactus (Dunes); sandbanks, coral and a wreck (Archipelago); well mouth, chains and candles (Well); floating crystals and a runic circle in the element color (Echo); broken pillars, ash cracks and a carved glyph (Titan). | Human, #301 |
@@ -519,7 +520,7 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 
 | Decision | Source |
 | --- | --- |
-| Android back / Esc goes one screen up: result and fight → placement (closing an open orders panel first on placement) → home → quit. Leaving a fight abandons its replay. | #19 |
+| Android back / Esc goes one screen up: result → placement (closing an open orders panel first on placement) → home → quit. During a running replay it pauses, or resumes from the pause menu; leaving a fight ("Quitter") abandons its replay. | #19, #337 |
 | The placed team and its orders are kept between fights while the app runs; nothing is saved yet. | #19 |
 | "Modifier l'équipe" (now the "Équipe" icon) goes back to placement with the team and orders kept; "Revoir" rewatches the same fight. | Human, #119, #272, #295 |
 | M1 fight: level 1 ember_fox, tide_sprite, granite_ram, lantern_wisp, storm_hare against a fixed level 1 team and seed (about 38 % of sampled placements win). Stand-in until encounters are data (E5-1). | #19 |

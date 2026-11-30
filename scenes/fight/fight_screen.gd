@@ -22,6 +22,7 @@ var _elements := {}
 var _log: Dictionary
 var _already_won := false
 var _run := 0  # invalidates a pending result when the fight restarts
+var _pause := PausePopup.new()
 
 @onready var _replay: CombatReplay = %CombatReplay
 @onready var _result: ResultScreen = %ResultScreen
@@ -29,6 +30,11 @@ var _run := 0  # invalidates a pending result when the fight restarts
 
 func _ready() -> void:
 	_replay.finished.connect(_on_replay_finished)
+	_replay.pause_requested.connect(pause)
+	add_child(_pause)
+	_pause.resume_requested.connect(resume)
+	_pause.restart_requested.connect(play)
+	_pause.quit_requested.connect(func() -> void: edit_team_requested.emit())
 	_result.replay_requested.connect(play)
 	_result.leave_requested.connect(func() -> void: leave_requested.emit())
 	_result.home_requested.connect(func() -> void: home_requested.emit())
@@ -58,9 +64,44 @@ func play() -> bool:
 		return false
 	_run += 1
 	_log = combat_log
+	_pause.hide()
 	_result.hide()
 	_replay.setup(_log, _elements, _already_won)
 	return true
+
+
+## Stops the replay and opens the pause menu. Nothing once the replay is over.
+func pause() -> void:
+	if not _replay.can_pause():
+		return
+	_replay.set_paused(true)
+	_pause.open()
+
+
+func resume() -> void:
+	_pause.hide()
+	_replay.set_paused(false)
+
+
+## Android back (E10-28): pauses a running fight, or steps back in the pause menu. False once the
+## replay is over: the caller then leaves the fight.
+func back() -> bool:
+	if _pause.visible:
+		_pause.back()
+		return true
+	if not _replay.can_pause():
+		return false
+	pause()
+	return true
+
+
+## `confirm` asks again before quitting: the fight took an attempt.
+func set_quit_confirmation(confirm: bool) -> void:
+	_pause.confirm_quit = confirm
+
+
+func get_pause_popup() -> PausePopup:
+	return _pause
 
 
 ## Where the fight happens, for its scenery (E10-20).

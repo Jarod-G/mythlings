@@ -471,7 +471,8 @@ func go_back() -> void:
 	elif _expedition_popup.visible:
 		collect_expeditions()
 	elif _fight:
-		_edit_team()
+		if not _fight.back():
+			_edit_team()
 	elif _placement and _placement.visible:
 		if _placement.get_selected() >= 0:
 			_placement.deselect()
@@ -1185,6 +1186,7 @@ func _show_fight(input: Dictionary) -> void:
 	_fight.next_requested.connect(_play_next)
 	_fight.edit_team_requested.connect(_edit_team)
 	_audio.attach_buttons(_fight)
+	_fight.set_quit_confirmation(_is_boss_target())
 	_hide_tabs()
 	if _placement:
 		_placement.hide()
