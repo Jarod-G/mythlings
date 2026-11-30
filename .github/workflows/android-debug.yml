@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-24.04
     container:
       image: barichello/godot-ci:4.7.2
-    timeout-minutes: 20
+    timeout-minutes: 30
     outputs:
       fixed_key: ${{ steps.keystore.outputs.fixed_key }}
     steps:
@@ -77,8 +77,11 @@ jobs:
           sed -i "s|^version/code=.*|version/code=$CODE|" export_presets.cfg
           sed -i "s|^version/name=.*|version/name=\"$NAME\"|" export_presets.cfg
           sed -i 's|^custom_features=""|custom_features="test_build"|' export_presets.cfg
+          # Android plugins need the Gradle build (E9-11); release exports keep the plain one.
+          sed -i 's|^gradle_build/use_gradle_build=false|gradle_build/use_gradle_build=true|' export_presets.cfg
           grep -qx "version/code=$CODE" export_presets.cfg
           grep -qx 'custom_features="test_build"' export_presets.cfg
+          grep -qx 'gradle_build/use_gradle_build=true' export_presets.cfg
           printf '{"code": %s, "name": "%s", "commit": "%s", "version_url": "%s"}\n' \
             "$CODE" "$NAME" "$COMMIT" "$VERSION_URL" > build_info.json
           cat build_info.json
@@ -90,14 +93,33 @@ jobs:
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: sh .github/scripts/write_env_cfg.sh
 
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Build the installer plugin
+        run: |
+          gradle -p plugins/android_installer --no-daemon assembleRelease
+          mkdir -p addons/mythlings_installer/bin
+          cp plugins/android_installer/build/outputs/aar/installer-release.aar \
+            addons/mythlings_installer/bin/installer.aar
+
       - name: Import the project
         run: godot --headless --import
 
       - name: Export the debug APK
         run: |
           mkdir -p build/android
-          godot --headless --export-debug "Android" build/android/mythlings-debug.apk
+          godot --headless --install-android-build-template \
+            --export-debug "Android" build/android/mythlings-debug.apk
           test -s build/android/mythlings-debug.apk
+          # The installer plugin and its permission made it in.
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -n 1)
+          "$AAPT" dump permissions build/android/mythlings-debug.apk \
+            | grep -q 'android.permission.REQUEST_INSTALL_PACKAGES'
+          "$AAPT" dump xmltree --file AndroidManifest.xml build/android/mythlings-debug.apk \
+            | grep -q 'com.mythlings.installer.InstallerPlugin'
           unzip -l build/android/mythlings-debug.apk | grep -q 'assets/build_info.json'
           if [ -f config/env.cfg ]; then
             unzip -l build/android/mythlings-debug.apk | grep -q 'assets/config/env.cfg'

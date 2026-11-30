@@ -388,6 +388,14 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | The popup shows only over Home; "Plus tard" holds until a newer build or the next launch; only `https` addresses are opened. | #190 |
 | Test builds, PR ones included, reach the Supabase project through the `SUPABASE_URL` and `SUPABASE_ANON_KEY` secrets; CI fails on a secret key or a URL that is not `https`, and builds offline without them. | #202 |
 
+## In-app update
+
+| Decision | Source |
+| --- | --- |
+| The install plugin is built by CI (`plugins/android_installer/`) and added by `addons/mythlings_installer/` (our own addon) to exports with the `test_build` feature only; only those use the Gradle build. | #285 |
+| The APK goes to the cache `updates/` folder; "Annuler" or Android back stops the download and does not ask again this session; 30 s without data is a failure. | #285 |
+| Without the plugin or when it fails, the release address opens in the browser as before. | #285 |
+
 ## Leaderboard screen
 
 | Decision | Source |

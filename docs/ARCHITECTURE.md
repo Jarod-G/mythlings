@@ -59,6 +59,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `net/titan_ranks.gd` | `TitanRanks` | Owner: quentin. Claims finished Titan weeks with the server rank (`my_rank`) through `Titan.claim_rank`. |
 | `net/well_catch_up.gd` | `WellCatchUp` | Owner: quentin. Sends the best Well floor once at launch if the server does not have it. |
 | `net/update_check.gd` | `UpdateCheck` | Owner: quentin. Test builds: is a newer APK published (`build_info.json` against the release `version.json`)? |
+| `net/apk_installer.gd` | `ApkInstaller` | Owner: quentin. The Android installer plugin of the test builds, absent elsewhere. |
 | `net/pseudo_rules.gd` | `PseudoRules` | Owner: quentin. What a player name may be (`pseudo_blocklist.csv`), as the server checks it. |
 | `net/player_profile.gd` | `PlayerProfile` | Owner: quentin. The leaderboard name, kept on the phone and sent to `players.pseudo`. |
 | `net/supabase_config.gd` | `SupabaseConfig` | Owner: quentin. Server URL and anon key from `config/env.cfg`. |
@@ -106,7 +107,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/campaign/campaign_screen` | Campaign map, opened by "Play": regions, `level_cell` grid (stars, locks), `level_panel` (captures, sweep, fight). Fights go through `Campaign`. |
 | `scenes/well/well_screen` | Well tab: the 50 floors on one vertical path (`well_step`), Guardian rewards; the current floor goes to placement and `Well.fight`. |
 | `scenes/dailies/dailies_screen` | Today's quests (claim, claim all), opened from the Home side menu; `open_day` draws them through `Dailies`. |
-| `scenes/update/update_popup` | "New version" panel of the test builds: download or later. |
+| `scenes/update/update_popup` | "New version" panel of the test builds: downloads in the game (`apk_download`, progress), permission step, system installer; browser fallback. |
 | `scenes/tutorial/tutorial_guide` | The Storyteller's guidance over the screens: dim, highlight, one line, skip; `main` tells it the screen and its targets. |
 | `scenes/net/http_transport` | `HTTPRequest` calls for `core/net/`. |
 | `scenes/home/home_screen` | Home: top bar (name, rank, XP, currencies), quests button (left) and settings button (right), "Play" naming the next level; settings panel with the audio switches; `home_backdrop` (idle battle of the team, seeded, display only) behind it and `afk_chest` (gains waiting). |
@@ -132,6 +133,10 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `tools/icons/build_icons.gd` | Draws the interface icons into `assets/sprites/ui/icons/`. |
 | `tools/sim/mass_simulator.gd` | `MassSimulator`: matchups and seeds → core fights → CSV rows with the damage of each monster. |
 | `tools/sim/run_sim.gd` | Its headless command; usage in `tools/sim/README.md`, sample in `example_spec.json`. |
+
+## Android plugins (owner: quentin)
+
+`plugins/android_installer/` (Kotlin, Godot v2 plugin: opens the system installer on a downloaded APK), added to `test_build` exports only by our editor plugin `addons/mythlings_installer/`. See `plugins/README.md`.
 
 ## Server (`server/`, owner: quentin)
 
