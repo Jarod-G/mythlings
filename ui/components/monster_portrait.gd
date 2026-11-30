@@ -55,7 +55,10 @@ func is_silhouette() -> bool:
 ## A happy hop of an owned monster.
 func hop() -> void:
 	if _owned:
-		Motion.hop(_sprite if _sprite.visible else _badge)
+		var picture: Control = _sprite
+		if not _sprite.visible:
+			picture = _badge
+		Motion.hop(picture)
 
 
 ## Lets a tap on the portrait make it hop.

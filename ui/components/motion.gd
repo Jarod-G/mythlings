@@ -157,7 +157,7 @@ static func fly(icon: Texture2D, from: Vector2, target: Control) -> void:
 		coin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		coin.top_level = true
 		target.add_child(coin, false, Node.INTERNAL_MODE_BACK)
-		coin.global_position = from + Vector2((i - FLIGHT_COINS / 2) * 16.0, 0)
+		coin.global_position = from + Vector2((i - (FLIGHT_COINS - 1) / 2.0) * 16.0, 0)
 		var tween := coin.create_tween()
 		tween.tween_interval(i * 0.04)
 		tween.tween_property(coin, "global_position", to, FLIGHT_SECONDS) \
