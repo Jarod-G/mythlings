@@ -78,6 +78,11 @@ func fight(team: Array[Dictionary]) -> Dictionary:
 	return _well.fight(_state, team, Rng.new(seed_source.call()), clock.call())
 
 
+## The floor to fight, 0 once the last one is cleared.
+func next_floor() -> int:
+	return _well.next_floor(_state)
+
+
 ## The saved team as a placement roster: C1 units, already on their cells.
 func team_roster() -> Array[Dictionary]:
 	var roster: Array[Dictionary] = []

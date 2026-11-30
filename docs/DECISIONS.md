@@ -270,6 +270,7 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | Decision | Source |
 | --- | --- |
 | After a campaign win the result shows "Niveau suivant : n" (main button), "Rejouer", "Carte" instead of "Accueil", and "Modifier l'équipe" as a secondary button; the lines after a first win play before those of the next level. A defeat is unchanged. | #222 |
+| After a Well win the result shows "Étage suivant : n" (main button, placement of that floor with the same board), "Rejouer" and "Retour" to the Well, without "Modifier l'équipe". The last floor has no next button. | #270 |
 
 ## Rewards on the result screen
 

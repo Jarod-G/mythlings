@@ -119,6 +119,49 @@ func test_after_a_win_edit_team_returns_to_the_well() -> void:
 	assert_string_contains(_screen.get_fight_button().text, "2")
 
 
+func test_a_win_offers_the_next_floor_with_the_same_board() -> void:
+	await _open()
+	var placement := _start()
+	placement.drop(placement.get_cell(1, 2), 0)
+	placement.confirm()
+	var result: ResultScreen = _main.get_fight().get_result_screen()
+	assert_true(result.get_next_button().visible)
+	assert_string_contains(result.get_next_button().text, "2")
+	assert_false(result.get_edit_team_button().visible)
+	assert_eq(result.get_home_button().text, tr("ui.result.back"))
+	result.get_next_button().pressed.emit()
+	assert_null(_main.get_fight())
+	assert_true(placement.visible)
+	assert_eq(placement.board.monster_at(1, 2), 0)
+	placement.confirm()
+	assert_eq(_state.get_well_floor(), 2)
+
+
+func test_the_back_button_of_a_win_returns_to_the_well() -> void:
+	await _open()
+	_start().confirm()
+	_main.get_fight().get_result_screen().get_home_button().pressed.emit()
+	assert_null(_main.get_fight())
+	assert_true(_screen.visible)
+
+
+func test_the_last_floor_offers_no_next_one() -> void:
+	await _open(49, 60)
+	_start().confirm()
+	assert_eq(_state.get_well_floor(), 50)
+	var result: ResultScreen = _main.get_fight().get_result_screen()
+	assert_false(result.get_next_button().visible)
+	assert_eq(result.get_home_button().text, tr("ui.result.back"))
+
+
+func test_a_defeat_offers_no_next_floor() -> void:
+	await _open(48, 1)
+	_start().confirm()
+	var result: ResultScreen = _main.get_fight().get_result_screen()
+	assert_false(result.get_next_button().visible)
+	assert_true(result.get_edit_team_button().visible)
+
+
 func test_after_a_defeat_the_board_is_kept() -> void:
 	await _open(48, 1)
 	var placement := _start()

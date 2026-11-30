@@ -376,7 +376,9 @@ ui.order.boss_below_50.detail,"Ultime : quand le boss passe sous %d %% de PV."
 ui.order.ally_below_30.detail,"Ultime : quand un allié passe sous %d %% de PV."
 ui.result.replay,Rejouer
 ui.result.home,Accueil
+ui.result.back,Retour
 ui.result.map,Carte
+ui.result.next_floor,Étage suivant : %d
 ui.result.next_level,Niveau suivant : %d
 ui.result.edit_team,Modifier l'équipe
 ui.reward.defeat_hint,"Monte le niveau de ton équipe, puis réessaie."

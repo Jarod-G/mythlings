@@ -953,6 +953,8 @@ func _on_team_confirmed(team: Array[Dictionary]) -> void:
 			_floor_cleared = floor_result["won"]
 			_show_fight(floor_result["input"])
 			_show_rewards(before, floor_result)
+			if _floor_cleared:
+				_offer_next_floor()
 		else:
 			push_warning("well: %s" % "; ".join(floor_result["errors"]))
 			show_tab("well")
@@ -1014,8 +1016,18 @@ func _offer_next(level_id: String) -> void:
 	_fight.get_result_screen().offer_campaign(label)
 
 
-## The second button of a result: the map after a campaign win, else home.
+## The result of a cleared Well floor offers the next one and the way back to the Well.
+func _offer_next_floor() -> void:
+	var next := _well.next_floor()
+	var label := "" if next == 0 else tr("ui.result.next_floor") % next
+	_fight.get_result_screen().offer_well(label)
+
+
+## The second button of a result: the Well or the map after a win there, else home.
 func _leave_result() -> void:
+	if _target == WELL_TARGET and _floor_cleared:
+		show_tab("well")
+		return
 	if not _to_map:
 		show_home()
 		return
@@ -1024,8 +1036,11 @@ func _leave_result() -> void:
 	_campaign_screen.show_region(region)
 
 
-## The placement of the level after the one just won.
+## The placement of the level after the one just won, or of the next Well floor with the same board.
 func _play_next() -> void:
+	if _target == WELL_TARGET:
+		show_well_placement()
+		return
 	var next := _campaign.next_level(_target, player)
 	if next != "":
 		show_level_placement(next)

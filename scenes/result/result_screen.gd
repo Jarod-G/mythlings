@@ -8,7 +8,7 @@ extends Control
 signal replay_requested
 signal home_requested
 signal edit_team_requested
-## The player asked for the next campaign level.
+## The player asked for the next campaign level or Well floor.
 signal next_requested
 
 @onready var _outcome_label: Label = %OutcomeLabel
@@ -43,6 +43,18 @@ func _ready() -> void:
 ## main button to the next level, the team edit then being secondary.
 func offer_campaign(next_label: String) -> void:
 	_home_button.text = tr("ui.result.map")
+	_offer_next(next_label)
+
+
+## For a cleared Well floor (E5-14): "home" leads back to the Well, and `next_label`, unless empty,
+## is the main button to the next floor. The team edit is not offered.
+func offer_well(next_label: String) -> void:
+	_home_button.text = tr("ui.result.back")
+	_edit_team_button.hide()
+	_offer_next(next_label)
+
+
+func _offer_next(next_label: String) -> void:
 	_next_button.visible = next_label != ""
 	_next_button.text = next_label
 	if _next_button.visible:
