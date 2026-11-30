@@ -177,6 +177,11 @@ func get_cell(level_id: String) -> LevelCell:
 	return _cells.get(level_id)
 
 
+## The cell of the next level to win, null while another region is shown.
+func get_current_cell() -> LevelCell:
+	return _cells.get(_campaign.current_level(_state))
+
+
 func get_level_panel() -> LevelPanel:
 	return _panel
 

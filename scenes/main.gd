@@ -299,15 +299,15 @@ func show_tab(tab: String) -> void:
 	_audio.play_music(&"menu")
 
 
-## The home "Play" button: the map with the next level open. A player without any monster gets the prototype fight (until #148).
+## The home "Play" button: the campaign map on the region of the next level, which is marked; no
+## level panel opens (E10-29). A player without any monster gets the prototype fight (until #148).
 func play() -> void:
 	if player.get_monster_ids().is_empty():
 		show_placement()
 	else:
 		show_campaign()
-		var level_id := _campaign.current_level(player)
-		_campaign_screen.show_region(_campaign.level(level_id)["region"])
-		_campaign_screen.open_level(level_id)
+		_campaign_screen.show_region(
+				_campaign.level(_campaign.current_level(player))["region"])
 
 
 ## The campaign map, on the region in progress.
@@ -684,7 +684,7 @@ func _guided_screen() -> String:
 		# The guide follows the campaign: other modes explain themselves on their tab.
 		return "" if _target in ["", WELL_TARGET] or _is_boss_target() else "placement"
 	if _campaign_screen and _campaign_screen.visible:
-		return "level" if _campaign_screen.get_level_panel().visible else ""
+		return "level"
 	if _home.visible:
 		return "" if _home.is_settings_open() else "home"
 	if _team and _team.visible:
@@ -704,7 +704,14 @@ func _guided_targets(step: String) -> Array[Control]:
 		"home":
 			return [get_play_button()]
 		"level":
-			return [_campaign_screen.get_level_panel().get_fight_button()]
+			var panel := _campaign_screen.get_level_panel()
+			if panel.visible:
+				return [panel.get_fight_button()]
+			var cell := _campaign_screen.get_current_cell()
+			var targets: Array[Control] = []
+			if cell:
+				targets.append(cell)
+			return targets
 		"placement":
 			return _placement.get_play_area()
 		"team":

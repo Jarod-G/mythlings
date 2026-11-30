@@ -44,7 +44,11 @@ func _expect(step: String, target: Control = null) -> void:
 func test_the_first_session_is_guided_to_the_team_tab() -> void:
 	await _expect("home", _main.get_play_button())
 	_main.get_play_button().pressed.emit()
-	var panel: LevelPanel = _main.get_campaign().get_level_panel()
+	var map: CampaignScreen = _main.get_campaign()
+	await wait_process_frames(2)
+	await _expect("level", map.get_current_cell())
+	map.get_current_cell().pressed.emit()
+	var panel: LevelPanel = map.get_level_panel()
 	await _expect("level", panel.get_fight_button())
 	panel.get_fight_button().pressed.emit()
 	await wait_process_frames(2)
