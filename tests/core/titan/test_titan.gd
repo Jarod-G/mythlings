@@ -141,3 +141,10 @@ func test_bad_attempts_are_refused_by_the_state() -> void:
 	assert_false(state.record_titan_attempt("2026-W49", "2026-11-30", -1, 2, NOW))
 	assert_false(state.record_titan_attempt("2026-W49", "2026-11-30", 1, -1, NOW))
 	assert_eq(state.to_dict(), before)
+
+
+func test_every_titan_has_its_element() -> void:
+	var titan := Titan.load_from(DataLoader.new())
+	assert_eq(titan.boss_element("cinder_titan"), "flame")
+	assert_eq(titan.boss_element("titan_tide"), "tide")
+	assert_eq(titan.boss_element("nobody"), "")
