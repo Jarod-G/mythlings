@@ -447,6 +447,13 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | Monsters are listed by level (highest first), then id, so rows do not move on a tap. | #70 |
 | Each monster has a short `monster.<id>.description` and a Grimoire entry `monster.<id>.grimoire` in `strings.csv` (not a separate CSV: it is the only file for French text). | #42 |
 
+## Team screen redesign
+
+| Decision | Source |
+| --- | --- |
+| Two taps on the Team grid move a monster or swap two; orders stay with the monster. A tap on a card still adds or removes it (replaces nothing of #70). | #217 |
+| Cards sort by level (default), power, element or role, and filter by one element or role; the choice is not saved. | #217 |
+
 ## Monster screen
 
 | Decision | Source |

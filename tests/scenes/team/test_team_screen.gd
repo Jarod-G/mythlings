@@ -1,5 +1,5 @@
 extends GutTest
-## E7-5: the Team tab picks up to 5 of the owned monsters, saved through the core.
+## E7-5, E10-4: the Team tab picks up to 5 of the owned monsters, saved through the core.
 
 const MAIN := "res://scenes/main.tscn"
 const NOW := 1796083200
@@ -129,17 +129,92 @@ func test_a_new_player_is_told_there_is_nothing_yet() -> void:
 func test_targets_are_big_apart_and_above_the_navigation_bar() -> void:
 	await _open()
 	var screen := Rect2(_main.global_position, Vector2(360, 640))
-	var previous_end := -INF
+	var targets: Array[Control] = [_screen.get_sort_button(), _screen.get_filter_button()]
+	for row in PlayerState.GRID_ROWS:
+		for col in PlayerState.GRID_COLS:
+			targets.append(_screen.get_cell(Vector2i(row, col)))
 	for id: String in _screen.get_row_ids():
-		var rect := _screen.get_row(id).get_global_rect()
-		assert_gte(rect.size.y, 48.0, id)
-		assert_gte(rect.position.y - previous_end, 8.0, id)
-		assert_gte(rect.position.x, screen.position.x, id)
-		assert_lte(rect.end.x, screen.end.x, id)
-		previous_end = rect.end.y
+		targets.append(_screen.get_row(id))
+	for i in targets.size():
+		var rect := targets[i].get_global_rect()
+		assert_gte(rect.size.y, 48.0, "target %d" % i)
+		assert_gte(rect.size.x, 48.0, "target %d" % i)
+		assert_gte(rect.position.x, screen.position.x, "target %d" % i)
+		assert_lte(rect.end.x, screen.end.x, "target %d" % i)
+		for j in range(i + 1, targets.size()):
+			assert_false(rect.grow(7.9).intersects(targets[j].get_global_rect()),
+					"targets %d and %d" % [i, j])
 	var nav: Rect2 = _main.get_nav_bar().get_global_rect()
 	var scroll: Control = _screen.get_node("Layout/Scroll")
 	assert_lte(scroll.get_global_rect().end.y, nav.position.y)
+
+
+func test_two_taps_move_a_monster_or_swap_two() -> void:
+	var team := [{"monster_id": "ember_fox", "row": 0, "col": 0, "orders": {"target": "weakest"}},
+			{"monster_id": "tide_sprite", "row": 0, "col": 1}]
+	await _open(OWNED, team)
+	_screen.get_cell(Vector2i(0, 0)).pressed.emit()
+	assert_eq(_screen.get_selected_cell(), Vector2i(0, 0))
+	_screen.get_cell(Vector2i(0, 1)).pressed.emit()
+	assert_eq(_screen.get_cell_monster(Vector2i(0, 1)), "ember_fox")
+	assert_eq(_screen.get_cell_monster(Vector2i(0, 0)), "tide_sprite")
+	assert_eq(_state.get_team()[0]["orders"], {"target": "weakest"})
+	assert_eq(_state.get_updated_at(), NOW + 50)
+	_screen.tap_cell(Vector2i(0, 1))
+	_screen.tap_cell(Vector2i(1, 2))
+	assert_eq(_screen.get_cell_monster(Vector2i(1, 2)), "ember_fox")
+	assert_eq(_screen.get_cell_monster(Vector2i(0, 1)), "")
+	assert_eq(_screen.get_selected_cell(), Vector2i(-1, -1))
+
+
+func test_an_empty_cell_or_a_second_tap_changes_nothing() -> void:
+	await _open(OWNED, [{"monster_id": "ember_fox", "row": 0, "col": 0}])
+	watch_signals(_state)
+	_screen.tap_cell(Vector2i(1, 1))
+	assert_eq(_screen.get_selected_cell(), Vector2i(-1, -1))
+	assert_eq(_screen.get_cell(Vector2i(1, 1)).text, "Vide")
+	_screen.tap_cell(Vector2i(0, 0))
+	_screen.tap_cell(Vector2i(0, 0))
+	assert_signal_not_emitted(_state, "changed")
+
+
+func test_the_team_power_is_the_core_one() -> void:
+	await _open()
+	assert_eq(_screen.get_power_text(), "Puissance : 0")
+	_tap("ember_fox")
+	assert_eq(_screen.get_power_text(),
+			"Puissance : %s" % NumberFormat.compact(_screen.get_power_of("ember_fox")))
+	assert_gt(_screen.get_power_of("ember_fox"), 0)
+
+
+func test_cards_sort_by_power_element_and_role() -> void:
+	await _open()
+	var catalog := MonsterCatalog.load_from(DataLoader.new())
+	_screen.sort_by("power")
+	var powers: Array = _screen.get_row_ids().map(_screen.get_power_of)
+	var sorted_powers := powers.duplicate()
+	sorted_powers.sort()
+	sorted_powers.reverse()
+	assert_eq(powers, sorted_powers)
+	for case: Array in [["element", MonsterDef.ELEMENTS], ["role", MonsterDef.ROLES]]:
+		_screen.sort_by(case[0])
+		var ranks: Array = _screen.get_row_ids().map(func(id: String) -> int:
+			return (case[1] as Array).find(catalog.get_def(id).get(case[0])))
+		var expected := ranks.duplicate()
+		expected.sort()
+		assert_eq(ranks, expected, case[0])
+
+
+func test_cards_filter_by_element_or_role() -> void:
+	await _open()
+	_screen.filter_by("flame")
+	assert_eq(_screen.get_row_ids(), ["ember_fox"])
+	assert_false(_screen.get_row("tide_sprite").visible)
+	_screen.filter_by("")
+	assert_eq(_screen.get_row_ids().size(), OWNED.size())
+	var role: String = MonsterCatalog.load_from(DataLoader.new()).get_def("granite_ram").role
+	_screen.filter_by(role)
+	assert_has(_screen.get_row_ids(), "granite_ram")
 
 
 func test_back_returns_home() -> void:
