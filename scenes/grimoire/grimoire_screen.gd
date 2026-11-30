@@ -22,6 +22,8 @@ var _cells := {}  # monster id -> Button
 var _upgrade_id := ""
 var _info: Grimoire
 var _regions := Label.new()
+## Shows the completion per region.
+var _regions_button := Button.new()
 var _element_filter := OptionButton.new()
 var _status_filter := OptionButton.new()
 ## The elements offered, in filter order after "all".
@@ -40,7 +42,14 @@ func _ready() -> void:
 	_regions.theme_type_variation = &"SmallLabel"
 	_regions.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_regions.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_regions.hide()
 	_count.add_sibling(_regions)
+	_regions_button.text = tr("ui.grimoire.regions")
+	_regions_button.toggle_mode = true
+	_regions_button.size_flags_horizontal = SIZE_SHRINK_CENTER
+	_count.add_sibling(_regions_button)
+	_regions_button.custom_minimum_size = Vector2(0, 48)
+	_regions_button.toggled.connect(func(on: bool) -> void: _regions.visible = on)
 	var filters := HBoxContainer.new()
 	filters.add_theme_constant_override("separation", 8)
 	_regions.add_sibling(filters)
@@ -114,6 +123,15 @@ func filter_by(element: String, status: String) -> void:
 
 func get_shown_ids() -> Array:
 	return _cells.keys().filter(func(id: String) -> bool: return _cells[id].visible)
+
+
+func get_regions_button() -> Button:
+	return _regions_button
+
+
+func is_completion_shown() -> bool:
+	return _regions.visible
+
 
 
 func get_regions_text() -> String:

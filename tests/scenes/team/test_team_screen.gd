@@ -77,7 +77,7 @@ func test_the_others_are_marked_as_benched() -> void:
 	for id: String in OWNED.slice(1):
 		assert_eq(_screen.get_status_text(id), "Au banc", id)
 		assert_false(_screen.get_row(id).button_pressed, id)
-	assert_eq(_screen.get_hint_text(), "Les monstres au banc partent en expédition.")
+	assert_eq(_screen.get_hint_text(), "", "nothing to explain")
 
 
 func test_a_second_tap_sends_back_to_the_bench() -> void:
@@ -300,3 +300,12 @@ func test_only_upgradable_monsters_are_marked() -> void:
 	_screen.show_state(_state)
 	assert_true(_screen.has_upgrade_badge("ember_fox"))
 	assert_false(_screen.has_upgrade_badge("tide_sprite"))
+
+
+func test_synergies_and_terms_wait_behind_their_button() -> void:
+	await _open()
+	assert_false(_screen.get_synergy_button().visible)
+	_tap("ember_fox")
+	assert_false(_screen.are_details_shown())
+	_screen.get_synergy_button().button_pressed = true
+	assert_true(_screen.are_details_shown())
