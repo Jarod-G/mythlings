@@ -11,7 +11,7 @@ extends RefCounted
 signal changed
 
 ## Current version of the state shape. Bump it, with a migration, in a contract PR (C3 §4).
-const VERSION := 5
+const VERSION := 6
 
 const CURRENCIES: Array[String] = ["gold", "scales", "mist_shards", "awakening_shards"]
 const ELEMENTS: Array[String] = ["flame", "tide", "sylve", "rock", "storm", "frost", "light", "mist"]
@@ -68,6 +68,7 @@ static func new_game(now: int) -> PlayerState:
 		"titan": _new_titan(),
 		"titan_balanced": _new_titan(),
 		"legends": _new_legends(),
+		"profile_snapshot": _new_snapshot(),
 	})
 
 
@@ -184,6 +185,9 @@ static func validate(data: Dictionary) -> PackedStringArray:
 	var legends: Dictionary = _section(errors, data, "legends", TYPE_DICTIONARY)
 	if data.get("legends") is Dictionary:
 		_check_legends(errors, legends)
+	var snapshot: Dictionary = _section(errors, data, "profile_snapshot", TYPE_DICTIONARY)
+	if data.get("profile_snapshot") is Dictionary:
+		_check_snapshot(errors, snapshot)
 	return errors
 
 
@@ -303,6 +307,11 @@ func get_titan(balanced := false) -> Dictionary:
 ## Copy of the legend fatigue (E6-8): {fatigue_week, exhausted (monster ids), first_top_100_week}.
 func get_legends() -> Dictionary:
 	return _data["legends"].duplicate(true)
+
+
+## Copy of the team shown on the profile: {taken_at (0 = never), team (monster ids), power}.
+func get_profile_snapshot() -> Dictionary:
+	return _data["profile_snapshot"].duplicate(true)
 
 
 ## Copy of the whole state, in the save format (C3 §5).
@@ -758,6 +767,19 @@ func record_top_100(week: String, fatigue_week: String, monster_ids: PackedStrin
 	return true
 
 
+## Replaces the profile snapshot: up to 5 owned monsters, each once, and their team power. When it
+## is due is a core rule. False, with no change, otherwise.
+func record_profile_snapshot(monster_ids: PackedStringArray, power: int, now: int) -> bool:
+	var snapshot := {"taken_at": now, "team": Array(monster_ids), "power": power}
+	var errors: PackedStringArray = []
+	_check_snapshot(errors, snapshot)
+	if not errors.is_empty() or not Array(monster_ids).all(owns):
+		return false
+	_data["profile_snapshot"] = snapshot
+	_commit(now)
+	return true
+
+
 # --- for core mutations ------------------------------------------------------
 
 ## To call at the end of every core mutation.
@@ -853,6 +875,9 @@ static func _migrate_step(data: Dictionary) -> Dictionary:
 		4:
 			data["legends"] = _new_legends()
 			data["version"] = 5
+		5:
+			data["profile_snapshot"] = _new_snapshot()
+			data["version"] = 6
 		_:
 			push_error("PlayerState: no migration from version %d" % data["version"])
 			data["version"] = VERSION
@@ -997,6 +1022,26 @@ static func _check_legends(errors: PackedStringArray, legends: Dictionary) -> vo
 		_check_id(errors, "legends.exhausted", id)
 		if seen.has(id):
 			errors.append("legends.exhausted: \"%s\" twice" % str(id))
+		seen[id] = true
+
+
+static func _new_snapshot() -> Dictionary:
+	return {"taken_at": 0, "team": [], "power": 0}
+
+
+static func _check_snapshot(errors: PackedStringArray, snapshot: Dictionary) -> void:
+	_check_keys(errors, "profile_snapshot", snapshot, _new_snapshot().keys())
+	_check_count(errors, "profile_snapshot.taken_at", snapshot.get("taken_at"))
+	_check_count(errors, "profile_snapshot.power", snapshot.get("power"))
+	var team: Variant = snapshot.get("team")
+	if not team is Array or team.size() > TEAM_SIZE_MAX:
+		errors.append("profile_snapshot.team must be at most %d ids" % TEAM_SIZE_MAX)
+		return
+	var seen := {}
+	for id: Variant in team:
+		_check_id(errors, "profile_snapshot.team", id)
+		if seen.has(id):
+			errors.append("profile_snapshot.team: %s twice" % str(id))
 		seen[id] = true
 
 
