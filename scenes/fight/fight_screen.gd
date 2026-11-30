@@ -60,6 +60,11 @@ func play() -> bool:
 	return true
 
 
+## Where the fight happens, for its scenery (E10-20).
+func set_place(place: String, element := "") -> void:
+	_replay.set_place(place, element)
+
+
 func get_log() -> Dictionary:
 	return _log
 

@@ -15,6 +15,7 @@ const IDS: Array[String] = [
 	"menu_settings", "menu_edit", "menu_ranking",
 	"skill_passive", "skill_ultimate", "skill_attack",
 	"result_replay",
+	"status_stun", "status_slow", "status_taunt",
 	"lock",
 ]
 

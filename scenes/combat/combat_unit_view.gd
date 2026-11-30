@@ -1,7 +1,8 @@
 class_name CombatUnitView
 extends VBoxContainer
-## One unit in the replay scene (E2-1): the monster placeholder with its HP and energy bars, a
-## shield bar and its active statuses. Shows values from the log, computes nothing.
+## One unit in the replay scene (E2-1, E10-20): the monster over its shadow, on a dark plate its
+## HP, energy and shield bars, and the icons of its active statuses. Shows values from the log,
+## computes nothing.
 
 const PLACEHOLDER_SCENE := preload("res://ui/components/monster_placeholder.tscn")
 const HIT_FLASH_SECONDS := 0.15
@@ -11,6 +12,15 @@ const ULTIMATE_FLASH := Color(1.8, 1.5, 0.6)
 const ULTIMATE_FLASH_SECONDS := 0.4
 ## Every unit has this width, whatever its status text says.
 const WIDTH := 96.0
+const BAR_WIDTH := 60.0
+const HP_HEIGHT := 7.0
+const ENERGY_HEIGHT := 4.0
+const SHIELD_HEIGHT := 3.0
+const SHIELD_COLOR := Color("8fd3ff")
+const PLATE_MARGIN := 3.0
+## Two layers of it make a soft shadow.
+const SHADOW := Color(0, 0, 0, 0.22)
+const STATUS_SIZE := 16.0
 ## The monster dissolves, then the whole unit is gone.
 const KO_SECONDS := 0.6
 
@@ -18,7 +28,8 @@ var placeholder: MonsterPlaceholder
 var uid := ""
 
 var _shield_bar: ProgressBar
-var _status_label: Label
+var _status_row := HBoxContainer.new()
+var _plate := StyleBoxFlat.new()
 var _statuses: Array = []
 var _alive := true
 var _tween: Tween
@@ -33,21 +44,25 @@ func _init() -> void:
 	# The bars keep their own width.
 	placeholder.size_flags_horizontal = SIZE_SHRINK_CENTER
 	add_child(placeholder)
+	for bar: Array in [["HpBar", HP_HEIGHT], ["EnergyBar", ENERGY_HEIGHT]]:
+		placeholder.get_node(bar[0]).custom_minimum_size = Vector2(BAR_WIDTH, bar[1])
 	_motion = UnitMotion.new(placeholder.get_node("Body"))
 	_shield_bar = ProgressBar.new()
-	_shield_bar.custom_minimum_size = Vector2(48, 3)
+	_shield_bar.custom_minimum_size = Vector2(BAR_WIDTH, SHIELD_HEIGHT)
 	_shield_bar.show_percentage = false
 	_shield_bar.size_flags_horizontal = SIZE_SHRINK_CENTER
 	var fill := StyleBoxFlat.new()
-	fill.bg_color = UiPalette.TEXT_DIM
+	fill.bg_color = SHIELD_COLOR
 	_shield_bar.add_theme_stylebox_override("fill", fill)
 	add_child(_shield_bar)
-	_status_label = Label.new()
-	_status_label.theme_type_variation = &"SmallLabel"
-	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_status_label.clip_text = true
-	_status_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	add_child(_status_label)
+	_status_row.custom_minimum_size.y = STATUS_SIZE
+	_status_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	add_child(_status_row)
+	_plate.bg_color = Color(UiPalette.OUTLINE, 0.75)
+	_plate.border_color = Color(UiPalette.FRAME, 0.7)
+	_plate.set_border_width_all(1)
+	_plate.set_corner_radius_all(4)
+	sort_children.connect(queue_redraw, CONNECT_DEFERRED)
 
 
 ## Shows `unit`, a ReplayTimeline unit entry. `element_id` may be "" when unknown.
@@ -66,10 +81,7 @@ func refresh(unit: Dictionary, animate: bool, speed: float = 1.0) -> void:
 	_shield_bar.value = MonsterPlaceholder.ratio_percent(unit["shield"], unit["max_hp"])
 	_shield_bar.modulate.a = 1.0 if unit["shield"] > 0 else 0.0
 	_statuses = unit["statuses"].duplicate()
-	var names := PackedStringArray()
-	for status: String in _statuses:
-		names.append(tr("ui.combat.status.%s" % status))
-	_status_label.text = " ".join(names)
+	_show_statuses()
 	if _alive and not unit["alive"]:
 		_alive = false
 		_play_ko(animate, speed)
@@ -154,6 +166,36 @@ func get_shield_percent() -> float:
 
 func get_statuses() -> Array:
 	return _statuses.duplicate()
+
+
+func get_status_icons() -> Array:
+	return _status_row.get_children()
+
+
+## The plate behind the bars and the monster's shadow, drawn under the children.
+func _draw() -> void:
+	var feet := placeholder.position + Vector2(placeholder.size.x / 2.0, 44.0)
+	draw_set_transform(feet, 0.0, Vector2(1.0, 0.3))
+	draw_circle(Vector2.ZERO, 26.0, SHADOW)
+	draw_circle(Vector2.ZERO, 19.0, SHADOW)
+	draw_set_transform(Vector2.ZERO)
+	var hp: Control = placeholder.get_node("HpBar")
+	var top := placeholder.position.y + hp.position.y
+	var bottom := _shield_bar.position.y + _shield_bar.size.y
+	draw_style_box(_plate, Rect2((size.x - BAR_WIDTH) / 2.0, top, BAR_WIDTH, bottom - top)
+			.grow(PLATE_MARGIN))
+
+
+## One icon per active status; its name is the tooltip.
+func _show_statuses() -> void:
+	for icon in _status_row.get_children():
+		_status_row.remove_child(icon)
+		icon.queue_free()
+	for status: String in _statuses:
+		var icon := TextureRect.new()
+		icon.texture = UiIcons.texture("status_" + status)
+		icon.tooltip_text = tr("ui.combat.status.%s" % status)
+		_status_row.add_child(icon)
 
 
 func _play_ko(animate: bool, speed: float) -> void:

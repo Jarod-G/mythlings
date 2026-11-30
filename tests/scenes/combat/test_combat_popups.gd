@@ -105,4 +105,4 @@ func test_a_unit_keeps_its_size_whatever_the_text() -> void:
 	await wait_process_frames(2)
 	assert_eq(view.size, size)
 	assert_eq(bar.size.x, bar_width)
-	assert_eq(bar_width, 48.0)
+	assert_eq(bar_width, CombatUnitView.BAR_WIDTH)
