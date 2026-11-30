@@ -80,7 +80,7 @@ func test_the_panel_lists_captures_with_their_thread() -> void:
 	_screen.get_cell("dunes_01").pressed.emit()
 	assert_true(_panel().visible)
 	assert_eq(_panel().get_capture_ids(), ["ember_fox", "moss_toad"])
-	assert_string_contains(_panel().get_capture_text("moss_toad"), "Fil du Destin : 0 /")
+	assert_string_contains(_panel().get_capture_text("moss_toad"), "Fil 0 /")
 	assert_false(_panel().get_sweep_button().visible)
 
 
@@ -108,7 +108,7 @@ func test_an_incomplete_team_cannot_start() -> void:
 	await _open({}, 1, 4)
 	_screen.get_cell("dunes_01").pressed.emit()
 	assert_true(_panel().get_fight_button().disabled)
-	assert_string_contains(_panel().get_result_text(), "5 monstres")
+	assert_string_contains(_panel().get_result_text(), "Équipe de 5")
 
 
 func test_fight_goes_through_placement_with_the_saved_team() -> void:

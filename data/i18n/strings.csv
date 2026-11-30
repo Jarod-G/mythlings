@@ -276,28 +276,29 @@ region.amber_dunes.name,Dunes d'Ambre
 region.deep_archipelago.name,Archipel Profond
 speaker.storyteller.name,Conteur
 ui.badge.new,Nouveau
-ui.boss.attempts,Essais : %d / %d
-ui.boss.best,Meilleur score : %s
-ui.boss.element,Élément du jour : %s
-ui.boss.exhausted,Épuisés cette semaine : %s
-ui.boss.fight_echo,Affronter l'Écho
-ui.boss.fight_titan,Affronter le Titan
+ui.boss.attempts,Essais %d / %d
+ui.boss.best,Record %s
+ui.boss.element,Élément : %s
+ui.boss.exhausted,Épuisés : %s
+ui.boss.fight_echo,Combattre
+ui.boss.fight_titan,Combattre
 ui.boss.locked_chapter,Terminez le chapitre %d
 ui.boss.rank_reward,Récompense du Titan : rang %d / %d · +%d écailles · +%d éclats de Brume
 ui.book.chapters,Chapitres
 ui.book.title,Livre du Conteur
 ui.campaign.back,Retour
-ui.campaign.captures,Monstres à capturer
-ui.campaign.enemy_level,Ennemis de niveau %d
+ui.campaign.captures,Captures
+ui.campaign.enemy_level,Ennemis niv. %d
 ui.campaign.fight,Combattre
 ui.campaign.fragments,%s : +%d fragments
 ui.campaign.gained,+%d or · +%d XP par monstre
 ui.campaign.guardian,Gardien
 ui.campaign.level,Niveau %d
-ui.campaign.need_team,Choisissez %d monstres dans l'onglet Équipe.
+ui.campaign.need_team,Équipe de %d requise
 ui.campaign.new_monster,%s capturé !
-ui.campaign.rewards,Victoire : %d or · %d XP par monstre
+ui.campaign.rewards,%d or · %d XP
 ui.campaign.sweep,Balayer (%d / %d)
+ui.campaign.thread,Fil %d / %d
 ui.combat.attack,Attaque
 ui.combat.skip,Passer
 ui.combat.result.victory,Victoire !
@@ -549,11 +550,11 @@ ui.update.title,Nouvelle version disponible
 ui.update.version,Version %s
 ui.well.cleared,Franchi
 ui.well.done,Puits franchi
-ui.well.fight,Descendre à l'étage %d
+ui.well.fight,Étage %d : combattre
 ui.well.floor,Étage %d
 ui.well.guardian,Gardien : %s
 ui.well.here,Vous êtes ici
-ui.well.need_team,Choisissez %d monstres dans l'onglet Équipe.
+ui.well.need_team,Équipe de %d monstres requise
 ui.well.reward,%d or · %d éclats de Brume
 monster.scarab_ward.name,Scarabée Solaire
 monster.scarab_ward.description,Il pousse un petit soleil et ne recule jamais.

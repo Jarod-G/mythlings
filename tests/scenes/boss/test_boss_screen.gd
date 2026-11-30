@@ -73,7 +73,8 @@ func test_the_titan_card_shows_boss_affix_attempts_and_best() -> void:
 	var week := Titan.load_from(DataLoader.new()).of_day(GameDay.of(NOW))
 	var text := _screen.get_info_text("titan")
 	assert_string_contains(text, tr("monster.%s.name" % week["boss_id"]))
-	assert_string_contains(text, tr("affix.%s.name" % week["affix"]))
+	_screen.show_boss(BossScreen.TITAN)
+	assert_eq(_screen.get_affix_button().text, tr("affix.%s.name" % week["affix"]))
 	assert_string_contains(text, "3 / 6")
 	assert_false(_screen.get_fight_button("titan").disabled)
 
@@ -171,3 +172,18 @@ func test_the_titan_waits_for_the_rank_claim() -> void:
 			"total": 200, "scales": 120, "mist_shards": 72}]
 	_screen.show_rewards(paid)
 	assert_string_contains(_screen.get_rewards_text(), "3 / 200")
+
+
+func test_the_affix_effect_waits_behind_its_name() -> void:
+	await _open()
+	_screen.show_boss(BossScreen.TITAN)
+	_screen.show_state(_main.player)
+	var button := _screen.get_affix_button()
+	if not button.visible:
+		pass_test("the Titan is locked for this player")
+		return
+	assert_eq(_screen.get_affix_text(), "")
+	button.button_pressed = true
+	assert_ne(_screen.get_affix_text(), "")
+	_screen.show_boss(BossScreen.ECHO)
+	assert_false(button.visible)

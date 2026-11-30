@@ -120,7 +120,7 @@ func _show_captures(ids: Array, state: PlayerState) -> void:
 		label.theme_type_variation = &"SmallLabel"
 		label.size_flags_horizontal = SIZE_EXPAND_FILL
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		label.text = "%s\n%s" % [tr("monster.%s.name" % id), tr("ui.grimoire.thread")
+		label.text = "%s\n%s" % [tr("monster.%s.name" % id), tr("ui.campaign.thread")
 				% [state.get_thread_of_fate(id), _capture.guaranteed_at(definition.rarity)]]
 		row.add_child(label)
 		_captures[id] = label
