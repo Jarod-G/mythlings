@@ -1,8 +1,9 @@
 class_name HomeScreen
 extends Control
 ## Home (E7-2, E10-3): the idle battle of the team and the chest of the AFK gains (E10-13), under a
-## top bar (name, Storyteller Rank and XP, currencies, a tap defines each), a side menu of round
-## buttons (daily quests, settings) and the big "Play" button naming the next campaign level. The modes are in the
+## top bar (name, Storyteller Rank and XP, currencies, a tap defines each), side menus of round
+## buttons (daily quests on the left, settings on the right) and the big "Play" button naming the next
+## campaign level. The modes are in the
 ## navigation bar. Display only: what is unlocked comes from the core's `UnlockRules`.
 
 signal play_requested
@@ -22,6 +23,7 @@ const BOTTOM_BAND := 104.0
 const ROUND_SIZE := Vector2(56, 56)
 ## Width of a side menu entry: a round button over its name.
 const MENU_WIDTH := 72.0
+const MENU_MARGIN := 8.0
 const NOTICE_SECONDS := 2.5
 const CHEST_RECT := Rect2(-72, -88, 64, 72)  # from the bottom right corner
 
@@ -131,7 +133,7 @@ func get_quests_name_text() -> String:
 	return _quests_name.text
 
 
-## The message shown beside the side menu, "" when none is.
+## The message shown beside the left side menu, "" when none is.
 func get_notice_text() -> String:
 	return _notice_label.text if _notice.visible else ""
 
@@ -247,14 +249,12 @@ func _build_top_bar() -> void:
 		chip.set_meta(&"info", info)
 
 
-## Round buttons stacked on the left edge under the top bar, and the stars of the region over
+## Round buttons stacked under the top bar, quests on the left edge and settings on the right one,
+## and the stars of the region over
 ## "Play".
 func _build_menu() -> void:
-	var menu := VBoxContainer.new()
-	menu.position = Vector2(8, TOP_BAND + 16.0)
-	menu.add_theme_constant_override("separation", 8)
-	menu.mouse_filter = MOUSE_FILTER_IGNORE
-	add_child(menu)
+	var menu := _side_menu(false)
+	var right_menu := _side_menu(true)
 	_settings_button.get_parent().remove_child(_settings_button)
 	_settings_button.text = ""
 	_settings_button.tooltip_text = tr("ui.home.settings")
@@ -262,7 +262,7 @@ func _build_menu() -> void:
 	_menu_entry(menu, _quests_button, _quests_name)
 	var settings_name := Label.new()
 	settings_name.text = tr("ui.home.settings")
-	_menu_entry(menu, _settings_button, settings_name)
+	_menu_entry(right_menu, _settings_button, settings_name)
 	_settings_button.owner = self
 	_settings_button.unique_name_in_owner = true
 	_quests_badge.show_alert()
@@ -286,6 +286,19 @@ func _build_menu() -> void:
 	_stars.offset_top = -BOTTOM_BAND
 	_stars.offset_bottom = -BOTTOM_BAND + 18.0
 	add_child(_stars)
+
+
+## An empty column of round buttons under the top bar, on one edge of the screen.
+func _side_menu(right: bool) -> VBoxContainer:
+	var menu := VBoxContainer.new()
+	menu.set_anchors_preset(PRESET_TOP_RIGHT if right else PRESET_TOP_LEFT)
+	menu.offset_left = -MENU_WIDTH - MENU_MARGIN if right else MENU_MARGIN
+	menu.offset_right = menu.offset_left + MENU_WIDTH
+	menu.offset_top = TOP_BAND + 16.0
+	menu.add_theme_constant_override("separation", 8)
+	menu.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(menu)
+	return menu
 
 
 func _menu_entry(menu: VBoxContainer, button: Button, caption: Label) -> void:

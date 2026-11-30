@@ -439,6 +439,7 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | Decision | Source |
 | --- | --- |
 | Home has no mode cards: top bar (name, rank, XP, gold, scales, Mist Shards), quests and settings side buttons (the book waits for #224), the idle scene, the chest and "Jouer"; modes are in the navigation bar (replaces the six cards of #36). | Human, #216 |
+| Réglages sits on the right edge under the top bar, Quêtes (later the book) on the left; the profile button of #274 goes above Réglages. | #273 |
 | A locked tab or quests button tells its condition with the progress ("Rang de Conteur 3 : 2/3"). | #216 |
 | Tabs without a screen yet show a "Bientôt" placeholder; Android back returns from them to Home. | #36 |
 | The sound, music and vibration switches sit behind a "Réglages" button on Home. | #36 |
