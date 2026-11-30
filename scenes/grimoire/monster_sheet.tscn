@@ -1,7 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/grimoire/monster_sheet.gd" id="1_sheet"]
-[ext_resource type="Script" path="res://ui/components/monster_portrait.gd" id="2_portrait"]
 
 [node name="MonsterSheet" type="PanelContainer"]
 anchors_preset = 15
@@ -10,52 +9,3 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_sheet")
-
-[node name="Layout" type="VBoxContainer" parent="."]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="Name" type="Label" parent="Layout"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"TitleLabel"
-horizontal_alignment = 1
-autowrap_mode = 3
-
-[node name="Subtitle" type="Label" parent="Layout"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"SmallLabel"
-horizontal_alignment = 1
-autowrap_mode = 3
-
-[node name="Scroll" type="ScrollContainer" parent="Layout"]
-layout_mode = 2
-size_flags_vertical = 3
-horizontal_scroll_mode = 0
-
-[node name="Body" type="VBoxContainer" parent="Layout/Scroll"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 8
-
-[node name="Portrait" type="Control" parent="Layout/Scroll/Body"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(112, 112)
-layout_mode = 2
-size_flags_vertical = 4
-script = ExtResource("2_portrait")
-
-[node name="UpgradeButton" type="Button" parent="Layout"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(200, 48)
-layout_mode = 2
-size_flags_horizontal = 4
-
-[node name="CloseButton" type="Button" parent="Layout"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(200, 56)
-layout_mode = 2
-size_flags_horizontal = 4
-theme_type_variation = &"PrimaryButton"

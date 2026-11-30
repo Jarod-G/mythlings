@@ -387,6 +387,12 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | --- | --- |
 | Chips: effect numbers (damage, heal, shield as % of ATK; stun and taunt seconds; energy drained), target, and the energy of an ultimate; no cooldown exists. The Book gets a "Compétences" chapter (passive, ultimate, attack). | #306 |
 
+## Monster sheet tabs
+
+| Decision | Source |
+| --- | --- |
+| The upgrade tab holds the progression screen; relics and talents open over it inside the tab. "Niveau +1" repeats every 0.25 s while held; its stat gain shows under the cost. Arrows stop at the ends of the list (Grimoire cards shown, or the team cards). The "i" recap gives matchups, role and lineage and links to the Book; the glossary rows are gone (replaces #218 sections and #265 stat rows). Back from the sheet closes it whatever the tab. | #312 |
+
 ## Element icons
 
 | Decision | Source |

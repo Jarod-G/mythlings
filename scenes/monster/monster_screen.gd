@@ -2,10 +2,13 @@ class_name MonsterScreen
 extends ProgressionPanel
 ## Progression of one owned monster (E7-4): level and awakening, each showing what the player has
 ## against what it costs, confirmed by a long press (GDD §8: irreversible actions), and the way to
-## its relics and talents (E7-6).
+## its relics and talents (E7-6). Embedded in the sheet's upgrade tab (E10-23): holding "Niveau +1"
+## goes on level after level, and the next level's gain shows under its cost.
 
 const LEVEL_GROWTH_ID := "stat_growth_per_level"
 const STATS: Array[String] = ["hp", "atk", "def", "spd"]
+## Seconds between two levels while the button stays held.
+const REPEAT_SECONDS := 0.25
 
 ## The level cap of the week given by the server, 0 if unknown; set by the owner.
 var cap_source: Callable = func() -> int: return 0
@@ -15,6 +18,10 @@ var _upgrades: Upgrades
 var _talents: Talents
 var _level_growth := 0.0
 var _glossary := GlossaryRow.new()
+var _insight: TeamInsight
+var _gain := Label.new()
+var _repeat := Timer.new()
+var _embedded := false
 
 @onready var _portrait: MonsterPortrait = %Portrait
 @onready var _stats: Label = %Stats
@@ -40,6 +47,14 @@ func _ready() -> void:
 	_relics_button.text = tr("ui.monster.relics")
 	_talents_button.text = tr("ui.monster.talents")
 	_hold_to_confirm(_level_button, level_up)
+	_repeat.wait_time = REPEAT_SECONDS
+	_repeat.timeout.connect(_repeat_level)
+	add_child(_repeat, false, Node.INTERNAL_MODE_BACK)
+	_level_button.long_pressed.connect(func() -> void: _repeat.start())
+	_level_button.button_up.connect(_repeat.stop)
+	_gain.theme_type_variation = &"SmallLabel"
+	_gain.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_level_cost.add_sibling(_gain)
 	_hold_to_confirm(_awaken_button, awaken)
 	_relics_button.pressed.connect(open_panel.bind(_relics))
 	_talents_button.pressed.connect(open_panel.bind(_talent_panel))
@@ -54,6 +69,50 @@ func setup(loader: DataLoader) -> void:
 	_level_growth = loader.load_table("balance")[LEVEL_GROWTH_ID]["value"]
 	_relics.setup(loader)
 	_talent_panel.setup(loader)
+	_insight = TeamInsight.load_from(loader)
+
+
+## Lays the screen out for the sheet's upgrade tab: no name, portrait, glossary or back button (the
+## sheet has them), each action under what it costs. The relic and talent panels, too tall for the
+## tab, open over `host`.
+func embed(host: Control) -> void:
+	quiet = true
+	# The relics and talents first, in sight.
+	var links: Node = get_relics_button().get_parent()
+	links.get_parent().move_child(links, 0)
+	links.get_parent().add_theme_constant_override("separation", 4)
+	_level.get_parent().add_theme_constant_override("separation", 4)
+	for panel: ProgressionPanel in [_relics, _talent_panel]:
+		panel.quiet = true
+		panel.reparent(host)
+		panel.owner = host
+		panel.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	visibility_changed.connect(func() -> void:
+		if not visible:
+			_reset())
+	_embedded = true
+	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	# Level and stars are in the sheet's header.
+	for node: Control in [%Name, _portrait.get_parent(), _glossary, get_back_button(), _level,
+			_stars]:
+		node.hide()
+	var progress: Container = _level.get_parent()
+	for entry: Array in [[_level_button, _gain], [_awaken_button, _stars_cost]]:
+		var button: Button = entry[0]
+		button.reparent(progress)
+		button.owner = self
+		button.custom_minimum_size = Vector2(200, 48)
+		progress.move_child(button, entry[1].get_index() + 1)
+
+
+## True while a relic or talent panel is open.
+func has_open_panel() -> bool:
+	return _relics.visible or _talent_panel.visible
+
+
+func get_gain_text() -> String:
+	return _gain.text
+
 
 
 ## Opens the relic or talent panel over this screen.
@@ -77,6 +136,15 @@ func level_up() -> void:
 
 func awaken() -> void:
 	_celebrate(_state.awaken(_definition, _upgrades, clock.call()))
+
+
+## One more level while the button is held, until the core refuses.
+func _repeat_level() -> void:
+	if _level_button.disabled or not is_visible_in_tree():
+		_repeat.stop()
+	else:
+		level_up()
+
 
 
 ## A level or a star gained sparkles on the portrait.
@@ -153,6 +221,12 @@ func _refresh() -> void:
 	_show_stats(owned)
 	_show_level(owned)
 	_show_awakening(owned)
+	if _embedded:
+		_message.visible = _message.text != ""
+		_level_cost.text = _level_cost.text.replace("
+", "  ·  ")
+		_stars_cost.text = _stars_cost.text.replace("
+", "  ·  ")
 
 
 func _show_stats(owned: Dictionary) -> void:
@@ -177,6 +251,12 @@ func _show_level(owned: Dictionary) -> void:
 				_have_need("ui.monster.xp", owned["xp"], _leveling.xp_to_next(level, _weekly_cap())),
 				_have_need("ui.monster.gold", _state.get_currency("gold"),
 						_leveling.gold_to_next(level, _weekly_cap()))])
+	_gain.visible = not maxed
+	if not maxed:
+		var gain := _insight.level_gain(_state, _definition.id)
+		_gain.text = " · ".join(PackedStringArray(gain.keys().map(
+				func(stat: String) -> String:
+					return tr("ui.grimoire.%s" % stat) % ("+" + NumberFormat.compact(gain[stat])))))
 	_level_button.disabled = not _copy().level_up(_definition.id, _leveling, _weekly_cap(),
 			clock.call()).is_empty()
 

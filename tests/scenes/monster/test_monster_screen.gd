@@ -59,11 +59,11 @@ func test_shows_level_stars_and_costs() -> void:
 	await _open(11, 1, 340, 1250, 18, 30)
 	assert_true(_screen.visible)
 	assert_eq(_screen.get_level_text(), "Niveau 11 / 30")
-	assert_eq(_screen.get_level_cost_text(), "XP : 340 / %d\nOr : 1250 / %d"
+	assert_eq(_screen.get_level_cost_text(), "XP : 340 / %d  ·  Or : 1250 / %d"
 			% [_leveling.xp_to_next(11), _leveling.gold_to_next(11)])
 	var cost := _upgrades.awakening_cost(2)
 	assert_eq(_screen.get_stars_text(), "Éveil 1 / 5")
-	assert_eq(_screen.get_stars_cost_text(), "Fragments : 18 / %d\nEssences Flamme : 30 / %d"
+	assert_eq(_screen.get_stars_cost_text(), "Fragments : 18 / %d  ·  Essences Flamme : 30 / %d"
 			% [cost["fragments"], cost["essences"]])
 
 
@@ -128,12 +128,10 @@ func test_the_sheet_follows_the_upgrade() -> void:
 	assert_true(_screen.visible, "stays on the progression screen")
 
 
-func test_back_closes_the_screen_then_the_sheet() -> void:
+func test_back_closes_the_sheet() -> void:
 	await _open()
 	_back()
 	assert_false(_screen.visible)
-	assert_true(_grimoire.is_sheet_open())
-	_back()
 	assert_false(_grimoire.is_sheet_open())
 	assert_eq(_quits, 0)
 
@@ -153,26 +151,43 @@ func test_only_owned_monsters_offer_progression() -> void:
 	assert_false(_grimoire.get_sheet().get_upgrade_button().visible)
 
 
-func test_targets_are_big_apart_and_above_the_navigation_bar() -> void:
+func test_holding_level_up_goes_on_level_after_level() -> void:
+	await _open()
+	var button := _screen.get_level_button()
+	button.button_down.emit()
+	await wait_seconds(LongPressButton.LONG_PRESS_SECONDS + MonsterScreen.REPEAT_SECONDS * 2.5)
+	button.button_up.emit()
+	var level: int = _state.get_monster("ember_fox")["level"]
+	assert_gte(level, 13)
+	await wait_seconds(MonsterScreen.REPEAT_SECONDS * 1.5)
+	assert_eq(_state.get_monster("ember_fox")["level"], level, "stops on release")
+	assert_eq(_grimoire.get_sheet().get_tab(), "upgrade")
+
+
+func test_the_next_level_gain_shows() -> void:
+	await _open()
+	assert_string_contains(_screen.get_gain_text(), "PV +")
+	assert_eq(_screen.get_message_text(), "")
+
+
+func test_targets_are_big_and_above_the_navigation_bar() -> void:
 	await _open()
 	var screen := Rect2(_main.global_position, Vector2(360, 640))
 	var nav: Rect2 = _main.get_nav_bar().get_global_rect()
-	var links: Array[Button] = [_screen.get_back_button(), _screen.get_relics_button(),
-			_screen.get_talents_button()]
-	var previous_right := -INF
-	for button in links:
+	for button: Button in [_screen.get_level_button(), _screen.get_awaken_button(),
+			_screen.get_relics_button(), _screen.get_talents_button()]:
 		var rect := button.get_global_rect()
-		assert_true(screen.encloses(rect), button.text)
 		assert_gte(rect.size.x, 48.0, button.text)
 		assert_gte(rect.size.y, 48.0, button.text)
-		assert_gte(rect.position.x - previous_right, 8.0, button.text)
-		previous_right = rect.end.x
-	var previous_end := links[0].get_global_rect().end.y
-	for button: Button in [_screen.get_awaken_button(), _screen.get_level_button()]:
-		var rect := button.get_global_rect()
-		assert_true(screen.encloses(rect), button.text)
-		assert_gte(rect.size.y, 48.0, button.text)
-		assert_gte(rect.position.y - previous_end, 8.0, button.text)
-		assert_lte(rect.end.y, nav.position.y, button.text)
-		assert_almost_eq(rect.get_center().x, screen.get_center().x, 1.0, button.text)
-		previous_end = rect.end.y
+		assert_gte(rect.position.x, screen.position.x, button.text)
+		assert_lte(rect.end.x, screen.end.x, button.text)
+	var first := _screen.get_level_button().get_global_rect()
+	assert_lte(first.end.y, nav.position.y, "the level button without scrolling")
+
+
+func test_every_upgrade_action_shows_without_scrolling() -> void:
+	await _open()
+	var nav: Rect2 = _main.get_nav_bar().get_global_rect()
+	for button: Button in [_screen.get_relics_button(), _screen.get_talents_button(),
+			_screen.get_level_button(), _screen.get_awaken_button()]:
+		assert_lte(button.get_global_rect().end.y, nav.position.y, button.text)

@@ -1,0 +1,128 @@
+extends GutTest
+## E10-23: the sheet's header, tabs, recap and neighbours, from the Grimoire and the team.
+
+const MAIN := "res://scenes/main.tscn"
+const NOW := 1796083200
+const OWNED := ["ember_fox", "tide_sprite", "granite_ram"]
+
+var _main: Control
+var _grimoire: GrimoireScreen
+var _sheet: MonsterSheet
+
+
+func before_each() -> void:
+	var data := PlayerState.new_game(NOW).to_dict()
+	for i in OWNED.size():
+		data["monsters"][OWNED[i]] = {"level": 5 + i, "xp": 0, "stars": 0,
+				"relics": [null, null], "talents": [null, null, null], "obtained_at": NOW}
+	_main = load(MAIN).instantiate()
+	_main.player = PlayerState.from_dict(data)
+	_main.clock = func() -> int: return NOW
+	_main.quit_app = func() -> void: pass
+	var frame := Control.new()
+	frame.size = Vector2(360, 640)
+	add_child_autofree(frame)
+	frame.add_child(_main)
+	_main.show_tab("grimoire")
+	_grimoire = _main.get_grimoire()
+	_grimoire.open_sheet("ember_fox")
+	_sheet = _grimoire.get_sheet()
+	await wait_process_frames(3)
+
+
+func _back() -> void:
+	_main.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+
+
+func test_each_tab_shows_its_content_only() -> void:
+	assert_eq(_sheet.get_tab(), "stats")
+	assert_true(_sheet.get_stat_button("hp").is_visible_in_tree())
+	_sheet.get_tab_button("skills").pressed.emit()
+	assert_true(_sheet.get_skill_cards()[0].is_visible_in_tree())
+	assert_false(_sheet.get_stat_button("hp").is_visible_in_tree())
+	_sheet.get_tab_button("upgrade").pressed.emit()
+	assert_true(_grimoire.get_upgrade_screen().is_visible_in_tree())
+	_sheet.get_tab_button("story").pressed.emit()
+	assert_false(_grimoire.get_upgrade_screen().is_visible_in_tree())
+	assert_true(_sheet.get_portrait().is_visible_in_tree(), "the header stays")
+
+
+func test_the_arrows_follow_the_list_and_keep_the_tab() -> void:
+	var ids := _grimoire.get_shown_ids()
+	_grimoire.open_sheet(ids[0])
+	assert_true(_sheet.get_previous_button().disabled)
+	_sheet.get_tab_button("story").pressed.emit()
+	_sheet.get_next_button().pressed.emit()
+	assert_eq(_sheet.get_monster_id(), ids[1])
+	assert_eq(_sheet.get_tab(), "story")
+	_sheet.get_previous_button().pressed.emit()
+	assert_eq(_sheet.get_monster_id(), ids[0])
+
+
+func test_a_swipe_goes_to_the_next_one() -> void:
+	var ids := _grimoire.get_shown_ids()
+	_grimoire.open_sheet(ids[0])
+	for entry: Array in [[true, 200.0], [false, 60.0]]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = entry[0]
+		event.position = Vector2(entry[1], 20)
+		_sheet.get_header().gui_input.emit(event)
+	assert_eq(_sheet.get_monster_id(), ids[1])
+
+
+func test_from_the_team_the_arrows_follow_its_cards() -> void:
+	_main.show_tab("team")
+	var team: TeamScreen = _main.get_team_screen()
+	var ids := team.get_row_ids()
+	team.open_panel(ids[0])
+	team.get_panel().get_details_button().pressed.emit()
+	assert_eq(_sheet.get_monster_id(), ids[0])
+	_sheet.get_next_button().pressed.emit()
+	assert_eq(_sheet.get_monster_id(), ids[1])
+	_back()
+	assert_true(team.visible)
+
+
+func test_an_upgrade_stays_on_its_tab() -> void:
+	_main.player.add_currency("gold", 100000, NOW)
+	_main.player.add_monster_xp("ember_fox", 100000, NOW)
+	_sheet.get_tab_button("upgrade").pressed.emit()
+	var screen := _grimoire.get_upgrade_screen()
+	screen.level_up()
+	assert_eq(_sheet.get_tab(), "upgrade")
+	assert_string_starts_with(_sheet.get_progress_text(), "Niveau 6")
+	screen.get_relics_button().pressed.emit()
+	_back()
+	assert_false(screen.get_relic_panel().visible)
+	assert_true(_grimoire.is_sheet_open())
+
+
+func test_the_recap_leads_to_the_book() -> void:
+	_sheet.get_info_button().pressed.emit()
+	assert_true(_sheet.is_recap_shown())
+	_back()
+	assert_false(_sheet.is_recap_shown())
+	_sheet.get_info_button().pressed.emit()
+	_sheet.get_chapter_button("roles").pressed.emit()
+	assert_eq(_main.get_book().get_chapter(), "roles")
+
+
+func test_an_unowned_monster_offers_stats_and_story() -> void:
+	_grimoire.open_sheet("storm_hare")
+	for tab: String in ["skills", "upgrade"]:
+		assert_false(_sheet.get_tab_button(tab).visible, tab)
+	assert_eq(_sheet.get_stats_text(), "À capturer")
+
+
+func test_the_frame_wears_the_rarity() -> void:
+	assert_eq(_sheet.get_frame_color(), MonsterSheet.RARITY_COLORS["common"])
+
+
+func test_header_and_tabs_fit_the_screen() -> void:
+	var screen := Rect2(_main.global_position, Vector2(360, 640))
+	for control: Control in [_sheet.get_close_button(), _sheet.get_info_button(),
+			_sheet.get_previous_button(), _sheet.get_next_button(),
+			_sheet.get_tab_button("stats"), _sheet.get_tab_button("story")]:
+		assert_true(screen.encloses(control.get_global_rect()))
+		assert_gte(control.get_global_rect().size.y, 48.0)

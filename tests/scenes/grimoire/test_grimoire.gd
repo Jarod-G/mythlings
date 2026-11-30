@@ -72,13 +72,12 @@ func test_the_sheet_of_an_owned_monster() -> void:
 	assert_eq(sheet.get_traits_text(), "Flamme · Commun\nBêtes Totems · Lame")
 	# Level 11 = +50 %, 1 star = +5 % on HP, ATK and DEF; SPD never grows with them.
 	assert_eq(sheet.get_stats_text(), "PV 4725\nATQ 394\nDÉF 189\nVIT 105")
-	assert_eq(sheet.get_progress_text(), "Niveau 11 · Éveil 1/5")
+	assert_string_starts_with(sheet.get_progress_text(), "Niveau 11 · Éveil 1/5 · Puissance : ")
 	assert_true(sheet.is_section_shown("skills"))
 	assert_eq(sheet.get_skill_cards()[0].get_name_text(), "Pelage ardent")
 	assert_has(sheet.get_skill_cards()[1].get_chip_texts(), "Énergie 100")
-	assert_eq(sheet.get_section_text("matchups"), "Fort contre : Sylve\nFaible contre : Marée")
+	assert_string_starts_with(sheet.get_recap_text(), "Fort contre : Sylve\nFaible contre : Marée")
 	assert_string_contains(sheet.get_section_text("sources"), "Dunes d'Ambre : niveaux")
-	assert_string_contains(sheet.get_section_text("upgrades"), "Niveau 12 : ")
 	assert_false(sheet.is_section_shown("links"), "no partner owned")
 	assert_eq(sheet.get_subtitle_text(), "Un renard dont la queue garde la chaleur des vieux contes.")
 	assert_eq(sheet.get_story_text(), tr("monster.ember_fox.grimoire"))
@@ -172,8 +171,9 @@ func test_targets_fit_the_screen_above_the_navigation_bar() -> void:
 	var close := sheet.get_close_button().get_global_rect()
 	assert_true(screen.encloses(close))
 	assert_lte(close.end.y, nav.position.y)
-	assert_almost_eq(close.get_center().x, screen.get_center().x, 1.0)
-	for button: Button in [sheet.get_upgrade_button()]:
+	assert_lt(close.get_center().x, screen.get_center().x, "back at the top left")
+	for button: Button in [sheet.get_upgrade_button(), sheet.get_info_button(),
+			sheet.get_previous_button(), sheet.get_next_button()]:
 		assert_gte(button.get_global_rect().size.y, 48.0)
 		assert_lte(button.get_global_rect().end.x, screen.end.x)
 

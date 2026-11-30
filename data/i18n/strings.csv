@@ -330,9 +330,12 @@ ui.grimoire.def,DÉF %s
 ui.grimoire.spd,VIT %s
 ui.grimoire.not_captured,À capturer
 ui.grimoire.blank_page,Cette page est encore vierge.
+ui.grimoire.tab.skills,Compétences
+ui.grimoire.tab.stats,Stats
+ui.grimoire.tab.story,Histoire
+ui.grimoire.tab.upgrade,Améliorer
 ui.grimoire.thread,Fil du Destin : %d / %d
 ui.grimoire.guardian_only,Seulement chez les Gardiens.
-ui.grimoire.upgrade,Faire évoluer
 ui.grimoire.close,Fermer
 ui.grimoire.completion,%s %d %%
 ui.grimoire.filter.all_elements,Tous les éléments
@@ -341,24 +344,12 @@ ui.grimoire.filter.owned,Capturés
 ui.grimoire.filter.seen,Vus
 ui.grimoire.filter.unknown,Inconnus
 ui.grimoire.link_with,%s (avec %s)
-ui.grimoire.next_level,"Niveau %d : %s or · %s XP · +%d %%"
-ui.grimoire.next_level_max,Niveau maximum atteint.
-ui.grimoire.next_relic,Relique : %s or
-ui.grimoire.next_star,"Éveil %d : %d fragments · %d essences · +%d %%"
-ui.grimoire.next_star_max,Éveil maximum atteint.
-ui.grimoire.next_talent,"Talent %d : niv. %d · %d essences"
-ui.grimoire.next_talent_max,Tous les talents sont choisis.
 ui.grimoire.regions,Régions
-ui.grimoire.section.identity,Identité
 ui.grimoire.section.links,Liens découverts
 ui.grimoire.section.lineage,Lignée
 ui.grimoire.section.lore,Récit
-ui.grimoire.section.matchups,Affinités
-ui.grimoire.section.skills,Compétences
 ui.grimoire.section.sources,Où le capturer
-ui.grimoire.section.stats,Statistiques
 ui.grimoire.section.thread,Fil du Destin
-ui.grimoire.section.upgrades,Évolution
 ui.grimoire.source_levels,"%s : niveaux %s"
 ui.grimoire.source_none,Introuvable pour le moment.
 ui.grimoire.source_well,Puits : étage %s
@@ -399,7 +390,7 @@ ui.mode.echo,Écho du jour
 ui.mode.titan,Titan
 ui.mode.well,Puits de l'Oubli
 ui.monster.level,Niveau %d / %d
-ui.monster.level_up,Monter de niveau
+ui.monster.level_up,Niveau +1
 ui.monster.level_max,Niveau maximum pour le moment.
 ui.monster.xp,XP
 ui.monster.gold,Or

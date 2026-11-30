@@ -197,8 +197,8 @@ func test_back_closes_one_screen_at_a_time() -> void:
 	assert_false(panel.visible)
 	assert_true(_screen.visible)
 	_back()
-	assert_false(_screen.visible)
-	assert_true(_grimoire.is_sheet_open())
+	assert_false(_screen.visible, "with the sheet")
+	assert_false(_grimoire.is_sheet_open())
 	assert_eq(_quits, 0)
 
 

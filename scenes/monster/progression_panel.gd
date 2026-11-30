@@ -9,6 +9,8 @@ signal upgraded
 
 ## Current Unix time in seconds, given by the owner (the state records when it changed).
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
+## No standing hint: on the sheet the hold shows by itself (the button fills).
+var quiet := false
 
 var _definition: MonsterDef
 var _state: PlayerState
@@ -28,7 +30,7 @@ func show_monster(definition: MonsterDef, state: PlayerState) -> void:
 	_definition = definition
 	_state = state
 	_name.text = tr("monster.%s.name" % definition.id)
-	_message.text = tr("ui.monster.hold")
+	_message.text = "" if quiet else tr("ui.monster.hold")
 	_reset()
 	_refresh()
 	show()
