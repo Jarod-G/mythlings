@@ -208,7 +208,8 @@ func test_targets_are_big_apart_and_on_screen() -> void:
 	var home: HomeScreen = _main.get_home()
 	var rects: Array[Rect2] = [home.get_play_button().get_global_rect(),
 			home.get_settings_button().get_global_rect(),
-			home.get_quests_button().get_global_rect(), home.get_chest().get_global_rect()]
+			home.get_quests_button().get_global_rect(), home.get_chest().get_global_rect(),
+			home.get_profile_button().get_global_rect()]
 	for tab in NavBar.TABS:
 		rects.append(_tab(tab).get_global_rect())
 	var screen := Rect2(_main.global_position, Vector2(360, 640))
@@ -218,7 +219,7 @@ func test_targets_are_big_apart_and_on_screen() -> void:
 		assert_gte(rects[i].size.y, 48.0, "target %d" % i)
 		assert_true(screen.encloses(rects[i]), "target %d on screen" % i)
 		for j in range(i + 1, rects.size()):
-			var margin := 0.0 if i >= 3 else 7.9
+			var margin := 0.0 if i >= 4 else 7.9
 			assert_false(rects[i].grow(margin).intersects(rects[j]), "targets %d and %d" % [i, j])
 	assert_gt(home.get_play_button().get_global_rect().position.y, screen.position.y + 640.0 * 0.7)
 
@@ -242,4 +243,7 @@ func test_settings_sit_on_the_right_edge_apart_from_quests() -> void:
 	var middle: float = _main.global_position.x + 180.0
 	assert_gt(settings.position.x, middle)
 	assert_lt(quests.end.x, middle)
-	assert_almost_eq(settings.position.y, quests.position.y, 0.1)
+	var profile := home.get_profile_button().get_global_rect()
+	assert_almost_eq(profile.position.y, quests.position.y, 0.1)
+	assert_almost_eq(profile.position.x, settings.position.x, 0.1)
+	assert_gt(settings.position.y, profile.end.y, "the profile above the settings")

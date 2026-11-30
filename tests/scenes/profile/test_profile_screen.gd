@@ -1,0 +1,87 @@
+extends GutTest
+## E10-18: the Storyteller profile, from the avatar on Home.
+
+const MAIN := "res://scenes/main.tscn"
+const DIR := "user://test_profile_screen"
+const NOW := 1796083200
+const TEAM := ["ember_fox", "tide_sprite"]
+
+var _main: Control
+var _profile: PlayerProfile
+var _state: PlayerState
+
+
+func before_each() -> void:
+	DirAccess.make_dir_recursive_absolute(DIR)
+	for file in DirAccess.get_files_at(DIR):
+		DirAccess.remove_absolute(DIR.path_join(file))
+	var data := PlayerState.new_game(NOW).to_dict()
+	for i in TEAM.size():
+		data["monsters"][TEAM[i]] = {"level": 5, "xp": 0, "stars": 0, "relics": [null, null],
+				"talents": [null, null, null], "obtained_at": NOW}
+		data["team"].append({"monster_id": TEAM[i], "row": 0, "col": i})
+	data["well"]["floor"] = 7
+	_state = PlayerState.from_dict(data)
+	_profile = PlayerProfile.new(PseudoRules.load_from(DataLoader.new()), DIR + "/profile.json")
+	_main = load(MAIN).instantiate()
+	_main.player = _state
+	_main.profile = _profile
+	_main.clock = func() -> int: return NOW
+	_main.quit_app = func() -> void: pass
+	var frame := Control.new()
+	frame.size = Vector2(360, 640)
+	add_child_autofree(frame)
+	frame.add_child(_main)
+	await wait_process_frames(2)
+
+
+func after_all() -> void:
+	for file in DirAccess.get_files_at(DIR):
+		DirAccess.remove_absolute(DIR.path_join(file))
+	DirAccess.remove_absolute(DIR)
+
+
+func _open() -> ProfileScreen:
+	_main.get_home().get_profile_button().pressed.emit()
+	await wait_process_frames(2)
+	return _main.get_profile_screen()
+
+
+func test_it_shows_the_progress_and_the_team_snapshot() -> void:
+	var screen: ProfileScreen = await _open()
+	assert_true(screen.visible)
+	var text := screen.get_summary_text()
+	for part: String in ["Rang", "Mythlings : 2 / 24", "Puits : 7", "0 / 120", "à l'instant"]:
+		assert_string_contains(text, part)
+	assert_eq(screen.get_team_size(), 2)
+	assert_eq(_state.get_profile_snapshot()["taken_at"], NOW)
+
+
+func test_a_chosen_avatar_shows_here_and_on_home() -> void:
+	var screen: ProfileScreen = await _open()
+	assert_true(screen.get_avatar_button(0).button_pressed)
+	screen.get_avatar_button(2).pressed.emit()
+	assert_eq(_profile.avatar(), 2)
+	assert_true(screen.get_avatar_button(2).button_pressed)
+	assert_false(screen.get_avatar_button(0).button_pressed)
+	assert_eq(_main.get_home().get_profile_button().icon, Avatars.texture(2))
+
+
+func test_close_and_back_leave_it() -> void:
+	var screen: ProfileScreen = await _open()
+	screen.get_close_button().pressed.emit()
+	assert_false(screen.visible)
+	await _open()
+	_main.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	assert_false(screen.visible)
+	assert_true(_main.is_home_shown())
+
+
+func test_it_fits_the_screen() -> void:
+	var screen: ProfileScreen = await _open()
+	var area := Rect2(_main.global_position, Vector2(360, 640))
+	assert_true(area.encloses(screen.get_close_button().get_global_rect()))
+	for index in Avatars.MONSTERS.size():
+		var rect := screen.get_avatar_button(index).get_global_rect()
+		assert_true(area.encloses(rect), str(index))
+		assert_gte(rect.size.x, 48.0)

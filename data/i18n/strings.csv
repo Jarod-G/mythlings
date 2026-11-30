@@ -408,6 +408,14 @@ ui.order.support.detail,"Cible : le Soutien ennemi."
 ui.order.asap.detail,"Ultime : dès que possible."
 ui.order.boss_below_50.detail,"Ultime : quand le boss passe sous %d %% de PV."
 ui.order.ally_below_30.detail,"Ultime : quand un allié passe sous %d %% de PV."
+ui.profile.monsters,Mythlings : %d / %d
+ui.profile.no_team,Aucune équipe enregistrée.
+ui.profile.stars,Étoiles de campagne : %d / %d
+ui.profile.team,Équipe
+ui.profile.title,Profil
+ui.profile.updated_hours,Mis à jour il y a %d h
+ui.profile.updated_now,Mis à jour à l'instant
+ui.profile.well,Meilleur étage du Puits : %d
 ui.result.replay,Rejouer
 ui.result.home,Accueil
 ui.result.back,Retour

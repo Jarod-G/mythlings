@@ -61,7 +61,7 @@ func test_the_default_name_is_sent_once() -> void:
 	assert_eq(_sent[0]["url"], URL + "/rest/v1/players?id=eq.user-1")
 	assert_has(Array(_sent[0]["headers"]), "Authorization: Bearer token")
 	assert_has(Array(_sent[0]["headers"]), "Prefer: return=representation")
-	assert_eq(JSON.parse_string(_sent[0]["body"]), {"pseudo": profile.pseudo()})
+	assert_eq(JSON.parse_string(_sent[0]["body"]), {"pseudo": profile.pseudo(), "avatar": 0.0})
 	await _profile().send()
 	assert_eq(_sent.size(), 1)
 
@@ -75,7 +75,7 @@ func test_a_name_chosen_offline_leaves_later() -> void:
 	var restarted := _profile()
 	assert_eq(restarted.pseudo(), "Lune")
 	assert_true(await restarted.send())
-	assert_eq(JSON.parse_string(_sent[0]["body"]), {"pseudo": "Lune"})
+	assert_eq(JSON.parse_string(_sent[0]["body"]), {"pseudo": "Lune", "avatar": 0.0})
 
 
 func test_a_bad_name_is_not_kept() -> void:
@@ -129,3 +129,32 @@ func test_the_offer_is_remembered() -> void:
 func test_a_damaged_file_starts_again() -> void:
 	FileAccess.open(PATH, FileAccess.WRITE).store_string("{\"pseudo\": 4")
 	assert_string_starts_with(_profile(false).pseudo(), "Conteur-")
+
+
+func test_an_avatar_chosen_offline_is_kept_and_leaves_later() -> void:
+	await _profile().send()
+	_online = false
+	var profile := _profile()
+	assert_true(profile.choose_avatar(2))
+	assert_false(await profile.send())
+	assert_eq(_profile().avatar(), 2, "saved on the phone")
+	_online = true
+	assert_true(await _profile().send())
+	assert_eq(int(JSON.parse_string(_sent[-1]["body"])["avatar"]), 2)
+
+
+func test_an_unknown_avatar_is_refused() -> void:
+	var profile := _profile(false)
+	for index: int in [-1, PlayerProfile.AVATARS]:
+		assert_false(profile.choose_avatar(index), str(index))
+	assert_eq(profile.avatar(), 0)
+
+
+func test_a_file_without_avatar_keeps_its_name() -> void:
+	var file := FileAccess.open(PATH, FileAccess.WRITE)
+	file.store_string(JSON.stringify({"pseudo": "Lune", "accepted": "Lune", "pending": false,
+			"offered": true}))
+	file.close()
+	var profile := _profile(false)
+	assert_eq(profile.pseudo(), "Lune")
+	assert_eq(profile.avatar(), 0)

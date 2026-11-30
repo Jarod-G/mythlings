@@ -1,6 +1,6 @@
 class_name PlayerProfile
 extends RefCounted
-## The name shown on leaderboards (E6-12): chosen on the phone, kept there, and sent to the
+## The name and avatar shown to others (E6-12, E10-18): chosen on the phone, kept there, and sent to the
 ## player's `players` row when the server can be reached. Without a server it only stays local.
 
 ## The server refused the name; the previous one is back.
@@ -8,6 +8,8 @@ signal refused
 
 const DEFAULT_PATH := "user://net/profile.json"
 const NUMBERS := 10000
+## How many avatars there are to choose from (`players.avatar` 0 to 3).
+const AVATARS := 4
 
 var _rules: PseudoRules
 var _path: String
@@ -15,7 +17,8 @@ var _account: PlayerAccount  # null when the game stays offline
 var _url: String
 var _anon_key: String
 var _transport: Callable
-## {pseudo, accepted (last one the server took, "" if none), pending, offered}
+## {pseudo, accepted (last name the server took, "" if none), pending, offered, avatar,
+## accepted_avatar}; the avatar keys are missing from files written before E10-18.
 var _data := {}
 var _busy := false
 
@@ -38,6 +41,21 @@ func pseudo() -> String:
 	return _data["pseudo"]
 
 
+func avatar() -> int:
+	return clampi(int(_data.get("avatar", 0)), 0, AVATARS - 1)
+
+
+## Keeps the avatar `index`. False for an unknown one.
+func choose_avatar(index: int) -> bool:
+	if index < 0 or index >= AVATARS:
+		return false
+	if index != avatar():
+		_data["avatar"] = index
+		_data["pending"] = true
+		_write()
+	return true
+
+
 ## Keeps `raw` as the new name. Returns "" or why not (`PseudoRules.error_of`).
 func rename(raw: String) -> String:
 	var error := _rules.error_of(raw)
@@ -48,7 +66,7 @@ func rename(raw: String) -> String:
 	return error
 
 
-## Sends the name if the server does not have it. True once it has it.
+## Sends the name and avatar if the server does not have them. True once it has them.
 func send() -> bool:
 	if not _data["pending"]:
 		return true
@@ -56,15 +74,17 @@ func send() -> bool:
 		return false
 	_busy = true
 	var sent: String = pseudo()
+	var sent_avatar := avatar()
 	if await _account.ensure():
 		var reply: Dictionary = await _transport.call(HTTPClient.METHOD_PATCH,
 				_url + "/rest/v1/players?id=eq." + _account.player_id().uri_encode(),
 				PackedStringArray(["apikey: " + _anon_key, "Content-Type: application/json",
 				"Authorization: Bearer " + _account.access_token(),
-				"Prefer: return=representation"]), JSON.stringify({"pseudo": sent}))
-		_keep(reply, sent)
+				"Prefer: return=representation"]),
+				JSON.stringify({"pseudo": sent, "avatar": sent_avatar}))
+		_keep(reply, sent, sent_avatar)
 	_busy = false
-	return not _data["pending"] and pseudo() == sent
+	return not _data["pending"] and pseudo() == sent and avatar() == sent_avatar
 
 
 ## The name screen was offered (once, after the first campaign win).
@@ -77,18 +97,19 @@ func mark_offered() -> void:
 	_write()
 
 
-func _keep(reply: Dictionary, sent: String) -> void:
+func _keep(reply: Dictionary, sent: String, sent_avatar: int) -> void:
 	var json := JSON.new()
 	var parsed := json.parse(reply["body"]) == OK
 	if reply["status"] == 200 and parsed and json.data is Array and not json.data.is_empty():
 		_data["accepted"] = sent
-		# Renamed while this was on its way: the new name still has to go.
-		_data["pending"] = pseudo() != sent
+		_data["accepted_avatar"] = sent_avatar
+		# Changed while this was on its way: the new values still have to go.
+		_data["pending"] = pseudo() != sent or avatar() != sent_avatar
 	elif reply["status"] == 400 and parsed and json.data is Dictionary \
 			and json.data.get("code") == "23514" and pseudo() == sent:
 		var previous: String = _data["accepted"]
 		_data["pseudo"] = _new_default() if previous == "" else previous
-		_data["pending"] = previous == ""
+		_data["pending"] = previous == "" or avatar() != int(_data.get("accepted_avatar", 0))
 		_write()
 		refused.emit()
 		return

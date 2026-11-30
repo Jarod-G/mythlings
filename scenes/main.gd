@@ -45,6 +45,7 @@ const SCORE_FLUSH_SECONDS := 30.0
 const WELL_TARGET := "well"
 const LEADERBOARD_SCENE := preload("res://scenes/leaderboard/leaderboard_screen.tscn")
 const NAME_SCENE := preload("res://scenes/profile/name_popup.tscn")
+const PROFILE_SCENE := preload("res://scenes/profile/profile_screen.tscn")
 const BOSS_SCENE := preload("res://scenes/boss/boss_screen.tscn")
 ## How often the AFK chest of Home counts the gains again.
 const CHEST_SECONDS := 20.0
@@ -84,6 +85,7 @@ var _echo: Echo
 var _titan: Titan
 var _quest_rules: Dailies
 var _leveling: Leveling
+var _summary: ProfileSummary
 ## The monsters owned at the last visit of the Grimoire (or at launch): a new one gets a dot.
 var _seen_monsters := PackedStringArray()
 var _catalog: MonsterCatalog
@@ -107,6 +109,7 @@ var _leaderboard: LeaderboardScreen
 ## The tab the leaderboards were opened from.
 var _leaderboard_tab := ""
 var _name_popup: NamePopup
+var _profile_screen: ProfileScreen
 ## The first screen is up: later visits may offer things.
 var _started := false
 var _dialogue: DialoguePanel
@@ -164,6 +167,7 @@ func _ready() -> void:
 	_titan = Titan.load_from(loader)
 	_quest_rules = Dailies.load_from(loader)
 	_leveling = Leveling.load_from(loader)
+	_summary = ProfileSummary.load_from(loader)
 	_seen_monsters = player.get_monster_ids()
 	_dialogue = DIALOGUE_SCENE.instantiate()
 	add_child(_dialogue)
@@ -171,6 +175,7 @@ func _ready() -> void:
 	_home.play_requested.connect(play)
 	_home.quests_requested.connect(show_dailies)
 	_nav.tab_selected.connect(show_tab)
+	_home.profile_requested.connect(show_profile)
 	_expedition_popup.collect_requested.connect(collect_expeditions)
 	_audio.attach_buttons(self)
 	%UpdatePopup.download_requested.connect(func(url: String) -> void: open_url.call(url))
@@ -429,6 +434,8 @@ func go_back() -> void:
 		pass
 	elif _name_popup and _name_popup.visible and not _dialogue.visible:
 		_name_popup.close()
+	elif _profile_screen and _profile_screen.visible:
+		_profile_screen.hide()
 	elif _dialogue.visible:
 		_dialogue.skip()
 	elif _expedition_popup.visible:
@@ -469,6 +476,26 @@ func get_home() -> HomeScreen:
 
 func get_nav_bar() -> NavBar:
 	return _nav
+
+
+## The Storyteller profile over Home, with the team snapshot taken again when due.
+func show_profile() -> void:
+	if _profile_screen == null:
+		_profile_screen = PROFILE_SCENE.instantiate()
+		_profile_screen.hide()
+		add_child(_profile_screen)
+		_profile_screen.setup(DataLoader.new())
+		_profile_screen.name_requested.connect(func() -> void: _name_popup.open(profile))
+		_profile_screen.avatar_chosen.connect(_on_avatar_chosen)
+		_audio.attach_buttons(_profile_screen)
+	_summary.refresh(player, clock.call())
+	_profile_screen.show_profile(player, profile, _summary.progress(player),
+			_leveling.rank_xp_to_next(player.get_storyteller_rank()), clock.call())
+
+
+## The profile screen, or null before the first visit.
+func get_profile_screen() -> ProfileScreen:
+	return _profile_screen
 
 
 ## The name screen, or null without a profile.
@@ -565,7 +592,7 @@ func _start_profile() -> void:
 	add_child(_name_popup)
 	_audio.attach_buttons(_name_popup)
 	_name_popup.name_chosen.connect(_on_renamed)
-	_home.name_requested.connect(func() -> void: _name_popup.open(profile))
+	_home.show_avatar(profile.avatar())
 	_home.show_player_name(profile.pseudo())
 	profile.refused.connect(_on_name_refused)
 
@@ -586,7 +613,8 @@ func _start_tutorial() -> void:
 ## What the tutorial calls the screen shown, "" while a panel is over it or it has no step.
 func _guided_screen() -> String:
 	if _dialogue.visible or _expedition_popup.visible or %UpdatePopup.visible \
-			or (_name_popup and _name_popup.visible) or InfoTooltip.is_open():
+			or (_name_popup and _name_popup.visible) or InfoTooltip.is_open() \
+			or (_profile_screen and _profile_screen.visible):
 		return ""
 	if _fight:
 		return "result" if _fight.get_result_screen().visible else "fight"
@@ -635,14 +663,28 @@ func _offer_name() -> void:
 		_dialogue.move_to_front()
 
 
+func _on_avatar_chosen(index: int) -> void:
+	profile.choose_avatar(index)
+	_show_identity()
+	_send_name()
+
+
 func _on_renamed() -> void:
-	_home.show_player_name(profile.pseudo())
+	_show_identity()
 	_send_name()
 
 
 func _on_name_refused() -> void:
-	_home.show_player_name(profile.pseudo())
+	_show_identity()
 	_name_popup.open(profile, "server")
+
+
+## The name and avatar wherever they show.
+func _show_identity() -> void:
+	_home.show_player_name(profile.pseudo())
+	_home.show_avatar(profile.avatar())
+	if _profile_screen:
+		_profile_screen.show_identity(profile)
 
 
 ## Started and left running, like the sign in.

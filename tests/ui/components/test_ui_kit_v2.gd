@@ -83,18 +83,14 @@ func test_an_alert_badge_is_a_round_exclamation_mark() -> void:
 	assert_almost_eq(badge.size.x, badge.size.y, 1.0)
 
 
-func test_the_settings_show_the_name_in_a_row() -> void:
+func test_the_settings_hold_game_settings_only() -> void:
 	var home: HomeScreen = load("res://scenes/home/home_screen.tscn").instantiate()
 	_frame.add_child(home)
-	assert_false(home.get_name_button().is_visible_in_tree())
 	home.show_player_name("Lune")
 	home.get_settings_button().pressed.emit()
 	await wait_process_frames(2)
-	assert_true(home.get_name_button().is_visible_in_tree())
-	assert_eq(home.get_name_button().text, "Lune")
 	assert_eq(home.find_children("*", "HeaderBanner", true, false).size(), 1)
-	var row: LabelValueRow = home.get_name_button().get_parent()
-	assert_eq(row.get_label_text(), tr("ui.name.label"))
+	assert_eq(home.find_children("*", "LabelValueRow", true, false).size(), 0)
 
 
 ## A list row keeps its dim second line and its gold status readable.

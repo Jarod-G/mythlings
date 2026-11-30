@@ -9,8 +9,8 @@ extends Control
 signal play_requested
 ## The player tapped the open daily quests button.
 signal quests_requested
-## The player wants to change their name.
-signal name_requested
+## The player tapped their avatar.
+signal profile_requested
 ## The player tapped the AFK chest.
 signal collect_requested
 
@@ -46,7 +46,7 @@ var _notice_timer := Timer.new()
 var _stars := Label.new()
 var _quests_locked := true
 var _rules: UnlockRules
-var _name_row := LabelValueRow.new()
+var _profile_button := Button.new()
 var _backdrop := HomeBackdrop.new()
 var _chest := AfkChest.new()
 
@@ -59,7 +59,6 @@ func _ready() -> void:
 	_settings_button.pressed.connect(_settings.show)
 	_close_button.pressed.connect(close_settings)
 	_quests_button.pressed.connect(_on_menu.bind(_quests_button, quests_requested))
-	%NameButton.pressed.connect(func() -> void: name_requested.emit())
 	_build_settings()
 	_build_scene()
 	_build_top_bar()
@@ -176,16 +175,17 @@ func get_chest() -> AfkChest:
 	return _chest
 
 
-## The player's name in the settings; the button stays hidden until one is given.
+## The player's name in the top bar.
 func show_player_name(pseudo: String) -> void:
-	%NameButton.text = pseudo
 	_name.text = pseudo
-	%NameButton.show()
-	_name_row.show()
 
 
-func get_name_button() -> Button:
-	return %NameButton
+func show_avatar(index: int) -> void:
+	Avatars.show_on(_profile_button, index)
+
+
+func get_profile_button() -> Button:
+	return _profile_button
 
 
 func is_settings_open() -> bool:
@@ -260,6 +260,12 @@ func _build_menu() -> void:
 	_settings_button.tooltip_text = tr("ui.home.settings")
 	_settings_button.icon = UiIcons.texture("menu_settings", 24)
 	_menu_entry(menu, _quests_button, _quests_name)
+	_profile_button.tooltip_text = tr("ui.profile.title")
+	_profile_button.pressed.connect(func() -> void: profile_requested.emit())
+	var profile_name := Label.new()
+	profile_name.text = tr("ui.profile.title")
+	_menu_entry(right_menu, _profile_button, profile_name)
+	show_avatar(0)
 	var settings_name := Label.new()
 	settings_name.text = tr("ui.home.settings")
 	_menu_entry(right_menu, _settings_button, settings_name)
@@ -363,19 +369,10 @@ func _aim_coins() -> void:
 	_backdrop.chest_point = _chest.position + AfkChest.MOUTH
 
 
-## The settings window: a banner, then the player name as a label and value row (E10-11).
+## The settings window: a banner over the game settings.
 func _build_settings() -> void:
-	var button: Button = %NameButton
-	var box: Container = button.get_parent()
+	var box: Container = _close_button.get_parent()
 	var banner := HeaderBanner.new()
 	banner.set_title(tr("ui.home.settings"))
 	box.add_child(banner)
 	box.move_child(banner, 0)
-	var index := button.get_index()
-	box.add_child(_name_row)
-	box.move_child(_name_row, index)
-	_name_row.setup(tr("ui.name.label"), button)
-	button.owner = self
-	button.unique_name_in_owner = true
-	_name_row.hide()
-	_close_button.theme_type_variation = &"PrimaryButton"

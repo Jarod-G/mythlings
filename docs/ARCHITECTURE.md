@@ -34,6 +34,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `progression/talents.gd` | `Talents` | Talent options per role, tier unlocks and costs, their stat and unit bonuses. |
 | `progression/unlock_rules.gd` | `UnlockRules` | Rank and chapter that open each game mode. |
 | `progression/team_power.gd` | `TeamPower` | Power of a team for the leaderboards. |
+| `progression/profile_summary.gd` | `ProfileSummary` | Progress shown on the profile and its daily team snapshot. |
 | `progression/catch_up.gd` | `CatchUp` | Wind of the Ancients from the reference rank. |
 | `progression/reward_summary.gd` | `RewardSummary` | What a fight gave, for the result screen. |
 | `capture/capture_rules.gd` | `CaptureRules` | Capture rates, guarantees, duplicate fragments. |
@@ -61,7 +62,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `net/well_catch_up.gd` | `WellCatchUp` | Owner: quentin. Sends the best Well floor once at launch if the server does not have it. |
 | `net/update_check.gd` | `UpdateCheck` | Owner: quentin. Test builds: is a newer APK published (`build_info.json` against the release `version.json`)? |
 | `net/pseudo_rules.gd` | `PseudoRules` | Owner: quentin. What a player name may be (`pseudo_blocklist.csv`), as the server checks it. |
-| `net/player_profile.gd` | `PlayerProfile` | Owner: quentin. The leaderboard name, kept on the phone and sent to `players.pseudo`. |
+| `net/player_profile.gd` | `PlayerProfile` | Owner: quentin. The leaderboard name and avatar, kept on the phone and sent to `players`. |
 | `net/supabase_config.gd` | `SupabaseConfig` | Owner: quentin. Server URL and anon key from `config/env.cfg`. |
 
 ## Data (`data/`, owner: jarod)
@@ -113,7 +114,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/home/home_screen` | Home: top bar (name, rank, XP, currencies), quests button (left) and settings button (right), "Play" naming the next level; settings panel with the audio switches; `home_backdrop` (idle battle of the team, seeded, display only) behind it and `afk_chest` (gains waiting). |
 | `scenes/story/dialogue_panel` | Story lines over the screen, one at a time, skippable; `main` plays them around campaign levels. |
 | `scenes/leaderboard/leaderboard_screen` | Top 100 and "my rank" per mode, from the Echo, Titan and Well tabs; reads through `ScoreService`. |
-| `scenes/profile/name_popup` | The player name: from the settings, and offered once after the first campaign win. |
+| `scenes/profile` | `profile_screen`: the Storyteller profile, from the avatar on Home; `name_popup`: the player name, from the profile and offered once after the first campaign win. |
 | `scenes/boss/boss_screen` | Echo and Titan tabs (one at a time): attempts, best score and locks; starts an attempt through `Echo` or `Titan`. |
 | `scenes/flow/prototype_encounter` | Fixed roster, enemy team and seed of the M1 flow, until encounters come from `data/` (E5-1). |
 | `scenes/placement/placement_screen` | Puts 5 monsters on the 2×3 grid (drag or tap-tap, undo) and hands over the C1 `teams.player`. `placement_board` holds the state, `order_panel` / `order_button` set the pre-combat orders. |
@@ -122,7 +123,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/fight/fight_screen` | One fight end to end: `CombatEngine` on a C1 input → replay → result; replays the same input. `fight_demo` runs it with real data. |
 | `scenes/result/result_screen` | Victory, defeat or time up from the C1 `end` event on a ribbon (`result_banner`), the gains (`reward_list`, `star_row`) or a defeat hint; one main button (next level or floor, else Continue) over replay, team and map or home. |
 | `scenes/style_guide/` | Preview of the visual style. |
-| `ui/components/` | `header_banner`, `label_value_row`, `wind_label`, `ui_icons`, `currency_chip`, `badge`, `section_header` (UI kit, `docs/UI.md`), `glossary` terms, `info_button`, `side_scroll` (sideways drag with edge fades), `info_tooltip`, `glossary_row` (definitions on a tap), `nav_bar` (six bottom icon tabs, locks and "!" badges), `monster_portrait` (still portrait or silhouette), `long_press_button`, `number_format` (12.4k), `monster_placeholder` (shape + icon + colour, HP/energy bars), `monster_effects` (combat shader: flash, dissolve, pulse, Hollow), `element_badge`, `monster_sprites` (sprite strips → SpriteFrames, placeholder fallback). |
+| `ui/components/` | `header_banner`, `label_value_row`, `wind_label`, `ui_icons`, `currency_chip`, `badge`, `section_header` (UI kit, `docs/UI.md`), `glossary` terms, `info_button`, `side_scroll` (sideways drag with edge fades), `info_tooltip`, `glossary_row` (definitions on a tap), `nav_bar` (six bottom icon tabs, locks and "!" badges), `monster_portrait` (still portrait or silhouette), `long_press_button`, `number_format` (12.4k), `avatars` (the 4 avatar portraits), `monster_placeholder` (shape + icon + colour, HP/energy bars), `monster_effects` (combat shader: flash, dissolve, pulse, Hollow), `element_badge`, `monster_sprites` (sprite strips → SpriteFrames, placeholder fallback). |
 | `ui/themes/` | Palette (`ui_palette.gd`) and the Godot theme built from it. |
 
 ## Tools (`tools/`, owner: quentin)
