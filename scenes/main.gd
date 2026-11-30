@@ -424,14 +424,8 @@ func go_back() -> void:
 	elif _placement and _placement.visible:
 		if _placement.get_selected() >= 0:
 			_placement.deselect()
-		elif _target == WELL_TARGET:
-			show_tab("well")
-		elif _is_boss_target():
-			show_tab(_target)
-		elif _target != "":
-			_leave_level_placement()
 		else:
-			show_home()
+			_leave_placement()
 	elif _campaign_screen and _campaign_screen.visible:
 		if _campaign_screen.get_level_panel().visible:
 			_campaign_screen.close_level()
@@ -858,6 +852,7 @@ func _open_placement(roster: Array[Dictionary], keep: bool,
 		_placement = PLACEMENT_SCENE.instantiate()
 		add_child(_placement)
 		_placement.team_confirmed.connect(_on_team_confirmed)
+		_placement.back_requested.connect(_leave_placement)
 	if not keep:
 		_placement.setup(roster, FightScreen.load_elements(), exhausted)
 	_audio.attach_buttons(_placement)
@@ -971,6 +966,18 @@ func _edit_team() -> void:
 		show_tab("well")
 	else:
 		show_well_placement()
+
+
+## From a placement back to where it was opened from: nothing is spent.
+func _leave_placement() -> void:
+	if _target == WELL_TARGET:
+		show_tab("well")
+	elif _is_boss_target():
+		show_tab(_target)
+	elif _target != "":
+		_leave_level_placement()
+	else:
+		show_home()
 
 
 ## From a level's placement back to the map, its panel open.
