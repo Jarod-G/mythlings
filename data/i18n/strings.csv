@@ -454,6 +454,12 @@ ui.nav.titan,Titan
 ui.nav.boss,Boss
 ui.nav.nothing_to_collect,Rien à récupérer pour l'instant.
 ui.nav.locked_rank,Rang %d
+ui.pause.title,Pause
+ui.pause.resume,Reprendre
+ui.pause.restart,Recommencer
+ui.pause.quit,Quitter
+ui.pause.confirm,Votre tentative reste comptée. Quitter le combat ?
+ui.pause.stay,Annuler
 ui.placement.front,Avant
 ui.placement.back,Arrière
 ui.placement.undo,Annuler

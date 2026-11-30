@@ -7,6 +7,8 @@ extends Control
 
 ## Emitted once, when the replay reaches the `end` event (played or skipped).
 signal finished(end_event: Dictionary)
+## The player tapped the pause button.
+signal pause_requested
 
 ## Playback speeds, GDD §5.
 const SPEEDS: Array[int] = [1, 2, 4]
@@ -33,6 +35,8 @@ var _flashes := FlashBudget.new()
 var _backdrop := FightBackdrop.new()
 var _boss_bar := BossBar.new()
 var _clock := Label.new()
+var _pause_button := Button.new()
+var _paused := false
 var _boss_uid := ""
 ## Plays sounds, music and vibration. Set it before the node enters the tree to inject one
 ## (tests); otherwise the shared AudioDirector is used.
@@ -54,6 +58,7 @@ func _ready() -> void:
 	_enemy_grid.add_sibling(_boss_bar)
 	_boss_bar.get_parent().move_child(_boss_bar, _enemy_grid.get_index())
 	_build_clock()
+	_build_pause()
 	add_child(_effects)
 	_effects.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_effects.shaken = [_enemy_grid, _player_grid]
@@ -91,16 +96,15 @@ func setup(combat_log: Dictionary, elements: Dictionary = {}, allow_skip: bool =
 	_show_events(_timeline.advance(0.0), false)
 	_show_boss()
 	_update_clock()
-	for uid: String in UnitLooks.shared().glowing(_timeline.units):
-		if _views.has(uid):
-			_views[uid].get_effects().glow = true
+	set_paused(false)
+	_pause_button.show()
 	playing = true
 	_check_finished()
 
 
 ## Moves the replay `delta` real seconds forward, at the current speed.
 func step(delta: float) -> void:
-	if _timeline == null or _timeline.is_finished():
+	if _timeline == null or _timeline.is_finished() or _paused:
 		return
 	_show_events(_timeline.advance(delta * speed), true)
 	_update_clock()
@@ -122,6 +126,32 @@ func skip_to_result() -> void:
 	_popups.clear()
 	_update_clock()
 	_check_finished()
+
+
+## Freezes everything on the screen (E10-28): the replay clock, popups, effects, unit moves, the
+## scenery and the synergy pulse. Resuming goes on from the same instant.
+func set_paused(paused: bool) -> void:
+	_paused = paused
+	process_mode = PROCESS_MODE_DISABLED if paused else PROCESS_MODE_INHERIT
+	if _timeline == null:
+		return
+	# The pulse runs on the shader clock, which nothing stops.
+	for uid: String in UnitLooks.shared().glowing(_timeline.units):
+		if _views.has(uid):
+			_views[uid].get_effects().glow = not paused
+
+
+func is_paused() -> bool:
+	return _paused
+
+
+## Whether the replay is still running, so that pausing means something.
+func can_pause() -> bool:
+	return _timeline != null and not _timeline.is_finished()
+
+
+func get_pause_button() -> Button:
+	return _pause_button
 
 
 ## Where the fight happens (a `FightBackdrop` place), with the element tinting the Echo. Call it
@@ -339,6 +369,16 @@ func _build_clock() -> void:
 	_speed_button.get_parent().get_node("Spacer").add_child(center)
 
 
+## Beside the speed button.
+func _build_pause() -> void:
+	_pause_button.custom_minimum_size = Vector2(48, 48)
+	_pause_button.icon = UiIcons.texture("menu_pause", 24)
+	_pause_button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_pause_button.tooltip_text = tr("ui.pause.title")
+	_pause_button.pressed.connect(func() -> void: pause_requested.emit())
+	_speed_button.add_sibling(_pause_button)
+
+
 ## The fight time shown, in minutes and seconds.
 func _update_clock() -> void:
 	var seconds := floori(minf(_timeline.time, _timeline.duration()))
@@ -351,6 +391,7 @@ func _check_finished() -> void:
 	_finished_emitted = true
 	playing = false
 	_skip_button.visible = false
+	_pause_button.hide()
 	var end := _timeline.end_event()
 	_result_label.text = tr(RESULT_KEYS.get(end.get("winner", ""), ""))
 	if audio:
