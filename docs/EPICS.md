@@ -160,6 +160,24 @@ The reference backlog. The `/plan-backlog` command turns it into GitHub issues. 
 | E10-23 | Safe area and responsive layout for every phone and tablet | quentin | 3 | — |
 | E10-24 | Boss showcase on Echo and Titan screens | any | 2 | — |
 | E10-25 | Monster sheet restructure: header + tabs, upgrades in one place | any | 5 | — |
+| E10-26 | Home button on every result screen | quentin | 1 | — |
+| E10-27 | Hold button fill: stronger contrast | quentin | 1 | — |
+| E11-1 | Bottom bar: 5 tabs, Aventure centred, Boss hub | any | 2 | — |
+| E11-2 | Home background: 2D path scene (dark fantasy kawaii) | any | 3 | — |
+| E11-3 | One screen template for every menu | any | 3 | — |
+| E11-4 | Unified components: monster card, popup, filters, empty states | any | 3 | — |
+| E11-5 | Navigation and feedback consistency | any | 2 | — |
+| E11-6 | Top bar and currency pills | any | 2 | — |
+| E11-7 | Campaign map UX | any | 2 | — |
+| E11-8 | Device readability pass | any | 1 | — |
+| E12-1 | Tutorial engine v2 (data-driven, replayable) | any | 3 | — |
+| E12-2 | Capture clarity: Rencontré vs Capturé, chance and Thread of Fate | any | 3 | — |
+| E12-3 | Tutorial: first session | any | 2 | — |
+| E12-4 | Tutorial: progression on first use | any | 2 | — |
+| E12-5 | Tutorial: each mode on unlock | any | 2 | — |
+| E12-6 | Tutorial: building a team | any | 2 | — |
+| E12-7 | Unified vocabulary | any | 2 | — |
+| E12-8 | New-player test | any | 1 | — |
 
 ## M5 Store & telemetry
 
