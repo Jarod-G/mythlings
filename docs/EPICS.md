@@ -159,7 +159,7 @@ The reference backlog. The `/plan-backlog` command turns it into GitHub issues. 
 | E10-22 | Skill cards with icons for passive and ultimate | any | 2 | — |
 | E10-23 | Safe area and responsive layout for every phone and tablet | quentin | 3 | — |
 | E10-24 | Boss showcase on Echo and Titan screens | any | 2 | — |
-| E10-25 | Monster sheet restructure: header + tabs, upgrades in one place | any | 2 | — |
+| E10-25 | Monster sheet restructure: header + tabs, upgrades in one place | any | 5 | — |
 
 ## M5 Store & telemetry
 
