@@ -14,6 +14,7 @@ builds/
 addons/mythlings_installer/bin/
 plugins/*/build/
 plugins/*/.gradle/
+plugins/*/.kotlin/
 # Godot's Android build template, installed at export time
 /android/
 *.aab
