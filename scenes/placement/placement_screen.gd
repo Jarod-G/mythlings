@@ -8,6 +8,8 @@ extends Control
 
 ## Emitted on Confirm with the C1 `teams.player` units (5 units, one empty cell).
 signal team_confirmed(team: Array[Dictionary])
+## The player tapped "Retour".
+signal back_requested
 
 ## Touch targets (GDD §8: ≥ 48 × 48 dp, ≥ 8 dp apart).
 const CELL_SIZE := Vector2(96, 88)
@@ -35,6 +37,8 @@ func _ready() -> void:
 	%BackLabel.text = tr("ui.placement.back")
 	_undo_button.text = tr("ui.placement.undo")
 	_confirm_button.text = tr("ui.placement.confirm")
+	%BackButton.text = tr("ui.campaign.back")
+	%BackButton.pressed.connect(func() -> void: back_requested.emit())
 	for row_box: HBoxContainer in [_front_row, _back_row, _bench_row]:
 		row_box.add_theme_constant_override("separation", GAP)
 	for row in CombatLogValidator.ROWS:
@@ -87,6 +91,10 @@ func get_notice_text() -> String:
 
 func get_undo_button() -> Button:
 	return _undo_button
+
+
+func get_back_button() -> Button:
+	return %BackButton
 
 
 func get_confirm_button() -> Button:

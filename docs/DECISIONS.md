@@ -302,6 +302,12 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | --- | --- |
 | Palette A "Candle and moss" replaces the jewel colours: amber primary, moss default and confirm, rose danger. Light button labels keep a dark stroke of their button colour; dark labels (primary, banner, tabs) have none. Contrast is checked label against stroke. | Human, #246; #248 |
 
+## Placement back button
+
+| Decision | Source |
+| --- | --- |
+| "Retour" at the top left of the placement does what Android back does, but leaves at once, even with a monster selected. | #252 |
+
 ## List rows and buttons
 
 | Decision | Source |
