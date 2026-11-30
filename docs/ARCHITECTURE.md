@@ -39,6 +39,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `progression/reward_summary.gd` | `RewardSummary` | What a fight gave, for the result screen. |
 | `capture/capture_rules.gd` | `CaptureRules` | Capture rates, guarantees, duplicate fragments. |
 | `story/dialogues.gd` | `Dialogues` | Story lines before and after campaign levels. |
+| `team/team_insight.gd` | `TeamInsight` | Current stats, whether a monster can be upgraded, and a team's elements, lineage bonuses and links. |
 | `titan/titan.gd` | `Titan` | Titan of the week, Free and Balanced: rotation, affix, attempts, scores, reward tiers and rank rewards, C4 submission. |
 | `titan/ranking.gd` | `Ranking` | The leaderboard order of contract C4. |
 | `echo/echo.gd` | `Echo` | Daily Echo: boss of the game day, rank gate, attempts, 60 s score, essences, C4 submission. |
@@ -103,7 +104,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/main` | Root screen: opens the save, offers expedition gains, navigation bar tabs, then home → campaign map → placement → fight → result, Android back / Esc. |
 | `scenes/expeditions/expedition_popup` | "Welcome back" panel: the expedition gains and the collect button. |
 | `scenes/grimoire/grimoire_screen` | Grimoire tab: every monster in a grid (silhouettes if not owned); `monster_sheet` is the page of one monster. |
-| `scenes/team/team_screen` | Team tab: the 2x3 grid (two taps swap), team power, then sortable monster cards to pick up to 5 (`team_picks` builds the array for `PlayerState.set_team`). |
+| `scenes/team/team_screen` | Team tab: the 2x3 grid (two taps or a drag), team power and synergies, then sortable monster cards with an upgrade "!"; a card opens `team_panel` (stats, equip, sheet). `team_picks` builds the array for `PlayerState.set_team`. |
 | `scenes/monster/monster_screen` | Progression of an owned monster (level, awakening), opened from its Grimoire sheet; `relic_panel` and `talent_panel` open over it. All three extend `progression_panel`; every action is a `PlayerState` call. |
 | `scenes/campaign/campaign_screen` | Campaign map, opened by "Play": regions, `level_cell` grid (stars, locks), `level_panel` (captures, sweep, fight). Fights go through `Campaign`. |
 | `scenes/well/well_screen` | Well tab: the 50 floors on one vertical path (`well_step`), Guardian rewards; the current floor goes to placement and `Well.fight`. |

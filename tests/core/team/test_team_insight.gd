@@ -1,0 +1,66 @@
+extends GutTest
+## E10-4b: upgradable monsters and what a team brings together.
+
+const NOW := 1796083200
+
+var _insight: TeamInsight
+
+
+func before_all() -> void:
+	_insight = TeamInsight.load_from(DataLoader.new())
+
+
+func _state(gold := 0, xp := 0) -> PlayerState:
+	var data := PlayerState.new_game(NOW).to_dict()
+	data["monsters"]["ember_fox"] = {"level": 1, "xp": xp, "stars": 0, "relics": [null, null],
+			"talents": [null, null, null], "obtained_at": NOW}
+	data["currencies"]["gold"] = gold
+	return PlayerState.from_dict(data)
+
+
+func _unit(id: String, row: int, col: int) -> Dictionary:
+	return {"monster_id": id, "row": row, "col": col}
+
+
+func test_a_payable_level_marks_the_monster_and_changes_nothing() -> void:
+	var state := _state(10000, 10000)
+	var before := state.to_dict()
+	assert_true(_insight.is_upgradable(state, "ember_fox"))
+	assert_eq(state.to_dict(), before)
+	assert_false(_insight.is_upgradable(_state(), "ember_fox"))
+	assert_false(_insight.is_upgradable(_state(10000, 10000), "tide_sprite"))
+
+
+func test_a_payable_star_marks_it_too() -> void:
+	var state := _state()
+	state.add_fragments("ember_fox", 100, NOW)
+	state.add_essence("flame", 100, NOW)
+	assert_true(_insight.is_upgradable(state, "ember_fox"))
+
+
+func test_stats_are_the_current_ones() -> void:
+	var data := _state().to_dict()
+	var base := _insight.stats(PlayerState.from_dict(data), "ember_fox")
+	data["monsters"]["ember_fox"]["level"] = 11
+	assert_gt(_insight.stats(PlayerState.from_dict(data), "ember_fox").hp, base.hp)
+
+
+func test_a_team_shows_its_elements_lineages_and_links() -> void:
+	var team := [_unit("sun_cobra", 0, 0), _unit("bennu_phoenix", 0, 1),
+			_unit("tide_sprite", 1, 0)]
+	var synergies := _insight.synergies(team)
+	assert_eq(synergies["elements"], ["flame", "tide"])
+	assert_eq(synergies["strong_against"], ["flame", "sylve"])
+	assert_eq(synergies["links"], ["solar_court"])
+	team[1]["col"] = 2
+	assert_eq(_insight.synergies(team)["links"], [], "apart")
+
+
+func test_only_lineages_with_a_bonus_are_listed() -> void:
+	var catalog := MonsterCatalog.load_from(DataLoader.new())
+	var beasts := Array(catalog.ids()).filter(
+			func(id: String) -> bool: return catalog.get_def(id).lineage == "totem_beast")
+	assert_eq(_insight.synergies([_unit(beasts[0], 0, 0)])["lineages"], [])
+	assert_eq(_insight.synergies([_unit(beasts[0], 0, 0), _unit(beasts[1], 0, 1)])["lineages"],
+			[{"lineage": "totem_beast", "count": 2}])
+	assert_eq(_insight.synergies([])["elements"], [])

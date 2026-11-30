@@ -39,6 +39,11 @@ func _open(owned: Array = OWNED, team: Array = []) -> void:
 
 func _tap(id: String) -> void:
 	_screen.get_row(id).pressed.emit()
+	var button := _screen.get_panel().get_toggle_button()
+	if not button.disabled:
+		button.pressed.emit()
+	else:
+		_screen.toggle(id)
 
 
 func _team_ids() -> Array:
@@ -223,3 +228,75 @@ func test_back_returns_home() -> void:
 	assert_true(_main.is_home_shown())
 	assert_false(_screen.visible)
 	assert_eq(_quits, 0)
+
+
+func test_a_card_opens_its_panel_with_stats() -> void:
+	await _open()
+	watch_signals(_state)
+	_screen.get_row("ember_fox").pressed.emit()
+	var panel := _screen.get_panel()
+	assert_true(panel.visible)
+	assert_signal_not_emitted(_state, "changed")
+	assert_string_contains(panel.get_stats_text(), "PV ")
+	assert_eq(panel.get_toggle_button().text, "Équiper")
+	panel.get_toggle_button().pressed.emit()
+	assert_false(panel.visible)
+	_screen.get_row("ember_fox").pressed.emit()
+	assert_eq(panel.get_toggle_button().text, "Retirer")
+	_main.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	assert_false(panel.visible)
+	assert_true(_screen.visible)
+
+
+func test_details_open_the_sheet_and_back_returns_to_the_team() -> void:
+	await _open()
+	_screen.get_row("ember_fox").pressed.emit()
+	_screen.get_panel().get_details_button().pressed.emit()
+	assert_true(_main.get_grimoire().is_sheet_open())
+	_main.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	assert_true(_screen.visible)
+	assert_false(_main.get_grimoire().visible)
+
+
+func test_drags_place_swap_replace_and_bench() -> void:
+	await _open(OWNED, [{"monster_id": "ember_fox", "row": 0, "col": 0}])
+	_screen.drop_on_cell(Vector2i(1, 1), _screen.card_drag("tide_sprite"))
+	assert_eq(_screen.get_cell_monster(Vector2i(1, 1)), "tide_sprite")
+	_screen.drop_on_cell(Vector2i(0, 0), _screen.cell_drag(Vector2i(1, 1)))
+	assert_eq(_screen.get_cell_monster(Vector2i(0, 0)), "tide_sprite")
+	assert_eq(_screen.get_cell_monster(Vector2i(1, 1)), "ember_fox")
+	_screen.drop_on_cell(Vector2i(1, 1), _screen.card_drag("granite_ram"))
+	assert_eq(_screen.get_cell_monster(Vector2i(1, 1)), "granite_ram")
+	assert_false("ember_fox" in _team_ids())
+	_screen.drop_on_bench(_screen.cell_drag(Vector2i(1, 1)))
+	assert_eq(_team_ids(), ["tide_sprite"])
+	_screen.drop_on_bench(_screen.card_drag("moss_toad"))
+	assert_eq(_team_ids(), ["tide_sprite"])
+	assert_eq(_screen.cell_drag(Vector2i(1, 2)), {})
+
+
+func test_a_full_team_refuses_a_drop_on_a_free_cell() -> void:
+	await _open()
+	for id: String in OWNED.slice(0, 5):
+		_tap(id)
+	_screen.drop_on_cell(Vector2i(1, 2), _screen.card_drag("moss_toad"))
+	assert_false("moss_toad" in _team_ids())
+	assert_eq(_screen.get_hint_text(), "Équipe complète : retirez d'abord un monstre.")
+
+
+func test_the_team_shows_what_it_brings() -> void:
+	await _open()
+	assert_eq(_screen.get_synergies_text(), "")
+	_tap("ember_fox")
+	assert_string_contains(_screen.get_synergies_text(), "Éléments : Flamme")
+	assert_string_contains(_screen.get_synergies_text(), "Fort contre : Sylve")
+
+
+func test_only_upgradable_monsters_are_marked() -> void:
+	await _open()
+	assert_false(_screen.has_upgrade_badge("ember_fox"))
+	_state.add_fragments("ember_fox", 100, NOW)
+	_state.add_essence("flame", 100, NOW)
+	_screen.show_state(_state)
+	assert_true(_screen.has_upgrade_badge("ember_fox"))
+	assert_false(_screen.has_upgrade_badge("tide_sprite"))

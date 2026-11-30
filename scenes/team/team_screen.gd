@@ -1,17 +1,27 @@
 class_name TeamScreen
 extends Control
 ## The Team tab (E7-5, E10-4): the team on its 2x3 grid, where two taps move or swap monsters, over
-## every owned monster as a card, tapped to put it in the team or send it to the bench, where it goes
-## on expedition. Cards are sorted and filtered by element or role. Each change is saved through the
+## every owned monster as a card, to put in the team or send to the bench, where it goes
+## on expedition. A tap on a card opens its quick panel; cards and cells can be dragged (E10-4b).
+## Under the grid, what the team brings together; a "!" marks an upgradable monster. Cards are sorted
+## and filtered by element or role. Each change is saved through the
 ## core at once.
 
+## The player asked for the Grimoire sheet of a monster.
+signal details_requested(monster_id: String)
+
 const COLUMNS := 4
+## A card is held this long before a drag takes it: a quicker swipe scrolls the list.
+const CARD_HOLD_MSEC := 250
+const NO_CELL := Vector2i(-1, -1)
 const CARD_SIZE := Vector2(80, 128)
 const CELL_SIZE := Vector2(104, 64)
 const SORTS: Array[String] = ["level", "power", "element", "role"]
 
 ## Current Unix time in seconds, given by the owner (the state records when it changed).
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
+## The level cap of the week given by the server, 0 if unknown; set by the owner.
+var cap_source: Callable = func() -> int: return 0
 
 var _catalog: MonsterCatalog
 var _state: PlayerState
@@ -26,6 +36,11 @@ var _filters := PackedStringArray([""])
 var _sort_button := OptionButton.new()
 var _filter_button := OptionButton.new()
 var _glossary := GlossaryRow.new()
+var _insight: TeamInsight
+var _panel := TeamPanel.new()
+var _synergies := Label.new()
+## When the card under the finger was pressed.
+var _pressed_at := 0
 
 @onready var _title: Label = %Title
 @onready var _count: Label = %Count
@@ -41,6 +56,17 @@ func _ready() -> void:
 	_list.columns = COLUMNS
 	_build_stage()
 	_build_choices()
+	_synergies.theme_type_variation = &"SmallLabel"
+	_synergies.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_synergies.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_body.add_child(_synergies)
+	_body.move_child(_synergies, 1)
+	_list.set_drag_forwarding(Callable(), _can_drop_on_bench, _drop_on_bench)
+	add_child(_panel)
+	_panel.toggle_requested.connect(_on_panel_toggle)
+	_panel.details_requested.connect(func(id: String) -> void:
+		_panel.hide()
+		details_requested.emit(id))
 
 
 ## Call once, in the tree.
@@ -50,10 +76,12 @@ func setup(loader: DataLoader) -> void:
 	for table: String in ["monsters", "skills", "balance", "awakening", "relic_stats"]:
 		tables[table] = loader.load_table(table)
 	_power = TeamPower.new(loader, tables)
+	_insight = TeamInsight.load_from(loader)
 
 
 ## Shows the team of `state` and the monsters it owns.
 func show_state(state: PlayerState) -> void:
+	_panel.hide()
 	_state = state
 	_selected = Vector2i(-1, -1)
 	for child in _list.get_children():
@@ -95,6 +123,56 @@ func tap_cell(cell: Vector2i) -> void:
 			_save(TeamPicks.moved(_state.get_team(), _selected, cell))
 		_selected = Vector2i(-1, -1)
 	_refresh()
+
+
+## The quick panel of an owned monster.
+func open_panel(monster_id: String) -> void:
+	var team := _state.get_team()
+	_panel.show_monster(_insight.stats(_state, monster_id), _state.get_monster(monster_id)["level"],
+			TeamPicks.has(team, monster_id), team.size() >= PlayerState.TEAM_SIZE_MAX)
+	# The card shows whether it is in the team, not whether it was tapped.
+	_refresh()
+
+
+## What dragging a card, or the monster of a cell, carries: {monster, from (cell or NO_CELL)}.
+func card_drag(monster_id: String) -> Dictionary:
+	return {"monster": monster_id, "from": NO_CELL}
+
+
+## {} for an empty cell.
+func cell_drag(cell: Vector2i) -> Dictionary:
+	var id := get_cell_monster(cell)
+	return {} if id == "" else {"monster": id, "from": cell}
+
+
+## Drops what is dragged on a cell of the grid.
+func drop_on_cell(cell: Vector2i, data: Dictionary) -> void:
+	var team := _state.get_team()
+	var result := TeamPicks.placed(team, data["monster"], cell)
+	_selected = NO_CELL
+	if result != team:
+		_save(result)
+	_refresh()
+	if not TeamPicks.has(_state.get_team(), data["monster"]):
+		_hint.text = tr("ui.team.full")
+
+
+## Drops what is dragged on the cards: a monster of the grid goes to the bench.
+func drop_on_bench(data: Dictionary) -> void:
+	if data["from"] != NO_CELL:
+		toggle(data["monster"])
+
+
+func get_panel() -> TeamPanel:
+	return _panel
+
+
+func get_synergies_text() -> String:
+	return _synergies.text
+
+
+func has_upgrade_badge(monster_id: String) -> bool:
+	return _rows[monster_id].get_meta(&"badge").visible
 
 
 ## Adds `monster_id` to the team, or sends it to the bench.
@@ -185,6 +263,7 @@ func _refresh() -> void:
 		status.add_theme_color_override("font_color",
 				UiPalette.GOLD if picked else UiPalette.TEXT_DIM)
 	_count.text = tr("ui.team.count") % [team.size(), PlayerState.TEAM_SIZE_MAX]
+	_synergies.text = _synergy_text(team)
 	_total.text = tr("ui.team.power") % NumberFormat.compact(_power.of(_state, team))
 	_hint.text = tr("ui.team.empty" if _rows.is_empty() else
 			"ui.team.bench_hint" if _selected.x < 0 else "ui.team.move_hint")
@@ -223,6 +302,8 @@ func _build_stage() -> void:
 			cell.add_child(portrait)
 			cell.set_meta(&"portrait", portrait)
 			cell.pressed.connect(tap_cell.bind(Vector2i(row, col)))
+			cell.set_drag_forwarding(_get_cell_drag.bind(Vector2i(row, col)),
+					_can_drop_on_cell, _drop_on_cell.bind(Vector2i(row, col)))
 			line.add_child(cell)
 			_cells[Vector2i(row, col)] = cell
 	_body.add_child(stage)
@@ -329,7 +410,17 @@ func _make_card(id: String) -> Button:
 	card.set_meta(&"power", _small(box, NumberFormat.compact(_powers[id])))
 	card.set_meta(&"status", _small(box, ""))
 	card.set_meta(&"id", id)
-	card.pressed.connect(toggle.bind(id))
+	card.pressed.connect(open_panel.bind(id))
+	card.button_down.connect(func() -> void: _pressed_at = Time.get_ticks_msec())
+	card.set_drag_forwarding(_get_card_drag.bind(id), _can_drop_on_bench, _drop_on_bench)
+	var badge := Badge.new()
+	card.add_child(badge)
+	badge.show_alert()
+	badge.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	badge.offset_left = -24.0
+	badge.offset_right = 0.0
+	badge.visible = _insight.is_upgradable(_state, id, cap_source.call())
+	card.set_meta(&"badge", badge)
 	return card
 
 
@@ -358,3 +449,70 @@ func _small(box: Container, text: String) -> Label:
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(label)
 	return label
+
+
+## Elements covered, lineage bonuses and hidden links of the team.
+func _synergy_text(team: Array) -> String:
+	var synergies := _insight.synergies(team)
+	if synergies["elements"].is_empty():
+		return ""
+	var names := func(ids: Array, key: String) -> String:
+		return ", ".join(PackedStringArray(ids.map(
+				func(id: String) -> String: return tr(key % id))))
+	var lines := PackedStringArray([
+			tr("ui.team.elements") % names.call(synergies["elements"], "element.%s.name")])
+	if not synergies["strong_against"].is_empty():
+		lines.append(tr("ui.grimoire.strong")
+				% names.call(synergies["strong_against"], "element.%s.name"))
+	var lineages := PackedStringArray(synergies["lineages"].map(
+			func(entry: Dictionary) -> String:
+				return "%s (%d)" % [tr("lineage.%s.name" % entry["lineage"]), entry["count"]]))
+	lines.append(tr("ui.team.lineages") % ", ".join(lineages) if not lineages.is_empty()
+			else tr("ui.team.no_lineage"))
+	if not synergies["links"].is_empty():
+		lines.append(tr("ui.team.links") % names.call(synergies["links"], "link.%s.name"))
+	return "\n".join(lines)
+
+
+func _on_panel_toggle(monster_id: String) -> void:
+	_panel.hide()
+	toggle(monster_id)
+
+
+func _get_card_drag(_at: Vector2, monster_id: String) -> Variant:
+	if Time.get_ticks_msec() - _pressed_at < CARD_HOLD_MSEC:
+		return null
+	_show_drag(monster_id)
+	return card_drag(monster_id)
+
+
+func _get_cell_drag(_at: Vector2, cell: Vector2i) -> Variant:
+	var data := cell_drag(cell)
+	if data.is_empty():
+		return null
+	_show_drag(data["monster"])
+	return data
+
+
+## The monster follows the finger.
+func _show_drag(monster_id: String) -> void:
+	var portrait := MonsterPortrait.new()
+	portrait.size = MonsterPortrait.LARGE
+	portrait.show_monster(monster_id, _catalog.get_def(monster_id).element, true)
+	set_drag_preview(portrait)
+
+
+func _can_drop_on_cell(_at: Vector2, data: Variant) -> bool:
+	return data is Dictionary and data.has("monster")
+
+
+func _drop_on_cell(_at: Vector2, data: Variant, cell: Vector2i) -> void:
+	drop_on_cell(cell, data)
+
+
+func _can_drop_on_bench(_at: Vector2, data: Variant) -> bool:
+	return data is Dictionary and data.get("from", NO_CELL) != NO_CELL
+
+
+func _drop_on_bench(_at: Vector2, data: Variant) -> void:
+	drop_on_bench(data)

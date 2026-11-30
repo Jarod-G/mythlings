@@ -40,6 +40,23 @@ static func moved(team: Array, from: Vector2i, to: Vector2i) -> Array:
 	return result
 
 
+## `team` with `monster_id` dropped on `cell`: one already in the team moves there, swapping; a
+## newcomer takes the cell and whoever stood there leaves. A newcomer to a free cell of a full team
+## changes nothing.
+static func placed(team: Array, monster_id: String, cell: Vector2i) -> Array:
+	var result := team.duplicate(true)
+	for unit: Dictionary in result:
+		if unit["monster_id"] == monster_id:
+			return moved(result, Vector2i(unit["row"], unit["col"]), cell)
+	var other := unit_at(result, cell)
+	if not other.is_empty():
+		result.erase(other)
+	elif result.size() >= PlayerState.TEAM_SIZE_MAX:
+		return result
+	result.append({"monster_id": monster_id, "row": cell.x, "col": cell.y})
+	return result
+
+
 ## The unit of `team` on `cell` (not a copy), {} on an empty cell.
 static func unit_at(team: Array, cell: Vector2i) -> Dictionary:
 	for unit: Dictionary in team:
