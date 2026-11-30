@@ -281,10 +281,10 @@ ui.grimoire.close,Fermer
 ui.home.play,Jouer
 ui.home.settings,Réglages
 ui.home.close,Fermer
-ui.home.open,Disponible
-ui.home.soon,Bientôt
-ui.home.see_quests,Voir les quêtes
-ui.home.locked,Verrouillé
+ui.home.next_level,%s · Niv. %d
+ui.home.quests,Quêtes
+ui.home.rank,Rang %d
+ui.home.stars,Étoiles : %d / %d
 ui.home.locked_rank,Rang de Conteur %d
 ui.home.locked_chapter,Après le chapitre %d
 ui.leaderboard.title,Classement

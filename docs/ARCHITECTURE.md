@@ -105,7 +105,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/dailies/dailies_screen` | Today's quests (claim) and the 28-day calendar (`calendar_cell`), opened from the Home card; `open_day` draws and credits through `Dailies`. |
 | `scenes/update/update_popup` | "New version" panel of the test builds: download or later. |
 | `scenes/net/http_transport` | `HTTPRequest` calls for `core/net/`. |
-| `scenes/home/home_screen` | Home: one card per mode, "Play", settings panel with the audio switches; `home_backdrop` (idle battle of the team, seeded, display only) behind it and `afk_chest` (gains waiting). |
+| `scenes/home/home_screen` | Home: top bar (name, rank, XP, currencies), quests and settings buttons, "Play" naming the next level; settings panel with the audio switches; `home_backdrop` (idle battle of the team, seeded, display only) behind it and `afk_chest` (gains waiting). |
 | `scenes/story/dialogue_panel` | Story lines over the screen, one at a time, skippable; `main` plays them around campaign levels. |
 | `scenes/leaderboard/leaderboard_screen` | Top 100 and "my rank" per mode, from the Echo, Titan and Well tabs; reads through `ScoreService`. |
 | `scenes/profile/name_popup` | The player name: from the settings, and offered once after the first campaign win. |
@@ -117,7 +117,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/fight/fight_screen` | One fight end to end: `CombatEngine` on a C1 input → replay → result; replays the same input. `fight_demo` runs it with real data. |
 | `scenes/result/result_screen` | Victory, defeat or time up from the C1 `end` event, the gains (`reward_list`) or a defeat hint; next level, edit team, replay and home or map buttons. |
 | `scenes/style_guide/` | Preview of the visual style. |
-| `ui/components/` | `header_banner`, `label_value_row`, `wind_label`, `ui_icons`, `currency_chip`, `badge`, `section_header` (UI kit, `docs/UI.md`), `glossary` terms, `info_button`, `info_tooltip`, `glossary_row` (definitions on a tap), `nav_bar` (seven bottom icon tabs, locks and "!" badges), `mode_card`, `monster_portrait` (still portrait or silhouette), `long_press_button`, `number_format` (12.4k), `monster_placeholder` (shape + icon + colour, HP/energy bars), `monster_effects` (combat shader: flash, dissolve, pulse, Hollow), `element_badge`, `monster_sprites` (sprite strips → SpriteFrames, placeholder fallback). |
+| `ui/components/` | `header_banner`, `label_value_row`, `wind_label`, `ui_icons`, `currency_chip`, `badge`, `section_header` (UI kit, `docs/UI.md`), `glossary` terms, `info_button`, `info_tooltip`, `glossary_row` (definitions on a tap), `nav_bar` (seven bottom icon tabs, locks and "!" badges), `monster_portrait` (still portrait or silhouette), `long_press_button`, `number_format` (12.4k), `monster_placeholder` (shape + icon + colour, HP/energy bars), `monster_effects` (combat shader: flash, dissolve, pulse, Hollow), `element_badge`, `monster_sprites` (sprite strips → SpriteFrames, placeholder fallback). |
 | `ui/themes/` | Palette (`ui_palette.gd`) and the Godot theme built from it. |
 
 ## Tools (`tools/`, owner: quentin)

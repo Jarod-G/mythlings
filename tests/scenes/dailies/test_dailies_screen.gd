@@ -34,12 +34,7 @@ func _open(rank := 3, days := 0) -> void:
 
 
 func _tap_card() -> void:
-	var card: ModeCard = _main.get_home().get_card("quests")
-	var release := InputEventMouseButton.new()
-	release.button_index = MOUSE_BUTTON_LEFT
-	release.pressed = false
-	release.position = card.size / 2.0
-	card._gui_input(release)
+	_main.get_home().get_quests_button().pressed.emit()
 	_screen = _main.get_dailies_screen()
 	await wait_process_frames(2)
 
@@ -109,7 +104,7 @@ func test_no_popup() -> void:
 func test_locked_before_rank_3() -> void:
 	await _open(2)
 	assert_eq(_state.get_calendar()["days"], 0)
-	assert_string_contains(_main.get_home().get_card("quests").get_status(), "Rang de Conteur 3")
+	assert_string_contains(_main.get_home().get_quests_status(), "Rang de Conteur 3")
 	await _tap_card()
 	assert_false(_screen.visible)
 

@@ -37,10 +37,6 @@ func _tab(tab: String) -> Button:
 	return _main.get_nav_bar().get_tab_button(tab)
 
 
-func _card(mode: String) -> ModeCard:
-	return _main.get_home().get_card(mode)
-
-
 func _back() -> void:
 	_main.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 
@@ -60,26 +56,47 @@ func test_seven_tabs_at_the_bottom_adventure_raised_in_the_middle() -> void:
 	assert_gt(nav.get_global_rect().position.y, 640.0 * 0.8)
 
 
-func test_one_card_per_mode() -> void:
-	await _open()
-	var titles := []
-	for mode in HomeScreen.MODES:
-		titles.append(_card(mode).get_title())
-	assert_eq(titles, ["Campagne", "Expéditions", "Quêtes du jour", "Écho du jour", "Titan",
-			"Puits de l'Oubli"])
+func test_the_top_bar_shows_rank_xp_and_currencies() -> void:
+	await _open(4)
+	var home: HomeScreen = _main.get_home()
+	assert_eq(home.get_rank_text(), "Rang 4")
+	assert_eq(home.get_xp_bar().max_value,
+			float(Leveling.load_from(DataLoader.new()).rank_xp_to_next(4)))
+	_main.player.add_currency("gold", 1234, NOW)
+	_main.show_home()
+	for currency in HomeScreen.CURRENCIES:
+		assert_eq(home.get_chip(currency).get_amount_text(),
+				NumberFormat.compact(_main.player.get_currency(currency)), currency)
+	(home.get_chip("gold").get_meta(&"info") as Button).pressed.emit()
+	assert_true(InfoTooltip.close_open())
+
+
+func test_play_names_the_next_level_and_opens_it() -> void:
+	await _open(1, 0, ["ember_fox"])
+	var home: HomeScreen = _main.get_home()
+	assert_eq(home.get_play_button().text, "Jouer\nDunes d'Ambre · Niv. 1")
+	assert_eq(home.get_stars_text(), "Étoiles : 0 / 60")
+	_main.player.record_level_stars("dunes_01", 2, NOW)
+	_main.show_home()
+	assert_string_ends_with(home.get_play_button().text, "Niv. 2")
+	assert_eq(home.get_stars_text(), "Étoiles : 2 / 60")
+	home.get_play_button().pressed.emit()
+	assert_true(_main.get_campaign().visible)
+	assert_true(_main.get_campaign().get_level_panel().visible)
 
 
 func test_a_new_player_sees_what_is_locked_and_why() -> void:
 	await _open()
-	assert_false(_card("campaign").is_locked())
-	assert_false(_card("expeditions").is_locked())
-	var conditions := {"quests": "Rang de Conteur 3", "well": "Rang de Conteur 5",
-			"echo": "Rang de Conteur 10", "titan": "Après le chapitre 1"}
-	for mode: String in conditions:
-		assert_true(_card(mode).is_locked(), mode)
-		assert_eq(_card(mode).get_status(), "Verrouillé\n" + conditions[mode], mode)
+	var home: HomeScreen = _main.get_home()
+	assert_eq(home.get_quests_status(), "Rang de Conteur 3 : 1/3")
+	assert_true(home.get_quests_button().disabled)
+	watch_signals(home)
+	home.get_quests_button().pressed.emit()
+	assert_signal_not_emitted(home, "quests_requested")
+	var conditions := {"well": "Rang de Conteur 5 : 1/5", "echo": "Rang de Conteur 10 : 1/10",
+			"titan": "Après le chapitre 1 : 0/1"}
 	var nav: NavBar = _main.get_nav_bar()
-	for tab: String in ["well", "echo", "titan"]:
+	for tab: String in conditions:
 		assert_true(nav.is_locked(tab), tab)
 		assert_eq(_tab(tab).icon, UiIcons.texture("lock", 24), tab)
 		_tab(tab).pressed.emit()
@@ -106,7 +123,7 @@ func test_unlocked_tabs_lose_their_condition() -> void:
 	assert_false(nav.is_locked("well"))
 	assert_false(nav.is_locked("echo"))
 	assert_true(nav.is_locked("titan"))
-	assert_false(_card("echo").is_locked())
+	assert_false(_main.get_home().get_quests_button().disabled)
 	assert_true(nav.has_badge("echo"), "attempts left")
 	_tab("echo").pressed.emit()
 	assert_eq(nav.get_current(), "echo")
@@ -195,7 +212,8 @@ func test_targets_are_big_apart_and_on_screen() -> void:
 	await _open()
 	var home: HomeScreen = _main.get_home()
 	var rects: Array[Rect2] = [home.get_play_button().get_global_rect(),
-			home.get_settings_button().get_global_rect()]
+			home.get_settings_button().get_global_rect(),
+			home.get_quests_button().get_global_rect(), home.get_chest().get_global_rect()]
 	for tab in NavBar.TABS:
 		rects.append(_tab(tab).get_global_rect())
 	var screen := Rect2(_main.global_position, Vector2(360, 640))
@@ -205,23 +223,17 @@ func test_targets_are_big_apart_and_on_screen() -> void:
 		assert_gte(rects[i].size.y, 48.0, "target %d" % i)
 		assert_true(screen.encloses(rects[i]), "target %d on screen" % i)
 		for j in range(i + 1, rects.size()):
-			var margin := 0.0 if i >= 2 else 7.9
+			var margin := 0.0 if i >= 4 else 7.9
 			assert_false(rects[i].grow(margin).intersects(rects[j]), "targets %d and %d" % [i, j])
-	for mode in HomeScreen.MODES:
-		var card := _card(mode).get_global_rect()
-		assert_true(screen.encloses(card), mode)
-		assert_false(card.intersects(home.get_play_button().get_global_rect()), mode)
 	assert_gt(home.get_play_button().get_global_rect().position.y, screen.position.y + 640.0 * 0.7)
 
 
 func test_the_screens_follow_the_data() -> void:
 	await _open(1)
 	var rows := DataLoader.new().load_table("mode_unlocks")
-	rows["well"]["rank"] = 7
 	rows["quests"]["rank"] = 0
 	var rules := UnlockRules.new(DataLoader.new(), rows)
 	var home: HomeScreen = _main.get_home()
 	home.setup(rules)
 	home.show_progress(1, 0)
-	assert_eq(_card("well").get_status(), "Verrouillé\nRang de Conteur 7")
-	assert_false(_card("quests").is_locked())
+	assert_false(home.get_quests_button().disabled)

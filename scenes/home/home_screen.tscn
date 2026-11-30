@@ -12,45 +12,13 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_home")
 
-[node name="Title" type="Label" parent="."]
-layout_mode = 0
-offset_left = 16.0
-offset_top = 16.0
-offset_right = 216.0
-offset_bottom = 64.0
-theme_type_variation = &"TitleLabel"
-text = "Mythlings"
-vertical_alignment = 1
-
 [node name="SettingsButton" type="Button" parent="."]
 unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -128.0
-offset_top = 16.0
-offset_right = -16.0
-offset_bottom = 64.0
-grow_horizontal = 0
-
-[node name="Cards" type="GridContainer" parent="."]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_left = 16.0
-offset_top = 88.0
-offset_right = -16.0
-offset_bottom = 384.0
-grow_horizontal = 2
-theme_override_constants/h_separation = 8
-theme_override_constants/v_separation = 8
-columns = 2
+layout_mode = 0
 
 [node name="PlayButton" type="Button" parent="."]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(200, 56)
+custom_minimum_size = Vector2(200, 64)
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5
@@ -58,7 +26,7 @@ anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -100.0
-offset_top = -72.0
+offset_top = -80.0
 offset_right = 100.0
 offset_bottom = -16.0
 grow_horizontal = 2
