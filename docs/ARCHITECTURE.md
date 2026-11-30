@@ -107,7 +107,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/main` | Root screen: opens the save, offers expedition gains, navigation bar tabs, then home → campaign map → placement → fight → result, Android back / Esc. |
 | `scenes/expeditions/expedition_popup` | "Welcome back" panel: the expedition gains and the collect button. |
 | `scenes/grimoire/grimoire_screen` | Grimoire tab: every monster in a grid (silhouettes if not owned); `monster_sheet` is one monster: header (arrows, recap) and the tabs stats, skills, upgrades, story. |
-| `scenes/team/team_screen` | Team tab: the 2x3 grid (two taps or a drag), team power and synergies, then sortable monster cards with an upgrade "!"; a card opens `team_panel` (stats, equip, sheet). `team_picks` builds the array for `PlayerState.set_team`. |
+| `scenes/team/team_screen` | Team tab: the 2x3 grid (two taps or a drag), team power and synergies, then sortable monster cards with an upgrade "!"; a card opens `team_panel` (stats, equip, sheet). `drag_preview` follows the finger. `team_picks` builds the array for `PlayerState.set_team`. |
 | `scenes/monster/monster_screen` | Progression of an owned monster (level, awakening), embedded in the sheet's upgrade tab; `relic_panel` and `talent_panel` open over it. All three extend `progression_panel`; every action is a `PlayerState` call. |
 | `scenes/campaign/campaign_screen` | Campaign map, opened by "Play": regions, `level_path` of `level_cell` nodes (stars, locks) over the region ground, `level_panel` (captures, sweep, fight). Fights go through `Campaign`. |
 | `scenes/well/well_screen` | Well tab: the 50 floors on one vertical path (`well_step`), Guardian rewards; the current floor goes to placement and `Well.fight`. |

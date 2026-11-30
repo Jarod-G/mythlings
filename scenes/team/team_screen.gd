@@ -46,6 +46,8 @@ var _synergy_button := Button.new()
 var _details := VBoxContainer.new()
 ## When the card under the finger was pressed.
 var _pressed_at := 0
+## The cell a dragged monster would drop on, NO_CELL outside a drag.
+var _drop_target := NO_CELL
 
 @onready var _title: Label = %Title
 @onready var _count: Label = %Count
@@ -60,6 +62,7 @@ func _ready() -> void:
 	ScreenTemplate.apply(_title.get_parent(), _title)
 	_list.columns = COLUMNS
 	_build_stage()
+	set_process(false)
 	_build_choices()
 	_synergies.theme_type_variation = &"SmallLabel"
 	_synergies.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -336,6 +339,7 @@ func _build_stage() -> void:
 			cell.pressed.connect(tap_cell.bind(Vector2i(row, col)))
 			cell.set_drag_forwarding(_get_cell_drag.bind(Vector2i(row, col)),
 					_can_drop_on_cell, _drop_on_cell.bind(Vector2i(row, col)))
+			cell.draw.connect(_draw_drop_target.bind(Vector2i(row, col)))
 			line.add_child(cell)
 			_cells[Vector2i(row, col)] = cell
 	_body.add_child(stage)
@@ -526,12 +530,59 @@ func _get_cell_drag(_at: Vector2, cell: Vector2i) -> Variant:
 	return data
 
 
-## The monster follows the finger.
+## The monster follows the finger, above it, and the cell under the finger lights up.
 func _show_drag(monster_id: String) -> void:
-	var portrait := MonsterPortrait.new()
-	portrait.size = MonsterPortrait.LARGE
-	portrait.show_monster(monster_id, _catalog.get_def(monster_id).element, true)
-	set_drag_preview(portrait)
+	set_drag_preview(DragPreview.new(monster_id, _catalog.get_def(monster_id).element))
+	set_process(true)
+
+
+func _process(_delta: float) -> void:
+	highlight_drop_at(get_global_mouse_position())
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_DRAG_END and is_node_ready():
+		set_process(false)
+		_set_drop_target(NO_CELL)
+
+
+## The cell of the lineup under the global point `at`, NO_CELL if none.
+func cell_at(at: Vector2) -> Vector2i:
+	for cell: Vector2i in _cells:
+		if (_cells[cell] as Button).get_global_rect().has_point(at):
+			return cell
+	return NO_CELL
+
+
+## Lights up the cell a drop at `at` would go to.
+func highlight_drop_at(at: Vector2) -> void:
+	_set_drop_target(cell_at(at))
+
+
+func get_drop_target() -> Vector2i:
+	return _drop_target
+
+
+func _set_drop_target(cell: Vector2i) -> void:
+	if cell == _drop_target:
+		return
+	var old := _drop_target
+	_drop_target = cell
+	for changed: Vector2i in [old, cell]:
+		if _cells.has(changed):
+			_cells[changed].queue_redraw()
+
+
+func _draw_drop_target(cell: Vector2i) -> void:
+	if cell != _drop_target:
+		return
+	var frame := StyleBoxFlat.new()
+	frame.bg_color = Color(UiPalette.GOLD, 0.2)
+	frame.border_color = UiPalette.GOLD
+	frame.set_border_width_all(UiThemeBuilder.BORDER + 1)
+	frame.set_corner_radius_all(UiThemeBuilder.RADIUS)
+	var button: Button = _cells[cell]
+	button.draw_style_box(frame, Rect2(Vector2.ZERO, button.size))
 
 
 func _can_drop_on_cell(_at: Vector2, data: Variant) -> bool:

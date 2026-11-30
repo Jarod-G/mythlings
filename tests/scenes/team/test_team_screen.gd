@@ -259,6 +259,31 @@ func test_details_open_the_sheet_and_back_returns_to_the_team() -> void:
 	assert_false(_main.get_grimoire().visible)
 
 
+func test_the_dragged_monster_shows_above_the_finger() -> void:
+	var preview := DragPreview.new("ember_fox", "flame")
+	add_child_autofree(preview)
+	var picture := preview.portrait
+	assert_eq(picture.size, DragPreview.SIZE)
+	assert_eq(picture.position, Vector2(-picture.size.x / 2.0, -picture.size.y - DragPreview.GAP))
+	assert_lte(picture.position.y + picture.size.y, -16.0, "never under the finger")
+	assert_lt(picture.modulate.a, 1.0)
+
+
+func test_the_cell_under_the_finger_is_the_drop_target() -> void:
+	await _open(OWNED, [{"monster_id": "ember_fox", "row": 0, "col": 0}])
+	await wait_process_frames(2)
+	var cell := Vector2i(1, 1)
+	var point := _screen.get_cell(cell).get_global_rect().get_center()
+	assert_eq(_screen.cell_at(point), cell)
+	_screen.highlight_drop_at(point)
+	assert_eq(_screen.get_drop_target(), cell)
+	_screen.highlight_drop_at(Vector2(-10, -10))
+	assert_eq(_screen.get_drop_target(), TeamScreen.NO_CELL)
+	_screen.highlight_drop_at(point)
+	_screen.notification(Node.NOTIFICATION_DRAG_END)
+	assert_eq(_screen.get_drop_target(), TeamScreen.NO_CELL, "gone with the drag")
+
+
 func test_drags_place_swap_replace_and_bench() -> void:
 	await _open(OWNED, [{"monster_id": "ember_fox", "row": 0, "col": 0}])
 	_screen.drop_on_cell(Vector2i(1, 1), _screen.card_drag("tide_sprite"))
