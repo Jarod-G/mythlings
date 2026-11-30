@@ -8,6 +8,8 @@ extends Control
 signal fight_requested(boss: String)
 ## The player wants to see the leaderboards.
 signal leaderboard_requested
+## The player goes back to the Boss hub.
+signal back_requested
 
 const ECHO := "echo"
 const TITAN := "titan"
@@ -26,6 +28,7 @@ var _claiming := false
 ## The boss shown.
 var _shown := ECHO
 var _rewards := PackedStringArray()
+var _back := Button.new()
 
 @onready var _title: Label = %Title
 @onready var _hint: Label = %Hint
@@ -44,12 +47,15 @@ func _ready() -> void:
 		var card := BossCard.new()
 		_cards[boss] = card
 		%Rewards.add_sibling(card)
-		# The fight button stays in sight under the scrolling card.
+		# The fight button stays in sight under the scrolling card, last of the screen.
 		var below: Node = ranking.get_parent()
 		_buttons[boss].reparent(below)
 		below.move_child(_buttons[boss], ranking.get_index())
 		var button: Button = _buttons[boss]
 		button.pressed.connect(func() -> void: fight_requested.emit(boss))
+	_back.pressed.connect(func() -> void: back_requested.emit())
+	ScreenTemplate.apply(_title.get_parent(), _title, _back)
+	ScreenTemplate.pin_primary(_title.get_parent().get_parent(), _buttons.values())
 	%EchoInfo.queue_free()
 	%TitanInfo.queue_free()
 	show_boss(_shown)
@@ -165,6 +171,10 @@ func get_affix_text() -> String:
 
 func get_fight_button(boss: String) -> Button:
 	return _buttons[boss]
+
+
+func get_back_button() -> Button:
+	return _back
 
 
 func get_leaderboard_button() -> Button:

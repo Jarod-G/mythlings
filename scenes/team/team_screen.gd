@@ -14,7 +14,8 @@ const COLUMNS := 4
 ## A card is held this long before a drag takes it: a quicker swipe scrolls the list.
 const CARD_HOLD_MSEC := 250
 const NO_CELL := Vector2i(-1, -1)
-const CARD_SIZE := Vector2(80, 128)
+## Four columns and the scroll bar fit between the screen margins.
+const CARD_SIZE := Vector2(78, 128)
 const CELL_SIZE := Vector2(104, 64)
 const SORTS: Array[String] = ["level", "power", "element", "role"]
 
@@ -56,6 +57,7 @@ var _pressed_at := 0
 
 func _ready() -> void:
 	_title.text = tr("ui.nav.team")
+	ScreenTemplate.apply(_title.get_parent(), _title)
 	_list.columns = COLUMNS
 	_build_stage()
 	_build_choices()

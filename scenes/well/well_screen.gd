@@ -37,6 +37,7 @@ func _ready() -> void:
 	%LeaderboardButton.pressed.connect(func() -> void: leaderboard_requested.emit())
 	%LeaderboardButton.size_flags_horizontal = SIZE_SHRINK_CENTER
 	_fight_button.pressed.connect(func() -> void: fight_requested.emit())
+	ScreenTemplate.apply(_title.get_parent(), _title)
 
 
 ## Call once, in the tree.

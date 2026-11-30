@@ -46,7 +46,8 @@ func _ready() -> void:
 	color = DIM
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	var panel := PanelContainer.new()
-	panel.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, 12)
+	panel.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE,
+			int(ScreenTemplate.MARGIN))
 	add_child(panel)
 	var layout := VBoxContainer.new()
 	layout.add_theme_constant_override("separation", 8)
@@ -69,11 +70,8 @@ func _ready() -> void:
 		chapters.add_child(button)
 		_chapter_buttons[chapter] = button
 	_build_page(layout)
-	_back.theme_type_variation = &"PrimaryButton"
-	_back.custom_minimum_size = Vector2(200, 48)
-	_back.size_flags_horizontal = SIZE_SHRINK_CENTER
 	_back.pressed.connect(go_back)
-	layout.add_child(_back)
+	ScreenTemplate.add_header(layout, _banner, _back)
 
 
 ## Call once, in the tree.
@@ -189,7 +187,6 @@ func _build_page(layout: VBoxContainer) -> void:
 func _show_list() -> void:
 	_chapter = ""
 	_banner.set_title(tr("ui.book.title"))
-	_back.text = tr("ui.home.close")
 	_list.show()
 	_page.hide()
 	_turn.hide()
@@ -204,7 +201,6 @@ func _show_chapter(chapter: String) -> void:
 	_pages = _book.pages(chapter, _state)
 	_index = 0
 	_banner.set_title(tr("book.%s.title" % chapter))
-	_back.text = tr("ui.home.close" if _direct else "ui.book.chapters")
 	_list.hide()
 	_page.show()
 	_turn.show()

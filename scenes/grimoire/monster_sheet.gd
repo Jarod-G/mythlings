@@ -263,23 +263,16 @@ func close_recap() -> bool:
 
 ## Back at the top left, the name, the recap at the top right.
 func _build_title(layout: VBoxContainer) -> void:
-	var line := HBoxContainer.new()
-	layout.add_child(line)
-	_close_button.text = "×"
-	_close_button.tooltip_text = tr("ui.grimoire.close")
-	_close_button.custom_minimum_size = BUTTON
-	_close_button.pressed.connect(hide)
-	line.add_child(_close_button)
 	_name.theme_type_variation = &"SectionLabel"
-	_name.size_flags_horizontal = SIZE_EXPAND_FILL
-	_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	line.add_child(_name)
 	_info_button.text = "i"
 	_info_button.theme_type_variation = &"RoundButton"
 	_info_button.custom_minimum_size = BUTTON
 	_info_button.pressed.connect(func() -> void: _recap.show())
-	line.add_child(_info_button)
+	ScreenTemplate.add_header(layout, _name, _close_button, _info_button)
+	# A sheet closes rather than goes back.
+	_close_button.pressed.connect(hide)
+	_close_button.text = "×"
+	_close_button.tooltip_text = tr("ui.grimoire.close")
 
 
 ## The arrows around the framed sprite, then the icons, the traits and the progress.

@@ -7,10 +7,9 @@ extends Control
 ## The player wants the screen of `boss` (BossScreen.ECHO or TITAN).
 signal boss_requested(boss: String)
 
-const CARD_HEIGHT := 240
+const CARD_HEIGHT := 236
 ## Smaller than the screen title, so that a whole card fits.
 const CARD_TITLE_SIZE := 22
-const MARGIN := 16.0
 const BADGE_SIZE := 24.0
 
 ## Current Unix time in seconds, given by the owner.
@@ -29,14 +28,9 @@ var _badges := {}  # boss -> Badge
 func _init() -> void:
 	set_anchors_preset(PRESET_FULL_RECT)
 	var layout := VBoxContainer.new()
-	layout.set_anchors_preset(PRESET_FULL_RECT)
-	layout.offset_left = MARGIN
-	layout.offset_right = -MARGIN
-	layout.offset_top = 8.0
-	layout.add_theme_constant_override("separation", 8)
 	add_child(layout)
 	var title := _label(&"TitleLabel", "ui.nav.boss")
-	layout.add_child(title)
+	ScreenTemplate.apply(layout, title)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = SIZE_EXPAND_FILL
@@ -113,8 +107,8 @@ func _build_card(boss: String) -> Button:
 	var box := VBoxContainer.new()
 	box.mouse_filter = MOUSE_FILTER_IGNORE
 	box.set_anchors_preset(PRESET_FULL_RECT)
-	box.offset_top = 4.0
-	box.offset_bottom = -8.0
+	box.offset_top = 2.0
+	box.offset_bottom = -4.0
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_theme_constant_override("separation", 0)
 	card.add_child(box)

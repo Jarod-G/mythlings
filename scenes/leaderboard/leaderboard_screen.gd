@@ -29,8 +29,8 @@ var _buttons := {}  # mode -> Button
 
 func _ready() -> void:
 	_title.text = tr("ui.leaderboard.title")
-	_back_button.text = tr("ui.campaign.back")
 	_back_button.pressed.connect(func() -> void: back_requested.emit())
+	ScreenTemplate.apply(_title.get_parent(), _title, _back_button)
 	var group := ButtonGroup.new()
 	for mode in MODES:
 		var button := Button.new()
