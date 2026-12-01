@@ -1,13 +1,14 @@
 class_name NavBar
 extends Control
-## Bottom navigation bar (E7-2, E10-8, E11-1): five square icon buttons, the adventure one (home) raised,
-## the middle, the current one pressed in with its name under it. A locked tab shows a padlock and
-## tells its condition on a tap; a red "!" marks something waiting. Display only.
+## Bottom navigation bar (E7-2, E10-8, E11-9): five square icon buttons, the adventure one (home) raised,
+## the middle, the current one pressed in with its name under it; a red "!" marks something waiting.
+## Every tab is always open: locked content says so inside it. Display only.
 
 signal tab_selected(tab: String)
 
-const TABS: Array[String] = ["team", "grimoire", "home", "well", "boss"]
-const ICONS := {"team": "nav_team", "grimoire": "nav_grimoire", "home": "nav_adventure", "well": "mode_well", "boss": "mode_titan"}
+const TABS: Array[String] = ["team", "grimoire", "home", "events", "shop"]
+const ICONS := {"team": "nav_team", "grimoire": "nav_grimoire", "home": "nav_adventure",
+		"events": "nav_events", "shop": "nav_shop"}
 const CENTRE := "home"
 const TAB_SIZE := Vector2(48, 56)
 const CENTRE_SIZE := Vector2(56, 64)
@@ -15,12 +16,10 @@ const CENTRE_ICON_WIDTH := 48
 const SPACING := 2
 const CAPTION_HEIGHT := 16.0
 const BADGE_SIZE := 24.0
-const LOCKED_ICON_ALPHA := 0.7
 const NOTICE_SECONDS := 2.5
 
 var _buttons := {}  # tab -> Button
 var _badges := {}  # tab -> Badge
-var _conditions := {}  # locked tab -> condition
 var _current := ""
 var _row := HBoxContainer.new()
 var _caption := Label.new()
@@ -55,29 +54,8 @@ func _init() -> void:
 	resized.connect(_place_notice)
 
 
-## `condition` is the text told on a tap on a locked tab; empty to unlock it.
-func set_lock(tab: String, condition: String) -> void:
-	var button: Button = _buttons[tab]
-	if condition.is_empty():
-		_conditions.erase(tab)
-	else:
-		_conditions[tab] = condition
-		_badges[tab].hide()
-	button.icon = UiIcons.texture("lock" if is_locked(tab) else ICONS[tab], 24)
-	button.self_modulate.a = LOCKED_ICON_ALPHA if is_locked(tab) else 1.0
-
-
-func is_locked(tab: String) -> bool:
-	return _conditions.has(tab)
-
-
-func get_condition(tab: String) -> String:
-	return _conditions.get(tab, "")
-
-
-## A locked tab never has a badge.
 func set_badge(tab: String, shown: bool) -> void:
-	_badges[tab].visible = shown and not is_locked(tab)
+	_badges[tab].visible = shown
 
 
 func has_badge(tab: String) -> bool:
@@ -148,10 +126,7 @@ func _add_tab(tab: String) -> void:
 ## The owner decides the current tab: a tap alone changes nothing.
 func _on_pressed(tab: String) -> void:
 	_press_current()
-	if is_locked(tab):
-		show_notice(_conditions[tab])
-	else:
-		tab_selected.emit(tab)
+	tab_selected.emit(tab)
 
 
 func _press_current() -> void:

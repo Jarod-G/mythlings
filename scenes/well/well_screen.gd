@@ -6,6 +6,8 @@ extends Control
 
 ## The player wants to place the team for the current floor.
 signal fight_requested
+## "Back": to the Événements tab.
+signal back_requested
 ## The player wants to see the leaderboards.
 signal leaderboard_requested
 
@@ -19,6 +21,7 @@ var rank_source: Callable = func() -> int: return 0
 var _well: Well
 var _state: PlayerState
 var _wind := Label.new()
+var _back := Button.new()
 var _steps: Array[WellStep] = []  # index = floor - 1
 
 @onready var _title: Label = %Title
@@ -37,7 +40,8 @@ func _ready() -> void:
 	%LeaderboardButton.pressed.connect(func() -> void: leaderboard_requested.emit())
 	%LeaderboardButton.size_flags_horizontal = SIZE_SHRINK_CENTER
 	_fight_button.pressed.connect(func() -> void: fight_requested.emit())
-	ScreenTemplate.apply(_title.get_parent(), _title)
+	_back.pressed.connect(func() -> void: back_requested.emit())
+	ScreenTemplate.apply(_title.get_parent(), _title, _back)
 
 
 ## Call once, in the tree.
@@ -110,6 +114,10 @@ func get_wind_text() -> String:
 
 func get_hint_text() -> String:
 	return _hint.text
+
+
+func get_back_button() -> Button:
+	return _back
 
 
 func get_leaderboard_button() -> Button:

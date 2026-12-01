@@ -44,8 +44,8 @@ func _back() -> void:
 func test_five_tabs_at_the_bottom_adventure_raised_in_the_middle() -> void:
 	await _open()
 	var nav: NavBar = _main.get_nav_bar()
-	assert_eq(NavBar.TABS, ["team", "grimoire", "home", "well",
-			"boss"] as Array[String])
+	assert_eq(NavBar.TABS, ["team", "grimoire", "home", "events",
+			"shop"] as Array[String])
 	for tab in NavBar.TABS:
 		assert_not_null(_tab(tab).icon, tab)
 		if tab != "home":
@@ -103,17 +103,15 @@ func test_a_new_player_sees_what_is_locked_and_why() -> void:
 	home.get_quests_button().pressed.emit()
 	assert_eq(home.get_notice_text(), "Rang de Conteur 3 : 1/3")
 	assert_signal_not_emitted(home, "quests_requested")
-	var conditions := {"well": "Rang de Conteur 5 : 1/5",
-			"boss": "Écho : Rang de Conteur 10 : 1/10\nTitan : Après le chapitre 1 : 0/1"}
-	var nav: NavBar = _main.get_nav_bar()
-	for tab: String in conditions:
-		assert_true(nav.is_locked(tab), tab)
-		assert_eq(_tab(tab).icon, UiIcons.texture("lock", 24), tab)
-		_tab(tab).pressed.emit()
-		assert_eq(nav.get_notice_text(), conditions[tab], tab)
-		assert_true(_main.is_home_shown(), tab)
-		assert_eq(nav.get_current(), "home", tab)
-		assert_false(nav.has_badge(tab), tab)
+	# Both tabs open all the same (E11-9): locked content says its condition inside.
+	_tab("events").pressed.emit()
+	assert_eq(_main.get_nav_bar().get_current(), "events")
+	assert_string_contains(_main.get_boss_hub().get_well_text(), "Rang de Conteur 5 : 1/5")
+	assert_false(_main.get_nav_bar().has_badge("events"))
+	_tab("shop").pressed.emit()
+	assert_eq(_main.get_nav_bar().get_caption(), "Marché")
+	assert_string_contains(_main.get_market().get_text(), "Bientôt")
+	assert_false(_main.get_nav_bar().has_badge("shop"))
 
 
 ## The thresholds of the GDD, read by the screens from data/.
@@ -127,23 +125,20 @@ func test_modes_open_with_progress() -> void:
 					"%s at rank %d, chapter %d" % [mode, case[0], case[1]])
 
 
-func test_unlocked_tabs_lose_their_condition() -> void:
+func test_unlocked_events_show_in_their_tab() -> void:
 	await _open(10)
 	var nav: NavBar = _main.get_nav_bar()
-	assert_false(nav.is_locked("well"))
-	assert_false(nav.is_locked("boss"))
 	assert_eq(_main.get_home().get_quests_status(), "")
-	assert_true(nav.has_badge("boss"), "attempts left")
-	_tab("boss").pressed.emit()
-	assert_eq(nav.get_current(), "boss")
-	assert_eq(nav.get_caption(), "Boss")
-	assert_eq(nav.get_notice_text(), "")
+	assert_true(nav.has_badge("events"), "attempts left")
+	_tab("events").pressed.emit()
+	assert_eq(nav.get_current(), "events")
+	assert_eq(nav.get_caption(), "Événements")
+	assert_false(_main.get_boss_hub().get_well_card().disabled)
 
 
 func test_the_titan_opens_on_its_own() -> void:
 	await _open(1, 1)
-	assert_false(_main.get_nav_bar().is_locked("boss"))
-	_tab("boss").pressed.emit()
+	_tab("events").pressed.emit()
 	_main.get_boss_hub().get_card("titan").pressed.emit()
 	assert_eq(_main.get_boss().get_boss_shown(), "titan")
 	assert_false(_main.get_boss().get_fight_button("echo").visible)

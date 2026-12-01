@@ -31,7 +31,7 @@ func _open(cleared := 0, level := 30, team_size := 5, rank := 5) -> void:
 	add_child_autofree(frame)
 	frame.add_child(_main)
 	await wait_process_frames(2)
-	_main.get_nav_bar().get_tab_button("well").pressed.emit()
+	_main.show_tab("well")
 	_screen = _main.get_well()
 	await wait_process_frames(4)
 
@@ -78,10 +78,10 @@ func test_guardians_show_their_rewards() -> void:
 
 func test_locked_before_rank_5_with_the_condition() -> void:
 	await _open(0, 30, 5, 4)
-	var tab: Button = _main.get_nav_bar().get_tab_button("well")
-	tab.pressed.emit()
-	assert_true(_main.get_nav_bar().is_locked("well"))
-	assert_string_contains(_main.get_nav_bar().get_notice_text(), "Rang de Conteur 5")
+	_main.show_tab("events")
+	var hub: BossHub = _main.get_boss_hub()
+	assert_true(hub.get_well_card().disabled)
+	assert_string_contains(hub.get_well_text(), "Rang de Conteur 5")
 
 
 func test_an_incomplete_team_cannot_start() -> void:
@@ -182,4 +182,6 @@ func test_back_goes_up_one_screen() -> void:
 	assert_true(_screen.visible)
 	_back()
 	assert_false(_screen.visible)
+	assert_eq(_main.get_nav_bar().get_current(), "events")
+	_back()
 	assert_true(_main.is_home_shown())

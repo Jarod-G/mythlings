@@ -11,7 +11,7 @@ const IDS: Array[String] = [
 	"currency_gold", "currency_essences", "currency_scales", "currency_mist_shards",
 	"currency_awakening_shards", "currency_fragments",
 	"mode_campaign", "mode_well", "mode_echo", "mode_titan", "mode_expeditions", "mode_quests",
-	"nav_team", "nav_grimoire", "nav_adventure", "nav_home",
+	"nav_team", "nav_grimoire", "nav_adventure", "nav_home", "nav_events", "nav_shop",
 	"menu_settings", "menu_edit", "menu_ranking", "menu_pause",
 	"skill_passive", "skill_ultimate", "skill_attack",
 	"result_replay",
