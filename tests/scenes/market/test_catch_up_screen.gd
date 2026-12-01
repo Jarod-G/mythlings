@@ -13,7 +13,7 @@ var _shop: Shop
 func _open(scales := 500) -> void:
 	var data := PlayerState.new_game(NOW).to_dict()
 	data["currencies"]["scales"] = scales
-	data["monsters"]["ember_fox"] = {"level": 1, "xp": 0, "stars": 0, "relics": [null, null],
+	data["monsters"]["ember_fox"] = {"level": 1, "stars": 0, "relics": [null, null],
 			"talents": [null, null, null], "obtained_at": NOW}
 	_state = PlayerState.from_dict(data)
 	_shop = Shop.load_from(DataLoader.new())

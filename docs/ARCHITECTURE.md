@@ -90,7 +90,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `talents.csv`, `talent_tiers.csv` | Talent options per role and tier; unlock level and essence cost of each tier. |
 | `economy.csv` | Currencies and economy values. |
 | `events.csv` | The cards of the Événements tab in order: screen, unlock mode, renewal. |
-| `shop.csv` | The catch-up shop packs: kind (fragments, essences, gold, xp), amount, price in Scales, weekly limit. |
+| `shop.csv` | The catch-up shop packs: kind (fragments, essences, gold, souls), amount, price in Scales, weekly limit. |
 | `shops.csv` | The cards of the Marché tab in order: screen, currency. |
 | `mode_unlocks.csv` | Storyteller Rank and campaign chapter needed by each mode. |
 | `catchup_wind.csv` | Wind of the Ancients multipliers by rank gap. |

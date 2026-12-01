@@ -1,12 +1,12 @@
 class_name Shop
 extends RefCounted
-## The catch-up shop (E13-7, GDD §6): Scales buy fragments, essences, gold and XP from `shop.csv`,
+## The catch-up shop (E13-7, GDD §6): Scales buy fragments, essences, gold and Souls from `shop.csv`,
 ## each pack with a limit per ISO week (the Titan's week, reset Monday 04:00 Paris). The purchase
 ## is one change of the state: the price, the goods and the count.
 
-const KINDS: Array[String] = ["fragments", "essences", "gold", "xp"]
+const KINDS: Array[String] = ["fragments", "essences", "gold", "souls"]
 ## Kinds that need a monster of the player.
-const MONSTER_KINDS: Array[String] = ["fragments", "xp"]
+const MONSTER_KINDS: Array[String] = ["fragments"]
 
 var _items: Array[Dictionary] = []
 
@@ -87,8 +87,8 @@ func _deliver(state: PlayerState, item: Dictionary, target: String, now: int) ->
 			state.add_essence(target, item["amount"], now)
 		"gold":
 			state.add_currency("gold", item["amount"], now)
-		"xp":
-			state.add_monster_xp(target, item["amount"], now)
+		"souls":
+			state.add_currency("souls", item["amount"], now)
 
 
 func _item(item_id: String) -> Dictionary:

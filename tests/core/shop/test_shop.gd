@@ -15,7 +15,7 @@ func before_each() -> void:
 	_shop = Shop.load_from(_loader)
 	var data := PlayerState.new_game(NOW).to_dict()
 	data["currencies"]["scales"] = 1000
-	data["monsters"]["ember_fox"] = {"level": 1, "xp": 0, "stars": 0, "relics": [null, null],
+	data["monsters"]["ember_fox"] = {"level": 1, "stars": 0, "relics": [null, null],
 			"talents": [null, null, null], "obtained_at": NOW}
 	_state = PlayerState.from_dict(data)
 
@@ -46,8 +46,8 @@ func test_each_kind_delivers_its_goods() -> void:
 	assert_eq(_state.get_essence("flame"), _item("essences_pack")["amount"])
 	_shop.buy(_state, "gold_pack", "", NOW)
 	assert_eq(_state.get_currency("gold"), _item("gold_pack")["amount"])
-	_shop.buy(_state, "xp_pack", "ember_fox", NOW)
-	assert_eq(_state.get_monster("ember_fox")["xp"], _item("xp_pack")["amount"])
+	_shop.buy(_state, "souls_pack", "", NOW)
+	assert_eq(_state.get_currency("souls"), _item("souls_pack")["amount"])
 
 
 func test_a_pack_sells_out_for_the_week_and_comes_back_on_monday() -> void:
@@ -65,7 +65,7 @@ func test_a_pack_sells_out_for_the_week_and_comes_back_on_monday() -> void:
 func test_what_cannot_be_paid_or_aimed_changes_nothing() -> void:
 	var before := _state.to_dict()
 	for attempt: Array in [["nothing", ""], ["fragments_pack", "tide_sprite"],
-			["fragments_pack", ""], ["essences_pack", "fire"], ["xp_pack", "tide_sprite"]]:
+			["fragments_pack", ""], ["essences_pack", "fire"]]:
 		assert_gt(_shop.buy(_state, attempt[0], attempt[1], NOW).size(), 0, str(attempt))
 	assert_eq(_state.to_dict(), before)
 	var poor := _state.to_dict()
@@ -77,7 +77,7 @@ func test_what_cannot_be_paid_or_aimed_changes_nothing() -> void:
 
 func test_the_target_each_pack_needs() -> void:
 	assert_eq(_shop.target_kind("fragments_pack"), "monster")
-	assert_eq(_shop.target_kind("xp_pack"), "monster")
+	assert_eq(_shop.target_kind("souls_pack"), "")
 	assert_eq(_shop.target_kind("essences_pack"), "element")
 	assert_eq(_shop.target_kind("gold_pack"), "")
 
