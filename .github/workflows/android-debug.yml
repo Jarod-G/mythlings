@@ -82,8 +82,8 @@ jobs:
           grep -qx "version/code=$CODE" export_presets.cfg
           grep -qx 'custom_features="test_build"' export_presets.cfg
           grep -qx 'gradle_build/use_gradle_build=true' export_presets.cfg
-          printf '{"code": %s, "name": "%s", "commit": "%s", "version_url": "%s"}\n' \
-            "$CODE" "$NAME" "$COMMIT" "$VERSION_URL" > build_info.json
+          printf '{"code": %s, "name": "%s", "commit": "%s", "version_url": "%s", "date": "%s"}\n' \
+            "$CODE" "$NAME" "$COMMIT" "$VERSION_URL" "$(date -u +%F)" > build_info.json
           cat build_info.json
 
       - name: Point the build at Supabase

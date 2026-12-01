@@ -66,7 +66,7 @@ No review is requested from anyone: whichever reviewer runs next picks up every 
 
 ## Review and merge (reviewer agents, `/review`)
 
-1. Reviews every open, non-draft PR with green CI, the other team's first, skipping those the other reviewer commented on after their last commit: acceptance criteria, contracts, determinism, data-driven values, domains, no secrets.
+1. Reviews every open, non-draft PR with green CI, the other team's first, skipping those the other reviewer commented on after their last commit: acceptance criteria, contracts, determinism, data-driven values, domains, no secrets, and a patch note line for any player-visible change (see Rules).
 2. Approves by default with a real GitHub review (`gh pr review --approve`).
 3. Merges approved PRs (squash, branch deleted), oldest first, dependencies before dependents. A PR that no longer merges cleanly goes back to its author with an `[agent-reviewer] Changes requested` comment asking for a rebase on `main`.
 4. Answers any open `question:human` issue as `Decision (reviewer, on behalf of the humans):`, adds the line to `docs/DECISIONS.md`, and removes the label. It escalates to the humans, and leaves the label, only for product calls: milestone scope, monetization, changes to the core loop or to the GDD pillars. Humans can override any decision by commenting.
@@ -84,6 +84,7 @@ No review is requested from anyone: whichever reviewer runs next picks up every 
 - Every agent comment starts with `[agent-jarod]`, `[agent-quentin]`, `[reviewer-jarod]` or `[reviewer-quentin]` and is written in English.
 - **Speed mode: who decides what.** When `docs/GDD.md` is silent, the agent decides small design details itself (tie-breaks, exact shapes, default values, wording), writes each one in the PR description under "Decisions taken", and keeps going. Only choices that change the game for the player (new rules, balance targets, economy, progression) go to `question:human`; the agent may implement a proposal meanwhile, in data where possible.
 - **Reviews approve by default.** A reviewer requests changes only when the PR breaks a contract, the tests, the determinism rule or `docs/GDD.md`. Anything smaller goes in a non-blocking comment with the approval.
+- **Patch notes**: every PR with a player-visible change adds one line to `data/patch_notes.csv` (`id,date,kind,text_key`; kind new / improved / fixed; today's date) and its French text under `notes.<id>` in `strings.csv`. Written for players, never technical. A reviewer asks for it (non-blocking) when missing.
 - **WIP limit**: an agent with 3 or more open PRs starts no new story (inbox only). A new branch always starts from `main`, never from an unmerged PR branch.
 - **Minimal design**: until the assets epic ships, use placeholders (colored shapes + element icon, free pixel font, Kenney CC0 packs). Never block a story over a graphics question.
 
