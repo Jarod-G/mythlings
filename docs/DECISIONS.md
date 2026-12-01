@@ -323,6 +323,13 @@ Human decision on #370 (rules 1 to 5 accepted, region pace set by the human; the
 | Flashes: the whole replay starts at most 3 in any second (changes within 20 ms count as one); beyond that a hit only shakes and attack, ultimate, heal and shield keep their move without brightening. The hit flash peaks at 65 % white. | #299 |
 | "Réduire les animations" also removes the particles, trails and darkening, and every brightening of a unit. | #299 |
 
+## Scrollbars and dropdowns
+
+| Decision | Source |
+| --- | --- |
+| Scrollbars are a 4 px gold-brown grabber without track, visible while the list moves, then gone after 0.6 s with a 0.3 s fade (at once with "reduce motion"). | #341 |
+| Dropdowns look like buttons; their list is a rounded panel with 48 px rows, the choice marked by a gold dot. The Grimoire filters no longer size to their longest choice. | #341 |
+
 ## Sideways lists
 
 | Decision | Source |

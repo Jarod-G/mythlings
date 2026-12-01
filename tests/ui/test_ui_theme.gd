@@ -98,6 +98,30 @@ func test_saved_theme_matches_the_builder() -> void:
 	assert_eq(saved_button.bg_color, built_button.bg_color)
 
 
+## E10-32: no default scrollbar or dropdown left.
+func test_scrollbars_are_thin_and_have_no_track() -> void:
+	var saved: Theme = load(THEME_PATH)
+	for type: String in ["VScrollBar", "HScrollBar"]:
+		assert_true(saved.get_stylebox("scroll", type) is StyleBoxEmpty, type)
+		var grabber := saved.get_stylebox("grabber", type) as StyleBoxFlat
+		assert_eq(grabber.bg_color, UiPalette.FRAME, type)
+		assert_eq(grabber.get_minimum_size(), Vector2.ONE * UiThemeBuilder.SCROLL_WIDTH, type)
+		assert_gt(grabber.corner_radius_top_left, 0, type)
+
+
+func test_dropdowns_are_chunky_with_tall_marked_rows() -> void:
+	var saved: Theme = load(THEME_PATH)
+	for state: String in ["normal", "hover", "pressed", "disabled"]:
+		assert_true(saved.has_stylebox(state, "OptionButton"), state)
+	var panel := saved.get_stylebox("panel", "PopupMenu") as StyleBoxFlat
+	assert_eq(panel.bg_color, UiPalette.PANEL)
+	assert_gt(panel.corner_radius_top_left, 0)
+	var line := saved.default_font.get_height(saved.default_font_size)
+	assert_gte(line + saved.get_constant("v_separation", "PopupMenu"),
+			float(UiThemeBuilder.MENU_ROW))
+	assert_eq(saved.get_icon("radio_checked", "PopupMenu"), UiIcons.texture("menu_mark_on"))
+
+
 func test_textures_use_nearest_filter_by_default() -> void:
 	assert_eq(
 		ProjectSettings.get_setting("rendering/textures/canvas_textures/default_texture_filter"),

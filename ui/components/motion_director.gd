@@ -2,7 +2,7 @@ class_name MotionDirector
 extends Node
 ## Gives every screen under a root its moves (E10-12), those built later included: buttons squash
 ## and bounce and their monsters hop, panels over a dim background pop in, badges wiggle when they
-## appear. Display only.
+## appear, scrollbars fade out. Display only.
 
 var _root: Node
 
@@ -29,6 +29,8 @@ func _attach(node: Node) -> void:
 		button.button_down.connect(Motion.press.bind(button))
 		button.button_up.connect(Motion.release.bind(button))
 		button.pressed.connect(_hop_monsters.bind(button))
+	elif node is ScrollContainer:
+		ScrollFade.attach(node)
 	elif node is Badge:
 		_on_shown(node, Motion.wiggle.bind(node))
 	elif node is PanelContainer and node.get_parent() is ColorRect:

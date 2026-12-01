@@ -34,6 +34,13 @@ const SMALL_TEXT_OUTLINE := 2
 const CONTENT_MARGIN_H := 12
 const CONTENT_MARGIN_V := 8
 const NAV_MARGIN_H := 2
+## Scrollbars: a thin grabber, no track.
+const SCROLL_WIDTH := 4
+## Dropdown rows are this tall at least (GDD §8: touch targets).
+const MENU_ROW := 48
+## What the body font takes of a row.
+const MENU_LINE := 20
+const MENU_MARK := "res://assets/sprites/ui/icons/menu_mark_%s_16.png"
 
 
 static func build() -> Theme:
@@ -46,6 +53,8 @@ static func build() -> Theme:
 	_add_panels(theme)
 	_add_bars(theme)
 	_add_kit(theme)
+	_add_scrollbars(theme)
+	_add_dropdowns(theme)
 	return theme
 
 
@@ -204,6 +213,50 @@ static func _flat(color: Color) -> StyleBoxFlat:
 	box.bg_color = color
 	box.set_corner_radius_all(4)
 	return box
+
+
+static func _add_scrollbars(theme: Theme) -> void:
+	for type: String in ["VScrollBar", "HScrollBar"]:
+		var track := StyleBoxEmpty.new()
+		# The track gives the bar its width.
+		if type == "VScrollBar":
+			track.content_margin_left = SCROLL_WIDTH / 2.0
+			track.content_margin_right = SCROLL_WIDTH / 2.0
+		else:
+			track.content_margin_top = SCROLL_WIDTH / 2.0
+			track.content_margin_bottom = SCROLL_WIDTH / 2.0
+		theme.set_stylebox("scroll", type, track)
+		theme.set_stylebox("scroll_focus", type, track)
+		for state: Array in [["grabber", UiPalette.FRAME], ["grabber_highlight", UiPalette.GOLD],
+				["grabber_pressed", UiPalette.GOLD]]:
+			var grabber := StyleBoxFlat.new()
+			grabber.bg_color = state[1]
+			grabber.set_corner_radius_all(roundi(SCROLL_WIDTH / 2.0))
+			# The margins give the bar its width.
+			grabber.set_content_margin_all(SCROLL_WIDTH / 2.0)
+			theme.set_stylebox(state[0], type, grabber)
+
+
+## An `OptionButton` is a chunky button; its list a rounded panel with tall rows, the choice marked
+## by a gold dot.
+static func _add_dropdowns(theme: Theme) -> void:
+	_style_button(theme, "OptionButton", UiPalette.PANEL_LIGHT, UiPalette.TEXT)
+	_add_gold_trim(theme, "OptionButton")
+	theme.set_constant("arrow_margin", "OptionButton", CONTENT_MARGIN_H)
+	var panel := _frame_box(UiPalette.PANEL, UiPalette.FRAME, RADIUS)
+	panel.set_content_margin_all(CONTENT_MARGIN_V)
+	theme.set_stylebox("panel", "PopupMenu", panel)
+	theme.set_stylebox("hover", "PopupMenu", _flat(UiPalette.PANEL_LIGHT))
+	theme.set_color("font_color", "PopupMenu", UiPalette.TEXT)
+	theme.set_color("font_hover_color", "PopupMenu", UiPalette.GOLD)
+	theme.set_color("font_disabled_color", "PopupMenu", UiPalette.TEXT_DIM)
+	theme.set_constant("v_separation", "PopupMenu", MENU_ROW - MENU_LINE)
+	theme.set_constant("item_start_padding", "PopupMenu", CONTENT_MARGIN_H)
+	theme.set_constant("item_end_padding", "PopupMenu", CONTENT_MARGIN_H)
+	for icon: Array in [["radio_checked", "on"], ["radio_unchecked", "off"],
+			["checked", "on"], ["unchecked", "off"]]:
+		if ResourceLoader.exists(MENU_MARK % icon[1]):
+			theme.set_icon(icon[0], "PopupMenu", load(MENU_MARK % icon[1]))
 
 
 ## The variations of the UI kit: ornate panel, card, chip, badge, section header.
