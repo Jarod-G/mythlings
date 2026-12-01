@@ -42,3 +42,14 @@ godot --headless -s res://tools/balance/run_audit.gd -- --out=audit.md
 
 60 days of the 5, 20 and 45 minute profiles through the real rules (`core/balance/balance_audit.gd`,
 whose header lists the play assumptions). The tables of [`docs/BALANCE.md`](../../docs/BALANCE.md).
+
+## Difficulty tuning (E13-4)
+
+```sh
+godot --headless -s res://tools/balance/run_levels.gd -- --minutes=45 --target=0.7 --guardian=0.4
+```
+
+For each campaign level the profile reaches, the enemy level that gives the target win chance to the
+team it has at its first try (`BalanceAudit.tune_levels`). It prints `level id,enemy level` and changes no
+data; smooth the result by hand (median of 5, then never lower than before) before writing
+`campaign_levels.csv`.
