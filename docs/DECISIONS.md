@@ -661,6 +661,14 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | The result screen appears 1 s after the last event, so the final KO stays visible; outcome texts reuse the `ui.combat.result.*` keys. | #17 |
 | "Skip to result" shows on a replay only after that fight was won on the same screen; a new input resets it. Keeping it across sessions belongs to the save (M2). | #17 |
 
+## Événements and Marché
+
+| Decision | Source |
+| --- | --- |
+| Tabs: Équipe, Grimoire, Aventure, Événements, Marché, all always open (replaces the Puits and Boss tabs and every tab padlock of #219 / #317); the bar has no locked state left. | Human, #395 |
+| Until the event cards of #396, Événements is the former Boss hub with a short Puits card first (current floor or condition); it scrolls. Back from the Well, the Echo or the Titan returns to it, and the Well gets a header back button. | #395 |
+| The Événements badge shows while the Echo or the Titan has an attempt left; the Well counts no tries, so it never adds one. Marché has none until a shop has stock. | #395 |
+
 ## Boss hub
 
 | Decision | Source |

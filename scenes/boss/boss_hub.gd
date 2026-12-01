@@ -1,12 +1,15 @@
 class_name BossHub
 extends Control
-## The Boss tab (E11-1): two big cards, the Daily Echo and the Titan of the week, each with its
-## boss on a stage, its attempts, a "!" while one is left, or its lock. A tap asks to open the
-## screen of that boss. Display only.
+## The Événements tab (E11-9): the Well with its floor, then two big cards, the Daily Echo and the
+## Titan of the week, each with its boss on a stage, its attempts and a "!" while one is left. A
+## locked one says its condition. A tap asks to open that screen. Display only.
 
+## The player wants the Well screen.
+signal well_requested
 ## The player wants the screen of `boss` (BossScreen.ECHO or TITAN).
 signal boss_requested(boss: String)
 
+const WELL_HEIGHT := 72
 const CARD_HEIGHT := 236
 ## Smaller than the screen title, so that a whole card fits.
 const CARD_TITLE_SIZE := 22
@@ -23,13 +26,16 @@ var _stages := {}  # boss -> BossStage
 var _names := {}  # boss -> Label
 var _lines := {}  # boss -> Label
 var _badges := {}  # boss -> Badge
+var _well: Well
+var _well_card := Button.new()
+var _well_line := Label.new()
 
 
 func _init() -> void:
 	set_anchors_preset(PRESET_FULL_RECT)
 	var layout := VBoxContainer.new()
 	add_child(layout)
-	var title := _label(&"TitleLabel", "ui.nav.boss")
+	var title := _label(&"TitleLabel", "ui.nav.events")
 	ScreenTemplate.apply(layout, title)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -39,6 +45,7 @@ func _init() -> void:
 	cards.size_flags_horizontal = SIZE_EXPAND_FILL
 	cards.add_theme_constant_override("separation", 8)
 	scroll.add_child(cards)
+	cards.add_child(_build_well_card())
 	for boss: String in [BossScreen.ECHO, BossScreen.TITAN]:
 		cards.add_child(_build_card(boss))
 
@@ -48,10 +55,12 @@ func setup(loader: DataLoader) -> void:
 	_echo = Echo.load_from(loader)
 	_titan = Titan.load_from(loader)
 	_unlocks = UnlockRules.load_from(loader)
+	_well = Well.load_from(loader)
 
 
-## Redraws both cards for `state` at the current time.
+## Redraws the cards for `state` at the current time.
 func show_state(state: PlayerState) -> void:
+	_show_well(state)
 	var day := GameDay.of(clock.call())
 	var today := _echo.of_day(day)
 	_show_card(state, BossScreen.ECHO, today["boss_id"], today["element"],
@@ -61,6 +70,14 @@ func show_state(state: PlayerState) -> void:
 	_show_card(state, BossScreen.TITAN, week["boss_id"], _titan.boss_element(week["boss_id"]),
 			BossStage.affix_color(week["affix"]), _titan.attempts_left(state, day),
 			_titan.attempt_limit())
+
+
+func get_well_card() -> Button:
+	return _well_card
+
+
+func get_well_text() -> String:
+	return "%s\n%s" % [tr("ui.mode.well"), _well_line.text]
 
 
 func get_card(boss: String) -> Button:
@@ -135,6 +152,40 @@ func _build_card(boss: String) -> Button:
 	_lines[boss] = line
 	_badges[boss] = badge
 	return card
+
+
+func _show_well(state: PlayerState) -> void:
+	var rank := state.get_storyteller_rank()
+	var chapters := Campaign.load_from(DataLoader.new()).chapters_done(state)
+	var open := _unlocks.is_unlocked("well", rank, chapters)
+	var floor_number := _well.next_floor(state)
+	_well_card.disabled = not open
+	if not open:
+		_well_line.text = HomeScreen.lock_text(_unlocks, "well", rank, chapters)
+	elif floor_number == 0:
+		_well_line.text = tr("ui.well.done")
+	else:
+		_well_line.text = tr("ui.well.floor") % floor_number
+
+
+func _build_well_card() -> Button:
+	_well_card.custom_minimum_size = Vector2(0, WELL_HEIGHT)
+	_well_card.pressed.connect(func() -> void: well_requested.emit())
+	var box := VBoxContainer.new()
+	box.mouse_filter = MOUSE_FILTER_IGNORE
+	box.set_anchors_preset(PRESET_FULL_RECT)
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", 0)
+	_well_card.add_child(box)
+	var title := _label(&"TitleLabel", "ui.mode.well")
+	title.add_theme_font_size_override("font_size", CARD_TITLE_SIZE)
+	box.add_child(title)
+	_well_line.theme_type_variation = &"SmallLabel"
+	_well_line.add_theme_color_override("font_color", UiPalette.TEXT)
+	_well_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_well_line.mouse_filter = MOUSE_FILTER_IGNORE
+	box.add_child(_well_line)
+	return _well_card
 
 
 ## A centred line; `key` is translated by the label itself.

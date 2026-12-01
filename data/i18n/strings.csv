@@ -285,7 +285,6 @@ ui.boss.element,Élément : %s
 ui.boss.exhausted,Épuisés : %s
 ui.boss.fight_echo,Combattre
 ui.boss.fight_titan,Combattre
-ui.boss.lock_line,%s : %s
 ui.boss.locked_chapter,Terminez le chapitre %d
 ui.boss.rank_reward,Récompense du Titan : rang %d / %d · +%d écailles · +%d éclats de Brume
 ui.boss.weak,Faible
@@ -396,6 +395,8 @@ ui.leaderboard.offline,Hors ligne
 ui.leaderboard.just_now,Mis à jour à l'instant
 ui.leaderboard.minutes_ago,Mis à jour il y a %d min
 ui.leaderboard.hours_ago,Mis à jour il y a %d h
+ui.market.soon,Bientôt
+ui.market.teaser,Les boutiques ouvrent leurs portes prochainement.
 ui.mode.campaign,Campagne
 ui.mode.expeditions,Expéditions
 ui.mode.quests,Quêtes du jour
@@ -454,7 +455,8 @@ ui.nav.well,Puits
 ui.nav.expeditions,Expéditions
 ui.nav.echo,Écho
 ui.nav.titan,Titan
-ui.nav.boss,Boss
+ui.nav.events,Événements
+ui.nav.shop,Marché
 ui.nav.nothing_to_collect,Rien à récupérer pour l'instant.
 ui.nav.locked_rank,Rang %d
 ui.pause.title,Pause

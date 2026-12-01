@@ -112,7 +112,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/team/team_screen` | Team tab: the 2x3 grid (two taps or a drag), team power and synergies, then sortable monster cards with an upgrade "!"; a card opens `team_panel` (stats, equip, sheet). `drag_preview` follows the finger. `team_picks` builds the array for `PlayerState.set_team`. |
 | `scenes/monster/monster_screen` | Progression of an owned monster (level, awakening), embedded in the sheet's upgrade tab; `relic_panel` and `talent_panel` open over it. All three extend `progression_panel`; every action is a `PlayerState` call. |
 | `scenes/campaign/campaign_screen` | Campaign map, opened by "Play": regions, `level_path` of `level_cell` nodes (stars, locks) over the region ground, `level_panel` (captures, sweep, fight). Fights go through `Campaign`. |
-| `scenes/well/well_screen` | Well tab: the 50 floors on one vertical path (`well_step`), Guardian rewards; the current floor goes to placement and `Well.fight`. |
+| `scenes/well/well_screen` | Well screen, opened from Événements: the 50 floors on one vertical path (`well_step`), Guardian rewards; the current floor goes to placement and `Well.fight`. |
 | `scenes/dailies/dailies_screen` | Today's quests (claim, claim all), opened from the Home side menu; `open_day` draws them through `Dailies`. |
 | `scenes/update/update_popup` | "New version" panel of the test builds: downloads in the game (`apk_download`, progress), permission step, system installer; browser fallback. |
 | `scenes/tutorial/tutorial_guide` | The Storyteller's guidance over the screens: dim, highlight, one line, next and skip; `main` tells it the screen, facts and targets; replays from the Book. |
@@ -122,7 +122,8 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/book/book_screen` | The Storyteller's Book over any screen: chapter list and pages; opened from Home, the settings and the "?" `main` puts on its screens. |
 | `scenes/leaderboard/leaderboard_screen` | Top 100 and "my rank" per mode, from the Echo, Titan and Well screens; reads through `ScoreService`. |
 | `scenes/profile` | `profile_screen`: the Storyteller profile, from the avatar on Home; `name_popup`: the player name, from the profile and offered once after the first campaign win. |
-| `scenes/boss/boss_hub` | The Boss tab: two cards (Daily Echo, Titan) with boss art, attempts, badge or lock, opening `boss_screen`. |
+| `scenes/boss/boss_hub` | The Événements tab until #396: the Puits card, then two cards (Daily Echo, Titan) with boss art, attempts, badge or lock, opening `boss_screen`. |
+| `scenes/market/market_screen` | The Marché tab: "Bientôt" until the shops of #397. |
 | `scenes/boss/boss_screen` | Echo and Titan screens (one at a time), opened from the hub: `boss_card` shows the boss large on its stage with chips (weakness, affix, attempts, record) or its lock; starts an attempt through `Echo` or `Titan`. |
 | `scenes/flow/prototype_encounter` | Fixed roster, enemy team and seed of the M1 flow, until encounters come from `data/` (E5-1). |
 | `scenes/placement/placement_screen` | Puts 5 monsters on the 2×3 grid (drag or tap-tap, undo) and hands over the C1 `teams.player`. `placement_board` holds the state, `order_panel` / `order_button` set the pre-combat orders. |
