@@ -61,6 +61,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `save/game_save.gd` | `GameSave` | Owner: quentin. Encrypted local save of a `PlayerState` (C3 §5): saves on every change, backup copy, recovery. |
 | `save/tutorial_progress.gd` | `TutorialProgress` | Owner: quentin. The current step of each tutorial, in `user://tutorial.cfg`: which step shows on a screen, next, skip, replay. |
 | `save/patch_notes_read.gd` | `PatchNotesRead` | Owner: quentin. Last read update date in `settings.cfg`; the build date from `build_info.json` (CI writes `date`). |
+| `save/fight_speed.gd` | `FightSpeed` | Owner: quentin. The last chosen fight speed in `settings.cfg`, with a fallback to the highest allowed one; `fight_screen` hands it to the replay. |
 | `offline/expeditions.gd` | `Expeditions` | Owner: quentin. Bench monsters' gains from the elapsed time (`economy.csv`), credited through `PlayerState`. |
 | `offline/game_day.gd` | `GameDay` | Owner: quentin. The game day of an instant (C3 §1): Europe/Paris, reset at 04:00. |
 | `net/server_state.gd` | `ServerState` | Owner: quentin. Server time, level cap and reference rank (`server_state` function), last answer kept for offline use. |

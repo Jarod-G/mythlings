@@ -23,12 +23,15 @@ var _log: Dictionary
 var _already_won := false
 var _run := 0  # invalidates a pending result when the fight restarts
 var _pause := PausePopup.new()
+## The chosen fight speed, kept for the next fight (E10-46); swappable in tests.
+var speed_store := FightSpeed.new()
 
 @onready var _replay: CombatReplay = %CombatReplay
 @onready var _result: ResultScreen = %ResultScreen
 
 
 func _ready() -> void:
+	_replay.speed_store = speed_store
 	_replay.finished.connect(_on_replay_finished)
 	_replay.pause_requested.connect(pause)
 	add_child(_pause)
