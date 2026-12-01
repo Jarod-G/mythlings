@@ -143,10 +143,7 @@ func _farm(state: PlayerState, team: Array, fragments: Dictionary, minutes: int,
 		return
 	var level := _farm_level(state, team)
 	state.add_currency("gold", wins * level["gold"], now)
-	var xp := {}
-	for id: String in team:
-		xp[id] = wins * level["xp"]
-	state.grant_win_xp(xp, _leveling, now)
+	state.grant_win_souls(wins * level["souls"], _leveling, now)
 	for id: String in level["captures"]:
 		if not id in team:
 			continue

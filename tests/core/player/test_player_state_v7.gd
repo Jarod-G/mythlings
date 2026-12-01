@@ -45,14 +45,14 @@ func test_a_monster_with_xp_is_refused() -> void:
 func test_a_win_gives_souls_to_the_pool() -> void:
 	var state := PlayerState.from_dict(_read(EXAMPLE_PATH))
 	var leveling := Leveling.load_from(DataLoader.new())
-	assert_eq(state.grant_win_xp({"ember_fox": 10, "granite_ram": 10}, leveling, NOW), PackedStringArray())
+	assert_eq(state.grant_win_souls(20, leveling, NOW), PackedStringArray())
 	assert_eq(state.get_currency("souls"), 565)
 
 
 func test_a_level_up_spends_souls_and_gold() -> void:
 	var state := PlayerState.from_dict(_read(EXAMPLE_PATH))
 	var leveling := Leveling.load_from(DataLoader.new())
-	var cost := leveling.xp_to_next(12, 60)
+	var cost := leveling.souls_to_next(12, 60)
 	state.add_currency("souls", cost, NOW)
 	var souls := state.get_currency("souls")
 	assert_eq(state.level_up("ember_fox", leveling, 60, NOW), PackedStringArray())

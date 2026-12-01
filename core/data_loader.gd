@@ -60,7 +60,7 @@ const SCHEMAS := {
 		"enemies": TYPE_STRING,
 		"captures": TYPE_STRING,
 		"gold": TYPE_INT,
-		"xp": TYPE_INT,
+		"souls": TYPE_INT,
 	},
 	"pseudo_blocklist": {
 		"id": TYPE_STRING,

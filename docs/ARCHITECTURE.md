@@ -30,7 +30,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `combat/combat_log_validator.gd` | `CombatLogValidator` | Checks a C1 input and log. |
 | `player/player_state.gd` | `PlayerState` | Whole player progress (contract C3 v7): collection, levels (paid in Souls), currencies, Thread of Fate, captures. Read API returns copies. |
 | `player/starter_team.gd` | `StarterTeam` | Grants the five starting monsters to a player who owns none. |
-| `progression/leveling.gd` | `Leveling` | Souls (`xp_*` keys) and gold curves, weekly cap, rank cap, Storyteller XP. |
+| `progression/leveling.gd` | `Leveling` | Souls (`souls_*` keys) and gold curves, weekly cap, rank cap, Storyteller XP. |
 | `progression/upgrades.gd` | `Upgrades` | Awakening and relic costs; a monster's stats with level, stars and relics. |
 | `progression/talents.gd` | `Talents` | Talent options per role, tier unlocks and costs, their stat and unit bonuses. |
 | `progression/unlock_rules.gd` | `UnlockRules` | Rank and chapter that open each game mode. |

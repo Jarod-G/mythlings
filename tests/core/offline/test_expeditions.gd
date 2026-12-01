@@ -144,7 +144,7 @@ func test_an_empty_bench_still_moves_the_clock() -> void:
 func test_values_come_from_data() -> void:
 	var custom := Expeditions.new(DataLoader.new(), {
 		"expedition_max_hours": {"value": 2.0},
-		"expedition_xp_per_monster_hour": {"value": 100.0},
+		"expedition_souls_per_monster_hour": {"value": 100.0},
 		"expedition_gold_per_monster_hour": {"value": 1.0},
 		"expedition_essence_hours_per_unit": {"value": 0.5},
 	})

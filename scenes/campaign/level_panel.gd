@@ -50,7 +50,7 @@ func show_level(level_id: String, state: PlayerState, day: String) -> void:
 	if level["guardian"]:
 		_title.text += " · " + tr("ui.campaign.guardian")
 	_info.text = "%s\n%s" % [tr("ui.campaign.enemy_level") % level["enemy_level"],
-			tr("ui.campaign.rewards") % [level["gold"], level["xp"]]]
+			tr("ui.campaign.rewards") % [level["gold"], level["souls"]]]
 	_show_captures(level["captures"], state)
 	var team_size := state.get_team().size()
 	var complete := team_size == CombatLogValidator.PLAYER_TEAM_SIZE
@@ -66,7 +66,7 @@ func show_level(level_id: String, state: PlayerState, day: String) -> void:
 
 ## Lists what a sweep gave (the result of `Campaign.sweep`).
 func show_rewards(result: Dictionary) -> void:
-	var lines := PackedStringArray([tr("ui.campaign.gained") % [result["gold"], result["xp"]]])
+	var lines := PackedStringArray([tr("ui.campaign.gained") % [result["gold"], result["souls"]]])
 	for capture: Dictionary in result["captures"]:
 		if capture.get("captured", false):
 			var monster := tr("monster.%s.name" % capture["monster_id"])

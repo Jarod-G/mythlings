@@ -1,17 +1,17 @@
 class_name Leveling
 extends RefCounted
-## Monster levels and Storyteller Rank (E4-2, GDD §6, decisions on #22): the XP and gold needed per
+## Monster levels and Storyteller Rank (E4-2, GDD §6, decisions on #22): the Souls and gold needed per
 ## level, the weekly level cap, the cap set by the Storyteller Rank, and the Storyteller XP per
 ## rank. Every value is read from `balance.csv`; PlayerState applies them (`level_up`,
-## `grant_win_xp`, `add_storyteller_xp`).
+## `grant_win_souls`, `add_storyteller_xp`).
 ##
 ## The weekly cap takes the number of weeks since launch as an input: the week count (and later the
 ## cap itself) comes from the server config (#52), so the core never reads a clock here.
 
 ## balance.csv ids, by field.
 const BALANCE_IDS := {
-	"xp_base": "level_xp_base",
-	"xp_growth": "level_xp_growth",
+	"souls_base": "level_souls_base",
+	"souls_growth": "level_souls_growth",
 	"gold_base": "level_gold_base",
 	"gold_growth": "level_gold_growth",
 	"cap_start": "level_cap_start",
@@ -21,8 +21,8 @@ const BALANCE_IDS := {
 	"rank_xp_growth": "storyteller_xp_growth",
 }
 
-var xp_base := 0.0
-var xp_growth := 0.0
+var souls_base := 0.0
+var souls_growth := 0.0
 var gold_base := 0.0
 var gold_growth := 0.0
 var cap_start := 0.0
@@ -56,15 +56,15 @@ static func load_from(loader: DataLoader, data_dir: String = DataLoader.DATA_DIR
 			loader.load_table("economy", data_dir))
 
 
-## XP a monster needs to go from `level` to `level + 1`: base × growth^level, less the catch-up
+## Souls a monster needs to go from `level` to `level + 1`: base × growth^level, less the catch-up
 ## discount under the level cap `cap` (0: none). 0 at the last level.
-func xp_to_next(level: int, cap := 0) -> int:
+func souls_to_next(level: int, cap := 0) -> int:
 	if level >= PlayerState.LEVEL_MAX:
 		return 0
-	return roundi(xp_base * pow(xp_growth, level) * _price(level, cap))
+	return roundi(souls_base * pow(souls_growth, level) * _price(level, cap))
 
 
-## Gold paid to go from `level` to `level + 1`, discounted like the XP. 0 at the last level.
+## Gold paid to go from `level` to `level + 1`, discounted like the Souls. 0 at the last level.
 func gold_to_next(level: int, cap := 0) -> int:
 	if level >= PlayerState.LEVEL_MAX:
 		return 0

@@ -54,10 +54,10 @@ func test_campaign_wins_and_sweeps_get_more_gold_and_xp_but_no_more_captures() -
 	campaign.reference_rank = 30
 	var state := _state()
 	var boosted := campaign.fight(state, "dunes_01", Rng.new(1), NOW)
-	assert_eq([boosted["gold"], boosted["xp"]],
-			[roundi(plain["gold"] * 2.5), roundi(plain["xp"] * 2.5)])
+	assert_eq([boosted["gold"], boosted["souls"]],
+			[roundi(plain["gold"] * 2.5), roundi(plain["souls"] * 2.5)])
 	assert_eq(state.get_currency("gold"), boosted["gold"])
-	assert_eq(state.get_currency("souls"), boosted["xp"] * TEAM.size())
+	assert_eq(state.get_currency("souls"), boosted["souls"])
 	assert_eq(boosted["captures"], plain["captures"])
 	state = _state()
 	state.record_level_stars("dunes_01", 3, NOW)
@@ -92,17 +92,17 @@ func test_a_well_guardian_pays_more_gold_only() -> void:
 # --- cheaper levels -----------------------------------------------------------------------
 
 func test_levels_twenty_below_the_cap_cost_30_percent_less() -> void:
-	assert_almost_eq(float(leveling.xp_to_next(10, 30)), leveling.xp_to_next(10) * 0.7, 1.0)
+	assert_almost_eq(float(leveling.souls_to_next(10, 30)), leveling.souls_to_next(10) * 0.7, 1.0)
 	assert_almost_eq(float(leveling.gold_to_next(10, 30)), leveling.gold_to_next(10) * 0.7, 1.0)
-	assert_eq(leveling.xp_to_next(11, 30), leveling.xp_to_next(11))
+	assert_eq(leveling.souls_to_next(11, 30), leveling.souls_to_next(11))
 	assert_almost_eq(float(leveling.gold_to_next(40, 60)), leveling.gold_to_next(40) * 0.7, 1.0)
 
 
 func test_level_up_charges_the_reduced_price() -> void:
 	var state := _state(10, 30)
-	var xp := leveling.xp_to_next(10, 30)
+	var xp := leveling.souls_to_next(10, 30)
 	var gold := leveling.gold_to_next(10, 30)
-	state.add_monster_xp("ember_fox", xp, NOW)
+	state.add_souls(xp, NOW)
 	state.add_currency("gold", gold, NOW)
 	assert_eq(state.level_up("ember_fox", leveling, 30, NOW), PackedStringArray())
 	assert_eq([state.get_currency("souls"), state.get_currency("gold")], [0, 0])

@@ -3,7 +3,7 @@ expedition_max_hours,8,Hours of offline expedition gains kept at most (GDD 2).
 campaign_sweep_daily_limit,30,Sweeps of 3-star campaign levels allowed per day (GDD 2).
 catchup_cost_discount,0.3,Cost reduction for levels far below the level cap (GDD 6: -30 %).
 catchup_cost_discount_level_gap,20,Ranks below the cap from which the cost reduction applies (GDD 6).
-expedition_xp_per_monster_hour,20,XP each bench monster brings back per hour of expedition (decision on #32).
+expedition_souls_per_monster_hour,20,Souls each bench monster brings back per hour of expedition (decision on #32).
 expedition_gold_per_monster_hour,10,Gold each bench monster brings back per hour of expedition (decision on #32).
 expedition_essence_hours_per_unit,2,Hours of expedition for one essence of a bench monster's element (decision on #32).
 echo_daily_attempts,3,Daily Echo attempts per day (GDD 2).

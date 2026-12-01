@@ -64,7 +64,7 @@ func test_the_upgrades_are_under_the_stats() -> void:
 
 func test_an_upgrade_keeps_the_scroll() -> void:
 	_main.player.add_currency("gold", 100000, NOW)
-	_main.player.add_monster_xp("ember_fox", 100000, NOW)
+	_main.player.add_souls(100000, NOW)
 	_grimoire.open_sheet("ember_fox")
 	await wait_process_frames(2)
 	_sheet.get_scroll().scroll_vertical = 40
@@ -116,7 +116,7 @@ func test_from_the_team_the_arrows_follow_its_cards() -> void:
 
 func test_an_upgrade_stays_on_its_tab() -> void:
 	_main.player.add_currency("gold", 100000, NOW)
-	_main.player.add_monster_xp("ember_fox", 100000, NOW)
+	_main.player.add_souls(100000, NOW)
 	var screen := _grimoire.get_upgrade_screen()
 	screen.level_up()
 	assert_eq(_sheet.get_tab(), "stats")

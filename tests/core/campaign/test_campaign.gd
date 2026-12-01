@@ -73,7 +73,7 @@ func test_every_level_has_enemies_and_captures() -> void:
 		assert_between(level["enemies"].size(), 1, 5, id)
 		assert_gt(level["captures"].size(), 0, id)
 		assert_gt(level["gold"], 0, id)
-		assert_gt(level["xp"], 0, id)
+		assert_gt(level["souls"], 0, id)
 
 
 func test_legendaries_are_only_captured_on_guardian_levels() -> void:
@@ -102,7 +102,7 @@ func test_a_level_is_returned_as_a_copy() -> void:
 
 func test_bad_rows_are_reported_and_left_out() -> void:
 	var good := {"id": "a_01", "region": "a", "number": 1, "guardian": false, "enemy_level": 1,
-			"enemies": "ember_fox:0:0", "captures": "ember_fox", "gold": 1, "xp": 1}
+			"enemies": "ember_fox:0:0", "captures": "ember_fox", "gold": 1, "souls": 1}
 	var bad := {
 		"unknown enemy": {"enemies": "nobody:0:0"},
 		"bad cell": {"enemies": "ember_fox:2:0"},
@@ -177,7 +177,7 @@ func test_a_win_records_stars_rewards_and_captures_in_one_change() -> void:
 	assert_between(result["stars"], 1, 3)
 	assert_eq(state.get_level_stars(FIRST), result["stars"])
 	assert_eq(state.get_currency("gold"), level["gold"])
-	assert_eq(state.get_currency("souls"), level["xp"] * TEAM.size())
+	assert_eq(state.get_currency("souls"), level["souls"])
 	assert_eq(result["captures"].size(), level["captures"].size())
 	assert_gt(state.get_thread_of_fate(level["captures"][0])
 			+ (1 if state.owns(level["captures"][0]) else 0), 0)
@@ -237,7 +237,7 @@ func test_a_sweep_gives_the_rewards_of_a_win_at_once() -> void:
 	assert_eq(result["errors"], PackedStringArray())
 	var level := campaign.level(FIRST)
 	assert_eq(state.get_currency("gold"), level["gold"])
-	assert_eq(state.get_currency("souls"), level["xp"] * TEAM.size())
+	assert_eq(state.get_currency("souls"), level["souls"])
 	assert_eq(result["captures"].size(), level["captures"].size())
 	assert_eq(state.get_sweeps_used(DAY), 1)
 	assert_signal_emit_count(state, "changed", 1)

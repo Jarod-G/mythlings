@@ -37,8 +37,8 @@ func test_a_campaign_win_lists_every_gain_of_the_core_result() -> void:
 	assert_eq(_of_kind(entries, "currency").filter(func(e: Dictionary) -> bool: return e["id"] == "gold"),
 			[{"kind": "currency", "id": "gold", "amount": result["gold"]}])
 	assert_eq(_of_kind(entries, "currency").filter(func(e: Dictionary) -> bool: return e["id"] == "souls"),
-			[{"kind": "currency", "id": "souls", "amount": result["xp"] * 5}])
-	assert_eq(_of_kind(entries, "storyteller")[0]["amount"], result["xp"] * 5)
+			[{"kind": "currency", "id": "souls", "amount": result["souls"]}])
+	assert_eq(_of_kind(entries, "storyteller")[0]["amount"], result["souls"])
 	var shown := _of_kind(entries, "capture") + _of_kind(entries, "thread")
 	assert_eq(shown.size(), result["captures"].size())
 
@@ -46,7 +46,7 @@ func test_a_campaign_win_lists_every_gain_of_the_core_result() -> void:
 func test_a_rank_is_counted() -> void:
 	var state := _state(1, 1)
 	var before := PlayerState.from_dict(state.to_dict())
-	state.grant_win_xp({"ember_fox": 100000}, Leveling.load_from(loader), NOW)
+	state.grant_win_souls(100000, Leveling.load_from(loader), NOW)
 	var entries := rewards.of(before, state, {})
 	var storyteller: Dictionary = _of_kind(entries, "storyteller")[0]
 	assert_eq(storyteller["amount"], 100000)

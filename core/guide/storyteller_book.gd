@@ -123,7 +123,7 @@ func pages(chapter: String, state: PlayerState) -> Array[Dictionary]:
 			result.append_array([_page(chapter, "cards"), _page(chapter, "reset")])
 		"expeditions":
 			result.append_array([_page(chapter, "bench"), _page(chapter, "gains",
-					[_amount("expedition_xp_per_monster_hour"),
+					[_amount("expedition_souls_per_monster_hour"),
 					_amount("expedition_gold_per_monster_hour"),
 					_amount("expedition_essence_hours_per_unit")]),
 					_page(chapter, "limit", [_amount("expedition_max_hours")])])
