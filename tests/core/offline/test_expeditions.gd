@@ -22,7 +22,7 @@ func _state(team: Array = [], bench: Array = BENCH) -> PlayerState:
 	var data := PlayerState.new_game(NOW).to_dict()
 	var col := 0
 	for id: String in bench + team:
-		data["monsters"][id] = {"level": 1, "xp": 0, "stars": 0, "relics": [null, null],
+		data["monsters"][id] = {"level": 1, "stars": 0, "relics": [null, null],
 				"talents": [null, null, null], "obtained_at": NOW}
 	for id: String in team:
 		data["team"].append({"monster_id": id, "row": 0, "col": col})
@@ -82,8 +82,7 @@ func test_collecting_credits_the_state_once() -> void:
 	assert_eq(gains["gold"], 240)
 	assert_eq(state.get_currency("gold"), 240)
 	assert_eq(state.get_essence("flame"), 4)
-	assert_eq(state.get_monster("ember_fox")["xp"], 160)
-	assert_eq(state.get_monster("storm_hare")["xp"], 0)
+	assert_eq(state.get_currency("souls"), 480)
 	assert_eq(state.get_expeditions_last_collected_at(), now)
 	assert_eq(state.get_storyteller_xp(), 0)
 	assert_true(Expeditions.is_nothing(expeditions.collect(state, catalog, now)))
@@ -120,8 +119,7 @@ func test_collecting_every_hour_gives_as_much_as_once_after_8_hours() -> void:
 			expeditions.collect(often, catalog, start + hour * HOUR)
 		assert_eq(often.get_currency("gold"), once.get_currency("gold"))
 		assert_eq(once.get_currency("gold"), 240)
-		for id: String in BENCH:
-			assert_eq(often.get_monster(id)["xp"], 160, id)
+		assert_eq(often.get_currency("souls"), 160 * BENCH.size())
 		for element in ["flame", "tide", "rock"]:
 			assert_eq(often.get_essence(element), 4, element)
 
@@ -131,7 +129,7 @@ func test_collecting_every_minute_loses_nothing() -> void:
 	for minute in range(1, 8 * 60 + 1):
 		expeditions.collect(state, catalog, NOW + minute * 60)
 	assert_eq(state.get_currency("gold"), 240)
-	assert_eq(state.get_monster("ember_fox")["xp"], 160)
+	assert_eq(state.get_currency("souls"), 480)
 	assert_eq(state.get_essence("flame"), 4)
 
 

@@ -57,7 +57,7 @@ func test_every_monster_renders_its_cards_without_overflow() -> void:
 	sheet.setup(DataLoader.new())
 	var data := PlayerState.new_game(NOW).to_dict()
 	for id in catalog.ids():
-		data["monsters"][id] = {"level": 1, "xp": 0, "stars": 0, "relics": [null, null],
+		data["monsters"][id] = {"level": 1, "stars": 0, "relics": [null, null],
 				"talents": [null, null, null], "obtained_at": NOW}
 	var state := PlayerState.from_dict(data)
 	for id in catalog.ids():

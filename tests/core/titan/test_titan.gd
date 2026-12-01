@@ -21,7 +21,7 @@ func before_all() -> void:
 func _state(chapter_done := true) -> PlayerState:
 	var data := PlayerState.new_game(NOW).to_dict()
 	for unit: Array in TEAM:
-		data["monsters"][unit[0]] = {"level": 20, "xp": 0, "stars": 0, "relics": [null, null],
+		data["monsters"][unit[0]] = {"level": 20, "stars": 0, "relics": [null, null],
 				"talents": [null, null, null], "obtained_at": NOW}
 	if chapter_done:
 		for id in campaign.region_level_ids("amber_dunes"):

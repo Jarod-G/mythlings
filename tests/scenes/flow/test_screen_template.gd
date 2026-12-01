@@ -13,7 +13,7 @@ func before_each() -> void:
 	data["storyteller"]["rank"] = 10
 	data["campaign"]["stars"]["dunes_20"] = 1
 	for i in TEAM.size():
-		data["monsters"][TEAM[i]] = {"level": 5, "xp": 0, "stars": 0, "relics": [null, null],
+		data["monsters"][TEAM[i]] = {"level": 5, "stars": 0, "relics": [null, null],
 				"talents": [null, null, null], "obtained_at": NOW}
 		data["team"].append({"monster_id": TEAM[i], "row": floori(i / 3.0), "col": i % 3})
 	_main = load(MAIN).instantiate()

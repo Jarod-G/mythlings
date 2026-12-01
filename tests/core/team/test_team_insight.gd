@@ -12,9 +12,10 @@ func before_all() -> void:
 
 func _state(gold := 0, xp := 0) -> PlayerState:
 	var data := PlayerState.new_game(NOW).to_dict()
-	data["monsters"]["ember_fox"] = {"level": 1, "xp": xp, "stars": 0, "relics": [null, null],
+	data["monsters"]["ember_fox"] = {"level": 1, "stars": 0, "relics": [null, null],
 			"talents": [null, null, null], "obtained_at": NOW}
 	data["currencies"]["gold"] = gold
+	data["currencies"]["souls"] = xp
 	return PlayerState.from_dict(data)
 
 

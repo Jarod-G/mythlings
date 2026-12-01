@@ -21,7 +21,7 @@ func _open(rank := 10, chapter := true, team_size := 5) -> void:
 	var data := PlayerState.new_game(NOW).to_dict()
 	data["storyteller"]["rank"] = rank
 	for i in TEAM.size():
-		data["monsters"][TEAM[i]] = {"level": 30, "xp": 0, "stars": 0, "relics": [null, null],
+		data["monsters"][TEAM[i]] = {"level": 30, "stars": 0, "relics": [null, null],
 				"talents": [null, null, null], "obtained_at": NOW}
 		if i < team_size:
 			data["team"].append({"monster_id": TEAM[i], "row": floori(i / 3.0), "col": i % 3})

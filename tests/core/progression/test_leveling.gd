@@ -14,7 +14,8 @@ var state: PlayerState
 func before_each() -> void:
 	loader = DataLoader.new()
 	leveling = Leveling.load_from(loader)
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(EXAMPLE_PATH))
+	var parsed: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(EXAMPLE_PATH))
+	parsed["currencies"]["souls"] = 340  # the pool the tests below count from
 	state = PlayerState.from_dict(parsed)
 	assert_not_null(state)
 
@@ -82,7 +83,7 @@ func test_max_level_is_the_lower_of_weekly_cap_and_rank_cap() -> void:
 func test_monster_xp_is_added_to_an_owned_monster() -> void:
 	watch_signals(state)
 	assert_true(state.add_monster_xp("ember_fox", 100, NOW))
-	assert_eq(state.get_monster("ember_fox")["xp"], 440)
+	assert_eq(state.get_currency("souls"), 440)
 	assert_signal_emitted(state, "changed")
 	assert_eq(state.get_updated_at(), NOW)
 	_assert_still_valid()
@@ -93,7 +94,7 @@ func test_monster_xp_needs_an_owned_monster_and_a_positive_amount() -> void:
 	assert_false(state.add_monster_xp("nope", 100, NOW))
 	assert_false(state.add_monster_xp("ember_fox", 0, NOW))
 	assert_false(state.add_monster_xp("ember_fox", -5, NOW))
-	assert_eq(state.get_monster("ember_fox")["xp"], 340)
+	assert_eq(state.get_currency("souls"), 340)
 	assert_signal_not_emitted(state, "changed")
 
 
@@ -102,7 +103,7 @@ func test_level_up_spends_xp_and_gold() -> void:
 	state.add_monster_xp("ember_fox", 60, NOW)
 	assert_eq(state.level_up("ember_fox", leveling, 30, NOW), PackedStringArray())
 	var fox := state.get_monster("ember_fox")
-	assert_eq([fox["level"], fox["xp"]], [13, 10])
+	assert_eq([fox["level"], state.get_currency("souls")], [13, 10])
 	assert_eq(state.get_currency("gold"), 1250 - leveling.gold_to_next(12))
 	_assert_still_valid()
 
@@ -110,7 +111,7 @@ func test_level_up_spends_xp_and_gold() -> void:
 func test_level_up_needs_enough_xp() -> void:
 	var errors := state.level_up("ember_fox", leveling, 30, NOW)
 	assert_eq(errors.size(), 1)
-	assert_string_contains(errors[0], "xp")
+	assert_string_contains(errors[0], "souls")
 	assert_eq(state.get_monster("ember_fox")["level"], 12)
 	assert_eq(state.get_currency("gold"), 1250)
 
@@ -124,7 +125,7 @@ func test_level_up_needs_enough_gold() -> void:
 	assert_eq(errors.size(), 1)
 	assert_string_contains(errors[0], "gold")
 	assert_eq(state.get_monster("ember_fox")["level"], 12)
-	assert_eq(state.get_monster("ember_fox")["xp"], 400)
+	assert_eq(state.get_currency("souls"), 400)
 
 
 func test_no_monster_goes_past_the_level_cap() -> void:
@@ -188,8 +189,7 @@ func test_a_win_gives_monster_xp_and_the_team_total_as_storyteller_xp() -> void:
 	watch_signals(state)
 	var gains := {"ember_fox": 100, "granite_ram": 50}
 	assert_eq(state.grant_win_xp(gains, leveling, NOW), PackedStringArray())
-	assert_eq(state.get_monster("ember_fox")["xp"], 440)
-	assert_eq(state.get_monster("granite_ram")["xp"], 50)
+	assert_eq(state.get_currency("souls"), 490)
 	# 140 + 150 = 290: one rank (266), 24 left.
 	assert_eq([state.get_storyteller_rank(), state.get_storyteller_xp()], [4, 24])
 	assert_signal_emit_count(state, "changed", 1)
@@ -208,6 +208,6 @@ func test_an_invalid_win_changes_nothing() -> void:
 	assert_eq(state.grant_win_xp({"ember_fox": 100, "nope": 10}, leveling, NOW).size(), 1)
 	assert_eq(state.grant_win_xp({"ember_fox": 0}, leveling, NOW).size(), 1)
 	assert_eq(state.grant_win_xp({}, leveling, NOW).size(), 1)
-	assert_eq(state.get_monster("ember_fox")["xp"], 340)
+	assert_eq(state.get_currency("souls"), 340)
 	assert_eq(state.get_storyteller_xp(), 140)
 	assert_signal_not_emitted(state, "changed")

@@ -13,7 +13,7 @@ var _sheet: MonsterSheet
 func before_each() -> void:
 	var data := PlayerState.new_game(NOW).to_dict()
 	for i in OWNED.size():
-		data["monsters"][OWNED[i]] = {"level": 5 + i, "xp": 0, "stars": 0,
+		data["monsters"][OWNED[i]] = {"level": 5 + i, "stars": 0,
 				"relics": [null, null], "talents": [null, null, null], "obtained_at": NOW}
 	_main = load(MAIN).instantiate()
 	_main.player = PlayerState.from_dict(data)

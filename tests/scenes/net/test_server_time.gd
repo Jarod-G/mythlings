@@ -41,7 +41,7 @@ func _server() -> ServerState:
 func _open(with_server := true) -> void:
 	var data := PlayerState.new_game(DEVICE).to_dict()
 	data["storyteller"]["rank"] = 40
-	data["monsters"][ID] = {"level": 30, "xp": 0, "stars": 0, "relics": [null, null],
+	data["monsters"][ID] = {"level": 30, "stars": 0, "relics": [null, null],
 			"talents": [null, null, null], "obtained_at": DEVICE}
 	_state = PlayerState.from_dict(data)
 	_main = load(MAIN).instantiate()

@@ -18,7 +18,7 @@ func _open(rank := 3, days := 0) -> void:
 	data["storyteller"]["rank"] = rank
 	data["calendar"] = {"days": days, "last_login_day": "2026-01-01" if days > 0 else ""}
 	for id in ["ember_fox", "tide_sprite", "granite_ram", "lantern_wisp", "storm_hare"]:
-		data["monsters"][id] = {"level": 1, "xp": 0, "stars": 0, "relics": [null, null],
+		data["monsters"][id] = {"level": 1, "stars": 0, "relics": [null, null],
 				"talents": [null, null, null], "obtained_at": NOW}
 	_state = PlayerState.from_dict(data)
 	assert_not_null(_state)

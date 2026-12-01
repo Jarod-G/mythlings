@@ -29,10 +29,11 @@ func _open(level := 11, stars := 1, xp := 100000, gold := 100000, fragments := 5
 	var data := PlayerState.new_game(NOW).to_dict()
 	data["storyteller"]["rank"] = 40
 	data["currencies"]["gold"] = gold
+	data["currencies"]["souls"] = xp
 	data["currencies"]["awakening_shards"] = shards
 	data["currencies"]["essences"]["flame"] = essences
 	data["fragments"] = {"ember_fox": fragments}
-	data["monsters"]["ember_fox"] = {"level": level, "xp": xp, "stars": stars,
+	data["monsters"]["ember_fox"] = {"level": level, "stars": stars,
 			"relics": [null, null], "talents": [null, null, null], "obtained_at": NOW}
 	_state = PlayerState.from_dict(data)
 	assert_not_null(_state)
@@ -60,7 +61,7 @@ func test_shows_level_stars_and_costs() -> void:
 	await _open(11, 1, 340, 1250, 18, 30)
 	assert_true(_screen.visible)
 	assert_eq(_screen.get_level_text(), "Niveau 11 / 30")
-	assert_eq(_screen.get_level_cost_text(), "XP : 340 / %d  ·  Or : 1250 / %d"
+	assert_eq(_screen.get_level_cost_text(), "Âmes : 340 / %d  ·  Or : 1250 / %d"
 			% [_leveling.xp_to_next(11), _leveling.gold_to_next(11)])
 	var cost := _upgrades.awakening_cost(2)
 	assert_eq(_screen.get_stars_text(), "Éveil 1 / 5")
@@ -70,7 +71,7 @@ func test_shows_level_stars_and_costs() -> void:
 
 func test_large_numbers_are_rounded() -> void:
 	await _open(11, 1, 123456, 2500000)
-	assert_string_contains(_screen.get_level_cost_text(), "XP : 123.5k / ")
+	assert_string_contains(_screen.get_level_cost_text(), "Âmes : 123.5k / ")
 	assert_string_contains(_screen.get_level_cost_text(), "Or : 2.5M / ")
 
 
