@@ -961,6 +961,10 @@ func _help_chapter() -> String:
 		return "placement"
 	if _grimoire and _grimoire.visible:
 		return "" if _grimoire.is_sheet_open() else "captures"
+	if _events and _events.visible:
+		return "events"
+	if _market and _market.visible:
+		return "market"
 	if _well and _well.visible:
 		return "well"
 	if _boss and _boss.visible:
