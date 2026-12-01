@@ -85,7 +85,7 @@ func test_monster_id_of_a_strip_name() -> void:
 
 
 ## Region 3 monsters keep their placeholder until their sprites (#385).
-const PENDING_ART: Array[String] = ["kappa_river", "jorogumo_weaver", "tengu_gale", "oni_ironclub", "yuki_onna", "kyubi_fox"]
+const PENDING_ART: Array[String] = ["pond_kappa", "jorogumo_weaver", "karasu_tengu", "stone_komainu", "yuki_onna", "kyubi_kitsune"]
 
 
 ## E8-6: no monster or enemy is left on its placeholder.

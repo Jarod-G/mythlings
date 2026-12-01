@@ -296,11 +296,11 @@ func test_the_current_level_is_the_first_open_one_not_won() -> void:
 
 
 func test_the_lantern_forest_captures_its_six_yokai_and_ends_on_the_legendary() -> void:
-	var yokai := ["kappa_river", "jorogumo_weaver", "tengu_gale", "oni_ironclub", "yuki_onna", "kyubi_fox"]
+	var yokai := ["pond_kappa", "jorogumo_weaver", "karasu_tengu", "stone_komainu", "yuki_onna", "kyubi_kitsune"]
 	var caught := {}
 	for id in campaign.region_level_ids("forest_lanterns"):
 		for monster_id: String in campaign.level(id)["captures"]:
 			caught[monster_id] = true
 	for monster_id in yokai:
 		assert_true(caught.has(monster_id), monster_id)
-	assert_true("kyubi_fox" in campaign.level("forest_20")["captures"])
+	assert_true("kyubi_kitsune" in campaign.level("forest_20")["captures"])
