@@ -315,6 +315,7 @@ ui.boss.locked_chapter,Terminez le chapitre %d
 ui.boss.rank_reward,Récompense du Titan : rang %d / %d · +%d écailles · +%d éclats de Brume
 ui.boss.weak,Faible
 ui.book.chapters,Chapitres
+ui.book.prologue,Prologue
 ui.book.title,Livre du Conteur
 ui.capture.chance,%s %% par victoire
 ui.capture.status.owned,Capturé
@@ -406,6 +407,7 @@ ui.home.rank,Rang %d
 ui.home.stars,Étoiles : %d / %d
 ui.home.locked_rank,Rang de Conteur %d
 ui.home.locked_chapter,Après le chapitre %d
+ui.intro.skip,Passer
 ui.leaderboard.title,Classement
 ui.leaderboard.open,Classements
 ui.leaderboard.well,Puits

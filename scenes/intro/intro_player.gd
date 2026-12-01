@@ -1,0 +1,85 @@
+class_name IntroPlayer
+extends ColorRect
+## The intro video over everything (E10-56): full screen, letterboxed, "Passer" after a second.
+## The end, the button and Android back (through `skip`) all emit `finished` once. Display only.
+
+signal finished
+
+const VIDEO := "res://assets/video/intro.ogv"
+const ASPECT := 720.0 / 1280.0
+const SKIP_DELAY := 1.0
+const SKIP_SIZE := Vector2(96, 48)
+const MARGIN := 12.0
+
+var _video := VideoStreamPlayer.new()
+var _skip := Button.new()
+var _done := false
+
+
+func _init() -> void:
+	color = UiPalette.BACKGROUND
+	set_anchors_preset(PRESET_FULL_RECT)
+	mouse_filter = MOUSE_FILTER_STOP
+	var fit := AspectRatioContainer.new()
+	fit.ratio = ASPECT
+	fit.stretch_mode = AspectRatioContainer.STRETCH_FIT
+	fit.set_anchors_preset(PRESET_FULL_RECT)
+	fit.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(fit)
+	_video.expand = true
+	_video.mouse_filter = MOUSE_FILTER_IGNORE
+	_video.stream = load(VIDEO)
+	_video.finished.connect(skip)
+	fit.add_child(_video)
+	_skip.text = tr("ui.intro.skip")
+	_skip.custom_minimum_size = SKIP_SIZE
+	_skip.set_anchors_preset(PRESET_TOP_RIGHT)
+	_skip.offset_left = -SKIP_SIZE.x - MARGIN
+	_skip.offset_right = -MARGIN
+	_skip.offset_top = MARGIN
+	_skip.offset_bottom = MARGIN + SKIP_SIZE.y
+	_skip.modulate.a = 0.0
+	_skip.disabled = true
+	_skip.pressed.connect(skip)
+	add_child(_skip)
+	hide()
+
+
+## Plays from the start. `sound` false mutes the video (the sound setting).
+func play(sound := true) -> void:
+	_done = false
+	_video.volume_db = 0.0 if sound else -80.0
+	_skip.modulate.a = 0.0
+	_skip.disabled = true
+	show()
+	move_to_front()
+	_video.play()
+	get_tree().create_timer(SKIP_DELAY).timeout.connect(_show_skip)
+
+
+## Leaves the intro; does nothing when it is not playing.
+func skip() -> void:
+	if _done or not visible:
+		return
+	_done = true
+	_video.stop()
+	hide()
+	finished.emit()
+
+
+func is_playing() -> bool:
+	return visible and not _done
+
+
+func get_skip_button() -> Button:
+	return _skip
+
+
+func get_video() -> VideoStreamPlayer:
+	return _video
+
+
+func _show_skip() -> void:
+	if is_playing():
+		_skip.disabled = false
+		_skip.modulate.a = 1.0
