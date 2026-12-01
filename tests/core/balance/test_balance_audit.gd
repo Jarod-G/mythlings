@@ -36,3 +36,12 @@ func test_more_minutes_mean_more_fights() -> void:
 	var short := _audit.audit({"id": "short", "minutes_per_day": 5, "collections_per_day": 1}, 3)
 	var long := _audit.audit({"id": "long", "minutes_per_day": 45, "collections_per_day": 3}, 3)
 	assert_gt(long["fights"] + long["sweeps"], short["fights"] + short["sweeps"])
+
+
+func test_tuning_finds_an_enemy_level_for_each_level_tried() -> void:
+	var easy := _audit.tune_levels(PROFILE, 1, 0.9, 0.9)
+	var hard := _audit.tune_levels(PROFILE, 1, 0.2, 0.2)
+	assert_has(easy, "dunes_01")
+	for level_id: String in easy:
+		assert_between(easy[level_id], 1, PlayerState.LEVEL_MAX, level_id)
+		assert_gte(hard[level_id], easy[level_id], level_id)

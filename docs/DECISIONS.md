@@ -732,6 +732,7 @@ Human decision on #370 (rules 1 to 5 accepted, region pace set by the human; the
 | Decision | Source |
 | --- | --- |
 | The audit player keeps the starter team and cells, plays campaign, sweeps, Echo, Titan, Well then replays, and collects expeditions 1 / 2 / 3 times a day for 5 / 20 / 45 minutes; one fixed seed; no Titan rank rewards. | #369 |
+| Campaign enemy levels (#372): levels 1 to 7 keep their values (a new player always wins the first fights); from 8 on, enemy level = the level giving ~70 % (Guardians ~40 %) to the 45 min profile's team at its first try, smoothed (median of 5, never lower than the level before). Well floors keep their values (reference teams in `tests/fixtures/well/`); follow-up. | #372 |
 
 ## Studio identity
 

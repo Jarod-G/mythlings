@@ -166,3 +166,18 @@ fafnir_wyrm,834,0.4101,-0.1136,13411.5,true
 lantern_wisp,848,0.4092,-0.1152,15539.9,true
 zmey_gorynych,860,0.4070,-0.1185,13382.9,true
 ```
+
+## After tuning (E13-3, E13-4)
+
+`level_gold_growth` 1.136 (#371) and campaign enemy levels from level 8 (#372); same audit, one seed. First day reached:
+
+| Milestone | Target 45 min | Before (45 / 20 / 5 min) | After (45 / 20 / 5 min) |
+| --- | --- | --- | --- |
+| region 1 cleared (opens the Titan) | 3 | 3 / 3 / 8 | 4 / 5 / 11 |
+| region 2 cleared | 6 | 5 / 6 / 17 | 6 / 9 / 26 |
+| Well 20 | 6 | 2 / 10 / - | 3 / 10 / - |
+| Well 50 | 30 | 10 / 16 / - | 11 / 19 / - |
+
+Economy simulator: 93 / 141 / 226 days to 95 % power (targets 75-105 / 120-150 / 210-240). Campaign: a
+first defeat costs one day, at levels 8, 11, 17, 24 and 27 for the 45 min profile. Still open: Well floors
+(too fast, flag 1), the other flags of the audit (#391-#393).

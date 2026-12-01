@@ -38,6 +38,9 @@ var _rng: Rng
 var _report := {}
 var _day := 0
 var _minutes := 0.0
+# Set while tuning: [target, guardian target], and the levels found.
+var _tune_targets: Array = []
+var _tuned := {}
 
 
 func _init(loader: DataLoader, tables: Dictionary) -> void:
@@ -128,6 +131,9 @@ func _push_campaign(now: int) -> void:
 			_report["levels"][level_id] = {"tried_day": _day, "won_day": 0, "losses": 0,
 					"team_level": _snapshot(_state, _ids, 0.0)["level"],
 					"win_rate": _win_rate(level_id)}
+			if not _tune_targets.is_empty():
+				_tuned[level_id] = _tuned_level(level_id,
+						_tune_targets[1] if _campaign.level(level_id)["guardian"] else _tune_targets[0])
 		var result := _campaign.fight(_state, level_id, _rng, now)
 		if not _fought(result):
 			return
@@ -274,3 +280,41 @@ func _note_milestones() -> void:
 func _note(milestone: String, reached: bool) -> void:
 	if _report["milestones"].get(milestone, 0) == 0:
 		_report["milestones"][milestone] = _day if reached else 0
+
+
+# --- Difficulty tuning (E13-4) ---------------------------------------------------------
+
+## The enemy level of each campaign level that gives `target` win chance (`guardian_target` on a
+## Guardian level) to the team the profile has when it first tries it: {level id -> level}. The
+## profile plays its usual days on the current data, so the team path does not depend on the answer.
+func tune_levels(profile: Dictionary, days: int, target: float, guardian_target: float) -> Dictionary:
+	_tune_targets = [target, guardian_target]
+	_tuned = {}
+	audit(profile, days)
+	_tune_targets = []
+	return _tuned.duplicate()
+
+
+## The enemy level whose win rate is closest to `target`: the rate only falls as the level rises.
+func _tuned_level(level_id: String, target: float) -> int:
+	var low := 1
+	var high: int = PlayerState.LEVEL_MAX
+	while low < high:
+		var middle := (low + high) / 2
+		if _win_rate_at(level_id, middle) > target:
+			low = middle + 1
+		else:
+			high = middle
+	var below := maxi(low - 1, 1)
+	return below if absf(_win_rate_at(level_id, below) - target) \
+			< absf(_win_rate_at(level_id, low) - target) else low
+
+
+func _win_rate_at(level_id: String, enemy_level: int) -> float:
+	var wins := 0
+	for fight_seed in win_rate_runs:
+		var input := _campaign.combat_input(level_id, _state, fight_seed)
+		for unit: Dictionary in input["teams"]["enemy"]:
+			unit["level"] = enemy_level
+		wins += int(_campaign.stars_for(_engine.simulate(input)) > 0)
+	return float(wins) / win_rate_runs
