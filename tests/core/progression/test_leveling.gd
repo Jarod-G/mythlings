@@ -42,7 +42,7 @@ func test_nothing_is_needed_past_the_last_level() -> void:
 
 
 func test_gold_cost_grows_with_the_level() -> void:
-	assert_eq(leveling.gold_to_next(1), 22)  # 20 × 1.12
+	assert_eq(leveling.gold_to_next(1), 23)  # 20 × 1.136 (retuned on #371)
 	assert_gt(leveling.gold_to_next(30), leveling.gold_to_next(29))
 
 
@@ -98,12 +98,12 @@ func test_monster_xp_needs_an_owned_monster_and_a_positive_amount() -> void:
 
 
 func test_level_up_spends_xp_and_gold() -> void:
-	# ember_fox: level 12, 340 XP; 12 -> 13 needs 390 XP and 78 gold. Rank 3 allows level 13.
+	# ember_fox: level 12, 340 XP; 12 -> 13 needs 390 XP and the gold of the curve. Rank 3 allows level 13.
 	state.add_monster_xp("ember_fox", 60, NOW)
 	assert_eq(state.level_up("ember_fox", leveling, 30, NOW), PackedStringArray())
 	var fox := state.get_monster("ember_fox")
 	assert_eq([fox["level"], fox["xp"]], [13, 10])
-	assert_eq(state.get_currency("gold"), 1250 - 78)
+	assert_eq(state.get_currency("gold"), 1250 - leveling.gold_to_next(12))
 	_assert_still_valid()
 
 

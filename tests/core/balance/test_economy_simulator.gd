@@ -55,3 +55,11 @@ func test_rates_are_read_from_data() -> void:
 	sim.fight_minutes = 1000.0
 	sim.sweep_minutes = 1000.0
 	assert_lt(sim.run_profile(sim.profiles()[2])["power"], normal)
+
+
+## E13-3: the shipped data keeps every profile inside its pacing target (#370).
+func test_the_shipped_data_is_on_target_for_every_profile() -> void:
+	var loader := DataLoader.new()
+	for row: Dictionary in EconomySimulator.load_from(loader).run():
+		assert_eq(row["verdict"], "on_target", "%s: %d days" % [row["id"], row["days"]])
+	assert_eq(loader.errors, PackedStringArray())
