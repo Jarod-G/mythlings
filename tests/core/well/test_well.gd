@@ -20,7 +20,7 @@ func _state(units: Array, rank := 5, floor_number := 0) -> PlayerState:
 	data["storyteller"]["rank"] = rank
 	data["well"]["floor"] = floor_number
 	for unit: Dictionary in units:
-		data["monsters"][unit["monster_id"]] = {"level": int(unit["level"]), "xp": 0, "stars": 0,
+		data["monsters"][unit["monster_id"]] = {"level": int(unit["level"]), "stars": 0,
 				"relics": [null, null], "talents": [null, null, null], "obtained_at": NOW}
 	return PlayerState.from_dict(data)
 

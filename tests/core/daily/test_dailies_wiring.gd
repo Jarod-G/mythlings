@@ -24,7 +24,7 @@ func _state(day := GameDay.of(NOW)) -> PlayerState:
 	var data := PlayerState.new_game(NOW).to_dict()
 	data["storyteller"]["rank"] = 10
 	for unit: Array in TEAM:
-		data["monsters"][unit[0]] = {"level": 40, "xp": 0, "stars": 0, "relics": [null, null],
+		data["monsters"][unit[0]] = {"level": 40, "stars": 0, "relics": [null, null],
 				"talents": [null, null, null], "obtained_at": NOW}
 		data["team"].append({"monster_id": unit[0], "row": unit[1], "col": unit[2]})
 	var state := PlayerState.from_dict(data)

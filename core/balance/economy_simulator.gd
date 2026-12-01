@@ -127,7 +127,7 @@ func _new_state(team: Array) -> PlayerState:
 		return not id in team).slice(0, int(bench_size))
 	var data := PlayerState.new_game(0).to_dict()
 	for id: String in team + bench:
-		data["monsters"][id] = {"level": 1, "xp": 0, "stars": 0, "relics": [null, null],
+		data["monsters"][id] = {"level": 1, "stars": 0, "relics": [null, null],
 				"talents": [null, null, null], "obtained_at": 0}
 	for i in team.size():
 		data["team"].append({"monster_id": team[i], "row": i / PlayerState.GRID_COLS,

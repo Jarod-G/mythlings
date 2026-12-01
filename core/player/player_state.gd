@@ -11,9 +11,9 @@ extends RefCounted
 signal changed
 
 ## Current version of the state shape. Bump it, with a migration, in a contract PR (C3 §4).
-const VERSION := 6
+const VERSION := 7
 
-const CURRENCIES: Array[String] = ["gold", "scales", "mist_shards", "awakening_shards"]
+const CURRENCIES: Array[String] = ["gold", "scales", "mist_shards", "awakening_shards", "souls"]
 const ELEMENTS: Array[String] = ["flame", "tide", "sylve", "rock", "storm", "frost", "light", "mist"]
 ## Contract ranges (GDD §6), not balance values.
 const LEVEL_MIN := 1
@@ -237,7 +237,7 @@ func get_monster_ids() -> PackedStringArray:
 	return ids
 
 
-## Copy of an owned monster ({level, xp, stars, relics, talents, obtained_at}), {} if not owned.
+## Copy of an owned monster ({level, stars, relics, talents, obtained_at}), {} if not owned.
 func get_monster(monster_id: String) -> Dictionary:
 	return _data["monsters"].get(monster_id, {}).duplicate(true)
 
@@ -380,19 +380,19 @@ func mark_expeditions_collected(now: int) -> void:
 	_commit(now)
 
 
-## Adds `amount` XP to an owned monster (fights, expeditions E4-6). XP is kept until the level-up
-## is paid with `level_up`. Returns false, with no change, for an unknown monster or amount <= 0.
+## Adds `amount` Souls (shared level currency, E4-10) earned by an owned monster (fights,
+## expeditions E4-6). Returns false, with no change, for an unknown monster or amount <= 0.
 func add_monster_xp(monster_id: String, amount: int, now: int) -> bool:
 	if not owns(monster_id) or amount <= 0:
 		return false
-	_data["monsters"][monster_id]["xp"] += amount
+	_data["currencies"]["souls"] += amount
 	_commit(now)
 	return true
 
 
-## The XP of a won fight: `monster_xp` maps each rewarded monster id to its XP. Each monster gets
-## its XP and the Storyteller gets the team total, even for a monster at its level cap. Returns the
-## reasons it was refused; nothing changes unless the list is empty.
+## The Souls of a won fight: `monster_xp` maps each rewarded monster id to its Souls. The pool gets
+## the total and the Storyteller gets the same total in XP, even for a monster at its level cap.
+## Returns the reasons it was refused; nothing changes unless the list is empty.
 func grant_win_xp(monster_xp: Dictionary, leveling: Leveling, now: int) -> PackedStringArray:
 	var errors: PackedStringArray = []
 	if monster_xp.is_empty():
@@ -404,14 +404,14 @@ func grant_win_xp(monster_xp: Dictionary, leveling: Leveling, now: int) -> Packe
 		return errors
 	var total := 0
 	for monster_id: String in monster_xp:
-		_data["monsters"][monster_id]["xp"] += monster_xp[monster_id]
 		total += monster_xp[monster_id]
+	_data["currencies"]["souls"] += total
 	_gain_storyteller_xp(total, leveling)
 	_commit(now)
 	return errors
 
 
-## Raises an owned monster by one level, paying the XP and gold of `leveling` (E4-2). `weekly_cap`
+## Raises an owned monster by one level, paying the Souls and gold of `leveling` (E4-2). `weekly_cap`
 ## comes from `Leveling.level_cap`; the Storyteller Rank may cap lower (`Leveling.max_level`).
 ## Returns the reasons it was refused; nothing changes unless the list is empty.
 func level_up(monster_id: String, leveling: Leveling, weekly_cap: int, now: int) -> PackedStringArray:
@@ -423,15 +423,15 @@ func level_up(monster_id: String, leveling: Leveling, weekly_cap: int, now: int)
 	if level >= cap:
 		return PackedStringArray(["level %d is at the level cap %d" % [level, cap]])
 	var errors: PackedStringArray = []
-	var xp_cost := leveling.xp_to_next(level, weekly_cap)
+	var souls_cost := leveling.xp_to_next(level, weekly_cap)
 	var gold_cost := leveling.gold_to_next(level, weekly_cap)
-	if monster["xp"] < xp_cost:
-		errors.append("not enough xp: %d of %d" % [monster["xp"], xp_cost])
+	if _data["currencies"]["souls"] < souls_cost:
+		errors.append("not enough souls: %d of %d" % [_data["currencies"]["souls"], souls_cost])
 	if _data["currencies"]["gold"] < gold_cost:
 		errors.append("not enough gold: %d of %d" % [_data["currencies"]["gold"], gold_cost])
 	if not errors.is_empty():
 		return errors
-	monster["xp"] -= xp_cost
+	_data["currencies"]["souls"] -= souls_cost
 	monster["level"] = level + 1
 	_data["currencies"]["gold"] -= gold_cost
 	_commit(now)
@@ -826,7 +826,7 @@ static func _new_monster(now: int) -> Dictionary:
 	relics.resize(RELIC_SLOTS)
 	var talents := []
 	talents.resize(TALENT_TIERS)
-	return {"level": LEVEL_MIN, "xp": 0, "stars": 0, "relics": relics, "talents": talents,
+	return {"level": LEVEL_MIN, "stars": 0, "relics": relics, "talents": talents,
 			"obtained_at": now}
 
 
@@ -881,6 +881,18 @@ static func _migrate_step(data: Dictionary) -> Dictionary:
 		5:
 			data["profile_snapshot"] = _new_snapshot()
 			data["version"] = 6
+		6:
+			# Stored monster XP becomes Souls, 1:1. A damaged section is left for validate() to refuse.
+			var souls := 0
+			if data.get("monsters") is Dictionary:
+				for monster: Variant in data["monsters"].values():
+					if monster is Dictionary:
+						var xp: Variant = monster.get("xp", 0)
+						souls += xp if xp is int else 0
+						monster.erase("xp")
+			if data.get("currencies") is Dictionary:
+				data["currencies"]["souls"] = souls
+			data["version"] = 7
 		_:
 			push_error("PlayerState: no migration from version %d" % data["version"])
 			data["version"] = VERSION
@@ -913,9 +925,8 @@ static func _check_monster(errors: PackedStringArray, where: String, monster: Va
 	if not monster is Dictionary:
 		errors.append("%s must be an object" % where)
 		return
-	_check_keys(errors, where, monster, ["level", "xp", "stars", "relics", "talents", "obtained_at"])
+	_check_keys(errors, where, monster, ["level", "stars", "relics", "talents", "obtained_at"])
 	_check_range(errors, where + ".level", monster.get("level"), LEVEL_MIN, LEVEL_MAX)
-	_check_count(errors, where + ".xp", monster.get("xp"))
 	_check_range(errors, where + ".stars", monster.get("stars"), 0, STARS_MAX)
 	_check_count(errors, where + ".obtained_at", monster.get("obtained_at"))
 	var relics: Variant = monster.get("relics")

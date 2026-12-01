@@ -17,7 +17,7 @@ func before_each() -> void:
 		DirAccess.remove_absolute(DIR.path_join(file))
 	var data := PlayerState.new_game(NOW).to_dict()
 	for i in TEAM.size():
-		data["monsters"][TEAM[i]] = {"level": 5, "xp": 0, "stars": 0, "relics": [null, null],
+		data["monsters"][TEAM[i]] = {"level": 5, "stars": 0, "relics": [null, null],
 				"talents": [null, null, null], "obtained_at": NOW}
 		data["team"].append({"monster_id": TEAM[i], "row": 0, "col": i})
 	data["well"]["floor"] = 7

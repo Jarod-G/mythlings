@@ -11,7 +11,7 @@ func before_each() -> void:
 	var data := PlayerState.new_game(NOW).to_dict()
 	data["storyteller"]["rank"] = 12
 	data["campaign"]["stars"] = {"dunes_20": 1}
-	data["monsters"]["ember_fox"] = {"level": 1, "xp": 0, "stars": 0, "relics": [null, null],
+	data["monsters"]["ember_fox"] = {"level": 1, "stars": 0, "relics": [null, null],
 			"talents": [null, null, null], "obtained_at": NOW}
 	_main = load(MAIN).instantiate()
 	_main.player = PlayerState.from_dict(data)
@@ -73,7 +73,8 @@ func test_arrows_and_swipes_turn_the_pages() -> void:
 func test_the_question_mark_of_each_screen_opens_its_chapter() -> void:
 	assert_false(_main.get_help_button().visible, "Home has the book button")
 	var screens := {"team": "placement", "grimoire": "captures", "well": "well", "echo": "echo",
-			"titan": "titan", "campaign": "campaign", "quests": "quests"}
+			"titan": "titan", "campaign": "campaign", "quests": "quests", "events": "events",
+			"shop": "market"}
 	for screen: String in screens:
 		if screen == "campaign":
 			_main.show_campaign()

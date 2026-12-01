@@ -30,7 +30,7 @@ func _open(relics: Array = [null, null], gold := 100000, level := 30, essences :
 	data["storyteller"]["rank"] = 40
 	data["currencies"]["gold"] = gold
 	data["currencies"]["essences"]["flame"] = essences
-	data["monsters"][ID] = {"level": level, "xp": 0, "stars": 0, "relics": relics,
+	data["monsters"][ID] = {"level": level, "stars": 0, "relics": relics,
 			"talents": talents, "obtained_at": NOW}
 	_state = PlayerState.from_dict(data)
 	assert_not_null(_state)

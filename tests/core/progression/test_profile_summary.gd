@@ -15,7 +15,7 @@ func before_all() -> void:
 func _state(team := TEAM) -> PlayerState:
 	var data := PlayerState.new_game(NOW).to_dict()
 	for i in TEAM.size():
-		data["monsters"][TEAM[i]] = {"level": 5, "xp": 0, "stars": 0, "relics": [null, null],
+		data["monsters"][TEAM[i]] = {"level": 5, "stars": 0, "relics": [null, null],
 				"talents": [null, null, null], "obtained_at": NOW}
 	for i in team.size():
 		data["team"].append({"monster_id": team[i], "row": 0, "col": i})

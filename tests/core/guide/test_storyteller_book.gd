@@ -17,7 +17,7 @@ func _state(rank := 60, chapters := true, owned: Array = []) -> PlayerState:
 	if chapters:
 		data["campaign"]["stars"] = {"dunes_20": 1, "archipelago_20": 1}
 	for id: String in owned:
-		data["monsters"][id] = {"level": 1, "xp": 0, "stars": 0, "relics": [null, null],
+		data["monsters"][id] = {"level": 1, "stars": 0, "relics": [null, null],
 				"talents": [null, null, null], "obtained_at": NOW}
 	return PlayerState.from_dict(data)
 

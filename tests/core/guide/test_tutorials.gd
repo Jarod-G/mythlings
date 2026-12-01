@@ -57,7 +57,7 @@ func test_the_facts_follow_the_state() -> void:
 	var data := PlayerState.new_game(NOW).to_dict()
 	data["storyteller"]["rank"] = 10
 	data["fragments"] = {"ember_fox": 3}
-	data["monsters"]["ember_fox"] = {"level": 1, "xp": 0, "stars": 0,
+	data["monsters"]["ember_fox"] = {"level": 1, "stars": 0,
 			"relics": [{"stat": "atk", "plus": 0}, null], "talents": [null, null, null],
 			"obtained_at": NOW}
 	assert_eq(Tutorials.facts(PlayerState.from_dict(data), unlocks, 1),

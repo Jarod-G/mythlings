@@ -20,7 +20,7 @@ func _state(rank := 3) -> PlayerState:
 	var data := PlayerState.new_game(NOW).to_dict()
 	data["storyteller"]["rank"] = rank
 	for id: String in OWNED:
-		data["monsters"][id] = {"level": 1, "xp": 0, "stars": 0, "relics": [null, null],
+		data["monsters"][id] = {"level": 1, "stars": 0, "relics": [null, null],
 				"talents": [null, null, null], "obtained_at": NOW}
 	return PlayerState.from_dict(data)
 

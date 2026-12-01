@@ -16,7 +16,7 @@ func before_each() -> void:
 	upgrades = Upgrades.load_from(loader)
 	fox = _monster("common")
 	var data := PlayerState.new_game(NOW).to_dict()
-	data["monsters"][FOX] = {"level": 1, "xp": 0, "stars": 0, "relics": [null, null],
+	data["monsters"][FOX] = {"level": 1, "stars": 0, "relics": [null, null],
 			"talents": [null, null, null], "obtained_at": NOW}
 	data["fragments"][FOX] = 1000
 	data["currencies"]["essences"]["flame"] = 1000

@@ -20,7 +20,7 @@ func before_each() -> void:
 
 func _state_at_level(level: int) -> PlayerState:
 	var data := PlayerState.new_game(NOW).to_dict()
-	data["monsters"][FOX] = {"level": level, "xp": 0, "stars": 0, "relics": [null, null],
+	data["monsters"][FOX] = {"level": level, "stars": 0, "relics": [null, null],
 			"talents": [null, null, null], "obtained_at": NOW}
 	data["currencies"]["essences"]["flame"] = 10000
 	return PlayerState.from_dict(data)

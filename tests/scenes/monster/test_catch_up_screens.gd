@@ -13,8 +13,9 @@ func _open(level := 5, rank := 1) -> void:
 	var data := PlayerState.new_game(NOW).to_dict()
 	data["storyteller"]["rank"] = rank
 	data["currencies"]["gold"] = 100000
+	data["currencies"]["souls"] = 100000
 	for i in TEAM.size():
-		data["monsters"][TEAM[i]] = {"level": level, "xp": 100000, "stars": 0,
+		data["monsters"][TEAM[i]] = {"level": level, "stars": 0,
 				"relics": [null, null], "talents": [null, null, null], "obtained_at": NOW}
 		data["team"].append({"monster_id": TEAM[i], "row": floori(i / 3.0), "col": i % 3})
 	data["campaign"]["stars"] = {"dunes_01": 3}

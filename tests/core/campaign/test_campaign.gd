@@ -24,7 +24,7 @@ func before_each() -> void:
 func _state(level: int) -> PlayerState:
 	var data := PlayerState.new_game(NOW).to_dict()
 	for unit: Array in TEAM:
-		data["monsters"][unit[0]] = {"level": level, "xp": 0, "stars": 0, "relics": [null, null],
+		data["monsters"][unit[0]] = {"level": level, "stars": 0, "relics": [null, null],
 				"talents": [null, null, null], "obtained_at": NOW}
 		data["team"].append({"monster_id": unit[0], "row": unit[1], "col": unit[2]})
 	return PlayerState.from_dict(data)
@@ -177,7 +177,7 @@ func test_a_win_records_stars_rewards_and_captures_in_one_change() -> void:
 	assert_between(result["stars"], 1, 3)
 	assert_eq(state.get_level_stars(FIRST), result["stars"])
 	assert_eq(state.get_currency("gold"), level["gold"])
-	assert_eq(state.get_monster("ember_fox")["xp"], level["xp"])
+	assert_eq(state.get_currency("souls"), level["xp"] * TEAM.size())
 	assert_eq(result["captures"].size(), level["captures"].size())
 	assert_gt(state.get_thread_of_fate(level["captures"][0])
 			+ (1 if state.owns(level["captures"][0]) else 0), 0)
@@ -237,7 +237,7 @@ func test_a_sweep_gives_the_rewards_of_a_win_at_once() -> void:
 	assert_eq(result["errors"], PackedStringArray())
 	var level := campaign.level(FIRST)
 	assert_eq(state.get_currency("gold"), level["gold"])
-	assert_eq(state.get_monster("tupilaq")["xp"], level["xp"])
+	assert_eq(state.get_currency("souls"), level["xp"] * TEAM.size())
 	assert_eq(result["captures"].size(), level["captures"].size())
 	assert_eq(state.get_sweeps_used(DAY), 1)
 	assert_signal_emit_count(state, "changed", 1)

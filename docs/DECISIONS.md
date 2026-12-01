@@ -323,6 +323,13 @@ Human decision on #370 (rules 1 to 5 accepted, region pace set by the human; the
 | Flashes: the whole replay starts at most 3 in any second (changes within 20 ms count as one); beyond that a hit only shakes and attack, ultimate, heal and shield keep their move without brightening. The hit flash peaks at 65 % white. | #299 |
 | "Réduire les animations" also removes the particles, trails and darkening, and every brightening of a unit. | #299 |
 
+## Scrollbars and dropdowns
+
+| Decision | Source |
+| --- | --- |
+| Scrollbars are a 4 px gold-brown grabber without track, visible while the list moves, then gone after 0.6 s with a 0.3 s fade (at once with "reduce motion"). | #341 |
+| Dropdowns look like buttons; their list is a rounded panel with 48 px rows, the choice marked by a gold dot. The Grimoire filters no longer size to their longest choice. | #341 |
+
 ## Sideways lists
 
 | Decision | Source |
@@ -698,6 +705,7 @@ Human decision on #370 (rules 1 to 5 accepted, region pace set by the human; the
 | The Événements badge shows while the Echo or the Titan has an attempt left; the Well counts no tries, so it never adds one. Marché has none until a shop has stock. | #395 |
 | Event cards (`events.csv`, one row = one card, in order): the Well shows the next Guardian and floor and has no countdown (it never renews); Echo and Titan count down to their daily and weekly reset (redrawn every 20 s). A locked card keeps its silhouette and says "Bientôt" with the condition; rows without a screen (Balanced Titan, seasonal Well, limited events) are short "Bientôt" cards with the condition or a teaser. | #396 |
 | Marché cards (`shops.csv`, one row = one card): catch-up shop (Écailles), unique relics (Éclats de Brume) and a seasonal teaser; the header shows the two shop currencies. A shop opens its `screen` once #391 / #392 fill it, until then the card is disabled and says "Bientôt". | #397 |
+| Événements and Marché each have a "?" opening a Book chapter of the same name (`events`, `market`); the tutorials still start on the Well, Echo and Titan screens, reached through Événements; Android back from those screens returns to Événements (#395). | #398 |
 
 ## Boss hub
 
@@ -705,7 +713,7 @@ Human decision on #370 (rules 1 to 5 accepted, region pace set by the human; the
 | --- | --- |
 | The Boss tab uses the Titan icon; it is locked only while both bosses are, and then tells both conditions. | #317 |
 | A locked boss card is disabled and shows its condition; the Boss badge shows if either boss has an attempt left. | #317 |
-| Tapping the Boss tab on an Echo or Titan screen returns to the hub (no on-screen back button); the hub has no "?" help. | #317 |
+| Tapping the Boss tab on an Echo or Titan screen returns to the hub (no on-screen back button); the hub has no "?" help (replaced: Événements and Marché have one, #398). | #317 |
 
 ## Home path
 
@@ -741,3 +749,8 @@ Human decision on #370 (rules 1 to 5 accepted, region pace set by the human; the
 | "Mistling Studio": a mist wisp asleep in a storyteller's lantern (concept B), original pixel art in palette A. | Reviewer (human pick), #379 |
 | Two lockups, wordmark in gold and cream on dark, in browns on light; files are scaled by whole steps from the 48 px grid. | #379 |
 | The boot splash is the studio icon (256 px square, 5x the 48 px grid) on the palette background, then `scenes/boot/boot` is the main scene: "Mistling Studio" fades in under the icon (1.5 s), then the title "Mythlings" (1.2 s), a tap skips, then the game loads. Shown on every launch (no setting); the Android 12 launch screen takes the app icon and the same background colour. | #380 |
+| Souls: one shared pool (`currencies.souls`) pays monster levels with gold; monsters hold no XP (C3 v7). | Human decision, #411 |
+| Migration v6→v7: sum of every monster's stored XP becomes `souls`, 1:1. | #411 |
+| Wins and expeditions still compute amounts from the `xp` CSV columns; they now credit Souls (`add_monster_xp` / `grant_win_xp` keep their names, renaming is a later story). | #411 |
+| Souls show in the result list as a normal currency tile; the per-monster `xp` reward entry is gone. | #411 |
+

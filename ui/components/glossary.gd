@@ -36,6 +36,7 @@ const TERMS: Array[String] = [
 	"scales",
 	"mist_shards",
 	"awakening_shards",
+	"souls",
 	"thread_of_fate",
 	"hidden_links",
 	"rarity",

@@ -19,7 +19,7 @@ func before_each() -> void:
 func _open(owned: Array = OWNED, team: Array = []) -> void:
 	var data := PlayerState.new_game(NOW).to_dict()
 	for i in owned.size():
-		data["monsters"][owned[i]] = {"level": 1 + i, "xp": 0, "stars": 0, "relics": [null, null],
+		data["monsters"][owned[i]] = {"level": 1 + i, "stars": 0, "relics": [null, null],
 				"talents": [null, null, null], "obtained_at": NOW}
 	data["team"] = team
 	_state = PlayerState.from_dict(data)

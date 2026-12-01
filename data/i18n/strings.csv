@@ -27,6 +27,9 @@ book.currencies.title,Monnaies
 book.echo.title,Écho
 book.echo.boss,Chaque jour un boss différent. Votre score est le total des dégâts.
 book.echo.attempts,"Vous avez %d essais par jour. Seul le meilleur compte au classement."
+book.events.cards,"Le Puits, l'Écho du jour et le Titan de la semaine sont ici. Touchez une carte pour l'ouvrir."
+book.events.reset,L'Écho change chaque jour et le Titan chaque semaine : le compte à rebours dit quand.
+book.events.title,Événements
 book.elements.title,Éléments
 book.elements.intro,"Un élément fort inflige %d %% de dégâts en plus, un élément faible %d %% en moins."
 book.elements.light_mist,Lumière et Brume sont fortes l'une contre l'autre et neutres contre le reste.
@@ -46,6 +49,8 @@ book.goal.collect,"Capturez des créatures mythiques et remplissez le Grimoire."
 book.goal.grow,"Renforcez votre équipe pour avancer dans la campagne et grimper les classements."
 book.lineages.title,Lignées
 book.lineages.intro,"Réunir des monstres d'une même lignée active un bonus."
+book.market.shops,"Échangez vos écailles et vos éclats de Brume dans les boutiques. Les autres ouvriront bientôt."
+book.market.title,Marché
 book.placement.title,Placement
 book.placement.grid,"Placez %d monstres sur une grille de %d lignes et %d colonnes."
 book.placement.rows,La ligne avant reçoit les coups. Mettez-y les plus solides.
@@ -157,6 +162,8 @@ glossary.mist_shards.text,"Gagnés au Titan et dans le Puits, pour des objets ra
 glossary.mist_shards.title,Éclats de Brume
 glossary.awakening_shards.text,"Une récompense rare des quêtes. Ils remplacent des fragments manquants pour l'éveil."
 glossary.awakening_shards.title,Éclats d'éveil
+glossary.souls.text,"Réserve commune gagnée en combat. Elle paie les niveaux, avec de l'or."
+glossary.souls.title,Âmes
 glossary.thread_of_fate.text,"Il compte les victoires contre un monstre : au bout du fil, la capture est sûre."
 glossary.thread_of_fate.title,Fil du Destin
 glossary.hidden_links.text,"Deux monstres d'un même mythe, placés côte à côte, se renforcent."
@@ -422,7 +429,7 @@ ui.mode.well,Puits de l'Oubli
 ui.monster.level,Niveau %d / %d
 ui.monster.level_up,Niveau +1
 ui.monster.level_max,Niveau maximum pour le moment.
-ui.monster.xp,XP
+ui.monster.xp,Âmes
 ui.monster.gold,Or
 ui.monster.stars,Éveil %d / %d
 ui.monster.awaken,Éveiller

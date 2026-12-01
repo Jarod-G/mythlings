@@ -5,7 +5,7 @@ extends RefCounted
 ##
 ## Entries, in display order, each with a "kind": stars / floor {value}, score {value, best},
 ## tier {value}, currency {id, amount}, essence {element, amount}, fragments {monster_id, amount},
-## xp {monster_id, amount, from, to, cost, level, ready}, storyteller {amount, rank, rank_up},
+## storyteller {amount, rank, rank_up},
 ## capture {monster_id, new, fragments}, thread {monster_id, thread, guaranteed_at}.
 
 var _leveling: Leveling
@@ -43,7 +43,6 @@ func of(before: PlayerState, after: PlayerState, result: Dictionary) -> Array:
 		var amount := after.get_fragments(id) - before.get_fragments(id)
 		if amount > 0 and not id in captured:
 			entries.append({"kind": "fragments", "monster_id": id, "amount": amount})
-	_add_xp(entries, before, after)
 	_add_storyteller(entries, before, after)
 	for capture: Dictionary in captures:
 		_add_capture(entries, capture)
@@ -63,17 +62,6 @@ func _add_mode(entries: Array, after: PlayerState, result: Dictionary) -> void:
 				else after.get_echo(result["day"])["best"]
 		entries.append({"kind": "score", "value": result["score"], "best": best})
 
-
-func _add_xp(entries: Array, before: PlayerState, after: PlayerState) -> void:
-	for id in before.get_monster_ids():
-		var old := before.get_monster(id)
-		var new := after.get_monster(id)
-		var amount: int = new.get("xp", 0) - old["xp"]
-		if amount > 0:
-			var cost := _leveling.xp_to_next(new["level"])
-			entries.append({"kind": "xp", "monster_id": id, "amount": amount, "from": old["xp"],
-					"to": new["xp"], "cost": cost, "level": new["level"],
-					"ready": cost > 0 and new["xp"] >= cost})
 
 
 func _add_storyteller(entries: Array, before: PlayerState, after: PlayerState) -> void:

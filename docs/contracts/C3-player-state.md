@@ -4,8 +4,8 @@
 | --- | --- |
 | Owner | `jarod` (core) |
 | Consumers | `quentin` (local save E4-1, expeditions E4-6, monster screen E7-4, Grimoire E7-3, dailies screen E5-6, home E7-2) |
-| Version | 6 (adds `profile_snapshot`; 5 added `legends`; 4 `titan_balanced` and the paid Titan rewards; 3 added `echo` and `titan`; 2 `campaign` and `well`) |
-| Status | Version 6 frozen once this contract PR is approved (see `docs/AGENTS.md`) |
+| Version | 7 (adds `currencies.souls`, removes per-monster `xp`; 6 added `profile_snapshot`; 5 added `legends`; 4 `titan_balanced` and the paid Titan rewards; 3 added `echo` and `titan`; 2 `campaign` and `well`) |
+| Status | Version 7 frozen once this contract PR is approved (see `docs/AGENTS.md`) |
 
 `PlayerState` (`core/player/player_state.gd`) holds the player's whole progress. The core changes it; the
 screens and the save read it. This contract fixes its shape, its read API, its versioning and the format the
@@ -24,16 +24,16 @@ a valid state copied at the end of this document. `PlayerState.validate()` check
   as C4 §1). `""` when not set yet. The instant comes from the phone clock in M2 and from server time from M3.
 - A counter or balance is never negative.
 
-## 2. Shape (version 6)
+## 2. Shape (version 7)
 
 ```
 {
-  "version": 6,
+  "version": 7,
   "created_at": <int>,                 // first launch
   "updated_at": <int>,                 // last mutation, never goes backwards
   "storyteller": {"rank": <int ≥ 1>, "xp": <int>},
   "currencies": {
-    "gold": <int>, "scales": <int>, "mist_shards": <int>, "awakening_shards": <int>,
+    "gold": <int>, "scales": <int>, "mist_shards": <int>, "awakening_shards": <int>, "souls": <int>,
     "essences": {"flame": <int>, "tide": <int>, "sylve": <int>, "rock": <int>,
                  "storm": <int>, "frost": <int>, "light": <int>, "mist": <int>}
   },
@@ -58,7 +58,7 @@ a valid state copied at the end of this document. `PlayerState.validate()` check
 | Key | Meaning |
 | --- | --- |
 | `storyteller.rank`, `.xp` | Storyteller Rank (starts at 1) and XP towards the next rank. The progression formula belongs to E4-2. |
-| `currencies` | Exactly the 4 keys above plus `essences`, which always has the 8 elements (C2 ids). |
+| `currencies` | Exactly the 5 keys above plus `essences`, which always has the 8 elements (C2 ids). |
 | `fragments` | Fragments per monster, owned or not. A missing id means 0. |
 | `monsters` | Owned monsters only. A monster is owned when its key exists. |
 | `thread_of_fate` | Thread of Fate counter per monster (visible in the Grimoire). A missing id means 0. What increments and resets it belongs to E4-3. |
@@ -75,6 +75,7 @@ a valid state copied at the end of this document. `PlayerState.validate()` check
 | `titan_balanced` | Version 4. The same section for the Balanced mode. |
 | `legends.fatigue_week`, `.exhausted` | Version 5. The monsters (at most 4, each once) that cannot be picked for the Titan of the week `fatigue_week`, in either mode; `""` and `[]` before the first. The rule belongs to E6-8. |
 | `legends.first_top_100_week` | Version 5. Week of the first top 100 entry, `""` before it. |
+| `currencies.souls` | Version 7. The shared pool that pays monster levels (with gold), replacing per-monster XP. Migration from 6: the sum of every owned monster's stored `xp`, 1:1. |
 | `profile_snapshot` | Version 6. The team shown on the profile (#274): up to 5 monster ids, each once, their team power (C4 `team_power`), and when it was taken (`taken_at`, 0 before the first). How often it is taken again is a core rule. |
 
 `<owned monster>`:
@@ -82,7 +83,6 @@ a valid state copied at the end of this document. `PlayerState.validate()` check
 | Key | Type | Values |
 | --- | --- | --- |
 | `level` | int | 1 to 60 (the current level cap is a core rule, E4-2). |
-| `xp` | int | XP towards the next level. |
 | `stars` | int | Awakening, 0 to 5. |
 | `relics` | array of 2 | One entry per slot: `null` (nothing forged) or `{"stat": <id>, "plus": 0..10}`. The allowed `stat` ids come from the relic data (E4-4). |
 | `talents` | array of 3 | One entry per tier: `null` (no choice yet) or the chosen talent id (E4-7). |
@@ -109,7 +109,7 @@ All read methods return **copies**: changing what they return never changes the 
 | `get_version()` | `int` |
 | `get_created_at()`, `get_updated_at()` | `int` timestamps |
 | `get_storyteller_rank()`, `get_storyteller_xp()` | `int` |
-| `get_currency(id)` | balance of `"gold"`, `"scales"`, `"mist_shards"`, `"awakening_shards"`; 0 for any other id |
+| `get_currency(id)` | balance of `"gold"`, `"scales"`, `"mist_shards"`, `"awakening_shards"`, `"souls"`; 0 for any other id |
 | `get_essence(element)` | `int` |
 | `get_fragments(monster_id)` | `int`, 0 if none |
 | `owns(monster_id)` | `bool` |
@@ -190,7 +190,7 @@ team, today's dailies and five calendar days.
 
 ```json
 {
-	"version": 6,
+	"version": 7,
 	"created_at": 1795651200,
 	"updated_at": 1796083200,
 	"storyteller": {"rank": 3, "xp": 140},
@@ -199,22 +199,23 @@ team, today's dailies and five calendar days.
 		"scales": 40,
 		"mist_shards": 0,
 		"awakening_shards": 2,
+		"souls": 545,
 		"essences": {"flame": 30, "tide": 0, "sylve": 12, "rock": 0, "storm": 5, "frost": 0, "light": 0, "mist": 0}
 	},
 	"fragments": {"ember_fox": 18, "granite_ram": 4, "hollow_moth": 3},
 	"monsters": {
-		"ember_fox": {"level": 12, "xp": 340, "stars": 1,
+		"ember_fox": {"level": 12, "stars": 1,
 			"relics": [{"stat": "atk", "plus": 3}, null],
 			"talents": ["ember_fox_tier1_b", null, null],
 			"obtained_at": 1795651200},
-		"granite_ram": {"level": 10, "xp": 0, "stars": 0, "relics": [null, null], "talents": [null, null, null],
+		"granite_ram": {"level": 10, "stars": 0, "relics": [null, null], "talents": [null, null, null],
 			"obtained_at": 1795651200},
-		"lantern_wisp": {"level": 9, "xp": 75, "stars": 0, "relics": [null, null], "talents": [null, null, null],
+		"lantern_wisp": {"level": 9, "stars": 0, "relics": [null, null], "talents": [null, null, null],
 			"obtained_at": 1795737600},
-		"tide_sprite": {"level": 9, "xp": 20, "stars": 0, "relics": [{"stat": "hp", "plus": 1}, {"stat": "def", "plus": 0}],
+		"tide_sprite": {"level": 9, "stars": 0, "relics": [{"stat": "hp", "plus": 1}, {"stat": "def", "plus": 0}],
 			"talents": [null, null, null],
 			"obtained_at": 1795824000},
-		"storm_hare": {"level": 7, "xp": 110, "stars": 0, "relics": [null, null], "talents": [null, null, null],
+		"storm_hare": {"level": 7, "stars": 0, "relics": [null, null], "talents": [null, null, null],
 			"obtained_at": 1795996800}
 	},
 	"thread_of_fate": {"granite_ram": 0, "hollow_moth": 7, "storm_hare": 21},

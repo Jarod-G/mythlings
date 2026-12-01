@@ -119,7 +119,7 @@ MVP 24 monsters (4 per element); launch 36 + Hollow versions; then 4 to 6 per mo
 
 | Source | Range | How | Cap |
 | --- | --- | --- | --- |
-| Level | 1 to 60 | XP + gold | Storyteller Rank and weekly cap |
+| Level | 1 to 60 | Souls (shared pool) + gold | Storyteller Rank and weekly cap |
 | Awakening | 0 to 5 stars | The monster's fragments | 5 stars |
 | Relics | 2 slots, +0 to +10 | Forged, chosen stats (no randomness) | +10 |
 | Talents | 3 tiers | 1 choice out of 3 (alternatives, not bonuses) | — |
@@ -127,6 +127,7 @@ MVP 24 monsters (4 per element); launch 36 + Hollow versions; then 4 to 6 per mo
 | Currency | Source | Use |
 | --- | --- | --- |
 | Gold | Everywhere | Levels, forge |
+| Souls (shared pool) | Fights, expeditions | Levels (monsters hold no XP) |
 | Essences (one per element) | Echo, expeditions | Awakening, talents |
 | Fragments (per monster) | All fights, duplicates | XP and awakening (not capture) |
 | Scales | Quests, Titan | Catch-up shop |
