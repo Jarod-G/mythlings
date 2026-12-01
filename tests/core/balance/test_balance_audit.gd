@@ -1,0 +1,38 @@
+extends GutTest
+## E13-1: the audit plays the real rules day by day.
+
+const PROFILE := {"id": "regular", "minutes_per_day": 20, "collections_per_day": 2}
+
+var _loader: DataLoader
+var _audit: BalanceAudit
+
+
+func before_each() -> void:
+	_loader = DataLoader.new()
+	_audit = BalanceAudit.load_audit(_loader)
+	_audit.win_rate_runs = 3
+
+
+func test_data_loads_without_errors() -> void:
+	assert_eq(_loader.errors, PackedStringArray())
+
+
+func test_a_run_reports_milestones_income_and_levels() -> void:
+	var report := _audit.audit(PROFILE, 4)
+	assert_eq(report["milestones"]["mode campaign"], 1)
+	assert_gt(report["earned"]["gold"], 0)
+	assert_between(report["spent"]["gold"], 1, report["earned"]["gold"])
+	assert_gt(report["fights"], 0)
+	var first: Dictionary = report["levels"]["dunes_01"]
+	assert_between(first["win_rate"], 0.0, 1.0)
+	assert_eq(first["tried_day"], 1)
+
+
+func test_the_same_run_repeats() -> void:
+	assert_eq(_audit.audit(PROFILE, 3), _audit.audit(PROFILE, 3))
+
+
+func test_more_minutes_mean_more_fights() -> void:
+	var short := _audit.audit({"id": "short", "minutes_per_day": 5, "collections_per_day": 1}, 3)
+	var long := _audit.audit({"id": "long", "minutes_per_day": 45, "collections_per_day": 3}, 3)
+	assert_gt(long["fights"] + long["sweeps"], short["fights"] + short["sweeps"])

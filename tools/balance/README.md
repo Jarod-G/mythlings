@@ -33,3 +33,12 @@ godot --headless -s res://tools/balance/run_search.gd -- --out=team_search.csv
 ```
 
 Best team per Titan and affix (`core/balance/team_search.gd`); settings are the `search_*` rows of `data/balance.csv`.
+
+## Balance audit (E13-1)
+
+```sh
+godot --headless -s res://tools/balance/run_audit.gd -- --out=audit.md
+```
+
+60 days of the 5, 20 and 45 minute profiles through the real rules (`core/balance/balance_audit.gd`,
+whose header lists the play assumptions). The tables of [`docs/BALANCE.md`](../../docs/BALANCE.md).
