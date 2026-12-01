@@ -43,6 +43,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `team/team_insight.gd` | `TeamInsight` | Current stats, whether a monster can be upgraded, and a team's elements, lineage bonuses and links. |
 | `guide/storyteller_book.gd` | `StorytellerBook` | Chapters and pages of the Storyteller's Book: numbers from data, locked modes, found links. |
 | `guide/tutorials.gd` | `Tutorials` | Tutorials from `tutorials.csv`: chains of steps, their triggers and the facts they wait for. |
+| `guide/patch_notes.gd` | `PatchNotes` | Owner: any. Unread player-facing update notes of `patch_notes.csv`, grouped by date, from the last read date and the build date. |
 | `titan/titan.gd` | `Titan` | Titan of the week, Free and Balanced: rotation, affix, attempts, scores, reward tiers and rank rewards, C4 submission. |
 | `titan/ranking.gd` | `Ranking` | The leaderboard order of contract C4. |
 | `events/event_board.gd` | `EventBoard` | The events of `events.csv`: locked, open, seconds before the daily or weekly renewal. |
@@ -59,6 +60,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `balance/team_search.gd` | `TeamSearch` | Genetic search of the best team per Titan and affix; command in `tools/balance/`. |
 | `save/game_save.gd` | `GameSave` | Owner: quentin. Encrypted local save of a `PlayerState` (C3 §5): saves on every change, backup copy, recovery. |
 | `save/tutorial_progress.gd` | `TutorialProgress` | Owner: quentin. The current step of each tutorial, in `user://tutorial.cfg`: which step shows on a screen, next, skip, replay. |
+| `save/patch_notes_read.gd` | `PatchNotesRead` | Owner: quentin. Last read update date in `settings.cfg`; the build date from `build_info.json` (CI writes `date`). |
 | `offline/expeditions.gd` | `Expeditions` | Owner: quentin. Bench monsters' gains from the elapsed time (`economy.csv`), credited through `PlayerState`. |
 | `offline/game_day.gd` | `GameDay` | Owner: quentin. The game day of an instant (C3 §1): Europe/Paris, reset at 04:00. |
 | `net/server_state.gd` | `ServerState` | Owner: quentin. Server time, level cap and reference rank (`server_state` function), last answer kept for offline use. |
@@ -84,6 +86,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `lineages.csv` | Lineage synergies: lineage, count, effect, value. |
 | `balance.csv` | Every tunable number: combat, damage, levels, ranks, order thresholds… |
 | `tutorials.csv` | Tutorial steps: trigger, target control, text key, next step. |
+| `patch_notes.csv` | Player-facing update notes: date, kind (new, improved, fixed), `notes.*` text key. |
 | `capture.csv` | Capture rate, guarantee and duplicate fragments per rarity. |
 | `awakening.csv` | Cost, stat bonus and shard-replaceable fragments of each awakening star. |
 | `relic_stats.csv` | Stat bonus of a relic, per stat and plus level. |

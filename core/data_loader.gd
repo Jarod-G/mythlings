@@ -149,6 +149,12 @@ const SCHEMAS := {
 		"rank": TYPE_INT,
 		"chapter": TYPE_INT,
 	},
+	"patch_notes": {
+		"id": TYPE_STRING,
+		"date": TYPE_STRING,
+		"kind": TYPE_STRING,
+		"text_key": TYPE_STRING,
+	},
 	"events": {
 		"id": TYPE_STRING,
 		"screen": TYPE_STRING,
