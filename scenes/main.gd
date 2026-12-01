@@ -1110,6 +1110,10 @@ func _open_market() -> void:
 		add_child(_market)
 		move_child(_market, _soon.get_index())
 		_market.offset_bottom = _soon.offset_bottom
+		_market.setup(DataLoader.new())
+		_market.screen_requested.connect(show_tab)
+		_audio.attach_buttons(_market)
+	_market.show_state(player)
 	_market.show()
 
 

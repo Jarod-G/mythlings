@@ -155,6 +155,11 @@ const SCHEMAS := {
 		"mode": TYPE_STRING,
 		"reset": TYPE_STRING,
 	},
+	"shops": {
+		"id": TYPE_STRING,
+		"screen": TYPE_STRING,
+		"currency": TYPE_STRING,
+	},
 	"economy": {
 		"id": TYPE_STRING,
 		"value": TYPE_FLOAT,

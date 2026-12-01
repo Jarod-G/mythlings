@@ -286,6 +286,12 @@ region.amber_dunes.name,Dunes d'Ambre
 region.amber_dunes.short,Dunes
 region.deep_archipelago.name,Archipel Profond
 region.deep_archipelago.short,Archipel
+shop.catch_up.name,Boutique de rattrapage
+shop.catch_up.teaser,Échangez vos écailles contre de quoi progresser.
+shop.season.name,Boutique de saison
+shop.season.teaser,Des nouveautés à chaque saison.
+shop.unique_relics.name,Reliques uniques
+shop.unique_relics.teaser,Des reliques d'exception contre des éclats de Brume.
 speaker.storyteller.name,Conteur
 ui.badge.new,Nouveau
 ui.boss.attempts,Essais %d / %d
@@ -407,7 +413,6 @@ ui.leaderboard.just_now,Mis à jour à l'instant
 ui.leaderboard.minutes_ago,Mis à jour il y a %d min
 ui.leaderboard.hours_ago,Mis à jour il y a %d h
 ui.market.soon,Bientôt
-ui.market.teaser,Les boutiques ouvrent leurs portes prochainement.
 ui.mode.campaign,Campagne
 ui.mode.expeditions,Expéditions
 ui.mode.quests,Quêtes du jour
