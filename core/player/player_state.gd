@@ -448,7 +448,8 @@ func add_storyteller_xp(amount: int, leveling: Leveling, now: int) -> int:
 	return gained
 
 
-## Adds one star to an owned monster, paying its fragments and essences of its element (E4-4).
+## Adds one star to an owned monster, paying its fragments (awakening shards replace missing ones,
+## E13-9) and essences of its element (E4-4).
 ## Returns the reasons it was refused; nothing changes unless the list is empty.
 func awaken(monster: MonsterDef, upgrades: Upgrades, now: int) -> PackedStringArray:
 	if not owns(monster.id):
@@ -458,13 +459,15 @@ func awaken(monster: MonsterDef, upgrades: Upgrades, now: int) -> PackedStringAr
 		return PackedStringArray(["already at %d stars" % STARS_MAX])
 	var cost := upgrades.awakening_cost(stars + 1)
 	var errors: PackedStringArray = []
-	if get_fragments(monster.id) < cost["fragments"]:
+	var payment := upgrades.fragment_payment(stars + 1, get_fragments(monster.id))
+	if not payment["covered"] or get_currency("awakening_shards") < payment["shards"]:
 		errors.append("not enough fragments: %d of %d" % [get_fragments(monster.id), cost["fragments"]])
 	if get_essence(monster.element) < cost["essences"]:
 		errors.append("not enough essences: %d of %d" % [get_essence(monster.element), cost["essences"]])
 	if not errors.is_empty():
 		return errors
-	_data["fragments"][monster.id] = get_fragments(monster.id) - cost["fragments"]
+	_data["fragments"][monster.id] = get_fragments(monster.id) - payment["fragments"]
+	_data["currencies"]["awakening_shards"] -= payment["shards"]
 	_data["currencies"]["essences"][monster.element] -= cost["essences"]
 	_data["monsters"][monster.id]["stars"] = stars + 1
 	_commit(now)

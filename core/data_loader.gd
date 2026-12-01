@@ -172,6 +172,7 @@ const SCHEMAS := {
 		"fragments": TYPE_INT,
 		"essences": TYPE_INT,
 		"stat_bonus": TYPE_FLOAT,
+		"shard_fragments_max": TYPE_INT,
 	},
 	"relic_stats": {
 		"id": TYPE_STRING,
