@@ -703,3 +703,10 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 | Decision | Source |
 | --- | --- |
 | The audit player keeps the starter team and cells, plays campaign, sweeps, Echo, Titan, Well then replays, and collects expeditions 1 / 2 / 3 times a day for 5 / 20 / 45 minutes; one fixed seed; no Titan rank rewards. | #369 |
+
+## Studio identity
+
+| Decision | Source |
+| --- | --- |
+| "Mistling Studio": a mist wisp asleep in a storyteller's lantern (concept B), original pixel art in palette A. | Reviewer (human pick), #379 |
+| Two lockups, wordmark in gold and cream on dark, in browns on light; files are scaled by whole steps from the 48 px grid. | #379 |
