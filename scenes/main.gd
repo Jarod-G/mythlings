@@ -73,6 +73,8 @@ var server: ServerState
 var profile: PlayerProfile
 ## The first-launch guide, null in tests that do not set it.
 var tutorial: TutorialProgress
+## Whether the intro video was seen, null in tests that do not set it (no automatic intro).
+var intro_seen: IntroSeen
 ## Reports the Storyteller Rank (E6-5), null when the game stays offline; set it in tests.
 var rank_report: RankReport
 ## Opens a web address on the device, swappable in tests.
@@ -128,6 +130,7 @@ var _help := Button.new()
 var _started := false
 var _dialogue: DialoguePanel
 var _guide: TutorialGuide
+var _intro: IntroPlayer
 var _dialogues: Dialogues
 ## The level just won for the first time, whose lines play once its fight is left.
 var _won_level := ""
@@ -166,6 +169,8 @@ func _ready() -> void:
 			profile = PlayerProfile.new(PseudoRules.load_from(DataLoader.new()))
 		if tutorial == null:
 			tutorial = TutorialProgress.new()
+		if intro_seen == null:
+			intro_seen = IntroSeen.new()
 	if server:
 		clock = server.now
 	if player == null:
@@ -209,6 +214,7 @@ func _ready() -> void:
 	chest_timer.timeout.connect(_refresh_chest)
 	add_child(chest_timer)
 	_start_tutorial()
+	_start_intro()
 	show_home()
 	_start_day()
 	_flush_scores()
@@ -467,7 +473,9 @@ func collect_expeditions() -> void:
 
 ## One screen up: what Android back does. On the expedition panel it collects, like its button.
 func go_back() -> void:
-	if player == null:
+	if _intro and _intro.is_playing():
+		_intro.skip()
+	elif player == null:
 		quit_app.call()
 	elif %UpdatePopup.visible:
 		%UpdatePopup.dismiss()
@@ -560,6 +568,7 @@ func show_book(chapter := "") -> void:
 		if tutorial:
 			_book.set_tutorials(tutorial.rules().ids())
 			_book.replay_requested.connect(_replay_tutorial)
+		_book.prologue_requested.connect(play_intro)
 		_audio.attach_buttons(_book)
 	_book.open(player, _campaign.chapters_done(player), chapter)
 
@@ -1394,3 +1403,35 @@ func _close_fight() -> void:
 		var level_id := _won_level
 		_won_level = ""
 		_play_story(level_id, "after")
+
+
+## First launch of a new player: the intro video, once, over the tutorial. Other players never see it
+## on their own (the Book replays it).
+func _start_intro() -> void:
+	if intro_seen == null or intro_seen.is_seen():
+		return
+	if player.get_level_stars(_campaign.level_ids()[0]) > 0:
+		intro_seen.mark_seen()
+		return
+	play_intro()
+
+
+## Plays the intro video over everything and marks it seen; the music waits for its end.
+func play_intro() -> void:
+	if _intro == null:
+		_intro = IntroPlayer.new()
+		_intro.finished.connect(_on_intro_finished)
+		add_child(_intro)
+		_audio.attach_buttons(_intro)
+	_audio.pause_music(true)
+	_intro.play(_audio.settings.sound)
+
+
+func get_intro() -> IntroPlayer:
+	return _intro
+
+
+func _on_intro_finished() -> void:
+	_audio.pause_music(false)
+	if intro_seen:
+		intro_seen.mark_seen()

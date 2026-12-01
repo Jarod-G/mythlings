@@ -114,6 +114,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | Path | Role |
 | --- | --- |
 | `scenes/boot/boot` | The first scene of the game: studio icon and name, then the title (about 2.7 s, a tap skips), then loads `main`. |
+| `scenes/intro/intro_player` | The intro video over everything (letterboxed, "Passer" after 1 s); `intro_seen` keeps the "seen" flag in `settings.cfg`. `main` plays it on a new player's first launch and from the Book "Prologue". |
 | `scenes/main` | Root screen: opens the save, offers expedition gains, navigation bar tabs, then home → campaign map → placement → fight → result, Android back / Esc. |
 | `scenes/expeditions/expedition_popup` | "Welcome back" panel: the expedition gains and the collect button. |
 | `scenes/grimoire/grimoire_screen` | Grimoire tab: every monster in a grid (silhouettes if not owned); `monster_sheet` is one monster: header (arrows, recap) and the tabs stats (with the upgrades), skills, story. |

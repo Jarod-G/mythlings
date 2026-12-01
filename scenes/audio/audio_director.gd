@@ -23,6 +23,7 @@ var _voices: Array[AudioStreamPlayer] = []
 var _next_voice := 0
 var _music_player: AudioStreamPlayer
 var _music_track: StringName = &""
+var _music_paused := false
 var _last_played_ms := {}
 var _streams := {}
 
@@ -105,6 +106,16 @@ func play_music(track: StringName) -> void:
 	_music_track = track
 	_music_player.stop()
 	_update_music()
+
+
+## Holds the music (the intro video has its own sound) or lets it go on.
+func pause_music(paused: bool) -> void:
+	_music_paused = paused
+	_music_player.stream_paused = paused
+
+
+func is_music_paused() -> bool:
+	return _music_paused
 
 
 func current_music() -> StringName:

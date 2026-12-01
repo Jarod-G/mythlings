@@ -5,6 +5,8 @@ extends ColorRect
 
 ## The player wants to see a tutorial again.
 signal replay_requested(tutorial_id: String)
+## The player wants to see the intro video again.
+signal prologue_requested
 
 const DIM := Color(0, 0, 0, 0.7)
 const SWIPE_DISTANCE := 48.0
@@ -32,6 +34,7 @@ var _direct := false
 var _drag_from := NAN
 var _banner := HeaderBanner.new()
 var _list := ScrollContainer.new()
+var _prologue := Button.new()
 var _chapter_buttons := {}  # chapter -> Button
 var _chapters := VBoxContainer.new()
 ## Opens the list of tutorials to see again, hidden without any.
@@ -72,6 +75,12 @@ func _ready() -> void:
 	for box: VBoxContainer in [_chapters, _replays]:
 		box.add_theme_constant_override("separation", 8)
 		entries.add_child(box)
+	_prologue.text = tr("ui.book.prologue")
+	_prologue.custom_minimum_size = BUTTON_SIZE
+	_prologue.theme_type_variation = &"CardButton"
+	_prologue.mouse_filter = MOUSE_FILTER_PASS
+	_prologue.pressed.connect(prologue_requested.emit)
+	_chapters.add_child(_prologue)
 	for chapter in StorytellerBook.CHAPTERS:
 		var button := Button.new()
 		button.custom_minimum_size = BUTTON_SIZE
@@ -177,6 +186,10 @@ func get_page_text() -> String:
 
 func get_indicator_text() -> String:
 	return _indicator.text
+
+
+func get_prologue_button() -> Button:
+	return _prologue
 
 
 func get_chapter_button(chapter: String) -> Button:
