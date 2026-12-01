@@ -33,15 +33,15 @@ func test_the_currencies_come_first_with_their_balance() -> void:
 	assert_lt(scales.end.y, _market.get_card("catch_up").get_global_rect().position.y)
 
 
-func test_one_card_per_shop_in_order_each_soon_with_its_teaser() -> void:
+func test_one_card_per_shop_in_order_the_unbuilt_ones_soon_with_their_teaser() -> void:
 	await _open()
 	var previous := -1.0
 	for id: String in ["catch_up", "unique_relics", "season"]:
 		var text := _market.get_card_text(id)
 		assert_string_contains(text, tr("shop.%s.name" % id))
-		assert_string_contains(text, "Bientôt")
 		assert_string_contains(text, tr("shop.%s.teaser" % id))
-		assert_true(_market.get_card(id).disabled, id)
+		assert_eq(text.contains("Bientôt"), id != "catch_up", id)
+		assert_eq(_market.get_card(id).disabled, id != "catch_up", id)
 		var top := _market.get_card(id).get_global_rect().position.y
 		assert_gt(top, previous, id)
 		previous = top
@@ -52,3 +52,17 @@ func test_the_cards_fit_above_the_bar() -> void:
 	var bar: float = _main.get_nav_bar().get_global_rect().position.y
 	for id: String in ["catch_up", "unique_relics", "season"]:
 		assert_lte(_market.get_card(id).get_global_rect().end.y, bar, id)
+
+
+func test_the_catch_up_card_opens_its_shop_and_back_returns() -> void:
+	await _open()
+	_market.get_card("catch_up").pressed.emit()
+	assert_true(_main.get_catch_up().visible)
+	assert_false(_market.visible)
+	assert_eq(_main.get_nav_bar().get_current(), "shop")
+	_main.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	assert_true(_market.visible)
+	assert_false(_main.get_catch_up().visible)
+	_market.get_card("catch_up").pressed.emit()
+	_main.get_catch_up().get_back_button().pressed.emit()
+	assert_true(_market.visible)

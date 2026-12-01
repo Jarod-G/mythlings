@@ -294,7 +294,11 @@ region.amber_dunes.short,Dunes
 region.deep_archipelago.name,Archipel Profond
 region.deep_archipelago.short,Archipel
 shop.catch_up.name,Boutique de rattrapage
-shop.catch_up.teaser,Échangez vos écailles contre de quoi progresser.
+shop.catch_up.teaser,Des paquets de ressources contre vos écailles, chaque semaine.
+shop.item.essences,Essences : +%d
+shop.item.fragments,Fragments : +%d
+shop.item.gold,Or : +%d
+shop.item.xp,XP : +%d
 shop.season.name,Boutique de saison
 shop.season.teaser,Des nouveautés à chaque saison.
 shop.unique_relics.name,Reliques uniques
@@ -536,6 +540,12 @@ ui.settings.reduce_motion,Réduire les animations
 ui.settings.sound,Sons
 ui.settings.music,Musique
 ui.settings.vibration,Vibrations
+ui.shop.buy,Acheter
+ui.shop.done,Acheté !
+ui.shop.left,Reste %d / %d cette semaine
+ui.shop.price,%d écailles
+ui.shop.refused,Achat impossible.
+ui.shop.sold_out,Épuisé cette semaine
 ui.skill.attack,Attaque
 ui.skill.attack.about,Le coup de base. Chaque attaque donne de l'énergie.
 ui.skill.effect.damage,Dégâts %s %%

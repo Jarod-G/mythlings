@@ -1,0 +1,5 @@
+id,kind,amount,price,weekly_limit
+fragments_pack,fragments,10,40,5
+essences_pack,essences,40,30,5
+gold_pack,gold,2000,25,5
+xp_pack,xp,500,30,5
