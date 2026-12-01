@@ -66,6 +66,8 @@ func _ready() -> void:
 		filter.custom_minimum_size = Vector2(0, 48)
 		filter.size_flags_horizontal = SIZE_EXPAND_FILL
 		filter.clip_text = true
+		# The two share the line, whatever their longest choice.
+		filter.fit_to_longest_item = false
 		filter.item_selected.connect(func(_index: int) -> void: _apply_filters())
 		filters.add_child(filter)
 	_status_filter.add_item(tr("ui.grimoire.filter.all_states"))
