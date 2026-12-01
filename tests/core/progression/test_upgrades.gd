@@ -60,8 +60,8 @@ func test_no_single_bonus_is_above_30_percent() -> void:
 
 func test_missing_data_is_reported() -> void:
 	Upgrades.new(loader, {}, {}, {})
-	# 5 stars, 4 relic stats, 3 gold values.
-	assert_eq(loader.errors.size(), 12, "%s" % [loader.errors])
+	# 5 stars, 4 relic stats, 4 balance values.
+	assert_eq(loader.errors.size(), 13, "%s" % [loader.errors])
 
 
 # --- awakening -------------------------------------------------------------------------
@@ -212,3 +212,49 @@ func test_rarity_does_not_change_the_power_at_max() -> void:
 	var reference := _stats(upgrades.combat_definition(_monster("common"), owned, 0.05))
 	for rarity in MonsterDef.RARITIES:
 		assert_eq(_stats(upgrades.combat_definition(_monster(rarity), owned, 0.05)), reference, rarity)
+
+
+# --- awakening shards (E13-9) -----------------------------------------------------------
+
+func _with(fragments: int, shards: int) -> void:
+	var data := state.to_dict()
+	data["fragments"][FOX] = fragments
+	data["currencies"]["awakening_shards"] = shards
+	state = PlayerState.from_dict(data)
+
+
+func test_shards_replace_only_the_missing_fragments() -> void:
+	var need: int = upgrades.awakening_cost(1)["fragments"]
+	_with(need - 3, 100)
+	assert_eq(state.awaken(fox, upgrades, NOW), PackedStringArray())
+	assert_eq(state.get_fragments(FOX), 0)
+	assert_eq(state.get_currency("awakening_shards"), 100 - ceili(3 / upgrades.shard_fragments))
+	assert_eq(PlayerState.validate(state.to_dict()), PackedStringArray())
+
+
+func test_enough_fragments_keep_the_shards() -> void:
+	_with(1000, 100)
+	assert_eq(state.awaken(fox, upgrades, NOW), PackedStringArray())
+	assert_eq(state.get_currency("awakening_shards"), 100)
+
+
+func test_shards_stop_at_the_cap_of_the_step() -> void:
+	for stars in range(1, PlayerState.STARS_MAX + 1):
+		var need: int = upgrades.awakening_cost(stars)["fragments"]
+		var cap := upgrades.shard_cap(stars)
+		assert_between(cap, 1, need - 1, "never a whole step")
+		assert_true(upgrades.fragment_payment(stars, need - cap)["covered"])
+		assert_false(upgrades.fragment_payment(stars, need - cap - 1)["covered"])
+	_with(upgrades.awakening_cost(1)["fragments"] - upgrades.shard_cap(1) - 1, 1000)
+	_assert_refused(state.awaken(fox, upgrades, NOW), state.to_dict())
+
+
+func test_too_few_shards_change_nothing() -> void:
+	_with(upgrades.awakening_cost(1)["fragments"] - 3, 0)
+	_assert_refused(state.awaken(fox, upgrades, NOW), state.to_dict())
+
+
+func test_a_shard_worth_several_fragments_is_rounded_up() -> void:
+	upgrades.shard_fragments = 2.0
+	var payment := upgrades.fragment_payment(1, upgrades.awakening_cost(1)["fragments"] - 3)
+	assert_eq(payment["shards"], 2)

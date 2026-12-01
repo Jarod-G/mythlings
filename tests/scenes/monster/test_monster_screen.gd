@@ -25,10 +25,11 @@ func before_each() -> void:
 
 ## Opens the progression screen of ember_fox, at rank 40 so that the weekly cap applies.
 func _open(level := 11, stars := 1, xp := 100000, gold := 100000, fragments := 500,
-		essences := 500) -> void:
+		essences := 500, shards := 0) -> void:
 	var data := PlayerState.new_game(NOW).to_dict()
 	data["storyteller"]["rank"] = 40
 	data["currencies"]["gold"] = gold
+	data["currencies"]["awakening_shards"] = shards
 	data["currencies"]["essences"]["flame"] = essences
 	data["fragments"] = {"ember_fox": fragments}
 	data["monsters"]["ember_fox"] = {"level": level, "xp": xp, "stars": stars,
@@ -197,3 +198,13 @@ func test_every_upgrade_action_is_reached_by_scrolling() -> void:
 		await wait_process_frames(2)
 		assert_true(scroll.get_global_rect().grow(1.0).encloses(button.get_global_rect()),
 				button.text)
+
+
+func test_holding_awaken_with_shards_shows_and_pays_them() -> void:
+	var need: int = _upgrades.awakening_cost(2)["fragments"]
+	await _open(11, 1, 100000, 100000, need - 8, 500, 10)
+	assert_string_contains(_screen.get_stars_cost_text(),
+			"%d fragments + 8 éclats d'éveil" % (need - 8))
+	_screen.get_awaken_button().long_pressed.emit()
+	assert_eq(_state.get_monster("ember_fox")["stars"], 2)
+	assert_eq(_state.get_currency("awakening_shards"), 2)

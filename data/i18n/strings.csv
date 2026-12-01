@@ -146,7 +146,7 @@ glossary.scales.text,"Gagnées avec les quêtes et le Titan, pour la boutique de
 glossary.scales.title,Écailles
 glossary.mist_shards.text,"Gagnés au Titan et dans le Puits, pour des objets rares."
 glossary.mist_shards.title,Éclats de Brume
-glossary.awakening_shards.text,Une récompense rare des quêtes.
+glossary.awakening_shards.text,"Une récompense rare des quêtes. Ils remplacent des fragments manquants pour l'éveil."
 glossary.awakening_shards.title,Éclats d'éveil
 glossary.thread_of_fate.text,"Il compte les victoires contre un monstre : au bout du fil, la capture est sûre."
 glossary.thread_of_fate.title,Fil du Destin
@@ -421,6 +421,7 @@ ui.monster.stat_hp,PV
 ui.monster.stat_atk,ATQ
 ui.monster.stat_def,DÉF
 ui.monster.stat_spd,VIT
+ui.monster.shard_cost,%s fragments + %s éclats d'éveil
 ui.monster.slot,Relique %d
 ui.monster.slot_empty,Emplacement vide : choisissez une statistique.
 ui.monster.relic,%s +%d

@@ -11,13 +11,16 @@ extends RefCounted
 const RELIC_STATS: Array[String] = ["hp", "atk", "def", "spd"]
 const AWAKENED_STATS: Array[String] = ["hp", "atk", "def"]
 
-## balance.csv ids of the relic gold costs, by field.
+## balance.csv ids of the shard rate and the relic gold costs, by field.
 const BALANCE_IDS := {
+	"shard_fragments": "awakening_shard_fragments",
 	"forge_base": "relic_forge_gold",
 	"upgrade_base": "relic_upgrade_gold_base",
 	"upgrade_growth": "relic_upgrade_gold_growth",
 }
 
+## Fragments one awakening shard replaces.
+var shard_fragments := 1.0
 var forge_base := 0.0
 var upgrade_base := 0.0
 var upgrade_growth := 0.0
@@ -56,6 +59,21 @@ static func load_from(loader: DataLoader, data_dir: String = DataLoader.DATA_DIR
 func awakening_cost(stars: int) -> Dictionary:
 	var row: Dictionary = _stars[stars]
 	return {"fragments": row["fragments"], "essences": row["essences"]}
+
+
+## The most fragments awakening shards may replace to reach `stars`.
+func shard_cap(stars: int) -> int:
+	return _stars[stars]["shard_fragments_max"]
+
+
+## How the fragments to reach `stars` are paid with `held` of them: {fragments, shards, covered}.
+## Held fragments go first, awakening shards replace the rest; `covered` is false when the rest is
+## above the cap of the step. Whether the shards are owned is the player's state.
+func fragment_payment(stars: int, held: int) -> Dictionary:
+	var need: int = _stars[stars]["fragments"]
+	var used := clampi(held, 0, need)
+	return {"fragments": used, "shards": ceili((need - used) / shard_fragments),
+			"covered": need - used <= shard_cap(stars)}
 
 
 ## Total share added to HP, ATK and DEF at `stars` (0 without a star).

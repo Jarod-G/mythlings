@@ -265,11 +265,21 @@ func _show_awakening(owned: Dictionary) -> void:
 		_stars_cost.text = tr("ui.monster.stars_max")
 	else:
 		var cost := _upgrades.awakening_cost(stars + 1)
-		_stars_cost.text = "\n".join([
-				_have_need("ui.monster.fragments", _state.get_fragments(_definition.id),
-						cost["fragments"]),
+		_stars_cost.text = "\n".join([_fragment_line(stars + 1, cost["fragments"]),
 				_essence_line(cost["essences"])])
 	_awaken_button.disabled = not _copy().awaken(_definition, _upgrades, clock.call()).is_empty()
+
+
+## The fragments owned against the cost, or, when awakening shards make up for the missing ones,
+## what would be paid.
+func _fragment_line(stars: int, need: int) -> String:
+	var held := _state.get_fragments(_definition.id)
+	var payment := _upgrades.fragment_payment(stars, held)
+	var shards: int = payment["shards"]
+	if shards == 0 or not payment["covered"] or _state.get_currency("awakening_shards") < shards:
+		return _have_need("ui.monster.fragments", held, need)
+	return tr("ui.monster.shard_cost") % [NumberFormat.compact(payment["fragments"]),
+			NumberFormat.compact(shards)]
 
 
 ## "<name> : <owned> / <cost>"

@@ -82,7 +82,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `balance.csv` | Every tunable number: combat, damage, levels, ranks, order thresholds… |
 | `tutorials.csv` | Tutorial steps: trigger, target control, text key, next step. |
 | `capture.csv` | Capture rate, guarantee and duplicate fragments per rarity. |
-| `awakening.csv` | Cost and stat bonus of each awakening star. |
+| `awakening.csv` | Cost, stat bonus and shard-replaceable fragments of each awakening star. |
 | `relic_stats.csv` | Stat bonus of a relic, per stat and plus level. |
 | `talents.csv`, `talent_tiers.csv` | Talent options per role and tier; unlock level and essence cost of each tier. |
 | `economy.csv` | Currencies and economy values. |
