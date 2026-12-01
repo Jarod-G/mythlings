@@ -39,7 +39,7 @@ func _at(day: String) -> int:
 	return int(Time.get_unix_time_from_datetime_string(day)) + 43200
 
 
-## The MVP has 2 chapters and Balanced opens after 3: open it for the test.
+## Opens Balanced after 2 chapters, to test it without the third region.
 func _open_balanced() -> Titan:
 	var errors := DataLoader.new()
 	var tables := {}
@@ -50,10 +50,19 @@ func _open_balanced() -> Titan:
 
 
 # --- balanced ---------------------------------------------------------------------------
+## Two regions won: the third chapter that opens Balanced is not done.
+func _two_chapters() -> PlayerState:
+	var data := _state().to_dict()
+	for id in campaign.region_level_ids("forest_lanterns"):
+		data["campaign"]["stars"].erase(id)
+	return PlayerState.from_dict(data)
+
 
 func test_balanced_opens_with_its_mode_unlock() -> void:
-	assert_false(titan.is_open(_state(), true))
-	assert_gt(titan.fight(_state(), _team(), _at("2026-11-30"), true)["errors"].size(), 0)
+	assert_false(titan.is_open(_two_chapters(), true))
+	assert_gt(titan.fight(_two_chapters(), _team(), _at("2026-11-30"), true)["errors"].size(), 0)
+	assert_true(titan.is_open(_state(), true))
+	assert_true(_open_balanced().is_open(_two_chapters(), true))
 	assert_true(_open_balanced().is_open(_state(), true))
 
 

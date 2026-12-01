@@ -42,7 +42,7 @@ func test_every_monster_gets_a_row() -> void:
 	report.boss_runs = 20
 	var rows := report.run(1)
 	assert_eq(report.errors, PackedStringArray())
-	assert_eq(rows.size(), 24)
+	assert_eq(rows.size(), 30)
 	var games := 0
 	for row: Dictionary in rows:
 		games += row["games"]
@@ -112,7 +112,7 @@ func test_the_csv_has_one_line_per_monster() -> void:
 	report.boss_runs = 2
 	var lines := report.to_csv(report.run(1)).strip_edges().split("\n")
 	assert_eq(lines[0], "monster_id,games,win_rate,impact,boss_damage,outlier")
-	assert_eq(lines.size(), 25)
+	assert_eq(lines.size(), 31)
 
 
 func test_missing_settings_are_errors() -> void:
