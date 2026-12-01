@@ -740,3 +740,4 @@ Human decision on #370 (rules 1 to 5 accepted, region pace set by the human; the
 | --- | --- |
 | "Mistling Studio": a mist wisp asleep in a storyteller's lantern (concept B), original pixel art in palette A. | Reviewer (human pick), #379 |
 | Two lockups, wordmark in gold and cream on dark, in browns on light; files are scaled by whole steps from the 48 px grid. | #379 |
+| The boot splash is the studio icon (256 px square, 5x the 48 px grid) on the palette background, then `scenes/boot/boot` is the main scene: "Mistling Studio" fades in under the icon (1.5 s), then the title "Mythlings" (1.2 s), a tap skips, then the game loads. Shown on every launch (no setting); the Android 12 launch screen takes the app icon and the same background colour. | #380 |

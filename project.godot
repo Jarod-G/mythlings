@@ -13,9 +13,13 @@ config_version=5
 config/name="Mythlings"
 config/version="0.1.0"
 config/description="Jeu mobile de collection de monstres en auto-battle."
-run/main_scene="res://scenes/main.tscn"
+run/main_scene="res://scenes/boot/boot.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 config/icon="res://assets/icon/store.png"
+boot_splash/bg_color=Color(0.10980392, 0.09019608, 0.078431375, 1)
+boot_splash/image="res://assets/branding/splash.png"
+boot_splash/fullsize=false
+boot_splash/use_filter=false
 
 [display]
 

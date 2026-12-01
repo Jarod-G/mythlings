@@ -1,13 +1,16 @@
 extends SceneTree
 ## The "Mistling Studio" identity (E10-47), original pixel art in palette A: a mist wisp asleep in
 ## a storyteller's lantern, on a 48 x 48 grid. Writes the icon and the two lockups with the
-## wordmark, all transparent, in `assets/branding/`:
+## wordmark and the boot splash, all transparent, in `assets/branding/`:
 ## `godot --headless -s tools/icons/build_studio_logo.gd`.
 
 const GRID := 48
 const OUT_DIR := "res://assets/branding"
 const ICON_SIZE := 512
 const ICON_SCALE := 10
+## The boot splash: the icon at 5x on a 256 px square.
+const SPLASH_SIZE := 256
+const SPLASH_SCALE := 5
 const LOGO_SCALE := 8
 ## Transparent border of the lockups, in grid pixels.
 const LOGO_MARGIN := 2
@@ -49,6 +52,9 @@ func _initialize() -> void:
 	var square := _blank(ICON_SIZE, ICON_SIZE)
 	_paste(square, icon, ICON_SCALE, Vector2i.ONE * ((ICON_SIZE - GRID * ICON_SCALE) / 2))
 	square.save_png(OUT_DIR + "/icon.png")
+	var splash := _blank(SPLASH_SIZE, SPLASH_SIZE)
+	_paste(splash, icon, SPLASH_SCALE, Vector2i.ONE * ((SPLASH_SIZE - GRID * SPLASH_SCALE) / 2))
+	splash.save_png(OUT_DIR + "/splash.png")
 	_lockup(icon, false).save_png(OUT_DIR + "/logo_on_dark.png")
 	_lockup(icon, true).save_png(OUT_DIR + "/logo_on_light.png")
 	quit()
