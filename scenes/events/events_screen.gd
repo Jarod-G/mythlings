@@ -95,9 +95,10 @@ func show_state(state: PlayerState) -> void:
 ## Days and hours from a day on, else hours and minutes; minutes are rounded up.
 func countdown_text(seconds: int) -> String:
 	var minutes := ceili(seconds / 60.0)
-	if minutes >= 24 * 60:
-		return tr("ui.events.reset_days") % [minutes / (24 * 60), minutes % (24 * 60) / 60]
-	return tr("ui.events.reset_hours") % [minutes / 60, minutes % 60]
+	var hours := floori(minutes / 60.0)
+	if hours >= 24:
+		return tr("ui.events.reset_days") % [floori(hours / 24.0), hours % 24]
+	return tr("ui.events.reset_hours") % [hours, minutes % 60]
 
 
 func get_card(id: String) -> Button:
