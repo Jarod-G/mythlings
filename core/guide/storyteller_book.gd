@@ -7,8 +7,8 @@ extends RefCounted
 ## open yet).
 
 const CHAPTERS: Array[String] = ["goal", "fight", "skills", "placement", "elements", "roles", "lineages",
-		"progression", "campaign", "well", "echo", "titan", "expeditions", "quests", "currencies",
-		"captures"]
+		"progression", "campaign", "well", "echo", "titan", "events", "expeditions", "quests", "currencies",
+		"market", "captures"]
 ## Chapters about a mode of `mode_unlocks`, of the same id.
 const MODE_CHAPTERS: Array[String] = ["campaign", "well", "echo", "titan", "expeditions", "quests"]
 const SKILL_KINDS: Array[String] = ["passive", "ultimate", "attack"]
@@ -119,6 +119,8 @@ func pages(chapter: String, state: PlayerState) -> Array[Dictionary]:
 			result.append_array([_page(chapter, "boss"), _page(chapter, "attempts",
 					[_amount("titan_daily_attempts"), _amount("titan_attempt_stock_max")]),
 					_page(chapter, "rewards")])
+		"events":
+			result.append_array([_page(chapter, "cards"), _page(chapter, "reset")])
 		"expeditions":
 			result.append_array([_page(chapter, "bench"), _page(chapter, "gains",
 					[_amount("expedition_xp_per_monster_hour"),
@@ -129,6 +131,8 @@ func pages(chapter: String, state: PlayerState) -> Array[Dictionary]:
 			result.append(_page(chapter, "daily", [_amount("daily_quest_count")]))
 		"currencies":
 			result.append_array(_terms(CURRENCY_TERMS))
+		"market":
+			result.append(_page(chapter, "shops"))
 		"captures":
 			result.append_array([_page(chapter, "win"), _page(chapter, "thread",
 					MonsterDef.RARITIES.map(func(rarity: String) -> int:

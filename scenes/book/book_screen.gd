@@ -15,7 +15,8 @@ const CHAPTER_ICONS := {
 	"goal": "nav_adventure", "fight": "stat_atk", "skills": "skill_ultimate", "placement": "role_guardian",
 	"elements": "stat_spd", "roles": "role_blade", "lineages": "nav_team",
 	"progression": "currency_awakening_shards", "campaign": "mode_campaign",
-	"well": "mode_well", "echo": "mode_echo", "titan": "mode_titan",
+	"well": "mode_well", "echo": "mode_echo", "titan": "mode_titan", "events": "nav_events",
+	"market": "nav_shop",
 	"expeditions": "mode_expeditions", "quests": "mode_quests", "currencies": "currency_gold",
 	"captures": "nav_grimoire",
 }

@@ -73,7 +73,8 @@ func test_arrows_and_swipes_turn_the_pages() -> void:
 func test_the_question_mark_of_each_screen_opens_its_chapter() -> void:
 	assert_false(_main.get_help_button().visible, "Home has the book button")
 	var screens := {"team": "placement", "grimoire": "captures", "well": "well", "echo": "echo",
-			"titan": "titan", "campaign": "campaign", "quests": "quests"}
+			"titan": "titan", "campaign": "campaign", "quests": "quests", "events": "events",
+			"shop": "market"}
 	for screen: String in screens:
 		if screen == "campaign":
 			_main.show_campaign()
