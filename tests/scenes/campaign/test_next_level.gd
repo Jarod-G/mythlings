@@ -18,7 +18,7 @@ func before_all() -> void:
 func _fight(level_id: String, level := 60) -> ResultScreen:
 	var data := PlayerState.new_game(NOW).to_dict()
 	for i in TEAM.size():
-		data["monsters"][TEAM[i]] = {"level": level, "xp": 0, "stars": 0, "relics": [null, null],
+		data["monsters"][TEAM[i]] = {"level": level, "stars": 0, "relics": [null, null],
 				"talents": [null, null, null], "obtained_at": NOW}
 		data["team"].append({"monster_id": TEAM[i], "row": floori(i / 3.0), "col": i % 3})
 	for id in _campaign.level_ids():

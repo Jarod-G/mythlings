@@ -33,7 +33,7 @@ func _clear() -> void:
 func _write_save() -> void:
 	var data := PlayerState.new_game(NOW).to_dict()
 	for id in ["ember_fox", "tide_sprite"]:
-		data["monsters"][id] = {"level": 1, "xp": 0, "stars": 0, "relics": [null, null],
+		data["monsters"][id] = {"level": 1, "stars": 0, "relics": [null, null],
 				"talents": [null, null, null], "obtained_at": NOW}
 	var file := FileAccess.open_encrypted_with_pass(PATH, FileAccess.WRITE, "test-key")
 	file.store_string(JSON.stringify(data))
@@ -78,7 +78,7 @@ func test_collecting_saves_the_gains_once() -> void:
 	assert_false(_main.get_expedition_popup().visible)
 	var saved := _saved_state()
 	assert_eq(saved.get_currency("gold"), 160)
-	assert_eq(saved.get_monster("ember_fox")["xp"], 160)
+	assert_eq(saved.get_currency("souls"), 320)
 	assert_eq(saved.get_expeditions_last_collected_at(), NOW + 8 * HOUR)
 	_main.collect_expeditions()
 	assert_eq(_main.player.get_currency("gold"), 160)

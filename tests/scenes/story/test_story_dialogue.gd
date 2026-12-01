@@ -18,7 +18,7 @@ func before_all() -> void:
 func _start(stars := {}) -> PlacementScreen:
 	var data := PlayerState.new_game(NOW).to_dict()
 	for i in TEAM.size():
-		data["monsters"][TEAM[i]] = {"level": 30, "xp": 0, "stars": 0, "relics": [null, null],
+		data["monsters"][TEAM[i]] = {"level": 30, "stars": 0, "relics": [null, null],
 				"talents": [null, null, null], "obtained_at": NOW}
 		data["team"].append({"monster_id": TEAM[i], "row": floori(i / 3.0), "col": i % 3})
 	data["campaign"]["stars"] = stars

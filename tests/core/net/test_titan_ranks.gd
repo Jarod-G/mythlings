@@ -56,7 +56,7 @@ func _ranks() -> TitanRanks:
 func _state(week := "2026-W48", day := "2026-11-25") -> PlayerState:
 	var data := PlayerState.new_game(NOW).to_dict()
 	for i in TEAM.size():
-		data["monsters"][TEAM[i]] = {"level": 30, "xp": 0, "stars": 0, "relics": [null, null],
+		data["monsters"][TEAM[i]] = {"level": 30, "stars": 0, "relics": [null, null],
 				"talents": [null, null, null], "obtained_at": NOW}
 	var state := PlayerState.from_dict(data)
 	if week != "":

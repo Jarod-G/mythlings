@@ -11,7 +11,7 @@ func before_each() -> void:
 	var data := PlayerState.new_game(NOW).to_dict()
 	data["storyteller"]["rank"] = 12
 	data["campaign"]["stars"] = {"dunes_20": 1}
-	data["monsters"]["ember_fox"] = {"level": 1, "xp": 0, "stars": 0, "relics": [null, null],
+	data["monsters"]["ember_fox"] = {"level": 1, "stars": 0, "relics": [null, null],
 			"talents": [null, null, null], "obtained_at": NOW}
 	_main = load(MAIN).instantiate()
 	_main.player = PlayerState.from_dict(data)

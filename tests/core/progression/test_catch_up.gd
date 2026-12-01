@@ -21,7 +21,7 @@ func _state(level := 20, rank := 1) -> PlayerState:
 	var data := PlayerState.new_game(NOW).to_dict()
 	data["storyteller"]["rank"] = rank
 	for unit: Array in TEAM:
-		data["monsters"][unit[0]] = {"level": level, "xp": 0, "stars": 0, "relics": [null, null],
+		data["monsters"][unit[0]] = {"level": level, "stars": 0, "relics": [null, null],
 				"talents": [null, null, null], "obtained_at": NOW}
 		data["team"].append({"monster_id": unit[0], "row": unit[1], "col": unit[2]})
 	return PlayerState.from_dict(data)
@@ -57,7 +57,7 @@ func test_campaign_wins_and_sweeps_get_more_gold_and_xp_but_no_more_captures() -
 	assert_eq([boosted["gold"], boosted["xp"]],
 			[roundi(plain["gold"] * 2.5), roundi(plain["xp"] * 2.5)])
 	assert_eq(state.get_currency("gold"), boosted["gold"])
-	assert_eq(state.get_monster("tupilaq")["xp"], boosted["xp"])
+	assert_eq(state.get_currency("souls"), boosted["xp"] * TEAM.size())
 	assert_eq(boosted["captures"], plain["captures"])
 	state = _state()
 	state.record_level_stars("dunes_01", 3, NOW)
@@ -77,7 +77,7 @@ func test_a_well_guardian_pays_more_gold_only() -> void:
 	var units: Array = solutions["floor_10"]
 	var raw := state.to_dict()
 	for unit: Dictionary in units:
-		raw["monsters"][unit["monster_id"]] = {"level": int(unit["level"]), "xp": 0, "stars": 0,
+		raw["monsters"][unit["monster_id"]] = {"level": int(unit["level"]), "stars": 0,
 				"relics": [null, null], "talents": [null, null, null], "obtained_at": NOW}
 	raw["team"] = []
 	state = PlayerState.from_dict(raw)
@@ -105,4 +105,4 @@ func test_level_up_charges_the_reduced_price() -> void:
 	state.add_monster_xp("ember_fox", xp, NOW)
 	state.add_currency("gold", gold, NOW)
 	assert_eq(state.level_up("ember_fox", leveling, 30, NOW), PackedStringArray())
-	assert_eq([state.get_monster("ember_fox")["xp"], state.get_currency("gold")], [0, 0])
+	assert_eq([state.get_currency("souls"), state.get_currency("gold")], [0, 0])

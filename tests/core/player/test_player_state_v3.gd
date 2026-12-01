@@ -24,7 +24,7 @@ func test_a_version_2_save_migrates_without_losing_anything() -> void:
 	var migrated := PlayerState.migrate(old.duplicate(true))
 	assert_eq(PlayerState.validate(migrated), PackedStringArray())
 	for key: String in old:
-		if key != "version":
+		if not key in ["version", "currencies", "monsters"]:
 			assert_eq(migrated[key], PlayerState._normalize(old[key].duplicate(true) if old[key] is Dictionary or old[key] is Array else old[key]), key)
 	assert_eq(migrated["echo"], {"day": "", "attempts": 0, "best": 0})
 	assert_eq(migrated["titan"]["week"], "")

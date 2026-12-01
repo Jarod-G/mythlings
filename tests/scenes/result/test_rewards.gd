@@ -13,7 +13,7 @@ var _state: PlayerState
 func _fight(level_id: String, level: int) -> ResultScreen:
 	var data := PlayerState.new_game(NOW).to_dict()
 	for i in TEAM.size():
-		data["monsters"][TEAM[i]] = {"level": level, "xp": 0, "stars": 0, "relics": [null, null],
+		data["monsters"][TEAM[i]] = {"level": level, "stars": 0, "relics": [null, null],
 				"talents": [null, null, null], "obtained_at": NOW}
 		data["team"].append({"monster_id": TEAM[i], "row": floori(i / 3.0), "col": i % 3})
 	for id in Campaign.load_from(DataLoader.new()).level_ids():
@@ -51,7 +51,7 @@ func test_a_win_shows_the_core_gains() -> void:
 	list.finish()
 	var texts := "\n".join(list.get_texts())
 	assert_string_contains(texts, "+%d" % _state.get_currency("gold"))
-	assert_string_contains(texts, "+%d XP" % _state.get_monster("ember_fox")["xp"])
+	assert_string_contains(texts, "+%d" % _state.get_currency("souls"))
 	assert_eq(result.get_hint_text(), "")
 	assert_true(result.get_next_button().visible)
 

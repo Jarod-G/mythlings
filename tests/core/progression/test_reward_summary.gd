@@ -18,7 +18,7 @@ func _state(level := 30, rank := 10) -> PlayerState:
 	var data := PlayerState.new_game(NOW).to_dict()
 	data["storyteller"]["rank"] = rank
 	for unit: Array in TEAM:
-		data["monsters"][unit[0]] = {"level": level, "xp": 0, "stars": 0, "relics": [null, null],
+		data["monsters"][unit[0]] = {"level": level, "stars": 0, "relics": [null, null],
 				"talents": [null, null, null], "obtained_at": NOW}
 		data["team"].append({"monster_id": unit[0], "row": unit[1], "col": unit[2]})
 	return PlayerState.from_dict(data)
@@ -34,23 +34,20 @@ func test_a_campaign_win_lists_every_gain_of_the_core_result() -> void:
 	var result := Campaign.load_from(loader).fight(state, "dunes_01", Rng.new(1), NOW)
 	var entries := rewards.of(before, state, result)
 	assert_eq(_of_kind(entries, "stars")[0]["value"], result["stars"])
-	assert_eq(_of_kind(entries, "currency"), [{"kind": "currency", "id": "gold",
-			"amount": result["gold"]}])
-	var xp := _of_kind(entries, "xp")
-	assert_eq(xp.size(), 5)
-	assert_eq([xp[0]["amount"], xp[0]["from"], xp[0]["to"]], [result["xp"], 0, result["xp"]])
-	assert_gt(xp[0]["cost"], 0)
+	assert_eq(_of_kind(entries, "currency").filter(func(e: Dictionary) -> bool: return e["id"] == "gold"),
+			[{"kind": "currency", "id": "gold", "amount": result["gold"]}])
+	assert_eq(_of_kind(entries, "currency").filter(func(e: Dictionary) -> bool: return e["id"] == "souls"),
+			[{"kind": "currency", "id": "souls", "amount": result["xp"] * 5}])
 	assert_eq(_of_kind(entries, "storyteller")[0]["amount"], result["xp"] * 5)
 	var shown := _of_kind(entries, "capture") + _of_kind(entries, "thread")
 	assert_eq(shown.size(), result["captures"].size())
 
 
-func test_a_monster_with_enough_xp_is_ready_to_level_up_and_a_rank_is_counted() -> void:
+func test_a_rank_is_counted() -> void:
 	var state := _state(1, 1)
 	var before := PlayerState.from_dict(state.to_dict())
 	state.grant_win_xp({"ember_fox": 100000}, Leveling.load_from(loader), NOW)
 	var entries := rewards.of(before, state, {})
-	assert_true(_of_kind(entries, "xp")[0]["ready"])
 	var storyteller: Dictionary = _of_kind(entries, "storyteller")[0]
 	assert_eq(storyteller["amount"], 100000)
 	assert_gt(storyteller["rank_up"], 0)

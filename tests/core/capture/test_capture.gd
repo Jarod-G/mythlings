@@ -95,7 +95,7 @@ func test_each_monster_has_its_own_thread() -> void:
 func test_a_new_monster_starts_at_level_1() -> void:
 	watch_signals(state)
 	state.roll_capture(_monster("common"), _fixed_rules(1.0), false, Rng.new(1), NOW + 60)
-	assert_eq(state.get_monster(MONSTER), {"level": 1, "xp": 0, "stars": 0, "relics": [null, null],
+	assert_eq(state.get_monster(MONSTER), {"level": 1, "stars": 0, "relics": [null, null],
 			"talents": [null, null, null], "obtained_at": NOW + 60})
 	assert_eq(state.get_fragments(MONSTER), 0)
 	assert_eq(state.get_updated_at(), NOW + 60)

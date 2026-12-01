@@ -13,7 +13,7 @@ func before_each() -> void:
 	var data := PlayerState.new_game(NOW).to_dict()
 	data["storyteller"]["rank"] = 10
 	for i in TEAM.size():
-		data["monsters"][TEAM[i]] = {"level": 30, "xp": 0, "stars": 0, "relics": [null, null],
+		data["monsters"][TEAM[i]] = {"level": 30, "stars": 0, "relics": [null, null],
 				"talents": [null, null, null], "obtained_at": NOW}
 		data["team"].append({"monster_id": TEAM[i], "row": floori(i / 3.0), "col": i % 3})
 	for id in Campaign.load_from(DataLoader.new()).region_level_ids("amber_dunes"):

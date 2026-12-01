@@ -20,7 +20,7 @@ func _state(rank := 10, level := 20) -> PlayerState:
 	var data := PlayerState.new_game(NOW).to_dict()
 	data["storyteller"]["rank"] = rank
 	for unit: Array in TEAM:
-		data["monsters"][unit[0]] = {"level": level, "xp": 0, "stars": 0, "relics": [null, null],
+		data["monsters"][unit[0]] = {"level": level, "stars": 0, "relics": [null, null],
 				"talents": [null, null, null], "obtained_at": NOW}
 	return PlayerState.from_dict(data)
 

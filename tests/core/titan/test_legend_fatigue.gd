@@ -23,7 +23,7 @@ func before_all() -> void:
 func _state() -> PlayerState:
 	var data := PlayerState.new_game(NOW).to_dict()
 	for unit: Array in TEAM + OTHERS:
-		data["monsters"][unit[0]] = {"level": 40, "xp": 0, "stars": 0, "relics": [null, null],
+		data["monsters"][unit[0]] = {"level": 40, "stars": 0, "relics": [null, null],
 				"talents": [null, null, null], "obtained_at": NOW}
 	for id in campaign.region_level_ids("amber_dunes"):
 		data["campaign"]["stars"][id] = 1

@@ -13,7 +13,7 @@ var _quits := 0
 func before_each() -> void:
 	_quits = 0
 	var data := PlayerState.new_game(NOW).to_dict()
-	data["monsters"]["ember_fox"] = {"level": 11, "xp": 0, "stars": 1,
+	data["monsters"]["ember_fox"] = {"level": 11, "stars": 1,
 			"relics": [null, null], "talents": [null, null, null], "obtained_at": NOW}
 	data["thread_of_fate"] = {"tide_sprite": 21}
 	_main = load(MAIN).instantiate()

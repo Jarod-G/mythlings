@@ -157,6 +157,8 @@ glossary.mist_shards.text,"Gagnés au Titan et dans le Puits, pour des objets ra
 glossary.mist_shards.title,Éclats de Brume
 glossary.awakening_shards.text,"Une récompense rare des quêtes. Ils remplacent des fragments manquants pour l'éveil."
 glossary.awakening_shards.title,Éclats d'éveil
+glossary.souls.text,"Réserve commune gagnée en combat. Elle paie les niveaux, avec de l'or."
+glossary.souls.title,Âmes
 glossary.thread_of_fate.text,"Il compte les victoires contre un monstre : au bout du fil, la capture est sûre."
 glossary.thread_of_fate.title,Fil du Destin
 glossary.hidden_links.text,"Deux monstres d'un même mythe, placés côte à côte, se renforcent."
@@ -422,7 +424,7 @@ ui.mode.well,Puits de l'Oubli
 ui.monster.level,Niveau %d / %d
 ui.monster.level_up,Niveau +1
 ui.monster.level_max,Niveau maximum pour le moment.
-ui.monster.xp,XP
+ui.monster.xp,Âmes
 ui.monster.gold,Or
 ui.monster.stars,Éveil %d / %d
 ui.monster.awaken,Éveiller

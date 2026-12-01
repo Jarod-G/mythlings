@@ -16,7 +16,7 @@ func before_each() -> void:
 func _open(rank := 1, chapters := 0, bench: Array[String] = []) -> void:
 	var data := PlayerState.new_game(NOW).to_dict()
 	for id in bench:
-		data["monsters"][id] = {"level": 1, "xp": 0, "stars": 0, "relics": [null, null],
+		data["monsters"][id] = {"level": 1, "stars": 0, "relics": [null, null],
 				"talents": [null, null, null], "obtained_at": NOW}
 	data["storyteller"]["rank"] = rank
 	# A chapter is finished when the last level of its region is won.
