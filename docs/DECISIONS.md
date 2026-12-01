@@ -748,7 +748,9 @@ Human decision on #370 (rules 1 to 5 accepted, region pace set by the human; the
 | --- | --- |
 | "Mistling Studio": a mist wisp asleep in a storyteller's lantern (concept B), original pixel art in palette A. | Reviewer (human pick), #379 |
 | Two lockups, wordmark in gold and cream on dark, in browns on light; files are scaled by whole steps from the 48 px grid. | #379 |
+| The boot splash is the studio icon (256 px square, 5x the 48 px grid) on the palette background, then `scenes/boot/boot` is the main scene: "Mistling Studio" fades in under the icon (1.5 s), then the title "Mythlings" (1.2 s), a tap skips, then the game loads. Shown on every launch (no setting); the Android 12 launch screen takes the app icon and the same background colour. | #380 |
 | Souls: one shared pool (`currencies.souls`) pays monster levels with gold; monsters hold no XP (C3 v7). | Human decision, #411 |
 | Migration v6→v7: sum of every monster's stored XP becomes `souls`, 1:1. | #411 |
 | Wins and expeditions still compute amounts from the `xp` CSV columns; they now credit Souls (`add_monster_xp` / `grant_win_xp` keep their names, renaming is a later story). | #411 |
 | Souls show in the result list as a normal currency tile; the per-monster `xp` reward entry is gone. | #411 |
+
