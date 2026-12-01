@@ -19,6 +19,8 @@ func before_each() -> void:
 	_main = load(MAIN).instantiate()
 	_main.player = PlayerState.from_dict(data)
 	_main.quit_app = func() -> void: _quits += 1
+	# Without it, time past NOW opens the expedition gains over the Grimoire.
+	_main.clock = func() -> int: return NOW
 	var frame := Control.new()
 	frame.size = Vector2(360, 640)
 	add_child_autofree(frame)
