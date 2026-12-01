@@ -108,6 +108,7 @@ var _well: WellScreen
 var _boss: BossScreen
 var _events: EventsScreen
 var _market: MarketScreen
+var _catch_up: CatchUpScreen
 ## The tab or boss screen shown last, to fade in a new one only.
 var _page := ""
 ## Null until needed, and without a server.
@@ -252,6 +253,8 @@ func show_tab(tab: String) -> void:
 	var changed := tab != _page
 	_page = tab
 	var nav_tab := "events" if tab in [WELL_TARGET, BossScreen.ECHO, BossScreen.TITAN] else tab
+	if tab == "catch_up":
+		nav_tab = "shop"
 	_close_fight()
 	if _placement:
 		_placement.hide()
@@ -275,6 +278,10 @@ func show_tab(tab: String) -> void:
 		_open_events()
 	elif _events:
 		_events.hide()
+	if tab == "catch_up":
+		_open_catch_up()
+	elif _catch_up:
+		_catch_up.hide()
 	if tab == "shop":
 		_open_market()
 	elif _market:
@@ -297,7 +304,8 @@ func show_tab(tab: String) -> void:
 	_refresh_badges()
 	if changed and not Motion.is_reduced():
 		_fade_in({"home": _home, "team": _team, "grimoire": _grimoire, "well": _well,
-				"events": _events, "shop": _market, "echo": _boss, "titan": _boss}[tab])
+				"events": _events, "shop": _market, "catch_up": _catch_up, "echo": _boss,
+				"titan": _boss}[tab])
 	_show_update()
 	if tab == "home":
 		_offer_name()
@@ -496,6 +504,8 @@ func go_back() -> void:
 		_grimoire.go_back()
 		if _sheet_from_team and not _grimoire.is_sheet_open():
 			show_tab("team")
+	elif _catch_up and _catch_up.visible:
+		show_tab("shop")
 	elif (_boss and _boss.visible) or (_well and _well.visible):
 		show_tab("events")
 	elif (_dailies and _dailies.visible) or (_team and _team.visible) \
@@ -579,6 +589,10 @@ func get_well() -> WellScreen:
 
 
 ## The Boss hub, or null before the first visit.
+func get_catch_up() -> CatchUpScreen:
+	return _catch_up
+
+
 func get_market() -> MarketScreen:
 	return _market
 
@@ -1121,6 +1135,20 @@ func _open_market() -> void:
 	_market.show()
 
 
+func _open_catch_up() -> void:
+	if _catch_up == null:
+		_catch_up = CatchUpScreen.new()
+		add_child(_catch_up)
+		move_child(_catch_up, _soon.get_index())
+		_catch_up.offset_bottom = _soon.offset_bottom
+		_catch_up.clock = clock
+		_catch_up.setup(DataLoader.new())
+		_catch_up.back_requested.connect(show_tab.bind("shop"))
+		_audio.attach_buttons(_catch_up)
+	_catch_up.show_state(player)
+	_catch_up.show()
+
+
 func _open_events() -> void:
 	if _events == null:
 		_events = EventsScreen.new()
@@ -1334,6 +1362,8 @@ func _leave_level_placement() -> void:
 
 
 func _hide_tabs() -> void:
+	if _catch_up:
+		_catch_up.hide()
 	if _events:
 		_events.hide()
 	if _market:

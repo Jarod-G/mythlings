@@ -14,9 +14,9 @@ func _errors(data: Dictionary) -> PackedStringArray:
 	return PlayerState.validate(PlayerState.migrate(data))
 
 
-func test_the_version_is_7_and_the_example_uses_it() -> void:
-	assert_eq(PlayerState.VERSION, 7)
-	assert_eq(int(_read(EXAMPLE_PATH)["version"]), 7)
+func test_the_example_is_valid_at_the_current_version() -> void:
+	assert_gte(PlayerState.VERSION, 7)
+	assert_eq(int(_read(EXAMPLE_PATH)["version"]), PlayerState.VERSION)
 	assert_eq(_errors(_read(EXAMPLE_PATH)), PackedStringArray())
 
 

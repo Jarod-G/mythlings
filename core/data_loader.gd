@@ -155,6 +155,13 @@ const SCHEMAS := {
 		"mode": TYPE_STRING,
 		"reset": TYPE_STRING,
 	},
+	"shop": {
+		"id": TYPE_STRING,
+		"kind": TYPE_STRING,
+		"amount": TYPE_INT,
+		"price": TYPE_INT,
+		"weekly_limit": TYPE_INT,
+	},
 	"shops": {
 		"id": TYPE_STRING,
 		"screen": TYPE_STRING,

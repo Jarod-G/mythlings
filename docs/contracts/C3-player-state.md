@@ -4,8 +4,8 @@
 | --- | --- |
 | Owner | `jarod` (core) |
 | Consumers | `quentin` (local save E4-1, expeditions E4-6, monster screen E7-4, Grimoire E7-3, dailies screen E5-6, home E7-2) |
-| Version | 7 (adds `currencies.souls`, removes per-monster `xp`; 6 added `profile_snapshot`; 5 added `legends`; 4 `titan_balanced` and the paid Titan rewards; 3 added `echo` and `titan`; 2 `campaign` and `well`) |
-| Status | Version 7 frozen once this contract PR is approved (see `docs/AGENTS.md`) |
+| Version | 8 (adds `shop`; 7 added `currencies.souls`, removes per-monster `xp`; 6 added `profile_snapshot`; 5 added `legends`; 4 `titan_balanced` and the paid Titan rewards; 3 added `echo` and `titan`; 2 `campaign` and `well`) |
+| Status | Version 8 frozen once this contract PR is approved (see `docs/AGENTS.md`) |
 
 `PlayerState` (`core/player/player_state.gd`) holds the player's whole progress. The core changes it; the
 screens and the save read it. This contract fixes its shape, its read API, its versioning and the format the
@@ -24,7 +24,7 @@ a valid state copied at the end of this document. `PlayerState.validate()` check
   as C4 §1). `""` when not set yet. The instant comes from the phone clock in M2 and from server time from M3.
 - A counter or balance is never negative.
 
-## 2. Shape (version 7)
+## 2. Shape (version 8)
 
 ```
 {
@@ -51,7 +51,8 @@ a valid state copied at the end of this document. `PlayerState.validate()` check
             "tier": <int>, "ranked_week": "<YYYY-Www>"},
   "titan_balanced": {<same keys as titan>},
   "legends": {"fatigue_week": "<YYYY-Www>", "exhausted": ["<monster_id>", ...], "first_top_100_week": "<YYYY-Www>"},
-  "profile_snapshot": {"taken_at": <int>, "team": ["<monster_id>", ...], "power": <int>}
+  "profile_snapshot": {"taken_at": <int>, "team": ["<monster_id>", ...], "power": <int>},
+  "shop": {"week": "<YYYY-Www>" or "", "bought": {"<item_id>": <int>, ...}}
 }
 ```
 
@@ -77,6 +78,7 @@ a valid state copied at the end of this document. `PlayerState.validate()` check
 | `legends.first_top_100_week` | Version 5. Week of the first top 100 entry, `""` before it. |
 | `currencies.souls` | Version 7. The shared pool that pays monster levels (with gold), replacing per-monster XP. Migration from 6: the sum of every owned monster's stored `xp`, 1:1. |
 | `profile_snapshot` | Version 6. The team shown on the profile (#274): up to 5 monster ids, each once, their team power (C4 `team_power`), and when it was taken (`taken_at`, 0 before the first). How often it is taken again is a core rule. |
+| `shop` | Version 8. What the catch-up shop sold (E13-7): the ISO `week` of the last purchase (`""` before the first) and the packs `bought` that week, by item id (`shop.csv`). A purchase in a later week starts the count again; the weekly limit is a core rule. |
 
 `<owned monster>`:
 
@@ -127,6 +129,7 @@ All read methods return **copies**: changing what they return never changes the 
 | `get_titan(balanced := false)` | `Dictionary` copy of `titan`, or of `titan_balanced` |
 | `get_legends()` | `Dictionary` copy of `legends` |
 | `get_profile_snapshot()` | `Dictionary` copy of `profile_snapshot` |
+| `get_shop_bought(week)` | `Dictionary` item id -> packs bought in that ISO week, `{}` for any other week |
 | `to_dict()` | the whole state, in the save format (§5) |
 | signal `changed` | emitted after every mutation |
 
@@ -244,6 +247,7 @@ team, today's dailies and five calendar days.
 	"titan": {"week": "2026-W48", "attempts": 4, "best": 52100, "stock": 2, "stock_day": "2026-11-28", "tier": 2, "ranked_week": "2026-W47"},
 	"titan_balanced": {"week": "2026-W48", "attempts": 1, "best": 30500, "stock": 5, "stock_day": "2026-11-28", "tier": 1, "ranked_week": ""},
 	"legends": {"fatigue_week": "2026-W48", "exhausted": ["ember_fox", "storm_hare"], "first_top_100_week": "2026-W47"},
-	"profile_snapshot": {"taken_at": 1796076000, "team": ["ember_fox", "granite_ram", "lantern_wisp", "tide_sprite", "storm_hare"], "power": 2150}
+	"profile_snapshot": {"taken_at": 1796076000, "team": ["ember_fox", "granite_ram", "lantern_wisp", "tide_sprite", "storm_hare"], "power": 2150},
+	"shop": {"week": "2026-W48", "bought": {"fragments_pack": 2, "gold_pack": 1}}
 }
 ```

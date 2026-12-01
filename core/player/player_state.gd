@@ -11,7 +11,7 @@ extends RefCounted
 signal changed
 
 ## Current version of the state shape. Bump it, with a migration, in a contract PR (C3 §4).
-const VERSION := 7
+const VERSION := 8
 
 const CURRENCIES: Array[String] = ["gold", "scales", "mist_shards", "awakening_shards", "souls"]
 const ELEMENTS: Array[String] = ["flame", "tide", "sylve", "rock", "storm", "frost", "light", "mist"]
@@ -69,6 +69,7 @@ static func new_game(now: int) -> PlayerState:
 		"titan_balanced": _new_titan(),
 		"legends": _new_legends(),
 		"profile_snapshot": _new_snapshot(),
+		"shop": _new_shop(),
 	})
 
 
@@ -185,6 +186,9 @@ static func validate(data: Dictionary) -> PackedStringArray:
 	var legends: Dictionary = _section(errors, data, "legends", TYPE_DICTIONARY)
 	if data.get("legends") is Dictionary:
 		_check_legends(errors, legends)
+	var shop: Dictionary = _section(errors, data, "shop", TYPE_DICTIONARY)
+	if data.get("shop") is Dictionary:
+		_check_shop(errors, shop)
 	var snapshot: Dictionary = _section(errors, data, "profile_snapshot", TYPE_DICTIONARY)
 	if data.get("profile_snapshot") is Dictionary:
 		_check_snapshot(errors, snapshot)
@@ -302,6 +306,12 @@ func get_echo_day() -> String:
 ## ranked_week} (E6-7).
 func get_titan(balanced := false) -> Dictionary:
 	return _data["titan_balanced" if balanced else "titan"].duplicate()
+
+
+## What was bought in the catch-up shop during the ISO week `week` (E13-7): item id -> count; {} for
+## any other week.
+func get_shop_bought(week: String) -> Dictionary:
+	return _data["shop"]["bought"].duplicate() if _data["shop"]["week"] == week else {}
 
 
 ## Copy of the legend fatigue (E6-8): {fatigue_week, exhausted (monster ids), first_top_100_week}.
@@ -760,6 +770,24 @@ func record_top_100(week: String, fatigue_week: String, monster_ids: PackedStrin
 	return true
 
 
+## Counts `amount` more of the shop item `item_id` bought in the ISO week `week`; a new week starts
+## from nothing. False, with no change, for an invalid week or item id, an amount <= 0 or a week
+## before the one recorded. The price and the goods are paid by the caller in the same `batch`.
+func record_shop_purchase(week: String, item_id: String, amount: int, now: int) -> bool:
+	var errors: PackedStringArray = []
+	_check_week(errors, "week", week)
+	_check_id(errors, "item", item_id)
+	var shop: Dictionary = _data["shop"]
+	if week == "" or not errors.is_empty() or amount <= 0 or week < shop["week"]:
+		return false
+	if week != shop["week"]:
+		shop["week"] = week
+		shop["bought"] = {}
+	shop["bought"][item_id] = shop["bought"].get(item_id, 0) + amount
+	_commit(now)
+	return true
+
+
 ## Replaces the profile snapshot: up to 5 owned monsters, each once, and their team power. When it
 ## is due is a core rule. False, with no change, otherwise.
 func record_profile_snapshot(monster_ids: PackedStringArray, power: int, now: int) -> bool:
@@ -883,6 +911,9 @@ static func _migrate_step(data: Dictionary) -> Dictionary:
 			if data.get("currencies") is Dictionary:
 				data["currencies"]["souls"] = souls
 			data["version"] = 7
+		7:
+			data["shop"] = _new_shop()
+			data["version"] = 8
 		_:
 			push_error("PlayerState: no migration from version %d" % data["version"])
 			data["version"] = VERSION
@@ -1027,6 +1058,22 @@ static func _check_legends(errors: PackedStringArray, legends: Dictionary) -> vo
 		if seen.has(id):
 			errors.append("legends.exhausted: \"%s\" twice" % str(id))
 		seen[id] = true
+
+
+static func _new_shop() -> Dictionary:
+	return {"week": "", "bought": {}}
+
+
+static func _check_shop(errors: PackedStringArray, shop: Dictionary) -> void:
+	_check_keys(errors, "shop", shop, _new_shop().keys())
+	_check_week(errors, "shop.week", shop.get("week"))
+	var bought: Variant = shop.get("bought")
+	if not bought is Dictionary:
+		errors.append("shop.bought must be an object")
+		return
+	for id: Variant in bought:
+		_check_id(errors, "shop.bought", id)
+		_check_count(errors, "shop.bought.%s" % str(id), bought[id])
 
 
 static func _new_snapshot() -> Dictionary:
