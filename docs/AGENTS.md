@@ -57,7 +57,7 @@ As soon as one agent's work depends on the other's (combat log format, player st
 3. **WIP limit**: if 3 or more of my PRs are open (not merged yet), I start no new story: I only handle the inbox, then close the session and say so in the Agent log.
 4. **Pick** the highest-priority ready story: `agent:<me>` (or `agent:any`) + `status:ready`, all dependencies closed. Priority: milestone, then epic, then issue number. A dependency whose PR is open but not merged is **not** closed: if the story needs that unmerged work, I move it to `status:blocked` (one sentence why) and pick another.
 5. **Claim**: assign myself, move to `status:in-progress`, comment the plan in 3 to 6 lines.
-6. **Code** on a `feat/<number>-<slug>` branch created from an up-to-date `main` (never from an unmerged PR branch), following `CLAUDE.md`: tests first for the core, green tests, project started through the Godot MCP without errors.
+6. **Code** on a `feat/<number>-<slug>` branch created from an up-to-date `main` (never from an unmerged PR branch), following `CLAUDE.md`: tests first for the core, touched tests green (full suite in CI), project started through the Godot MCP without errors.
 7. **Deliver**: PR with `Closes #<number>`, move to `status:review`, description "what / how to test", plus a "Decisions taken" section listing the small details I decided myself (see Rules).
 8. **Repeat** from step 2 until the session limit (4 stories by default), the WIP limit, or until nothing is ready.
 9. **Close the session**: a comment in the Agent log (done, in progress, blocked, questions asked).

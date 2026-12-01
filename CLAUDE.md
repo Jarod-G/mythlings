@@ -52,7 +52,8 @@ Player-facing text stays French in `strings.csv`.
 
 ## Session speed (save time and tokens)
 
-- While developing, run only the test file you touch (`-gtest=res://tests/...`); run the full suite **once**, just before the commit.
+- Locally, run only the test files you touch or that cover what you changed (`-gtest=res://tests/...`). Never the full suite: CI runs it on every PR, and a PR merges only when CI is green. Red CI on your PR = fix it first thing at the next `/next`.
+- `--import` only after a clone, a new `class_name` or a new asset; not before each test run.
 - Captures only for stories with a visible change, in **one pass at the end**; none for core-only work.
 - Do not loop on the same failing step: after 2 tries, open the PR as draft or ask.
 
@@ -81,7 +82,7 @@ Player-facing text stays French in `strings.csv`.
 - **No game logic in `scenes/` or `ui/`**: rules, calculations and state live in `core/`.
 - **Every balance value comes from the CSVs** in `data/` (stats, costs, rates, cooldowns…),
   loaded by `DataLoader`. No magic balance numbers in code.
-- **Run the tests before every commit**; do not commit if a test is red.
+- **Run the touched tests before every commit**; do not commit if one is red. The full suite is CI's job.
 - **One PR per user story**, to `main`, reviewed and merged by a reviewer agent (see `docs/AGENTS.md`).
 - New core code comes with GUT tests.
 
@@ -90,8 +91,9 @@ Player-facing text stays French in `strings.csv`.
 Tests (headless, from the repo root):
 
 ```sh
-godot --headless --import                              # once after a clone, registers class_name
-godot --headless -s addons/gut/gut_cmdln.gd -gexit
+godot --headless --import                              # after a clone, a new class_name or a new asset
+godot --headless -s addons/gut/gut_cmdln.gd -gexit -gtest=res://tests/core/x/test_y.gd   # touched tests only
+godot --headless -s addons/gut/gut_cmdln.gd -gexit    # full suite: CI only
 ```
 
 On Windows, `godot` means `Godot_v4.7.2-stable_win64_console.exe` (on Jarod's machine:
