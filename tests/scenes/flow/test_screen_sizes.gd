@@ -120,7 +120,7 @@ func test_every_screen_stays_in_the_safe_area() -> void:
 		await _check(main, label + "sheet")
 		main.show_tab("grimoire")
 		main.get_grimoire().open_upgrade(TEAM[0])
-		await _check(main, label + "upgrade")
+		await _check(main, label + "upgrades")
 		main.show_home()
 		main.show_dailies()
 		await _check(main, label + "quests")

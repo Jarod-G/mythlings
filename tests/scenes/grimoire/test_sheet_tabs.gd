@@ -40,11 +40,41 @@ func test_each_tab_shows_its_content_only() -> void:
 	_sheet.get_tab_button("skills").pressed.emit()
 	assert_true(_sheet.get_skill_cards()[0].is_visible_in_tree())
 	assert_false(_sheet.get_stat_button("hp").is_visible_in_tree())
-	_sheet.get_tab_button("upgrade").pressed.emit()
-	assert_true(_grimoire.get_upgrade_screen().is_visible_in_tree())
 	_sheet.get_tab_button("story").pressed.emit()
 	assert_false(_grimoire.get_upgrade_screen().is_visible_in_tree())
 	assert_true(_sheet.get_portrait().is_visible_in_tree(), "the header stays")
+
+
+func test_the_upgrades_are_under_the_stats() -> void:
+	assert_eq(MonsterSheet.TABS, ["stats", "skills", "story"] as Array[String])
+	var screen := _grimoire.get_upgrade_screen()
+	for control: Control in [screen.get_level_button(), screen.get_awaken_button(),
+			screen.get_relics_button(), screen.get_talents_button()]:
+		assert_true(control.is_visible_in_tree(), control.name)
+		assert_true(_sheet.get_scroll().is_ancestor_of(control), control.name)
+	var stats := _sheet.get_stat_button("hp").get_global_rect().position.y
+	var level := screen.get_level_button().get_global_rect().position.y
+	assert_gt(level, stats, "stats on top")
+	assert_gt(screen.get_awaken_button().get_global_rect().position.y, level)
+	assert_gt(screen.get_relics_button().get_global_rect().position.y,
+			screen.get_awaken_button().get_global_rect().position.y)
+	screen.get_talents_button().pressed.emit()
+	assert_true(screen.get_talent_panel().is_visible_in_tree())
+
+
+func test_an_upgrade_keeps_the_scroll() -> void:
+	_main.player.add_currency("gold", 100000, NOW)
+	_main.player.add_monster_xp("ember_fox", 100000, NOW)
+	_grimoire.open_sheet("ember_fox")
+	await wait_process_frames(2)
+	_sheet.get_scroll().scroll_vertical = 40
+	var before := _sheet.get_scroll().scroll_vertical
+	assert_gt(before, 0, "the stats tab scrolls")
+	_grimoire.get_upgrade_screen().level_up()
+	await wait_process_frames(2)
+	assert_eq(_sheet.get_scroll().scroll_vertical, before)
+	_sheet.get_next_button().pressed.emit()
+	assert_eq(_sheet.get_scroll().scroll_vertical, 0)
 
 
 func test_the_arrows_follow_the_list_and_keep_the_tab() -> void:
@@ -87,10 +117,9 @@ func test_from_the_team_the_arrows_follow_its_cards() -> void:
 func test_an_upgrade_stays_on_its_tab() -> void:
 	_main.player.add_currency("gold", 100000, NOW)
 	_main.player.add_monster_xp("ember_fox", 100000, NOW)
-	_sheet.get_tab_button("upgrade").pressed.emit()
 	var screen := _grimoire.get_upgrade_screen()
 	screen.level_up()
-	assert_eq(_sheet.get_tab(), "upgrade")
+	assert_eq(_sheet.get_tab(), "stats")
 	assert_string_starts_with(_sheet.get_progress_text(), "Niveau 6")
 	screen.get_relics_button().pressed.emit()
 	_back()
@@ -110,8 +139,8 @@ func test_the_recap_leads_to_the_book() -> void:
 
 func test_an_unowned_monster_offers_stats_and_story() -> void:
 	_grimoire.open_sheet("storm_hare")
-	for tab: String in ["skills", "upgrade"]:
-		assert_false(_sheet.get_tab_button(tab).visible, tab)
+	assert_false(_sheet.get_tab_button("skills").visible)
+	assert_false(_grimoire.get_upgrade_screen().is_visible_in_tree(), "nothing to upgrade")
 	assert_eq(_sheet.get_stats_text(), "À capturer")
 
 

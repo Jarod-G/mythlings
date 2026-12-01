@@ -45,7 +45,7 @@ func _open(relics: Array = [null, null], gold := 100000, level := 30, essences :
 	_main.get_nav_bar().get_tab_button("grimoire").pressed.emit()
 	_grimoire = _main.get_grimoire()
 	_grimoire.get_cell(ID).pressed.emit()
-	_grimoire.get_sheet().get_upgrade_button().pressed.emit()
+	_grimoire.get_sheet().get_tab_button("stats").pressed.emit()
 	_screen = _grimoire.get_upgrade_screen()
 	await wait_process_frames(3)
 

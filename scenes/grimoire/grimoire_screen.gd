@@ -85,7 +85,7 @@ func setup(loader: DataLoader) -> void:
 	_catalog = MonsterCatalog.load_from(loader)
 	_sheet.setup(loader)
 	_upgrade.setup(loader)
-	_upgrade.reparent(_sheet.get_upgrade_page())
+	_upgrade.reparent(_sheet.get_upgrade_box())
 	_upgrade.owner = self
 	_upgrade.embed(self)
 	_info = Grimoire.load_from(loader)
@@ -189,10 +189,10 @@ func get_regions_text() -> String:
 	return _regions.text
 
 
-## Fills the upgrade tab of the sheet with the progression screen of an owned monster.
+## Fills the upgrades of the sheet's stats tab with the progression screen of an owned monster.
 func open_upgrade(monster_id: String) -> void:
-	if _sheet.get_tab() != "upgrade":
-		_sheet.show_tab("upgrade")
+	if _sheet.get_tab() != "stats":
+		_sheet.show_tab("stats")
 		return
 	# Refreshed after an upgrade: an open relic or talent panel stays.
 	if _upgrade.visible and _upgrade_id == monster_id:
@@ -207,7 +207,7 @@ func open_upgrade(monster_id: String) -> void:
 func go_back() -> void:
 	if _sheet.close_recap():
 		return
-	if _sheet.get_tab() == "upgrade" and _upgrade.visible and _upgrade.has_open_panel():
+	if _upgrade.visible and _upgrade.has_open_panel():
 		_upgrade.go_back()
 	else:
 		close_sheet()

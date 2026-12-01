@@ -46,7 +46,7 @@ func _open(level := 11, stars := 1, xp := 100000, gold := 100000, fragments := 5
 	_main.get_nav_bar().get_tab_button("grimoire").pressed.emit()
 	_grimoire = _main.get_grimoire()
 	_grimoire.get_cell("ember_fox").pressed.emit()
-	_grimoire.get_sheet().get_upgrade_button().pressed.emit()
+	_grimoire.get_sheet().get_tab_button("stats").pressed.emit()
 	_screen = _grimoire.get_upgrade_screen()
 	await wait_process_frames(3)
 
@@ -148,7 +148,7 @@ func test_only_owned_monsters_offer_progression() -> void:
 	await _open()
 	_grimoire.close_sheet()
 	_grimoire.open_sheet("tide_sprite")
-	assert_false(_grimoire.get_sheet().get_upgrade_button().visible)
+	assert_false(_grimoire.get_upgrade_screen().is_visible_in_tree())
 
 
 func test_holding_level_up_goes_on_level_after_level() -> void:
@@ -161,7 +161,7 @@ func test_holding_level_up_goes_on_level_after_level() -> void:
 	assert_gte(level, 13)
 	await wait_seconds(MonsterScreen.REPEAT_SECONDS * 1.5)
 	assert_eq(_state.get_monster("ember_fox")["level"], level, "stops on release")
-	assert_eq(_grimoire.get_sheet().get_tab(), "upgrade")
+	assert_eq(_grimoire.get_sheet().get_tab(), "stats")
 
 
 func test_the_next_level_gain_shows() -> void:
@@ -185,9 +185,15 @@ func test_targets_are_big_and_above_the_navigation_bar() -> void:
 	assert_lte(first.end.y, nav.position.y, "the level button without scrolling")
 
 
-func test_every_upgrade_action_shows_without_scrolling() -> void:
+## Under the stats (E10-31), the actions scroll with them.
+func test_every_upgrade_action_is_reached_by_scrolling() -> void:
 	await _open()
+	var scroll: ScrollContainer = _grimoire.get_sheet().get_scroll()
 	var nav: Rect2 = _main.get_nav_bar().get_global_rect()
+	assert_lte(scroll.get_global_rect().end.y, nav.position.y)
 	for button: Button in [_screen.get_relics_button(), _screen.get_talents_button(),
 			_screen.get_level_button(), _screen.get_awaken_button()]:
-		assert_lte(button.get_global_rect().end.y, nav.position.y, button.text)
+		scroll.ensure_control_visible(button)
+		await wait_process_frames(2)
+		assert_true(scroll.get_global_rect().grow(1.0).encloses(button.get_global_rect()),
+				button.text)

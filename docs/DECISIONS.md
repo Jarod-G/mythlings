@@ -397,7 +397,7 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 
 | Decision | Source |
 | --- | --- |
-| The upgrade tab holds the progression screen; relics and talents open over it inside the tab. "Niveau +1" repeats every 0.25 s while held; its stat gain shows under the cost. Arrows stop at the ends of the list (Grimoire cards shown, or the team cards). The "i" recap gives matchups, role and lineage and links to the Book; the glossary rows are gone (replaces #218 sections and #265 stat rows). Back from the sheet closes it whatever the tab. | #312 |
+| Tabs are Stats, Compétences, Histoire: the progression screen sits under the stats and scrolls with them (level, awakening, then relics and talents), replacing the "Améliorer" tab of #312 (human); relics and talents open over the sheet, and a refresh keeps the scroll (#340). "Niveau +1" repeats every 0.25 s while held; its stat gain shows under the cost. Arrows stop at the ends of the list (Grimoire cards shown, or the team cards). The "i" recap gives matchups, role and lineage and links to the Book; the glossary rows are gone (replaces #218 sections and #265 stat rows). Back from the sheet closes it whatever the tab. | #312 |
 
 ## Element icons
 

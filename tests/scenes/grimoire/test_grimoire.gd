@@ -19,6 +19,8 @@ func before_each() -> void:
 	_main = load(MAIN).instantiate()
 	_main.player = PlayerState.from_dict(data)
 	_main.quit_app = func() -> void: _quits += 1
+	# Without it, time past NOW opens the expedition gains over the Grimoire.
+	_main.clock = func() -> int: return NOW
 	var frame := Control.new()
 	frame.size = Vector2(360, 640)
 	add_child_autofree(frame)
@@ -172,7 +174,7 @@ func test_targets_fit_the_screen_above_the_navigation_bar() -> void:
 	assert_true(screen.encloses(close))
 	assert_lte(close.end.y, nav.position.y)
 	assert_lt(close.get_center().x, screen.get_center().x, "back at the top left")
-	for button: Button in [sheet.get_upgrade_button(), sheet.get_info_button(),
+	for button: Button in [sheet.get_tab_button("stats"), sheet.get_info_button(),
 			sheet.get_previous_button(), sheet.get_next_button()]:
 		assert_gte(button.get_global_rect().size.y, 48.0)
 		assert_lte(button.get_global_rect().end.x, screen.end.x)
