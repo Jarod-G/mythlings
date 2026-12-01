@@ -91,7 +91,7 @@ Every design decision that `docs/GDD.md` does not state, in one place, so agents
 
 | Decision | Source |
 | --- | --- |
-| XP per level = 100 × 1.12^n; gold per level = 20 × 1.12^n. Level-ups are paid by the player (XP + gold), never automatic. | Human, #22; #86 |
+| XP per level = 100 × 1.12^n; gold per level = 20 × 1.136^n (was 1.12^n, retuned on #371 so that the three profiles reach 95 % power on target). Level-ups are paid by the player (XP + gold), never automatic. | Human, #22; #86; #371 |
 | A new player starts with no resources. `economy.csv` holds only values the GDD states (the sample `starting_gold` and gem entries are gone). To revisit with the economy simulator (E9-3). | #25; Reviewer, #96 |
 | Credits and spends refuse amounts <= 0 and unknown ids; a spend above the balance changes nothing. | #25 |
 | Storyteller XP = team XP earned on each win + quest rewards; XP from expeditions or fragments gives none. Rank r needs 200 × 1.10^r. | Human, #22; #86 |
