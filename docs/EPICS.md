@@ -29,6 +29,8 @@ The reference backlog. The `/plan-backlog` command turns it into GitHub issues. 
 | E11 | UI unification: navigation, screen template, components | any |
 | E12 | Onboarding: tutorials, capture clarity, vocabulary | any |
 | E13 | Balancing pass: audit, pacing targets, tuning | Jarod + any |
+| E14 | Backend: DB and network performance | Quentin + any |
+| E15 | New regions: content, art and story | Jarod + any |
 
 ## Contracts (first in each milestone)
 
@@ -205,6 +207,28 @@ The reference backlog. The `/plan-backlog` command turns it into GitHub issues. 
 | E13-4 | Tune the difficulty curve: campaign and Well | jarod | 3 | E13-2 |
 | E13-5 | Reward rhythm and feedback | any | 2 | E13-2 |
 | E13-6 | Balance regression check in CI | any | 2 | E13-2 |
+| E10-47 | Mistling Studio logo and icon | jarod | 2 | — |
+| E10-48 | Splash screen: Mistling Studio instead of Godot | any | 2 | E10-47 |
+| E10-49 | Auto-fill button on the team screen | any | 2 | — |
+| E10-50 | Auto mode: repeat a campaign level to farm | quentin | 3 | — |
+| E11-9 | Bottom bar v3: Équipe · Grimoire · Aventure · Événements · Marché | any | 2 | — |
+| E11-10 | Événements view (replaces the Boss hub) | any | 3 | — |
+| E11-11 | Marché view (shops hub) | any | 2 | — |
+| E11-12 | Navigation v3 follow-ups: tutorials, Book, help, badges | any | 1 | — |
+| E11-13 | Remove the Book entry from Réglages | any | 1 | — |
+| E12-9 | Dialogue timing: clear, predictable story moments | any | 3 | — |
+| E13-7 | Catch-up shop: a use for Scales | jarod | 3 | — |
+| E13-8 | Mist Shards: unique relics | jarod | 3 | — |
+| E13-9 | Awakening shards as wildcard fragments | jarod | 2 | — |
+| E14-1 | DB and network audit: queries, RLS, call frequency | any | 2 | — |
+| E14-2 | DB optimisations: indexes, RLS, functions | any | 3 | E14-1 |
+| E14-3 | Fewer network calls from the game | any | 2 | E14-1 |
+| E15-1 | Region 3: Forest of a Thousand Lanterns, content and 6 new monsters | jarod | 5 | — |
+| E15-2 | Region 3: Forest of a Thousand Lanterns, sprites and scenery | any | 3 | E15-1 |
+| E15-3 | Region 3: Forest of a Thousand Lanterns, chapter 3 story | jarod | 2 | E15-1 |
+| E15-4 | Region 4: Granite Forges, content and 6 new monsters | jarod | 5 | — |
+| E15-5 | Region 4: Granite Forges, sprites and scenery | any | 3 | E15-4 |
+| E15-6 | Region 4: Granite Forges, chapter 4 story | jarod | 2 | E15-4 |
 
 ## M5 Store & telemetry
 
