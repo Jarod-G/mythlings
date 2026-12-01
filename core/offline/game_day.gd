@@ -16,6 +16,18 @@ static func of(now: int) -> String:
 	return Time.get_date_string_from_unix_time(now + _paris_offset(now) - RESET_SECONDS)
 
 
+## The Unix time of the first daily reset after `now`, or of the first Monday one when `weekly`.
+static func next_reset(now: int, weekly := false) -> int:
+	var date := Time.get_unix_time_from_datetime_string(of(now))
+	var days := 1
+	if weekly:
+		var weekday: int = Time.get_datetime_dict_from_unix_time(date)["weekday"]  # Sunday is 0
+		days = posmod(-weekday, 7) + 1
+	var local: int = date + days * 86400 + RESET_SECONDS
+	# 04:00 is after the switch hour, so the offset an hour before it is the one at the reset.
+	return local - _paris_offset(local - WINTER_OFFSET)
+
+
 static func _paris_offset(instant: int) -> int:
 	var year: int = Time.get_datetime_dict_from_unix_time(instant)["year"]
 	if instant >= _switch_time(year, 3) and instant < _switch_time(year, 10):

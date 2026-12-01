@@ -45,6 +45,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `guide/tutorials.gd` | `Tutorials` | Tutorials from `tutorials.csv`: chains of steps, their triggers and the facts they wait for. |
 | `titan/titan.gd` | `Titan` | Titan of the week, Free and Balanced: rotation, affix, attempts, scores, reward tiers and rank rewards, C4 submission. |
 | `titan/ranking.gd` | `Ranking` | The leaderboard order of contract C4. |
+| `events/event_board.gd` | `EventBoard` | The events of `events.csv`: locked, open, seconds before the daily or weekly renewal. |
 | `echo/echo.gd` | `Echo` | Daily Echo: boss of the game day, rank gate, attempts, 60 s score, essences, C4 submission. |
 | `daily/dailies.gd` | `Dailies` | Daily quest draw, progress from fights and claims. |
 | `campaign/campaign.gd` | `Campaign` | Campaign levels, level order, stars, rewards and captures of a win, sweeps. Builds the fight from the saved team and applies it to `PlayerState`. |
@@ -86,6 +87,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `relic_stats.csv` | Stat bonus of a relic, per stat and plus level. |
 | `talents.csv`, `talent_tiers.csv` | Talent options per role and tier; unlock level and essence cost of each tier. |
 | `economy.csv` | Currencies and economy values. |
+| `events.csv` | The cards of the Événements tab in order: screen, unlock mode, renewal. |
 | `mode_unlocks.csv` | Storyteller Rank and campaign chapter needed by each mode. |
 | `catchup_wind.csv` | Wind of the Ancients multipliers by rank gap. |
 | `affixes.csv`, `boss_phases.csv` | The Mist affixes and the Titan phase thresholds and bonuses. |
@@ -123,9 +125,9 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/book/book_screen` | The Storyteller's Book over any screen: chapter list and pages; opened from Home, the settings and the "?" `main` puts on its screens. |
 | `scenes/leaderboard/leaderboard_screen` | Top 100 and "my rank" per mode, from the Echo, Titan and Well screens; reads through `ScoreService`. |
 | `scenes/profile` | `profile_screen`: the Storyteller profile, from the avatar on Home; `name_popup`: the player name, from the profile and offered once after the first campaign win. |
-| `scenes/boss/boss_hub` | The Événements tab until #396: the Puits card, then two cards (Daily Echo, Titan) with boss art, attempts, badge or lock, opening `boss_screen`. |
+| `scenes/events/events_screen` | The Événements tab: one big card per event of `events.csv` (Well, Echo, Titan open their screen, with boss art, attempts, badge and countdown); locked or future ones are "Bientôt" cards. |
 | `scenes/market/market_screen` | The Marché tab: "Bientôt" until the shops of #397. |
-| `scenes/boss/boss_screen` | Echo and Titan screens (one at a time), opened from the hub: `boss_card` shows the boss large on its stage with chips (weakness, affix, attempts, record) or its lock; starts an attempt through `Echo` or `Titan`. |
+| `scenes/boss/boss_screen` | Echo and Titan screens (one at a time), opened from the Événements tab: `boss_card` shows the boss large on its stage with chips (weakness, affix, attempts, record) or its lock; starts an attempt through `Echo` or `Titan`. |
 | `scenes/flow/prototype_encounter` | Fixed roster, enemy team and seed of the M1 flow, until encounters come from `data/` (E5-1). |
 | `scenes/placement/placement_screen` | Puts 5 monsters on the 2×3 grid (drag or tap-tap, undo) and hands over the C1 `teams.player`. `placement_board` holds the state, `order_panel` / `order_button` set the pre-combat orders. |
 | `scenes/combat/combat_replay` | Replays a C1 log (x1, x2, x4, skip) with a fight clock. `fight_backdrop.gd` draws the top-down ground of the place and `fight_props.gd` its objects, `boss_bar.gd` the Echo / Titan boss bar, `replay_timeline.gd` orders events in time, `combat_unit_view.gd` shows one unit (plate, bars, status icons), `unit_motion.gd` moves its monster, `combat_popups.gd` floats names and numbers, `fight_effects.gd` draws trails, impacts, ultimate charges and the shake, `flash_budget.gd` limits flashes, `scenes/fight/pause_popup.gd` is the pause menu, `unit_looks.gd` says which pulse with a synergy and which are Hollows. |

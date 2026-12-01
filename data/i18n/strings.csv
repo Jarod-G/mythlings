@@ -76,6 +76,15 @@ element.storm.name,Orage
 element.frost.name,Givre
 element.light.name,Lumière
 element.mist.name,Brume
+event.balanced_titan.name,Titan équilibré
+event.balanced_titan.teaser,"Le même Titan, à force égale."
+event.echo.name,Écho du jour
+event.limited.name,Événements éphémères
+event.limited.teaser,Des défis à durée limitée.
+event.seasonal_well.name,Puits saisonnier
+event.seasonal_well.teaser,Un Puits qui change à chaque saison.
+event.titan.name,Titan de la semaine
+event.well.name,Puits de l'Oubli
 rarity.common.name,Commun
 rarity.rare.name,Rare
 rarity.epic.name,Épique
@@ -325,6 +334,9 @@ ui.dailies.claim_all,Tout récupérer
 ui.dailies.claimed_all,Récupéré : %d écailles · %d éclat(s) d'éveil · %d XP de Conteur
 ui.dailies.progress,%d / %d
 ui.dailies.xp,%d XP
+ui.events.reset_days,Nouveau dans %d j %d h
+ui.events.reset_hours,Nouveau dans %d h %02d min
+ui.events.soon,Bientôt
 ui.expeditions.title,Retour d'expédition
 ui.expeditions.duration,Absence : %d h %02d
 ui.expeditions.gold,+%d or

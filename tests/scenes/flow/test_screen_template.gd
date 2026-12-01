@@ -71,7 +71,7 @@ func test_the_tabs_share_the_template() -> void:
 		_main.show_tab(tab)
 		await wait_process_frames(3)
 		var screen: Control = {"team": _main._team, "grimoire": _main.get_grimoire(),
-				"well": _main.get_well(), "events": _main.get_boss_hub(), "shop": _main.get_market()}[tab]
+				"well": _main.get_well(), "events": _main.get_events(), "shop": _main.get_market()}[tab]
 		_check_margins(screen, tab)
 	_main.show_tab("well")
 	await wait_process_frames(3)
@@ -86,7 +86,7 @@ func test_the_boss_screens_have_a_back_button_and_their_fight_last() -> void:
 		_check_margins(screen, boss)
 		_check_primary(screen.get_fight_button(boss), boss)
 		screen.get_back_button().pressed.emit()
-		assert_true(_main.get_boss_hub().visible, boss)
+		assert_true(_main.get_events().visible, boss)
 		assert_false(screen.visible, boss)
 
 

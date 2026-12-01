@@ -106,7 +106,7 @@ func test_a_new_player_sees_what_is_locked_and_why() -> void:
 	# Both tabs open all the same (E11-9): locked content says its condition inside.
 	_tab("events").pressed.emit()
 	assert_eq(_main.get_nav_bar().get_current(), "events")
-	assert_string_contains(_main.get_boss_hub().get_well_text(), "Rang de Conteur 5 : 1/5")
+	assert_string_contains(_main.get_events().get_card_text("well"), "Rang de Conteur 5 : 1/5")
 	assert_false(_main.get_nav_bar().has_badge("events"))
 	_tab("shop").pressed.emit()
 	assert_eq(_main.get_nav_bar().get_caption(), "Marché")
@@ -133,13 +133,13 @@ func test_unlocked_events_show_in_their_tab() -> void:
 	_tab("events").pressed.emit()
 	assert_eq(nav.get_current(), "events")
 	assert_eq(nav.get_caption(), "Événements")
-	assert_false(_main.get_boss_hub().get_well_card().disabled)
+	assert_false(_main.get_events().get_card("well").disabled)
 
 
 func test_the_titan_opens_on_its_own() -> void:
 	await _open(1, 1)
 	_tab("events").pressed.emit()
-	_main.get_boss_hub().get_card("titan").pressed.emit()
+	_main.get_events().get_card("titan").pressed.emit()
 	assert_eq(_main.get_boss().get_boss_shown(), "titan")
 	assert_false(_main.get_boss().get_fight_button("echo").visible)
 

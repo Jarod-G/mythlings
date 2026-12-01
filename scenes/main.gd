@@ -106,7 +106,7 @@ var _campaign: Campaign
 var _target := ""
 var _well: WellScreen
 var _boss: BossScreen
-var _boss_hub: BossHub
+var _events: EventsScreen
 var _market: MarketScreen
 ## The tab or boss screen shown last, to fade in a new one only.
 var _page := ""
@@ -272,9 +272,9 @@ func show_tab(tab: String) -> void:
 	elif _boss:
 		_boss.hide()
 	if tab == "events":
-		_open_boss_hub()
-	elif _boss_hub:
-		_boss_hub.hide()
+		_open_events()
+	elif _events:
+		_events.hide()
 	if tab == "shop":
 		_open_market()
 	elif _market:
@@ -297,7 +297,7 @@ func show_tab(tab: String) -> void:
 	_refresh_badges()
 	if changed and not Motion.is_reduced():
 		_fade_in({"home": _home, "team": _team, "grimoire": _grimoire, "well": _well,
-				"events": _boss_hub, "shop": _market, "echo": _boss, "titan": _boss}[tab])
+				"events": _events, "shop": _market, "echo": _boss, "titan": _boss}[tab])
 	_show_update()
 	if tab == "home":
 		_offer_name()
@@ -499,7 +499,7 @@ func go_back() -> void:
 	elif (_boss and _boss.visible) or (_well and _well.visible):
 		show_tab("events")
 	elif (_dailies and _dailies.visible) or (_team and _team.visible) \
-			or (_grimoire and _grimoire.visible) or (_boss_hub and _boss_hub.visible) \
+			or (_grimoire and _grimoire.visible) or (_events and _events.visible) \
 			or (_market and _market.visible):
 		show_home()
 	elif _home.is_settings_open():
@@ -583,8 +583,8 @@ func get_market() -> MarketScreen:
 	return _market
 
 
-func get_boss_hub() -> BossHub:
-	return _boss_hub
+func get_events() -> EventsScreen:
+	return _events
 
 
 ## The Echo and Titan screen, or null before the first visit.
@@ -1113,19 +1113,18 @@ func _open_market() -> void:
 	_market.show()
 
 
-func _open_boss_hub() -> void:
-	if _boss_hub == null:
-		_boss_hub = BossHub.new()
-		add_child(_boss_hub)
-		move_child(_boss_hub, _soon.get_index())
-		_boss_hub.offset_bottom = _soon.offset_bottom
-		_boss_hub.clock = clock
-		_boss_hub.setup(DataLoader.new())
-		_boss_hub.boss_requested.connect(show_tab)
-		_boss_hub.well_requested.connect(show_tab.bind(WELL_TARGET))
-		_audio.attach_buttons(_boss_hub)
-	_boss_hub.show_state(player)
-	_boss_hub.show()
+func _open_events() -> void:
+	if _events == null:
+		_events = EventsScreen.new()
+		add_child(_events)
+		move_child(_events, _soon.get_index())
+		_events.offset_bottom = _soon.offset_bottom
+		_events.clock = clock
+		_events.setup(DataLoader.new())
+		_events.screen_requested.connect(show_tab)
+		_audio.attach_buttons(_events)
+	_events.show_state(player)
+	_events.show()
 
 
 ## Draws the day's quests; the screen is built here, hidden.
@@ -1327,8 +1326,8 @@ func _leave_level_placement() -> void:
 
 
 func _hide_tabs() -> void:
-	if _boss_hub:
-		_boss_hub.hide()
+	if _events:
+		_events.hide()
 	if _market:
 		_market.hide()
 	if _leaderboard:

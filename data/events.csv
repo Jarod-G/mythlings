@@ -1,0 +1,7 @@
+id,screen,mode,reset
+well,well,well,
+echo,echo,echo,daily
+titan,titan,titan,weekly
+balanced_titan,,balanced,
+seasonal_well,,seasonal_well,
+limited,,,

@@ -1,11 +1,12 @@
 extends GutTest
-## E11-9: the Événements tab: the Well, the Daily Echo and the Titan of the week.
+## E11-9, E11-10: the Événements tab: one card per event, the open ones with their boss, state and
+## countdown, the others "Bientôt".
 
 const MAIN := "res://scenes/main.tscn"
 const NOW := 1796083200
 
 var _main: Control
-var _hub: BossHub
+var _hub: EventsScreen
 var _quits := 0
 
 
@@ -31,7 +32,7 @@ func _open(rank := 10, chapters := 1) -> void:
 	frame.add_child(_main)
 	await wait_process_frames(2)
 	_main.get_nav_bar().get_tab_button("events").pressed.emit()
-	_hub = _main.get_boss_hub()
+	_hub = _main.get_events()
 	await wait_process_frames(2)
 
 
@@ -39,7 +40,7 @@ func _back() -> void:
 	_main.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 
 
-func test_two_cards_show_the_bosses_their_attempts_and_a_badge() -> void:
+func test_the_boss_cards_show_their_boss_attempts_and_badge() -> void:
 	await _open()
 	assert_true(_hub.visible)
 	var day := GameDay.of(NOW)
@@ -47,12 +48,50 @@ func test_two_cards_show_the_bosses_their_attempts_and_a_badge() -> void:
 			"titan": Titan.load_from(DataLoader.new()).of_day(day)["boss_id"]}
 	for boss: String in bosses:
 		var text := _hub.get_card_text(boss)
-		assert_string_contains(text, tr("ui.mode.%s" % boss))
+		assert_string_contains(text, tr("event.%s.name" % boss))
 		assert_string_contains(text, tr("monster.%s.name" % bosses[boss]))
 		assert_string_contains(text, "3 / ")
 		assert_true(_hub.has_badge(boss), boss)
 		assert_false(_hub.get_card(boss).disabled, boss)
 		assert_false(_hub.get_stage(boss).get_portrait().is_silhouette(), boss)
+
+
+func test_open_events_count_down_to_their_reset() -> void:
+	await _open()
+	var left := GameDay.next_reset(NOW) - NOW
+	assert_string_contains(_hub.get_card_text("echo"), _hub.countdown_text(left))
+	assert_true(_hub.get_countdown("titan").visible)
+	assert_false(_hub.get_countdown("well").visible, "the Well never renews")
+	assert_eq(_hub.countdown_text(3 * 3600 + 61), "Nouveau dans 3 h 02 min")
+	assert_eq(_hub.countdown_text(2 * 86400 + 5 * 3600), "Nouveau dans 2 j 5 h")
+
+
+func test_the_cards_show_the_element_the_affix_and_the_guardian() -> void:
+	await _open()
+	var day := GameDay.of(NOW)
+	var element: String = Echo.load_from(DataLoader.new()).of_day(day)["element"]
+	var affix: String = Titan.load_from(DataLoader.new()).of_day(day)["affix"]
+	assert_string_contains(_hub.get_card_text("echo"), tr("element.%s.name" % element))
+	assert_string_contains(_hub.get_card_text("titan"), tr("affix.%s.name" % affix))
+	assert_string_contains(_hub.get_card_text("well"), tr("monster.bennu_phoenix.name"))
+
+
+func test_events_not_built_yet_are_soon_cards() -> void:
+	await _open()
+	assert_string_contains(_hub.get_card_text("balanced_titan"),
+			"Bientôt\nAprès le chapitre 3 : 1/3")
+	assert_string_contains(_hub.get_card_text("limited"),
+			"Bientôt\n%s" % tr("event.limited.teaser"))
+	for id: String in ["balanced_titan", "seasonal_well", "limited"]:
+		assert_true(_hub.get_card(id).disabled, id)
+		assert_false(_hub.has_badge(id), id)
+
+
+func test_a_locked_event_says_soon_and_has_no_countdown() -> void:
+	await _open(1, 0)
+	assert_string_contains(_hub.get_card_text("echo"), "Bientôt · Rang de Conteur 10 : 1/10")
+	assert_false(_hub.get_countdown("echo").visible)
+	assert_true(_hub.get_stage("echo").get_portrait().is_silhouette())
 
 
 func test_each_card_opens_its_screen_and_back_returns_to_the_hub() -> void:
@@ -91,22 +130,22 @@ func test_a_new_player_opens_the_tab_and_reads_every_condition() -> void:
 	await _open(1, 0)
 	assert_true(_hub.visible)
 	assert_false(_main.get_nav_bar().has_badge("events"))
-	assert_true(_hub.get_well_card().disabled)
-	assert_string_contains(_hub.get_well_text(), "Rang de Conteur 5 : 1/5")
+	assert_true(_hub.get_card("well").disabled)
+	assert_string_contains(_hub.get_card_text("well"), "Rang de Conteur 5 : 1/5")
 	assert_string_contains(_hub.get_card_text("echo"), "Rang de Conteur 10 : 1/10")
 	assert_string_contains(_hub.get_card_text("titan"), "Après le chapitre 1 : 0/1")
 
 
 func test_the_well_card_shows_the_floor_and_back_returns_to_the_hub() -> void:
 	await _open()
-	assert_string_contains(_hub.get_well_text(), "Étage 1")
-	_hub.get_well_card().pressed.emit()
+	assert_string_contains(_hub.get_card_text("well"), "Étage 1")
+	_hub.get_card("well").pressed.emit()
 	assert_true(_main.get_well().visible)
 	assert_false(_hub.visible)
 	assert_eq(_main.get_nav_bar().get_current(), "events")
 	_back()
 	assert_true(_hub.visible)
-	_hub.get_well_card().pressed.emit()
+	_hub.get_card("well").pressed.emit()
 	_main.get_well().get_back_button().pressed.emit()
 	assert_true(_hub.visible)
 	assert_false(_main.get_well().visible)
@@ -123,13 +162,14 @@ func test_the_cards_fit_above_the_bar() -> void:
 	var scroll: ScrollContainer = _hub.get_card("titan").get_parent().get_parent()
 	assert_lte(scroll.get_global_rect().end.y,
 			_main.get_nav_bar().get_global_rect().position.y)
-	var previous: Rect2 = _hub.get_well_card().get_global_rect()
-	assert_true(screen.encloses(previous))
+	var previous: Rect2 = _hub.get_card("well").get_global_rect()
+	assert_true(screen.encloses(previous), "the first card shows whole")
 	for boss: String in ["echo", "titan"]:
 		var rect := _hub.get_card(boss).get_global_rect()
 		assert_gte(rect.size.y, 160.0)
 		assert_gte(rect.position.y - previous.end.y, 8.0)
 		previous = rect
+	for boss: String in ["well", "echo", "titan"]:
 		scroll.ensure_control_visible(_hub.get_card(boss))
 		await wait_process_frames(2)
 		assert_true(_hub.get_card(boss).get_global_rect().encloses(
