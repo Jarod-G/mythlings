@@ -245,7 +245,7 @@ func _show_level(owned: Dictionary) -> void:
 		_level_cost.text = tr("ui.monster.level_max")
 	else:
 		_level_cost.text = "\n".join([
-				_have_need("ui.monster.xp", _state.get_currency("souls"), _leveling.xp_to_next(level, _weekly_cap())),
+				_have_need("ui.monster.xp", _state.get_currency("souls"), _leveling.souls_to_next(level, _weekly_cap())),
 				_have_need("ui.monster.gold", _state.get_currency("gold"),
 						_leveling.gold_to_next(level, _weekly_cap()))])
 	_gain.visible = not maxed

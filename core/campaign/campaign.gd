@@ -1,7 +1,7 @@
 class_name Campaign
 extends RefCounted
 ## The campaign (E5-1, GDD §2): regions of levels from `campaign_levels.csv`, played in order.
-## A won level gets 1 to 3 stars from the KO of the player team, gives gold, XP and a capture roll
+## A won level gets 1 to 3 stars from the KO of the player team, gives gold, Souls and a capture roll
 ## per monster of its list; a 3 star level can be swept (same rewards, no fight) within the daily
 ## limit of `economy.csv`. Progress lives in PlayerState.
 ##
@@ -86,7 +86,7 @@ func level_ids() -> PackedStringArray:
 
 
 ## Copy of a level, {} if unknown: {id, region, number, guardian, enemy_level,
-## enemies: [{monster_id, row, col}], captures: [monster id], gold, xp (per team monster)}.
+## enemies: [{monster_id, row, col}], captures: [monster id], gold, souls (per win)}.
 func level(level_id: String) -> Dictionary:
 	return _levels.get(level_id, {}).duplicate(true)
 
@@ -171,7 +171,7 @@ func combat_input(level_id: String, state: PlayerState, fight_seed: int) -> Dict
 
 
 ## Fights an open level with the saved team and applies the outcome in one change of `state`. The
-## fight seed and the capture rolls come from `rng`. Returns {errors, input, log, stars, gold, xp,
+## fight seed and the capture rolls come from `rng`. Returns {errors, input, log, stars, gold, souls,
 ## captures}; `errors` non-empty means nothing was fought. A defeat changes nothing.
 func fight(state: PlayerState, level_id: String, rng: Rng, now: int) -> Dictionary:
 	var result := _empty_result()
@@ -192,7 +192,7 @@ func fight(state: PlayerState, level_id: String, rng: Rng, now: int) -> Dictiona
 		var team: Array = input["teams"]["player"]
 		state.batch(func() -> void:
 			state.record_level_stars(level_id, result["stars"], now)
-			_reward(state, _levels[level_id], team, result, rng, now)
+			_reward(state, _levels[level_id], result, rng, now)
 			if _dailies:
 				_dailies.record_fight(state, input, combat_log, now))
 	return result
@@ -204,7 +204,7 @@ func sweeps_left(state: PlayerState, day: String) -> int:
 
 
 ## Instant win of a 3 star level on the game day `day`: the rewards and captures of a fight, for
-## the saved team. Returns {errors, stars, gold, xp, captures}; nothing changes on an error.
+## the saved team. Returns {errors, stars, gold, souls, captures}; nothing changes on an error.
 func sweep(state: PlayerState, level_id: String, day: String, rng: Rng, now: int) -> Dictionary:
 	var result := _empty_result()
 	if not _levels.has(level_id) or state.get_level_stars(level_id) < STARS_MAX:
@@ -220,7 +220,7 @@ func sweep(state: PlayerState, level_id: String, day: String, rng: Rng, now: int
 	result["stars"] = STARS_MAX
 	state.batch(func() -> void:
 		state.count_sweep(day, now)
-		_reward(state, _levels[level_id], state.get_team(), result, rng, now)
+		_reward(state, _levels[level_id], result, rng, now)
 		if _dailies:
 			_dailies.record_sweep(state, state.get_team(), now))
 	return result
@@ -229,21 +229,18 @@ func sweep(state: PlayerState, level_id: String, day: String, rng: Rng, now: int
 # --- internals -----------------------------------------------------------------------
 
 static func _empty_result() -> Dictionary:
-	return {"errors": PackedStringArray(), "stars": 0, "gold": 0, "xp": 0, "captures": []}
+	return {"errors": PackedStringArray(), "stars": 0, "gold": 0, "souls": 0, "captures": []}
 
 
-## Gives `data`'s gold, XP to each unit of `team` and one capture roll per listed monster, and
+## Gives `data`'s gold and Souls and one capture roll per listed monster, and
 ## writes them in `result`.
-func _reward(state: PlayerState, data: Dictionary, team: Array, result: Dictionary, rng: Rng,
+func _reward(state: PlayerState, data: Dictionary, result: Dictionary, rng: Rng,
 		now: int) -> void:
 	var rank := state.get_storyteller_rank()
 	result["gold"] = _catch_up.boost(data["gold"], rank, reference_rank)
-	result["xp"] = _catch_up.boost(data["xp"], rank, reference_rank)
+	result["souls"] = _catch_up.boost(data["souls"], rank, reference_rank)
 	state.add_currency("gold", result["gold"], now)
-	var monster_xp := {}
-	for unit: Dictionary in team:
-		monster_xp[unit["monster_id"]] = result["xp"]
-	state.grant_win_xp(monster_xp, _leveling, now)
+	state.grant_win_souls(result["souls"], _leveling, now)
 	for monster_id: String in data["captures"]:
 		var capture := state.roll_capture(_catalog.get_def(monster_id), _capture,
 				data["guardian"], rng, now)
@@ -261,8 +258,8 @@ static func _value(loader: DataLoader, table: Dictionary, table_name: String, id
 ## `enemies` is read by `EnemyTeam`; `captures` lists monster ids separated by ";".
 func _parse_level(loader: DataLoader, row: Dictionary) -> Dictionary:
 	var problems: PackedStringArray = []
-	if row["number"] < 1 or row["enemy_level"] < 1 or row["gold"] <= 0 or row["xp"] <= 0:
-		problems.append("number, enemy_level, gold and xp must be > 0")
+	if row["number"] < 1 or row["enemy_level"] < 1 or row["gold"] <= 0 or row["souls"] <= 0:
+		problems.append("number, enemy_level, gold and souls must be > 0")
 	var enemies := EnemyTeam.parse(row["enemies"], _catalog, problems)
 	var captures := Array((row["captures"] as String).split(";", false))
 	if captures.is_empty():

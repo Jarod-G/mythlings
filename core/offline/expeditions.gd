@@ -14,13 +14,13 @@ const SECONDS_PER_HOUR := 3600.0
 ## economy.csv ids, by field.
 const ECONOMY_IDS := {
 	"max_hours": "expedition_max_hours",
-	"xp_per_hour": "expedition_xp_per_monster_hour",
+	"souls_per_hour": "expedition_souls_per_monster_hour",
 	"gold_per_hour": "expedition_gold_per_monster_hour",
 	"essence_hours": "expedition_essence_hours_per_unit",
 }
 
 var max_hours := 0.0
-var xp_per_hour := 0.0
+var souls_per_hour := 0.0
 var gold_per_hour := 0.0
 var essence_hours := 0.0
 ## The server's reference rank, 0 while unknown: it drives the Wind of the Ancients.
@@ -65,7 +65,7 @@ func pending(state: PlayerState, catalog: MonsterCatalog, now: int) -> Dictionar
 	var seconds := mini(elapsed, roundi(max_hours * SECONDS_PER_HOUR))
 	var start := now - seconds
 	var gains := {"seconds": seconds, "xp": {}, "gold": 0, "essences": {}}
-	var xp := _marks_passed(start, now, xp_per_hour / SECONDS_PER_HOUR)
+	var xp := _marks_passed(start, now, souls_per_hour / SECONDS_PER_HOUR)
 	var gold := _marks_passed(start, now, gold_per_hour / SECONDS_PER_HOUR)
 	var essences := 0
 	if essence_hours > 0.0:
@@ -88,7 +88,7 @@ func collect(state: PlayerState, catalog: MonsterCatalog, now: int) -> Dictionar
 	if gains["seconds"] == 0:
 		return gains
 	for id: String in gains["xp"]:
-		state.add_monster_xp(id, gains["xp"][id], now)
+		state.add_souls(gains["xp"][id], now)
 	state.add_currency("gold", gains["gold"], now)
 	for element: String in gains["essences"]:
 		state.add_essence(element, gains["essences"][element], now)

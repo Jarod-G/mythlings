@@ -380,35 +380,25 @@ func mark_expeditions_collected(now: int) -> void:
 	_commit(now)
 
 
-## Adds `amount` Souls (shared level currency, E4-10) earned by an owned monster (fights,
-## expeditions E4-6). Returns false, with no change, for an unknown monster or amount <= 0.
-func add_monster_xp(monster_id: String, amount: int, now: int) -> bool:
-	if not owns(monster_id) or amount <= 0:
+## Adds `amount` Souls (the shared level currency, E4-10) from expeditions (E4-6). Returns false,
+## with no change, for an amount <= 0.
+func add_souls(amount: int, now: int) -> bool:
+	if amount <= 0:
 		return false
 	_data["currencies"]["souls"] += amount
 	_commit(now)
 	return true
 
 
-## The Souls of a won fight: `monster_xp` maps each rewarded monster id to its Souls. The pool gets
-## the total and the Storyteller gets the same total in XP, even for a monster at its level cap.
-## Returns the reasons it was refused; nothing changes unless the list is empty.
-func grant_win_xp(monster_xp: Dictionary, leveling: Leveling, now: int) -> PackedStringArray:
-	var errors: PackedStringArray = []
-	if monster_xp.is_empty():
-		errors.append("no monster to reward")
-	for monster_id: String in monster_xp:
-		if not owns(monster_id) or monster_xp[monster_id] <= 0:
-			errors.append("cannot give %d xp to \"%s\"" % [monster_xp[monster_id], monster_id])
-	if not errors.is_empty():
-		return errors
-	var total := 0
-	for monster_id: String in monster_xp:
-		total += monster_xp[monster_id]
-	_data["currencies"]["souls"] += total
-	_gain_storyteller_xp(total, leveling)
+## The Souls of a won fight: the pool gets `amount` and the Storyteller gets the same amount in XP
+## (E4-11). Returns the reasons it was refused; nothing changes unless the list is empty.
+func grant_win_souls(amount: int, leveling: Leveling, now: int) -> PackedStringArray:
+	if amount <= 0:
+		return PackedStringArray(["cannot give %d souls" % amount])
+	_data["currencies"]["souls"] += amount
+	_gain_storyteller_xp(amount, leveling)
 	_commit(now)
-	return errors
+	return PackedStringArray()
 
 
 ## Raises an owned monster by one level, paying the Souls and gold of `leveling` (E4-2). `weekly_cap`
@@ -423,7 +413,7 @@ func level_up(monster_id: String, leveling: Leveling, weekly_cap: int, now: int)
 	if level >= cap:
 		return PackedStringArray(["level %d is at the level cap %d" % [level, cap]])
 	var errors: PackedStringArray = []
-	var souls_cost := leveling.xp_to_next(level, weekly_cap)
+	var souls_cost := leveling.souls_to_next(level, weekly_cap)
 	var gold_cost := leveling.gold_to_next(level, weekly_cap)
 	if _data["currencies"]["souls"] < souls_cost:
 		errors.append("not enough souls: %d of %d" % [_data["currencies"]["souls"], souls_cost])

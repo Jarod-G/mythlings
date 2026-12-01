@@ -62,7 +62,7 @@ func test_shows_level_stars_and_costs() -> void:
 	assert_true(_screen.visible)
 	assert_eq(_screen.get_level_text(), "Niveau 11 / 30")
 	assert_eq(_screen.get_level_cost_text(), "Âmes : 340 / %d  ·  Or : 1250 / %d"
-			% [_leveling.xp_to_next(11), _leveling.gold_to_next(11)])
+			% [_leveling.souls_to_next(11), _leveling.gold_to_next(11)])
 	var cost := _upgrades.awakening_cost(2)
 	assert_eq(_screen.get_stars_text(), "Éveil 1 / 5")
 	assert_eq(_screen.get_stars_cost_text(), "Fragments : 18 / %d  ·  Essences Flamme : 30 / %d"
