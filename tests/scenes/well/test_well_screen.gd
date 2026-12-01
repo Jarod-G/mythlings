@@ -79,9 +79,9 @@ func test_guardians_show_their_rewards() -> void:
 func test_locked_before_rank_5_with_the_condition() -> void:
 	await _open(0, 30, 5, 4)
 	_main.show_tab("events")
-	var hub: BossHub = _main.get_boss_hub()
-	assert_true(hub.get_well_card().disabled)
-	assert_string_contains(hub.get_well_text(), "Rang de Conteur 5")
+	var hub: EventsScreen = _main.get_events()
+	assert_true(hub.get_card("well").disabled)
+	assert_string_contains(hub.get_card_text("well"), "Rang de Conteur 5")
 
 
 func test_an_incomplete_team_cannot_start() -> void:

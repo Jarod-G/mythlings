@@ -694,8 +694,9 @@ Human decision on #370 (rules 1 to 5 accepted, region pace set by the human; the
 | Decision | Source |
 | --- | --- |
 | Tabs: Équipe, Grimoire, Aventure, Événements, Marché, all always open (replaces the Puits and Boss tabs and every tab padlock of #219 / #317); the bar has no locked state left. | Human, #395 |
-| Until the event cards of #396, Événements is the former Boss hub with a short Puits card first (current floor or condition); it scrolls. Back from the Well, the Echo or the Titan returns to it, and the Well gets a header back button. | #395 |
+| Back from the Well, the Echo or the Titan returns to Événements, and the Well has a header back button (the hub of #395 is replaced by the event cards of #396). | #395 |
 | The Événements badge shows while the Echo or the Titan has an attempt left; the Well counts no tries, so it never adds one. Marché has none until a shop has stock. | #395 |
+| Event cards (`events.csv`, one row = one card, in order): the Well shows the next Guardian and floor and has no countdown (it never renews); Echo and Titan count down to their daily and weekly reset (redrawn every 20 s). A locked card keeps its silhouette and says "Bientôt" with the condition; rows without a screen (Balanced Titan, seasonal Well, limited events) are short "Bientôt" cards with the condition or a teaser. | #396 |
 
 ## Boss hub
 

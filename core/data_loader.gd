@@ -149,6 +149,12 @@ const SCHEMAS := {
 		"rank": TYPE_INT,
 		"chapter": TYPE_INT,
 	},
+	"events": {
+		"id": TYPE_STRING,
+		"screen": TYPE_STRING,
+		"mode": TYPE_STRING,
+		"reset": TYPE_STRING,
+	},
 	"economy": {
 		"id": TYPE_STRING,
 		"value": TYPE_FLOAT,
