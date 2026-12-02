@@ -9,11 +9,17 @@ signal avatar_chosen(index: int)
 const DIM := Color(0, 0, 0, 0.7)
 const AVATAR_SIZE := Vector2(56, 56)
 const PORTRAIT_SIZE := Vector2(48, 48)
+const AVATAR_COLUMNS := 5
 const HOUR_SECONDS := 3600
+## A monster not captured yet shows as a silhouette.
+const LOCKED := Color(0.3, 0.3, 0.35, 0.7)
 ## The avatars not chosen are faded.
 const UNCHOSEN := Color(1, 1, 1, 0.45)
 
-var _avatars := HBoxContainer.new()
+var _avatars := GridContainer.new()
+var _locked := Label.new()
+var _state: PlayerState
+var _profile: PlayerProfile
 var _name_row := LabelValueRow.new()
 var _name_button := Button.new()
 var _rank := Label.new()
@@ -49,10 +55,16 @@ func _ready() -> void:
 	body.size_flags_horizontal = SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 8)
 	scroll.add_child(body)
-	_avatars.alignment = BoxContainer.ALIGNMENT_CENTER
-	_avatars.add_theme_constant_override("separation", 8)
+	_avatars.columns = AVATAR_COLUMNS
+	_avatars.size_flags_horizontal = SIZE_SHRINK_CENTER
+	_avatars.add_theme_constant_override("h_separation", 8)
+	_avatars.add_theme_constant_override("v_separation", 8)
 	body.add_child(_avatars)
-	for index in Avatars.MONSTERS.size():
+	_locked.theme_type_variation = &"SmallLabel"
+	_locked.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_locked.add_theme_color_override("font_color", UiPalette.GOLD)
+	body.add_child(_locked)
+	for index in Avatars.monsters().size():
 		var button := Button.new()
 		button.custom_minimum_size = AVATAR_SIZE
 		button.toggle_mode = true
@@ -94,6 +106,8 @@ func setup(loader: DataLoader) -> void:
 ## Without a `profile`, the avatar choice and the name are hidden.
 func show_profile(state: PlayerState, profile: PlayerProfile, progress: Dictionary,
 		xp_next: int, now: int) -> void:
+	_state = state
+	_locked.text = ""
 	_avatars.visible = profile != null
 	_name_row.visible = profile != null
 	if profile:
@@ -111,12 +125,24 @@ func show_profile(state: PlayerState, profile: PlayerProfile, progress: Dictiona
 
 ## The chosen avatar and the name.
 func show_identity(profile: PlayerProfile) -> void:
+	_profile = profile
 	_name_button.text = profile.pseudo()
 	for index in _avatars.get_child_count():
 		var button: Button = _avatars.get_child(index)
 		var chosen := index == profile.avatar()
 		button.set_pressed_no_signal(chosen)
 		button.modulate = Color.WHITE if chosen else UNCHOSEN
+		if _state and not Avatars.is_available(_state, index):
+			button.modulate = LOCKED
+
+
+## Which monster to capture to take the locked avatar just tapped, "" otherwise.
+func get_locked_text() -> String:
+	return _locked.text
+
+
+func get_avatar_count() -> int:
+	return _avatars.get_child_count()
 
 
 func get_avatar_button(index: int) -> Button:
@@ -143,6 +169,13 @@ func get_summary_text() -> String:
 
 
 func _choose(index: int) -> void:
+	if _state and not Avatars.is_available(_state, index):
+		_locked.text = tr("ui.profile.avatar_locked") % tr(
+				"monster.%s.name" % Avatars.monsters()[index])
+		if _profile:
+			show_identity(_profile)
+		return
+	_locked.text = ""
 	# The pressed state follows the profile, set again by the owner.
 	avatar_chosen.emit(index)
 
