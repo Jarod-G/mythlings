@@ -117,6 +117,8 @@ func show_state(state: PlayerState) -> void:
 		var portrait: MonsterPortrait = _cells[id].get_meta(&"portrait")
 		portrait.show_monster(id, _catalog.get_def(id).element, has)
 		_show_cell_texts(id, Grimoire.status(state, id))
+		# A monster never met stays neutral.
+		_cells[id].get_meta(&"backdrop").element_id = "" 				if Grimoire.status(state, id) == Grimoire.UNKNOWN else _catalog.get_def(id).element
 	_refresh_badges()
 	_count.text = tr("ui.grimoire.count") % [owned, _cells.size()]
 	_regions.text = " · ".join(PackedStringArray(Array(_info.regions()).map(
@@ -151,6 +153,11 @@ func _show_cell_texts(id: String, status: String) -> void:
 	else:
 		source.text = tr("ui.grimoire.cell_source") % [
 				tr("region.%s.short" % place["region"]), place["number"]]
+
+
+## The element of the backdrop of a card, "" for a neutral one.
+func get_cell_style(monster_id: String) -> String:
+	return _cells[monster_id].get_meta(&"backdrop").element_id
 
 
 ## Where a met monster can be captured, "" on the other cells.
@@ -293,6 +300,9 @@ func _make_cell(id: String) -> Button:
 	cell.clip_contents = true
 	# Lets a finger drag scroll the grid.
 	cell.mouse_filter = Control.MOUSE_FILTER_PASS
+	var backdrop := ElementBackdrop.new()
+	cell.add_child(backdrop)
+	cell.set_meta(&"backdrop", backdrop)
 	var box := VBoxContainer.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, CELL_MARGIN)

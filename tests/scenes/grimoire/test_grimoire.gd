@@ -237,3 +237,22 @@ func test_the_recap_lights_the_element_of_the_monster() -> void:
 	var sheet := await _open("ember_fox")
 	assert_eq(sheet.get_chart().get_triangle(0).get_highlighted(), "flame")
 	assert_eq(sheet.get_chart().get_triangle(1).get_highlighted(), "")
+
+
+func test_cells_and_sheet_take_the_style_of_the_element() -> void:
+	assert_eq(_grimoire.get_cell_style("ember_fox"), "flame")
+	assert_eq(_grimoire.get_cell_style("tide_sprite"), "tide", "met or captured, not unknown")
+	var sheet := await _open("ember_fox")
+	assert_eq(sheet.get_backdrop_style(), "flame")
+
+
+func test_a_monster_never_met_stays_neutral() -> void:
+	var unknown := ""
+	for id: String in _grimoire.get_cell_ids():
+		if Grimoire.status(_main.player, id) == Grimoire.UNKNOWN:
+			unknown = id
+			break
+	assert_ne(unknown, "")
+	assert_eq(_grimoire.get_cell_style(unknown), "")
+	var sheet := await _open(unknown)
+	assert_eq(sheet.get_backdrop_style(), "")

@@ -48,6 +48,7 @@ var _stat_cells := {}  # stat -> Button
 var _header := HBoxContainer.new()
 var _frame := PanelContainer.new()
 var _portrait := MonsterPortrait.new()
+var _backdrop := ElementBackdrop.new()
 var _badge := ElementBadge.new()
 var _role := TextureRect.new()
 var _traits := Label.new()
@@ -106,6 +107,7 @@ func show_monster(definition: MonsterDef, state: PlayerState) -> void:
 	_portrait.show_monster(id, definition.element, owned)
 	_frame.add_theme_stylebox_override(&"panel", _rarity_frame(definition.rarity))
 	_badge.element_id = definition.element
+	_backdrop.element_id = definition.element if known else ""
 	_role.texture = UiIcons.texture("role_%s" % definition.role, 24)
 	_traits.text = "%s · %s\n%s · %s" % [tr("element.%s.name" % definition.element),
 			tr("rarity.%s.name" % definition.rarity), tr("lineage.%s.name" % definition.lineage),
@@ -210,6 +212,11 @@ func get_thread_hint_text() -> String:
 	return _thread_hint.text
 
 
+## The element of the backdrop behind the sprite, "" while the monster is unknown.
+func get_backdrop_style() -> String:
+	return _backdrop.element_id
+
+
 func get_portrait() -> MonsterPortrait:
 	return _portrait
 
@@ -305,6 +312,7 @@ func _build_header(layout: VBoxContainer) -> void:
 	_header.add_child(_previous)
 	_portrait.custom_minimum_size = MonsterPortrait.LARGE
 	_portrait.make_tappable()
+	_frame.add_child(_backdrop)
 	_frame.add_child(_portrait)
 	_header.add_child(_frame)
 	_header.add_child(_next)
