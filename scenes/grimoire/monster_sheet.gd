@@ -59,6 +59,7 @@ var _previous := Button.new()
 var _next := Button.new()
 var _recap := ColorRect.new()
 var _recap_text := Label.new()
+var _chart := ElementChart.new()
 var _chapter_buttons := {}  # chapter -> Button
 var _thread := Label.new()
 var _thread_bar := ProgressBar.new()
@@ -85,6 +86,7 @@ func setup(loader: DataLoader) -> void:
 	_info = Grimoire.load_from(loader)
 	_insight = TeamInsight.load_from(loader)
 	_skill_info = SkillInfo.load_from(loader)
+	_chart.setup(loader)
 
 
 ## Shows `definition`; the tab is kept while the sheet stays open.
@@ -122,6 +124,7 @@ func show_monster(definition: MonsterDef, state: PlayerState) -> void:
 		_show_owned(definition, state)
 	_show_story(definition, state)
 	_recap_text.text = _recap_of(definition)
+	_chart.highlight(definition.element)
 	show()
 	show_tab(_tab if owned or _tab != "skills" else TABS[0])
 
@@ -250,6 +253,11 @@ func get_header() -> Control:
 
 func is_recap_shown() -> bool:
 	return _recap.visible
+
+
+## The triangles of the recap, the monster's element lit.
+func get_chart() -> ElementChart:
+	return _chart
 
 
 func get_recap_text() -> String:
@@ -421,15 +429,23 @@ func _build_recap() -> void:
 	_recap.hide()
 	add_child(_recap)
 	var panel := PanelContainer.new()
-	panel.set_anchors_and_offsets_preset(PRESET_HCENTER_WIDE)
-	panel.grow_vertical = GROW_DIRECTION_BOTH
+	panel.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, 8)
 	_recap.add_child(panel)
+	var outer := VBoxContainer.new()
+	outer.add_theme_constant_override(&"separation", 8)
+	panel.add_child(outer)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	outer.add_child(scroll)
 	var box := VBoxContainer.new()
+	box.size_flags_horizontal = SIZE_EXPAND_FILL
 	box.add_theme_constant_override(&"separation", 8)
-	panel.add_child(box)
+	scroll.add_child(box)
 	_recap_text.theme_type_variation = &"SmallLabel"
 	_recap_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_recap_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(_chart)
 	box.add_child(_recap_text)
 	var links := VBoxContainer.new()
 	links.add_theme_constant_override(&"separation", 8)
@@ -449,7 +465,7 @@ func _build_recap() -> void:
 	close.theme_type_variation = &"PrimaryButton"
 	close.custom_minimum_size = BUTTON
 	close.pressed.connect(_recap.hide)
-	box.add_child(close)
+	outer.add_child(close)
 
 
 ## Element matchups, then the role and the lineage in their glossary words.
