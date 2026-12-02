@@ -91,6 +91,7 @@ var _echo: Echo
 var _titan: Titan
 var _quest_rules: Dailies
 var _leveling: Leveling
+var _insight: TeamInsight
 var _summary: ProfileSummary
 ## The monsters owned at the last visit of the Grimoire (or at launch): a new one gets a dot.
 var _seen_monsters := PackedStringArray()
@@ -190,6 +191,7 @@ func _ready() -> void:
 	_titan = Titan.load_from(loader)
 	_quest_rules = Dailies.load_from(loader)
 	_leveling = Leveling.load_from(loader)
+	_insight = TeamInsight.load_from(loader)
 	_summary = ProfileSummary.load_from(loader)
 	_seen_monsters = player.get_monster_ids()
 	_dialogue = DIALOGUE_SCENE.instantiate()
@@ -1018,10 +1020,17 @@ func _refresh_badges() -> void:
 	_nav.set_badge("home", claimable)
 	_home.set_quests_alert(claimable)
 	_nav.set_badge("grimoire", Array(player.get_monster_ids()).any(
-			func(id: String) -> bool: return not id in _seen_monsters))
+			func(id: String) -> bool:
+				return not id in _seen_monsters \
+						or _insight.is_upgradable(player, id, _level_cap())))
 	_nav.set_badge("events",
 			(_echo.is_open(player) and _echo.attempts_left(player, day) > 0)
 			or (_titan.is_open(player) and _titan.attempts_left(player, day) > 0))
+
+
+## The level cap of the week the server gave, 0 if unknown.
+func _level_cap() -> int:
+	return server.level_cap() if server else 0
 
 
 func _has_claimable_quest(day: String) -> bool:
@@ -1048,6 +1057,7 @@ func _open_grimoire() -> void:
 			_grimoire.cap_source = server.level_cap
 		_grimoire.setup(DataLoader.new())
 		_grimoire.book_requested.connect(show_book)
+		_grimoire.sheet_closed.connect(_refresh_badges)
 		_audio.attach_buttons(_grimoire)
 	_grimoire.show_state(player)
 	_grimoire.show()
