@@ -355,6 +355,10 @@ ui.campaign.region_title,%s · Étoiles %d / %d
 ui.campaign.rewards,%d or · %d âmes
 ui.campaign.sweep,Balayer (%d / %d)
 ui.campaign.thread,Fil du Destin %d / %d
+ui.chart.celestial,Céleste
+ui.chart.legend,"Chaque flèche part de l'élément fort vers l'élément faible : +%d %% de dégâts, −%d %% en sens inverse."
+ui.chart.neutral,Les deux triangles sont neutres l'un envers l'autre.
+ui.chart.primal,Primal
 ui.combat.attack,Attaque
 ui.combat.phase,Phase %d / %d
 ui.combat.skip,Passer

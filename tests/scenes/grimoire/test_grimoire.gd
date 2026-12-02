@@ -231,3 +231,9 @@ func test_a_met_monster_says_where_to_capture_it() -> void:
 	var cell := grimoire.get_cell("lantern_wisp")
 	var source: Label = cell.get_meta(&"source")
 	assert_true(cell.get_global_rect().encloses(source.get_global_rect()), "under a long name")
+
+
+func test_the_recap_lights_the_element_of_the_monster() -> void:
+	var sheet := await _open("ember_fox")
+	assert_eq(sheet.get_chart().get_triangle(0).get_highlighted(), "flame")
+	assert_eq(sheet.get_chart().get_triangle(1).get_highlighted(), "")

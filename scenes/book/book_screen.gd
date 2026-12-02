@@ -44,6 +44,7 @@ var _replay_buttons := {}  # tutorial id -> Button
 var _page := VBoxContainer.new()
 var _element := ElementBadge.new()
 var _skill := SkillCard.new()
+var _chart := ElementChart.new()
 var _icon := TextureRect.new()
 var _title := Label.new()
 var _text := Label.new()
@@ -105,6 +106,7 @@ func _ready() -> void:
 ## Call once, in the tree.
 func setup(loader: DataLoader) -> void:
 	_book = StorytellerBook.load_from(loader)
+	_chart.setup(loader)
 
 
 ## The tutorials the list offers to see again. Call once, in the tree.
@@ -196,6 +198,11 @@ func get_chapter_button(chapter: String) -> Button:
 	return _chapter_buttons.get(chapter)
 
 
+## The two triangles shown with the first page of the elements chapter.
+func get_chart() -> ElementChart:
+	return _chart
+
+
 func get_skill_card() -> SkillCard:
 	return _skill
 
@@ -238,6 +245,7 @@ func _build_page(layout: VBoxContainer) -> void:
 		child.mouse_filter = MOUSE_FILTER_IGNORE
 		_page.add_child(child)
 	_page.add_child(_skill)
+	_page.add_child(_chart)
 	_turn.alignment = BoxContainer.ALIGNMENT_CENTER
 	_turn.add_theme_constant_override("separation", 24)
 	layout.add_child(_turn)
@@ -310,7 +318,8 @@ func _show_page() -> void:
 		_skill.show_kind(page["skill"])
 	_element.element_id = element
 	_element.visible = element != ""
-	_icon.visible = element == "" and not _skill.visible
+	_chart.visible = page.get("key", "") == "book.elements.intro"
+	_icon.visible = element == "" and not _skill.visible and not _chart.visible
 	_text.visible = not _skill.visible
 	_icon.texture = UiIcons.texture(icon, 24)
 	_title.text = title

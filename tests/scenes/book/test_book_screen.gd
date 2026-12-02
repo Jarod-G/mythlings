@@ -115,3 +115,13 @@ func test_it_fits_the_screen() -> void:
 			book.get_back_button()]:
 		assert_true(area.encloses(button.get_global_rect()))
 		assert_gte(button.get_global_rect().size.y, 48.0)
+
+
+func test_the_elements_chapter_opens_on_the_triangles() -> void:
+	_main.show_book("elements")
+	var book: BookScreen = _main.get_book()
+	await wait_process_frames(2)
+	assert_true(book.get_chart().visible)
+	assert_true(book.get_page_area().get_global_rect().encloses(book.get_chart().get_global_rect()))
+	book.get_next_button().pressed.emit()
+	assert_false(book.get_chart().visible)
