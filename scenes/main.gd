@@ -157,6 +157,8 @@ var safe_area := SafeArea.new()
 func _ready() -> void:
 	# Android back is handled here instead of closing the app.
 	get_tree().quit_on_go_back = false
+	if TouchTheme.is_touch_device() and theme:
+		TouchTheme.flatten_hover(theme)
 	add_child(safe_area)
 	_save_warning.text = tr("ui.save.failed")
 	%UpdateLabel.text = tr("ui.save.newer_version")
