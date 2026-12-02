@@ -229,6 +229,17 @@ The reference backlog. The `/plan-backlog` command turns it into GitHub issues. 
 | E15-4 | Region 4: Granite Forges, content and 6 new monsters | jarod | 5 | — |
 | E15-5 | Region 4: Granite Forges, sprites and scenery | any | 3 | E15-4 |
 | E15-6 | Region 4: Granite Forges, chapter 4 story | jarod | 2 | E15-4 |
+| E4-10 | Souls currency and C3 v7: monster XP removed | jarod | 2 | — |
+| E4-11 | Level-up with Souls + gold; rewards give Souls and Storyteller XP | jarod | 5 | E4-10 |
+| E10-51 | Currency icons instead of currency words in costs and rewards | any | 3 | — |
+| E10-52 | Souls and player XP icons | any | 2 | E4-10, E10-51 |
+| E10-53 | Monster level progress bar (Souls) | any | 2 | E4-11 |
+| E10-54 | Auto-centre monster sprites on their visible pixels | any | 3 | — |
+| E10-55 | Per-monster display scale | any | 2 | E10-54 |
+| E10-56 | Intro cinematic in game: first launch, then tutorial; replay from the Book | any | 3 | — |
+| E10-57 | Capture reveal animation after a fight | any | 3 | — |
+| E13-10 | Retune level costs for Souls + gold | jarod | 3 | E4-11 |
+| E13-11 | Tune Well floor difficulty to the pacing targets | jarod | 3 | E13-10, E13-4 |
 
 ## M5 Store & telemetry
 
