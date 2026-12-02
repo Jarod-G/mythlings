@@ -158,6 +158,10 @@ Human decision on #370 (rules 1 to 5 accepted, region pace set by the human; the
 | Decision | Source |
 | --- | --- |
 | A region is a chapter. M2 has Amber Dunes then Deep Archipelago, 20 levels each, opened one after the other; a chapter is finished when its last level is won. Levels 10 and 20 are Guardian levels. | #27 |
+| Region 3 `forest_lanterns` (Forêt des Mille Lanternes): 20 levels, Guardians 10 and 20, opens after region 2. Six yōkai, one per element (Kappa, Jorōgumo, Tengu, Oni, Yuki-onna, Kitsune à neuf queues, the legendary, on level 20 only); hidden link Tengu + Oni. | #384 |
+| Region 3 rewards start at 92 gold / 128 XP and rise by 1 and 2 per level; enemy level 37 for the whole region (the tuning command suggests about 44, but above 40 the economy simulator runs faster than the 20 and 45 min targets). Retune with #371. | #384 |
+| The Titan rotation is per element, not per region: no Titan data for region 3. Balanced Titan and seasonal Well now open for a player who clears three regions. | #384 |
+| The six yōkai keep their placeholder until the sprites of #385 (listed in `PENDING_ART` of `test_palette_quantizer.gd`; remove the list then). | #384 |
 | Accepted as proposed, tunable in data: 2 stars with at most 1 KO, 3 stars with none; the Dunes give Flame, Sylve and Rock, the Archipelago Tide, Storm and Frost; a win gives the level gold, the level XP to each team monster (the team XP for the Storyteller) and one capture roll per listed monster; no fragments or relic drops until E9-3. | #27; Reviewer, #140 |
 | Starter team: on first launch the player gets five commons at level 1 (Ember Fox, Granite Ram, Reef Hippocamp, Moss Toad, Tupilaq). Monsters, not resources, so #25 still holds. | Reviewer, #140 |
 | A player who owns no monster gets the starter team of `starter_team.csv` at level 1 as the saved team. | #140, #145 |
@@ -764,3 +768,4 @@ Human decision on #370 (rules 1 to 5 accepted, region pace set by the human; the
 | Result and gains dictionaries keep their `"xp"` key for expeditions (`gains["xp"]`, per monster id, summed into Souls); campaign results use `"souls"`. `level_panel` reads `souls`; French "XP" became "âmes". Renaming the expedition key is a scene story. | #412 |
 | Intro video: seen flag in `user://settings.cfg` `[intro] seen` (no C3 bump); plays on its own only for a player with no campaign star (others get it marked seen); Book "Prologue" button above the chapters replays it; video sound follows the sound switch, music is paused meanwhile. | #427 |
 | Patch notes: dates are `YYYY-MM-DD` text; a first read (nothing saved) shows only the latest update the build knows; unknown build date (editor, release without `build_info.json`) = no upper limit; last read lives in `settings.cfg` `[notes]`; CI adds `date` to `build_info.json`; every player-visible PR adds a line. | #362 |
+| Region 3 yōkai ids and kits follow the generated sprites: pond_kappa (common Guardian), stone_komainu (common Blade, replaces the Oni), karasu_tengu, jorogumo_weaver (rare Binder), yuki_onna (epic Arcanist), kyubi_kitsune; stats re-budgeted to 1000. | #384 |

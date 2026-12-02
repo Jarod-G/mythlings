@@ -186,6 +186,8 @@ link.forest_night.name,Nuit de la forêt
 link.forest_night.lore,"Quand le tambour résonne, les petits esprits sortent des troncs. Ils ont cru longtemps que c'était la fête des hommes."
 link.lonely_hunt.name,La chasse solitaire
 link.lonely_hunt.lore,"L'un fut cousu pour traquer, l'autre est né pour cela. Sur la banquise, ils marchent côte à côte sans proie."
+link.mountain_feud.name,La querelle de la montagne
+link.mountain_feud.lore,"L'un enseignait aux hommes l'art de l'épée, l'autre leur faisait peur pour qu'ils l'apprennent. Ils ne savent plus lequel avait raison."
 link.old_misfortunes.name,Les vieux malheurs
 link.old_misfortunes.lore,"Aux mêmes veillées, on nommait l'une et l'autre pour effrayer les enfants. Les veillées se sont éteintes."
 link.sea_chariot.name,L'attelage des mers
@@ -224,6 +226,18 @@ dialogue.archipelago_20_before_1.text,"L'eau se retire d'un seul coup. Le Titan 
 dialogue.archipelago_20_before_2.text,"Il portait les barques jusqu'au port. Rappelle-lui, s'il te plaît."
 dialogue.archipelago_20_after_1.text,Il a souri avant de replonger. Tu l'as vu ?
 dialogue.archipelago_20_after_2.text,"Je l'ai même dessiné. Deux chapitres, et le Grimoire commence à peser."
+dialogue.forest_01_before_1.text,"Mille lanternes, et pas une allumée par une main. Tu les vois flotter ?"
+dialogue.forest_01_before_2.text,"Salue-moi bien bas, conteur. Mon eau est pleine de politesse."
+dialogue.forest_01_before_3.text,"Alors on se salue en combattant. C'est aussi un usage."
+dialogue.forest_10_before_1.text,Qui franchit mon seuil sans rien dire ?
+dialogue.forest_10_before_2.text,"Un conteur. Il en faut un par seuil, paraît-il."
+dialogue.forest_10_after_1.text,"Le seuil pesait plus lourd que mon silence. Passe, tu liras mieux ainsi."
+dialogue.forest_10_after_2.text,"Je le note à la page des gardiens. Il y a de la place."
+dialogue.forest_20_before_1.text,"Neuf lanternes s'allument d'un coup. Quelqu'un, derrière, sourit de toutes ses dents."
+dialogue.forest_20_before_2.text,Raconte-moi qui je suis. J'ai oublié lequel de mes visages était le bon.
+dialogue.forest_20_before_3.text,"Celui qui attend, je crois. Je commence."
+dialogue.forest_20_after_1.text,"Un renard... c'était donc ça. Merci, conteur."
+dialogue.forest_20_after_2.text,"Les lanternes restent allumées. Chapitre suivant : les forges. Prends des gants, Renard."
 monster.echo_flame.name,Écho des Braises
 monster.echo_frost.name,Écho du Givre
 monster.echo_rock.name,Écho de la Roche
@@ -295,6 +309,8 @@ region.amber_dunes.name,Dunes d'Ambre
 region.amber_dunes.short,Dunes
 region.deep_archipelago.name,Archipel Profond
 region.deep_archipelago.short,Archipel
+region.forest_lanterns.name,Forêt des Mille Lanternes
+region.forest_lanterns.short,Forêt
 shop.catch_up.name,Boutique de rattrapage
 shop.catch_up.teaser,Des paquets de ressources contre vos écailles, chaque semaine.
 shop.item.essences,Essences : +%d
@@ -697,6 +713,24 @@ monster.titan_tide.name,Titan des Marées
 monster.tornit_giant.name,Géant Tornit
 monster.tornit_giant.description,Un géant des glaces qui frappe sans hâte.
 monster.tornit_giant.grimoire,"Son peuple vivait près des hommes avant la brouille et le départ. Il revient la nuit regarder les lumières, trop grand pour frapper à la porte."
+monster.pond_kappa.name,Kappa
+monster.pond_kappa.description,Un esprit de rivière qui garde l'eau dans le creux de sa tête.
+monster.pond_kappa.grimoire,"On le saluait au gué, et il rendait le salut en se penchant. L'eau de sa tête s'est vidée de tous les saluts qu'il n'a plus reçus."
+monster.jorogumo_weaver.name,Jorōgumo
+monster.jorogumo_weaver.description,Une tisseuse qui attend au bord des lanternes.
+monster.jorogumo_weaver.grimoire,"Elle filait pour les voyageurs égarés, un fil par histoire racontée. Depuis que plus personne ne passe, elle tisse des récits sans fin."
+monster.karasu_tengu.name,Tengu
+monster.karasu_tengu.description,Un esprit de la montagne qui frappe depuis les airs.
+monster.karasu_tengu.grimoire,"Il enseignait l'escrime aux moines qui osaient grimper jusqu'à lui. La montagne est vide, et il s'entraîne encore, seul, contre le vent."
+monster.stone_komainu.name,Komainu
+monster.stone_komainu.description,Un lion de pierre qui garde le seuil et mord ce qui approche.
+monster.stone_komainu.grimoire,"Il gardait la porte d'un sanctuaire, la gueule ouverte sur un mot que personne ne dit plus. Le sanctuaire est tombé ; il garde toujours le seuil."
+monster.yuki_onna.name,Yuki-onna
+monster.yuki_onna.description,Une dame de neige dont le souffle endort.
+monster.yuki_onna.grimoire,"Elle a laissé un bûcheron repartir, à condition qu'il ne dise rien. Il n'a pas parlé ; elle a espéré qu'il le fasse."
+monster.kyubi_kitsune.name,Kitsune à neuf queues
+monster.kyubi_kitsune.description,Un renard mille fois centenaire dont chaque queue porte une flamme.
+monster.kyubi_kitsune.grimoire,"Il a pris cent visages pour se faire aimer et n'a gardé que celui du renard. Chaque queue brûle d'un récit qu'on ne lui a jamais demandé."
 skill.scarab_ward_passive.name,Carapace solaire
 skill.scarab_ward_passive.description,"Commence le combat avec un bouclier sur lui et ses voisins."
 skill.scarab_ward_ultimate.name,Disque de Rê
@@ -769,6 +803,30 @@ skill.tornit_giant_passive.name,Peau de glacier
 skill.tornit_giant_passive.description,"Commence le combat avec un bouclier."
 skill.tornit_giant_ultimate.name,Poing de banquise
 skill.tornit_giant_ultimate.description,"Blesse des ennemis voisins."
+skill.pond_kappa_passive.name,Creux de l'eau
+skill.pond_kappa_passive.description,Provoque les ennemis au début du combat.
+skill.pond_kappa_ultimate.name,Prise du kappa
+skill.pond_kappa_ultimate.description,Donne un bouclier à lui-même et à ses voisins.
+skill.jorogumo_weaver_passive.name,Fil de soie
+skill.jorogumo_weaver_passive.description,"Ses coups drainent l'énergie de la cible."
+skill.jorogumo_weaver_ultimate.name,Toile de la dame-araignée
+skill.jorogumo_weaver_ultimate.description,"Blesse et étourdit des ennemis en croix."
+skill.karasu_tengu_passive.name,Bec du vent
+skill.karasu_tengu_passive.description,"Ses coups infligent des dégâts en plus."
+skill.karasu_tengu_ultimate.name,Éventail du tengu
+skill.karasu_tengu_ultimate.description,"Blesse une colonne d'ennemis."
+skill.stone_komainu_passive.name,Croc de pierre
+skill.stone_komainu_passive.description,"Ses coups infligent des dégâts en plus."
+skill.stone_komainu_ultimate.name,Gueule du gardien
+skill.stone_komainu_ultimate.description,"Mord un ennemi de plein fouet."
+skill.yuki_onna_passive.name,Souffle de neige
+skill.yuki_onna_passive.description,"Ses coups touchent aussi les voisins de la cible."
+skill.yuki_onna_ultimate.name,Baiser de givre
+skill.yuki_onna_ultimate.description,"Blesse et étourdit des ennemis en croix."
+skill.kyubi_kitsune_passive.name,Feux follets
+skill.kyubi_kitsune_passive.description,"Ses coups brûlent aussi les ennemis voisins."
+skill.kyubi_kitsune_ultimate.name,Neuf queues
+skill.kyubi_kitsune_ultimate.description,"Blesse tous les ennemis et en étourdit un moment."
 talent.hp.name,Vitalité
 talent.hp.description,Augmente les points de vie.
 talent.atk.name,Férocité

@@ -56,10 +56,10 @@ func _log(winner: String, player_deaths: int, enemy_deaths := 0) -> Dictionary:
 
 # --- data --------------------------------------------------------------------------
 
-func test_the_data_holds_two_regions_of_twenty_levels() -> void:
+func test_the_data_holds_three_regions_of_twenty_levels() -> void:
 	assert_eq(loader.errors, PackedStringArray())
-	assert_eq(campaign.regions(), PackedStringArray(["amber_dunes", "deep_archipelago"]))
-	assert_eq(campaign.level_ids().size(), 40)
+	assert_eq(campaign.regions(), PackedStringArray(["amber_dunes", "deep_archipelago", "forest_lanterns"]))
+	assert_eq(campaign.level_ids().size(), 60)
 	for region in campaign.regions():
 		var numbers := []
 		for id in campaign.region_level_ids(region):
@@ -146,6 +146,8 @@ func test_a_region_opens_after_the_previous_guardian() -> void:
 	assert_eq(campaign.chapters_done(state), 1)
 	_with_stars(_won(40))
 	assert_eq(campaign.chapters_done(state), 2)
+	_with_stars(_won(60))
+	assert_eq(campaign.chapters_done(state), 3)
 
 
 func test_stars_count_the_ko_of_a_win() -> void:
@@ -288,4 +290,17 @@ func test_the_current_level_is_the_first_open_one_not_won() -> void:
 	_with_stars(_won(20))
 	assert_eq(campaign.current_level(state), campaign.level_ids()[20])
 	_with_stars(_won(40))
-	assert_eq(campaign.current_level(state), campaign.level_ids()[39])
+	assert_eq(campaign.current_level(state), campaign.level_ids()[40])
+	_with_stars(_won(60))
+	assert_eq(campaign.current_level(state), campaign.level_ids()[59])
+
+
+func test_the_lantern_forest_captures_its_six_yokai_and_ends_on_the_legendary() -> void:
+	var yokai := ["pond_kappa", "jorogumo_weaver", "karasu_tengu", "stone_komainu", "yuki_onna", "kyubi_kitsune"]
+	var caught := {}
+	for id in campaign.region_level_ids("forest_lanterns"):
+		for monster_id: String in campaign.level(id)["captures"]:
+			caught[monster_id] = true
+	for monster_id in yokai:
+		assert_true(caught.has(monster_id), monster_id)
+	assert_true("kyubi_kitsune" in campaign.level("forest_20")["captures"])

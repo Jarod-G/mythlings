@@ -1,5 +1,5 @@
 extends GutTest
-## E3-1 / E3-2: the 24 MVP monsters of data/: 4 per element, every lineage and role, the power budget
+## E3-1 / E3-2: the 30 monsters of data/: 5 per element, every lineage and role, the power budget
 ## with the kit (GDD §7), their French text keys (contract C2 §2.1), and real fights.
 
 const STRINGS_PATH := "res://data/i18n/strings.csv"
@@ -8,7 +8,7 @@ const PROTOTYPES: Array[String] = [
 	"ember_fox", "granite_ram", "lantern_wisp", "moss_toad", "storm_hare", "tide_sprite",
 ]
 const MVP_ELEMENTS: Array[String] = ["flame", "tide", "sylve", "rock", "storm", "frost"]
-const PER_ELEMENT := 4
+const PER_ELEMENT := 5
 const CELLS := [[0, 0], [0, 1], [0, 2], [1, 0], [1, 1]]
 const BUDGET := 1000.0
 const TOLERANCE := 0.03
@@ -33,7 +33,7 @@ func _strings() -> Dictionary:
 	return texts
 
 
-func test_there_are_24_monsters_4_per_element() -> void:
+func test_there_are_30_monsters_5_per_element() -> void:
 	assert_eq(loader.errors, PackedStringArray())
 	assert_eq(catalog.ids().size(), MVP_ELEMENTS.size() * PER_ELEMENT)
 	var counts := {}

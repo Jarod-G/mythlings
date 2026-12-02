@@ -47,3 +47,15 @@ aurora_spirit_passive,passive,enemy,cross
 aurora_spirit_ultimate,ultimate,enemy,cross
 tornit_giant_passive,passive,ally,self
 tornit_giant_ultimate,ultimate,enemy,adjacent
+pond_kappa_passive,passive,ally,self
+pond_kappa_ultimate,ultimate,ally,adjacent
+jorogumo_weaver_passive,passive,enemy,single
+jorogumo_weaver_ultimate,ultimate,enemy,cross
+karasu_tengu_passive,passive,enemy,single
+karasu_tengu_ultimate,ultimate,enemy,column
+stone_komainu_passive,passive,enemy,single
+stone_komainu_ultimate,ultimate,enemy,single
+yuki_onna_passive,passive,enemy,adjacent
+yuki_onna_ultimate,ultimate,enemy,cross
+kyubi_kitsune_passive,passive,enemy,adjacent
+kyubi_kitsune_ultimate,ultimate,enemy,all
