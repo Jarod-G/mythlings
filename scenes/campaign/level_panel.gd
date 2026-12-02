@@ -25,10 +25,18 @@ var _captures := {}  # monster id -> Label
 @onready var _sweep_button: Button = %SweepButton
 @onready var _close_button: Button = %CloseButton
 
+## Fight again by itself after each win; offered on a won level only.
+var _auto_button := Button.new()
+
 
 func _ready() -> void:
 	%CapturesTitle.text = tr("ui.campaign.captures")
 	_fight_button.text = tr("ui.campaign.fight")
+	_auto_button.text = tr("ui.auto.toggle")
+	_auto_button.toggle_mode = true
+	_auto_button.custom_minimum_size = Vector2(0, 48)
+	_fight_button.add_sibling(_auto_button)
+	_fight_button.get_parent().move_child(_auto_button, _fight_button.get_index())
 	_close_button.text = tr("ui.campaign.back")
 	_fight_button.pressed.connect(func() -> void: fight_requested.emit(_level_id))
 	_sweep_button.pressed.connect(func() -> void: sweep_requested.emit(_level_id))
@@ -55,6 +63,9 @@ func show_level(level_id: String, state: PlayerState, day: String) -> void:
 	var team_size := state.get_team().size()
 	var complete := team_size == CombatLogValidator.PLAYER_TEAM_SIZE
 	_fight_button.disabled = not complete
+	_auto_button.visible = state.get_level_stars(level_id) > 0
+	_auto_button.disabled = not complete
+	_auto_button.button_pressed = false
 	_result.text = "" if complete else (tr("ui.campaign.need_team")
 			% CombatLogValidator.PLAYER_TEAM_SIZE)
 	var left := _campaign.sweeps_left(state, day)
@@ -89,6 +100,15 @@ func get_capture_text(monster_id: String) -> String:
 
 func get_result_text() -> String:
 	return _result.text
+
+
+func get_auto_button() -> Button:
+	return _auto_button
+
+
+## True when the player chose to repeat the level by itself.
+func is_auto() -> bool:
+	return _auto_button.visible and _auto_button.button_pressed
 
 
 func get_fight_button() -> Button:

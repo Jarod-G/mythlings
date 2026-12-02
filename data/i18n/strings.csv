@@ -332,6 +332,14 @@ ui.boss.fight_titan,Combattre
 ui.boss.locked_chapter,Terminez le chapitre %d
 ui.boss.rank_reward,Récompense du Titan : rang %d / %d · +%d écailles · +%d éclats de Brume
 ui.boss.weak,Faible
+ui.auto.count,Combat %d
+ui.auto.gains,Gains cumulés : %s
+ui.auto.next,Prochain combat… %d
+ui.auto.stop,Arrêter
+ui.auto.stopped,Auto arrêté.
+ui.auto.stopped_capture,Auto arrêté : nouveau monstre !
+ui.auto.stopped_defeat,Auto arrêté : défaite.
+ui.auto.toggle,Auto
 ui.book.chapters,Chapitres
 ui.book.prologue,Prologue
 ui.book.title,Livre du Conteur

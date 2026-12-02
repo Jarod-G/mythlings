@@ -97,6 +97,10 @@ var _insight: TeamInsight
 var _swipe := SwipeTabs.new()
 ## The way of the swipe being shown, 0 for a tap on the bar.
 var _slide_way := 0
+var _auto := AutoFarm.new()
+## The player ticked Auto on the level panel: the next confirmed team starts a run.
+var _auto_wanted := false
+var _auto_restarting := false
 var _summary: ProfileSummary
 ## The monsters owned at the last visit of the Grimoire (or at launch): a new one gets a dot.
 var _seen_monsters := PackedStringArray()
@@ -242,6 +246,8 @@ func _exit_tree() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready():
 		go_back()
+	elif what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT]:
+		_stop_auto()
 	elif what == NOTIFICATION_APPLICATION_RESUMED and is_node_ready() and player:
 		_start_day()
 		_flush_scores()
@@ -392,7 +398,7 @@ func show_campaign() -> void:
 		if server:
 			_campaign_screen.rank_source = server.reference_rank
 		_campaign_screen.home_requested.connect(show_home)
-		_campaign_screen.fight_requested.connect(show_level_placement)
+		_campaign_screen.fight_requested.connect(_on_level_fight_requested)
 	_close_fight()
 	_hide_tabs()
 	if _placement:
@@ -438,6 +444,40 @@ func show_placement() -> void:
 	var keep := _placement != null and _target == ""
 	_target = ""
 	_open_placement(PrototypeEncounter.roster(), keep)
+
+
+func _on_level_fight_requested(level_id: String) -> void:
+	_auto_wanted = _campaign_screen.is_auto_chosen()
+	show_level_placement(level_id)
+
+
+## The auto mode ends because the player or the app left (the result keeps its counter).
+func _stop_auto() -> void:
+	if not _auto.is_on():
+		return
+	_auto.stop()
+	if _fight:
+		_fight.get_result_screen().show_auto_stopped(AutoFarm.PLAYER)
+
+
+## Counts the fight just played and sets the counter and countdown on its result.
+func _after_auto_fight(entries: Array, won: bool) -> void:
+	var reason := _auto.record(entries, won)
+	var result_screen := _fight.get_result_screen()
+	if reason != "":
+		result_screen.show_auto(_auto.get_runs(), _auto.gains_text(), false)
+		result_screen.show_auto_stopped(reason)
+	else:
+		result_screen.show_auto(_auto.get_runs(), _auto.gains_text(), true)
+
+
+## The countdown ran out: the same level again with the same team and orders, without placement.
+func _auto_next_run() -> void:
+	if not _auto.is_on() or _target != _auto.get_level():
+		return
+	_auto_restarting = true
+	_on_team_confirmed(_auto.get_team())
+	_auto_restarting = false
 
 
 ## Placement of the saved team for a campaign level; coming back from its fight keeps the board.
@@ -1306,7 +1346,15 @@ func _on_team_confirmed(team: Array[Dictionary]) -> void:
 	var result := _campaign_screen.fight(_target, team)
 	if result["errors"].is_empty():
 		_show_fight(result["input"])
+		# After the fight screen: closing the previous one ends a run.
+		if _auto_wanted and not unwon:
+			_auto.begin(_target, team)
+		_auto_wanted = false
 		_show_rewards(before, result)
+		if _auto.is_on():
+			_after_auto_fight(_reward_summary.of(before, player, result), result["stars"] > 0)
+			_fight.get_result_screen().auto_continue.connect(_auto_next_run)
+			_fight.get_result_screen().auto_stopped.connect(_stop_auto)
 		if unwon and result["stars"] > 0:
 			_won_level = _target
 		if result["stars"] > 0:
@@ -1459,6 +1507,8 @@ func _hide_tabs() -> void:
 
 
 func _close_fight() -> void:
+	if not _auto_restarting:
+		_auto.stop()
 	if _fight == null:
 		return
 	remove_child(_fight)

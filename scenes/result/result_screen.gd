@@ -13,6 +13,12 @@ signal home_requested
 signal edit_team_requested
 ## The player asked for the next campaign level or Well floor.
 signal next_requested
+## The countdown of the auto mode ran out: the same level again.
+signal auto_continue
+## The player stopped the auto mode.
+signal auto_stopped
+
+const AUTO_SECONDS := 3
 
 @onready var _replay_button: Button = %ReplayButton
 @onready var _leave_button: Button = %LeaveButton
@@ -26,6 +32,14 @@ signal next_requested
 var _banner := ResultBanner.new()
 var _rewards := RewardList.new()
 var _guide_slot := Control.new()
+var _auto_box := VBoxContainer.new()
+var _auto_count := Label.new()
+var _auto_next := Label.new()
+var _auto_stop := Button.new()
+var _auto_timer := Timer.new()
+var _auto_left := 0
+## The countdown starts once the result shows, after the replay.
+var _auto_going := false
 ## A defeat in a mode with rewards shows the hint.
 var _has_rewards := false
 
@@ -48,6 +62,7 @@ func _ready() -> void:
 	_edit_team_button.pressed.connect(func() -> void: edit_team_requested.emit())
 	_next_button.pressed.connect(func() -> void: next_requested.emit())
 	_offer_next("")
+	_build_auto(layout)
 
 
 ## For a won campaign level (E5-10): leaving leads to the map, and `next_label`, unless empty, is
@@ -74,6 +89,92 @@ func _offer_next(next_label: String) -> void:
 	_leave_button.visible = _next_button.visible
 
 
+## The counter of the auto mode under the gains: the fight number, the gains so far and, while it
+## goes on, the countdown to the next fight with its "Arrêter" button.
+func show_auto(run: int, gains: String, going: bool) -> void:
+	_auto_box.show()
+	_auto_count.text = tr("ui.auto.count") % run + ("
+" + tr("ui.auto.gains") % gains if gains != "" else "")
+	_auto_next.visible = going
+	_auto_stop.visible = going
+	_auto_timer.stop()
+	_auto_going = going
+	_auto_left = AUTO_SECONDS
+	if going:
+		_show_countdown()
+
+
+## The auto mode ended: says why (`reason` is an AutoFarm constant) and offers nothing more.
+func show_auto_stopped(reason: String) -> void:
+	_auto_going = false
+	_auto_timer.stop()
+	_auto_next.show()
+	_auto_next.text = tr("ui.auto.stopped_defeat" if reason == AutoFarm.DEFEAT
+			else "ui.auto.stopped_capture" if reason == AutoFarm.CAPTURE else "ui.auto.stopped")
+	_auto_stop.hide()
+	_auto_box.show()
+
+
+func hide_auto() -> void:
+	_auto_going = false
+	_auto_timer.stop()
+	_auto_box.hide()
+
+
+func get_auto_text() -> String:
+	return _auto_count.text if _auto_box.visible else ""
+
+
+func get_auto_status_text() -> String:
+	return _auto_next.text if _auto_next.visible else ""
+
+
+func get_auto_stop_button() -> Button:
+	return _auto_stop
+
+
+func is_auto_counting() -> bool:
+	return not _auto_timer.is_stopped()
+
+
+func _build_auto(layout: Control) -> void:
+	_auto_box.hide()
+	_auto_box.add_theme_constant_override("separation", 4)
+	for label: Label in [_auto_count, _auto_next]:
+		label.theme_type_variation = &"SmallLabel"
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_auto_box.add_child(label)
+	_auto_stop.text = tr("ui.auto.stop")
+	_auto_stop.custom_minimum_size = Vector2(0, 48)
+	_auto_stop.pressed.connect(_on_auto_stop)
+	_auto_stop.hide()
+	_auto_box.add_child(_auto_stop)
+	_auto_timer.wait_time = 1.0
+	add_child(_auto_timer)
+	_auto_timer.timeout.connect(_on_auto_tick)
+	layout.add_child(_auto_box)
+	layout.move_child(_auto_box, _next_button.get_index())
+
+
+func _show_countdown() -> void:
+	_auto_next.text = tr("ui.auto.next") % _auto_left
+
+
+func _on_auto_tick() -> void:
+	_auto_left -= 1
+	if _auto_left <= 0:
+		_auto_timer.stop()
+		auto_continue.emit()
+	else:
+		_show_countdown()
+
+
+func _on_auto_stop() -> void:
+	_auto_timer.stop()
+	auto_stopped.emit()
+
+
 ## Shows the outcome of `end_event`, the last event of a C1 log.
 func show_result(end_event: Dictionary) -> void:
 	var winner: String = end_event.get("winner", "")
@@ -83,6 +184,8 @@ func show_result(end_event: Dictionary) -> void:
 		show()
 		_banner.pop()
 		_rewards.play()
+		if _auto_going:
+			_auto_timer.start()
 
 
 func get_outcome_text() -> String:

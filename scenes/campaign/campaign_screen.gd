@@ -182,6 +182,11 @@ func get_current_cell() -> LevelCell:
 	return _cells.get(_campaign.current_level(_state))
 
 
+## True when the level panel asked for auto mode.
+func is_auto_chosen() -> bool:
+	return _panel.is_auto()
+
+
 func get_level_panel() -> LevelPanel:
 	return _panel
 
