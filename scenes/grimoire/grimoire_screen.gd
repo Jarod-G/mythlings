@@ -6,6 +6,8 @@ extends Control
 
 ## The sheet asked for a chapter of the Book.
 signal book_requested(chapter: String)
+## The sheet closed: what the player upgraded may change the badges of the bar.
+signal sheet_closed
 
 
 const COLUMNS := 4
@@ -29,6 +31,7 @@ var _upgrade_id := ""
 ## The monsters the arrows of the sheet go through.
 var _sequence: Array = []
 var _info: Grimoire
+var _insight: TeamInsight
 var _regions := Label.new()
 ## Shows the completion per region.
 var _regions_button := Button.new()
@@ -91,6 +94,7 @@ func setup(loader: DataLoader) -> void:
 	_upgrade.owner = self
 	_upgrade.embed(self)
 	_info = Grimoire.load_from(loader)
+	_insight = TeamInsight.load_from(loader)
 	for id in _sorted_ids():
 		var cell := _make_cell(id)
 		_grid.add_child(cell)
@@ -113,6 +117,7 @@ func show_state(state: PlayerState) -> void:
 		var portrait: MonsterPortrait = _cells[id].get_meta(&"portrait")
 		portrait.show_monster(id, _catalog.get_def(id).element, has)
 		_show_cell_texts(id, Grimoire.status(state, id))
+	_refresh_badges()
 	_count.text = tr("ui.grimoire.count") % [owned, _cells.size()]
 	_regions.text = " · ".join(PackedStringArray(Array(_info.regions()).map(
 			func(region: String) -> String: return tr("ui.grimoire.completion") % [
@@ -123,6 +128,12 @@ func show_state(state: PlayerState) -> void:
 				_info.element_completion(state, _elements[i])])
 	_apply_filters()
 	close_sheet()
+
+
+## Marks the cards of the monsters that can be upgraded, by the rule of the team screen.
+func _refresh_badges() -> void:
+	for id: String in _cells:
+		_cells[id].get_meta(&"badge").visible = _insight.is_upgradable(_state, id, cap_source.call())
 
 
 ## The name under the portrait ("???" while unknown) and, for a met monster, where to capture it.
@@ -216,8 +227,17 @@ func go_back() -> void:
 
 
 func close_sheet() -> void:
+	var was_open := _sheet.visible
 	_upgrade.hide()
 	_sheet.hide()
+	if was_open:
+		_refresh_badges()
+		sheet_closed.emit()
+
+
+## True when the card of `monster_id` shows the "upgrade available" mark of the team screen.
+func has_upgrade_badge(monster_id: String) -> bool:
+	return _cells[monster_id].get_meta(&"badge").visible
 
 
 func is_sheet_open() -> bool:
@@ -300,4 +320,12 @@ func _make_cell(id: String) -> Button:
 	box.add_child(source)
 	cell.set_meta(&"source", source)
 	cell.pressed.connect(open_sheet.bind(id))
+	var badge := Badge.new()
+	cell.add_child(badge)
+	badge.show_alert()
+	badge.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	badge.offset_left = -24.0
+	badge.offset_right = 0.0
+	badge.hide()
+	cell.set_meta(&"badge", badge)
 	return cell
