@@ -8,8 +8,8 @@ signal refused
 
 const DEFAULT_PATH := "user://net/profile.json"
 const NUMBERS := 10000
-## How many avatars there are to choose from (`players.avatar` 0 to 3).
-const AVATARS := 4
+## The most avatars there can be (`players.avatar` 0 to 255); `Avatars` lists the real ones.
+const AVATARS := 256
 
 var _rules: PseudoRules
 var _path: String

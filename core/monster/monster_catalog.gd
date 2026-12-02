@@ -52,6 +52,11 @@ func get_def(id: String) -> MonsterDef:
 	return _defs[id]
 
 
+## The ids in the order of `monsters.csv`, which only grows at its end.
+func ids_in_file_order() -> PackedStringArray:
+	return PackedStringArray(_defs.keys())
+
+
 func ids() -> PackedStringArray:
 	var result := PackedStringArray(_defs.keys())
 	result.sort()

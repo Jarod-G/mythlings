@@ -15,11 +15,11 @@ declare v_avatar integer; v_rows integer;
 begin
 	select avatar into v_avatar from public.players;
 	assert v_avatar = 0, 'a new player has the first avatar';
-	update public.players set avatar = 3;
+	update public.players set avatar = 40;
 	get diagnostics v_rows = row_count;
 	assert v_rows = 1, 'only the own row changes';
 	begin
-		update public.players set avatar = 4;
+		update public.players set avatar = 256;
 		assert false, 'unknown avatar';
 	exception when check_violation then null;
 	end;

@@ -81,7 +81,45 @@ func test_it_fits_the_screen() -> void:
 	var screen: ProfileScreen = await _open()
 	var area := Rect2(_main.global_position, Vector2(360, 640))
 	assert_true(area.encloses(screen.get_close_button().get_global_rect()))
-	for index in Avatars.MONSTERS.size():
+	for index in ProfileScreen.AVATAR_COLUMNS:
 		var rect := screen.get_avatar_button(index).get_global_rect()
 		assert_true(area.encloses(rect), str(index))
 		assert_gte(rect.size.x, 48.0)
+	var last := screen.get_avatar_button(screen.get_avatar_count() - 1).get_global_rect()
+	assert_gte(last.size.x, 48.0)
+
+
+func test_one_avatar_per_monster_and_the_starters_stay() -> void:
+	var screen: ProfileScreen = await _open()
+	assert_eq(screen.get_avatar_count(), MonsterCatalog.load_from(DataLoader.new()).ids().size())
+	assert_eq(Avatars.monsters().slice(0, 4),
+			["ember_fox", "granite_ram", "reef_hippocamp", "moss_toad"])
+
+
+func test_an_owned_monster_can_be_chosen_and_kept() -> void:
+	var screen: ProfileScreen = await _open()
+	var index := Avatars.monsters().find("tide_sprite")
+	assert_gte(index, 4)
+	screen.get_avatar_button(index).pressed.emit()
+	assert_eq(_profile.avatar(), index)
+	assert_eq(screen.get_locked_text(), "")
+	var reloaded := PlayerProfile.new(PseudoRules.load_from(DataLoader.new()), DIR + "/profile.json")
+	assert_eq(reloaded.avatar(), index, "survives a reload")
+
+
+func test_a_monster_not_captured_stays_locked_and_says_what_to_do() -> void:
+	var screen: ProfileScreen = await _open()
+	var index := Avatars.monsters().find("storm_hare")
+	screen.get_avatar_button(index).pressed.emit()
+	assert_eq(_profile.avatar(), 0)
+	assert_string_contains(screen.get_locked_text(), tr("monster.storm_hare.name"))
+	assert_eq(screen.get_avatar_button(index).modulate, ProfileScreen.LOCKED)
+
+
+func test_the_list_grows_with_captures() -> void:
+	var index := Avatars.monsters().find("storm_hare")
+	assert_false(Avatars.is_available(_state, index))
+	var data := _state.to_dict()
+	data["monsters"]["storm_hare"] = {"level": 1, "stars": 0, "relics": [null, null],
+			"talents": [null, null, null], "obtained_at": NOW}
+	assert_true(Avatars.is_available(PlayerState.from_dict(data), index))
