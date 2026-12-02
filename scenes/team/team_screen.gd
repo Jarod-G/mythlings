@@ -1,6 +1,7 @@
 class_name TeamScreen
 extends Control
-## The Team tab (E7-5, E10-4): the team on its 2x3 grid, where two taps move or swap monsters, over
+## The Team tab (E7-5, E10-4, E10-33): the team on its 2x3 grid, where a tap sends a monster back to
+## the bench and a long press then a tap moves or swaps it, over
 ## every owned monster as a card, to put in the team or send to the bench, where it goes
 ## on expedition. A tap on a card opens its quick panel; cards and cells can be dragged (E10-4b).
 ## Under the grid, a button unfolds what the team brings together; a "!" marks an upgradable monster. Cards are sorted
@@ -17,6 +18,8 @@ const NO_CELL := Vector2i(-1, -1)
 ## Four columns and the scroll bar fit between the screen margins.
 const CARD_SIZE := Vector2(78, 128)
 const CELL_SIZE := Vector2(104, 64)
+const PULSE_ALPHA := 0.55
+const PULSE_SECONDS := 0.5
 const SORTS: Array[String] = ["level", "power", "element", "role"]
 
 ## Current Unix time in seconds, given by the owner (the state records when it changed).
@@ -48,6 +51,7 @@ var _details := VBoxContainer.new()
 var _pressed_at := 0
 ## The cell a dragged monster would drop on, NO_CELL outside a drag.
 var _drop_target := NO_CELL
+var _pulse: Tween
 
 @onready var _title: Label = %Title
 @onready var _count: Label = %Count
@@ -103,7 +107,7 @@ func setup(loader: DataLoader) -> void:
 func show_state(state: PlayerState) -> void:
 	_panel.hide()
 	_state = state
-	_selected = Vector2i(-1, -1)
+	_deselect()
 	for child in _list.get_children():
 		_list.remove_child(child)
 		child.queue_free()
@@ -132,17 +136,41 @@ func filter_by(filter: String) -> void:
 	_arrange()
 
 
-## A tap on a cell of the grid: picks a monster up, then puts it on the cell tapped, swapping with
-## the monster there. A second tap on the same cell puts it back.
+## A tap on a cell of the grid (E10-33): with nothing picked up, it sends the monster there back
+## to the bench; with a monster picked up by `hold_cell`, it puts it on the cell tapped, swapping
+## with the monster there. A tap on the picked cell itself cancels.
 func tap_cell(cell: Vector2i) -> void:
-	if _selected.x < 0:
-		if not TeamPicks.unit_at(_state.get_team(), cell).is_empty():
-			_selected = cell
-	else:
+	if _selected.x >= 0:
 		if cell != _selected:
 			_save(TeamPicks.moved(_state.get_team(), _selected, cell))
-		_selected = Vector2i(-1, -1)
+		_deselect()
+	else:
+		var id := get_cell_monster(cell)
+		if id != "":
+			toggle(id)
+			return
 	_refresh()
+
+
+## A long press on a cell of the grid: picks its monster up to move it; the slots pulse.
+func hold_cell(cell: Vector2i) -> void:
+	if get_cell_monster(cell) == "":
+		return
+	_selected = cell
+	_refresh()
+	_start_pulse()
+
+
+## Puts a picked-up monster down without moving it.
+func cancel_move() -> void:
+	if _selected.x >= 0:
+		_deselect()
+		_refresh()
+
+
+## True while the slots pulse, waiting for where the picked-up monster goes.
+func is_pulsing() -> bool:
+	return _pulse != null and _pulse.is_valid()
 
 
 ## The quick panel of an owned monster.
@@ -170,7 +198,7 @@ func cell_drag(cell: Vector2i) -> Dictionary:
 func drop_on_cell(cell: Vector2i, data: Dictionary) -> void:
 	var team := _state.get_team()
 	var result := TeamPicks.placed(team, data["monster"], cell)
-	_selected = NO_CELL
+	_deselect()
 	if result != team:
 		_save(result)
 	_refresh()
@@ -201,7 +229,7 @@ func toggle(monster_id: String) -> void:
 	var team := _state.get_team()
 	var full := team.size() >= PlayerState.TEAM_SIZE_MAX and not TeamPicks.has(team, monster_id)
 	if not full:
-		_selected = Vector2i(-1, -1)
+		_deselect()
 		_save(TeamPicks.toggled(_state.get_team(), monster_id))
 	_refresh()
 	if full:
@@ -306,6 +334,42 @@ func _refresh() -> void:
 		_show_cell(cell, TeamPicks.unit_at(team, cell).get("monster_id", ""))
 
 
+func _deselect() -> void:
+	_selected = NO_CELL
+	if _pulse != null:
+		_pulse.kill()
+		_pulse = null
+	for cell: Button in _cells.values():
+		cell.modulate = Color.WHITE
+
+
+## Every slot but the picked one fades in and out, unless motion is reduced.
+func _start_pulse() -> void:
+	if Motion.is_reduced() or not is_inside_tree():
+		return
+	_pulse = create_tween().set_loops()
+	for cell: Vector2i in _cells:
+		if cell != _selected:
+			_pulse.parallel().tween_property(_cells[cell], "modulate:a", PULSE_ALPHA,
+					PULSE_SECONDS).set_trans(Tween.TRANS_SINE)
+	_pulse.chain()
+	for cell: Vector2i in _cells:
+		if cell != _selected:
+			_pulse.parallel().tween_property(_cells[cell], "modulate:a", 1.0,
+					PULSE_SECONDS).set_trans(Tween.TRANS_SINE)
+
+
+## A press outside the slots puts the picked-up monster down.
+func _input(event: InputEvent) -> void:
+	if _selected.x < 0 or not (event is InputEventMouseButton or event is InputEventScreenTouch):
+		return
+	if not event.is_pressed():
+		return
+	var at: Vector2 = event.position
+	if cell_at(at) == NO_CELL and is_visible_in_tree():
+		cancel_move()
+
+
 func _save(team: Array) -> void:
 	var errors := _state.set_team(team, clock.call())
 	if not errors.is_empty():
@@ -327,7 +391,7 @@ func _build_stage() -> void:
 		line.alignment = BoxContainer.ALIGNMENT_CENTER
 		stage.add_child(line)
 		for col in PlayerState.GRID_COLS:
-			var cell := Button.new()
+			var cell := LongPressButton.new()
 			cell.theme_type_variation = &"CardButton"
 			cell.toggle_mode = true
 			cell.custom_minimum_size = CELL_SIZE
@@ -336,7 +400,8 @@ func _build_stage() -> void:
 			portrait.set_anchors_preset(Control.PRESET_FULL_RECT)
 			cell.add_child(portrait)
 			cell.set_meta(&"portrait", portrait)
-			cell.pressed.connect(tap_cell.bind(Vector2i(row, col)))
+			cell.tapped.connect(tap_cell.bind(Vector2i(row, col)))
+			cell.long_pressed.connect(hold_cell.bind(Vector2i(row, col)))
 			cell.set_drag_forwarding(_get_cell_drag.bind(Vector2i(row, col)),
 					_can_drop_on_cell, _drop_on_cell.bind(Vector2i(row, col)))
 			cell.draw.connect(_draw_drop_target.bind(Vector2i(row, col)))

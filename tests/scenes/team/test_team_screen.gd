@@ -154,33 +154,72 @@ func test_targets_are_big_apart_and_above_the_navigation_bar() -> void:
 	assert_lte(scroll.get_global_rect().end.y, nav.position.y)
 
 
-func test_two_taps_move_a_monster_or_swap_two() -> void:
-	var team := [{"monster_id": "ember_fox", "row": 0, "col": 0, "orders": {"target": "weakest"}},
-			{"monster_id": "tide_sprite", "row": 0, "col": 1}]
-	await _open(OWNED, team)
-	_screen.get_cell(Vector2i(0, 0)).pressed.emit()
+func test_a_tap_on_a_placed_monster_sends_it_to_the_bench() -> void:
+	await _open(OWNED, [{"monster_id": "ember_fox", "row": 0, "col": 0},
+			{"monster_id": "tide_sprite", "row": 0, "col": 1}])
+	_screen.get_cell(Vector2i(0, 0)).tapped.emit()
+	assert_eq(_screen.get_cell_monster(Vector2i(0, 0)), "")
+	assert_eq(_screen.get_cell(Vector2i(0, 0)).text, "Vide")
+	assert_eq(_screen.get_cell_monster(Vector2i(0, 1)), "tide_sprite")
+	assert_eq(_state.get_updated_at(), NOW + 50)
+	assert_eq(_screen.get_status_text("ember_fox"), "Au banc")
+
+
+func test_a_long_press_then_a_tap_moves_a_monster() -> void:
+	await _open(OWNED, [{"monster_id": "ember_fox", "row": 0, "col": 0,
+			"orders": {"target": "weakest"}}])
+	_screen.get_cell(Vector2i(0, 0)).long_pressed.emit()
 	assert_eq(_screen.get_selected_cell(), Vector2i(0, 0))
-	_screen.get_cell(Vector2i(0, 1)).pressed.emit()
+	assert_true(_screen.get_cell(Vector2i(0, 0)).button_pressed)
+	_screen.get_cell(Vector2i(1, 2)).pressed.emit()
+	assert_eq(_screen.get_cell_monster(Vector2i(1, 2)), "ember_fox")
+	assert_eq(_screen.get_cell_monster(Vector2i(0, 0)), "")
+	assert_eq(_state.get_team()[0]["orders"], {"target": "weakest"})
+	assert_eq(_screen.get_selected_cell(), Vector2i(-1, -1))
+
+
+func test_a_long_press_then_a_tap_on_an_occupied_slot_swaps() -> void:
+	await _open(OWNED, [{"monster_id": "ember_fox", "row": 0, "col": 0},
+			{"monster_id": "tide_sprite", "row": 0, "col": 1}])
+	_screen.hold_cell(Vector2i(0, 0))
+	_screen.tap_cell(Vector2i(0, 1))
 	assert_eq(_screen.get_cell_monster(Vector2i(0, 1)), "ember_fox")
 	assert_eq(_screen.get_cell_monster(Vector2i(0, 0)), "tide_sprite")
-	assert_eq(_state.get_team()[0]["orders"], {"target": "weakest"})
-	assert_eq(_state.get_updated_at(), NOW + 50)
-	_screen.tap_cell(Vector2i(0, 1))
-	_screen.tap_cell(Vector2i(1, 2))
-	assert_eq(_screen.get_cell_monster(Vector2i(1, 2)), "ember_fox")
-	assert_eq(_screen.get_cell_monster(Vector2i(0, 1)), "")
-	assert_eq(_screen.get_selected_cell(), Vector2i(-1, -1))
 
 
-func test_an_empty_cell_or_a_second_tap_changes_nothing() -> void:
+func test_the_slots_pulse_while_a_monster_is_picked_up() -> void:
+	await _open(OWNED, [{"monster_id": "ember_fox", "row": 0, "col": 0}])
+	Motion.set_reduced(false)
+	_screen.hold_cell(Vector2i(0, 0))
+	assert_true(_screen.is_pulsing())
+	_screen.cancel_move()
+	assert_false(_screen.is_pulsing())
+	assert_eq(_screen.get_cell(Vector2i(1, 1)).modulate, Color.WHITE)
+
+
+func test_a_tap_elsewhere_or_on_the_same_slot_cancels() -> void:
 	await _open(OWNED, [{"monster_id": "ember_fox", "row": 0, "col": 0}])
 	watch_signals(_state)
+	_screen.hold_cell(Vector2i(0, 0))
+	_screen.tap_cell(Vector2i(0, 0))
+	assert_eq(_screen.get_selected_cell(), Vector2i(-1, -1))
+	_screen.hold_cell(Vector2i(0, 0))
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = Vector2(5, 5)
+	_screen._input(press)
+	assert_eq(_screen.get_selected_cell(), Vector2i(-1, -1))
+	assert_eq(_screen.get_cell_monster(Vector2i(0, 0)), "ember_fox")
+	assert_signal_not_emitted(_state, "changed")
+
+
+func test_holding_an_empty_slot_picks_nothing() -> void:
+	await _open(OWNED, [{"monster_id": "ember_fox", "row": 0, "col": 0}])
+	_screen.hold_cell(Vector2i(1, 1))
 	_screen.tap_cell(Vector2i(1, 1))
 	assert_eq(_screen.get_selected_cell(), Vector2i(-1, -1))
-	assert_eq(_screen.get_cell(Vector2i(1, 1)).text, "Vide")
-	_screen.tap_cell(Vector2i(0, 0))
-	_screen.tap_cell(Vector2i(0, 0))
-	assert_signal_not_emitted(_state, "changed")
+	assert_eq(_screen.get_cell_monster(Vector2i(0, 0)), "ember_fox")
 
 
 func test_the_team_power_is_the_core_one() -> void:
