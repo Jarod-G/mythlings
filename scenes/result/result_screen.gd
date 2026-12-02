@@ -146,4 +146,4 @@ func get_edit_team_button() -> Button:
 
 func _set_button(button: Button, key: String, icon_id: String) -> void:
 	button.text = tr(key)
-	button.icon = UiIcons.texture(icon_id, 24)
+	button.icon = UiIcons.texture(icon_id, 16)
