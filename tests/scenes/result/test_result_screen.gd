@@ -31,13 +31,13 @@ func test_continue_is_the_only_main_button_without_a_next_step() -> void:
 	assert_false(_screen.get_leave_button().visible, "Continue does what it would")
 	assert_true(_screen.get_home_button().visible)
 	assert_eq(_screen.get_home_button().text, "Accueil")
-	assert_eq(_screen.get_home_button().icon, UiIcons.texture("nav_home", 24))
+	assert_eq(_screen.get_home_button().icon, UiIcons.texture("nav_home", 16))
 	assert_false(_screen.get_next_button().visible)
 	assert_eq(_screen.get_replay_button().text, "Revoir")
 	assert_eq(_screen.get_edit_team_button().text, "Équipe")
 	for button: Button in [_screen.get_replay_button(), _screen.get_edit_team_button()]:
 		assert_not_null(button.icon, button.text)
-		assert_eq(button.theme_type_variation, &"", button.text)
+		assert_eq(button.theme_type_variation, &"GhostButton", button.text)
 
 
 func test_a_next_step_is_the_main_button_with_four_secondary_ones() -> void:
@@ -113,6 +113,8 @@ func test_main_button_is_over_the_secondary_ones_and_targets_are_big() -> void:
 		rects.append(button.get_global_rect())
 		assert_gte(rects[-1].position.y - main.end.y, 8.0, button.text)
 		assert_true(frame.get_global_rect().encloses(rects[-1]), button.text)
+		assert_lt(rects[-1].size.y, main.size.y, "%s is smaller than the main button" % button.text)
+		assert_lte(rects[-1].size.y, 56.0, button.text)
 	rects.append(main)
 	for i in rects.size():
 		assert_gte(rects[i].size.y, 48.0, "button %d" % i)
