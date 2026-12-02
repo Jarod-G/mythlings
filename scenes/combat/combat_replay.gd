@@ -23,6 +23,8 @@ const RESULT_KEYS := {
 }
 
 var speed := 1
+## Where the chosen speed is kept between fights; null keeps nothing (the fight screen sets it).
+var speed_store: FightSpeed
 var playing := false
 
 var _timeline: ReplayTimeline
@@ -91,7 +93,7 @@ func setup(combat_log: Dictionary, elements: Dictionary = {}, allow_skip: bool =
 	_finished_emitted = false
 	_result_label.text = ""
 	_skip_button.visible = allow_skip
-	speed = SPEEDS[0]
+	speed = speed_store.load_speed(SPEEDS) if speed_store else SPEEDS[0]
 	_update_speed_text()
 	_show_events(_timeline.advance(0.0), false)
 	_show_boss()
@@ -113,6 +115,8 @@ func step(delta: float) -> void:
 
 func cycle_speed() -> void:
 	speed = SPEEDS[(SPEEDS.find(speed) + 1) % SPEEDS.size()]
+	if speed_store:
+		speed_store.save_speed(speed)
 	_update_speed_text()
 
 
