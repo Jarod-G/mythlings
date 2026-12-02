@@ -40,6 +40,8 @@ const DAILIES_SCENE := preload("res://scenes/dailies/dailies_screen.tscn")
 const TEST_BUILD_FEATURE := "test_build"
 ## The short fade of a screen opened from the navigation bar.
 const FADE_SECONDS := 0.15
+## A swiped-to screen slides in from this far aside.
+const SLIDE_PIXELS := 48.0
 ## How often waiting scores are tried again, which also catches the network coming back.
 const SCORE_FLUSH_SECONDS := 30.0
 ## `_target` while a Well floor is placed or fought.
@@ -92,6 +94,9 @@ var _titan: Titan
 var _quest_rules: Dailies
 var _leveling: Leveling
 var _insight: TeamInsight
+var _swipe := SwipeTabs.new()
+## The way of the swipe being shown, 0 for a tap on the bar.
+var _slide_way := 0
 var _summary: ProfileSummary
 ## The monsters owned at the last visit of the Grimoire (or at launch): a new one gets a dot.
 var _seen_monsters := PackedStringArray()
@@ -244,6 +249,49 @@ func _notification(what: int) -> void:
 		_send_name()
 		_send_rank()
 		_check_update()
+
+
+## A swipe on a tab screen goes to the next or previous tab (E10-39).
+func _input(event: InputEvent) -> void:
+	var button := event as InputEventMouseButton
+	if button and button.button_index == MOUSE_BUTTON_LEFT:
+		if button.pressed:
+			if _can_swipe(button.global_position):
+				_swipe.begin(button.global_position, Time.get_ticks_msec())
+		else:
+			var way := _swipe.end(button.global_position, Time.get_ticks_msec(), size.x)
+			if way != 0 and not get_viewport().gui_is_dragging():
+				swipe_tab(way)
+	elif event is InputEventMouseMotion and _swipe.is_active() 			and get_viewport().gui_is_dragging():
+		_swipe.cancel()
+
+
+## True when a press at `at` may start a swipe: on a tab screen of the bar, nothing over it, and not
+## on a control that already moves sideways.
+func _can_swipe(at: Vector2) -> bool:
+	if player == null or not _started or not _page in NavBar.TABS or _fight != null 			or _dialogue.visible or _expedition_popup.visible or %UpdatePopup.visible 			or (_name_popup and _name_popup.visible) or InfoTooltip.is_open() 			or (_profile_screen and _profile_screen.visible) or (_book and _book.visible) 			or (_team and _team.visible and _team.get_panel().visible) 			or (_grimoire and _grimoire.visible and _grimoire.is_sheet_open()) 			or _home.is_settings_open() or at.y >= _nav.get_global_rect().position.y:
+		return false
+	var node: Node = get_viewport().gui_get_hovered_control()
+	while node and node != self:
+		if node is SideScroll or node is HSlider or node is HScrollBar:
+			return false
+		node = node.get_parent()
+	return true
+
+
+## Goes one tab along the bar (`way` 1 next, -1 previous). False at either end.
+func swipe_tab(way: int) -> bool:
+	var tabs := NavBar.TABS
+	var index := tabs.find(_nav.get_current())
+	if index < 0:
+		return false
+	index += way
+	if index < 0 or index >= tabs.size():
+		return false
+	_slide_way = way
+	show_tab(tabs[index])
+	_slide_way = 0
+	return true
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -1044,7 +1092,12 @@ func _has_claimable_quest(day: String) -> bool:
 
 func _fade_in(screen: Control) -> void:
 	screen.modulate.a = 0.0
-	screen.create_tween().tween_property(screen, "modulate:a", 1.0, FADE_SECONDS)
+	var tween := screen.create_tween().set_parallel()
+	tween.tween_property(screen, "modulate:a", 1.0, FADE_SECONDS)
+	if _slide_way != 0:
+		var rest := screen.position.x
+		screen.position.x = rest + _slide_way * SLIDE_PIXELS
+		tween.tween_property(screen, "position:x", rest, FADE_SECONDS)
 
 
 func _open_grimoire() -> void:
