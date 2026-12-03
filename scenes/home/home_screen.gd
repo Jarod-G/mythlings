@@ -13,6 +13,8 @@ signal quests_requested
 signal book_requested
 ## The player tapped their avatar.
 signal profile_requested
+## The player tapped the "Nouveautés" letter.
+signal letter_requested
 ## The player tapped the AFK chest.
 signal collect_requested
 
@@ -39,6 +41,8 @@ var _rank := Label.new()
 var _xp := ProgressBar.new()
 var _chips := {}  # currency -> CurrencyChip
 var _quests_button := Button.new()
+var _letter_button := Button.new()
+var _letter_badge := Badge.new()
 var _quests_badge := Badge.new()
 var _quests_name := Label.new()
 var _quests_status := ""
@@ -121,6 +125,19 @@ func show_next_level(region: String, number: int, stars: int, max_stars: int) ->
 ## A "!" on the quests button: a quest is waiting to be claimed.
 func set_quests_alert(shown: bool) -> void:
 	_quests_badge.visible = shown and not _quests_locked
+
+
+## The red badge of the "Nouveautés" letter: notes not read yet.
+func set_letter_alert(shown: bool) -> void:
+	_letter_badge.visible = shown
+
+
+func has_letter_alert() -> bool:
+	return _letter_badge.visible
+
+
+func get_letter_button() -> Button:
+	return _letter_button
 
 
 func get_quests_button() -> Button:
@@ -291,6 +308,18 @@ func _build_menu() -> void:
 	profile_name.text = tr("ui.profile.title")
 	_menu_entry(right_menu, _profile_button, profile_name)
 	show_avatar(0)
+	_letter_button.tooltip_text = tr("ui.home.letter")
+	_letter_button.icon = UiIcons.texture("menu_letter", 24)
+	_letter_button.pressed.connect(func() -> void: letter_requested.emit())
+	var letter_name := Label.new()
+	letter_name.text = tr("ui.home.letter")
+	_menu_entry(right_menu, _letter_button, letter_name)
+	_letter_badge.show_alert()
+	_letter_badge.hide()
+	_letter_badge.set_anchors_preset(PRESET_TOP_RIGHT)
+	_letter_badge.offset_left = -20.0
+	_letter_badge.offset_top = -4.0
+	_letter_button.add_child(_letter_badge)
 	var settings_name := Label.new()
 	settings_name.text = tr("ui.home.settings")
 	_menu_entry(right_menu, _settings_button, settings_name)
