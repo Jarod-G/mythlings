@@ -13,7 +13,7 @@ Every file under `assets/` that we did not make ourselves is listed here. Add a 
 | `audio/sfx/attack.ogg`, `audio/sfx/hit.ogg`, `audio/sfx/ultimate.ogg`, `audio/sfx/ko.ogg` | Impact Sounds, `impactSoft_medium_000`, `impactPunch_medium_000`, `impactBell_heavy_000`, `impactPlate_heavy_000` | Kenney (www.kenney.nl) | CC0 1.0 | <https://kenney.nl/assets/impact-sounds> |
 | `audio/sfx/victory.ogg`, `audio/sfx/defeat.ogg` | Music Jingles, 8-Bit `jingles_NES12.ogg` and `jingles_NES13.ogg` | Kenney (www.kenney.nl) | CC0 1.0 | <https://kenney.nl/assets/music-jingles> |
 | `audio/sfx/capture.wav` | Squeak of a new capture, synthesized by `tools/audio/build_capture_sound.gd` | The project | CC0 1.0 (our own work) | `tools/audio/build_capture_sound.gd` |
-| `audio/music/menu.ogg` | 4 Chiptunes (Adventure), "Stage Select" | Juhani Junkala (SubspaceAudio) | CC0 1.0 | <https://opengameart.org/content/4-chiptunes-adventure> |
+| `audio/music/menu.ogg` | "Campfire Menu Meadow" | Generated with ElevenLabs by the project | ElevenLabs paid plan (commercial use) | n/a |
 | `audio/music/combat.ogg` | 5 Chiptunes (Action), "Level 1" (WAV converted to OGG Vorbis) | Juhani Junkala (SubspaceAudio) | CC0 1.0 | <https://opengameart.org/content/5-chiptunes-action> |
 
 Palette: [Endesga 32](https://lospec.com/palette-list/endesga-32) by Endesga, a list of colors (no file
