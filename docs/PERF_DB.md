@@ -88,12 +88,17 @@ No N+1: each screen asks one list and one rank. The 30 s timer costs nothing whe
    second `count(*)` (4.6 ms) by caching the period size in the response of the list. Measured: 1.7 ms
    (rank 1 456) and 9.4 ms (rank 4 380).
 3. **Use that rank in `submit_score_apply`** instead of the view (the end of its 10 ms), same gain.
-4. **Send the Storyteller rank only when it changed** (0 calls on most launches and every resume:
-   one `PATCH` fewer per resume; keep the last accepted rank on the device). And do not call
-   `server_state` again for 5 minutes after a resume.
-5. **Purge `submissions` with an answer** older than a few days in `weekly_maintenance` (they only
-   serve an idempotent retry), and Titan scores older than the 2 weeks a claim can need. Bounds the
-   tables to a few hundred thousand rows.
+4. **Send the Storyteller rank less often** (one `PATCH` fewer on most resumes): when the rank changed,
+   or at most once per game day. Not "only when it changed": that `PATCH` also sets `seen_at`
+   (`touch_player`), which the weekly median of active players reads, so a player with a stable rank would
+   look inactive after the active window. Keep the last accepted rank and day on the device. And do not
+   call `server_state` again for 5 minutes after a resume.
+5. **Purge old rows** in `weekly_maintenance`: `submissions` with an answer older than a few days (they only
+   serve an idempotent retry), and Titan scores older than a limit. That limit must outlast the claims:
+   `TitanRanks.weeks_to_claim` also claims the last week a player played, whatever its age, so a player
+   back after a month would lose that reward if the row was gone. The number of weeks to keep (a `config`
+   value) and what a late claim becomes are a human call, to settle in E14-2 before any purge of scores.
+   The `submissions` purge has no such effect and can go first.
 6. Keep an eye on `players` seq scans once there are 100 000 players (weekly median only): an index on
    `(seen_at) where storyteller_rank is not null` if it ever matters.
 
