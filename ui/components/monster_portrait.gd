@@ -36,8 +36,7 @@ func _init() -> void:
 
 func show_monster(monster_id: String, element_id: String, owned: bool) -> void:
 	_owned = owned
-	var frames := MonsterSprites.frames_for(monster_id, sprites_dir)
-	var texture: Texture2D = frames.get_frame_texture(&"idle", 0) if frames else null
+	var texture := MonsterSprites.portrait_texture(monster_id, sprites_dir)
 	if texture and not owned:
 		texture = silhouette_of(texture)
 	_sprite.texture = texture
