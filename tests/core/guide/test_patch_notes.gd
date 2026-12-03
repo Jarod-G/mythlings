@@ -59,3 +59,19 @@ func test_the_real_data_loads_and_every_key_has_a_french_text() -> void:
 	for group in real.unread("2000-01-01", ""):
 		for note in group["notes"]:
 			assert_ne(tr(note["text_key"]), note["text_key"])
+
+
+## E10-44: the shipped notes open on a welcome line and every line is French text.
+func test_the_shipped_notes_welcome_the_player_and_are_all_translated() -> void:
+	var loader := DataLoader.new()
+	var notes := PatchNotes.load_from(loader)
+	assert_eq(loader.errors.size(), 0)
+	var latest := notes.unread("", "")
+	assert_eq(latest.size(), 1, "a new player reads the latest update only")
+	var first: Dictionary = latest[0]["notes"][0]
+	assert_eq(first["kind"], "new")
+	assert_eq(first["text_key"], "notes.welcome")
+	assert_string_starts_with(tr("notes.welcome"), "Bienvenue")
+	for group in notes.unread("0000-00-00", ""):
+		for note: Dictionary in group["notes"]:
+			assert_ne(tr(note["text_key"]), note["text_key"], note["text_key"])

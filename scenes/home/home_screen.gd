@@ -55,7 +55,6 @@ var _rules: UnlockRules
 var _profile_button := Button.new()
 var _motion_toggle := CheckButton.new()
 var _book_button := Button.new()
-var _settings_book_button := Button.new()
 var _backdrop := HomeBackdrop.new()
 var _chest := AfkChest.new()
 
@@ -214,10 +213,6 @@ func get_motion_toggle() -> CheckButton:
 
 func get_book_button() -> Button:
 	return _book_button
-
-
-func get_settings_book_button() -> Button:
-	return _settings_book_button
 
 
 func get_profile_button() -> Button:
@@ -442,9 +437,4 @@ func _build_settings() -> void:
 	banner.set_title(tr("ui.home.settings"))
 	box.add_child(banner)
 	box.move_child(banner, 0)
-	_settings_book_button.text = tr("ui.book.title")
-	_settings_book_button.custom_minimum_size = Vector2(0, 48)
-	_settings_book_button.pressed.connect(func() -> void: book_requested.emit())
-	box.add_child(_settings_book_button)
-	box.move_child(_settings_book_button, _close_button.get_index())
 	ScreenTemplate.add_header(box, banner, _close_button)
