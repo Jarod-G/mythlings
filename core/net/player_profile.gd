@@ -21,6 +21,8 @@ var _transport: Callable
 ## accepted_avatar}; the avatar keys are missing from files written before E10-18.
 var _data := {}
 var _busy := false
+## Names the server refused in this session, for which `refused` was already sent.
+var _refused_names := PackedStringArray()
 
 
 func _init(rules: PseudoRules, path: String = DEFAULT_PATH, account: PlayerAccount = null,
@@ -106,12 +108,23 @@ func _keep(reply: Dictionary, sent: String, sent_avatar: int) -> void:
 		# Changed while this was on its way: the new values still have to go.
 		_data["pending"] = pseudo() != sent or avatar() != sent_avatar
 	elif reply["status"] == 400 and parsed and json.data is Dictionary \
-			and json.data.get("code") == "23514" and pseudo() == sent:
+			and json.data.get("code") == "23514" and _is_avatar_refusal(json.data):
+		# The server does not know this avatar (a migration not pushed yet): the name is fine, the
+		# avatar goes back to the last one it took. No popup (E6-30).
+		_data["avatar"] = clampi(int(_data.get("accepted_avatar", 0)), 0, AVATARS - 1)
+		_data["pending"] = pseudo() != str(_data["accepted"])
+		_write()
+		return
+	elif reply["status"] == 400 and parsed and json.data is Dictionary \
+			and json.data.get("code") == "23514" and _is_name_refusal(json.data) and pseudo() == sent:
 		var previous: String = _data["accepted"]
 		_data["pseudo"] = _new_default() if previous == "" else previous
 		_data["pending"] = previous == "" or avatar() != int(_data.get("accepted_avatar", 0))
 		_write()
-		refused.emit()
+		# Once per refused name in a session: the popup never loops on it.
+		if not sent in _refused_names:
+			_refused_names.append(sent)
+			refused.emit()
 		return
 	elif reply["status"] == 401:
 		_account.expire()
@@ -120,6 +133,18 @@ func _keep(reply: Dictionary, sent: String, sent_avatar: int) -> void:
 		# No answer, or the profile row does not exist yet.
 		return
 	_write()
+
+
+## A check violation about the avatar column.
+static func _is_avatar_refusal(error: Dictionary) -> bool:
+	return str(error.get("message", "")).contains("players_avatar_check")
+
+
+## A check violation about the name: the constraint or the blocklist trigger. Another 23514 is neither
+## (it is not a reason to throw the name away).
+static func _is_name_refusal(error: Dictionary) -> bool:
+	var message := str(error.get("message", ""))
+	return message.contains("players_pseudo_check") or message.contains("pseudo not allowed")
 
 
 ## Not game randomness: only tells new players apart.
