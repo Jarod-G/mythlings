@@ -249,6 +249,9 @@ The reference backlog. The `/plan-backlog` command turns it into GitHub issues. 
 | E10-64 | Pre-fight composition redo: tap = panel with orders, drag and drop, no bench, minimal Auto, Retour | any | 5 | — |
 | E10-65 | Profil and Réglages redo: clear entry, profile card, stat tiles, grouped settings | any | 5 | — |
 | E10-66 | Nouveautés as messages per update, each opens its devlog | any | 3 | — |
+| E12-10 | Strongly guided first session: pointing hand, forced path, resume | any | 5 | — |
+| E10-67 | Monster sheet redo: rarity header, clear Améliorer blocks | any | 5 | — |
+| E10-68 | Forge and awakening animations | any | 5 | — |
 
 ## M5 Store & telemetry
 
