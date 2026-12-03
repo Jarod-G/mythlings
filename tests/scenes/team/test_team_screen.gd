@@ -385,3 +385,33 @@ func test_the_panel_fits_the_screen_with_the_longest_names() -> void:
 		var panel := _screen.get_panel()
 		assert_true(screen.encloses(panel.get_close_button().get_global_rect()), id)
 		assert_true(screen.encloses(panel.get_skill_cards()[0].get_global_rect()), id)
+
+
+func test_auto_fills_an_empty_team_at_once() -> void:
+	await _open()
+	_screen.get_auto_button().pressed.emit()
+	assert_eq(_state.get_team().size(), 5)
+	assert_false(_screen.is_auto_confirming())
+	var ids := _state.get_team().map(func(unit: Dictionary) -> String: return unit["monster_id"])
+	assert_does_not_have(ids, "ember_fox", "the weakest of six stays out (levels 1 to 6)")
+
+
+func test_auto_asks_twice_before_replacing_a_team() -> void:
+	await _open(OWNED, [{"monster_id": "ember_fox", "row": 0, "col": 0}])
+	_screen.get_auto_button().pressed.emit()
+	assert_true(_screen.is_auto_confirming())
+	assert_eq(_state.get_team().size(), 1, "the first press changes nothing")
+	assert_string_contains(_screen.get_auto_button().text, "Remplacer")
+	_screen.get_auto_button().pressed.emit()
+	assert_eq(_state.get_team().size(), 5)
+	assert_false(_screen.is_auto_confirming())
+	assert_eq(_screen.get_auto_button().text, "Auto")
+
+
+func test_the_question_lapses_by_itself() -> void:
+	await _open(OWNED, [{"monster_id": "ember_fox", "row": 0, "col": 0}])
+	_screen.get_auto_button().pressed.emit()
+	_screen._auto_timer.timeout.emit()
+	assert_false(_screen.is_auto_confirming())
+	_screen.get_auto_button().pressed.emit()
+	assert_eq(_state.get_team().size(), 1, "it asks again")
