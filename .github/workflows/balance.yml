@@ -1,0 +1,39 @@
+name: Balance check
+
+# E13-6: the pacing targets (docs/DECISIONS.md) must hold after a change of the data or the rules.
+on:
+  pull_request:
+    paths:
+      - "data/**"
+      - "core/**"
+      - "tools/balance/**"
+      - ".github/workflows/balance.yml"
+
+concurrency:
+  group: balance-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pacing:
+    name: Pacing targets
+    runs-on: ubuntu-24.04
+    container:
+      image: barichello/godot-ci:4.7.2
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Import the project
+        run: godot --headless --import
+
+      - name: Run the economy simulator against the pacing targets
+        run: godot --headless -s res://tools/balance/check_pacing.gd -- --out=build/balance/pacing.csv
+
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pacing-report
+          path: build/balance/pacing.csv
+          if-no-files-found: ignore

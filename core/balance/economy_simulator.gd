@@ -80,6 +80,18 @@ static func verdict(days: int, target_min: int, target_max: int) -> String:
 	return "on_target" if days <= target_max else "slower"
 
 
+## One line per profile of `rows` (the result of `run`) that is not "on_target", for the CI check
+## of the pacing targets (E13-6); empty when every profile is on target.
+static func off_target(rows: Array) -> PackedStringArray:
+	var lines := PackedStringArray()
+	for row: Dictionary in rows:
+		if row["verdict"] != "on_target":
+			lines.append("%s (%d min/day): %s, %d days for %d to %d" % [row["id"],
+					row["minutes_per_day"], row["verdict"], row["days"], row["target_min_days"],
+					row["target_max_days"]])
+	return lines
+
+
 ## One row per profile, see `run_profile`.
 func run() -> Array:
 	return _profiles.map(run_profile)

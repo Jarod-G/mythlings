@@ -53,3 +53,13 @@ For each campaign level the profile reaches, the enemy level that gives the targ
 team it has at its first try (`BalanceAudit.tune_levels`). It prints `level id,enemy level` and changes no
 data; smooth the result by hand (median of 5, then never lower than before) before writing
 `campaign_levels.csv`.
+
+## Pacing check in CI (E13-6)
+
+```sh
+godot --headless -s res://tools/balance/check_pacing.gd -- --out=build/balance/pacing.csv
+```
+
+The economy simulator on `data/`; writes the CSV (the CI artifact) and exits 1 when a profile is
+`faster`, `slower` or `not_reached` against `docs/DECISIONS.md` "Pacing targets". The workflow
+`.github/workflows/balance.yml` runs it on every PR touching `data/`, `core/` or the tool.
