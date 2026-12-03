@@ -143,6 +143,7 @@ const SCHEMAS := {
 		"target": TYPE_STRING,
 		"text_key": TYPE_STRING,
 		"next": TYPE_STRING,
+		"forced": TYPE_INT,
 	},
 	"mode_unlocks": {
 		"id": TYPE_STRING,

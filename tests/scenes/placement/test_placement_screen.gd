@@ -173,3 +173,58 @@ func _gap(a: Rect2, b: Rect2) -> float:
 	var dx := maxf(b.position.x - a.end.x, a.position.x - b.end.x)
 	var dy := maxf(b.position.y - a.end.y, a.position.y - b.end.y)
 	return maxf(dx, dy)
+
+
+## E10-64: with a full team the sixth cell is no dead end.
+func test_with_five_on_the_grid_the_last_cell_has_no_plus_and_opens_no_sheet() -> void:
+	var roster: Array[Dictionary] = []
+	for id in IDS:
+		roster.append({"monster_id": id, "level": 1})
+	var extra: Array[Dictionary] = [{"monster_id": "moss_toad", "level": 1}]
+	_screen.setup(roster, {}, PackedStringArray(), extra)
+	var cells := [Vector2i(0, 0), Vector2i(0, 1), Vector2i(0, 2), Vector2i(1, 0), Vector2i(1, 1)]
+	for i in 5:
+		_put(i, cells[i].x, cells[i].y)
+	assert_true(_screen.board.is_complete())
+	assert_eq(_screen.get_cell(1, 2).text, "", "no plus")
+	_screen.tap(_screen.get_cell(1, 2))
+	assert_false(_screen.is_picking(), "nothing to pick for")
+	assert_eq(_screen.get_picker_choices(), [5] as Array[int], "the free monster waits for Remplacer")
+
+
+func test_remplacer_swaps_a_monster_for_a_free_one_through_the_sheet() -> void:
+	var roster: Array[Dictionary] = []
+	for id in IDS:
+		roster.append({"monster_id": id, "level": 1})
+	var extra: Array[Dictionary] = [{"monster_id": "moss_toad", "level": 1}]
+	_screen.setup(roster, {}, PackedStringArray(), extra)
+	var cells := [Vector2i(0, 0), Vector2i(0, 1), Vector2i(0, 2), Vector2i(1, 0), Vector2i(1, 1)]
+	for i in 5:
+		_put(i, cells[i].x, cells[i].y)
+	_screen.tap(_screen.get_cell(0, 1))
+	assert_true(_screen.get_replace_button().visible)
+	_screen.get_replace_button().pressed.emit()
+	assert_true(_screen.is_picking())
+	_screen.pick(5)
+	assert_eq(_screen.board.monster_at(0, 1), 5, "the free monster took the cell")
+	assert_false(_screen.board.is_placed(1), "the other left the grid")
+	assert_eq(_screen.board.placed_count(), 5)
+
+
+func test_the_panel_shows_name_stats_and_orders_together() -> void:
+	var roster: Array[Dictionary] = []
+	for id in IDS:
+		roster.append({"monster_id": id, "level": 3})
+	_screen.setup(roster, {}, PackedStringArray(), [], {}, {"ember_fox": {"hp": 3000, "atk": 250, "def": 120, "spd": 105}})
+	_put(0, 0, 0)
+	_screen.tap(_screen.get_cell(0, 0))
+	await wait_process_frames(2)
+	var name_label: Label = _screen._panel_name
+	assert_string_contains(name_label.text, "Renard de Braise")
+	assert_string_contains(_screen._stats_label.text, "PV 3000")
+	assert_string_contains(_screen._stats_label.text, "ATQ 250")
+	var orders := _screen.get_order_panel().get_global_rect()
+	var name_rect := name_label.get_global_rect()
+	assert_lt(name_rect.end.y, orders.position.y + 1.0, "the name is above its orders")
+	assert_lt(orders.position.y - name_rect.end.y, 70.0, "and close to them")
+

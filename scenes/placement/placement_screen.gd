@@ -29,6 +29,10 @@ var _cells := {}  # Vector2i(row, col) -> PlacementSlot
 var _selected := -1  # roster index of the monster whose panel is open, or -1
 var _orders := OrderPanel.new()
 var _powers := {}
+## monster_id -> {hp, atk, def, spd}, for the panel.
+var _stats := {}
+var _stats_label := Label.new()
+var _replace_button := Button.new()
 var _catalog: MonsterCatalog
 var _panel_name := Label.new()
 var _remove_button := Button.new()
@@ -72,12 +76,14 @@ func _ready() -> void:
 ## be placed. `others` are the owned monsters outside the roster (the "+" sheet offers them), and
 ## `powers` maps monster_id -> power, for Auto.
 func setup(roster: Array[Dictionary], elements: Dictionary = {},
-		exhausted: PackedStringArray = [], others: Array[Dictionary] = [], powers: Dictionary = {}) -> void:
+		exhausted: PackedStringArray = [], others: Array[Dictionary] = [], powers: Dictionary = {},
+		stats: Dictionary = {}) -> void:
 	var everyone: Array[Dictionary] = roster.duplicate()
 	everyone.append_array(others)
 	board = PlacementBoard.new(everyone, exhausted)
 	_elements = elements
 	_powers = powers
+	_stats = stats
 	_selected = -1
 	_picker.hide()
 	var tired := range(everyone.size()).any(board.is_blocked)
@@ -130,9 +136,15 @@ func get_order_panel() -> OrderPanel:
 	return _orders
 
 
-## The grid and Confirm: what a first placement uses.
+## Everything a first placement uses: the grid, the panel of a monster tapped, the "+" sheet, Retour,
+## Auto and Combattre (the guide leaves all of them reachable).
 func get_play_area() -> Array[Control]:
-	return [_front_row, _back_row, _confirm_button]
+	var area: Array[Control] = [_front_row, _back_row, _confirm_button, %BackButton, _auto_button]
+	if _orders.visible:
+		area.append(%OrdersArea)
+	if _picker.visible:
+		area.append(_picker)
+	return area
 
 
 ## Closes the monster panel and the "+" sheet.
@@ -159,7 +171,7 @@ func tap(slot: PlacementSlot) -> void:
 	elif _selected >= 0:
 		board.place(_selected, slot.row, slot.col)
 		_selected = -1
-	else:
+	elif not board.is_complete():
 		open_picker(slot.row, slot.col)
 		return
 	_refresh()
@@ -203,6 +215,21 @@ func pick(index: int) -> void:
 		board.place(index, _picker_cell.x, _picker_cell.y)
 	_picker_cell = Vector2i(-1, -1)
 	_refresh()
+
+
+## "Remplacer" of the open panel: the same sheet, for the cell of that monster; the one picked takes
+## its place and it leaves the grid.
+func replace_selected() -> void:
+	if _selected < 0:
+		return
+	var cell := board.cell_of(_selected)
+	_selected = -1
+	open_picker(cell.x, cell.y)
+	_refresh()
+
+
+func get_replace_button() -> Button:
+	return _replace_button
 
 
 ## "Retirer" of the open panel: the monster leaves the grid.
@@ -266,11 +293,19 @@ func _refresh() -> void:
 		_show(_cells[cell], index)
 	_orders.visible = _selected >= 0
 	_panel_name.visible = _selected >= 0
+	_stats_label.visible = _selected >= 0 and _stats_label.text != ""
 	_remove_button.visible = _selected >= 0
+	_replace_button.visible = _selected >= 0 and not _free_indexes().is_empty()
 	if _selected >= 0:
 		var entry := board.roster[_selected]
 		_panel_name.text = "%s · %s" % [tr("monster.%s.name" % entry.get("monster_id", "")),
 				tr("ui.placement.level") % entry.get("level", 1)]
+		var id: String = entry.get("monster_id", "")
+		var stats: Dictionary = _stats.get(id, {})
+		_stats_label.text = "  ".join(PackedStringArray(["hp", "atk", "def", "spd"].filter(
+				func(key: String) -> bool: return stats.has(key)).map(
+				func(key: String) -> String: return tr("ui.grimoire.%s" % key) % NumberFormat.compact(stats[key]))))
+		_stats_label.visible = _stats_label.text != ""
 		_orders.show_orders(board.order_of(_selected, "target"), board.order_of(_selected, "ultimate"))
 	_confirm_button.disabled = not board.is_complete()
 
@@ -281,6 +316,9 @@ func _show(slot: PlacementSlot, index: int) -> void:
 		id = board.roster[index].get("monster_id", "")
 	slot.show_monster(index, _elements.get(id, ""), id)
 	slot.set_selected(index >= 0 and index == _selected)
+	# "+" only while the team has room: with 5 on the grid the sixth cell is just a place to move to.
+	if index < 0:
+		slot.text = "" if board.is_complete() else "+"
 
 
 ## The roster indexes not on the grid and able to fight.
@@ -302,13 +340,23 @@ func _build_panel() -> void:
 	_panel_name.theme_type_variation = &"SectionLabel"
 	_panel_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_panel_name)
-	_orders.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_stats_label.theme_type_variation = &"SmallLabel"
+	_stats_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(_stats_label)
+	# The end of the box: the name, the stats and the orders stay together, just above the grid.
 	box.add_child(_orders)
+	var actions := HBoxContainer.new()
+	actions.alignment = BoxContainer.ALIGNMENT_CENTER
+	actions.add_theme_constant_override(&"separation", 8)
+	box.add_child(actions)
+	_replace_button.text = tr("ui.placement.replace")
+	_replace_button.custom_minimum_size = Vector2(112, 48)
+	_replace_button.pressed.connect(replace_selected)
+	actions.add_child(_replace_button)
 	_remove_button.text = tr("ui.placement.remove")
-	_remove_button.custom_minimum_size = Vector2(0, 48)
-	_remove_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_remove_button.custom_minimum_size = Vector2(112, 48)
 	_remove_button.pressed.connect(remove_selected)
-	box.add_child(_remove_button)
+	actions.add_child(_remove_button)
 
 
 ## The "+" sheet: a dim layer over the screen with the choices in a card.

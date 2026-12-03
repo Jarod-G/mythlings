@@ -580,6 +580,7 @@ ui.placement.level,Niv. %d
 ui.placement.pick,Choisir un monstre
 ui.placement.pick_none,Aucun autre monstre à placer : capturez-en de nouveaux.
 ui.placement.remove,Retirer
+ui.placement.replace,Remplacer
 ui.placement.confirm,Combattre
 ui.placement.exhausted,Monstre épuisé : remplacez-le dans l'onglet Équipe.
 ui.order.closest.detail,"Cible : l'ennemi le plus proche."
@@ -623,6 +624,7 @@ ui.save.failed,Sauvegarde impossible : vérifiez l'espace libre.
 ui.save.newer_version,"Cette sauvegarde vient d'une version plus récente. Mettez le jeu à jour."
 ui.score.outdated,Mettez le jeu à jour pour envoyer vos scores.
 ui.settings.reduce_motion,Réduire les animations
+ui.settings.skip_tutorial,Passer le tutoriel
 ui.settings.sound,Sons
 ui.settings.music,Musique
 ui.settings.vibration,Vibrations
