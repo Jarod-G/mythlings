@@ -77,6 +77,8 @@ var profile: PlayerProfile
 var tutorial: TutorialProgress
 ## Whether the intro video was seen, null in tests that do not set it (no automatic intro).
 var intro_seen: IntroSeen
+## The story scenes already read; kept in memory only in tests.
+var story_seen := StorySeen.new()
 ## What the player read of the "Nouveautés" letter; none (no letter) in a game given a state.
 var notes_read: PatchNotesRead
 ## This build's day, "" when unknown (see `PatchNotesRead.build_date`).
@@ -189,6 +191,7 @@ func _ready() -> void:
 			tutorial = TutorialProgress.new()
 		if intro_seen == null:
 			intro_seen = IntroSeen.new()
+			story_seen = StorySeen.new(StorySeen.DEFAULT_PATH)
 		if notes_read == null:
 			notes_read = PatchNotesRead.new()
 			build_date = PatchNotesRead.build_date()
@@ -407,6 +410,8 @@ func show_campaign() -> void:
 		add_child(_campaign_screen)
 		move_child(_campaign_screen, _soon.get_index())
 		_campaign_screen.clock = clock
+		_campaign_screen.dialogues = _dialogues
+		_campaign_screen.story_seen = story_seen
 		_campaign_screen.setup(DataLoader.new())
 		if server:
 			_campaign_screen.rank_source = server.reference_rank
@@ -1256,7 +1261,14 @@ func _open_well() -> void:
 
 ## Plays the story lines of a level, if it has any, over whatever is shown.
 func _play_story(level_id: String, moment: String) -> void:
-	_dialogue.show_scene(_dialogues.scene(level_id, moment))
+	# Once: a lost try, a replay or a sweep never plays it again.
+	if story_seen.is_seen(level_id, moment):
+		return
+	var lines := _dialogues.scene(level_id, moment)
+	if lines.is_empty():
+		return
+	story_seen.mark_seen(level_id, moment)
+	_dialogue.show_scene(lines)
 	_dialogue.move_to_front()
 	_audio.attach_buttons(_dialogue)
 

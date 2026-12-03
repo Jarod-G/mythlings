@@ -109,3 +109,46 @@ func test_leaving_a_won_fight_for_home_shows_the_after_lines_of_level_5() -> voi
 	assert_true(_panel().visible)
 	assert_eq(_panel().get_line_text(), tr(_dialogues.scene("dunes_05", "after")[0]["text_key"]))
 	assert_not_null(map)
+
+
+## E12-9: a scene is read once, whatever happens to the level.
+func test_a_scene_never_plays_twice_even_on_an_unwon_level() -> void:
+	await _start()
+	assert_true(_panel().visible)
+	_panel().skip()
+	_main.show_level_placement("dunes_01")
+	assert_false(_panel().visible, "a second try of an unwon level stays quiet")
+
+
+func test_a_level_with_a_story_to_read_shows_a_scroll() -> void:
+	await _start()
+	var map: CampaignScreen = _main.get_campaign()
+	map.show_state(_state)
+	assert_false(map.get_cell("dunes_01").story, "read at once by the placement")
+	var fresh := StorySeen.new()
+	map.story_seen = fresh
+	map.show_state(_state)
+	assert_true(map.get_cell("dunes_01").story, "unread: the scroll")
+	fresh.mark_seen("dunes_01", "before")
+	map.show_state(_state)
+	assert_false(map.get_cell("dunes_01").story)
+	assert_false(map.get_cell("dunes_02").story, "no lines, no scroll")
+
+
+func test_story_seen_is_kept_in_the_file() -> void:
+	var path := "user://test_story_seen.cfg"
+	DirAccess.remove_absolute(path)
+	var seen := StorySeen.new(path)
+	assert_false(seen.is_seen("dunes_01", "before"))
+	seen.mark_seen("dunes_01", "before")
+	assert_true(StorySeen.new(path).is_seen("dunes_01", "before"))
+	assert_false(StorySeen.new(path).is_seen("dunes_01", "after"))
+	DirAccess.remove_absolute(path)
+
+
+func test_a_won_level_never_wears_a_scroll_even_with_nothing_read() -> void:
+	await _start({"dunes_01": 3})
+	var map: CampaignScreen = _main.get_campaign()
+	map.story_seen = StorySeen.new()
+	map.show_state(_state)
+	assert_false(map.get_cell("dunes_01").story, "its scenes can no longer play")
