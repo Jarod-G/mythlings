@@ -18,7 +18,14 @@ func _init() -> void:
 	fit_content = true
 	scroll_active = false
 	autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# A tap on an icon names it (`meta_clicked`), a drag still scrolls.
+	mouse_filter = Control.MOUSE_FILTER_PASS
+	meta_underlined = false
+	var is_tap := IconTap.guard(self)
+	meta_clicked.connect(func(meta: Variant) -> void:
+		var term := IconTap.term_of(str(meta))
+		if term != "" and is_tap.call():
+			InfoTooltip.show_term(self, term))
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 
@@ -68,7 +75,7 @@ static func iconize(text: String) -> String:
 		var path := ElementBadge.ICON_PATH % id if match.get_string(1) != "" \
 				else UiIcons.PATH % ["xp_storyteller" if id == "xp" else "currency_" + id, 16]
 		result += text.substr(from, match.get_start() - from)
-		result += "[img=%dx%d]%s[/img]" % [ICON_SIZE, ICON_SIZE, path] \
+		result += "[url=%s][img=%dx%d]%s[/img][/url]" % [id, ICON_SIZE, ICON_SIZE, path] \
 				if ResourceLoader.exists(path) else match.get_string()
 		from = match.get_end()
 	return result + text.substr(from)

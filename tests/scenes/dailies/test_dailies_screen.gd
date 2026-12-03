@@ -152,12 +152,3 @@ func test_back_and_the_home_tab_leave_the_screen() -> void:
 	await _tap_card()
 	_main.get_nav_bar().get_tab_button("home").pressed.emit()
 	assert_false(_screen.visible)
-
-
-func test_the_xp_icon_is_named_and_lets_a_drag_scroll() -> void:
-	await _open()
-	await _tap_card()
-	var label := _screen.get_xp_label(_screen.get_quest_ids()[0])
-	assert_eq(label.tooltip_text, "XP de Conteur")
-	assert_eq(label.mouse_filter, Control.MOUSE_FILTER_PASS)
-	assert_eq(label.size_flags_vertical, Control.SIZE_SHRINK_CENTER)

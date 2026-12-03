@@ -243,6 +243,7 @@ The reference backlog. The `/plan-backlog` command turns it into GitHub issues. 
 | E10-58 | Scroll lists by dragging on cards, not only on the background | quentin | 2 | — |
 | E10-59 | Dropdown labels not cut ("Tous les élément") | quentin | 1 | — |
 | E10-60 | Texts cut at a comma in strings.csv (quote them, test the columns) | quentin | 1 | — |
+| E10-61 | A tap on a currency or XP icon tells its name | quentin | 2 | #465 |
 
 ## M5 Store & telemetry
 
