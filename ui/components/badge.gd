@@ -19,6 +19,20 @@ func _init() -> void:
 	add_child(box)
 
 
+## A hidden "!" in the top-right corner of `host` (a button, a tab, a card): the same look and place
+## everywhere (E10-62). The owner shows it when what is behind it can be done.
+static func attach_alert(host: Control) -> Badge:
+	var badge := Badge.new()
+	badge.show_alert()
+	badge.hide()
+	badge.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	badge.offset_left = -28.0
+	badge.offset_right = -4.0
+	badge.offset_top = 4.0
+	host.add_child(badge)
+	return badge
+
+
 ## The round red "!" of something waiting.
 func show_alert() -> void:
 	_show(null, "!")
