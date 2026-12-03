@@ -140,7 +140,7 @@ func test_a_capture_a_duplicate_and_a_miss_are_told_apart() -> void:
 	list.finish()
 	var texts := list.get_texts()
 	assert_string_contains(texts[0], "Capturé !")
-	assert_string_contains(texts[1], "+5 fragments")
+	assert_string_contains(texts[1], "+5")
 	assert_string_contains(texts[1], "Déjà capturé")
 	assert_eq(texts[2], "Raté Fil 7/30")
 

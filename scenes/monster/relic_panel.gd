@@ -126,3 +126,4 @@ func _refresh() -> void:
 		_relic.text = "%s\n%s" % [title, tr("ui.monster.bonus_next") % [bonus, next]]
 		_upgrade_button.text = tr("ui.monster.upgrade") \
 				% NumberFormat.compact(_upgrades.upgrade_gold(plus))
+		_upgrade_button.icon = UiIcons.texture("currency_gold")

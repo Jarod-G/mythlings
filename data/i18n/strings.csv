@@ -357,7 +357,7 @@ ui.boss.exhausted,Épuisés : %s
 ui.boss.fight_echo,Combattre
 ui.boss.fight_titan,Combattre
 ui.boss.locked_chapter,Terminez le chapitre %d
-ui.boss.rank_reward,Récompense du Titan : rang %d / %d · +%d {scales} · +%d {mist_shards}
+ui.boss.rank_reward,Récompense du Titan : rang %d / %d · {scales} +%d · {mist_shards} +%d
 ui.boss.weak,Faible
 ui.book.chapters,Chapitres
 ui.book.prologue,Prologue
@@ -370,8 +370,8 @@ ui.campaign.back,Retour
 ui.campaign.captures,Captures
 ui.campaign.enemy_level,Ennemis niv. %d
 ui.campaign.fight,Combattre
-ui.campaign.fragments,%s : +%d {fragments}
-ui.campaign.gained,+%d {gold} · +%d {souls}
+ui.campaign.fragments,%s : {fragments} +%d
+ui.campaign.gained,{gold} +%d · {souls} +%d
 ui.campaign.guardian,Gardien
 ui.campaign.level,Niveau %d
 ui.campaign.locked_level,Terminez le niveau %d pour ouvrir ce niveau.
@@ -379,7 +379,7 @@ ui.campaign.locked_region,Terminez le niveau %d de %s pour ouvrir ce niveau.
 ui.campaign.need_team,Équipe de %d monstres requise
 ui.campaign.new_monster,%s capturé !
 ui.campaign.region_title,%s · Étoiles %d / %d
-ui.campaign.rewards,%d {gold} · %d {souls}
+ui.campaign.rewards,{gold} %d · {souls} %d
 ui.campaign.sweep,Balayer (%d / %d)
 ui.campaign.thread,Fil du Destin %d / %d
 ui.chart.celestial,Céleste
@@ -398,7 +398,7 @@ ui.combat.status.taunt,Provocation
 ui.dailies.claim,Récupérer
 ui.dailies.claimed,Récupéré
 ui.dailies.claim_all,Tout récupérer
-ui.dailies.claimed_all,Récupéré : %d {scales} · %d {awakening_shards} · %d XP de Conteur
+ui.dailies.claimed_all,Récupéré : {scales} %d · {awakening_shards} %d · %d XP de Conteur
 ui.dailies.progress,%d / %d
 ui.dailies.xp,%d XP
 ui.events.reset_days,Nouveau dans %d j %d h
@@ -406,7 +406,7 @@ ui.events.reset_hours,Nouveau dans %d h %02d min
 ui.events.soon,Bientôt
 ui.expeditions.title,Retour d'expédition
 ui.expeditions.duration,Absence : %d h %02d
-ui.expeditions.gold,+%d {gold}
+ui.expeditions.gold,{gold} +%d
 ui.expeditions.xp,+%d XP par monstre (%d au banc)
 ui.expeditions.collect,Récupérer
 ui.grimoire.count,%d / %d capturés
@@ -502,7 +502,7 @@ ui.monster.stat_hp,PV
 ui.monster.stat_atk,ATQ
 ui.monster.stat_def,DÉF
 ui.monster.stat_spd,VIT
-ui.monster.shard_cost,%s {fragments} + %s {awakening_shards}
+ui.monster.shard_cost,{fragments} %s + {awakening_shards} %s
 ui.monster.slot,Relique %d
 ui.monster.slot_empty,Emplacement vide : choisissez une statistique.
 ui.monster.relic,%s +%d
@@ -578,7 +578,7 @@ ui.result.edit_team,Équipe
 ui.reveal.next,Suivant
 ui.reward.best,Record %s
 ui.reward.defeat_hint,"Montez le niveau de votre équipe, puis réessayez."
-ui.reward.duplicate,+%d {fragments}
+ui.reward.duplicate,{fragments} +%d
 ui.reward.duplicate_reason,Déjà capturé
 ui.reward.missed,Raté
 ui.reward.floor,Étage
@@ -598,7 +598,7 @@ ui.settings.vibration,Vibrations
 ui.shop.buy,Acheter
 ui.shop.done,Acheté !
 ui.shop.left,Reste %d / %d cette semaine
-ui.shop.price,%d {scales}
+ui.shop.price,{scales} %d
 ui.shop.refused,Achat impossible.
 ui.shop.sold_out,Épuisé cette semaine
 ui.skill.attack,Attaque
@@ -690,7 +690,7 @@ ui.well.floor,Étage %d
 ui.well.guardian,Gardien : %s
 ui.well.here,Vous êtes ici
 ui.well.need_team,Équipe de %d monstres requise
-ui.well.reward,%d {gold} · %d {mist_shards}
+ui.well.reward,{gold} %d · {mist_shards} %d
 monster.scarab_ward.name,Scarabée Solaire
 monster.scarab_ward.description,Il pousse un petit soleil et ne recule jamais.
 monster.scarab_ward.grimoire,"Il roulait l'astre hors de la nuit, chaque matin, sous les chants. Les chants ont cessé ; il continue, de peur que le jour ne vienne plus."

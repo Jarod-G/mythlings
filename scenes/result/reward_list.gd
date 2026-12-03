@@ -127,9 +127,12 @@ func get_texts() -> PackedStringArray:
 		if item.has_meta(&"text"):
 			texts.append(item.get_meta(&"text"))
 			continue
-		var labels := item.find_children("*", "Label", true, false).filter(
-				func(label: Label) -> bool: return label.visible and not label.text.is_empty())
-		texts.append(" ".join(labels.map(func(label: Label) -> String: return label.text)))
+		var shown: PackedStringArray = []
+		for node in item.find_children("*", "Control", true, false):
+			var text: String = node.get_plain() if node is CostLabel else node.text if node is Label else ""
+			if node.visible and text != "":
+				shown.append(text)
+		texts.append(" ".join(shown))
 	return texts
 
 
