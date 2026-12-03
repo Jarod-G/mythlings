@@ -35,6 +35,8 @@ var _guide_slot := Control.new()
 var _reveal := CaptureReveal.new()
 ## The capture entries of this fight, revealed one by one before the summary.
 var _captures: Array = []
+## True once this fight's reveal played: "Revoir" does not play it again.
+var _revealed := false
 var _auto_box := VBoxContainer.new()
 var _auto_count := Label.new()
 var _auto_next := Label.new()
@@ -200,8 +202,9 @@ func show_result(end_event: Dictionary) -> void:
 		show()
 		_banner.pop()
 		# A new monster comes first, on its own; the gains play once "Suivant" was pressed.
-		if not _reveal.play(_captures):
+		if _revealed or not _reveal.play(_captures):
 			_rewards.play()
+		_revealed = true
 		if _auto_going:
 			_auto_left = AUTO_SECONDS
 			_show_countdown()
@@ -239,6 +242,7 @@ func get_continue_button() -> Button:
 ## replay speed they follow.
 func set_rewards(entries: Array) -> void:
 	_has_rewards = true
+	_revealed = false
 	_captures = entries.filter(func(entry: Dictionary) -> bool: return entry["kind"] == "capture")
 	_rewards.show_entries(entries)
 

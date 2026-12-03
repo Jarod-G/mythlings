@@ -1,7 +1,7 @@
 class_name CaptureReveal
 extends ColorRect
 ## A new capture as a moment (E10-57): over a dimmed screen the monster is a small black shape that
-## wobbles and grows, bursts in a flash and sparkles, then shows in close-up with its name, its
+## wobbles and grows, bursts in a glow of its own and sparkles, then shows in close-up with its name, its
 ## rarity and "Nouveau !", with a squeak; "Suivant" fades in last. Several captures play in a row;
 ## a tap skips to the end of the one shown. With reduced motion it is a plain fade. Display only:
 ## the captures come from the core result.
@@ -14,7 +14,6 @@ const CLOSE_UP := Vector2(192, 192)
 const SILHOUETTE_SECONDS := 1.4
 const BURST_SECONDS := 0.2
 const FADE_SECONDS := 0.3
-const FLASH := Color(1, 1, 1, 0.55)
 const SQUEAK := &"capture"
 ## The shape before the burst is nearly black.
 const SHAPE := Color(0.1, 0.09, 0.12)
@@ -22,7 +21,7 @@ const SHAPE := Color(0.1, 0.09, 0.12)
 var _monsters: Array[Dictionary] = []
 var _index := -1
 var _portrait := MonsterPortrait.new()
-var _flash := ColorRect.new()
+var _wobble: Tween
 var _banner := VBoxContainer.new()
 var _new := Label.new()
 var _name := Label.new()
@@ -80,11 +79,6 @@ func _ready() -> void:
 	_next.offset_right = 120.0
 	_next.offset_top = -88.0
 	_next.offset_bottom = -32.0
-	_flash.color = FLASH
-	_flash.mouse_filter = MOUSE_FILTER_IGNORE
-	_flash.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	_flash.modulate.a = 0.0
-	add_child(_flash)
 	hide()
 	visibility_changed.connect(func() -> void: set_process(is_visible_in_tree()))
 	set_process(false)
@@ -158,8 +152,7 @@ func _advance() -> void:
 
 func _start_monster(entry: Dictionary) -> void:
 	_done = false
-	if _tween:
-		_tween.kill()
+	_kill_tweens()
 	var definition := _catalog.get_def(entry["monster_id"])
 	_name.text = tr("monster.%s.name" % definition.id)
 	_rarity.text = tr("rarity.%s.name" % definition.rarity)
@@ -183,16 +176,15 @@ func _start_monster(entry: Dictionary) -> void:
 	_tween.set_parallel()
 	_tween.tween_property(_portrait, "scale", Vector2.ONE * 0.95, SILHOUETTE_SECONDS) \
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	var wobble := create_tween().set_loops(int(SILHOUETTE_SECONDS / 0.28))
+	_wobble = create_tween().set_loops(int(SILHOUETTE_SECONDS / 0.28))
 	for angle: float in [-0.12, 0.12]:
-		wobble.tween_property(_portrait, "rotation", angle, 0.14)
+		_wobble.tween_property(_portrait, "rotation", angle, 0.14)
 	_tween.chain().tween_callback(_finish_monster.bind(true))
 
 
 ## The burst, then the real monster: `animated` plays the flash, the sparkles and the squeak.
 func _finish_monster(animated: bool) -> void:
-	if _tween:
-		_tween.kill()
+	_kill_tweens()
 	var entry := _monsters[_index]
 	var definition := _catalog.get_def(entry["monster_id"])
 	_portrait.rotation = 0.0
@@ -214,11 +206,17 @@ func _finish_monster(animated: bool) -> void:
 		_next.disabled = false
 
 
-## A short white flash within the flash budget, and a puff of sparkles.
+func _kill_tweens() -> void:
+	for running: Tween in [_tween, _wobble]:
+		if running:
+			running.kill()
+
+
+## The monster itself lights up briefly (never the screen), within the flash budget, and sparkles.
 func _burst() -> void:
 	if _budget.allow():
-		_flash.modulate.a = 1.0
-		create_tween().tween_property(_flash, "modulate:a", 0.0, BURST_SECONDS)
+		_portrait.modulate = Color(2.2, 2.2, 2.2)
+		create_tween().tween_property(_portrait, "modulate", Color.WHITE, BURST_SECONDS)
 	Motion.sparkle(_portrait)
 
 

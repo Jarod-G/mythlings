@@ -112,3 +112,28 @@ func test_the_result_screen_reveals_before_the_summary() -> void:
 	plain.set_rewards([_duplicate("ember_fox")])
 	plain.show_result({"type": "end", "winner": "player"})
 	assert_false(plain.get_reveal().visible, "no reveal without a new monster")
+
+
+func test_a_skip_stops_the_wobble_and_no_flash_covers_the_screen() -> void:
+	_reveal.play([_new("ember_fox")])
+	await wait_process_frames(2)
+	_reveal.skip()
+	assert_eq(_reveal.get_portrait().rotation, 0.0)
+	await wait_process_frames(10)
+	assert_eq(_reveal.get_portrait().rotation, 0.0, "still straight")
+	for child in _reveal.get_children():
+		assert_false(child is ColorRect, "no full-screen flash")
+
+
+func test_revoir_does_not_play_the_reveal_again() -> void:
+	var result: ResultScreen = load("res://scenes/result/result_screen.tscn").instantiate()
+	add_child_autofree(result)
+	await wait_process_frames(2)
+	result.hide()
+	result.set_rewards([_new("ember_fox")])
+	result.show_result({"type": "end", "winner": "player"})
+	result.get_reveal().skip()
+	result.get_reveal().get_next_button().pressed.emit()
+	result.hide()
+	result.show_result({"type": "end", "winner": "player"})
+	assert_false(result.get_reveal().visible, "shown once per fight")
