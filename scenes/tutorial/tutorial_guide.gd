@@ -4,6 +4,11 @@ extends Control
 ## dimmed, with one line in a bubble that can be skipped. The dimming never takes a touch, so the
 ## player can't get stuck. A step that points at nothing has "next"; a longer tutorial can be skipped.
 ## Display only: `TutorialProgress` says what to show.
+##
+## A forced step (E12-10, `tutorials.csv` `forced`) is stricter: a pointing hand shows the control, every
+## touch outside it is taken by the guide, and there is no skip. It never locks the game: the blockers
+## exist only while the control is on screen, and a forced step whose control stays missing for
+## `MISSING_SECONDS` is passed (and logged).
 
 const DIM := Color(0, 0, 0, 0.6)
 const MARGIN := 8.0
@@ -11,6 +16,7 @@ const MARGIN := 8.0
 const PADDING := 4.0
 ## Height kept free under a bubble at the bottom: the navigation bar.
 const BOTTOM_CLEARANCE := 92.0
+const MISSING_SECONDS := 3.0
 
 ## The screen shown now, as the triggers of the tutorials name it, "" to stay out of the way.
 var screen_source: Callable = func() -> String: return ""
@@ -21,6 +27,9 @@ var targets_source: Callable = func(_target: String) -> Array[Control]: return [
 ## An empty control of the screen where the bubble of a step goes, null to place it freely. The
 ## guide gives it the height of the bubble, so that it covers nothing.
 var slot_source: Callable = func(_id: String) -> Control: return null
+## Controls a forced step leaves free besides its own, e.g. the settings button of Home, which holds
+## "Passer le tutoriel".
+var free_source: Callable = func(_id: String) -> Array[Control]: return []
 
 var _progress: TutorialProgress
 var _shown := ""
@@ -31,6 +40,12 @@ var _line := Label.new()
 ## Skips a longer tutorial, or closes a single line.
 var _button := Button.new()
 var _next := Button.new()
+var _forced := false
+var _blockers: Array[Control] = []
+## Ticks (ms) since when a forced step has had no control to point at, -1 while it has one.
+var _missing_since := -1
+## Steps passed because their control never showed: not shown again this session.
+var _passed := {}
 
 
 func _init(progress: TutorialProgress) -> void:
@@ -58,6 +73,8 @@ func _ready() -> void:
 	_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_line)
 	_bubble.add_child(box)
+	# Under the bubble, which keeps its buttons: pieces (added as needed) around the control and the
+	# controls left free, taking every touch.
 	add_child(_bubble)
 	hide()
 
@@ -70,6 +87,8 @@ func _process(_delta: float) -> void:
 func refresh() -> void:
 	var screen: String = screen_source.call()
 	var id := "" if screen == "" else _progress.visit(screen, facts_source.call())
+	if _passed.has(id):
+		id = ""
 	if id != _shown:
 		_shown = id
 		visible = id != ""
@@ -83,7 +102,66 @@ func refresh() -> void:
 	_focus = _rect_of(targets_source.call(_progress.rules().step(id)["target"]))
 	_slot = slot_source.call(id)
 	_place_bubble()
+	_block(id)
 	queue_redraw()
+
+
+## A forced step takes every touch outside its control and the ones `free_source` leaves free.
+func _block(id: String) -> void:
+	_forced = _progress.rules().is_forced(id)
+	var pointing := _forced and _focus.has_area()
+	var pieces: Array[Rect2] = []
+	if pointing:
+		_missing_since = -1
+		pieces.append(Rect2(Vector2.ZERO, size))
+		var holes: Array[Rect2] = [_focus]
+		for control in free_source.call(id):
+			if is_instance_valid(control) and (control as Control).is_visible_in_tree():
+				holes.append((get_global_transform().affine_inverse() * control.get_global_rect()).grow(2.0))
+		for hole in holes:
+			pieces = _without(pieces, hole)
+	elif _forced:
+		if _missing_since < 0:
+			_missing_since = Time.get_ticks_msec()
+		elif Time.get_ticks_msec() - _missing_since > MISSING_SECONDS * 1000.0:
+			push_warning("tutorial: the control of \"%s\" is missing, step passed" % id)
+			_missing_since = -1
+			_passed[id] = true
+			_progress.next(id)
+	else:
+		_missing_since = -1
+	while _blockers.size() < pieces.size():
+		var blocker := Control.new()
+		blocker.mouse_filter = MOUSE_FILTER_STOP
+		add_child(blocker)
+		move_child(blocker, _bubble.get_index())
+		_blockers.append(blocker)
+	for i in _blockers.size():
+		_blockers[i].visible = i < pieces.size() and pieces[i].has_area()
+		if i < pieces.size():
+			_blockers[i].position = pieces[i].position
+			_blockers[i].size = pieces[i].size
+
+
+## `pieces` with the area of `hole` taken out.
+static func _without(pieces: Array[Rect2], hole: Rect2) -> Array[Rect2]:
+	var result: Array[Rect2] = []
+	for piece in pieces:
+		var inner := piece.intersection(hole)
+		if not inner.has_area():
+			result.append(piece)
+			continue
+		result.append(Rect2(piece.position, Vector2(piece.size.x, inner.position.y - piece.position.y)))
+		result.append(Rect2(piece.position.x, inner.end.y, piece.size.x, piece.end.y - inner.end.y))
+		result.append(Rect2(piece.position.x, inner.position.y, inner.position.x - piece.position.x,
+				inner.size.y))
+		result.append(Rect2(inner.end.x, inner.position.y, piece.end.x - inner.end.x, inner.size.y))
+	return result
+
+
+## True while the touches outside the control are taken (a forced step with its control on screen).
+func is_blocking() -> bool:
+	return visible and _blockers.any(func(blocker: Control) -> bool: return blocker.visible)
 
 
 ## "Skip" ends the tutorial shown; on a single line, the button reads it.
@@ -131,6 +209,8 @@ func _show_line(step_id: String) -> void:
 	_line.text = tr(data["text_key"])
 	_button.text = tr("ui.tutorial.ok" if single else "ui.story.skip")
 	_next.visible = not single and data["target"] == "" and data["next"] != ""
+	# No way out of the forced path; "Passer le tutoriel" is in the settings, for veterans.
+	_button.visible = not rules.is_forced(step_id)
 
 
 func _draw() -> void:
@@ -142,6 +222,49 @@ func _draw() -> void:
 	draw_rect(Rect2(0, _focus.position.y, _focus.position.x, _focus.size.y), DIM)
 	draw_rect(Rect2(end.x, _focus.position.y, size.x - end.x, _focus.size.y), DIM)
 	draw_rect(_focus, UiPalette.GOLD, false, 2.0)
+	if _forced:
+		_draw_hand()
+
+
+## A pixel hand pointing at the control: index up, curled fingers, thumb, a cuff. It stands under the
+## control, upside down above it near the bottom of the screen, and bobs towards it.
+const HAND := [
+	"....kk.......",
+	"...kssk......",
+	"...kssk......",
+	"...kssk......",
+	"...kssk.kk...",
+	"...kssksskk..",
+	".kkkssssssk..",
+	"ksskssssssk..",
+	"ksssssssssk..",
+	".kssssssssk..",
+	"..ksssssssk..",
+	"..kssssssk...",
+	"...kkkkkkk...",
+	"...kcccccck..",
+	"...kcccccck..",
+	"...kkkkkkk...",
+]
+const HAND_COLORS := {"k": Color("181425"), "s": Color("ffe8c8"), "c": Color("3a6ea5")}
+const HAND_PIXEL := 2.0
+
+
+func _draw_hand() -> void:
+	var rows := HAND.size()
+	var height := rows * HAND_PIXEL
+	var bob := 0.0 if Motion.is_reduced() else sin(Time.get_ticks_msec() / 160.0) * 4.0
+	var below := _focus.end.y + height + 12.0 < size.y
+	var tip_x := clampf(_focus.get_center().x, 6.0, size.x - 26.0)
+	var top := _focus.end.y + 2.0 + bob if below else _focus.position.y - 2.0 - bob - height
+	for y in rows:
+		var row: String = HAND[y]
+		var line := y if below else rows - 1 - y
+		for x in row.length():
+			var code := row[x]
+			if code != ".":
+				draw_rect(Rect2(tip_x - 4.5 * HAND_PIXEL + x * HAND_PIXEL, top + line * HAND_PIXEL,
+						HAND_PIXEL, HAND_PIXEL), HAND_COLORS[code])
 
 
 func _free_slot() -> void:

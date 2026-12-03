@@ -64,9 +64,15 @@ func chain(tutorial_id: String) -> PackedStringArray:
 	return _chains.get(tutorial_id, PackedStringArray()).duplicate()
 
 
-## Copy of a step, {} if unknown: {id, trigger, target, text_key, next}.
+## Copy of a step, {} if unknown: {id, trigger, target, text_key, next, forced}.
 func step(step_id: String) -> Dictionary:
 	return _rows.get(step_id, {}).duplicate()
+
+
+## True for a step of the forced path (E12-10): everything but its target is blocked and no skip is
+## offered, until the player does what it asks.
+func is_forced(step_id: String) -> bool:
+	return int(_rows.get(step_id, {}).get("forced", 0)) == 1
 
 
 ## The screen a step shows on.

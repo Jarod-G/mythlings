@@ -15,6 +15,8 @@ signal book_requested
 signal profile_requested
 ## The player tapped the "Nouveautés" letter.
 signal letter_requested
+## "Passer le tutoriel" in the settings, for players who know the game (E12-10).
+signal tutorial_skip_requested
 ## The player tapped the AFK chest.
 signal collect_requested
 
@@ -54,6 +56,7 @@ var _quests_locked := true
 var _rules: UnlockRules
 var _profile_button := Button.new()
 var _motion_toggle := CheckButton.new()
+var _skip_tutorial := Button.new()
 var _book_button := Button.new()
 var _backdrop := HomeBackdrop.new()
 var _chest := AfkChest.new()
@@ -217,6 +220,15 @@ func get_book_button() -> Button:
 
 func get_profile_button() -> Button:
 	return _profile_button
+
+
+## Shows "Passer le tutoriel" while a tutorial is still running.
+func set_tutorial_skippable(shown: bool) -> void:
+	_skip_tutorial.visible = shown
+
+
+func get_skip_tutorial_button() -> Button:
+	return _skip_tutorial
 
 
 func is_settings_open() -> bool:
@@ -427,6 +439,11 @@ func _build_motion_toggle() -> void:
 		Motion.set_reduced(on, get_tree())
 		_backdrop.set_reduce_motion(on))
 	%AudioToggles.add_sibling(_motion_toggle)
+	_skip_tutorial.text = tr("ui.settings.skip_tutorial")
+	_skip_tutorial.custom_minimum_size = Vector2(0, 48)
+	_skip_tutorial.pressed.connect(func() -> void: tutorial_skip_requested.emit())
+	_skip_tutorial.hide()
+	_motion_toggle.add_sibling(_skip_tutorial)
 
 
 

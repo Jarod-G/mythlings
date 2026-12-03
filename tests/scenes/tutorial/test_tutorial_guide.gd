@@ -7,6 +7,7 @@ const NOW := 1796083200
 
 var _main: Control
 var _guide: TutorialGuide
+var _viewport: SubViewport
 
 
 func before_each() -> void:
@@ -18,9 +19,13 @@ func before_each() -> void:
 	_main.tutorial = TutorialProgress.new(PATH)
 	_main.clock = func() -> int: return NOW
 	_main.quit_app = func() -> void: pass
+	# In a viewport of its own, which takes the real taps pushed in it.
+	_viewport = SubViewport.new()
+	_viewport.size = Vector2i(360, 640)
+	add_child_autofree(_viewport)
 	var frame := Control.new()
 	frame.size = Vector2(360, 640)
-	add_child_autofree(frame)
+	_viewport.add_child(frame)
 	frame.add_child(_main)
 	_guide = _main.get_guide()
 	await wait_process_frames(3)
@@ -127,3 +132,84 @@ func test_the_book_replays_a_tutorial() -> void:
 	assert_false(book.visible)
 	assert_true(_main.is_home_shown())
 	await _expect("first_session", _main.get_play_button())
+
+
+## E12-10: the forced path.
+func test_the_first_steps_are_forced_and_take_every_touch_outside_their_control() -> void:
+	var rules: Tutorials = _main.tutorial.rules()
+	for step in ["first_session", "first_level", "first_placement", "first_team"]:
+		assert_true(rules.is_forced(step), step)
+	assert_false(rules.is_forced("grimoire"))
+	await _expect("first_session", _main.get_play_button())
+	assert_true(_guide.is_blocking())
+	assert_false(_guide.get_button().visible, "no skip on the forced path")
+	# The four pieces leave the control itself free and cover the rest of the screen.
+	var focus := _guide.get_focus_rect()
+	var area := 0.0
+	for child in _guide.get_children():
+		if child is Control and child != _guide.get_bubble() and (child as Control).mouse_filter == Control.MOUSE_FILTER_STOP:
+			var rect := Rect2(child.position, child.size)
+			assert_false(rect.intersects(focus), "a blocker over the control")
+			area += rect.get_area()
+	# The control and the settings button of Home (for "Passer le tutoriel") are the two holes.
+	var settings: Rect2 = _guide.get_global_transform().affine_inverse() 			* _main.get_home().get_settings_button().get_global_rect()
+	assert_almost_eq(area, _guide.size.x * _guide.size.y - focus.get_area() 			- settings.grow(2.0).get_area(), 2.0)
+
+
+func test_a_forced_step_whose_control_is_missing_is_passed_not_locked() -> void:
+	await _expect("first_session", _main.get_play_button())
+	_main.get_play_button().hide()
+	await wait_process_frames(2)
+	assert_false(_guide.is_blocking(), "nothing to point at: nothing blocked")
+	await wait_seconds(TutorialGuide.MISSING_SECONDS + 0.5)
+	assert_ne(_main.tutorial.rules().step("first_session")["next"], "")
+	assert_ne(_guide.get_shown(), "first_session", "passed after the delay")
+	_main.get_play_button().show()
+
+
+func test_the_forced_path_resumes_after_a_restart() -> void:
+	await _expect("first_session", _main.get_play_button())
+	_main.get_play_button().pressed.emit()
+	await wait_process_frames(2)
+	await _expect("first_level", _main.get_campaign().get_current_cell())
+	var again := TutorialProgress.new(PATH)
+	assert_eq(again.visit("level"), "first_level", "the step is saved")
+
+
+func test_passer_le_tutoriel_in_the_settings_ends_everything() -> void:
+	await wait_process_frames(3)
+	_main.get_home().get_settings_button().pressed.emit()
+	assert_true(_main.get_home().get_skip_tutorial_button().visible, "a tutorial is running")
+	_main.get_home().get_skip_tutorial_button().pressed.emit()
+	await wait_process_frames(3)
+	assert_true(_main.tutorial.is_done())
+	assert_eq(_guide.get_shown(), "")
+	assert_false(_guide.is_blocking())
+	assert_false(_main.get_home().get_skip_tutorial_button().visible)
+
+
+## A real tap, not `pressed.emit()`: the blockers must leave the settings button reachable.
+func _tap(at: Vector2) -> void:
+	for pressed in [true, false]:
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.pressed = pressed
+		click.position = at
+		click.global_position = at
+		_viewport.push_input(click)
+		await wait_process_frames(1)
+
+
+func test_a_real_tap_reaches_the_settings_button_on_the_forced_home_step() -> void:
+	await _expect("first_session", _main.get_play_button())
+	assert_true(_guide.is_blocking())
+	await _tap(_main.get_home().get_settings_button().get_global_rect().get_center())
+	assert_true(_main.get_home().is_settings_open(), "Passer le tutoriel can be reached")
+	assert_true(_main.get_home().get_skip_tutorial_button().visible)
+
+
+func test_a_real_tap_elsewhere_is_taken_by_the_guide() -> void:
+	await _expect("first_session", _main.get_play_button())
+	await _tap(_main.get_home().get_quests_button().get_global_rect().get_center())
+	assert_false(_main.get_home().is_settings_open())
+	assert_false(_main.get_home().get_quests_button().button_pressed)
