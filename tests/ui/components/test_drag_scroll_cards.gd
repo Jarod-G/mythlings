@@ -100,6 +100,17 @@ func test_a_tap_still_presses_the_card() -> void:
 	assert_eq(_scroll.scroll_vertical, 0)
 
 
+func test_panel_cards_in_a_list_let_a_drag_through_too() -> void:
+	var panel := PanelContainer.new()
+	_scroll.get_child(0).add_child(panel)
+	await wait_process_frames(1)
+	assert_eq(panel.mouse_filter, Control.MOUSE_FILTER_PASS)
+	var outside := PanelContainer.new()
+	_root.add_child(outside)
+	await wait_process_frames(1)
+	assert_eq(outside.mouse_filter, Control.MOUSE_FILTER_STOP)
+
+
 func test_a_button_outside_a_list_keeps_its_filter() -> void:
 	var lone := Button.new()
 	_root.add_child(lone)
