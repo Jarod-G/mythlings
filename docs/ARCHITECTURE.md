@@ -161,6 +161,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `tools/icons/build_icons.gd` | Draws the interface icons into `assets/sprites/ui/icons/`. |
 | `tools/icons/build_app_icon.gd` | Draws the app icon into `assets/icon/` (Android adaptive, themed and legacy layers, 512 store icon, also the project icon). |
 | `tools/icons/build_studio_logo.gd` | Draws the "Mistling Studio" logo (lantern wisp) into `assets/branding/`, transparent: `icon.png` (512), `splash.png` (256, the boot splash), `logo_on_dark.png`, `logo_on_light.png`. |
+| `tools/balance/check_pacing.gd` | CI check of the pacing targets: runs `EconomySimulator`, writes `build/balance/pacing.csv`, exits 1 unless every profile is `on_target`; run by `.github/workflows/balance.yml` on PRs touching `data/`, `core/` or the tool. |
 | `tools/balance/run_levels.gd` | Difficulty tuning command: the enemy level of each campaign level for a target first-try win chance (`BalanceAudit.tune_levels`). |
 | `tools/sim/mass_simulator.gd` | `MassSimulator`: matchups and seeds → core fights → CSV rows with the damage of each monster. |
 | `tools/sim/run_sim.gd` | Its headless command; usage in `tools/sim/README.md`, sample in `example_spec.json`. |

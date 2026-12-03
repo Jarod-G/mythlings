@@ -26,6 +26,22 @@ func test_verdicts_compare_with_the_target_range() -> void:
 	assert_eq(EconomySimulator.verdict(0, 75, 105), "not_reached")
 
 
+func test_the_ci_check_lists_every_profile_off_target() -> void:
+	var row := {"id": "regular", "minutes_per_day": 90, "days": 92, "target_min_days": 75,
+			"target_max_days": 105, "verdict": "on_target"}
+	assert_true(EconomySimulator.off_target([row]).is_empty())
+	var late := row.duplicate()
+	late["days"] = 130
+	late["verdict"] = "slower"
+	var never := row.duplicate()
+	never["days"] = 0
+	never["verdict"] = "not_reached"
+	var lines := EconomySimulator.off_target([row, late, never])
+	assert_eq(lines.size(), 2)
+	assert_string_contains(lines[0], "slower")
+	assert_string_contains(lines[1], "not_reached")
+
+
 func test_a_low_target_is_reached_early() -> void:
 	sim.power_target = 0.3
 	var row := sim.run_profile(sim.profiles()[0])
