@@ -18,6 +18,10 @@ var seed_source: Callable = func() -> int: return hash([clock.call(), Time.get_t
 ## The server's reference rank (Wind of the Ancients), 0 while unknown.
 var rank_source: Callable = func() -> int: return 0
 
+## The story lines and which of them were read, for the scroll on a level with one still to read.
+var dialogues: Dialogues
+var story_seen := StorySeen.new()
+
 var _campaign: Campaign
 var _state: PlayerState
 var _region_buttons := {}  # region -> Button
@@ -191,6 +195,15 @@ func get_level_panel() -> LevelPanel:
 	return _panel
 
 
+func _has_unread_story(level_id: String) -> bool:
+	if dialogues == null:
+		return false
+	for moment: String in Dialogues.MOMENTS:
+		if not dialogues.scene(level_id, moment).is_empty() and not story_seen.is_seen(level_id, moment):
+			return true
+	return false
+
+
 func _refresh_cells() -> void:
 	var current := _campaign.current_level(_state)
 	var ids := _campaign.region_level_ids(_region)
@@ -200,7 +213,7 @@ func _refresh_cells() -> void:
 		var stars := _state.get_level_stars(id)
 		won += stars
 		_cells[id].show_level(level["number"], stars, _campaign.is_unlocked(id, _state),
-				id == current and stars == 0, level["guardian"])
+				id == current and stars == 0, level["guardian"], _has_unread_story(id))
 	_path.queue_redraw()
 	_region_title.set_title(tr("ui.campaign.region_title") % [tr("region.%s.name" % _region),
 			won, ids.size() * Campaign.STARS_MAX])

@@ -13,6 +13,8 @@ const LOCKED_TINT := Color(0.75, 0.75, 0.75)
 var stars := 0
 ## A locked level still takes taps, to tell its condition.
 var locked := false
+## A story scene of this level is still to be read: a small scroll in the corner.
+var story := false
 var _guardian := false
 
 
@@ -24,12 +26,13 @@ func _init() -> void:
 
 
 func show_level(number: int, won_stars: int, unlocked: bool, current := false,
-		guardian := false) -> void:
+		guardian := false, unread_story := false) -> void:
 	# The empty second line leaves room for the drawing.
 	text = "%d\n " % number
 	stars = won_stars
 	locked = not unlocked
 	_guardian = guardian
+	story = unread_story and not locked
 	custom_minimum_size = GUARDIAN_SIZE if guardian else SIZE
 	theme_type_variation = &"PrimaryButton" if current else &""
 	self_modulate = LOCKED_TINT if locked else Color.WHITE
@@ -43,6 +46,8 @@ func is_current() -> bool:
 func _draw() -> void:
 	if _guardian:
 		draw_rect(Rect2(Vector2.ZERO, size).grow(1.0), UiPalette.GOLD, false, 2.0)
+	if story:
+		_draw_scroll(Vector2(size.x - 14.0, 4.0))
 	var center := Vector2(size.x / 2.0, size.y - 16.0)
 	if locked:
 		draw_rect(Rect2(center + Vector2(-6, -2), Vector2(12, 9)), UiPalette.TEXT_DIM)
@@ -55,6 +60,14 @@ func _draw() -> void:
 			draw_colored_polygon(points, UiPalette.GOLD)
 		points.append(points[0])
 		draw_polyline(points, edge, 1.0)
+
+
+## A little scroll: paper with two rolled ends and a line of text.
+func _draw_scroll(top_left: Vector2) -> void:
+	draw_rect(Rect2(top_left + Vector2(0, 2), Vector2(10, 8)), UiPalette.GOLD)
+	draw_rect(Rect2(top_left, Vector2(10, 3)), UiPalette.TEXT)
+	draw_rect(Rect2(top_left + Vector2(0, 9), Vector2(10, 3)), UiPalette.TEXT)
+	draw_line(top_left + Vector2(2, 6), top_left + Vector2(8, 6), UiPalette.BACKGROUND, 1.0)
 
 
 static func _star(center: Vector2) -> PackedVector2Array:
