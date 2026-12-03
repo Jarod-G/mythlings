@@ -87,7 +87,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `skill_effects.csv` | Effects of each skill, core-internal (C2 §5). |
 | `lineages.csv` | Lineage synergies: lineage, count, effect, value. |
 | `balance.csv` | Every tunable number: combat, damage, levels, ranks, order thresholds… |
-| `tutorials.csv` | Tutorial steps: trigger, target control, text key, next step. |
+| `tutorials.csv` | Tutorial steps: trigger, target control, text key, next step, `forced` (the forced path: pointing hand, touches outside the target blocked, no skip). |
 | `patch_notes.csv` | Player-facing update notes: date, kind (new, improved, fixed), `notes.*` text key. |
 | `capture.csv` | Capture rate, guarantee and duplicate fragments per rarity. |
 | `awakening.csv` | Cost, stat bonus and shard-replaceable fragments of each awakening star. |
@@ -129,7 +129,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/well/well_screen` | Well screen, opened from Événements: the 50 floors on one vertical path (`well_step`), Guardian rewards; the current floor goes to placement and `Well.fight`. |
 | `scenes/dailies/dailies_screen` | Today's quests (claim, claim all), opened from the Home side menu; `open_day` draws them through `Dailies`. |
 | `scenes/update/update_popup` | "New version" panel of the test builds: downloads in the game (`apk_download`, progress), permission step, system installer; browser fallback. |
-| `scenes/tutorial/tutorial_guide` | The Storyteller's guidance over the screens: dim, highlight, one line, next and skip; `main` tells it the screen, facts and targets; replays from the Book. |
+| `scenes/tutorial/tutorial_guide` | The Storyteller's guidance over the screens: dim, highlight, one line, next and skip; a forced step adds a pointing hand and blocks every touch outside its control; `main` tells it the screen, facts and targets; replays from the Book. |
 | `scenes/net/http_transport` | `HTTPRequest` calls for `core/net/`. |
 | `scenes/home/letter_popup` | "Nouveautés": a mailbox on a letter with a wax seal (one message per update, each opens its devlog by kind); opened by the letter button of Home, by itself once after an update. |
 | `scenes/home/home_screen` | Home: top bar (name, rank, XP, currencies), quests button (left) and settings button (right), "Play" naming the next level; settings panel with the audio switches; `home_backdrop` (idle battle of the team, seeded, display only) on the path drawn by `home_scenery` behind it and `afk_chest` (gains waiting). |

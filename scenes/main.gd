@@ -226,6 +226,7 @@ func _ready() -> void:
 	_nav.tab_selected.connect(show_tab)
 	_home.profile_requested.connect(show_profile)
 	_home.letter_requested.connect(show_letter)
+	_home.tutorial_skip_requested.connect(skip_tutorials)
 	_build_motion()
 	_home.book_requested.connect(show_book)
 	_build_help()
@@ -823,6 +824,17 @@ func _start_tutorial() -> void:
 	_audio.attach_buttons(_guide)
 
 
+## "Passer le tutoriel" of the settings: every tutorial ends, the guide goes away.
+func skip_tutorials() -> void:
+	if tutorial == null:
+		return
+	for id in tutorial.rules().ids():
+		tutorial.skip(id)
+	if _guide:
+		_guide.refresh()
+	_refresh_badges()
+
+
 ## What the tutorial calls the screen shown, "" while a panel is over it or it has no step.
 func _guided_screen() -> String:
 	# The intro video covers everything: the guide waits for its end (its bubble drew above it).
@@ -1177,6 +1189,7 @@ func _refresh_badges() -> void:
 	_nav.set_badge("home", claimable)
 	_home.set_quests_alert(claimable)
 	_home.set_letter_alert(not _unread_notes().is_empty())
+	_home.set_tutorial_skippable(tutorial != null and not tutorial.is_done())
 	_nav.set_badge("grimoire", Array(player.get_monster_ids()).any(
 			func(id: String) -> bool:
 				return not id in _seen_monsters \

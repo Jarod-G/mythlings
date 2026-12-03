@@ -4,6 +4,11 @@ extends Control
 ## dimmed, with one line in a bubble that can be skipped. The dimming never takes a touch, so the
 ## player can't get stuck. A step that points at nothing has "next"; a longer tutorial can be skipped.
 ## Display only: `TutorialProgress` says what to show.
+##
+## A forced step (E12-10, `tutorials.csv` `forced`) is stricter: a pointing hand shows the control, every
+## touch outside it is taken by the guide, and there is no skip. It never locks the game: the blockers
+## exist only while the control is on screen, and a forced step whose control stays missing for
+## `MISSING_SECONDS` is passed (and logged).
 
 const DIM := Color(0, 0, 0, 0.6)
 const MARGIN := 8.0
@@ -11,6 +16,8 @@ const MARGIN := 8.0
 const PADDING := 4.0
 ## Height kept free under a bubble at the bottom: the navigation bar.
 const BOTTOM_CLEARANCE := 92.0
+const MISSING_SECONDS := 3.0
+const HAND_SIZE := Vector2(20, 26)
 
 ## The screen shown now, as the triggers of the tutorials name it, "" to stay out of the way.
 var screen_source: Callable = func() -> String: return ""
@@ -31,6 +38,12 @@ var _line := Label.new()
 ## Skips a longer tutorial, or closes a single line.
 var _button := Button.new()
 var _next := Button.new()
+var _forced := false
+var _blockers: Array[Control] = []
+## Ticks (ms) since when a forced step has had no control to point at, -1 while it has one.
+var _missing_since := -1
+## Steps passed because their control never showed: not shown again this session.
+var _passed := {}
 
 
 func _init(progress: TutorialProgress) -> void:
@@ -58,6 +71,13 @@ func _ready() -> void:
 	_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_line)
 	_bubble.add_child(box)
+	# Under the bubble, which keeps its buttons: four pieces around the control, taking every touch.
+	for i in 4:
+		var blocker := Control.new()
+		blocker.mouse_filter = MOUSE_FILTER_STOP
+		blocker.hide()
+		add_child(blocker)
+		_blockers.append(blocker)
 	add_child(_bubble)
 	hide()
 
@@ -70,6 +90,8 @@ func _process(_delta: float) -> void:
 func refresh() -> void:
 	var screen: String = screen_source.call()
 	var id := "" if screen == "" else _progress.visit(screen, facts_source.call())
+	if _passed.has(id):
+		id = ""
 	if id != _shown:
 		_shown = id
 		visible = id != ""
@@ -83,7 +105,40 @@ func refresh() -> void:
 	_focus = _rect_of(targets_source.call(_progress.rules().step(id)["target"]))
 	_slot = slot_source.call(id)
 	_place_bubble()
+	_block(id)
 	queue_redraw()
+
+
+## A forced step takes every touch outside its control; nothing else does.
+func _block(id: String) -> void:
+	_forced = _progress.rules().is_forced(id)
+	var pointing := _forced and _focus.has_area()
+	for blocker in _blockers:
+		blocker.visible = pointing
+	if pointing:
+		_missing_since = -1
+		var end := _focus.end
+		var pieces := [Rect2(0, 0, size.x, _focus.position.y), Rect2(0, end.y, size.x, size.y - end.y),
+				Rect2(0, _focus.position.y, _focus.position.x, _focus.size.y),
+				Rect2(end.x, _focus.position.y, size.x - end.x, _focus.size.y)]
+		for i in 4:
+			_blockers[i].position = pieces[i].position
+			_blockers[i].size = pieces[i].size
+	elif _forced:
+		if _missing_since < 0:
+			_missing_since = Time.get_ticks_msec()
+		elif Time.get_ticks_msec() - _missing_since > MISSING_SECONDS * 1000.0:
+			push_warning("tutorial: the control of \"%s\" is missing, step passed" % id)
+			_missing_since = -1
+			_passed[id] = true
+			_progress.next(id)
+	else:
+		_missing_since = -1
+
+
+## True while the touches outside the control are taken (a forced step with its control on screen).
+func is_blocking() -> bool:
+	return visible and _blockers[0].visible
 
 
 ## "Skip" ends the tutorial shown; on a single line, the button reads it.
@@ -131,6 +186,8 @@ func _show_line(step_id: String) -> void:
 	_line.text = tr(data["text_key"])
 	_button.text = tr("ui.tutorial.ok" if single else "ui.story.skip")
 	_next.visible = not single and data["target"] == "" and data["next"] != ""
+	# No way out of the forced path; "Passer le tutoriel" is in the settings, for veterans.
+	_button.visible = not rules.is_forced(step_id)
 
 
 func _draw() -> void:
@@ -142,6 +199,26 @@ func _draw() -> void:
 	draw_rect(Rect2(0, _focus.position.y, _focus.position.x, _focus.size.y), DIM)
 	draw_rect(Rect2(end.x, _focus.position.y, size.x - end.x, _focus.size.y), DIM)
 	draw_rect(_focus, UiPalette.GOLD, false, 2.0)
+	if _forced:
+		_draw_hand()
+
+
+## The pointing hand under the control (over it near the bottom of the screen), bobbing towards it.
+func _draw_hand() -> void:
+	var bob := 0.0 if Motion.is_reduced() else sin(Time.get_ticks_msec() / 160.0) * 4.0
+	var below := _focus.end.y + HAND_SIZE.y + 12.0 < size.y
+	var tip := Vector2(clampf(_focus.get_center().x, HAND_SIZE.x, size.x - HAND_SIZE.x),
+			_focus.end.y + 2.0 + bob if below else _focus.position.y - 2.0 - bob)
+	var way := 1.0 if below else -1.0
+	var ink := Color("181425")
+	var skin := Color("ffe8c8")
+	# Finger, then fist: a few rectangles in the pixel style of the game, outlined.
+	var finger := Rect2(tip.x - 3, tip.y if below else tip.y - 14, 6, 14)
+	var fist := Rect2(tip.x - 9, tip.y + way * 12 if below else tip.y - 12 - 12, 18, 12)
+	for rect: Rect2 in [finger, fist]:
+		draw_rect(rect.grow(1.5), ink)
+	for rect: Rect2 in [finger, fist]:
+		draw_rect(rect, skin)
 
 
 func _free_slot() -> void:

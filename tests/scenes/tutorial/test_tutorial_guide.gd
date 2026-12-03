@@ -127,3 +127,55 @@ func test_the_book_replays_a_tutorial() -> void:
 	assert_false(book.visible)
 	assert_true(_main.is_home_shown())
 	await _expect("first_session", _main.get_play_button())
+
+
+## E12-10: the forced path.
+func test_the_first_steps_are_forced_and_take_every_touch_outside_their_control() -> void:
+	var rules: Tutorials = _main.tutorial.rules()
+	for step in ["first_session", "first_level", "first_placement", "first_team"]:
+		assert_true(rules.is_forced(step), step)
+	assert_false(rules.is_forced("grimoire"))
+	await _expect("first_session", _main.get_play_button())
+	assert_true(_guide.is_blocking())
+	assert_false(_guide.get_button().visible, "no skip on the forced path")
+	# The four pieces leave the control itself free and cover the rest of the screen.
+	var focus := _guide.get_focus_rect()
+	var area := 0.0
+	for child in _guide.get_children():
+		if child is Control and child != _guide.get_bubble() and (child as Control).mouse_filter == Control.MOUSE_FILTER_STOP:
+			var rect := Rect2(child.position, child.size)
+			assert_false(rect.intersects(focus), "a blocker over the control")
+			area += rect.get_area()
+	assert_almost_eq(area, _guide.size.x * _guide.size.y - focus.get_area(), 2.0)
+
+
+func test_a_forced_step_whose_control_is_missing_is_passed_not_locked() -> void:
+	await _expect("first_session", _main.get_play_button())
+	_main.get_play_button().hide()
+	await wait_process_frames(2)
+	assert_false(_guide.is_blocking(), "nothing to point at: nothing blocked")
+	await wait_seconds(TutorialGuide.MISSING_SECONDS + 0.5)
+	assert_ne(_main.tutorial.rules().step("first_session")["next"], "")
+	assert_ne(_guide.get_shown(), "first_session", "passed after the delay")
+	_main.get_play_button().show()
+
+
+func test_the_forced_path_resumes_after_a_restart() -> void:
+	await _expect("first_session", _main.get_play_button())
+	_main.get_play_button().pressed.emit()
+	await wait_process_frames(2)
+	await _expect("first_level", _main.get_campaign().get_current_cell())
+	var again := TutorialProgress.new(PATH)
+	assert_eq(again.visit("level"), "first_level", "the step is saved")
+
+
+func test_passer_le_tutoriel_in_the_settings_ends_everything() -> void:
+	await wait_process_frames(3)
+	_main.get_home().get_settings_button().pressed.emit()
+	assert_true(_main.get_home().get_skip_tutorial_button().visible, "a tutorial is running")
+	_main.get_home().get_skip_tutorial_button().pressed.emit()
+	await wait_process_frames(3)
+	assert_true(_main.tutorial.is_done())
+	assert_eq(_guide.get_shown(), "")
+	assert_false(_guide.is_blocking())
+	assert_false(_main.get_home().get_skip_tutorial_button().visible)
