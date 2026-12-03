@@ -80,6 +80,18 @@ func remove(index: int) -> bool:
 	return true
 
 
+## Puts each [{index, row, col}] monster on its cell and every other one off the grid, as one step of
+## the history (Auto, E10-64). Orders are not touched.
+func arrange(placements: Array[Dictionary]) -> void:
+	_save()
+	for i in _cells.size():
+		_cells[i] = BENCH
+	for entry in placements:
+		if _is_valid_index(entry["index"]) and is_valid_cell(entry["row"], entry["col"]) \
+				and not is_blocked(entry["index"]):
+			_cells[entry["index"]] = Vector2i(entry["row"], entry["col"])
+
+
 ## Reverts the last `place` or `remove`. Returns false when there is nothing to undo.
 func undo() -> bool:
 	if _history.is_empty():

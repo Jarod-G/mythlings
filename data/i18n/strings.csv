@@ -280,6 +280,7 @@ notes.campaign_map,"La carte de la campagne serpente à travers chaque région, 
 notes.capture_clarity,Les chances de capture et le Fil du Destin sont clairs avant chaque combat.
 notes.capture_reveal,"Une nouvelle capture s'offre un petit moment : silhouette, éclat, cri et nom du monstre."
 notes.chapter3_dialogues,"Nouvelles paroles dans la Forêt des Mille Lanternes : la Jorōgumo et la Yuki-onna parlent de la Brume et d'un nom oublié."
+notes.composition,"La composition avant le combat : glissez les monstres, touchez-en un pour ses ordres, et le bouton Auto range l'équipe."
 notes.currency_icons,"Les coûts et les gains montrent l'icône de la ressource au lieu de son nom."
 notes.element_chart,"Les forces et faiblesses des éléments se lisent sur deux triangles, dans le Livre et la page des monstres."
 notes.element_style,Chaque élément a son décor dans le Grimoire et sur la page des monstres.
@@ -574,7 +575,11 @@ ui.pause.confirm,Votre essai reste compté. Quitter le combat ?
 ui.pause.stay,Annuler
 ui.placement.front,Avant
 ui.placement.back,Arrière
-ui.placement.undo,Annuler
+ui.placement.auto,Auto
+ui.placement.level,Niv. %d
+ui.placement.pick,Choisir un monstre
+ui.placement.pick_none,Aucun autre monstre à placer : capturez-en de nouveaux.
+ui.placement.remove,Retirer
 ui.placement.confirm,Combattre
 ui.placement.exhausted,Monstre épuisé : remplacez-le dans l'onglet Équipe.
 ui.order.closest.detail,"Cible : l'ennemi le plus proche."

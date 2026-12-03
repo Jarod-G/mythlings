@@ -136,7 +136,7 @@ func test_quitting_a_running_fight_returns_to_placement() -> void:
 func test_back_on_placement_closes_the_selection_then_goes_home() -> void:
 	_main.get_play_button().pressed.emit()
 	var placement: PlacementScreen = _main.get_placement()
-	placement.tap(placement.get_bench_slot(0))
+	placement.tap(placement.get_cell(0, 0))
 	_back()
 	assert_eq(placement.get_selected(), -1)
 	assert_true(placement.visible)

@@ -1,9 +1,11 @@
 extends GutTest
-## E2-2: placement screen: two bands, tap-tap, drag & drop, undo, confirm, touch target sizes.
+## E2-2, E10-64: placement screen: two bands, drag & drop, tap panel, "+" sheet, Auto, confirm, touch
+## target sizes.
 
 const SCENE := "res://scenes/placement/placement_screen.tscn"
 const MIN_TARGET := 48.0
 const MIN_GAP := 8.0
+const IDS := ["ember_fox", "granite_ram", "lantern_wisp", "tide_sprite", "storm_hare"]
 
 var _screen: PlacementScreen
 
@@ -12,15 +14,14 @@ func before_each() -> void:
 	_screen = load(SCENE).instantiate()
 	add_child_autofree(_screen)
 	var roster: Array[Dictionary] = []
-	for id in ["ember_fox", "granite_ram", "lantern_wisp", "tide_sprite", "storm_hare"]:
+	for id in IDS:
 		roster.append({"monster_id": id, "level": 1})
 	_screen.setup(roster, {"ember_fox": "flame", "granite_ram": "rock"})
 
 
-func _tap_tap(index: int, row: int, col: int) -> void:
-	_screen.tap(_screen.get_bench_slot(index) if not _screen.board.is_placed(index) \
-			else _screen.get_cell(_screen.board.cell_of(index).x, _screen.board.cell_of(index).y))
-	_screen.tap(_screen.get_cell(row, col))
+## Puts roster monster `index` on a cell the way a drag does.
+func _put(index: int, row: int, col: int) -> void:
+	_screen.drop(_screen.get_cell(row, col), index)
 
 
 func test_front_and_back_rows_are_on_two_bands() -> void:
@@ -34,38 +35,74 @@ func test_front_and_back_rows_are_on_two_bands() -> void:
 		assert_eq(_screen.get_cell(1, col).get_parent().get_parent(), back)
 
 
-func test_tap_tap_places_a_monster() -> void:
-	_screen.tap(_screen.get_bench_slot(0))
-	assert_eq(_screen.get_selected(), 0)
+func test_there_is_no_bench_and_no_undo() -> void:
+	assert_null(_screen.find_child("BenchRow", true, false))
+	assert_null(_screen.find_child("UndoButton", true, false))
+	assert_eq(_screen.get_back_button().text, "Retour")
+	assert_eq(_screen.get_auto_button().text, "Auto")
+
+
+func test_an_empty_cell_shows_a_plus_and_opens_the_sheet_of_free_monsters() -> void:
+	assert_eq(_screen.get_cell(0, 0).text, "+")
+	_put(0, 0, 1)
+	assert_eq(_screen.get_cell(0, 1).text, "", "a filled cell has no plus")
 	_screen.tap(_screen.get_cell(1, 2))
-	assert_eq(_screen.board.monster_at(1, 2), 0)
-	assert_eq(_screen.get_selected(), -1)
-	assert_eq(_screen.get_cell(1, 2).index, 0)
-	assert_eq(_screen.get_cell(1, 2).get_badge().element_id, "flame")
-	assert_eq(_screen.get_bench_slot(0).index, -1, "the bench slot is empty")
+	assert_true(_screen.is_picking())
+	assert_eq(_screen.get_picker_choices(), [1, 2, 3, 4] as Array[int], "monster 0 is placed already")
+	_screen.pick(3)
+	assert_false(_screen.is_picking())
+	assert_eq(_screen.board.monster_at(1, 2), 3)
+	assert_eq(_screen.get_cell(1, 2).get_badge().position, (_screen.get_cell(1, 2).size
+			- _screen.get_cell(1, 2).get_badge().size) / 2.0, "centered")
 
 
-func test_tap_on_the_bench_sends_a_placed_monster_back() -> void:
-	_tap_tap(1, 0, 0)
+func test_a_tap_on_a_monster_opens_its_panel_and_a_second_tap_closes_it() -> void:
+	_put(2, 0, 0)
+	assert_false(_screen.get_order_panel().visible)
 	_screen.tap(_screen.get_cell(0, 0))
-	_screen.tap(_screen.get_bench_slot(1))
-	assert_false(_screen.board.is_placed(1))
-
-
-func test_second_tap_on_the_same_monster_cancels() -> void:
-	_screen.tap(_screen.get_bench_slot(2))
-	_screen.tap(_screen.get_bench_slot(2))
+	assert_eq(_screen.get_selected(), 2)
+	assert_true(_screen.get_order_panel().visible)
+	assert_true(_screen.get_remove_button().visible)
+	_screen.tap(_screen.get_cell(0, 0))
 	assert_eq(_screen.get_selected(), -1)
-	assert_eq(_screen.board.placed_count(), 0)
+	assert_false(_screen.get_order_panel().visible)
 
 
-func test_drop_snaps_the_monster_to_the_cell() -> void:
+func test_tapping_an_empty_cell_with_a_panel_open_moves_the_monster_there() -> void:
+	_put(0, 0, 0)
+	_screen.tap(_screen.get_cell(0, 0))
+	_screen.tap(_screen.get_cell(1, 1))
+	assert_eq(_screen.board.monster_at(1, 1), 0)
+	assert_eq(_screen.board.monster_at(0, 0), -1)
+	assert_false(_screen.is_picking())
+
+
+func test_retirer_takes_the_monster_off_the_grid() -> void:
+	_put(1, 0, 2)
+	_screen.tap(_screen.get_cell(0, 2))
+	_screen.get_remove_button().pressed.emit()
+	assert_false(_screen.board.is_placed(1))
+	assert_eq(_screen.get_selected(), -1)
+
+
+func test_drop_snaps_the_monster_to_the_cell_and_a_filled_cell_swaps() -> void:
 	var cell := _screen.get_cell(0, 1)
-	var data: Variant = _screen.get_bench_slot(3).drag_data()
+	var data := {"placement_index": 3}
 	assert_true(cell._can_drop_data(Vector2(5, 70), data))
 	cell._drop_data(Vector2(5, 70), data)
 	assert_eq(_screen.board.monster_at(0, 1), 3)
-	assert_eq(cell.get_badge().position, (cell.size - cell.get_badge().size) / 2.0, "centered")
+	_put(0, 0, 0)
+	_screen.drop(_screen.get_cell(0, 1), 0)
+	assert_eq(_screen.board.monster_at(0, 1), 0)
+	assert_eq(_screen.board.monster_at(0, 0), 3, "swapped")
+
+
+func test_the_cells_glow_while_a_monster_is_dragged() -> void:
+	_screen._notification(Node.NOTIFICATION_DRAG_BEGIN)
+	for col in 3:
+		assert_eq(_screen.get_cell(0, col).self_modulate, PlacementScreen.GLOW)
+	_screen._notification(Node.NOTIFICATION_DRAG_END)
+	assert_eq(_screen.get_cell(0, 0).self_modulate, Color.WHITE)
 
 
 func test_empty_slot_starts_no_drag() -> void:
@@ -80,14 +117,20 @@ func test_drag_preview_is_above_the_finger() -> void:
 	preview.free()
 
 
-func test_undo_button_reverts_the_last_placement() -> void:
-	assert_true(_screen.get_undo_button().disabled)
-	_tap_tap(0, 0, 0)
-	_tap_tap(1, 0, 1)
-	assert_false(_screen.get_undo_button().disabled)
-	_screen.get_undo_button().pressed.emit()
-	assert_false(_screen.board.is_placed(1))
-	assert_eq(_screen.board.monster_at(0, 0), 0)
+func test_auto_arranges_by_role_fills_and_keeps_the_orders() -> void:
+	_put(0, 0, 0)
+	_screen.board.set_order(0, "target", "weakest")
+	_screen.auto()
+	assert_true(_screen.board.is_complete(), "the empty cells were filled")
+	assert_eq(_screen.board.order_of(0, "target"), "weakest", "orders are never touched")
+	var catalog := MonsterCatalog.load_from(DataLoader.new())
+	for index in 5:
+		var cell := _screen.board.cell_of(index)
+		var role := catalog.get_def(IDS[index]).role
+		if role in ["guardian", "blade"]:
+			assert_eq(cell.x, 0, "%s in front" % IDS[index])
+		elif role in ["arcanist", "stalker"]:
+			assert_eq(cell.x, 1, "%s behind" % IDS[index])
 
 
 func test_confirm_hands_the_team_over_once_complete() -> void:
@@ -95,7 +138,7 @@ func test_confirm_hands_the_team_over_once_complete() -> void:
 	assert_true(_screen.get_confirm_button().disabled)
 	var cells := [Vector2i(0, 0), Vector2i(0, 1), Vector2i(0, 2), Vector2i(1, 1), Vector2i(1, 2)]
 	for i in cells.size():
-		_tap_tap(i, cells[i].x, cells[i].y)
+		_put(i, cells[i].x, cells[i].y)
 	assert_false(_screen.get_confirm_button().disabled)
 	_screen.get_confirm_button().pressed.emit()
 	assert_signal_emitted(_screen, "team_confirmed")
@@ -106,21 +149,19 @@ func test_confirm_hands_the_team_over_once_complete() -> void:
 
 func test_touch_targets_are_big_enough_and_spaced() -> void:
 	await wait_process_frames(2)
-	var rows: Array[Array] = [[], [], []]
-	for col in 3:
-		rows[0].append(_screen.get_cell(0, col))
-		rows[1].append(_screen.get_cell(1, col))
-	for i in 5:
-		rows[2].append(_screen.get_bench_slot(i))
 	var targets: Array[Control] = []
-	for row in rows:
-		for i in row.size():
-			var rect: Rect2 = row[i].get_global_rect()
-			assert_gte(rect.size.x, MIN_TARGET)
-			assert_gte(rect.size.y, MIN_TARGET)
-			targets.append(row[i])
-	targets.append(_screen.get_undo_button())
+	for row in 2:
+		for col in 3:
+			targets.append(_screen.get_cell(row, col))
+	for target in targets:
+		var rect := target.get_global_rect()
+		assert_gte(rect.size.x, MIN_TARGET)
+		assert_gte(rect.size.y, MIN_TARGET)
+	targets.append(_screen.get_back_button())
+	targets.append(_screen.get_auto_button())
 	targets.append(_screen.get_confirm_button())
+	for control in targets.slice(6):
+		assert_gte(control.get_global_rect().size.y, MIN_TARGET)
 	for a in targets.size():
 		for b in range(a + 1, targets.size()):
 			var gap := _gap(targets[a].get_global_rect(), targets[b].get_global_rect())

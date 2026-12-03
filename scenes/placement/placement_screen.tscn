@@ -38,12 +38,6 @@ theme_override_constants/margin_bottom = 16
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="BackButton" type="Button" parent="Margin/Layout"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(96, 48)
-layout_mode = 2
-size_flags_horizontal = 0
-
 [node name="OrdersArea" type="Control" parent="Margin/Layout"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 144)
@@ -79,15 +73,6 @@ unique_name_in_owner = true
 layout_mode = 2
 alignment = 1
 
-[node name="BenchGap" type="Control" parent="Margin/Layout"]
-custom_minimum_size = Vector2(0, 16)
-layout_mode = 2
-
-[node name="BenchRow" type="HBoxContainer" parent="Margin/Layout"]
-unique_name_in_owner = true
-layout_mode = 2
-alignment = 1
-
 [node name="Notice" type="Label" parent="Margin/Layout"]
 unique_name_in_owner = true
 visible = false
@@ -101,13 +86,19 @@ layout_mode = 2
 theme_override_constants/separation = 8
 alignment = 1
 
-[node name="UndoButton" type="Button" parent="Margin/Layout/Buttons"]
+[node name="BackButton" type="Button" parent="Margin/Layout/Buttons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(96, 48)
+custom_minimum_size = Vector2(88, 48)
+layout_mode = 2
+
+[node name="AutoButton" type="Button" parent="Margin/Layout/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(88, 48)
 layout_mode = 2
 
 [node name="ConfirmButton" type="Button" parent="Margin/Layout/Buttons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(160, 48)
+custom_minimum_size = Vector2(120, 48)
 layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"PrimaryButton"

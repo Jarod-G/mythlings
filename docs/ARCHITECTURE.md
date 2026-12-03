@@ -42,6 +42,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `story/dialogues.gd` | `Dialogues` | Story lines before and after campaign levels. |
 | `team/team_insight.gd` | `TeamInsight` | Current stats, whether a monster can be upgraded, and a team's elements, lineage bonuses and links. |
 | `team/team_builder.gd` | `TeamBuilder` | The team screen's auto-fill: top five by power with a guardian and a support kept, fighters in front. |
+| `team/placement_auto.gd` | `PlacementAuto` | The Auto of the pre-fight composition: front roles ahead, back roles behind, empty cells filled with the strongest free monsters; never touches orders. |
 | `guide/storyteller_book.gd` | `StorytellerBook` | Chapters and pages of the Storyteller's Book: numbers from data, locked modes, found links. |
 | `guide/tutorials.gd` | `Tutorials` | Tutorials from `tutorials.csv`: chains of steps, their triggers and the facts they wait for. |
 | `guide/patch_notes.gd` | `PatchNotes` | Owner: any. Unread player-facing update notes of `patch_notes.csv`, grouped by date, from the last read date and the build date. |
@@ -143,7 +144,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/market/market_screen` | The Marché tab: the shop currencies, then one card per shop of `shops.csv` ("Bientôt" until its screen exists; the shop stories fill `screen`). |
 | `scenes/market/catch_up_screen` | The catch-up shop opened from the Marché: a card per pack (goods, price, left this week, the monster or element it is for), bought by a long press through `Shop`. |
 | `scenes/flow/prototype_encounter` | Fixed roster, enemy team and seed of the M1 flow, until encounters come from `data/` (E5-1). |
-| `scenes/placement/placement_screen` | Puts 5 monsters on the 2×3 grid (drag or tap-tap, undo) and hands over the C1 `teams.player`. `placement_board` holds the state, `order_panel` / `order_button` set the pre-combat orders. |
+| `scenes/placement/placement_screen` | Puts 5 monsters on the 2×3 grid (drag and drop, a tap opens the monster panel, "+" cells open a sheet of owned monsters, Auto, no bench) and hands over the C1 `teams.player`. `placement_board` holds the state, `order_panel` / `order_button` set the pre-combat orders. |
 | `scenes/combat/combat_replay` | Replays a C1 log (x1, x2, x4, skip) with a fight clock. `fight_backdrop.gd` draws the top-down ground of the place and `fight_props.gd` its objects, `boss_bar.gd` the Echo / Titan boss bar, `replay_timeline.gd` orders events in time, `combat_unit_view.gd` shows one unit (plate, bars, status icons), `unit_motion.gd` moves its monster, `combat_popups.gd` floats names and numbers, `fight_effects.gd` draws trails, impacts, ultimate charges and the shake, `flash_budget.gd` limits flashes, `scenes/fight/pause_popup.gd` is the pause menu, `unit_looks.gd` says which pulse with a synergy and which are Hollows. |
 | `scenes/combat/replay_demo` | Demo scene feeding a sample log to the replay. |
 | `scenes/fight/fight_screen` | One fight end to end: `CombatEngine` on a C1 input → replay → result; replays the same input. `fight_demo` runs it with real data. |

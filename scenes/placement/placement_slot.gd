@@ -54,6 +54,8 @@ func show_monster(monster_index: int, element: String = "", id: String = "") -> 
 	var with_sprite := monster_index >= 0 and _show_sprite(_portrait, id, element)
 	_portrait.visible = with_sprite
 	_badge.visible = monster_index >= 0 and not with_sprite
+	# An empty cell of the grid invites a tap: "+" opens the sheet of monsters to put there.
+	text = "+" if monster_index < 0 and row >= 0 else ""
 
 
 func set_selected(selected: bool) -> void:

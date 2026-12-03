@@ -71,11 +71,16 @@ func test_it_lists_one_message_per_update_newest_first_with_a_dot_while_unread()
 func test_opening_a_message_shows_its_devlog_reads_it_and_back_returns_to_the_list() -> void:
 	await _open("2026-11-01")
 	var letter: LetterPopup = _main.get_letter()
-	var newest: String = _notes.messages("2026-12-31")[0]["date"]
+	var biggest: Dictionary = _notes.messages("2026-12-31")[0]
+	for message in _notes.messages("2026-12-31"):
+		if message["count"] > biggest["count"]:
+			biggest = message
+	var newest: String = biggest["date"]
 	letter.open_message(newest)
 	assert_true(letter.is_reading())
 	var kinds := letter.get_headings()
 	assert_true("Nouveau" in kinds or "Amélioré" in kinds)
+	assert_eq(letter.get_line_texts().size(), biggest["count"])
 	assert_gt(letter.get_line_texts().size(), 1)
 	assert_true(_read.read_dates().has(newest), "opening reads it")
 	_main.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
