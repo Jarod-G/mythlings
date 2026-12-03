@@ -127,3 +127,11 @@ func test_placement_draws_sprites_and_keeps_badges_for_the_others() -> void:
 	slot.show_monster(-1)
 	assert_false(slot.get_portrait().visible)
 	assert_false(slot.get_badge().visible)
+
+
+## E15-2: the six yōkai of region 3 have their sprite.
+func test_the_region_3_monsters_have_their_sprites() -> void:
+	for id in ["pond_kappa", "stone_komainu", "karasu_tengu", "jorogumo_weaver", "yuki_onna",
+			"kyubi_kitsune"]:
+		assert_not_null(MonsterSprites.frames_for(id), id)
+		assert_true(FileAccess.file_exists("res://assets/sprites/monster_%s_idle.png" % id), id)
