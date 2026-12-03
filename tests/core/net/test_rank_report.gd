@@ -54,6 +54,43 @@ func test_offline_or_refused_is_not_taken() -> void:
 	assert_false(await _report().send(7))
 
 
+func _kept_report(now: Callable) -> RankReport:
+	var account := PlayerAccount.new(URL, "anon-key", _transport, DIR + "/session.json",
+			func() -> int: return NOW)
+	return RankReport.new(URL, "anon-key", account, _transport, DIR + "/rank.json", now)
+
+
+## E14-3: the rank goes when it changed, and once a game day otherwise (the call also keeps the
+## player "active" for the weekly median).
+func test_the_same_rank_is_not_sent_again_the_same_day() -> void:
+	var report := _kept_report(func() -> int: return NOW)
+	assert_true(await report.send(7))
+	assert_true(await report.send(7), "the server has it")
+	assert_eq(_sent.size(), 1)
+	assert_true(await report.send(8))
+	assert_eq(_sent.size(), 2, "a new rank goes at once")
+
+
+func test_the_same_rank_is_sent_again_the_next_game_day() -> void:
+	var now := [NOW]
+	var report := _kept_report(func() -> int: return now[0])
+	await report.send(7)
+	now[0] += 86400
+	await report.send(7)
+	assert_eq(_sent.size(), 2)
+
+
+func test_what_the_server_took_survives_a_restart_and_a_refusal_is_not_kept() -> void:
+	await _kept_report(func() -> int: return NOW).send(7)
+	assert_true(await _kept_report(func() -> int: return NOW).send(7))
+	assert_eq(_sent.size(), 1, "kept on the device")
+	_status = 400
+	assert_false(await _kept_report(func() -> int: return NOW).send(9))
+	_status = 204
+	assert_true(await _kept_report(func() -> int: return NOW).send(9))
+	assert_eq(_sent.size(), 3, "a refused rank is sent again")
+
+
 ## The server copies the level cap values of the game's data.
 func test_the_server_cap_rule_matches_the_balance_data() -> void:
 	var sql := FileAccess.get_file_as_string(MIGRATION)
