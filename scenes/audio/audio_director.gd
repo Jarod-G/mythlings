@@ -69,7 +69,8 @@ func _exit_tree() -> void:
 		_instance = null
 
 
-func play_sfx(cue: StringName) -> void:
+## `pitch` 1.0 is the sound as it was made; a higher one is a smaller, squeakier voice.
+func play_sfx(cue: StringName, pitch := 1.0) -> void:
 	if cue == &"" or not settings.sound or not AudioCues.SFX.has(cue):
 		return
 	var now := Time.get_ticks_msec()
@@ -82,6 +83,7 @@ func play_sfx(cue: StringName) -> void:
 	var voice := _voices[_next_voice]
 	_next_voice = (_next_voice + 1) % _voices.size()
 	voice.stream = _stream(AudioCues.SFX[cue])
+	voice.pitch_scale = pitch
 	voice.play()
 
 

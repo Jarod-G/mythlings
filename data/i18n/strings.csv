@@ -576,6 +576,7 @@ ui.result.map,Carte
 ui.result.next_floor,Étage suivant : %d
 ui.result.next_level,Niveau suivant : %d
 ui.result.edit_team,Équipe
+ui.reveal.next,Suivant
 ui.reward.best,Record %s
 ui.reward.defeat_hint,"Montez le niveau de votre équipe, puis réessayez."
 ui.reward.duplicate,+%d fragments
