@@ -50,7 +50,7 @@ func test_five_quests_with_progress_and_rewards() -> void:
 	var ids := _screen.get_quest_ids()
 	assert_eq(ids.size(), 5)
 	var text := _screen.get_quest_text(ids[0])
-	for part in ["0 / ", "10", "1", "40 XP"]:
+	for part in ["0 / ", "10", "1", "40"]:
 		assert_string_contains(text, part)
 	assert_true(_screen.get_claim_button(ids[0]).disabled)
 
@@ -102,7 +102,7 @@ func test_claim_all_pays_once_and_sums_up() -> void:
 	assert_false(_screen.get_claim_all_button().visible)
 	for id: String in ids:
 		assert_true(_screen.get_claim_button(id).disabled)
-	for part in ["Récupéré : 30 · 3 · 120 XP"]:
+	for part in ["Récupéré : 30 · 3 · 120"]:
 		assert_string_contains(_screen.get_summary_text(), part)
 	_back()
 	await _tap_card()
@@ -152,3 +152,12 @@ func test_back_and_the_home_tab_leave_the_screen() -> void:
 	await _tap_card()
 	_main.get_nav_bar().get_tab_button("home").pressed.emit()
 	assert_false(_screen.visible)
+
+
+func test_the_xp_icon_is_named_and_lets_a_drag_scroll() -> void:
+	await _open()
+	await _tap_card()
+	var label := _screen.get_xp_label(_screen.get_quest_ids()[0])
+	assert_eq(label.tooltip_text, "XP de Conteur")
+	assert_eq(label.mouse_filter, Control.MOUSE_FILTER_PASS)
+	assert_eq(label.size_flags_vertical, Control.SIZE_SHRINK_CENTER)

@@ -183,7 +183,7 @@ func _tile(entry: Dictionary) -> Array:
 			_icon(box, UiIcons.texture("currency_fragments"))
 			amount = "amount"
 		"storyteller":
-			_icon(box, UiIcons.texture("nav_grimoire", 24))
+			_icon(box, UiIcons.texture("xp_storyteller", 24))
 			amount = "amount"
 			caption = tr("ui.reward.storyteller")
 			if entry["rank_up"] > 0:

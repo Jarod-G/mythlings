@@ -64,8 +64,13 @@ func get_quest_ids() -> Array:
 func get_quest_text(id: String) -> String:
 	var texts := PackedStringArray([_rows[id]["label"].text])
 	for reward: Node in _rows[id]["rewards"].get_children():
-		texts.append(reward.get_amount_text() if reward is CurrencyChip else reward.text)
+		texts.append(reward.get_amount_text() if reward is CurrencyChip else reward.get_plain())
 	return " ".join(texts)
+
+
+## The XP label of a quest, which names its icon on a tap.
+func get_xp_label(id: String) -> CostLabel:
+	return _rows[id]["rewards"].get_child(-1)
 
 
 func get_claim_button(id: String) -> Button:
@@ -144,8 +149,15 @@ func _reward_line(data: Dictionary) -> HBoxContainer:
 		chip.mouse_filter = Control.MOUSE_FILTER_PASS
 		chip.show_amount(currency, data[currency])
 		line.add_child(chip)
-	var xp := Label.new()
-	xp.theme_type_variation = &"SmallLabel"
-	xp.text = tr("ui.dailies.xp") % data["xp"]
+	var xp := CostLabel.new()
+	xp.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	xp.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	# Like the chips next to it: a tap names the icon, a drag still scrolls.
+	xp.mouse_filter = Control.MOUSE_FILTER_PASS
+	xp.tooltip_text = tr("ui.dailies.xp_name")
+	xp.custom_minimum_size.x = 48
+	xp.add_theme_font_size_override(&"normal_font_size", get_theme_font_size(&"font_size", &"SmallLabel"))
+	xp.centered = false
+	xp.show_cost(tr("ui.dailies.xp") % data["xp"])
 	line.add_child(xp)
 	return line
