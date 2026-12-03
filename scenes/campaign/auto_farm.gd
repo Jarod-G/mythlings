@@ -1,0 +1,92 @@
+class_name AutoFarm
+extends RefCounted
+## The auto mode of a won campaign level (E10-50): after each win, the same level again with the same
+## team and orders. This only counts runs and sums gains and says when to stop; every fight is a
+## normal one, played by the usual path, so gains, quests and the Thread of Fate follow the same
+## rules. Display flow, no rule of its own.
+
+const DEFEAT := "defeat"
+const CAPTURE := "capture"
+const PLAYER := "player"
+## The currencies the counter shows.
+const SHOWN: Array[String] = ["gold", "souls"]
+
+var _level := ""
+var _team: Array[Dictionary] = []
+var _runs := 0
+var _gains := {}  # currency id -> amount
+var _reason := ""
+var _on := false
+
+
+## Starts a run on `level_id` with `team`.
+func begin(level_id: String, team: Array[Dictionary]) -> void:
+	_level = level_id
+	_team = team.duplicate(true)
+	_runs = 0
+	_gains = {}
+	_reason = ""
+	_on = true
+
+
+## Puts it out; `reason` is why (PLAYER when the player chose to).
+func stop(reason := PLAYER) -> void:
+	if _on:
+		_reason = reason
+	_on = false
+
+
+## Counts a finished fight from the entries `RewardSummary.of` made. Returns "" to go on, else the
+## reason to stop (DEFEAT, CAPTURE of a new monster); the fight is counted either way.
+func record(entries: Array, won: bool) -> String:
+	if not _on:
+		return ""
+	_runs += 1
+	for entry: Dictionary in entries:
+		if entry["kind"] == "currency":
+			_gains[entry["id"]] = _gains.get(entry["id"], 0) + entry["amount"]
+	if not won:
+		stop(DEFEAT)
+	elif entries.any(func(entry: Dictionary) -> bool:
+			return entry["kind"] == "capture" and entry.get("new", false)):
+		stop(CAPTURE)
+	return _reason if not _on else ""
+
+
+func is_on() -> bool:
+	return _on
+
+
+func get_level() -> String:
+	return _level
+
+
+func get_team() -> Array[Dictionary]:
+	return _team
+
+
+## Fights counted so far.
+func get_runs() -> int:
+	return _runs
+
+
+## Why it stopped, "" while it goes on or before any run.
+func get_reason() -> String:
+	return _reason
+
+
+func get_gain(currency: String) -> int:
+	return _gains.get(currency, 0)
+
+
+## "Or 120 · Âmes 300" for the currencies of SHOWN gained so far.
+func gains_text() -> String:
+	var parts := PackedStringArray()
+	for currency in SHOWN:
+		if get_gain(currency) > 0:
+			parts.append("%s %d" % [tr_title(currency), get_gain(currency)])
+	return " · ".join(parts)
+
+
+func tr_title(currency: String) -> String:
+	return TranslationServer.translate(Glossary.title_key(currency))
