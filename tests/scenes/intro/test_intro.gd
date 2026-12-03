@@ -103,3 +103,10 @@ func test_the_video_is_letterboxed_not_stretched() -> void:
 	assert_not_null(player.get_video().stream)
 	assert_true(player.color.is_equal_approx(UiPalette.BACKGROUND))
 	assert_is(player.get_video().get_parent(), AspectRatioContainer)
+
+
+func test_the_tutorial_guide_waits_for_the_end_of_the_intro() -> void:
+	await _start()
+	assert_eq(_main._guided_screen(), "", "no guide step over the video")
+	_main.get_intro().skip()
+	assert_ne(_main._guided_screen(), "", "the guide follows Home once the intro is over")
