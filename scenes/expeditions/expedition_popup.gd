@@ -20,6 +20,8 @@ func _ready() -> void:
 	_title.text = tr("ui.expeditions.title")
 	_collect_button.text = tr("ui.expeditions.collect")
 	_collect_button.pressed.connect(func() -> void: collect_requested.emit())
+	# The "!" of the chest ends on the button that collects.
+	Badge.attach_alert(_collect_button).show()
 	hide()
 
 

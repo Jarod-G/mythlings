@@ -13,12 +13,19 @@ func before_each() -> void:
 
 
 ## `bench` monsters are owned but in no team.
-func _open(rank := 1, chapters := 0, bench: Array[String] = []) -> void:
+func _open(rank := 1, chapters := 0, bench: Array[String] = [], with_team := false) -> void:
 	var data := PlayerState.new_game(NOW).to_dict()
 	for id in bench:
 		data["monsters"][id] = {"level": 1, "stars": 0, "relics": [null, null],
 				"talents": [null, null, null], "obtained_at": NOW}
 	data["storyteller"]["rank"] = rank
+	if with_team:
+		# A complete team: the Événements "!" needs one, like the fight buttons (E10-62).
+		for i in 5:
+			var id: String = ["ember_fox", "tide_sprite", "granite_ram", "lantern_wisp", "storm_hare"][i]
+			data["monsters"][id] = {"level": 30, "stars": 0, "relics": [null, null],
+					"talents": [null, null, null], "obtained_at": NOW}
+			data["team"].append({"monster_id": id, "row": floori(i / 3.0), "col": i % 3})
 	# A chapter is finished when the last level of its region is won.
 	for i in chapters:
 		data["campaign"]["stars"][["dunes_20", "archipelago_20"][i]] = 1
@@ -126,7 +133,7 @@ func test_modes_open_with_progress() -> void:
 
 
 func test_unlocked_events_show_in_their_tab() -> void:
-	await _open(10)
+	await _open(10, 0, [], true)
 	var nav: NavBar = _main.get_nav_bar()
 	assert_eq(_main.get_home().get_quests_status(), "")
 	assert_true(nav.has_badge("events"), "attempts left")
@@ -161,15 +168,20 @@ func test_the_chest_collects_the_gains() -> void:
 	assert_false(chest.is_claimable())
 
 
-func test_a_new_monster_is_marked_until_the_grimoire_is_seen() -> void:
+## E10-62: the tab's "!" follows the card's, so it stays until the new monster's sheet is opened.
+func test_a_new_monster_is_marked_until_its_sheet_is_opened() -> void:
 	await _open()
 	var nav: NavBar = _main.get_nav_bar()
 	assert_false(nav.has_badge("grimoire"))
-	_main.player.grant_starter_team([{"monster_id": "ember_fox", "row": 0, "col": 0}], NOW)
+	_main.player.grant_starter_team([{"monster_id": "sun_cobra", "row": 0, "col": 0}], NOW)
 	_main.show_home()
 	assert_true(nav.has_badge("grimoire"))
 	_tab("grimoire").pressed.emit()
-	assert_false(nav.has_badge("grimoire"))
+	assert_true(nav.has_badge("grimoire"), "visiting the tab is not enough: the card still has its \"!\"")
+	assert_true(_main.get_grimoire().has_upgrade_badge("sun_cobra"))
+	_main.get_grimoire().open_sheet("sun_cobra")
+	_main.get_grimoire().close_sheet()
+	assert_false(nav.has_badge("grimoire"), "its sheet was opened")
 
 
 func test_tabs_switch_screens_and_back_returns_home() -> void:

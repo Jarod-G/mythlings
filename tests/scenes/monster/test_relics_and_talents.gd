@@ -241,3 +241,28 @@ func test_the_relic_panel_fits_the_screen() -> void:
 	await _open()
 	var panel := await _relics()
 	assert_lte(panel.get_combined_minimum_size().x, 360.0)
+
+
+## E10-62: the free talent slot carries the "!" down to the talent to hold.
+func test_the_bang_goes_down_to_the_talent_of_the_free_slot() -> void:
+	await _open()
+	var panel: TalentPanel = await _talent_choices()
+	assert_true(panel.has_tier_badge(1), "the free tier, with a talent to pay")
+	assert_false(panel.has_tier_badge(2), "not the next ones")
+	for id in panel.get_option_ids():
+		assert_true(panel.has_option_badge(id), id)
+	panel.get_option_button("blade_t1_atk").long_pressed.emit()
+	await wait_process_frames(2)
+	assert_false(panel.has_tier_badge(1), "the slot is filled: no mark on its tab")
+	assert_true(panel.has_tier_badge(2), "the next free tier")
+	panel.select_tier(1)
+	for id in panel.get_option_ids():
+		assert_false(panel.has_option_badge(id), "a filled slot marks nothing")
+
+
+func test_no_bang_without_essences_to_pay() -> void:
+	await _open([null, null], 0, 30, 0)
+	var panel: TalentPanel = await _talent_choices()
+	assert_false(panel.has_tier_badge(1))
+	for id in panel.get_option_ids():
+		assert_false(panel.has_option_badge(id), id)
