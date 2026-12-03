@@ -265,6 +265,7 @@ monster.storm_hare.grimoire,"Il court entre deux éclairs pour que son nom ne re
 monster.hollow_slime.name,Gelée Creuse
 monster.cinder_titan.name,Titan de Cendres
 notes.intro_video,Une introduction animée raconte le début de l'histoire. Revoyez-la dans le Livre du Conteur.
+notes.team_auto,Le bouton Auto de l'écran Équipe place vos cinq monstres les plus puissants.
 notes.souls_level_up,Les montées de niveau des monstres se paient désormais en âmes.
 quest.flawless.name,Gagnez 2 combats sans aucun KO
 quest.ultimates.name,Lancez 10 ultimes
@@ -610,6 +611,8 @@ ui.skill.ultimate.about,La compétence la plus forte. Elle part quand l'énergie
 ui.story.close,Fermer
 ui.story.next,Suivant
 ui.story.skip,Passer
+ui.team.auto,Auto
+ui.team.auto_confirm,Remplacer l'équipe ?
 ui.team.count,Équipe : %d / %d
 ui.team.level,Niv. %d
 ui.team.picked,En équipe

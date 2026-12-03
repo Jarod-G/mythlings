@@ -15,6 +15,8 @@ const COLUMNS := 4
 ## A card is held this long before a drag takes it: a quicker swipe scrolls the list.
 const CARD_HOLD_MSEC := 250
 const NO_CELL := Vector2i(-1, -1)
+## A team is only replaced by the second press of Auto, within this time.
+const AUTO_CONFIRM_SECONDS := 3.0
 ## Four columns and the scroll bar fit between the screen margins.
 const CARD_SIZE := Vector2(78, 128)
 const CELL_SIZE := Vector2(104, 64)
@@ -46,6 +48,10 @@ var _panel := TeamPanel.new()
 var _synergies := Label.new()
 ## Opens `_details`: what the team brings and its glossary buttons.
 var _synergy_button := Button.new()
+## Fills the team with the most powerful monsters (E10-49); asks twice to replace a team.
+var _auto_button := Button.new()
+var _auto_timer := Timer.new()
+var _auto_confirming := false
 var _details := VBoxContainer.new()
 ## When the card under the finger was pressed.
 var _pressed_at := 0
@@ -77,8 +83,21 @@ func _ready() -> void:
 	_synergy_button.size_flags_horizontal = SIZE_SHRINK_CENTER
 	_synergy_button.mouse_filter = Control.MOUSE_FILTER_PASS
 	_synergy_button.toggled.connect(func(on: bool) -> void: _details.visible = on)
-	_body.add_child(_synergy_button)
-	_body.move_child(_synergy_button, 1)
+	_auto_button.text = tr("ui.team.auto")
+	_auto_button.custom_minimum_size = Vector2(96, 48)
+	_auto_button.mouse_filter = Control.MOUSE_FILTER_PASS
+	_auto_button.pressed.connect(_on_auto_pressed)
+	_auto_timer.one_shot = true
+	_auto_timer.wait_time = AUTO_CONFIRM_SECONDS
+	_auto_timer.timeout.connect(_end_auto_confirmation)
+	add_child(_auto_timer)
+	var actions := HBoxContainer.new()
+	actions.alignment = BoxContainer.ALIGNMENT_CENTER
+	actions.add_theme_constant_override("separation", 8)
+	actions.add_child(_synergy_button)
+	actions.add_child(_auto_button)
+	_body.add_child(actions)
+	_body.move_child(actions, 1)
 	_details.hide()
 	_details.add_child(_synergies)
 	_details.add_child(_glossary)
@@ -171,6 +190,43 @@ func cancel_move() -> void:
 ## True while the slots pulse, waiting for where the picked-up monster goes.
 func is_pulsing() -> bool:
 	return _pulse != null and _pulse.is_valid()
+
+
+## Fills the team with the most powerful monsters, a guardian and a support kept when owned
+## (`TeamBuilder`). Orders of the old team are lost.
+func auto_fill() -> void:
+	var catalog := _catalog
+	var owned: Array = []
+	for id: String in _rows:
+		owned.append({"monster_id": id, "power": _powers[id], "role": catalog.get_def(id).role})
+	_end_auto_confirmation()
+	_deselect()
+	_save(TeamBuilder.auto_fill(owned))
+	_refresh()
+
+
+func get_auto_button() -> Button:
+	return _auto_button
+
+
+## True while Auto waits for its second press.
+func is_auto_confirming() -> bool:
+	return _auto_confirming
+
+
+func _on_auto_pressed() -> void:
+	if _auto_confirming or _state.get_team().is_empty():
+		auto_fill()
+		return
+	_auto_confirming = true
+	_auto_button.text = tr("ui.team.auto_confirm")
+	_auto_timer.start()
+
+
+func _end_auto_confirmation() -> void:
+	_auto_confirming = false
+	_auto_timer.stop()
+	_auto_button.text = tr("ui.team.auto")
 
 
 ## The quick panel of an owned monster.
