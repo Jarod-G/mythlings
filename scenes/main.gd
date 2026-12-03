@@ -77,6 +77,12 @@ var profile: PlayerProfile
 var tutorial: TutorialProgress
 ## Whether the intro video was seen, null in tests that do not set it (no automatic intro).
 var intro_seen: IntroSeen
+## What the player read of the "Nouveautés" letter; none (no letter) in a game given a state.
+var notes_read: PatchNotesRead
+## This build's day, "" when unknown (see `PatchNotesRead.build_date`).
+var build_date := ""
+var _notes: PatchNotes
+var _letter: LetterPopup
 ## Reports the Storyteller Rank (E6-5), null when the game stays offline; set it in tests.
 var rank_report: RankReport
 ## Opens a web address on the device, swappable in tests.
@@ -183,6 +189,9 @@ func _ready() -> void:
 			tutorial = TutorialProgress.new()
 		if intro_seen == null:
 			intro_seen = IntroSeen.new()
+		if notes_read == null:
+			notes_read = PatchNotesRead.new()
+			build_date = PatchNotesRead.build_date()
 	if server:
 		clock = server.now
 	if player == null:
@@ -202,6 +211,7 @@ func _ready() -> void:
 	_titan = Titan.load_from(loader)
 	_quest_rules = Dailies.load_from(loader)
 	_leveling = Leveling.load_from(loader)
+	_notes = PatchNotes.load_from(loader)
 	_insight = TeamInsight.load_from(loader)
 	_summary = ProfileSummary.load_from(loader)
 	_seen_monsters = player.get_monster_ids()
@@ -212,6 +222,7 @@ func _ready() -> void:
 	_home.quests_requested.connect(show_dailies)
 	_nav.tab_selected.connect(show_tab)
 	_home.profile_requested.connect(show_profile)
+	_home.letter_requested.connect(show_letter)
 	_build_motion()
 	_home.book_requested.connect(show_book)
 	_build_help()
@@ -237,6 +248,7 @@ func _ready() -> void:
 	_send_rank()
 	_check_update()
 	_started = true
+	_offer_letter()
 
 
 func _exit_tree() -> void:
@@ -275,7 +287,7 @@ func _input(event: InputEvent) -> void:
 ## True when a press at `at` may start a swipe: on a tab screen of the bar, nothing over it, and not
 ## on a control that already moves sideways.
 func _can_swipe(at: Vector2) -> bool:
-	if player == null or not _started or not _page in NavBar.TABS or _fight != null 			or _dialogue.visible or _expedition_popup.visible or %UpdatePopup.visible 			or (_name_popup and _name_popup.visible) or InfoTooltip.is_open() 			or (_profile_screen and _profile_screen.visible) or (_book and _book.visible) 			or (_team and _team.visible and _team.get_panel().visible) 			or (_grimoire and _grimoire.visible and _grimoire.is_sheet_open()) 			or _home.is_settings_open() or at.y >= _nav.get_global_rect().position.y:
+	if player == null or not _started or not _page in NavBar.TABS or _fight != null 			or _dialogue.visible or _expedition_popup.visible or %UpdatePopup.visible 			or (_name_popup and _name_popup.visible) or InfoTooltip.is_open() 			or (_profile_screen and _profile_screen.visible) or (_book and _book.visible) 			or (_letter and _letter.visible) or (_team and _team.visible and _team.get_panel().visible) 			or (_grimoire and _grimoire.visible and _grimoire.is_sheet_open()) 			or _home.is_settings_open() or at.y >= _nav.get_global_rect().position.y:
 		return false
 	var node: Node = get_viewport().gui_get_hovered_control()
 	while node and node != self:
@@ -373,6 +385,7 @@ func show_tab(tab: String) -> void:
 	_show_update()
 	if tab == "home":
 		_offer_name()
+		_offer_letter()
 	_audio.play_music(&"menu")
 
 
@@ -561,6 +574,8 @@ func collect_expeditions() -> void:
 	_save_together(func() -> void: _expeditions.collect(player, _catalog, _gains_time))
 	_refresh_progress()
 	_refresh_badges()
+	if _home.visible:
+		_offer_letter()
 
 
 ## One screen up: what Android back does. On the expedition panel it collects, like its button.
@@ -577,6 +592,8 @@ func go_back() -> void:
 		_book.go_back()
 	elif _name_popup and _name_popup.visible and not _dialogue.visible:
 		_name_popup.close()
+	elif _letter and _letter.visible:
+		_letter.close()
 	elif _profile_screen and _profile_screen.visible:
 		_profile_screen.hide()
 	elif _dialogue.visible:
@@ -805,7 +822,7 @@ func _start_tutorial() -> void:
 func _guided_screen() -> String:
 	if _dialogue.visible or _expedition_popup.visible or %UpdatePopup.visible \
 			or (_name_popup and _name_popup.visible) or InfoTooltip.is_open() \
-			or (_profile_screen and _profile_screen.visible) or (_book and _book.visible):
+			or (_profile_screen and _profile_screen.visible) or (_book and _book.visible) 			or (_letter and _letter.visible):
 		return ""
 	if _fight:
 		return "result" if _fight.get_result_screen().visible else "fight"
@@ -858,6 +875,41 @@ func _replay_tutorial(tutorial_id: String) -> void:
 	if not locked and screen in ["home", "team", "grimoire", "well", BossScreen.ECHO,
 			BossScreen.TITAN]:
 		show_tab(screen)
+
+
+## The updates the player has not read yet.
+func _unread_notes() -> Array[Dictionary]:
+	if notes_read == null:
+		return []
+	return _notes.unread(notes_read.last_read(), build_date)
+
+
+## Opens the "Nouveautés" letter: the unread updates, else the whole history. Reading it marks the
+## newest update read and clears the badge.
+func show_letter() -> void:
+	if _letter == null:
+		_letter = LetterPopup.new()
+		add_child(_letter)
+		_audio.attach_buttons(_letter)
+	var groups := _unread_notes()
+	if groups.is_empty():
+		groups = _notes.unread("0000-00-00", build_date)
+	_letter.show_notes(groups)
+	if notes_read:
+		notes_read.mark_read(_notes.newest_date(notes_read.last_read(), build_date))
+	_refresh_badges()
+
+
+func get_letter() -> LetterPopup:
+	return _letter
+
+
+## Once after an update: the first visit of Home on a build newer than the last one read. A player
+## who never read any (a new one) only gets the badge.
+func _offer_letter() -> void:
+	if notes_read == null or not _started or notes_read.last_read() == "" 			or _unread_notes().is_empty() or _expedition_popup.visible or _dialogue.visible 			or (_name_popup and _name_popup.visible) or (tutorial and not tutorial.is_done()) 			or (_intro and _intro.is_playing()):
+		return
+	show_letter()
 
 
 ## Once, on the way back to Home or the map after the first campaign win; never at launch, where
@@ -1109,6 +1161,7 @@ func _refresh_badges() -> void:
 	var claimable := _has_claimable_quest(day)
 	_nav.set_badge("home", claimable)
 	_home.set_quests_alert(claimable)
+	_home.set_letter_alert(not _unread_notes().is_empty())
 	_nav.set_badge("grimoire", Array(player.get_monster_ids()).any(
 			func(id: String) -> bool:
 				return not id in _seen_monsters \
