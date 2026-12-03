@@ -409,8 +409,8 @@ ui.grimoire.thread,Fil du Destin : %d / %d
 ui.grimoire.guardian_only,Seulement chez les Gardiens.
 ui.grimoire.close,Fermer
 ui.grimoire.completion,%s %d %%
-ui.grimoire.filter.all_elements,Tous les éléments
-ui.grimoire.filter.all_states,Tous les états
+ui.grimoire.filter.all_elements,Éléments
+ui.grimoire.filter.all_states,États
 ui.grimoire.filter.owned,Capturé
 ui.grimoire.filter.seen,Rencontré
 ui.grimoire.filter.unknown,Inconnu
