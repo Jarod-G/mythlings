@@ -18,6 +18,13 @@ const LAYOUT := {
 		["driftwood", 0.06, 0.91, -0.7], ["rock", 0.05, 0.22, 1.0], ["rock", 0.95, 0.74, 0.8],
 		["coral", 0.05, 0.69, 1.0], ["coral", 0.95, 0.31, -1.0], ["coral", 0.42, 0.51, 0.7],
 	],
+	"forest_lanterns": [
+		["torii", 0.93, 0.5, 0.9], ["stone_lantern", 0.06, 0.52, 1.0],
+		["stone_lantern", 0.94, 0.62, -1.0], ["stone_lantern", 0.07, 0.9, 0.8],
+		["bamboo", 0.05, 0.24, 1.0], ["bamboo", 0.95, 0.2, -0.9], ["bamboo", 0.07, 0.72, -0.8],
+		["bamboo", 0.95, 0.9, 0.8], ["paper_lanterns", 0.05, 0.0, 1.0],
+		["paper_lanterns", 0.95, 0.0, -1.0],
+	],
 	"well": [
 		["well_rim", 0.5, 0.56, 1.0], ["chain", 0.05, 0.0, 1.0], ["chain", 0.95, 0.0, -0.8],
 		["rubble", 0.07, 0.52, 1.0], ["rubble", 0.94, 0.88, -0.9], ["rubble", 0.93, 0.2, 0.7],
@@ -50,6 +57,10 @@ const WAX := Color("7d7360")
 const FLAME := Color("80603a")
 const BASALT := Color("4a3a3c")
 const EMBER := Color("80482e")
+const TORII := Color("7a3a34")
+const MOSSY_STONE := Color("5d6a55")
+const BAMBOO := Color("56703f")
+const PAPER := Color("a8885a")
 const SHADOW := Color(0, 0, 0, 0.3)
 
 
@@ -90,6 +101,14 @@ static func draw(canvas: CanvasItem, place: String, size: Vector2, tint: Diction
 				_rock(canvas, tint, time)
 			"coral":
 				_coral(canvas)
+			"torii":
+				_torii(canvas, tint)
+			"stone_lantern":
+				_stone_lantern(canvas, time + at.y * 0.03)
+			"bamboo":
+				_bamboo(canvas, time + at.x * 0.02)
+			"paper_lanterns":
+				_paper_lanterns(canvas, size.y * 0.16, time + at.x * 0.02)
 			"well_rim":
 				_well_rim(canvas, tint)
 			"chain":
@@ -247,6 +266,59 @@ static func _coral(canvas: CanvasItem) -> void:
 			[0, 12, 10, 0, 18, -6, 19, -15], [10, 0, 10, -10], [-12, -12, -20, -14]]:
 		_line(canvas, branch, CORAL, 4.0)
 		canvas.draw_circle(Vector2(branch[-2], branch[-1]), 2.5, CORAL.lightened(0.1))
+
+
+## A shrine gate, two posts and two beams, in worn red.
+static func _torii(canvas: CanvasItem, tint: Dictionary) -> void:
+	_oval(canvas, Vector2(4, 24), Vector2(34, 9), SHADOW)
+	for x: float in [-20.0, 16.0]:
+		canvas.draw_rect(Rect2(x, -34, 7, 58), TORII)
+		canvas.draw_rect(Rect2(x - 2, 20, 11, 5), tint["shade"])
+	canvas.draw_rect(Rect2(-30, -38, 66, 7), TORII.darkened(0.15))
+	canvas.draw_rect(Rect2(-24, -24, 54, 5), TORII)
+	canvas.draw_rect(Rect2(-30, -38, 66, 2), TORII.lightened(0.15))
+
+
+## A stone lantern: slab, post, lamp box with a small breathing glow, cap.
+static func _stone_lantern(canvas: CanvasItem, time: float) -> void:
+	var breath := sin(time * 1.4) * 0.5 + 0.5
+	_oval(canvas, Vector2(4, 18), Vector2(20, 7), SHADOW)
+	canvas.draw_rect(Rect2(-12, 12, 24, 6), MOSSY_STONE.darkened(0.15))
+	canvas.draw_rect(Rect2(-4, -4, 8, 16), MOSSY_STONE)
+	_oval(canvas, Vector2(0, -14), Vector2(17, 14), Color(FLAME, 0.1 + 0.07 * breath))
+	canvas.draw_rect(Rect2(-9, -22, 18, 18), MOSSY_STONE.lightened(0.05))
+	canvas.draw_rect(Rect2(-5, -18, 10, 10), Color(FLAME, 0.7 + 0.2 * breath))
+	_shape(canvas, [-14, -22, 0, -34, 14, -22], MOSSY_STONE.darkened(0.1))
+	canvas.draw_rect(Rect2(-9, -22, 3, 14), MOSSY_STONE.lightened(0.12))
+
+
+## A clump of bamboo with its joints, swaying a little.
+static func _bamboo(canvas: CanvasItem, time: float) -> void:
+	_oval(canvas, Vector2(2, 18), Vector2(24, 8), SHADOW)
+	for stalk: Array in [[-10, 62], [0, 78], [10, 54]]:
+		var x: float = stalk[0]
+		var height: float = stalk[1]
+		var sway := sin(time * 0.8 + x) * 1.5
+		canvas.draw_line(Vector2(x, 16), Vector2(x + sway, 16 - height), BAMBOO, 5.0)
+		for joint in range(1, 4):
+			var y := 16.0 - height * joint / 4.0
+			canvas.draw_line(Vector2(x - 3 + sway * joint / 4.0, y),
+					Vector2(x + 3 + sway * joint / 4.0, y), BAMBOO.darkened(0.3), 2.0)
+		_shape(canvas, [x + sway, 16 - height, x + sway + 11, 12 - height, x + sway + 4,
+				20 - height], BAMBOO.lightened(0.1))
+
+
+## Paper lanterns hung from a cord along the top edge, glowing softly.
+static func _paper_lanterns(canvas: CanvasItem, length: float, time: float) -> void:
+	canvas.draw_line(Vector2.ZERO, Vector2(46, 8), WOOD, 2.0)
+	for i in 3:
+		var at := Vector2(10.0 + i * 16.0, 4.0 + i * 3.0 + length * (0.5 + 0.2 * i))
+		var sway := sin(time * 1.1 + i * 1.7) * 2.0
+		canvas.draw_line(Vector2(at.x, 4.0 + i * 3.0), Vector2(at.x + sway, at.y - 9), WOOD, 1.0)
+		_oval(canvas, Vector2(at.x + sway, at.y), Vector2(15, 14),
+				Color(FLAME, 0.08 + 0.05 * (sin(time * 1.6 + i) * 0.5 + 0.5)))
+		_oval(canvas, Vector2(at.x + sway, at.y), Vector2(6, 8), PAPER)
+		canvas.draw_rect(Rect2(at.x + sway - 4, at.y - 9, 8, 2), WOOD)
 
 
 ## The mouth of the shaft: a ring of stones around the dark.

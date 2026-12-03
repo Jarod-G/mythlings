@@ -59,6 +59,7 @@ func test_each_place_has_its_own_props() -> void:
 	var expected := {
 		"amber_dunes": ["ruin", "skull", "cracked_earth", "cactus", "palm"],
 		"deep_archipelago": ["sandbank", "rock", "coral", "driftwood", "wreck"],
+		"forest_lanterns": ["torii", "stone_lantern", "bamboo", "paper_lanterns"],
 		"well": ["well_rim", "chain", "rubble", "candles"],
 		"echo": ["crystal", "runic_circle"],
 		"titan": ["ash_crack", "pillar", "fallen_pillar", "glyph"],
