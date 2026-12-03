@@ -15,24 +15,37 @@ static func term_of(id: String) -> String:
 	return term if term in Glossary.TERMS else ""
 
 
+## Watches the presses on `control` and returns a Callable: true while the last press is a tap, not a
+## drag. Screen positions are compared (`global_position`): when the parent scrolls under the finger the
+## icon follows it, so its local position hardly moves while the finger travels.
+static func guard(control: Control) -> Callable:
+	var state := {"at": Vector2.INF, "dragged": false}
+	control.gui_input.connect(func(event: InputEvent) -> void:
+		var button := event as InputEventMouseButton
+		var motion := event as InputEventMouseMotion
+		var here := Vector2.INF
+		if button and button.button_index == MOUSE_BUTTON_LEFT:
+			here = button.global_position
+			if button.pressed:
+				state["at"] = here
+				state["dragged"] = false
+		elif motion:
+			here = motion.global_position
+		if state["at"] != Vector2.INF and here != Vector2.INF \
+				and (state["at"] as Vector2).distance_to(here) > TAP_SLOP:
+			state["dragged"] = true)
+	return func() -> bool: return state["at"] != Vector2.INF and not state["dragged"]
+
+
 ## Makes a tap on `control` open the entry of `term_source`, a Callable returning the term (it may
 ## change with what the control shows). The control keeps passing the events up.
 static func attach(control: Control, term_source: Callable) -> void:
 	control.mouse_filter = Control.MOUSE_FILTER_PASS
-	var press := {"at": Vector2.INF}
+	var is_tap := guard(control)
 	control.gui_input.connect(func(event: InputEvent) -> void:
 		var button := event as InputEventMouseButton
-		var motion := event as InputEventMouseMotion
-		if button and button.button_index == MOUSE_BUTTON_LEFT:
-			if button.pressed:
-				press["at"] = button.position
-			else:
-				var started: Vector2 = press["at"]
-				press["at"] = Vector2.INF
-				if started != Vector2.INF and started.distance_to(button.position) <= TAP_SLOP:
-					var term: String = term_source.call()
-					if term != "":
-						InfoTooltip.show_term(control, term)
-		elif motion and press["at"] != Vector2.INF \
-				and (press["at"] as Vector2).distance_to(motion.position) > TAP_SLOP:
-			press["at"] = Vector2.INF)
+		if button and button.button_index == MOUSE_BUTTON_LEFT and not button.pressed \
+				and is_tap.call():
+			var term: String = term_source.call()
+			if term != "":
+				InfoTooltip.show_term(control, term))

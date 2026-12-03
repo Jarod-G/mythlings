@@ -21,9 +21,10 @@ func _init() -> void:
 	# A tap on an icon names it (`meta_clicked`), a drag still scrolls.
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	meta_underlined = false
+	var is_tap := IconTap.guard(self)
 	meta_clicked.connect(func(meta: Variant) -> void:
 		var term := IconTap.term_of(str(meta))
-		if term != "":
+		if term != "" and is_tap.call():
 			InfoTooltip.show_term(self, term))
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
