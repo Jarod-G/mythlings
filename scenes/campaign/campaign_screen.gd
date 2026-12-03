@@ -195,8 +195,9 @@ func get_level_panel() -> LevelPanel:
 	return _panel
 
 
+## Only on a level not won yet: a scene of a won level can no longer play, so it never wears a scroll.
 func _has_unread_story(level_id: String) -> bool:
-	if dialogues == null:
+	if dialogues == null or _state.get_level_stars(level_id) > 0:
 		return false
 	for moment: String in Dialogues.MOMENTS:
 		if not dialogues.scene(level_id, moment).is_empty() and not story_seen.is_seen(level_id, moment):

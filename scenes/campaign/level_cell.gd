@@ -47,7 +47,7 @@ func _draw() -> void:
 	if _guardian:
 		draw_rect(Rect2(Vector2.ZERO, size).grow(1.0), UiPalette.GOLD, false, 2.0)
 	if story:
-		_draw_scroll(Vector2(size.x - 14.0, 4.0))
+		_draw_scroll(Vector2(size.x - 22.0, 3.0))
 	var center := Vector2(size.x / 2.0, size.y - 16.0)
 	if locked:
 		draw_rect(Rect2(center + Vector2(-6, -2), Vector2(12, 9)), UiPalette.TEXT_DIM)
@@ -62,12 +62,17 @@ func _draw() -> void:
 		draw_polyline(points, edge, 1.0)
 
 
-## A little scroll: paper with two rolled ends and a line of text.
+## A little scroll, 16 x 16: paper a little narrower than its two rolled ends, in an outline, with a
+## few lines of text.
 func _draw_scroll(top_left: Vector2) -> void:
-	draw_rect(Rect2(top_left + Vector2(0, 2), Vector2(10, 8)), UiPalette.GOLD)
-	draw_rect(Rect2(top_left, Vector2(10, 3)), UiPalette.TEXT)
-	draw_rect(Rect2(top_left + Vector2(0, 9), Vector2(10, 3)), UiPalette.TEXT)
-	draw_line(top_left + Vector2(2, 6), top_left + Vector2(8, 6), UiPalette.BACKGROUND, 1.0)
+	var ink := UiPalette.BACKGROUND
+	draw_rect(Rect2(top_left + Vector2(2, 0), Vector2(14, 16)).grow(1.0), ink)
+	draw_rect(Rect2(top_left + Vector2(2, 0), Vector2(14, 16)), Color("e8d6a8"))
+	for y in [4.0, 7.0, 10.0]:
+		draw_line(top_left + Vector2(5, y), top_left + Vector2(13, y), Color("8a6a3a"), 1.0)
+	for y in [0.0, 13.0]:
+		draw_rect(Rect2(top_left + Vector2(0, y), Vector2(18, 3)).grow(1.0), ink)
+		draw_rect(Rect2(top_left + Vector2(0, y), Vector2(18, 3)), UiPalette.GOLD)
 
 
 static func _star(center: Vector2) -> PackedVector2Array:

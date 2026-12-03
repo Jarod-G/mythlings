@@ -144,3 +144,11 @@ func test_story_seen_is_kept_in_the_file() -> void:
 	assert_true(StorySeen.new(path).is_seen("dunes_01", "before"))
 	assert_false(StorySeen.new(path).is_seen("dunes_01", "after"))
 	DirAccess.remove_absolute(path)
+
+
+func test_a_won_level_never_wears_a_scroll_even_with_nothing_read() -> void:
+	await _start({"dunes_01": 3})
+	var map: CampaignScreen = _main.get_campaign()
+	map.story_seen = StorySeen.new()
+	map.show_state(_state)
+	assert_false(map.get_cell("dunes_01").story, "its scenes can no longer play")
