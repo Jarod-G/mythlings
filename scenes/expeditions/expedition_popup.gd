@@ -10,7 +10,7 @@ const ESSENCE_ICON_SIZE := Vector2(40, 40)
 
 @onready var _title: Label = %Title
 @onready var _duration: Label = %Duration
-@onready var _gold: Label = %Gold
+@onready var _gold: CostLabel = CostLabel.replace(%Gold)
 @onready var _xp: Label = %Xp
 @onready var _essences: HFlowContainer = %Essences
 @onready var _collect_button: Button = %CollectButton
@@ -29,7 +29,7 @@ func show_gains(gains: Dictionary) -> void:
 	var hours := floori(seconds / float(SECONDS_PER_HOUR))
 	var minutes := floori((seconds % SECONDS_PER_HOUR) / 60.0)
 	_duration.text = tr("ui.expeditions.duration") % [hours, minutes]
-	_gold.text = tr("ui.expeditions.gold") % gains["gold"]
+	_gold.show_cost(tr("ui.expeditions.gold") % gains["gold"])
 	# Every bench monster brings back the same XP.
 	var xp: Dictionary = gains["xp"]
 	_xp.visible = not xp.is_empty()
@@ -49,7 +49,7 @@ func get_duration_text() -> String:
 
 
 func get_gold_text() -> String:
-	return _gold.text
+	return _gold.get_plain()
 
 
 func get_xp_text() -> String:

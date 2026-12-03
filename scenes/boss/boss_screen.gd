@@ -28,6 +28,7 @@ var _claiming := false
 ## The boss shown.
 var _shown := ECHO
 var _rewards := PackedStringArray()
+@onready var _rewards_label: CostLabel = CostLabel.replace(%Rewards)
 var _back := Button.new()
 
 @onready var _title: Label = %Title
@@ -46,7 +47,7 @@ func _ready() -> void:
 	for boss: String in _buttons:
 		var card := BossCard.new()
 		_cards[boss] = card
-		%Rewards.add_sibling(card)
+		_rewards_label.add_sibling(card)
 		# The fight button stays in sight under the scrolling card, last of the screen.
 		var below: Node = ranking.get_parent()
 		_buttons[boss].reparent(below)
@@ -77,7 +78,7 @@ func get_boss_shown() -> String:
 
 ## The rank rewards belong to the Titan.
 func _show_rewards_label() -> void:
-	%Rewards.visible = _shown == TITAN and not _rewards.is_empty()
+	_rewards_label.visible = _shown == TITAN and not _rewards.is_empty()
 
 
 ## Call once, in the tree.
@@ -100,7 +101,7 @@ func show_state(state: PlayerState) -> void:
 			and _titan.attempts_left(state, day) > 0 and complete)
 	for boss: String in _buttons:
 		_buttons[boss].text = tr("ui.boss.fight_%s" % boss)
-	%Rewards.text = "\n".join(_rewards)
+	_rewards_label.show_cost("\n".join(_rewards))
 	_show_rewards_label()
 	_hint.text = "" if complete else (tr("ui.well.need_team")
 			% CombatLogValidator.PLAYER_TEAM_SIZE)
@@ -134,7 +135,7 @@ func get_titan_rules() -> Titan:
 
 
 func get_rewards_text() -> String:
-	return %Rewards.text
+	return _rewards_label.get_plain()
 
 
 ## One attempt against `boss` with `team` (C1 units). Returns the result of `Echo.fight` or

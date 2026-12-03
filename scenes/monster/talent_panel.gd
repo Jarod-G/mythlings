@@ -12,7 +12,7 @@ var _option_buttons: Array[LongPressButton] = []
 var _option_ids: PackedStringArray = []
 
 @onready var _tiers: HBoxContainer = %Tiers
-@onready var _cost: Label = %Cost
+@onready var _cost: CostLabel = CostLabel.replace(%Cost)
 @onready var _options: VBoxContainer = %Options
 
 
@@ -45,7 +45,7 @@ func get_tier() -> int:
 
 
 func get_cost_text() -> String:
-	return _cost.text
+	return _cost.get_plain()
 
 
 func get_tier_button(tier: int) -> Button:
@@ -75,8 +75,8 @@ func _chosen() -> String:
 func _refresh() -> void:
 	mark_choice(_tier_buttons, _tier - 1)
 	var cost := _talents.tier_cost(_tier)
-	_cost.text = "%s\n%s" % [tr("ui.monster.tier_level") % cost["min_level"],
-			_essence_line(cost["essences"])]
+	_cost.show_cost("%s\n%s" % [tr("ui.monster.tier_level") % cost["min_level"],
+			_essence_line(cost["essences"])])
 	for button in _option_buttons:
 		_options.remove_child(button)
 		button.queue_free()

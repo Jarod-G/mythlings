@@ -18,9 +18,9 @@ var _level_id := ""
 var _captures := {}  # monster id -> Label
 
 @onready var _title: Label = %Title
-@onready var _info: Label = %Info
+@onready var _info: CostLabel = CostLabel.replace(%Info)
 @onready var _list: VBoxContainer = %Captures
-@onready var _result: Label = %Result
+@onready var _result: CostLabel = CostLabel.replace(%Result)
 @onready var _fight_button: Button = %FightButton
 @onready var _sweep_button: Button = %SweepButton
 @onready var _close_button: Button = %CloseButton
@@ -57,8 +57,8 @@ func show_level(level_id: String, state: PlayerState, day: String) -> void:
 	_title.text = tr("ui.campaign.level") % level["number"]
 	if level["guardian"]:
 		_title.text += " · " + tr("ui.campaign.guardian")
-	_info.text = "%s\n%s" % [tr("ui.campaign.enemy_level") % level["enemy_level"],
-			tr("ui.campaign.rewards") % [level["gold"], level["souls"]]]
+	_info.show_cost("%s\n%s" % [tr("ui.campaign.enemy_level") % level["enemy_level"],
+			tr("ui.campaign.rewards") % [level["gold"], level["souls"]]])
 	_show_captures(level["captures"], state)
 	var team_size := state.get_team().size()
 	var complete := team_size == CombatLogValidator.PLAYER_TEAM_SIZE
@@ -66,8 +66,8 @@ func show_level(level_id: String, state: PlayerState, day: String) -> void:
 	_auto_button.visible = state.get_level_stars(level_id) > 0
 	_auto_button.disabled = not complete
 	_auto_button.button_pressed = false
-	_result.text = "" if complete else (tr("ui.campaign.need_team")
-			% CombatLogValidator.PLAYER_TEAM_SIZE)
+	_result.show_cost("" if complete else (tr("ui.campaign.need_team")
+			% CombatLogValidator.PLAYER_TEAM_SIZE))
 	var left := _campaign.sweeps_left(state, day)
 	_sweep_button.visible = state.get_level_stars(level_id) >= Campaign.STARS_MAX
 	_sweep_button.disabled = left <= 0 or team_size == 0
@@ -83,7 +83,7 @@ func show_rewards(result: Dictionary) -> void:
 			var monster := tr("monster.%s.name" % capture["monster_id"])
 			lines.append(tr("ui.campaign.new_monster") % monster if capture["new"]
 					else tr("ui.campaign.fragments") % [monster, capture["fragments"]])
-	_result.text = "\n".join(lines)
+	_result.show_cost("\n".join(lines))
 
 
 func get_level_id() -> String:
@@ -99,7 +99,7 @@ func get_capture_text(monster_id: String) -> String:
 
 
 func get_result_text() -> String:
-	return _result.text
+	return _result.get_plain()
 
 
 func get_auto_button() -> Button:

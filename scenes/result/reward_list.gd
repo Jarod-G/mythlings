@@ -127,9 +127,12 @@ func get_texts() -> PackedStringArray:
 		if item.has_meta(&"text"):
 			texts.append(item.get_meta(&"text"))
 			continue
-		var labels := item.find_children("*", "Label", true, false).filter(
-				func(label: Label) -> bool: return label.visible and not label.text.is_empty())
-		texts.append(" ".join(labels.map(func(label: Label) -> String: return label.text)))
+		var shown: PackedStringArray = []
+		for node in item.find_children("*", "Control", true, false):
+			var text: String = node.get_plain() if node is CostLabel else node.text if node is Label else ""
+			if node.visible and text != "":
+				shown.append(text)
+		texts.append(" ".join(shown))
 	return texts
 
 
@@ -247,9 +250,15 @@ func _capture_card(entry: Dictionary) -> Control:
 	var definition := _catalog.get_def(entry["monster_id"])
 	_portrait(row, definition.id, CARD_PORTRAIT)
 	var box := _column(row)
-	var headline := _label(box, tr("ui.reward.new") if entry["new"]
-			else tr("ui.reward.duplicate") % entry["fragments"], &"SectionLabel")
-	headline.add_theme_color_override("font_color", UiPalette.GOLD)
+	if entry["new"]:
+		var headline := _label(box, tr("ui.reward.new"), &"SectionLabel")
+		headline.add_theme_color_override("font_color", UiPalette.GOLD)
+	else:
+		var gain := CostLabel.new()
+		gain.add_theme_font_size_override(&"normal_font_size", get_theme_font_size(&"font_size", &"SectionLabel"))
+		gain.add_theme_color_override(&"default_color", UiPalette.GOLD)
+		gain.show_cost(tr("ui.reward.duplicate") % entry["fragments"])
+		box.add_child(gain)
 	_label(box, _name_of(definition.id), &"")
 	var rarity := tr("rarity.%s.name" % definition.rarity)
 	_label(box, rarity if entry["new"]

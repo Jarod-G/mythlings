@@ -61,18 +61,18 @@ func test_shows_level_stars_and_costs() -> void:
 	await _open(11, 1, 340, 1250, 18, 30)
 	assert_true(_screen.visible)
 	assert_eq(_screen.get_level_text(), "Niveau 11 / 30")
-	assert_eq(_screen.get_level_cost_text(), "Âmes : 340 / %d  ·  Or : 1250 / %d"
+	assert_eq(_screen.get_level_cost_text(), "340 / %d · 1250 / %d"
 			% [_leveling.souls_to_next(11), _leveling.gold_to_next(11)])
 	var cost := _upgrades.awakening_cost(2)
 	assert_eq(_screen.get_stars_text(), "Éveil 1 / 5")
-	assert_eq(_screen.get_stars_cost_text(), "Fragments : 18 / %d  ·  Essences Flamme : 30 / %d"
+	assert_eq(_screen.get_stars_cost_text(), "18 / %d · 30 / %d"
 			% [cost["fragments"], cost["essences"]])
 
 
 func test_large_numbers_are_rounded() -> void:
 	await _open(11, 1, 123456, 2500000)
-	assert_string_contains(_screen.get_level_cost_text(), "Âmes : 123.5k / ")
-	assert_string_contains(_screen.get_level_cost_text(), "Or : 2.5M / ")
+	assert_string_contains(_screen.get_level_cost_text(), "123.5k / ")
+	assert_string_contains(_screen.get_level_cost_text(), "2.5M / ")
 
 
 func test_holding_level_up_calls_the_core() -> void:
@@ -205,7 +205,7 @@ func test_holding_awaken_with_shards_shows_and_pays_them() -> void:
 	var need: int = _upgrades.awakening_cost(2)["fragments"]
 	await _open(11, 1, 100000, 100000, need - 8, 500, 10)
 	assert_string_contains(_screen.get_stars_cost_text(),
-			"%d fragments + 8 éclats d'éveil" % (need - 8))
+			"%d + 8" % (need - 8))
 	_screen.get_awaken_button().long_pressed.emit()
 	assert_eq(_state.get_monster("ember_fox")["stars"], 2)
 	assert_eq(_state.get_currency("awakening_shards"), 2)
