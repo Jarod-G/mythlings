@@ -68,7 +68,7 @@ No review is requested from anyone: whichever reviewer runs next picks up every 
 
 1. Reviews every open, non-draft PR with green CI, the other team's first, skipping those the other reviewer commented on after their last commit: acceptance criteria, contracts, determinism, data-driven values, domains, no secrets, and a patch note line for any player-visible change (see Rules).
 2. Approves by default with a real GitHub review (`gh pr review --approve`).
-3. Merges approved PRs (squash, branch deleted), oldest first, dependencies before dependents. A PR that no longer merges cleanly goes back to its author with an `[agent-reviewer] Changes requested` comment asking for a rebase on `main`.
+3. Merges approved PRs (squash, branch deleted), oldest first, dependencies before dependents. A PR that no longer merges cleanly goes back to its author with a `[reviewer-<me>] Changes requested` comment asking for a rebase on `main`.
 4. Answers any open `question:human` issue as `Decision (reviewer, on behalf of the humans):`, adds the line to `docs/DECISIONS.md`, and removes the label. It escalates to the humans, and leaves the label, only for product calls: milestone scope, monetization, changes to the core loop or to the GDD pillars. Humans can override any decision by commenting.
 5. `reviewer-quentin` also checks backlog health each pass: `status:ready` only on stories whose dependencies are all closed, no story without testable acceptance criteria, `docs/EPICS.md` in sync with the issues. It fixes labels directly and reports the rest in the Agent log.
 6. Never waits for CI: a PR whose CI is still running is left for the next pass.

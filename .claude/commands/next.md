@@ -15,7 +15,7 @@ Guidelines:
 
 3. **Inbox**, before any new story:
    - `gh issue list --label question:<you>` → answer in a comment, then remove the label;
-   - `gh pr list --author @me` → fix PRs with red CI, or with a review or `[agent-reviewer]` comment asking for changes (including a rebase on `main`);
+   - `gh pr list --author @me`, then `gh pr view <n> --comments` on **each** one → fix PRs with red CI, or with a review or a `[reviewer-jarod]` / `[reviewer-quentin]` comment (older: `[agent-reviewer]`) asking for changes that your later commits do not address. Apply every requested change, not only the rebase on `main`;
    - set `status:ready` on stories whose dependencies (`Blocked by #…`) have all just been closed.
 
    **WIP limit**: then count your open PRs: `gh pr list --author @me --json number --jq length`. Jarod's dev agent and the reviewer share a login, so on Jarod's PC this counts Jarod's PRs only. If 3 or more of your PRs are still open, start no new story: say so in the Agent log and go to the end (step 9).
