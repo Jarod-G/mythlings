@@ -14,6 +14,8 @@ var state: PlayerState
 func before_each() -> void:
 	loader = DataLoader.new()
 	leveling = Leveling.load_from(loader)
+	leveling.souls_base = 100.0  # pinned: the tests count from this curve, not from the tuned data
+	leveling.gold_base = 20.0
 	var parsed: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(EXAMPLE_PATH))
 	parsed["currencies"]["souls"] = 340  # the pool the tests below count from
 	state = PlayerState.from_dict(parsed)
