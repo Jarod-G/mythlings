@@ -32,6 +32,11 @@ const AUTO_SECONDS := 3
 var _banner := ResultBanner.new()
 var _rewards := RewardList.new()
 var _guide_slot := Control.new()
+var _reveal := CaptureReveal.new()
+## The capture entries of this fight, revealed one by one before the summary.
+var _captures: Array = []
+## True once this fight's reveal played: "Revoir" does not play it again.
+var _revealed := false
 var _auto_box := VBoxContainer.new()
 var _auto_count := Label.new()
 var _auto_next := Label.new()
@@ -66,6 +71,8 @@ func _ready() -> void:
 	_next_button.pressed.connect(func() -> void: next_requested.emit())
 	_offer_next("")
 	_build_auto(layout)
+	add_child(_reveal)
+	_reveal.finished.connect(_on_reveal_finished)
 
 
 ## For a won campaign level (E5-10): leaving leads to the map, and `next_label`, unless empty, is
@@ -178,6 +185,14 @@ func _on_auto_stop() -> void:
 	auto_stopped.emit()
 
 
+func get_reveal() -> CaptureReveal:
+	return _reveal
+
+
+func _on_reveal_finished() -> void:
+	_rewards.play()
+
+
 ## Shows the outcome of `end_event`, the last event of a C1 log.
 func show_result(end_event: Dictionary) -> void:
 	var winner: String = end_event.get("winner", "")
@@ -186,7 +201,10 @@ func show_result(end_event: Dictionary) -> void:
 		_hint.visible = _has_rewards and _rewards.get_texts().is_empty() and winner == "enemy"
 		show()
 		_banner.pop()
-		_rewards.play()
+		# A new monster comes first, on its own; the gains play once "Suivant" was pressed.
+		if _revealed or not _reveal.play(_captures):
+			_rewards.play()
+		_revealed = true
 		if _auto_going:
 			_auto_left = AUTO_SECONDS
 			_show_countdown()
@@ -224,6 +242,8 @@ func get_continue_button() -> Button:
 ## replay speed they follow.
 func set_rewards(entries: Array) -> void:
 	_has_rewards = true
+	_revealed = false
+	_captures = entries.filter(func(entry: Dictionary) -> bool: return entry["kind"] == "capture")
 	_rewards.show_entries(entries)
 
 

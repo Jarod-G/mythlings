@@ -12,6 +12,7 @@ const SFX := {
 	&"ko": "res://assets/audio/sfx/ko.ogg",
 	&"victory": "res://assets/audio/sfx/victory.ogg",
 	&"defeat": "res://assets/audio/sfx/defeat.ogg",
+	&"capture": "res://assets/audio/sfx/capture.wav",
 }
 
 const MUSIC := {

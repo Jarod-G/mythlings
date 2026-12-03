@@ -270,6 +270,7 @@ notes.book,"Le Livre du Conteur explique le jeu page par page, depuis l'accueil.
 notes.boss_screens,Les écrans de l'Écho et du Titan présentent chaque boss en grand.
 notes.campaign_map,"La carte de la campagne serpente à travers chaque région, avec le niveau à jouer en vue."
 notes.capture_clarity,Les chances de capture et le Fil du Destin sont clairs avant chaque combat.
+notes.capture_reveal,Une nouvelle capture s'offre un petit moment : silhouette, éclat, cri et nom du monstre.
 notes.element_chart,"Les forces et faiblesses des éléments se lisent sur deux triangles, dans le Livre et la page des monstres."
 notes.element_style,Chaque élément a son décor dans le Grimoire et sur la page des monstres.
 notes.intro_video,Une introduction animée raconte le début de l'histoire. Revoyez-la dans le Livre du Conteur.
@@ -577,6 +578,7 @@ ui.result.map,Carte
 ui.result.next_floor,Étage suivant : %d
 ui.result.next_level,Niveau suivant : %d
 ui.result.edit_team,Équipe
+ui.reveal.next,Suivant
 ui.reward.best,Record %s
 ui.reward.defeat_hint,"Montez le niveau de votre équipe, puis réessayez."
 ui.reward.duplicate,+%d fragments
