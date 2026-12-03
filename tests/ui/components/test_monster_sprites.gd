@@ -166,3 +166,16 @@ func test_a_portrait_is_centred_both_ways() -> void:
 	assert_lte(absi(rect.position.x - (48 - rect.end.x)), 1, "centred across")
 	assert_lte(absi(rect.position.y - (48 - rect.end.y)), 1, "centred down")
 	assert_null(MonsterSprites.portrait_texture("does_not_exist"))
+
+
+## E10-54: in a fight the body is as wide as the bars, and the monster stands over their middle.
+func test_in_a_fight_the_sprite_is_centred_over_the_bars() -> void:
+	var view := CombatUnitView.new()
+	add_child_autofree(view)
+	view.show_unit("p0", {"monster_id": "ember_fox", "hp": 10, "max_hp": 10, "energy": 0,
+			"max_energy": 100, "shield": 0, "statuses": [], "alive": true}, "flame")
+	await wait_process_frames(3)
+	var body: Control = view.placeholder.get_node("Body")
+	var bar: Control = view.placeholder.get_node("HpBar")
+	assert_eq(body.size.x, CombatUnitView.BAR_WIDTH)
+	assert_eq(view.placeholder.get_node("Body/Sprite").position.x, bar.size.x / 2.0)
