@@ -26,6 +26,7 @@ func _attach(node: Node) -> void:
 	node.set_meta(&"motion_attached", true)
 	if node is BaseButton:
 		var button: BaseButton = node
+		_let_drags_scroll(button)
 		button.button_down.connect(Motion.press.bind(button))
 		button.button_up.connect(Motion.release.bind(button))
 		button.pressed.connect(_hop_monsters.bind(button))
@@ -47,3 +48,16 @@ func _on_shown(control: Control, move: Callable) -> void:
 func _hop_monsters(button: BaseButton) -> void:
 	for portrait: MonsterPortrait in button.find_children("*", "MonsterPortrait", true, false):
 		portrait.hop()
+
+
+## A card in a scrolling list lets a drag through to the list (E10-58): its press is cancelled once
+## the list starts to scroll, a tap still presses it. Done here for every button, not per screen.
+func _let_drags_scroll(button: BaseButton) -> void:
+	if button.mouse_filter != Control.MOUSE_FILTER_STOP:
+		return
+	var parent := button.get_parent()
+	while parent:
+		if parent is ScrollContainer:
+			button.mouse_filter = Control.MOUSE_FILTER_PASS
+			return
+		parent = parent.get_parent()
