@@ -375,7 +375,6 @@ func show_tab(tab: String) -> void:
 		_team.hide()
 	if tab == "grimoire":
 		_open_grimoire()
-		_seen_monsters = player.get_monster_ids()
 	elif _grimoire:
 		_grimoire.hide()
 	_nav.set_current(nav_tab)
@@ -1181,9 +1180,11 @@ func _refresh_badges() -> void:
 			func(id: String) -> bool:
 				return not id in _seen_monsters \
 						or _insight.is_upgradable(player, id, _level_cap())))
-	_nav.set_badge("events",
+	# The same condition as the fight buttons: an attempt left and a complete team.
+	var complete := player.get_team().size() == CombatLogValidator.PLAYER_TEAM_SIZE
+	_nav.set_badge("events", complete and (
 			(_echo.is_open(player) and _echo.attempts_left(player, day) > 0)
-			or (_titan.is_open(player) and _titan.attempts_left(player, day) > 0))
+			or (_titan.is_open(player) and _titan.attempts_left(player, day) > 0)))
 
 
 ## The level cap of the week the server gave, 0 if unknown.
@@ -1221,6 +1222,12 @@ func _open_grimoire() -> void:
 		_grimoire.setup(DataLoader.new())
 		_grimoire.book_requested.connect(show_book)
 		_grimoire.sheet_closed.connect(_refresh_badges)
+		# A new monster keeps its "!" on its card, and the tab's, until its sheet was opened once.
+		_grimoire.is_new = func(id: String) -> bool: return not id in _seen_monsters
+		_grimoire.sheet_shown.connect(func(id: String) -> void:
+			# Only a monster the player owns: the sheet of one not captured yet marks nothing.
+			if player.owns(id) and not id in _seen_monsters:
+				_seen_monsters.append(id))
 		_audio.attach_buttons(_grimoire)
 	_grimoire.show_state(player)
 	_grimoire.show()

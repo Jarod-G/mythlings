@@ -20,6 +20,12 @@ func _open(rank := 10, chapters := 1) -> void:
 		_main.get_parent().free()
 	var data := PlayerState.new_game(NOW).to_dict()
 	data["storyteller"]["rank"] = rank
+	# A complete team: the Événements "!" needs one, like the fight buttons (E10-62).
+	for i in 5:
+		var id: String = ["ember_fox", "tide_sprite", "granite_ram", "lantern_wisp", "storm_hare"][i]
+		data["monsters"][id] = {"level": 30, "stars": 0, "relics": [null, null],
+				"talents": [null, null, null], "obtained_at": NOW}
+		data["team"].append({"monster_id": id, "row": floori(i / 3.0), "col": i % 3})
 	if chapters > 0:
 		data["campaign"]["stars"]["dunes_20"] = 1
 	_main = load(MAIN).instantiate()
@@ -185,3 +191,13 @@ func test_adventure_is_exactly_in_the_middle() -> void:
 			_main.get_global_rect().get_center().x, 0.5)
 	for tab: String in ["team", "grimoire", "events", "shop"]:
 		assert_almost_eq(nav.get_tab_button(tab).size.x, nav.get_tab_button("team").size.x, 1.0, tab)
+
+
+func test_the_tab_has_no_badge_without_a_complete_team() -> void:
+	await _open(1, 1)
+	assert_true(_main.get_nav_bar().has_badge("events"))
+	var data: Dictionary = _main.player.to_dict()
+	data["team"] = data["team"].slice(0, 4)
+	_main.player = PlayerState.from_dict(data)
+	_main.show_home()
+	assert_false(_main.get_nav_bar().has_badge("events"), "same condition as the fight buttons")

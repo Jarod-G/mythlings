@@ -8,6 +8,8 @@ extends Control
 signal book_requested(chapter: String)
 ## The sheet closed: what the player upgraded may change the badges of the bar.
 signal sheet_closed
+## A monster's sheet was shown: its card no longer carries the "new" mark.
+signal sheet_shown(monster_id: String)
 
 
 const COLUMNS := 4
@@ -23,6 +25,8 @@ const PORTRAIT_SIZE := Vector2(48, 48)
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
 ## Passed to the monster screen, see `MonsterScreen.cap_source`.
 var cap_source: Callable = func() -> int: return 0
+## True for a monster the player captured and has not opened the sheet of yet: a "!" on its card (E10-62).
+var is_new: Callable = func(_id: String) -> bool: return false
 
 var _catalog: MonsterCatalog
 var _state: PlayerState
@@ -136,7 +140,8 @@ func show_state(state: PlayerState) -> void:
 ## Marks the cards of the monsters that can be upgraded, by the rule of the team screen.
 func _refresh_badges() -> void:
 	for id: String in _cells:
-		_cells[id].get_meta(&"badge").visible = _insight.is_upgradable(_state, id, cap_source.call())
+		_cells[id].get_meta(&"badge").visible = _state.owns(id) and (is_new.call(id)
+				or _insight.is_upgradable(_state, id, cap_source.call()))
 
 
 ## The name under the portrait ("???" while unknown) and, for a met monster, where to capture it.
@@ -173,6 +178,7 @@ func open_sheet(monster_id: String, sequence: Array = []) -> void:
 
 
 func _show_sheet(monster_id: String) -> void:
+	sheet_shown.emit(monster_id)
 	var at := _sequence.find(monster_id)
 	_sheet.set_neighbours(at > 0, at >= 0 and at < _sequence.size() - 1)
 	_sheet.show_monster(_catalog.get_def(monster_id), _state)
