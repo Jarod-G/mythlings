@@ -39,7 +39,14 @@ func _ready() -> void:
 	_badge.use_parent_material = true
 	_sprite.use_parent_material = true
 	_sprite.animation_finished.connect(_on_animation_finished)
+	$Body.resized.connect(_centre_sprite)
+	_centre_sprite()
 	_refresh_sprite()
+
+
+## The sprite stands in the middle of its body, which a fight stretches to the bar width.
+func _centre_sprite() -> void:
+	_sprite.position.x = $Body.size.x / 2.0
 
 
 func set_hp(hp: int, max_hp: int) -> void:
