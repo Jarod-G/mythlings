@@ -66,11 +66,14 @@ func test_the_shipped_notes_welcome_the_player_and_are_all_translated() -> void:
 	var loader := DataLoader.new()
 	var notes := PatchNotes.load_from(loader)
 	assert_eq(loader.errors.size(), 0)
-	var latest := notes.unread("", "")
-	assert_eq(latest.size(), 1, "a new player reads the latest update only")
-	var first: Dictionary = latest[0]["notes"][0]
+	assert_eq(notes.unread("", "").size(), 1, "a new player reads the latest update only")
+	# E10-66: the welcome is the oldest message, on a date of its own.
+	var oldest: Dictionary = notes.messages("")[-1]
+	assert_eq(oldest["count"], 1)
+	var first: Dictionary = oldest["notes"][0]
 	assert_eq(first["kind"], "new")
 	assert_eq(first["text_key"], "notes.welcome")
+	assert_lt(oldest["date"], "2026-12-01")
 	assert_string_starts_with(tr("notes.welcome"), "Bienvenue")
 	for group in notes.unread("0000-00-00", ""):
 		for note: Dictionary in group["notes"]:

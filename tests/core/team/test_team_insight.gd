@@ -39,6 +39,24 @@ func test_a_payable_star_marks_it_too() -> void:
 	assert_true(_insight.is_upgradable(state, "ember_fox"))
 
 
+## E10-62: which action is payable, not just whether one is.
+func test_the_available_actions_are_named() -> void:
+	var rich := _state(10000, 10000)
+	assert_eq(_insight.available_actions(rich, "ember_fox"), PackedStringArray(["level"]))
+	assert_eq(_insight.available_actions(_state(), "ember_fox"), PackedStringArray())
+	assert_eq(_insight.available_actions(rich, "tide_sprite"), PackedStringArray(), "not owned")
+	var stars := _state()
+	stars.add_fragments("ember_fox", 100, NOW)
+	stars.add_essence("flame", 100, NOW)
+	assert_eq(_insight.available_actions(stars, "ember_fox"), PackedStringArray(["awaken"]))
+	var both := _state(10000, 10000)
+	both.add_fragments("ember_fox", 100, NOW)
+	both.add_essence("flame", 100, NOW)
+	var actions := _insight.available_actions(both, "ember_fox")
+	assert_true("level" in actions and "awaken" in actions, str(actions))
+	assert_eq(_insight.is_upgradable(both, "ember_fox"), not actions.is_empty())
+
+
 func test_stats_are_the_current_ones() -> void:
 	var data := _state().to_dict()
 	var base := _insight.stats(PlayerState.from_dict(data), "ember_fox")

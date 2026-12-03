@@ -29,6 +29,7 @@ func _ready() -> void:
 	_claim_all_button.custom_minimum_size = Vector2(0, 56)
 	_claim_all_button.theme_type_variation = &"PrimaryButton"
 	_claim_all_button.pressed.connect(_claim_all)
+	Badge.attach_alert(_claim_all_button).show()
 	for control: Control in [_summary, _claim_all_button]:
 		_title.get_parent().add_child(control)
 	ScreenTemplate.apply(_title.get_parent(), _title, %BackButton)
@@ -75,6 +76,11 @@ func get_xp_label(id: String) -> CostLabel:
 
 func get_claim_button(id: String) -> Button:
 	return _rows[id]["button"]
+
+
+## True when the claim button of quest `id` shows its "!".
+func has_claim_badge(id: String) -> bool:
+	return _rows[id]["button"].get_meta(&"alert").visible
 
 
 func get_claim_all_button() -> Button:
@@ -135,6 +141,10 @@ func _show_quests() -> void:
 		button.disabled = entry["claimed"] or entry["progress"] < data["goal"]
 		if not button.disabled:
 			button.theme_type_variation = &"PrimaryButton"
+		# The "!" of the Quêtes entry ends here: on the button that claims.
+		var alert := Badge.attach_alert(button)
+		alert.visible = not button.disabled
+		button.set_meta(&"alert", alert)
 		button.pressed.connect(_claim.bind(id))
 		row.add_child(button)
 		_rows[id] = {"label": label, "rewards": rewards, "button": button}

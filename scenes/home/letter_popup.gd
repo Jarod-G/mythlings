@@ -98,7 +98,7 @@ func _show_list() -> void:
 		row.pressed.connect(open_message.bind(date))
 		_body.add_child(row)
 		_rows[date] = row
-		var dot := _unread_dot(row)
+		var dot := Badge.attach_alert(row)
 		dot.visible = date in _unread
 		row.set_meta(&"dot", dot)
 	_scroll.scroll_vertical = 0
@@ -130,19 +130,6 @@ func open_message(date: String) -> void:
 			_lines.append(line)
 	_scroll.scroll_vertical = 0
 	message_opened.emit(date)
-
-
-## The red "!" in the top-right corner of a row, like the other alert badges.
-func _unread_dot(row: Control) -> Badge:
-	var badge := Badge.new()
-	badge.show_alert()
-	badge.hide()
-	badge.set_anchors_preset(PRESET_TOP_RIGHT)
-	badge.offset_left = -28.0
-	badge.offset_right = -4.0
-	badge.offset_top = 4.0
-	row.add_child(badge)
-	return badge
 
 
 func _clear() -> void:
@@ -184,7 +171,8 @@ func long_date(date: String) -> String:
 	var parts := date.split("-")
 	if parts.size() != 3 or not parts[1].is_valid_int() or not int(parts[1]) in range(1, 13):
 		return date
-	return "%d %s" % [int(parts[2]), tr("ui.letter.month.%d" % int(parts[1]))]
+	var day := int(parts[2])
+	return "%s %s" % [tr("ui.letter.first") if day == 1 else str(day), tr("ui.letter.month.%d" % int(parts[1]))]
 
 
 func _count_text(count: int) -> String:

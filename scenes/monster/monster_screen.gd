@@ -20,6 +20,8 @@ var _level_growth := 0.0
 var _glossary := GlossaryRow.new()
 var _insight: TeamInsight
 var _gain := Label.new()
+## The "!" on the button of each action that can be paid now, by `TeamInsight.available_actions`.
+var _action_badges := {}
 var _level_text := ""
 var _stars_text := ""
 ## Souls owned over the Souls the next level needs; gold when it is ready.
@@ -63,6 +65,9 @@ func _ready() -> void:
 	_progress_bar.custom_minimum_size = Vector2(0, 8)
 	_progress_bar.theme_type_variation = &"EnergyBar"
 	_level_cost.add_sibling(_progress_bar)
+	_action_badges["level"] = Badge.attach_alert(_level_button)
+	_action_badges["awaken"] = Badge.attach_alert(_awaken_button)
+	_action_badges["talent"] = Badge.attach_alert(_talents_button)
 	_hold_to_confirm(_awaken_button, awaken)
 	_relics_button.pressed.connect(open_panel.bind(_relics))
 	_talents_button.pressed.connect(open_panel.bind(_talent_panel))
@@ -226,6 +231,7 @@ func _refresh() -> void:
 	_show_stats(owned)
 	_show_level(owned)
 	_show_awakening(owned)
+	_show_action_badges()
 	if _embedded:
 		_message.visible = _message.text != ""
 		_level_cost.show_cost(_level_text.replace("\n", "  ·  "))
@@ -233,6 +239,17 @@ func _refresh() -> void:
 	else:
 		_level_cost.show_cost(_level_text)
 		_stars_cost.show_cost(_stars_text)
+
+
+func _show_action_badges() -> void:
+	var actions := _insight.available_actions(_state, _definition.id, cap_source.call())
+	for action: String in _action_badges:
+		_action_badges[action].visible = action in actions
+
+
+## True when the button of `action` ("level", "awaken", "talent") shows its "!".
+func has_action_badge(action: String) -> bool:
+	return _action_badges[action].visible
 
 
 func _show_stats(owned: Dictionary) -> void:

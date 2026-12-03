@@ -22,7 +22,8 @@ func _titles() -> Array[String]:
 	var titles: Array[String] = []
 	for message in _notes.messages("2026-12-31"):
 		var parts: PackedStringArray = message["date"].split("-")
-		titles.append("Nouveautés du %d %s" % [int(parts[2]), MONTHS[int(parts[1]) - 1]])
+		var day := "1er" if int(parts[2]) == 1 else str(int(parts[2]))
+		titles.append("Nouveautés du %s %s" % [day, MONTHS[int(parts[1]) - 1]])
 	return titles
 
 
@@ -112,7 +113,8 @@ func test_a_new_player_has_only_the_latest_to_read_and_the_history_stays_read() 
 func test_the_titles_use_the_french_months() -> void:
 	await _open("2026-11-01")
 	assert_eq(_main.get_letter().long_date("2026-12-03"), "3 décembre")
-	assert_eq(_main.get_letter().long_date("2026-02-01"), "1 février")
+	assert_eq(_main.get_letter().long_date("2026-02-01"), "1er février")
+	assert_eq(_main.get_letter().long_date("2026-02-11"), "11 février")
 	assert_eq(_main.get_letter().long_date("nonsense"), "nonsense")
 
 
@@ -154,3 +156,12 @@ func test_it_fits_the_screen_and_scrolls() -> void:
 	var button: Rect2 = _main.get_home().get_letter_button().get_global_rect()
 	assert_gte(button.size.x, 48.0)
 	assert_true(area.encloses(button))
+
+
+func test_the_welcome_is_the_oldest_message_on_its_own() -> void:
+	await _open("2026-11-01")
+	var titles: Array[String] = _main.get_letter().get_message_titles()
+	var oldest: Dictionary = _notes.messages("2026-12-31")[-1]
+	assert_eq(oldest["notes"][0]["text_key"], "notes.welcome")
+	assert_eq(titles[-1], _titles()[-1])
+	assert_true(titles[-1].begins_with("Nouveautés du 30 novembre"), titles[-1])

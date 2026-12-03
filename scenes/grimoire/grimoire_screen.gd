@@ -76,6 +76,7 @@ func _ready() -> void:
 	_status_filter.add_item(tr("ui.grimoire.filter.all_states"))
 	for status in Grimoire.STATUSES:
 		_status_filter.add_item(tr("ui.grimoire.filter.%s" % status))
+	_sheet.cap_source = func() -> int: return cap_source.call()
 	_sheet.upgrade_requested.connect(open_upgrade)
 	# Closing the sheet with its button closes the progression screen too.
 	_sheet.hidden.connect(func() -> void: _upgrade.hide())
@@ -251,12 +252,12 @@ func is_sheet_open() -> bool:
 	return _sheet.visible
 
 
-func get_sheet() -> MonsterSheet:
-	return _sheet
-
-
 func get_upgrade_screen() -> MonsterScreen:
 	return _upgrade
+
+
+func get_sheet() -> MonsterSheet:
+	return _sheet
 
 
 func get_cell(monster_id: String) -> Button:

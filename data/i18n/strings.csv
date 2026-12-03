@@ -481,6 +481,7 @@ ui.letter.back,Retour
 ui.letter.close,Fermer
 ui.letter.count,%d changements
 ui.letter.count_one,1 changement
+ui.letter.first,1er
 ui.letter.kind.fixed,Corrigé
 ui.letter.kind.improved,Amélioré
 ui.letter.kind.new,Nouveau
