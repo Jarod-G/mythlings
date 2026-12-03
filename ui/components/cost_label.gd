@@ -1,7 +1,7 @@
 class_name CostLabel
 extends RichTextLabel
 ## Text with currency icons inline (E10-51): `{gold}`, `{souls}`, `{scales}`, `{fragments}`,
-## `{essences}`, `{mist_shards}`, `{awakening_shards}` become the 16 px icon of that currency and
+## `{essences}`, `{mist_shards}`, `{awakening_shards}`, `{xp}` (Storyteller XP) become the 16 px icon of that currency and
 ## `{element:flame}` the element's icon, so a cost reads "🪙 120" and never "120 or". The words
 ## stay in the glossary. Display only.
 
@@ -66,7 +66,7 @@ static func iconize(text: String) -> String:
 	for match in _token.search_all(text):
 		var id := match.get_string(2)
 		var path := ElementBadge.ICON_PATH % id if match.get_string(1) != "" \
-				else UiIcons.PATH % ["currency_" + id, 16]
+				else UiIcons.PATH % ["xp_storyteller" if id == "xp" else "currency_" + id, 16]
 		result += text.substr(from, match.get_start() - from)
 		result += "[img=%dx%d]%s[/img]" % [ICON_SIZE, ICON_SIZE, path] \
 				if ResourceLoader.exists(path) else match.get_string()

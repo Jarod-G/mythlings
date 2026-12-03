@@ -398,9 +398,9 @@ ui.combat.status.taunt,Provocation
 ui.dailies.claim,Récupérer
 ui.dailies.claimed,Récupéré
 ui.dailies.claim_all,Tout récupérer
-ui.dailies.claimed_all,Récupéré : {scales} %d · {awakening_shards} %d · %d XP de Conteur
+ui.dailies.claimed_all,Récupéré : {scales} %d · {awakening_shards} %d · {xp} %d
 ui.dailies.progress,%d / %d
-ui.dailies.xp,%d XP
+ui.dailies.xp,{xp} %d
 ui.events.reset_days,Nouveau dans %d j %d h
 ui.events.reset_hours,Nouveau dans %d h %02d min
 ui.events.soon,Bientôt
