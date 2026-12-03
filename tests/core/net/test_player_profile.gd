@@ -5,6 +5,8 @@ const DIR := "user://test_profile"
 const PATH := DIR + "/profile.json"
 const NOW := 1796083200
 const URL := "http://server.test"
+const PSEUDO_CHECK := "new row for relation \"players\" violates check constraint \"players_pseudo_check\""
+const AVATAR_CHECK := "new row for relation \"players\" violates check constraint \"players_avatar_check\""
 
 var _online := true
 var _sent: Array[Dictionary] = []
@@ -100,7 +102,7 @@ func test_a_refused_name_goes_back_to_the_last_accepted_one() -> void:
 	profile.rename("Lune")
 	await profile.send()
 	profile.rename("Soleil")
-	_replies = [{"status": 400, "body": "{\"code\": \"23514\"}"}]
+	_replies = [{"status": 400, "body": JSON.stringify({"code": "23514", "message": PSEUDO_CHECK})}]
 	watch_signals(profile)
 	assert_false(await profile.send())
 	assert_signal_emitted(profile, "refused")
@@ -112,7 +114,7 @@ func test_a_refused_name_goes_back_to_the_last_accepted_one() -> void:
 func test_a_first_name_refused_gives_a_default_one() -> void:
 	var profile := _profile()
 	profile.rename("Lune")
-	_replies = [{"status": 400, "body": "{\"code\": \"23514\"}"}]
+	_replies = [{"status": 400, "body": JSON.stringify({"code": "23514", "message": PSEUDO_CHECK})}]
 	await profile.send()
 	assert_string_starts_with(profile.pseudo(), "Conteur-")
 	await profile.send()
@@ -158,3 +160,68 @@ func test_a_file_without_avatar_keeps_its_name() -> void:
 	var profile := _profile(false)
 	assert_eq(profile.pseudo(), "Lune")
 	assert_eq(profile.avatar(), 0)
+
+
+func _refusal(message: String) -> Dictionary:
+	return {"status": 400, "body": JSON.stringify({"code": "23514", "message": message})}
+
+
+## E6-30: an avatar refusal (the server does not know the index yet) is not a name refusal.
+func test_a_refused_avatar_keeps_the_name_and_goes_back_without_a_popup() -> void:
+	var profile := _profile()
+	profile.rename("Lune")
+	await profile.send()
+	assert_true(profile.choose_avatar(5))
+	_replies = [_refusal(AVATAR_CHECK)]
+	watch_signals(profile)
+	await profile.send()
+	assert_signal_not_emitted(profile, "refused")
+	assert_eq(profile.pseudo(), "Lune")
+	assert_eq(profile.avatar(), 0, "back to the last avatar the server took")
+	assert_true(await profile.send(), "nothing left to send")
+	assert_eq(_sent.size(), 2)
+
+
+func test_a_refused_avatar_with_a_name_still_pending_sends_the_name_next() -> void:
+	var profile := _profile()
+	profile.rename("Lune")
+	profile.choose_avatar(5)
+	_replies = [_refusal(AVATAR_CHECK)]
+	await profile.send()
+	assert_eq(profile.pseudo(), "Lune", "the name is kept")
+	assert_true(await profile.send())
+	assert_eq(JSON.parse_string(_sent[-1]["body"]), {"pseudo": "Lune", "avatar": 0.0})
+
+
+func test_the_blocklist_trigger_is_a_name_refusal() -> void:
+	var profile := _profile()
+	profile.rename("Lune")
+	await profile.send()
+	profile.rename("Soleil")
+	_replies = [_refusal("pseudo not allowed")]
+	watch_signals(profile)
+	await profile.send()
+	assert_signal_emitted(profile, "refused")
+	assert_eq(profile.pseudo(), "Lune")
+
+
+func test_another_check_violation_is_neither_and_keeps_the_name_pending() -> void:
+	var profile := _profile()
+	profile.rename("Lune")
+	_replies = [_refusal("some other check")]
+	watch_signals(profile)
+	assert_false(await profile.send())
+	assert_signal_not_emitted(profile, "refused")
+	assert_eq(profile.pseudo(), "Lune")
+
+
+func test_the_popup_never_reopens_for_the_same_refused_name_in_a_session() -> void:
+	var profile := _profile()
+	profile.rename("Lune")
+	await profile.send()
+	watch_signals(profile)
+	for i in 3:
+		profile.rename("Soleil")
+		_replies = [_refusal(PSEUDO_CHECK)]
+		await profile.send()
+	assert_signal_emit_count(profile, "refused", 1)
