@@ -52,8 +52,34 @@ func level_gain(state: PlayerState, monster_id: String) -> Dictionary:
 
 
 
-## True when a level, a star or a new talent can be paid now, under the level cap the server gave
-## (`server_cap`, 0 if unknown). Relics are left out: gold alone would mark almost everyone.
+## Which of "level", "awaken" and "talent" can be paid now (E10-62), under the level cap the server
+## gave (`server_cap`, 0 if unknown). Relics are left out: gold alone would mark almost everyone.
+## Tried on one copy of the state: a refused change leaves it as it was; after an accepted one the copy
+## is made again, so that what one action costs does not hide the others.
+func available_actions(state: PlayerState, monster_id: String, server_cap := 0) -> PackedStringArray:
+	var actions := PackedStringArray()
+	if not state.owns(monster_id):
+		return actions
+	var definition := _catalog.get_def(monster_id)
+	var cap := _leveling.effective_cap(server_cap)
+	var copy := PlayerState.from_dict(state.to_dict())
+	var now := copy.get_updated_at()
+	if copy.level_up(monster_id, _leveling, cap, now).is_empty():
+		actions.append("level")
+		copy = PlayerState.from_dict(state.to_dict())
+	if copy.awaken(definition, _upgrades, now).is_empty():
+		actions.append("awaken")
+		copy = PlayerState.from_dict(state.to_dict())
+	var tier: int = state.get_monster(monster_id)["talents"].find(null) + 1
+	if tier > 0:
+		var options := _talents.options(definition.role, tier)
+		if not options.is_empty() \
+				and copy.choose_talent(definition, tier, options[0], _talents, now).is_empty():
+			actions.append("talent")
+	return actions
+
+
+## True when a level, a star or a new talent can be paid now: stops at the first one that can.
 func is_upgradable(state: PlayerState, monster_id: String, server_cap := 0) -> bool:
 	if not state.owns(monster_id):
 		return false

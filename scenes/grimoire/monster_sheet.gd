@@ -38,7 +38,11 @@ var _skill_cards: Array[SkillCard] = []
 var _monster_id := ""
 var _owned := false
 var _upgrades := VBoxContainer.new()
+## The level cap the server gave, 0 if unknown (see `MonsterScreen.cap_source`).
+var cap_source: Callable = func() -> int: return 0
 var _tab := TABS[0]
+## The "!" of the Stats tab, which holds the upgrade buttons: shown when one of them has one.
+var _stats_badge: Badge
 var _drag_from := NAN
 var _tab_buttons := {}  # tab -> Button
 var _pages := {}  # tab -> VBoxContainer
@@ -116,6 +120,7 @@ func show_monster(definition: MonsterDef, state: PlayerState) -> void:
 	for section in OWNED_ONLY:
 		_sections[section].visible = owned
 	_tab_buttons["skills"].visible = owned
+	_stats_badge.visible = owned and not _insight.available_actions(state, id, cap_source.call()).is_empty()
 	_upgrades.visible = owned
 	for stat in STATS:
 		_stat_cells[stat].visible = owned
@@ -161,6 +166,11 @@ func get_monster_id() -> String:
 
 func get_tab() -> String:
 	return _tab
+
+
+## True when the Stats tab shows a "!": an action of its buttons can be paid.
+func has_stats_badge() -> bool:
+	return _stats_badge.visible
 
 
 func get_tab_button(tab: String) -> Button:
@@ -355,6 +365,8 @@ func _build_tabs(layout: VBoxContainer) -> void:
 			show_tab(tab))
 		bar.add_child(button)
 		_tab_buttons[tab] = button
+		if tab == "stats":
+			_stats_badge = Badge.attach_alert(button)
 		var page := VBoxContainer.new()
 		page.add_theme_constant_override(&"separation", 8)
 		page.hide()
