@@ -213,3 +213,31 @@ func test_a_real_tap_elsewhere_is_taken_by_the_guide() -> void:
 	await _tap(_main.get_home().get_quests_button().get_global_rect().get_center())
 	assert_false(_main.get_home().is_settings_open())
 	assert_false(_main.get_home().get_quests_button().button_pressed)
+
+
+## E10-64 with E12-10: the forced placement step leaves Auto, the cells, the panel and Retour reachable.
+func test_the_forced_placement_step_takes_real_taps_on_auto_the_panel_and_retour() -> void:
+	await _expect("first_session", _main.get_play_button())
+	_main.get_play_button().pressed.emit()
+	await wait_process_frames(2)
+	var map: CampaignScreen = _main.get_campaign()
+	map.get_current_cell().pressed.emit()
+	map.get_level_panel().get_fight_button().pressed.emit()
+	await wait_process_frames(2)
+	_main.get_dialogue().skip()
+	var placement: PlacementScreen = _main.get_placement()
+	await _expect("first_placement")
+	assert_true(_guide.is_blocking())
+	# Auto, a cell, an order of the panel, then Retour: all by real taps.
+	await _tap(placement.get_auto_button().get_global_rect().get_center())
+	assert_true(placement.board.is_complete(), "Auto answered a real tap")
+	await _tap(placement.get_cell(0, 0).get_global_rect().get_center())
+	await wait_process_frames(2)
+	assert_true(placement.get_order_panel().visible, "the panel opened")
+	assert_eq(placement.get_selected(), placement.board.monster_at(0, 0))
+	await _tap(placement.get_order_panel().get_button("weakest").get_global_rect().get_center())
+	assert_eq(placement.board.order_of(placement.get_selected(), "target"), "weakest")
+	await wait_process_frames(2)
+	await _tap(placement.get_back_button().get_global_rect().get_center())
+	await wait_process_frames(2)
+	assert_false(placement.visible, "Retour answered a real tap")

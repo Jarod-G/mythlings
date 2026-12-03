@@ -609,7 +609,7 @@ func go_back() -> void:
 		if not _fight.back():
 			_edit_team()
 	elif _placement and _placement.visible:
-		if _placement.get_selected() >= 0:
+		if _placement.get_selected() >= 0 or _placement.is_picking():
 			_placement.deselect()
 		else:
 			_leave_placement()
@@ -1401,7 +1401,19 @@ func _open_placement(roster: Array[Dictionary], keep: bool,
 		_placement.team_confirmed.connect(_on_team_confirmed)
 		_placement.back_requested.connect(_leave_placement)
 	if not keep:
-		_placement.setup(roster, FightScreen.load_elements(), exhausted)
+		# The owned monsters outside the roster fill the "+" cells, and Auto ranks them by power.
+		var in_roster := PackedStringArray(roster.map(
+				func(unit: Dictionary) -> String: return unit.get("monster_id", "")))
+		var others: Array[Dictionary] = []
+		var powers := {}
+		var stats := {}
+		for id in player.get_monster_ids():
+			powers[id] = _insight.power(player, id)
+			var combat := _insight.stats(player, id)
+			stats[id] = {"hp": combat.hp, "atk": combat.atk, "def": combat.def, "spd": combat.spd}
+			if not id in in_roster:
+				others.append({"monster_id": id, "level": player.get_monster(id)["level"]})
+		_placement.setup(roster, FightScreen.load_elements(), exhausted, others, powers, stats)
 	_audio.attach_buttons(_placement)
 	_hide_tabs()
 	if _boss:
