@@ -431,6 +431,7 @@ ui.home.book,Livre
 ui.home.play,Jouer
 ui.home.settings,Réglages
 ui.home.close,Fermer
+ui.home.letter,Nouveautés
 ui.home.next_level,%s · Niv. %d
 ui.home.quests,Quêtes
 ui.home.rank,Rang %d
@@ -455,6 +456,11 @@ ui.leaderboard.offline,Hors ligne
 ui.leaderboard.just_now,Mis à jour à l'instant
 ui.leaderboard.minutes_ago,Mis à jour il y a %d min
 ui.leaderboard.hours_ago,Mis à jour il y a %d h
+ui.letter.close,Fermer
+ui.letter.kind.fixed,Corrigé
+ui.letter.kind.improved,Amélioré
+ui.letter.kind.new,Nouveau
+ui.letter.title,Nouveautés
 ui.market.soon,Bientôt
 ui.mode.campaign,Campagne
 ui.mode.expeditions,Expéditions
