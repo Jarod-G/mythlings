@@ -375,7 +375,6 @@ func show_tab(tab: String) -> void:
 		_team.hide()
 	if tab == "grimoire":
 		_open_grimoire()
-		_seen_monsters = player.get_monster_ids()
 	elif _grimoire:
 		_grimoire.hide()
 	_nav.set_current(nav_tab)
@@ -1212,6 +1211,11 @@ func _open_grimoire() -> void:
 		_grimoire.setup(DataLoader.new())
 		_grimoire.book_requested.connect(show_book)
 		_grimoire.sheet_closed.connect(_refresh_badges)
+		# A new monster keeps its "!" on its card, and the tab's, until its sheet was opened once.
+		_grimoire.is_new = func(id: String) -> bool: return not id in _seen_monsters
+		_grimoire.sheet_shown.connect(func(id: String) -> void:
+			if not id in _seen_monsters:
+				_seen_monsters.append(id))
 		_audio.attach_buttons(_grimoire)
 	_grimoire.show_state(player)
 	_grimoire.show()

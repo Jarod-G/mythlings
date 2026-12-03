@@ -18,6 +18,8 @@ func before_each() -> void:
 	data["storyteller"]["rank"] = 40
 	data["monsters"]["ember_fox"] = {"level": 11, "stars": 1,
 			"relics": [null, null], "talents": [null, null, null], "obtained_at": NOW}
+	data["monsters"]["granite_ram"] = {"level": 1, "stars": 1,
+			"relics": [null, null], "talents": [null, null, null], "obtained_at": NOW}
 	data["fragments"] = {"ember_fox": int(_cost["fragments"])}
 	data["currencies"]["essences"]["flame"] = int(_cost["essences"])
 	_state = PlayerState.from_dict(data)
@@ -81,3 +83,25 @@ func test_a_monster_to_upgrade_with_nothing_to_pay_shows_no_mark_anywhere() -> v
 	_grimoire.get_cell("tide_sprite").pressed.emit()
 	await wait_process_frames(3)
 	assert_false(_grimoire.get_sheet().has_stats_badge())
+
+
+## E10-62: a new monster keeps its "!" on its card, and the tab's, until its sheet was opened once.
+func test_a_new_monster_is_marked_until_its_sheet_is_opened() -> void:
+	var other := ""
+	for id in _state.get_monster_ids():
+		if id != "ember_fox":
+			other = id
+	assert_ne(other, "")
+	assert_false(_grimoire.has_upgrade_badge(other), "owned from the start: seen")
+	# As if it had just been captured: it is not in the seen list.
+	var seen: PackedStringArray = _main._seen_monsters
+	seen.remove_at(seen.find(other))
+	_main._seen_monsters = seen
+	_main.show_home()
+	_main.get_nav_bar().get_tab_button("grimoire").pressed.emit()
+	await wait_process_frames(3)
+	assert_true(_grimoire.has_upgrade_badge(other), "its card")
+	_grimoire.get_cell(other).pressed.emit()
+	await wait_process_frames(3)
+	_grimoire.close_sheet()
+	assert_false(_grimoire.has_upgrade_badge(other), "opened once: the mark is gone")

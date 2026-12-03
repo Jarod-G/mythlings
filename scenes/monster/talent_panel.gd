@@ -8,6 +8,8 @@ const OPTION_HEIGHT := 80
 var _talents: Talents
 var _tier := 1
 var _tier_buttons: Array[Button] = []
+## The "!" of each tier tab: the free slot, when one of its talents can be paid (E10-62).
+var _tier_badges: Array[Badge] = []
 var _option_buttons: Array[LongPressButton] = []
 var _option_ids: PackedStringArray = []
 
@@ -21,6 +23,8 @@ func _ready() -> void:
 	var names := range(PlayerState.TALENT_TIERS).map(
 			func(i: int) -> String: return tr("ui.monster.tier") % (i + 1))
 	_tier_buttons = make_choices(_tiers, names, func(i: int) -> void: select_tier(i + 1))
+	for button in _tier_buttons:
+		_tier_badges.append(Badge.attach_alert(button))
 
 
 func setup(loader: DataLoader) -> void:
@@ -46,6 +50,17 @@ func get_tier() -> int:
 
 func get_cost_text() -> String:
 	return _cost.get_plain()
+
+
+## True when the tab of `tier` shows a "!": it is the free slot and a talent of it can be paid.
+func has_tier_badge(tier: int) -> bool:
+	return _tier_badges[tier - 1].visible
+
+
+## True when the button of `talent_id` shows a "!": the slot is free and it can be paid.
+func has_option_badge(talent_id: String) -> bool:
+	var button := get_option_button(talent_id)
+	return button.get_children().any(func(child: Node) -> bool: return child is Badge and child.visible)
 
 
 func get_tier_button(tier: int) -> Button:
@@ -87,6 +102,14 @@ func _refresh() -> void:
 		var button := _make_option(id, id == chosen)
 		_options.add_child(button)
 		_option_buttons.append(button)
+		# The free slot: the talent that can be paid carries the "!" down to the button to hold.
+		if chosen == "" and not button.disabled:
+			Badge.attach_alert(button).show()
+	var free: int = _state.get_monster(_definition.id)["talents"].find(null) + 1
+	for i in _tier_badges.size():
+		_tier_badges[i].visible = i + 1 == free and Array(_talents.options(_definition.role, i + 1)).any(
+				func(id: String) -> bool: return _copy().choose_talent(_definition, i + 1, id,
+						_talents, clock.call()).is_empty())
 
 
 func _make_option(id: String, chosen: bool) -> LongPressButton:

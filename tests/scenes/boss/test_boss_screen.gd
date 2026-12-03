@@ -96,6 +96,16 @@ func test_an_incomplete_team_cannot_fight() -> void:
 	assert_ne(_screen.get_hint_text(), "")
 
 
+## E10-62: the "!" of the Événements entry ends on the button that fights.
+func test_the_fight_button_carries_the_bang_when_it_can_start() -> void:
+	await _open()
+	assert_true(_screen.has_fight_badge("echo"))
+	assert_true(_screen.has_fight_badge("titan"))
+	await _open(10, true, 4)
+	assert_false(_screen.has_fight_badge("echo"), "an incomplete team cannot fight")
+	assert_false(_screen.has_fight_badge("titan"))
+
+
 func test_a_boss_opens_placement_then_combat_and_back_returns_to_the_tab() -> void:
 	for boss: String in ["echo", "titan"]:
 		await _open()

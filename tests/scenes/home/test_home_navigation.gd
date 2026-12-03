@@ -161,7 +161,8 @@ func test_the_chest_collects_the_gains() -> void:
 	assert_false(chest.is_claimable())
 
 
-func test_a_new_monster_is_marked_until_the_grimoire_is_seen() -> void:
+## E10-62: the tab's "!" follows the card's, so it stays until the new monster's sheet is opened.
+func test_a_new_monster_is_marked_until_its_sheet_is_opened() -> void:
 	await _open()
 	var nav: NavBar = _main.get_nav_bar()
 	assert_false(nav.has_badge("grimoire"))
@@ -169,7 +170,11 @@ func test_a_new_monster_is_marked_until_the_grimoire_is_seen() -> void:
 	_main.show_home()
 	assert_true(nav.has_badge("grimoire"))
 	_tab("grimoire").pressed.emit()
-	assert_false(nav.has_badge("grimoire"))
+	assert_true(nav.has_badge("grimoire"), "visiting the tab is not enough: the card still has its \"!\"")
+	assert_true(_main.get_grimoire().has_upgrade_badge("ember_fox"))
+	_main.get_grimoire().open_sheet("ember_fox")
+	_main.get_grimoire().close_sheet()
+	assert_false(nav.has_badge("grimoire"), "its sheet was opened")
 
 
 func test_tabs_switch_screens_and_back_returns_home() -> void:
