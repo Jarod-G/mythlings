@@ -270,6 +270,7 @@ notes.book,"Le Livre du Conteur explique le jeu page par page, depuis l'accueil.
 notes.boss_screens,Les écrans de l'Écho et du Titan présentent chaque boss en grand.
 notes.campaign_map,"La carte de la campagne serpente à travers chaque région, avec le niveau à jouer en vue."
 notes.capture_clarity,Les chances de capture et le Fil du Destin sont clairs avant chaque combat.
+notes.capture_reveal,Une nouvelle capture s'offre un petit moment : silhouette, éclat, cri et nom du monstre.
 notes.element_chart,"Les forces et faiblesses des éléments se lisent sur deux triangles, dans le Livre et la page des monstres."
 notes.element_style,Chaque élément a son décor dans le Grimoire et sur la page des monstres.
 notes.intro_video,Une introduction animée raconte le début de l'histoire. Revoyez-la dans le Livre du Conteur.
@@ -282,7 +283,7 @@ notes.result_buttons,Les boutons secondaires de l'écran de résultat sont plus 
 notes.souls_level_up,Les montées de niveau des monstres se paient désormais en âmes.
 notes.swipe_tabs,Glissez le doigt à gauche ou à droite pour passer d'un écran de la barre du bas à l'autre.
 notes.upgrade_badges,Un « ! » marque aussi dans le Grimoire les monstres que vous pouvez améliorer.
-notes.welcome,Bienvenue, Conteur ! Capturez des créatures de légende et formez une équipe de cinq : les combats se jouent tout seuls.
+notes.welcome,"Bienvenue, Conteur ! Capturez des créatures de légende et formez une équipe de cinq : les combats se jouent tout seuls."
 quest.flawless.name,Gagnez 2 combats sans aucun KO
 quest.ultimates.name,Lancez 10 ultimes
 quest.win_any.name,Gagnez 5 combats
@@ -329,7 +330,7 @@ region.deep_archipelago.short,Archipel
 region.forest_lanterns.name,Forêt des Mille Lanternes
 region.forest_lanterns.short,Forêt
 shop.catch_up.name,Boutique de rattrapage
-shop.catch_up.teaser,Des paquets de ressources contre vos écailles, chaque semaine.
+shop.catch_up.teaser,"Des paquets de ressources contre vos écailles, chaque semaine."
 shop.item.essences,Essences : +%d
 shop.item.fragments,Fragments : +%d
 shop.item.gold,Or : +%d
@@ -577,6 +578,7 @@ ui.result.map,Carte
 ui.result.next_floor,Étage suivant : %d
 ui.result.next_level,Niveau suivant : %d
 ui.result.edit_team,Équipe
+ui.reveal.next,Suivant
 ui.reward.best,Record %s
 ui.reward.defeat_hint,"Montez le niveau de votre équipe, puis réessayez."
 ui.reward.duplicate,+%d fragments
@@ -657,7 +659,7 @@ ui.tutorial.echo,"Écho du jour : frappez fort avant la fin du temps. Essais lim
 ui.tutorial.fight,Le combat se joue tout seul : regardez vos monstres agir.
 ui.tutorial.grimoire,Votre Grimoire consigne chaque monstre. Touchez-en un pour lire sa page.
 ui.tutorial.home,"Bienvenue, Conteur ! Touchez « Jouer » pour partir à l'aventure."
-ui.tutorial.level,Premier niveau ! Ses créatures peuvent se capturer. Touchez-le, puis « Combattre ».
+ui.tutorial.level,"Premier niveau ! Ses créatures peuvent se capturer. Touchez-le, puis « Combattre »."
 ui.tutorial.name.echo,L'Écho du jour
 ui.tutorial.name.first_session,Premiers pas
 ui.tutorial.name.grimoire,Le Grimoire

@@ -154,3 +154,15 @@ func test_a_centred_sprite_is_not_moved_and_a_shipped_one_stands_on_the_bottom_r
 	assert_eq(image.get_used_rect().end.y, 48, "feet on the bottom row")
 	var rect := image.get_used_rect()
 	assert_lte(absi(rect.position.x - (48 - rect.end.x)), 1, "centred")
+
+
+## Portraits are centred both ways, not stood on a ground.
+func test_a_portrait_is_centred_both_ways() -> void:
+	var strip := Image.create_empty(48, 48, false, Image.FORMAT_RGBA8)
+	strip.fill_rect(Rect2i(0, 30, 10, 18), Color.WHITE)
+	assert_eq(MonsterSprites._offset_of(strip, true), Vector2i(19, -15))
+	var texture := MonsterSprites.portrait_texture("ember_fox")
+	var rect := texture.get_image().get_used_rect()
+	assert_lte(absi(rect.position.x - (48 - rect.end.x)), 1, "centred across")
+	assert_lte(absi(rect.position.y - (48 - rect.end.y)), 1, "centred down")
+	assert_null(MonsterSprites.portrait_texture("does_not_exist"))

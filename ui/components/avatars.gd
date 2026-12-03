@@ -26,8 +26,7 @@ static func is_available(state: PlayerState, index: int) -> bool:
 
 
 static func texture(index: int) -> Texture2D:
-	var frames := MonsterSprites.frames_for(monsters()[clampi(index, 0, monsters().size() - 1)])
-	return frames.get_frame_texture(&"idle", 0) if frames else null
+	return MonsterSprites.portrait_texture(monsters()[clampi(index, 0, monsters().size() - 1)])
 
 
 ## Puts avatar `index` in a round button.
