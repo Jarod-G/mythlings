@@ -4,6 +4,9 @@ extends RefCounted
 ## reserved to monsters of those elements; the other element colors are free to use on a sprite.
 
 const RESERVED_ELEMENTS: Array[String] = ["mist", "light"]
+## Monsters whose sprite may use white on top of their element palette: a pale spirit is white
+## (human decision on #385). Every other monster keeps the rule.
+const WHITE_ALLOWED: Array[String] = ["yuki_onna", "kyubi_kitsune"]
 ## OKLab chroma under which a pixel counts as grey.
 const GREY_CHROMA := 0.06
 ## OKLab lightness above which a grey counts as light.
@@ -12,12 +15,14 @@ const LIGHT_GREY := 0.7
 const STAND_INS := {"ffffff": "c0cbdc", "b55088": "68386c"}
 
 
-## The hex colors a sprite of a monster of `element_id` may use.
-static func palette_for(element_id: String) -> PackedStringArray:
+## The hex colors a sprite of a monster of `element_id` may use; `monster_id` lets the monsters of
+## WHITE_ALLOWED keep white.
+static func palette_for(element_id: String, monster_id := "") -> PackedStringArray:
 	var colors := UiPalette.SOURCE.duplicate()
 	for reserved in RESERVED_ELEMENTS:
-		if reserved != element_id:
-			colors.remove_at(colors.find(UiPalette.element(reserved).to_html(false)))
+		var hex := UiPalette.element(reserved).to_html(false)
+		if reserved != element_id and not (hex == "ffffff" and monster_id in WHITE_ALLOWED):
+			colors.remove_at(colors.find(hex))
 	return colors
 
 

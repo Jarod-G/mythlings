@@ -66,7 +66,7 @@ func test_committed_sprites_follow_the_palette() -> void:
 		assert_true(rows.has(id), "%s names no monster" % file)
 		if not rows.has(id):
 			continue
-		var allowed := PaletteQuantizer.palette_for(rows[id]["element"])
+		var allowed := PaletteQuantizer.palette_for(rows[id]["element"], id)
 		var image: Image = load(MonsterSprites.SPRITES_DIR.path_join(file)).get_image()
 		var wrong := {}
 		for y in image.get_height():
@@ -84,14 +84,20 @@ func test_monster_id_of_a_strip_name() -> void:
 	assert_eq(PaletteQuantizer.monster_id_of("icon_element_flame.png"), "")
 
 
-## Region 3 monsters keep their placeholder until their sprites (#385).
-const PENDING_ART: Array[String] = ["pond_kappa", "jorogumo_weaver", "karasu_tengu", "stone_komainu", "yuki_onna", "kyubi_kitsune"]
-
-
 ## E8-6: no monster or enemy is left on its placeholder.
 func test_every_monster_and_enemy_has_its_idle_strip() -> void:
 	var loader := DataLoader.new()
 	var ids: Array = loader.load_table("monsters").keys() + loader.load_table("enemies").keys()
 	var missing := ids.filter(func(id: String) -> bool:
-		return MonsterSprites.frames_for(id) == null and not id in PENDING_ART)
+		return MonsterSprites.frames_for(id) == null)
 	assert_eq(missing, [])
+
+
+func test_only_the_two_pale_spirits_may_keep_white() -> void:
+	var white := UiPalette.element("light").to_html(false)
+	for id: String in PaletteQuantizer.WHITE_ALLOWED:
+		assert_true(white in PaletteQuantizer.palette_for("frost", id), id)
+	assert_eq(PaletteQuantizer.WHITE_ALLOWED, ["yuki_onna", "kyubi_kitsune"] as Array[String])
+	assert_false(white in PaletteQuantizer.palette_for("frost", "pond_kappa"))
+	assert_false(white in PaletteQuantizer.palette_for("frost"))
+	assert_true(white in PaletteQuantizer.palette_for("light"), "Light keeps its own color")

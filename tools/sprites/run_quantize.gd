@@ -40,7 +40,7 @@ func _main(args: PackedStringArray) -> int:
 			failed += 1
 			continue
 		var result := PaletteQuantizer.quantize(image,
-				PaletteQuantizer.palette_for(rows[id]["element"]))
+				PaletteQuantizer.palette_for(rows[id]["element"], id))
 		if result.save_png(target.path_join(file)) != OK:
 			printerr("cannot write %s" % file)
 			failed += 1
