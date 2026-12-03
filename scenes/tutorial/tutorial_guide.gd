@@ -17,7 +17,6 @@ const PADDING := 4.0
 ## Height kept free under a bubble at the bottom: the navigation bar.
 const BOTTOM_CLEARANCE := 92.0
 const MISSING_SECONDS := 3.0
-const HAND_SIZE := Vector2(20, 26)
 
 ## The screen shown now, as the triggers of the tutorials name it, "" to stay out of the way.
 var screen_source: Callable = func() -> String: return ""
@@ -28,6 +27,9 @@ var targets_source: Callable = func(_target: String) -> Array[Control]: return [
 ## An empty control of the screen where the bubble of a step goes, null to place it freely. The
 ## guide gives it the height of the bubble, so that it covers nothing.
 var slot_source: Callable = func(_id: String) -> Control: return null
+## Controls a forced step leaves free besides its own, e.g. the settings button of Home, which holds
+## "Passer le tutoriel".
+var free_source: Callable = func(_id: String) -> Array[Control]: return []
 
 var _progress: TutorialProgress
 var _shown := ""
@@ -71,13 +73,8 @@ func _ready() -> void:
 	_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_line)
 	_bubble.add_child(box)
-	# Under the bubble, which keeps its buttons: four pieces around the control, taking every touch.
-	for i in 4:
-		var blocker := Control.new()
-		blocker.mouse_filter = MOUSE_FILTER_STOP
-		blocker.hide()
-		add_child(blocker)
-		_blockers.append(blocker)
+	# Under the bubble, which keeps its buttons: pieces (added as needed) around the control and the
+	# controls left free, taking every touch.
 	add_child(_bubble)
 	hide()
 
@@ -109,21 +106,20 @@ func refresh() -> void:
 	queue_redraw()
 
 
-## A forced step takes every touch outside its control; nothing else does.
+## A forced step takes every touch outside its control and the ones `free_source` leaves free.
 func _block(id: String) -> void:
 	_forced = _progress.rules().is_forced(id)
 	var pointing := _forced and _focus.has_area()
-	for blocker in _blockers:
-		blocker.visible = pointing
+	var pieces: Array[Rect2] = []
 	if pointing:
 		_missing_since = -1
-		var end := _focus.end
-		var pieces := [Rect2(0, 0, size.x, _focus.position.y), Rect2(0, end.y, size.x, size.y - end.y),
-				Rect2(0, _focus.position.y, _focus.position.x, _focus.size.y),
-				Rect2(end.x, _focus.position.y, size.x - end.x, _focus.size.y)]
-		for i in 4:
-			_blockers[i].position = pieces[i].position
-			_blockers[i].size = pieces[i].size
+		pieces.append(Rect2(Vector2.ZERO, size))
+		var holes: Array[Rect2] = [_focus]
+		for control in free_source.call(id):
+			if is_instance_valid(control) and (control as Control).is_visible_in_tree():
+				holes.append((get_global_transform().affine_inverse() * control.get_global_rect()).grow(2.0))
+		for hole in holes:
+			pieces = _without(pieces, hole)
 	elif _forced:
 		if _missing_since < 0:
 			_missing_since = Time.get_ticks_msec()
@@ -134,11 +130,38 @@ func _block(id: String) -> void:
 			_progress.next(id)
 	else:
 		_missing_since = -1
+	while _blockers.size() < pieces.size():
+		var blocker := Control.new()
+		blocker.mouse_filter = MOUSE_FILTER_STOP
+		add_child(blocker)
+		move_child(blocker, _bubble.get_index())
+		_blockers.append(blocker)
+	for i in _blockers.size():
+		_blockers[i].visible = i < pieces.size() and pieces[i].has_area()
+		if i < pieces.size():
+			_blockers[i].position = pieces[i].position
+			_blockers[i].size = pieces[i].size
+
+
+## `pieces` with the area of `hole` taken out.
+static func _without(pieces: Array[Rect2], hole: Rect2) -> Array[Rect2]:
+	var result: Array[Rect2] = []
+	for piece in pieces:
+		var inner := piece.intersection(hole)
+		if not inner.has_area():
+			result.append(piece)
+			continue
+		result.append(Rect2(piece.position, Vector2(piece.size.x, inner.position.y - piece.position.y)))
+		result.append(Rect2(piece.position.x, inner.end.y, piece.size.x, piece.end.y - inner.end.y))
+		result.append(Rect2(piece.position.x, inner.position.y, inner.position.x - piece.position.x,
+				inner.size.y))
+		result.append(Rect2(inner.end.x, inner.position.y, piece.end.x - inner.end.x, inner.size.y))
+	return result
 
 
 ## True while the touches outside the control are taken (a forced step with its control on screen).
 func is_blocking() -> bool:
-	return visible and _blockers[0].visible
+	return visible and _blockers.any(func(blocker: Control) -> bool: return blocker.visible)
 
 
 ## "Skip" ends the tutorial shown; on a single line, the button reads it.
@@ -203,22 +226,45 @@ func _draw() -> void:
 		_draw_hand()
 
 
-## The pointing hand under the control (over it near the bottom of the screen), bobbing towards it.
+## A pixel hand pointing at the control: index up, curled fingers, thumb, a cuff. It stands under the
+## control, upside down above it near the bottom of the screen, and bobs towards it.
+const HAND := [
+	"....kk.......",
+	"...kssk......",
+	"...kssk......",
+	"...kssk......",
+	"...kssk.kk...",
+	"...kssksskk..",
+	".kkkssssssk..",
+	"ksskssssssk..",
+	"ksssssssssk..",
+	".kssssssssk..",
+	"..ksssssssk..",
+	"..kssssssk...",
+	"...kkkkkkk...",
+	"...kcccccck..",
+	"...kcccccck..",
+	"...kkkkkkk...",
+]
+const HAND_COLORS := {"k": Color("181425"), "s": Color("ffe8c8"), "c": Color("3a6ea5")}
+const HAND_PIXEL := 2.0
+
+
 func _draw_hand() -> void:
+	var rows := HAND.size()
+	var height := rows * HAND_PIXEL
 	var bob := 0.0 if Motion.is_reduced() else sin(Time.get_ticks_msec() / 160.0) * 4.0
-	var below := _focus.end.y + HAND_SIZE.y + 12.0 < size.y
-	var tip := Vector2(clampf(_focus.get_center().x, HAND_SIZE.x, size.x - HAND_SIZE.x),
-			_focus.end.y + 2.0 + bob if below else _focus.position.y - 2.0 - bob)
-	var way := 1.0 if below else -1.0
-	var ink := Color("181425")
-	var skin := Color("ffe8c8")
-	# Finger, then fist: a few rectangles in the pixel style of the game, outlined.
-	var finger := Rect2(tip.x - 3, tip.y if below else tip.y - 14, 6, 14)
-	var fist := Rect2(tip.x - 9, tip.y + way * 12 if below else tip.y - 12 - 12, 18, 12)
-	for rect: Rect2 in [finger, fist]:
-		draw_rect(rect.grow(1.5), ink)
-	for rect: Rect2 in [finger, fist]:
-		draw_rect(rect, skin)
+	var below := _focus.end.y + height + 12.0 < size.y
+	var tip_x := clampf(_focus.get_center().x, 6.0, size.x - 26.0)
+	var top := _focus.end.y + 2.0 + bob if below else _focus.position.y - 2.0 - bob - height
+	for y in rows:
+		var row: String = HAND[y]
+		var line := y if below else rows - 1 - y
+		for x in row.length():
+			var code := row[x]
+			if code != ".":
+				draw_rect(Rect2(tip_x - 4.5 * HAND_PIXEL + x * HAND_PIXEL, top + line * HAND_PIXEL,
+						HAND_PIXEL, HAND_PIXEL), HAND_COLORS[code])
 
 
 func _free_slot() -> void:

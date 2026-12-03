@@ -817,6 +817,9 @@ func _start_tutorial() -> void:
 	_guide.targets_source = _guided_targets
 	_guide.facts_source = func() -> PackedStringArray:
 		return Tutorials.facts(player, _unlocks, _campaign.chapters_done(player))
+	# The settings hold "Passer le tutoriel": a forced step of Home leaves that button free.
+	_guide.free_source = func(_step: String) -> Array[Control]:
+		return [_home.get_settings_button()] if _home.visible else []
 	_guide.slot_source = func(step: String) -> Control:
 		return _fight.get_result_screen().get_guide_slot() if step == "first_result" else null
 	add_child(_guide)
