@@ -66,12 +66,54 @@ func test_the_shipped_notes_welcome_the_player_and_are_all_translated() -> void:
 	var loader := DataLoader.new()
 	var notes := PatchNotes.load_from(loader)
 	assert_eq(loader.errors.size(), 0)
-	var latest := notes.unread("", "")
-	assert_eq(latest.size(), 1, "a new player reads the latest update only")
-	var first: Dictionary = latest[0]["notes"][0]
+	assert_eq(notes.unread("", "").size(), 1, "a new player reads the latest update only")
+	# E10-66: the welcome is the oldest message, on a date of its own.
+	var oldest: Dictionary = notes.messages("")[-1]
+	assert_eq(oldest["count"], 1)
+	var first: Dictionary = oldest["notes"][0]
 	assert_eq(first["kind"], "new")
 	assert_eq(first["text_key"], "notes.welcome")
+	assert_lt(oldest["date"], "2026-12-01")
 	assert_string_starts_with(tr("notes.welcome"), "Bienvenue")
 	for group in notes.unread("0000-00-00", ""):
 		for note: Dictionary in group["notes"]:
 			assert_ne(tr(note["text_key"]), note["text_key"], note["text_key"])
+
+
+## E10-66: one message per update, and the read state per message.
+func test_messages_are_one_per_date_newest_first_with_their_count() -> void:
+	var messages := _notes.messages("2026-12-31")
+	var dates: Array[String] = []
+	for message in messages:
+		dates.append(message["date"])
+	var sorted := dates.duplicate()
+	sorted.sort()
+	sorted.reverse()
+	assert_eq(dates, sorted)
+	for message in messages:
+		assert_eq(message["count"], message["notes"].size())
+		assert_gt(message["count"], 0)
+	assert_eq(_notes.messages("2026-12-01").map(func(m: Dictionary) -> String: return m["date"]).front(),
+			"2026-12-01", "newer than the build: hidden")
+
+
+func test_a_message_is_read_up_to_the_floor_or_one_by_one() -> void:
+	var all: Array[String] = []
+	for message in _notes.messages("2026-12-31"):
+		all.append(message["date"])
+	assert_gte(all.size(), 3)
+	assert_eq(_notes.unread_dates("2026-11-01", PackedStringArray(), "2026-12-31"),
+			all.filter(func(d: String) -> bool: return d > "2026-11-01"))
+	var read := PackedStringArray([all[0]])
+	assert_false(all[0] in _notes.unread_dates("2026-11-01", read, "2026-12-31"))
+	assert_true(all[1] in _notes.unread_dates("2026-11-01", read, "2026-12-31"))
+
+
+func test_a_player_who_read_nothing_has_only_the_latest_unread() -> void:
+	var latest: String = _notes.messages("2026-12-31")[0]["date"]
+	assert_eq(_notes.unread_dates("", PackedStringArray(), "2026-12-31"), [latest])
+	# After a first read the floor keeps the history read: the update under the newest.
+	var floor := _notes.new_player_floor("2026-12-31")
+	assert_eq(floor, _notes.messages("2026-12-31")[1]["date"])
+	assert_true(_notes.unread_dates(floor, PackedStringArray([latest]), "2026-12-31").is_empty())
+

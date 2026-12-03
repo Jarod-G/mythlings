@@ -597,7 +597,7 @@ func go_back() -> void:
 	elif _name_popup and _name_popup.visible and not _dialogue.visible:
 		_name_popup.close()
 	elif _letter and _letter.visible:
-		_letter.close()
+		_letter.go_back()
 	elif _profile_screen and _profile_screen.visible:
 		_profile_screen.hide()
 	elif _dialogue.visible:
@@ -824,6 +824,9 @@ func _start_tutorial() -> void:
 
 ## What the tutorial calls the screen shown, "" while a panel is over it or it has no step.
 func _guided_screen() -> String:
+	# The intro video covers everything: the guide waits for its end (its bubble drew above it).
+	if _intro and _intro.is_playing():
+		return ""
 	if _dialogue.visible or _expedition_popup.visible or %UpdatePopup.visible \
 			or (_name_popup and _name_popup.visible) or InfoTooltip.is_open() \
 			or (_profile_screen and _profile_screen.visible) or (_book and _book.visible) 			or (_letter and _letter.visible):
@@ -881,26 +884,31 @@ func _replay_tutorial(tutorial_id: String) -> void:
 		show_tab(screen)
 
 
-## The updates the player has not read yet.
-func _unread_notes() -> Array[Dictionary]:
+## The dates of the updates the player has not read yet, newest first.
+func _unread_notes() -> Array[String]:
 	if notes_read == null:
 		return []
-	return _notes.unread(notes_read.last_read(), build_date)
+	return _notes.unread_dates(notes_read.last_read(), notes_read.read_dates(), build_date)
 
 
-## Opens the "Nouveautés" letter: the unread updates, else the whole history. Reading it marks the
-## newest update read and clears the badge.
+## Opens the "Nouveautés" mailbox: one message per update, the unread ones with a dot. Opening a message
+## reads it (`_on_message_opened`).
 func show_letter() -> void:
 	if _letter == null:
 		_letter = LetterPopup.new()
 		add_child(_letter)
 		_audio.attach_buttons(_letter)
-	var groups := _unread_notes()
-	if groups.is_empty():
-		groups = _notes.unread("0000-00-00", build_date)
-	_letter.show_notes(groups)
-	if notes_read:
-		notes_read.mark_read(_notes.newest_date(notes_read.last_read(), build_date))
+		_letter.message_opened.connect(_on_message_opened)
+	_letter.show_messages(_notes.messages(build_date), _unread_notes())
+
+
+func _on_message_opened(date: String) -> void:
+	if notes_read == null:
+		return
+	# A new player has only the latest to read: the history behind it counts as read.
+	if notes_read.last_read() == "" and notes_read.read_dates().is_empty():
+		notes_read.mark_read(_notes.new_player_floor(build_date))
+	notes_read.mark_message_read(date)
 	_refresh_badges()
 
 
@@ -911,8 +919,9 @@ func get_letter() -> LetterPopup:
 ## Once after an update: the first visit of Home on a build newer than the last one read. A player
 ## who never read any (a new one) only gets the badge.
 func _offer_letter() -> void:
-	if notes_read == null or not _started or notes_read.last_read() == "" 			or _unread_notes().is_empty() or _expedition_popup.visible or _dialogue.visible 			or (_name_popup and _name_popup.visible) or (tutorial and not tutorial.is_done()) 			or (_intro and _intro.is_playing()):
+	if notes_read == null or not _started or notes_read.last_read() == "" 			or _unread_notes().is_empty() or _unread_notes()[0] <= notes_read.offered() or _expedition_popup.visible or _dialogue.visible 			or (_name_popup and _name_popup.visible) or (tutorial and not tutorial.is_done()) 			or (_intro and _intro.is_playing()):
 		return
+	notes_read.mark_offered(_unread_notes()[0])
 	show_letter()
 
 
@@ -1171,9 +1180,11 @@ func _refresh_badges() -> void:
 			func(id: String) -> bool:
 				return not id in _seen_monsters \
 						or _insight.is_upgradable(player, id, _level_cap())))
-	_nav.set_badge("events",
+	# The same condition as the fight buttons: an attempt left and a complete team.
+	var complete := player.get_team().size() == CombatLogValidator.PLAYER_TEAM_SIZE
+	_nav.set_badge("events", complete and (
 			(_echo.is_open(player) and _echo.attempts_left(player, day) > 0)
-			or (_titan.is_open(player) and _titan.attempts_left(player, day) > 0))
+			or (_titan.is_open(player) and _titan.attempts_left(player, day) > 0)))
 
 
 ## The level cap of the week the server gave, 0 if unknown.
@@ -1214,7 +1225,8 @@ func _open_grimoire() -> void:
 		# A new monster keeps its "!" on its card, and the tab's, until its sheet was opened once.
 		_grimoire.is_new = func(id: String) -> bool: return not id in _seen_monsters
 		_grimoire.sheet_shown.connect(func(id: String) -> void:
-			if not id in _seen_monsters:
+			# Only a monster the player owns: the sheet of one not captured yet marks nothing.
+			if player.owns(id) and not id in _seen_monsters:
 				_seen_monsters.append(id))
 		_audio.attach_buttons(_grimoire)
 	_grimoire.show_state(player)

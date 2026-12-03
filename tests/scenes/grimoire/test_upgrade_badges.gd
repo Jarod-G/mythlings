@@ -105,3 +105,11 @@ func test_a_new_monster_is_marked_until_its_sheet_is_opened() -> void:
 	await wait_process_frames(3)
 	_grimoire.close_sheet()
 	assert_false(_grimoire.has_upgrade_badge(other), "opened once: the mark is gone")
+
+
+func test_looking_at_a_monster_not_owned_marks_nothing_seen() -> void:
+	# Its sheet ("where to capture it") is opened, then it is captured: it is still new.
+	_grimoire.get_cell("tide_sprite").pressed.emit()
+	await wait_process_frames(3)
+	_grimoire.close_sheet()
+	assert_false(_main._seen_monsters.has("tide_sprite"), "not owned: not marked seen")

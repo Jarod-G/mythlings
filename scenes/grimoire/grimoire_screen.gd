@@ -140,7 +140,8 @@ func show_state(state: PlayerState) -> void:
 ## Marks the cards of the monsters that can be upgraded, by the rule of the team screen.
 func _refresh_badges() -> void:
 	for id: String in _cells:
-		_cells[id].get_meta(&"badge").visible = _state.owns(id) and (is_new.call(id) 				or _insight.is_upgradable(_state, id, cap_source.call()))
+		_cells[id].get_meta(&"badge").visible = _state.owns(id) and (is_new.call(id)
+				or _insight.is_upgradable(_state, id, cap_source.call()))
 
 
 ## The name under the portrait ("???" while unknown) and, for a met monster, where to capture it.
