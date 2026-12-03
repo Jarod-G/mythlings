@@ -83,7 +83,7 @@ func get_picker(item_id: String) -> OptionButton:
 
 func get_card_text(item_id: String) -> String:
 	var card: Dictionary = _cards[item_id]
-	return "\n".join(PackedStringArray([card["name"].text, card["left"].text, card["price"].text]))
+	return "\n".join(PackedStringArray([card["name"].text, card["left"].text, card["price"].get_plain()]))
 
 
 func get_message_text() -> String:
@@ -135,8 +135,11 @@ func _build_card(item: Dictionary) -> PanelContainer:
 	picker.size_flags_horizontal = SIZE_EXPAND_FILL
 	picker.visible = _shop.target_kind(item["id"]) != ""
 	row.add_child(picker)
-	var price := Label.new()
-	price.text = tr("ui.shop.price") % item["price"]
+	var price := CostLabel.new()
+	price.size_flags_horizontal = Control.SIZE_SHRINK_END
+	price.fit_content = true
+	price.custom_minimum_size.x = 56
+	price.show_cost(tr("ui.shop.price") % item["price"])
 	row.add_child(price)
 	var buy := LongPressButton.new()
 	buy.text = tr("ui.shop.buy")

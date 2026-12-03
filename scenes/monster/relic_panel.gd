@@ -12,7 +12,7 @@ var _stat_buttons: Array[Button] = []
 @onready var _slots: HBoxContainer = %Slots
 @onready var _stats: HBoxContainer = %Stats
 @onready var _relic: Label = %Relic
-@onready var _gold: Label = %Gold
+@onready var _gold: CostLabel = CostLabel.replace(%Gold)
 @onready var _forge_button: LongPressButton = %ForgeButton
 @onready var _upgrade_button: LongPressButton = %UpgradeButton
 
@@ -63,7 +63,7 @@ func get_relic_text() -> String:
 
 
 func get_gold_text() -> String:
-	return _gold.text
+	return _gold.get_plain()
 
 
 func get_slot_button(slot: int) -> Button:
@@ -97,10 +97,11 @@ func _refresh() -> void:
 	var relic: Variant = _current()
 	mark_choice(_slot_buttons, _slot)
 	mark_choice(_stat_buttons, Upgrades.RELIC_STATS.find(_stat))
-	_gold.text = tr("ui.monster.gold_have") % NumberFormat.compact(_state.get_currency("gold"))
+	_gold.show_cost(tr("ui.monster.gold_have") % NumberFormat.compact(_state.get_currency("gold")))
 	var id := _definition.id
 	var forge_key := "ui.monster.forge" if relic == null else "ui.monster.reforge"
 	_forge_button.text = tr(forge_key) % NumberFormat.compact(_upgrades.forge_gold())
+	_forge_button.icon = UiIcons.texture("currency_gold")
 	var trial := _copy()
 	var refused := trial.forge_relic(id, _slot, _stat, _upgrades, clock.call()) if relic == null \
 			else trial.reforge_relic(id, _slot, _stat, _upgrades, clock.call())
@@ -110,6 +111,7 @@ func _refresh() -> void:
 	if relic == null:
 		_relic.text = tr("ui.monster.slot_empty")
 		_upgrade_button.text = tr("ui.monster.upgrade_none")
+		_upgrade_button.icon = null
 		return
 	var stat: String = relic["stat"]
 	var plus: int = relic["plus"]
@@ -118,6 +120,7 @@ func _refresh() -> void:
 	if plus >= PlayerState.RELIC_PLUS_MAX:
 		_relic.text = "%s\n%s" % [title, tr("ui.monster.bonus") % bonus]
 		_upgrade_button.text = tr("ui.monster.upgrade_max")
+		_upgrade_button.icon = null
 	else:
 		var next := NumberFormat.percent(_upgrades.relic_bonus(stat, plus + 1))
 		_relic.text = "%s\n%s" % [title, tr("ui.monster.bonus_next") % [bonus, next]]

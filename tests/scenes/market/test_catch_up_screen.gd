@@ -35,7 +35,7 @@ func test_each_pack_shows_its_goods_price_and_what_is_left() -> void:
 	for item in _shop.items():
 		var text := _screen.get_card_text(item["id"])
 		assert_string_contains(text, str(item["amount"]))
-		assert_string_contains(text, "%d écailles" % item["price"])
+		assert_string_contains(text, str(item["price"]))
 		assert_string_contains(text, "Reste %d / %d" % [item["weekly_limit"], item["weekly_limit"]])
 	assert_true(_screen.get_picker("fragments_pack").visible)
 	assert_false(_screen.get_picker("gold_pack").visible)

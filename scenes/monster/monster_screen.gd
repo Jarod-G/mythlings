@@ -20,15 +20,17 @@ var _level_growth := 0.0
 var _glossary := GlossaryRow.new()
 var _insight: TeamInsight
 var _gain := Label.new()
+var _level_text := ""
+var _stars_text := ""
 var _repeat := Timer.new()
 var _embedded := false
 
 @onready var _portrait: MonsterPortrait = %Portrait
 @onready var _stats: Label = %Stats
 @onready var _level: Label = %Level
-@onready var _level_cost: Label = %LevelCost
+@onready var _level_cost: CostLabel = CostLabel.replace(%LevelCost)
 @onready var _stars: Label = %Stars
-@onready var _stars_cost: Label = %StarsCost
+@onready var _stars_cost: CostLabel = CostLabel.replace(%StarsCost)
 @onready var _relics_button: Button = %RelicsButton
 @onready var _talents_button: Button = %TalentsButton
 @onready var _relics: RelicPanel = %Relics
@@ -166,7 +168,7 @@ func get_level_text() -> String:
 
 
 func get_level_cost_text() -> String:
-	return _level_cost.text
+	return _level_cost.get_plain()
 
 
 func get_stars_text() -> String:
@@ -174,7 +176,7 @@ func get_stars_text() -> String:
 
 
 func get_stars_cost_text() -> String:
-	return _stars_cost.text
+	return _stars_cost.get_plain()
 
 
 func get_level_button() -> LongPressButton:
@@ -220,10 +222,11 @@ func _refresh() -> void:
 	_show_awakening(owned)
 	if _embedded:
 		_message.visible = _message.text != ""
-		_level_cost.text = _level_cost.text.replace("
-", "  ·  ")
-		_stars_cost.text = _stars_cost.text.replace("
-", "  ·  ")
+		_level_cost.show_cost(_level_text.replace("\n", "  ·  "))
+		_stars_cost.show_cost(_stars_text.replace("\n", "  ·  "))
+	else:
+		_level_cost.show_cost(_level_text)
+		_stars_cost.show_cost(_stars_text)
 
 
 func _show_stats(owned: Dictionary) -> void:
@@ -242,11 +245,11 @@ func _show_level(owned: Dictionary) -> void:
 	_level.text = tr("ui.monster.level") % [level, cap]
 	var maxed := level >= cap
 	if maxed:
-		_level_cost.text = tr("ui.monster.level_max")
+		_level_text = tr("ui.monster.level_max")
 	else:
-		_level_cost.text = "\n".join([
-				_have_need("ui.monster.xp", _state.get_currency("souls"), _leveling.souls_to_next(level, _weekly_cap())),
-				_have_need("ui.monster.gold", _state.get_currency("gold"),
+		_level_text = "\n".join([
+				_have_need("souls", _state.get_currency("souls"), _leveling.souls_to_next(level, _weekly_cap())),
+				_have_need("gold", _state.get_currency("gold"),
 						_leveling.gold_to_next(level, _weekly_cap()))])
 	_gain.visible = not maxed
 	if not maxed:
@@ -262,10 +265,10 @@ func _show_awakening(owned: Dictionary) -> void:
 	var stars: int = owned["stars"]
 	_stars.text = tr("ui.monster.stars") % [stars, PlayerState.STARS_MAX]
 	if stars >= PlayerState.STARS_MAX:
-		_stars_cost.text = tr("ui.monster.stars_max")
+		_stars_text = tr("ui.monster.stars_max")
 	else:
 		var cost := _upgrades.awakening_cost(stars + 1)
-		_stars_cost.text = "\n".join([_fragment_line(stars + 1, cost["fragments"]),
+		_stars_text = "\n".join([_fragment_line(stars + 1, cost["fragments"]),
 				_essence_line(cost["essences"])])
 	_awaken_button.disabled = not _copy().awaken(_definition, _upgrades, clock.call()).is_empty()
 
@@ -277,14 +280,15 @@ func _fragment_line(stars: int, need: int) -> String:
 	var payment := _upgrades.fragment_payment(stars, held)
 	var shards: int = payment["shards"]
 	if shards == 0 or not payment["covered"] or _state.get_currency("awakening_shards") < shards:
-		return _have_need("ui.monster.fragments", held, need)
+		return _have_need("fragments", held, need)
 	return tr("ui.monster.shard_cost") % [NumberFormat.compact(payment["fragments"]),
 			NumberFormat.compact(shards)]
 
 
-## "<name> : <owned> / <cost>"
-func _have_need(key: String, have: int, need: int) -> String:
-	return "%s : %s / %s" % [tr(key), NumberFormat.compact(have), NumberFormat.compact(need)]
+## "<icon> <owned> / <cost>", in the danger colour when the cost is not met.
+func _have_need(currency: String, have: int, need: int) -> String:
+	return CostLabel.danger("{%s} %s / %s" % [currency, NumberFormat.compact(have),
+			NumberFormat.compact(need)], have < need)
 
 
 func _weekly_cap() -> int:

@@ -71,8 +71,8 @@ func test_an_empty_slot_forges_the_chosen_stat() -> void:
 	var panel: RelicPanel = await _relics()
 	assert_true(panel.visible)
 	assert_eq(panel.get_relic_text(), "Emplacement vide : choisissez une statistique.")
-	assert_eq(panel.get_gold_text(), "Or : 100k")
-	assert_eq(panel.get_forge_button().text, "Forger : %d or" % _upgrades.forge_gold())
+	assert_eq(panel.get_gold_text(), "100k")
+	assert_eq(panel.get_forge_button().text, "Forger : %d" % _upgrades.forge_gold())
 	assert_true(panel.get_upgrade_button().disabled)
 	panel.get_stat_button("atk").pressed.emit()
 	panel.get_forge_button().long_pressed.emit()
@@ -86,7 +86,7 @@ func test_upgrading_a_relic() -> void:
 	var panel: RelicPanel = await _relics()
 	panel.get_slot_button(1).pressed.emit()
 	assert_eq(panel.get_relic_text(), "PV +3\nBonus : +9.5 % (ensuite : +11 %)")
-	assert_eq(panel.get_upgrade_button().text, "Améliorer : %d or" % _upgrades.upgrade_gold(3))
+	assert_eq(panel.get_upgrade_button().text, "Améliorer : %d" % _upgrades.upgrade_gold(3))
 	var gold := _state.get_currency("gold")
 	panel.get_upgrade_button().long_pressed.emit()
 	assert_eq(_state.get_monster(ID)["relics"][1], {"stat": "hp", "plus": 4})
@@ -99,7 +99,7 @@ func test_reforging_needs_another_stat() -> void:
 	assert_true(panel.get_stat_button("hp").button_pressed)
 	assert_true(panel.get_forge_button().disabled, "same stat")
 	panel.get_stat_button("spd").pressed.emit()
-	assert_eq(panel.get_forge_button().text, "Reforger : %d or" % _upgrades.forge_gold())
+	assert_eq(panel.get_forge_button().text, "Reforger : %d" % _upgrades.forge_gold())
 	panel.get_forge_button().long_pressed.emit()
 	assert_eq(_state.get_monster(ID)["relics"][0], {"stat": "spd", "plus": 3})
 
@@ -130,7 +130,7 @@ func test_a_tier_offers_three_talents_with_its_price() -> void:
 	var panel: TalentPanel = await _talent_choices()
 	assert_eq(panel.get_tier(), 1)
 	assert_eq(panel.get_option_ids(), _talents.options("blade", 1))
-	assert_eq(panel.get_cost_text(), "Niveau 10 requis\nEssences Flamme : 45 / 30")
+	assert_eq(panel.get_cost_text(), "Niveau 10 requis\n45 / 30")
 	assert_eq(panel.get_option_button("blade_t1_atk").text,
 			"Férocité +8 %\nAugmente l'attaque.")
 

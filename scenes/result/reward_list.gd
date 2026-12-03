@@ -247,9 +247,15 @@ func _capture_card(entry: Dictionary) -> Control:
 	var definition := _catalog.get_def(entry["monster_id"])
 	_portrait(row, definition.id, CARD_PORTRAIT)
 	var box := _column(row)
-	var headline := _label(box, tr("ui.reward.new") if entry["new"]
-			else tr("ui.reward.duplicate") % entry["fragments"], &"SectionLabel")
-	headline.add_theme_color_override("font_color", UiPalette.GOLD)
+	if entry["new"]:
+		var headline := _label(box, tr("ui.reward.new"), &"SectionLabel")
+		headline.add_theme_color_override("font_color", UiPalette.GOLD)
+	else:
+		var gain := CostLabel.new()
+		gain.add_theme_font_size_override(&"normal_font_size", get_theme_font_size(&"font_size", &"SectionLabel"))
+		gain.add_theme_color_override(&"default_color", UiPalette.GOLD)
+		gain.show_cost(tr("ui.reward.duplicate") % entry["fragments"])
+		box.add_child(gain)
 	_label(box, _name_of(definition.id), &"")
 	var rarity := tr("rarity.%s.name" % definition.rarity)
 	_label(box, rarity if entry["new"]

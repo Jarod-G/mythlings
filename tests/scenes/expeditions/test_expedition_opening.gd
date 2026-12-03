@@ -63,7 +63,7 @@ func test_opening_after_an_absence_shows_the_gains() -> void:
 	var popup: ExpeditionPopup = _main.get_expedition_popup()
 	assert_true(popup.visible)
 	assert_eq(popup.get_duration_text(), "Absence : 3 h 05")
-	assert_eq(popup.get_gold_text(), "+60 or")
+	assert_eq(popup.get_gold_text(), "+60")
 	assert_eq(popup.get_xp_text(), "+61 XP par monstre (2 au banc)")
 	assert_eq(popup.get_essence_texts(), {"flame": "+1 Flamme", "tide": "+1 Marée"})
 	assert_eq(_saved_state().get_currency("gold"), 0, "nothing before collecting")

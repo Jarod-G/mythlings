@@ -13,7 +13,7 @@ var seed_source: Callable = func() -> int: return hash([clock.call(), Time.get_t
 var _dailies: Dailies
 var _state: PlayerState
 var _rows := {}  # quest id -> {label: Label, rewards: HBoxContainer, button: Button}
-var _summary := Label.new()
+var _summary := CostLabel.new()
 var _claim_all_button := Button.new()
 
 @onready var _title: Label = %Title
@@ -23,9 +23,7 @@ var _claim_all_button := Button.new()
 func _ready() -> void:
 	_title.text = tr("ui.mode.quests")
 	%BackButton.pressed.connect(func() -> void: back_requested.emit())
-	_summary.theme_type_variation = &"SectionLabel"
-	_summary.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_summary.add_theme_font_size_override(&"normal_font_size", get_theme_font_size(&"font_size", &"SectionLabel"))
 	_summary.hide()
 	_claim_all_button.text = tr("ui.dailies.claim_all")
 	_claim_all_button.custom_minimum_size = Vector2(0, 56)
@@ -80,14 +78,14 @@ func get_claim_all_button() -> Button:
 
 ## What the last "claim all" paid, "" when it is not shown.
 func get_summary_text() -> String:
-	return _summary.text if _summary.visible else ""
+	return _summary.get_plain() if _summary.visible else ""
 
 
 func _claim_all() -> void:
 	var paid := _dailies.claim_all(_state, clock.call())
 	if not paid.is_empty():
-		_summary.text = tr("ui.dailies.claimed_all") \
-				% [paid["scales"], paid["awakening_shards"], paid["xp"]]
+		_summary.show_cost(tr("ui.dailies.claimed_all") \
+				% [paid["scales"], paid["awakening_shards"], paid["xp"]])
 		_summary.show()
 	show_state(_state)
 
