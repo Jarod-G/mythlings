@@ -206,6 +206,8 @@ static func _add_bars(theme: Theme) -> void:
 	theme.set_stylebox("fill", "HpBar", _flat(UiPalette.HP))
 	theme.set_type_variation("EnergyBar", "ProgressBar")
 	theme.set_stylebox("fill", "EnergyBar", _flat(UiPalette.ENERGY))
+	theme.set_type_variation("ReadyBar", "ProgressBar")
+	theme.set_stylebox("fill", "ReadyBar", _flat(UiPalette.GOLD))
 
 
 static func _flat(color: Color) -> StyleBoxFlat:
