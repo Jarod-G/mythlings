@@ -79,9 +79,9 @@ func _copy() -> PlayerState:
 
 ## "Essences <element> : <owned> / <cost>"
 func _essence_line(cost: int) -> String:
-	var label := tr("ui.monster.essences") % tr("element.%s.name" % _definition.element)
-	return "%s : %s / %s" % [label, NumberFormat.compact(_state.get_essence(_definition.element)),
-			NumberFormat.compact(cost)]
+	var have := _state.get_essence(_definition.element)
+	return CostLabel.danger("{element:%s}{essences} %s / %s" % [_definition.element,
+			NumberFormat.compact(have), NumberFormat.compact(cost)], have < cost)
 
 
 ## Shows `index` as the pressed one of a row of choices.

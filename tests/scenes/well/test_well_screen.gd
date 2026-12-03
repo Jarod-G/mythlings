@@ -72,7 +72,7 @@ func test_cleared_current_and_coming_floors() -> void:
 func test_guardians_show_their_rewards() -> void:
 	await _open()
 	var text := _screen.get_step(10).get_text()
-	for part in ["Gardien", "1000 or", "10 éclats", tr("monster.bennu_phoenix.name")]:
+	for part in ["Gardien", "1000 · 10", tr("monster.bennu_phoenix.name")]:
 		assert_string_contains(text, part)
 
 
