@@ -30,6 +30,7 @@ func _init() -> void:
 		child.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		child.set_anchors_preset(Control.PRESET_FULL_RECT)
 		add_child(child)
+	_sprite.resized.connect(func() -> void: _sprite.pivot_offset = _sprite.size / 2.0)
 	_sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 
@@ -40,6 +41,7 @@ func show_monster(monster_id: String, element_id: String, owned: bool) -> void:
 	if texture and not owned:
 		texture = silhouette_of(texture)
 	_sprite.texture = texture
+	_sprite.scale = Vector2.ONE * MonsterDisplay.scale_of(monster_id)
 	_sprite.visible = texture != null
 	_badge.element_id = element_id
 	_badge.visible = texture == null and owned
