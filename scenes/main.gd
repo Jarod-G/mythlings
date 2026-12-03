@@ -825,6 +825,9 @@ func _start_tutorial() -> void:
 
 ## What the tutorial calls the screen shown, "" while a panel is over it or it has no step.
 func _guided_screen() -> String:
+	# The intro video covers everything: the guide waits for its end (its bubble drew above it).
+	if _intro and _intro.is_playing():
+		return ""
 	if _dialogue.visible or _expedition_popup.visible or %UpdatePopup.visible \
 			or (_name_popup and _name_popup.visible) or InfoTooltip.is_open() \
 			or (_profile_screen and _profile_screen.visible) or (_book and _book.visible) 			or (_letter and _letter.visible):
