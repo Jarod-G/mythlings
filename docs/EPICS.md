@@ -240,6 +240,8 @@ The reference backlog. The `/plan-backlog` command turns it into GitHub issues. 
 | E10-57 | Capture reveal animation after a fight | any | 3 | — |
 | E13-10 | Retune level costs for Souls + gold | jarod | 3 | E4-11 |
 | E13-11 | Tune Well floor difficulty to the pacing targets | jarod | 3 | E13-10, E13-4 |
+| E10-58 | Scroll lists by dragging on cards, not only on the background | quentin | 2 | — |
+| E10-59 | Dropdown labels not cut ("Tous les élément") | quentin | 1 | — |
 
 ## M5 Store & telemetry
 
