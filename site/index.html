@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mythlings · Collectionne les créatures des mythes</title>
+<meta name="description" content="Mythlings, jeu mobile Android : collectionne des créatures mythiques, compose ton équipe et regarde-les combattre. Par Mistling Studio.">
+<meta property="og:title" content="Mythlings">
+<meta property="og:description" content="Collectionne les créatures des mythes, compose ton équipe, et laisse-les combattre.">
+<meta property="og:image" content="img/intro_poster.jpg">
+<link rel="icon" href="img/icon.png">
+<style>
+@font-face { font-family: "Alagard"; src: url("fonts/Alagard.ttf"); font-display: swap; }
+@font-face { font-family: "Nunito"; src: url("fonts/Nunito.ttf"); font-weight: 200 1000; font-display: swap; }
+:root {
+  --bg: #1c1714; --panel: #2b211c; --inset: #3a2c24; --gold: #c9a35b; --title: #f3d08a;
+  --primary: #e8a33d; --on-primary: #3a2417; --moss: #6f9a5b; --text: #f6ead2; --sub: #c9b89a;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 600 17px/1.6 "Nunito", system-ui, sans-serif; }
+img.px { image-rendering: pixelated; }
+a { color: var(--title); }
+h1, h2, h3 { font-family: "Alagard", serif; font-weight: normal; color: var(--title); letter-spacing: .02em; margin: 0; }
+h2 { font-size: clamp(30px, 5vw, 42px); text-align: center; margin-bottom: 12px; }
+.lead { text-align: center; color: var(--sub); max-width: 640px; margin: 0 auto 40px; }
+section { padding: 80px 20px; }
+.wrap { max-width: 1080px; margin: 0 auto; }
+
+/* nav */
+nav { position: sticky; top: 0; z-index: 10; background: rgba(28, 23, 20, .9); backdrop-filter: blur(6px); border-bottom: 1px solid var(--inset); }
+nav .wrap { display: flex; align-items: center; gap: 12px; padding: 10px 20px; }
+nav .brand { display: flex; align-items: center; gap: 10px; font: 24px "Alagard"; color: var(--title); text-decoration: none; }
+nav .brand img { width: 34px; height: 34px; border-radius: 8px; }
+nav .links { margin-left: auto; display: flex; gap: 20px; }
+nav .links a { color: var(--sub); text-decoration: none; font-weight: 700; }
+nav .links a:hover { color: var(--title); }
+@media (max-width: 640px) { nav .links a:not(.cta) { display: none; } }
+
+/* buttons */
+.btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 26px; border-radius: 14px; font-weight: 800; text-decoration: none; border: 2px solid transparent; transition: transform .15s, filter .15s; }
+.btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
+.btn.primary { background: var(--primary); color: var(--on-primary); box-shadow: 0 4px 0 #9c6a22; }
+.btn.ghost { color: var(--title); border-color: var(--gold); }
+nav .cta { padding: 8px 16px; border-radius: 10px; background: var(--primary); color: var(--on-primary) !important; }
+
+/* hero */
+.hero { position: relative; overflow: hidden; padding: 70px 20px 90px; text-align: center;
+  background: radial-gradient(ellipse at 50% 85%, rgba(232, 163, 61, .28), transparent 55%), linear-gradient(#171024, #2a1d2c 60%, var(--bg)); }
+.hero .stars { position: absolute; inset: 0; pointer-events: none; }
+.hero .stars i { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #fff4d6; animation: twinkle 3s infinite ease-in-out; }
+@keyframes twinkle { 50% { opacity: .2; } }
+.hero .logo { width: 132px; height: 132px; border-radius: 28px; box-shadow: 0 10px 40px rgba(232, 163, 61, .35); }
+.hero h1 { font-size: clamp(56px, 11vw, 104px); margin: 18px 0 6px; text-shadow: 0 4px 0 #3a2417, 0 0 30px rgba(243, 208, 138, .35); }
+.hero p.tag { font-size: clamp(18px, 2.6vw, 22px); max-width: 620px; margin: 0 auto 30px; }
+.hero .actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+.hero small { display: block; margin-top: 14px; color: var(--sub); font-weight: 600; }
+.parade { display: flex; justify-content: center; gap: 4px; margin-top: 46px; flex-wrap: wrap; }
+.parade img { width: 72px; height: 72px; animation: hop 1.6s infinite ease-in-out; }
+@keyframes hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-10px); } }
+
+/* concept */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+.card { background: var(--panel); border: 2px solid var(--inset); border-radius: 20px; padding: 26px; }
+.card .ico { width: 56px; height: 56px; border-radius: 14px; background: var(--inset); display: grid; place-items: center; margin-bottom: 14px; }
+.card .ico img { width: 48px; height: 48px; }
+.card h3 { font-size: 26px; margin-bottom: 6px; }
+.card p { margin: 0; color: var(--sub); }
+
+/* story */
+.story { background: linear-gradient(var(--bg), #201827 50%, var(--bg)); }
+.story .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: center; }
+.story video { width: 100%; max-width: 360px; display: block; margin: 0 auto; border-radius: 22px; border: 3px solid var(--gold); background: #000; }
+.story h2 { text-align: left; }
+.story p { color: var(--sub); }
+.story blockquote { margin: 20px 0 0; padding-left: 16px; border-left: 3px solid var(--primary); font-style: italic; color: var(--text); }
+@media (max-width: 800px) { .story .grid { grid-template-columns: 1fr; } .story h2 { text-align: center; } }
+
+/* modes */
+.modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.mode { background: var(--panel); border-radius: 18px; padding: 22px; border-top: 4px solid var(--primary); }
+.mode:nth-child(2) { border-color: var(--moss); } .mode:nth-child(3) { border-color: #d4566a; } .mode:nth-child(4) { border-color: var(--gold); }
+.mode h3 { font-size: 23px; margin-bottom: 6px; }
+.mode p { margin: 0; color: var(--sub); font-size: 16px; }
+
+/* gallery */
+.shots { display: flex; gap: 18px; overflow-x: auto; padding: 10px 4px 20px; scroll-snap-type: x mandatory; }
+.shots figure { margin: 0; flex: 0 0 auto; scroll-snap-align: center; text-align: center; }
+.shots img { width: 230px; border-radius: 18px; border: 2px solid var(--inset); display: block; }
+.shots figcaption { color: var(--sub); font-size: 15px; margin-top: 8px; }
+
+/* bestiary */
+.bestiary { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+.bestiary img { width: 100%; aspect-ratio: 1; background: var(--panel); border-radius: 16px; padding: 10px; transition: transform .2s; }
+.bestiary img:hover { transform: scale(1.12) rotate(-3deg); }
+
+/* download */
+.download { text-align: center; }
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; text-align: left; margin: 36px 0; counter-reset: s; }
+.steps div { background: var(--panel); border-radius: 18px; padding: 20px 20px 20px 64px; position: relative; color: var(--sub); }
+.steps div::before { counter-increment: s; content: counter(s); position: absolute; left: 18px; top: 18px; width: 32px; height: 32px; border-radius: 50%; background: var(--primary); color: var(--on-primary); font-weight: 900; display: grid; place-items: center; }
+.steps b { color: var(--text); }
+.note { color: var(--sub); font-size: 15px; }
+
+footer { border-top: 1px solid var(--inset); padding: 30px 20px; text-align: center; color: var(--sub); font-size: 15px; }
+footer img { height: 70px; image-rendering: pixelated; display: block; margin: 0 auto 10px; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#"><img src="img/icon.png" alt="">Mythlings</a>
+    <div class="links">
+      <a href="#concept">Le jeu</a>
+      <a href="#histoire">L'histoire</a>
+      <a href="#modes">Modes</a>
+      <a class="cta" href="#telecharger">Télécharger</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="stars" id="stars"></div>
+  <img class="logo px" src="img/icon.png" alt="Icône de Mythlings">
+  <h1>Mythlings</h1>
+  <p class="tag">Collectionne les créatures des mythes du monde, compose ton équipe… et regarde-les combattre.</p>
+  <div class="actions">
+    <a class="btn primary" href="https://github.com/Jarod-G/mythlings/releases/download/test-latest/mythlings-debug.apk">⬇ Télécharger pour Android</a>
+    <a class="btn ghost" href="#histoire">▶ Voir l'intro</a>
+  </div>
+  <small>Gratuit · Version de test (APK) · Android</small>
+  <div class="parade">
+    <img class="px" src="img/mythlings/ember_fox.png" alt="Renard de Braise" style="animation-delay:0s">
+    <img class="px" src="img/mythlings/tide_sprite.png" alt="Ondine des Marées" style="animation-delay:.2s">
+    <img class="px" src="img/mythlings/kodama_sprout.png" alt="Kodama" style="animation-delay:.4s">
+    <img class="px" src="img/mythlings/lantern_wisp.png" alt="Feu follet des Lanternes" style="animation-delay:.6s">
+    <img class="px" src="img/mythlings/storm_hare.png" alt="Lièvre d'Orage" style="animation-delay:.8s">
+    <img class="px" src="img/mythlings/amarok_wolf.png" alt="Loup Amarok" style="animation-delay:1s">
+  </div>
+</header>
+
+<section id="concept">
+  <div class="wrap">
+    <h2>Collectionne. Compose. Regarde.</h2>
+    <p class="lead">Un jeu de monstres en combat automatique, pensé pour des sessions courtes : tu prépares, ils se battent.</p>
+    <div class="cards">
+      <div class="card">
+        <div class="ico"><img class="px" src="img/mythlings/scarab_ward.png" alt=""></div>
+        <h3>Collectionne</h3>
+        <p>Renards de braise, kappas, phénix, loups des neiges… Capture les Mythlings, des créatures nées des légendes du monde entier, et complète ton Grimoire.</p>
+      </div>
+      <div class="card">
+        <div class="ico"><img class="px" src="img/mythlings/dvergr_smith.png" alt=""></div>
+        <h3>Compose</h3>
+        <p>Cinq places, six éléments, des rôles et des lignées qui se renforcent entre elles. Fais-les monter de niveau, éveille-les, équipe-les de reliques.</p>
+      </div>
+      <div class="card">
+        <div class="ico"><img class="px" src="img/mythlings/bennu_phoenix.png" alt=""></div>
+        <h3>Regarde</h3>
+        <p>Les combats se jouent tout seuls. Place bien ton équipe, puis profite du spectacle : attaques, ultimes et coups critiques.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="story" id="histoire">
+  <div class="wrap grid">
+    <video src="intro.mp4" poster="img/intro_poster.jpg" controls playsinline preload="none"></video>
+    <div>
+      <h2>Il était une fois…</h2>
+      <p>Chaque histoire racontée au coin du feu donnait naissance à un petit esprit : un Mythling. Mais les hommes ont cessé de raconter, et la Brume Creuse a englouti les Mythlings oubliés.</p>
+      <p>Toi, Conteur, tu portes la dernière lanterne. Avec ton Grimoire, retrouve-les, affronte-les, et écris leur histoire pour qu'elle ne s'efface plus.</p>
+      <blockquote>Une histoire ne meurt jamais, tant que quelqu'un la raconte.</blockquote>
+    </div>
+  </div>
+</section>
+
+<section id="modes">
+  <div class="wrap">
+    <h2>De quoi t'occuper</h2>
+    <p class="lead">Une aventure qui se joue chaque jour, à ton rythme.</p>
+    <div class="modes">
+      <div class="mode"><h3>La Campagne</h3><p>Traverse des régions tirées des mythes : les Dunes d'Ambre, l'Archipel Profond, la Forêt aux Mille Lanternes… et d'autres à venir.</p></div>
+      <div class="mode"><h3>Le Puits de l'Oubli</h3><p>Une tour sans fin : descends étage après étage et grimpe au classement.</p></div>
+      <div class="mode"><h3>Titan et Écho du jour</h3><p>Des boss qui changent chaque semaine et chaque jour. Bats ton record et celui des autres Conteurs.</p></div>
+      <div class="mode"><h3>Même quand tu dors</h3><p>Expéditions et coffre de repos : tes Mythlings récoltent pendant ton absence.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Aperçu</h2>
+    <p class="lead">Pixel art, ambiance de veillée et petites bêtes attachantes.</p>
+    <div class="shots">
+      <figure><img src="img/shots/home.png" alt="Écran d'accueil"><figcaption>Le camp du Conteur</figcaption></figure>
+      <figure><img src="img/shots/fight.png" alt="Combat dans les Dunes"><figcaption>Combat dans les Dunes</figcaption></figure>
+      <figure><img src="img/shots/titan.png" alt="Combat contre le Titan"><figcaption>Face au Titan</figcaption></figure>
+      <figure><img src="img/shots/capture.png" alt="Victoire et capture"><figcaption>Victoire et capture</figcaption></figure>
+      <figure><img src="img/shots/grimoire.png" alt="Le Grimoire"><figcaption>Le Grimoire</figcaption></figure>
+      <figure><img src="img/shots/sheet.png" alt="Fiche d'un Mythling"><figcaption>Fiche d'un Mythling</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Quelques Mythlings</h2>
+    <p class="lead">Et beaucoup d'autres t'attendent dans la Brume.</p>
+    <div class="bestiary" id="bestiary"></div>
+  </div>
+</section>
+
+<section class="download" id="telecharger">
+  <div class="wrap">
+    <h2>Télécharger</h2>
+    <p class="lead">Mythlings est en test sur Android. Le jeu se met à jour tout seul quand une nouvelle version sort.</p>
+    <a class="btn primary" href="https://github.com/Jarod-G/mythlings/releases/download/test-latest/mythlings-debug.apk">⬇ Télécharger l'APK</a>
+    <div class="steps">
+      <div><b>Télécharge l'APK</b> depuis ton téléphone Android, avec le bouton ci-dessus.</div>
+      <div><b>Autorise l'installation</b> quand Android le demande : « Installer des applis inconnues » pour ton navigateur.</div>
+      <div><b>Ouvre Mythlings</b>, regarde l'intro… et deviens Conteur.</div>
+    </div>
+    <p class="note">Version de test : ta partie peut évoluer avec les mises à jour. Pas encore sur le Play Store, ni sur iPhone.</p>
+  </div>
+</section>
+
+<footer>
+  <img src="img/logo_on_dark.png" alt="Mistling Studio">
+  © 2026 Mistling Studio · <a href="https://github.com/Jarod-G/mythlings">GitHub</a>
+</footer>
+
+<script>
+  const stars = document.getElementById('stars');
+  for (let i = 0; i < 60; i++) {
+    const s = document.createElement('i');
+    s.style.left = Math.random() * 100 + '%';
+    s.style.top = Math.random() * 70 + '%';
+    s.style.animationDelay = (Math.random() * 3) + 's';
+    stars.appendChild(s);
+  }
+  const names = {
+    ember_fox: 'Renard de Braise', tide_sprite: 'Ondine des Marées', granite_ram: 'Bélier de Granit',
+    lantern_wisp: 'Feu follet des Lanternes', storm_hare: "Lièvre d'Orage", scarab_ward: 'Scarabée Solaire',
+    sun_cobra: 'Uræus Ardent', bennu_phoenix: 'Phénix Bénou', reef_hippocamp: 'Hippocampe des Récifs',
+    tanuki_drummer: 'Tanuki Tambour', kodama_sprout: 'Kodama', dvergr_smith: 'Forgeron Dvergr',
+    stribog_gust: 'Souffle de Stribog', amarok_wolf: 'Loup Amarok', aurora_spirit: 'Esprit des Aurores',
+    pond_kappa: 'Kappa', karasu_tengu: 'Tengu', kyubi_kitsune: 'Kitsune à neuf queues'
+  };
+  const b = document.getElementById('bestiary');
+  for (const [id, n] of Object.entries(names)) {
+    const img = document.createElement('img');
+    img.className = 'px'; img.src = 'img/mythlings/' + id + '.png'; img.alt = n; img.title = n;
+    b.appendChild(img);
+  }
+</script>
+</body>
+</html>
