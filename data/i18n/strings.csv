@@ -264,8 +264,24 @@ monster.storm_hare.description,Il bondit sur l'arrière-garde plus vite que le t
 monster.storm_hare.grimoire,"Il court entre deux éclairs pour que son nom ne retombe pas à terre. Le jour où il s'arrêtera, l'orage l'oubliera."
 monster.hollow_slime.name,Gelée Creuse
 monster.cinder_titan.name,Titan de Cendres
+notes.auto_mode,Le mode Auto rejoue un niveau gagné pour farmer sans toucher l'écran.
+notes.avatars,Choisissez comme avatar n'importe quel monstre capturé.
+notes.book,"Le Livre du Conteur explique le jeu page par page, depuis l'accueil."
+notes.boss_screens,Les écrans de l'Écho et du Titan présentent chaque boss en grand.
+notes.campaign_map,"La carte de la campagne serpente à travers chaque région, avec le niveau à jouer en vue."
+notes.capture_clarity,Les chances de capture et le Fil du Destin sont clairs avant chaque combat.
+notes.element_chart,"Les forces et faiblesses des éléments se lisent sur deux triangles, dans le Livre et la page des monstres."
+notes.element_style,Chaque élément a son décor dans le Grimoire et sur la page des monstres.
 notes.intro_video,Une introduction animée raconte le début de l'histoire. Revoyez-la dans le Livre du Conteur.
+notes.lineup,"Équipe : touchez un monstre placé pour le retirer, maintenez-le pour le déplacer."
+notes.monster_sheet,"La page d'un monstre montre ses statistiques, ses compétences et son histoire, et permet de l'améliorer sur place."
+notes.new_home,Un nouvel accueil : une forêt au crépuscule où votre équipe affronte sans relâche des monstres sauvages.
+notes.region_3,"La Forêt des Mille Lanternes ouvre la région 3, avec six nouveaux yōkai à capturer."
+notes.result_buttons,Les boutons secondaires de l'écran de résultat sont plus discrets.
 notes.souls_level_up,Les montées de niveau des monstres se paient désormais en âmes.
+notes.swipe_tabs,Glissez le doigt à gauche ou à droite pour passer d'un écran de la barre du bas à l'autre.
+notes.upgrade_badges,Un « ! » marque aussi dans le Grimoire les monstres que vous pouvez améliorer.
+notes.welcome,Bienvenue, Conteur ! Capturez des créatures de légende et formez une équipe de cinq : les combats se jouent tout seuls.
 quest.flawless.name,Gagnez 2 combats sans aucun KO
 quest.ultimates.name,Lancez 10 ultimes
 quest.win_any.name,Gagnez 5 combats
