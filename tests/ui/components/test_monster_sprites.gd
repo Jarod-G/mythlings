@@ -15,8 +15,7 @@ func test_strips_become_animations_with_48px_frames() -> void:
 	assert_eq(frames.get_frame_count("idle"), 2)
 	assert_eq(frames.get_frame_count("attack"), 3)
 	assert_eq(frames.get_frame_count("ko"), 1)
-	var frame: AtlasTexture = frames.get_frame_texture("attack", 2)
-	assert_eq(frame.region, Rect2(96, 0, 48, 48))
+	var frame := frames.get_frame_texture("attack", 2)
 	assert_eq(frame.get_size(), Vector2(48, 48))
 
 
@@ -135,3 +134,23 @@ func test_the_region_3_monsters_have_their_sprites() -> void:
 			"kyubi_kitsune"]:
 		assert_not_null(MonsterSprites.frames_for(id), id)
 		assert_true(FileAccess.file_exists("res://assets/sprites/monster_%s_idle.png" % id), id)
+
+
+## E10-54: the visible pixels, not the 48x48 cell, decide where a monster stands.
+func test_the_visible_pixels_are_centred_with_the_feet_on_the_bottom_row() -> void:
+	var strip := Image.create_empty(96, 48, false, Image.FORMAT_RGBA8)
+	strip.fill_rect(Rect2i(2, 4, 10, 20), Color.WHITE)  # frame 0: x 2-12, y 4-24
+	strip.fill_rect(Rect2i(48 + 6, 10, 10, 20), Color.WHITE)  # frame 1: x 6-16, y 10-30
+	# Together x 2-16 (14 wide) and y 4-30: centred means x 17-31, feet means ending at 48.
+	assert_eq(MonsterSprites._offset_of(strip), Vector2i(15, 18))
+
+
+func test_a_centred_sprite_is_not_moved_and_a_shipped_one_stands_on_the_bottom_row() -> void:
+	var centred := Image.create_empty(48, 48, false, Image.FORMAT_RGBA8)
+	centred.fill_rect(Rect2i(14, 20, 20, 28), Color.WHITE)
+	assert_eq(MonsterSprites._offset_of(centred), Vector2i.ZERO)
+	var frames := MonsterSprites.frames_for("ember_fox")
+	var image := frames.get_frame_texture(&"idle", 0).get_image()
+	assert_eq(image.get_used_rect().end.y, 48, "feet on the bottom row")
+	var rect := image.get_used_rect()
+	assert_lte(absi(rect.position.x - (48 - rect.end.x)), 1, "centred")
