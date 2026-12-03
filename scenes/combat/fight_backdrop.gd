@@ -6,7 +6,8 @@ extends Control
 ## looks the same.
 
 ## The campaign regions and the modes; any other place is the forest.
-const PLACES: Array[String] = ["amber_dunes", "deep_archipelago", "well", "echo", "titan"]
+const PLACES: Array[String] = ["amber_dunes", "deep_archipelago", "forest_lanterns", "well", "echo",
+		"titan"]
 const SCENE_SEED := 291
 ## The most saturated and brightest a large surface may be.
 const MAX_SATURATION := 0.55
@@ -30,6 +31,9 @@ const COLORS := {
 	"deep_archipelago": {"ground": Color("1d4450"), "shade": Color("173845"),
 			"light": Color("6b5e45"), "detail": Color("7f7660"), "mist": Color("59767a"),
 			"mote": Color("9fd0dc")},
+	"forest_lanterns": {"ground": Color("26301f"), "shade": Color("1b2318"),
+			"light": Color("35402b"), "detail": Color("5c6b3d"), "mist": Color("4d5b3c"),
+			"mote": Color("ffd27a")},
 	"well": {"ground": Color("25232f"), "shade": Color("15141c"), "light": Color("302d3c"),
 			"detail": Color("5d5880"), "mist": Color("454058"), "mote": Color("a9a4c8")},
 	"echo": {"ground": Color("1d1932"), "shade": Color("100d1e"), "light": Color("28223e"),
