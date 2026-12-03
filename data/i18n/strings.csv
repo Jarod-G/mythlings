@@ -164,6 +164,8 @@ glossary.awakening_shards.text,"Une récompense rare des quêtes. Ils remplacent
 glossary.awakening_shards.title,Éclats d'éveil
 glossary.souls.text,"Réserve commune gagnée en combat. Elle paie les niveaux, avec de l'or."
 glossary.souls.title,Âmes
+glossary.xp_storyteller.text,"Fait monter votre rang de Conteur. Gagnée avec les quêtes du jour et les victoires."
+glossary.xp_storyteller.title,XP de Conteur
 glossary.thread_of_fate.text,"Il compte les victoires contre un monstre : au bout du fil, la capture est sûre."
 glossary.thread_of_fate.title,Fil du Destin
 glossary.hidden_links.text,"Deux monstres d'un même mythe, placés côte à côte, se renforcent."
@@ -401,7 +403,6 @@ ui.dailies.claim_all,Tout récupérer
 ui.dailies.claimed_all,Récupéré : {scales} %d · {awakening_shards} %d · {xp} %d
 ui.dailies.progress,%d / %d
 ui.dailies.xp,{xp} %d
-ui.dailies.xp_name,XP de Conteur
 ui.events.reset_days,Nouveau dans %d j %d h
 ui.events.reset_hours,Nouveau dans %d h %02d min
 ui.events.soon,Bientôt

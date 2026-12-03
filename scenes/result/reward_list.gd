@@ -202,6 +202,11 @@ func _tile(entry: Dictionary) -> Array:
 		"score":
 			value.text = NumberFormat.compact(entry["value"])
 			caption = tr("ui.reward.best") % NumberFormat.compact(entry["best"])
+	# A tap on a tile of resources names it.
+	var term: String = {"currency": entry.get("id", ""), "essence": "essences",
+			"fragments": "fragments", "storyteller": "xp_storyteller"}.get(entry["kind"], "")
+	if IconTap.term_of(term) != "":
+		IconTap.attach(tile, func() -> String: return IconTap.term_of(term))
 	# The number goes under the icon.
 	box.move_child(value, -1)
 	if caption != "":

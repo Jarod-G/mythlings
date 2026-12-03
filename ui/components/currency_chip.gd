@@ -22,6 +22,8 @@ func _init() -> void:
 	box.add_child(_icon)
 	box.add_child(_amount)
 	add_child(box)
+	# A tap names the currency, a drag still scrolls.
+	IconTap.attach(self, func() -> String: return IconTap.term_of(_currency))
 
 
 ## `currency` is a PlayerState currency, "essences" or "fragments"; `prefix` comes before the number.
