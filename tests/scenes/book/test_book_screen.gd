@@ -43,13 +43,16 @@ func test_home_opens_the_list_and_back_goes_up_one_step() -> void:
 	assert_true(_main.is_home_shown())
 
 
-func test_the_settings_open_it_too() -> void:
+func test_the_settings_no_longer_carry_a_book_entry() -> void:
 	var home: HomeScreen = _main.get_home()
 	home.get_settings_button().pressed.emit()
-	home.get_settings_book_button().pressed.emit()
-	assert_true(_main.get_book().visible)
-	_back()
 	assert_true(home.is_settings_open())
+	var titles := home.find_children("*", "Button", true, false).filter(
+			func(button: Button) -> bool: return button.is_visible_in_tree()).map(
+			func(button: Button) -> String: return button.text)
+	assert_does_not_have(titles, tr("ui.book.title"), "the Book is on the side menu only")
+	home.get_book_button().pressed.emit()
+	assert_true(_main.get_book().visible, "the side button still opens it")
 
 
 func test_arrows_and_swipes_turn_the_pages() -> void:
