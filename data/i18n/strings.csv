@@ -231,10 +231,16 @@ dialogue.archipelago_20_after_2.text,"Je l'ai même dessiné. Deux chapitres, et
 dialogue.forest_01_before_1.text,"Mille lanternes, et pas une allumée par une main. Tu les vois flotter ?"
 dialogue.forest_01_before_2.text,"Salue-moi bien bas, conteur. Mon eau est pleine de politesse."
 dialogue.forest_01_before_3.text,"Alors on se salue en combattant. C'est aussi un usage."
+dialogue.forest_05_after_1.text,"Mes fils tenaient les contes ensemble. Quelqu'un les coupe, un par un, sans ciseaux."
+dialogue.forest_05_after_2.text,"La Brume, encore. Elle ne prend rien : elle laisse du vide à la place."
+dialogue.forest_05_after_3.text,"Alors tisse avec moi, conteur. Un vide, ça se reprise."
 dialogue.forest_10_before_1.text,Qui franchit mon seuil sans rien dire ?
 dialogue.forest_10_before_2.text,"Un conteur. Il en faut un par seuil, paraît-il."
 dialogue.forest_10_after_1.text,"Le seuil pesait plus lourd que mon silence. Passe, tu liras mieux ainsi."
 dialogue.forest_10_after_2.text,"Je le note à la page des gardiens. Il y a de la place."
+dialogue.forest_15_after_1.text,"Dans la brume, une voix chantait un nom : « Léthé ». Si doucement que j'ai failli répondre."
+dialogue.forest_15_after_2.text,"Léthé... Je ne connais pas ce conte. Je le note quand même, en bas de page."
+dialogue.forest_15_after_3.text,"Note-le au crayon. Les noms oubliés reviennent parfois chercher leur place."
 dialogue.forest_20_before_1.text,"Neuf lanternes s'allument d'un coup. Quelqu'un, derrière, sourit de toutes ses dents."
 dialogue.forest_20_before_2.text,Raconte-moi qui je suis. J'ai oublié lequel de mes visages était le bon.
 dialogue.forest_20_before_3.text,"Celui qui attend, je crois. Je commence."
@@ -273,6 +279,7 @@ notes.boss_screens,Les écrans de l'Écho et du Titan présentent chaque boss en
 notes.campaign_map,"La carte de la campagne serpente à travers chaque région, avec le niveau à jouer en vue."
 notes.capture_clarity,Les chances de capture et le Fil du Destin sont clairs avant chaque combat.
 notes.capture_reveal,"Une nouvelle capture s'offre un petit moment : silhouette, éclat, cri et nom du monstre."
+notes.chapter3_dialogues,"Nouvelles paroles dans la Forêt des Mille Lanternes : la Jorōgumo et la Yuki-onna parlent de la Brume et d'un nom oublié."
 notes.currency_icons,"Les coûts et les gains montrent l'icône de la ressource au lieu de son nom."
 notes.element_chart,"Les forces et faiblesses des éléments se lisent sur deux triangles, dans le Livre et la page des monstres."
 notes.element_style,Chaque élément a son décor dans le Grimoire et sur la page des monstres.
