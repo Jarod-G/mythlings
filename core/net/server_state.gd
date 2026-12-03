@@ -10,6 +10,11 @@ signal synced
 
 const DEFAULT_PATH := "user://net/server.json"
 const FIELDS: Array[String] = ["offset", "level_cap", "reference_rank"]
+## A sync answered less than this long ago is not asked again (a resume, E14-3); `force` asks anyway.
+## Measured on the app's own clock (`uptime`), and only while the phone clock agrees with it within
+## `CLOCK_SLACK` seconds: a phone clock moved in between asks at once.
+const FRESH_SECONDS := 300
+const CLOCK_SLACK := 30
 
 var _url: String
 var _anon_key: String
@@ -20,10 +25,16 @@ var _device_clock: Callable
 var _values := {"offset": 0, "level_cap": 0, "reference_rank": 0}
 var _busy := false
 var _ok := false
+var _uptime: Callable
+## Phone clock and uptime at the last answer, -1 before any (memory only: a launch always asks).
+var _synced_at := -1
+var _synced_uptime := -1
 
 
 func _init(url: String, anon_key: String, transport: Callable, path: String = DEFAULT_PATH,
-		device_clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())) -> void:
+		device_clock: Callable = func() -> int: return int(Time.get_unix_time_from_system()),
+		uptime: Callable = func() -> int: return Time.get_ticks_msec() / 1000) -> void:
+	_uptime = uptime
 	_url = url.trim_suffix("/")
 	_anon_key = anon_key
 	_transport = transport
@@ -34,15 +45,21 @@ func _init(url: String, anon_key: String, transport: Callable, path: String = DE
 
 ## Asks the server. True when it answered with its time. A call made while another is running
 ## waits for that answer.
-func sync() -> bool:
+func sync(force := false) -> bool:
 	if _busy:
 		await synced
 		return _ok
+	var device: int = _device_clock.call()
+	if not force and _is_fresh(device):
+		return true
 	_busy = true
 	var reply: Dictionary = await _transport.call(HTTPClient.METHOD_POST,
 			_url + "/rest/v1/rpc/server_state", PackedStringArray([
 			"apikey: " + _anon_key, "Content-Type: application/json"]), "{}")
 	_ok = _keep(reply)
+	if _ok:
+		_synced_at = int(_device_clock.call())
+		_synced_uptime = int(_uptime.call())
 	_busy = false
 	synced.emit()
 	return _ok
@@ -61,6 +78,13 @@ func level_cap() -> int:
 ## The reference rank of the catch-up bonus (GDD §6), 0 if unknown.
 func reference_rank() -> int:
 	return _values["reference_rank"]
+
+
+func _is_fresh(device: int) -> bool:
+	if not _ok or _synced_at < 0:
+		return false
+	var elapsed: int = int(_uptime.call()) - _synced_uptime
+	return elapsed >= 0 and elapsed < FRESH_SECONDS 			and absi((device - _synced_at) - elapsed) <= CLOCK_SLACK
 
 
 func _keep(reply: Dictionary) -> bool:

@@ -83,13 +83,16 @@ func test_offline_the_game_starts_with_the_last_known_time() -> void:
 	assert_true(_main.is_home_shown())
 
 
-func test_a_resume_asks_again_before_offering() -> void:
+func test_a_quick_resume_does_not_ask_again_but_a_forced_sync_does() -> void:
 	_server_time = DEVICE
 	await _open()
 	assert_false(_main.get_expedition_popup().visible)
 	_server_time = SERVER
 	await _resume()
+	assert_eq(_asked, 1, "answered less than five minutes ago (E14-3)")
+	await _main.server.sync(true)
 	assert_eq(_asked, 2)
+	await _resume()
 	assert_true(_main.get_expedition_popup().visible)
 
 

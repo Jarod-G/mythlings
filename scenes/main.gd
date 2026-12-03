@@ -972,7 +972,8 @@ func _go_online() -> void:
 			server.now)
 	profile = PlayerProfile.new(PseudoRules.load_from(DataLoader.new()),
 			PlayerProfile.DEFAULT_PATH, account, config["url"], config["anon_key"], _send())
-	rank_report = RankReport.new(config["url"], config["anon_key"], account, _send())
+	rank_report = RankReport.new(config["url"], config["anon_key"], account, _send(),
+			RankReport.DEFAULT_PATH, server.now)
 
 
 func _start_scores() -> void:
