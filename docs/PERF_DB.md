@@ -103,3 +103,23 @@ No N+1: each screen asks one list and one rank. The 30 s timer costs nothing whe
    `(seen_at) where storyteller_rank is not null` if it ever matters.
 
 Not worth doing: indexes on `config`, `players` (already keyed), more RLS changes (already `(select auth.uid())`).
+
+## After E14-2 (migration `20261204000000_perf.sql`)
+
+Same seeded database, `server/perf/queries_after.sql`. Results are unchanged (`server/tests_perf.sql` checks the rank
+of every score, the view, `my_rank` key by key, the rank in a submission answer and the purge against the
+window they replace).
+
+| Query | Before | After |
+| --- | --- | --- |
+| `leaderboard` view, top 100 (what the client calls, contract C4) | 76 to 83 ms | **17.6 ms** (the closed flag is computed once per period) |
+| `my_rank` | 26 to 39 ms | **1.1 to 3.4 ms** (a count through the ranking index) |
+| `submit_score_apply` (new best) | 10 ms | **1.8 ms** |
+| `weekly_maintenance` | 2.0 ms | 2.0 ms, plus the purge of answered submissions older than 14 days (`config.submission_keep_days`) |
+
+Not done, waiting for a decision:
+
+- **`leaderboard_top` RPC** (top 100 in 1.7 ms instead of 17.6): it replaces the `GET /rest/v1/leaderboard?...` of
+  contract C4 §6, which is frozen. The change is small (one function, one client line) but a contract change.
+- **Purge of Titan scores**: the number of weeks to keep, and what a late claim becomes.
+- **Rank PATCH once a day / `server_state` for 5 minutes** went to the client in E14-3.
