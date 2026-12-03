@@ -273,6 +273,7 @@ notes.capture_clarity,Les chances de capture et le Fil du Destin sont clairs ava
 notes.element_chart,"Les forces et faiblesses des éléments se lisent sur deux triangles, dans le Livre et la page des monstres."
 notes.element_style,Chaque élément a son décor dans le Grimoire et sur la page des monstres.
 notes.intro_video,Une introduction animée raconte le début de l'histoire. Revoyez-la dans le Livre du Conteur.
+notes.team_auto,Le bouton Auto de l'écran Équipe place vos cinq monstres les plus puissants.
 notes.lineup,"Équipe : touchez un monstre placé pour le retirer, maintenez-le pour le déplacer."
 notes.monster_sheet,"La page d'un monstre montre ses statistiques, ses compétences et son histoire, et permet de l'améliorer sur place."
 notes.new_home,Un nouvel accueil : une forêt au crépuscule où votre équipe affronte sans relâche des monstres sauvages.
@@ -626,6 +627,8 @@ ui.skill.ultimate.about,La compétence la plus forte. Elle part quand l'énergie
 ui.story.close,Fermer
 ui.story.next,Suivant
 ui.story.skip,Passer
+ui.team.auto,Auto
+ui.team.auto_confirm,Remplacer l'équipe ?
 ui.team.count,Équipe : %d / %d
 ui.team.level,Niv. %d
 ui.team.picked,En équipe
