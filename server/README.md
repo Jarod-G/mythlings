@@ -37,6 +37,8 @@ npx -y supabase@3.4.0 functions deploy submit_score
 
 Enable anonymous sign-ins in the dashboard (Authentication).
 
+**Migrations are not applied by CI**: a merged PR that adds a file to `supabase/migrations/` is live only after a project admin runs `db push` (and `functions deploy` for a changed function). The PR says so, and the game must keep working before that push (E6-30: an avatar the server does not know yet is dropped quietly, it does not touch the name). CI does not hold the database password or an access token, and an automatic push on merge would put an unreviewed schema change in production.
+
 ## Weekly job
 
 `.github/workflows/weekly.yml` calls `weekly_maintenance` on Monday after the reset (level cap, reference
