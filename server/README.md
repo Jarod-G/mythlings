@@ -66,3 +66,7 @@ Copy `config/env.example` to `config/env.cfg` (ignored by git) and fill the URL 
 shown by `npx -y supabase@3.4.0 status`. Without that file the game stays offline.
 
 Never put the `service_role` key in the repository or in the game.
+
+## Performance audit
+
+`server/perf/` holds the scripts of `docs/PERF_DB.md` (seed of 10k players and 200k scores, the plans of every query, candidate rewrites). Run them on a scratch `perf` database, never on the dev one.
