@@ -4,6 +4,8 @@ extends GutTest
 const MAIN := "res://scenes/main.tscn"
 const NOW := 1796083200
 const PATH := "user://test_letter_settings.cfg"
+const MONTHS := ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre",
+		"octobre", "novembre", "décembre"]
 
 var _main: Control
 var _read: PatchNotesRead
@@ -15,12 +17,13 @@ func before_each() -> void:
 	_notes = PatchNotes.load_from(DataLoader.new())
 
 
-## The dates the letter must show for a player who read up to `last_read`, as written on it.
-func _dates(last_read: String) -> Array[String]:
-	var dates: Array[String] = []
-	for group in _notes.unread(last_read, "2026-12-31"):
-		dates.append(LetterPopup.format_date(group["date"]))
-	return dates
+## The messages the letter lists, newest first, as the titles written on its rows.
+func _titles() -> Array[String]:
+	var titles: Array[String] = []
+	for message in _notes.messages("2026-12-31"):
+		var parts: PackedStringArray = message["date"].split("-")
+		titles.append("Nouveautés du %d %s" % [int(parts[2]), MONTHS[int(parts[1]) - 1]])
+	return titles
 
 
 func after_all() -> void:
@@ -51,29 +54,72 @@ func test_a_new_player_sees_the_badge_and_no_popup() -> void:
 	assert_null(_main.get_letter(), "no letter opens by itself on a first launch")
 
 
-func test_reading_clears_the_badge_and_saves_the_newest_update() -> void:
-	await _open("2026-11-01")
-	# An update since opens it by itself once; reading it clears the badge.
-	_main.get_letter().close()
-	assert_false(_main.get_home().has_letter_alert(), "reading clears the badge")
-	assert_eq(_read.last_read(), _notes.newest_date("2026-11-01", "2026-12-31"))
-
-
-func test_the_letter_groups_notes_by_update_in_kinds() -> void:
+func test_it_lists_one_message_per_update_newest_first_with_a_dot_while_unread() -> void:
 	await _open("2026-11-01")
 	var letter: LetterPopup = _main.get_letter()
-	assert_eq(letter.get_dates(), _dates("2026-11-01"))
+	assert_eq(letter.get_message_titles(), _titles())
+	assert_false(letter.is_reading())
+	var dates: Array[String] = []
+	for message in _notes.messages("2026-12-31"):
+		dates.append(message["date"])
+	for date in dates:
+		assert_eq(letter.has_dot(date), date > "2026-11-01", date)
+	assert_true(_main.get_home().has_letter_alert())
+
+
+func test_opening_a_message_shows_its_devlog_reads_it_and_back_returns_to_the_list() -> void:
+	await _open("2026-11-01")
+	var letter: LetterPopup = _main.get_letter()
+	var newest: String = _notes.messages("2026-12-31")[0]["date"]
+	letter.open_message(newest)
+	assert_true(letter.is_reading())
 	var kinds := letter.get_headings()
-	assert_has(kinds, "Nouveau")
-	assert_has(kinds, "Amélioré")
+	assert_true("Nouveau" in kinds or "Amélioré" in kinds)
 	assert_gt(letter.get_line_texts().size(), 1)
-	assert_string_contains(" ".join(letter.get_line_texts()), "introduction")
+	assert_true(_read.read_dates().has(newest), "opening reads it")
+	_main.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	assert_true(letter.visible, "back from a devlog is not a close")
+	assert_false(letter.is_reading())
+	assert_false(letter.has_dot(newest), "its dot is gone")
+	assert_true(_main.get_home().has_letter_alert() == (not _unread_dates().is_empty()))
+
+
+func _unread_dates() -> Array[String]:
+	return _notes.unread_dates(_read.last_read(), _read.read_dates(), "2026-12-31")
+
+
+func test_the_badge_clears_once_every_message_is_read() -> void:
+	await _open("2026-11-01")
+	var letter: LetterPopup = _main.get_letter()
+	for message in _notes.messages("2026-12-31"):
+		letter.open_message(message["date"])
+	assert_false(_main.get_home().has_letter_alert())
+
+
+func test_a_new_player_has_only_the_latest_to_read_and_the_history_stays_read() -> void:
+	await _open()
+	var all := _notes.messages("2026-12-31")
+	assert_gt(all.size(), 1)
+	_main.get_home().get_letter_button().pressed.emit()
+	var letter: LetterPopup = _main.get_letter()
+	assert_true(letter.has_dot(all[0]["date"]))
+	assert_false(letter.has_dot(all[1]["date"]), "the history behind it is old news")
+	letter.open_message(all[0]["date"])
+	assert_false(_main.get_home().has_letter_alert(), "reading the latest clears it")
+	assert_true(_unread_dates().is_empty())
+
+
+func test_the_titles_use_the_french_months() -> void:
+	await _open("2026-11-01")
+	assert_eq(_main.get_letter().long_date("2026-12-03"), "3 décembre")
+	assert_eq(_main.get_letter().long_date("2026-02-01"), "1 février")
+	assert_eq(_main.get_letter().long_date("nonsense"), "nonsense")
 
 
 func test_it_opens_by_itself_once_after_an_update() -> void:
 	await _open("2026-12-01")
 	assert_true(_main.get_letter().visible)
-	assert_eq(_main.get_letter().get_dates(), _dates("2026-12-01"))
+	assert_eq(_main.get_letter().get_message_titles(), _titles())
 	_main.get_letter().close()
 	_main.show_home()
 	assert_false(_main.get_letter().visible, "only once")
@@ -85,7 +131,7 @@ func test_the_button_opens_the_history_once_everything_is_read() -> void:
 	assert_null(_main.get_letter())
 	_main.get_home().get_letter_button().pressed.emit()
 	assert_true(_main.get_letter().visible)
-	assert_eq(_main.get_letter().get_dates(), _dates("0000-00-00"), "the whole history")
+	assert_eq(_main.get_letter().get_message_titles(), _titles(), "the whole history")
 
 
 func test_back_closes_the_letter() -> void:

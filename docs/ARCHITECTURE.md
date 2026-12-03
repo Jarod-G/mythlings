@@ -61,7 +61,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `balance/team_search.gd` | `TeamSearch` | Genetic search of the best team per Titan and affix; command in `tools/balance/`. |
 | `save/game_save.gd` | `GameSave` | Owner: quentin. Encrypted local save of a `PlayerState` (C3 §5): saves on every change, backup copy, recovery. |
 | `save/tutorial_progress.gd` | `TutorialProgress` | Owner: quentin. The current step of each tutorial, in `user://tutorial.cfg`: which step shows on a screen, next, skip, replay. |
-| `save/patch_notes_read.gd` | `PatchNotesRead` | Owner: quentin. Last read update date in `settings.cfg`; the build date from `build_info.json` (CI writes `date`). |
+| `save/patch_notes_read.gd` | `PatchNotesRead` | Owner: quentin. Last read update date and the messages read one by one (`read`), and the letter offered, in `settings.cfg`; the build date from `build_info.json` (CI writes `date`). |
 | `save/fight_speed.gd` | `FightSpeed` | Owner: quentin. The last chosen fight speed in `settings.cfg`, with a fallback to the highest allowed one; `fight_screen` hands it to the replay. |
 | `offline/expeditions.gd` | `Expeditions` | Owner: quentin. Bench monsters' gains from the elapsed time (`economy.csv`), credited through `PlayerState`. |
 | `offline/game_day.gd` | `GameDay` | Owner: quentin. The game day of an instant (C3 §1): Europe/Paris, reset at 04:00. |
@@ -131,7 +131,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/update/update_popup` | "New version" panel of the test builds: downloads in the game (`apk_download`, progress), permission step, system installer; browser fallback. |
 | `scenes/tutorial/tutorial_guide` | The Storyteller's guidance over the screens: dim, highlight, one line, next and skip; `main` tells it the screen, facts and targets; replays from the Book. |
 | `scenes/net/http_transport` | `HTTPRequest` calls for `core/net/`. |
-| `scenes/home/letter_popup` | "Nouveautés": the patch notes on a letter with a wax seal, grouped by update and kind; opened by the letter button of Home, by itself once after an update. |
+| `scenes/home/letter_popup` | "Nouveautés": a mailbox on a letter with a wax seal (one message per update, each opens its devlog by kind); opened by the letter button of Home, by itself once after an update. |
 | `scenes/home/home_screen` | Home: top bar (name, rank, XP, currencies), quests button (left) and settings button (right), "Play" naming the next level; settings panel with the audio switches; `home_backdrop` (idle battle of the team, seeded, display only) on the path drawn by `home_scenery` behind it and `afk_chest` (gains waiting). |
 | `scenes/story/story_seen` | Which story scenes were read (once each, device setting); `main` skips a scene already read and the campaign map shows a scroll on a level with one still to read. |
 | `scenes/story/dialogue_panel` | Story lines over the screen, one at a time, skippable; `main` plays them around campaign levels. |
