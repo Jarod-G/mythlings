@@ -139,3 +139,17 @@ func test_the_countdown_really_starts_the_next_fight_after_three_seconds() -> vo
 	var next: ResultScreen = _main.get_fight().get_result_screen()
 	await wait_until(func() -> bool: return next.visible, 5.0)
 	assert_string_contains(next.get_auto_text(), "Combat 2")
+
+
+func test_a_rewatch_is_not_cut_by_the_next_fight_and_the_countdown_restarts_after_it() -> void:
+	await _open()
+	var result := await _auto_fight()
+	var fight_id: int = _main.get_fight().get_instance_id()
+	result.get_replay_button().pressed.emit()
+	assert_false(result.is_auto_counting(), "the countdown stops with the replay")
+	await wait_seconds(ResultScreen.AUTO_SECONDS + 1.0)
+	assert_eq(_main.get_fight().get_instance_id(), fight_id, "no new fight during the rewatch")
+	_main.get_fight().get_replay().skip_to_result()
+	await wait_until(func() -> bool: return result.visible, 5.0)
+	assert_true(result.is_auto_counting(), "it counts down again on the result")
+	assert_string_contains(result.get_auto_status_text(), "3")

@@ -55,7 +55,10 @@ func _ready() -> void:
 	_set_button(_home_button, "ui.result.home", "nav_home")
 	_set_button(_edit_team_button, "ui.result.edit_team", "nav_team")
 	_continue_button.text = tr("ui.result.continue")
-	_replay_button.pressed.connect(func() -> void: replay_requested.emit())
+	_replay_button.pressed.connect(func() -> void:
+		# A rewatch is not cut by the next fight; the countdown starts again with the result.
+		_auto_timer.stop()
+		replay_requested.emit())
 	_leave_button.pressed.connect(func() -> void: leave_requested.emit())
 	_home_button.pressed.connect(func() -> void: home_requested.emit())
 	_continue_button.pressed.connect(func() -> void: leave_requested.emit())
@@ -185,6 +188,8 @@ func show_result(end_event: Dictionary) -> void:
 		_banner.pop()
 		_rewards.play()
 		if _auto_going:
+			_auto_left = AUTO_SECONDS
+			_show_countdown()
 			_auto_timer.start()
 
 
