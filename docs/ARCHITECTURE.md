@@ -88,7 +88,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `skill_effects.csv` | Effects of each skill, core-internal (C2 §5). |
 | `lineages.csv` | Lineage synergies: lineage, count, effect, value. |
 | `balance.csv` | Every tunable number: combat, damage, levels, ranks, order thresholds… |
-| `tutorials.csv` | Tutorial steps: trigger, target control, text key, next step, `forced` (the forced path: pointing hand, touches outside the target blocked, no skip). |
+| `tutorials.csv` | Tutorial steps: trigger, target control, text key, next step, `forced` (1: the forced path, pointing hand, touches outside the target blocked, no skip; 2: the same, and the step ends when its control is touched). |
 | `patch_notes.csv` | Player-facing update notes: date, kind (new, improved, fixed), `notes.*` text key. |
 | `capture.csv` | Capture rate, guarantee and duplicate fragments per rarity. |
 | `awakening.csv` | Cost, stat bonus and shard-replaceable fragments of each awakening star. |

@@ -30,13 +30,15 @@ var slot_source: Callable = func(_id: String) -> Control: return null
 ## Controls a forced step leaves free besides its own, e.g. the settings button of Home, which holds
 ## "Passer le tutoriel".
 var free_source: Callable = func(_id: String) -> Array[Control]: return []
+## Whether what a step of kind 3 asked was done (a level gained): the step ends then, not on a touch.
+var done_source: Callable = func(_id: String) -> bool: return false
 
 var _progress: TutorialProgress
 var _shown := ""
 var _focus := Rect2()
 var _slot: Control
 var _bubble := PanelContainer.new()
-var _line := Label.new()
+var _line := CostLabel.new()
 ## Skips a longer tutorial, or closes a single line.
 var _button := Button.new()
 var _next := Button.new()
@@ -70,7 +72,7 @@ func _ready() -> void:
 	header.add_child(_next)
 	header.add_child(_button)
 	box.add_child(header)
-	_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_line.centered = false
 	box.add_child(_line)
 	_bubble.add_child(box)
 	# Under the bubble, which keeps its buttons: pieces (added as needed) around the control and the
@@ -97,6 +99,9 @@ func refresh() -> void:
 			_show_line(id)
 	if not visible:
 		return
+	if _progress.rules().ends_on_outcome(id) and done_source.call(id):
+		advance()
+		return
 	if get_index() < get_parent().get_child_count() - 1:
 		move_to_front()
 	_focus = _rect_of(targets_source.call(_progress.rules().step(id)["target"]))
@@ -104,6 +109,22 @@ func refresh() -> void:
 	_place_bubble()
 	_block(id)
 	queue_redraw()
+
+
+## A forced step of kind 2 ends when its control is touched (a release inside it), so that it never
+## keeps the hand on a control that stays on screen once the player has used it.
+func _input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if click == null or click.pressed or click.button_index != MOUSE_BUTTON_LEFT or not visible 			or _shown == "" or not _progress.rules().advances_on_touch(_shown) or not _focus.has_area():
+		return
+	var local := get_global_transform().affine_inverse() * click.global_position
+	if _focus.has_point(local):
+		_advance_if_still.call_deferred(_shown)
+
+
+func _advance_if_still(step_id: String) -> void:
+	if _shown == step_id:
+		advance()
 
 
 ## A forced step takes every touch outside its control and the ones `free_source` leaves free.
@@ -182,7 +203,7 @@ func get_shown() -> String:
 
 
 func get_line_text() -> String:
-	return _line.text
+	return _line.get_plain()
 
 
 func get_button() -> Button:
@@ -206,7 +227,7 @@ func _show_line(step_id: String) -> void:
 	var rules := _progress.rules()
 	var data := rules.step(step_id)
 	var single := rules.chain(_progress.tutorial_of(step_id)).size() == 1
-	_line.text = tr(data["text_key"])
+	_line.show_cost(tr(data["text_key"]))
 	_button.text = tr("ui.tutorial.ok" if single else "ui.story.skip")
 	_next.visible = not single and data["target"] == "" and data["next"] != ""
 	# No way out of the forced path; "Passer le tutoriel" is in the settings, for veterans.

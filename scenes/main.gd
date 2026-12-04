@@ -28,6 +28,7 @@ extends Control
 ## It also opens the saved game (E4-1) and, on opening and on resume, offers to collect what the
 ## expeditions brought back (E4-6).
 
+const WELCOME_SCENE := "welcome"
 const PLACEMENT_SCENE := preload("res://scenes/placement/placement_screen.tscn")
 const FIGHT_SCENE := preload("res://scenes/fight/fight_screen.tscn")
 const GRIMOIRE_SCENE := preload("res://scenes/grimoire/grimoire_screen.tscn")
@@ -148,6 +149,9 @@ var _help := Button.new()
 var _started := false
 var _dialogue: DialoguePanel
 var _guide: TutorialGuide
+var _step_baseline := {}
+var _levelable_key := []
+var _levelable := ""
 var _intro: IntroPlayer
 var _dialogues: Dialogues
 ## The level just won for the first time, whose lines play once its fight is left.
@@ -812,11 +816,29 @@ func _start_tutorial() -> void:
 	if tutorial == null:
 		return
 	tutorial.begin(player.get_level_stars(_campaign.level_ids()[0]) > 0)
+	_skip_what_was_done()
 	_guide = TutorialGuide.new(tutorial)
 	_guide.screen_source = _guided_screen
 	_guide.targets_source = _guided_targets
 	_guide.facts_source = func() -> PackedStringArray:
-		return Tutorials.facts(player, _unlocks, _campaign.chapters_done(player))
+		var held := Tutorials.facts(player, _unlocks, _campaign.chapters_done(player))
+		# What the screens show: something to level up, the chest to open, a quest to claim; each only
+		# while a tutorial that waits for it is not over.
+		if _fact_wanted("can_level") and _first_to_level() != "":
+			held.append("can_level")
+		if _fact_wanted("chest_ready") and _home.get_chest().is_claimable():
+			held.append("chest_ready")
+		if _fact_wanted("claimable_quest") and _has_claimable_quest(GameDay.of(clock.call())):
+			held.append("claimable_quest")
+		return held
+	# The level-up step ends when a level was gained, not on a touch: Niveau +1 is a hold button.
+	_guide.done_source = func(step: String) -> bool:
+		if step != "first_levelup_button":
+			return false
+		var sum := _level_sum()
+		if not _step_baseline.has(step):
+			_step_baseline[step] = sum
+		return sum > _step_baseline[step]
 	# The settings hold "Passer le tutoriel": a forced step of Home leaves that button free.
 	_guide.free_source = func(_step: String) -> Array[Control]:
 		return [_home.get_settings_button()] if _home.visible else []
@@ -824,6 +846,65 @@ func _start_tutorial() -> void:
 		return _fight.get_result_screen().get_guide_slot() if step == "first_result" else null
 	add_child(_guide)
 	_audio.attach_buttons(_guide)
+	_welcome()
+
+
+## The Storyteller welcomes a new player, once: two short lines in the story box, before the hand of
+## the first step (the guide waits while a scene is shown).
+func _welcome() -> void:
+	if tutorial.is_done() or story_seen.is_seen(WELCOME_SCENE, "first") 			or player.get_level_stars(_campaign.level_ids()[0]) > 0:
+		return
+	story_seen.mark_seen(WELCOME_SCENE, "first")
+	var lines: Array = []
+	for key in ["dialogue.welcome_1.text", "dialogue.welcome_2.text"]:
+		lines.append({"speaker": Dialogues.STORYTELLER, "speaker_key": "speaker.storyteller.name",
+				"text_key": key})
+	_dialogue.show_scene(lines)
+	_dialogue.move_to_front()
+	_audio.attach_buttons(_dialogue)
+
+
+## A player who already levelled a monster, collected the chest or claimed a quest is not walked through
+## it after an update: those tutorials are over for them.
+func _skip_what_was_done() -> void:
+	var ids := tutorial.rules().ids()
+	if "first_levelup" in ids and _level_sum() > player.get_monster_ids().size():
+		tutorial.skip("first_levelup")
+	if "first_chest" in ids and player.get_expeditions_last_collected_at() > player.get_created_at():
+		tutorial.skip("first_chest")
+	if "first_quests" in ids and player.get_dailies()["quests"].any(
+			func(entry: Dictionary) -> bool: return entry["claimed"]):
+		tutorial.skip("first_quests")
+
+
+## True while a tutorial waiting for `fact` is not over: only then is the fact worth computing.
+func _fact_wanted(fact: String) -> bool:
+	return Array(tutorial.rules().waiting_for(fact)).any(
+			func(id: String) -> bool: return not tutorial.is_done(id))
+
+
+## The sum of the levels of the owned monsters (a level gained makes it grow).
+func _level_sum() -> int:
+	var sum := 0
+	for id in player.get_monster_ids():
+		sum += int(player.get_monster(id)["level"])
+	return sum
+
+
+## The first owned monster whose level can be paid now, "" for none (the first level-up of the guide).
+## Kept until the state changes: the guide asks every frame.
+func _first_to_level() -> String:
+	var key := [player.get_updated_at(), player.get_currency("souls"), player.get_currency("gold"),
+			_level_sum(), _level_cap()]
+	if _levelable_key == key:
+		return _levelable
+	_levelable_key = key
+	_levelable = ""
+	for id in player.get_monster_ids():
+		if "level" in _insight.available_actions(player, id, _level_cap()):
+			_levelable = id
+			break
+	return _levelable
 
 
 ## "Passer le tutoriel" of the settings: every tutorial ends, the guide goes away.
@@ -858,7 +939,7 @@ func _guided_screen() -> String:
 	if _team and _team.visible:
 		return "team"
 	if _grimoire and _grimoire.visible:
-		return "grimoire"
+		return "sheet" if _grimoire.is_sheet_open() else "grimoire"
 	if _well and _well.visible:
 		return "well"
 	if _boss and _boss.visible:
@@ -884,6 +965,23 @@ func _guided_targets(target: String) -> Array[Control]:
 			return _placement.get_play_area()
 		"nav_team":
 			return [_nav.get_tab_button("team")]
+		"nav_grimoire":
+			return [_nav.get_tab_button("grimoire")]
+		"grimoire_card":
+			var card := _first_to_level()
+			var cards: Array[Control] = []
+			if card != "" and _grimoire:
+				cards.append(_grimoire.get_cell(card))
+			return cards
+		"level_button":
+			var buttons: Array[Control] = []
+			if _grimoire:
+				buttons.append(_grimoire.get_upgrade_screen().get_level_button())
+			return buttons
+		"chest":
+			return [_home.get_chest()]
+		"quests":
+			return [_home.get_quests_button()]
 	return []
 
 
@@ -1191,7 +1289,9 @@ func _refresh_badges() -> void:
 	_nav.set_badge("home", claimable)
 	_home.set_quests_alert(claimable)
 	_home.set_letter_alert(not _unread_notes().is_empty())
-	_home.set_tutorial_skippable(tutorial != null and not tutorial.is_done())
+	_home.set_tutorial_skippable(tutorial != null and Array(tutorial.rules().ids()).any(
+			func(id: String) -> bool:
+				return tutorial.rules().is_forced_tutorial(id) and not tutorial.is_done(id)))
 	_nav.set_badge("grimoire", Array(player.get_monster_ids()).any(
 			func(id: String) -> bool:
 				return not id in _seen_monsters \
