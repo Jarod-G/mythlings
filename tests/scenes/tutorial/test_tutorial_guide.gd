@@ -43,7 +43,7 @@ func _expect(step: String, target: Control = null) -> void:
 	await wait_process_frames(3)
 	assert_eq(_guide.get_shown(), step)
 	assert_eq(_guide.get_line_text(),
-			tr(_main.tutorial.rules().step(step)["text_key"]))
+			tr(_main.tutorial.rules().step(step)["text_key"]).replace("{alert}", "").strip_edges())
 	if target:
 		assert_true(_guide.get_focus_rect().encloses(target.get_global_rect()), step)
 		assert_false(_guide.get_bubble().get_global_rect().intersects(target.get_global_rect()),
@@ -301,9 +301,18 @@ func test_the_first_level_up_is_guided_from_the_tab_to_the_button() -> void:
 	assert_eq(_guide.get_shown(), "first_levelup_button")
 	var button: Button = _main.get_grimoire().get_upgrade_screen().get_level_button()
 	assert_true(_guide.get_focus_rect().encloses(button.get_global_rect()))
+	var level: int = _main.player.get_monster(_main._first_to_level())["level"]
+	# A short tap does not press a hold button: the step goes on, nothing was levelled.
 	await _tap(button.get_global_rect().get_center())
 	await wait_process_frames(4)
-	assert_eq(_guide.get_shown(), "", "touched: the guide steps aside, never sticks on the button")
+	assert_eq(_main.player.get_monster(_main._first_to_level())["level"], level)
+	assert_eq(_guide.get_shown(), "first_levelup_button", "a tap is not a level")
+	assert_false(_main.tutorial.is_done("first_levelup"))
+	# The hold levels up, and only then does the guide step aside.
+	button.long_pressed.emit()
+	await wait_process_frames(4)
+	assert_gt(_main._level_sum(), _main.player.get_monster_ids().size(), "a level was gained")
+	assert_eq(_guide.get_shown(), "")
 	assert_true(_main.tutorial.is_done("first_levelup"))
 
 
@@ -320,3 +329,59 @@ func test_the_chest_and_the_first_quest_are_pointed_once() -> void:
 	await _tap(_main.get_home().get_chest().get_global_rect().get_center())
 	await wait_process_frames(4)
 	assert_true(_main.tutorial.is_done("first_chest"), "the chest was touched")
+
+
+func test_the_alert_marker_shows_the_real_mark_inline() -> void:
+	DirAccess.remove_absolute(PATH)
+	await _veteran()
+	assert_eq(_guide.get_shown(), "first_levelup")
+	assert_string_contains(_guide._line.text, "[img=16x16]res://assets/sprites/ui/icons/alert_16.png")
+	assert_eq(_guide.get_line_text(), "Un de vos monstres peut progresser. Ouvrez le Grimoire.")
+	assert_true(ResourceLoader.exists(UiIcons.PATH % ["alert", 16]))
+
+
+func test_passer_le_tutoriel_stays_while_a_forced_tutorial_is_left() -> void:
+	DirAccess.remove_absolute(PATH)
+	await _veteran()
+	_main.get_home().get_settings_button().pressed.emit()
+	assert_true(_main.get_home().get_skip_tutorial_button().visible, "first_levelup still blocks")
+	_main.tutorial.skip("first_levelup")
+	_main.tutorial.skip("first_chest")
+	_main.tutorial.skip("first_quests")
+	_main._refresh_badges()
+	assert_false(_main.get_home().get_skip_tutorial_button().visible)
+
+
+func test_a_player_who_already_levelled_collected_or_claimed_is_not_walked_through_it() -> void:
+	DirAccess.remove_absolute(PATH)
+	var data := PlayerState.new_game(NOW).to_dict()
+	data["campaign"]["stars"]["dunes_01"] = 1
+	var state := PlayerState.from_dict(data)
+	StarterTeam.load_from(DataLoader.new()).grant(state, NOW)
+	var levelled := state.to_dict()
+	var id: String = levelled["monsters"].keys()[0]
+	levelled["monsters"][id]["level"] = 4
+	levelled["expeditions"]["last_collected_at"] = levelled["created_at"] + 86400
+	state = PlayerState.from_dict(levelled)
+	var progress := TutorialProgress.new(PATH)
+	_main.player = state
+	_main.tutorial = progress
+	_main._skip_what_was_done()
+	assert_true(progress.is_done("first_levelup"), "a monster was levelled")
+	assert_true(progress.is_done("first_chest"), "the chest was collected")
+	assert_false(progress.is_done("first_quests"), "no quest claimed")
+
+
+func test_facts_are_not_computed_once_their_tutorials_are_over() -> void:
+	DirAccess.remove_absolute(PATH)
+	await _veteran()
+	for id in ["first_levelup", "first_chest", "first_quests"]:
+		_main.tutorial.skip(id)
+	assert_false(_main._fact_wanted("can_level"))
+	assert_false(_main._fact_wanted("chest_ready"))
+	assert_false(_main._fact_wanted("claimable_quest"))
+	var started := Time.get_ticks_usec()
+	for i in 200:
+		_guide.facts_source.call()
+	assert_lt((Time.get_ticks_usec() - started) / 200.0, 1500.0, "microseconds per frame, with none left")
+
