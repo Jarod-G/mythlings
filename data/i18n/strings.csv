@@ -246,6 +246,8 @@ dialogue.forest_20_before_2.text,Raconte-moi qui je suis. J'ai oublié lequel de
 dialogue.forest_20_before_3.text,"Celui qui attend, je crois. Je commence."
 dialogue.forest_20_after_1.text,"Un renard... c'était donc ça. Merci, conteur."
 dialogue.forest_20_after_2.text,"Les lanternes restent allumées. Chapitre suivant : les forges. Prends des gants, Renard."
+dialogue.welcome_1.text,"Bienvenue ! Des créatures de légende rôdent dans ce monde, et vous allez les rassembler."
+dialogue.welcome_2.text,"Je vous guide pas à pas : suivez simplement la main."
 monster.echo_flame.name,Écho des Braises
 monster.echo_frost.name,Écho du Givre
 monster.echo_rock.name,Écho de la Roche
@@ -685,12 +687,19 @@ ui.team.sort.element,Élément
 ui.team.sort.level,Niveau
 ui.team.sort.power,Puissance
 ui.team.sort.role,Rôle
+ui.tutorial.chest,"Votre coffre se remplit tout seul, même quand vous êtes parti. Touchez-le pour récupérer."
 ui.tutorial.echo,"Écho du jour : frappez fort avant la fin du temps. Essais limités chaque jour."
 ui.tutorial.fight,Le combat se joue tout seul : regardez vos monstres agir.
 ui.tutorial.grimoire,Votre Grimoire consigne chaque monstre. Touchez-en un pour lire sa page.
 ui.tutorial.home,"Bienvenue, Conteur ! Touchez « Jouer » pour partir à l'aventure."
 ui.tutorial.level,"Premier niveau ! Ses créatures peuvent se capturer. Touchez-le, puis « Combattre »."
+ui.tutorial.levelup_button,"Niveau +1 coûte de l'or et des Âmes, gagnées en combat. Maintenez le bouton."
+ui.tutorial.levelup_card,Ce monstre peut monter de niveau : touchez-le.
+ui.tutorial.levelup_home,"Un « ! » : un de vos monstres peut progresser. Ouvrez le Grimoire."
 ui.tutorial.name.echo,L'Écho du jour
+ui.tutorial.name.first_chest,Le coffre
+ui.tutorial.name.first_levelup,Monter de niveau
+ui.tutorial.name.first_quests,Les quêtes
 ui.tutorial.name.first_session,Premiers pas
 ui.tutorial.name.grimoire,Le Grimoire
 ui.tutorial.name.titan,Le Titan
@@ -698,6 +707,7 @@ ui.tutorial.name.well,Le Puits
 ui.tutorial.next,Suivant
 ui.tutorial.ok,Compris
 ui.tutorial.placement,"Placez vos monstres : devant ils encaissent, derrière ils sont protégés."
+ui.tutorial.quests,"Les quêtes du jour rapportent de quoi progresser. Touchez celle qui est prête."
 ui.tutorial.replays,Revoir les tutoriels
 ui.tutorial.result,Vos gains ! Un monstre capturé rejoint votre Grimoire.
 ui.tutorial.team,Ouvrez « Équipe » pour choisir qui combat.

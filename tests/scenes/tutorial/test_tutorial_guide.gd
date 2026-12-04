@@ -29,6 +29,9 @@ func before_each() -> void:
 	frame.add_child(_main)
 	_guide = _main.get_guide()
 	await wait_process_frames(3)
+	# The Storyteller's welcome comes first (E12-10); the tests start at the hand.
+	_main.get_dialogue().skip()
+	await wait_process_frames(2)
 
 
 func after_all() -> void:
@@ -241,3 +244,79 @@ func test_the_forced_placement_step_takes_real_taps_on_auto_the_panel_and_retour
 	await _tap(placement.get_back_button().get_global_rect().get_center())
 	await wait_process_frames(2)
 	assert_false(placement.visible, "Retour answered a real tap")
+
+
+## E12-10 part 2: the Storyteller's welcome, once.
+func test_the_welcome_comes_once_before_the_hand() -> void:
+	# The fixture skipped it; a second start of the same game does not show it again.
+	assert_true(_main.story_seen.is_seen("welcome", "first"))
+	assert_false(_main.get_dialogue().visible)
+
+
+## A player who won level 1 (the first path is over) and has something to level up, a chest and a quest.
+func _veteran() -> void:
+	var data := PlayerState.new_game(NOW).to_dict()
+	data["campaign"]["stars"]["dunes_01"] = 1
+	data["currencies"]["gold"] = 10000
+	data["currencies"]["souls"] = 10000
+	var state := PlayerState.from_dict(data)
+	StarterTeam.load_from(DataLoader.new()).grant(state, NOW)
+	# A monster off the team: it goes on expedition, which fills the chest.
+	var bench := state.to_dict()
+	bench["monsters"]["scarab_ward"] = {"level": 1, "stars": 1, "relics": [null, null],
+			"talents": [null, null, null], "obtained_at": NOW}
+	state = PlayerState.from_dict(bench)
+	if is_instance_valid(_main):
+		_main.get_parent().get_parent().queue_free()
+	await wait_process_frames(1)
+	_viewport = SubViewport.new()
+	_viewport.size = Vector2i(360, 640)
+	add_child_autofree(_viewport)
+	var frame := Control.new()
+	frame.size = Vector2(360, 640)
+	_viewport.add_child(frame)
+	_main = load(MAIN).instantiate()
+	_main.player = state
+	_main.tutorial = TutorialProgress.new(PATH)
+	_main.clock = func() -> int: return NOW
+	_main.quit_app = func() -> void: pass
+	frame.add_child(_main)
+	_guide = _main.get_guide()
+	await wait_process_frames(4)
+
+
+func test_the_first_level_up_is_guided_from_the_tab_to_the_button() -> void:
+	DirAccess.remove_absolute(PATH)
+	await _veteran()
+	assert_eq(_guide.get_shown(), "first_levelup", "the Grimoire tab with its '!'")
+	assert_true(_guide.is_blocking())
+	await _tap(_main.get_nav_bar().get_tab_button("grimoire").get_global_rect().get_center())
+	await wait_process_frames(4)
+	assert_eq(_guide.get_shown(), "first_levelup_card")
+	var card: Button = _main.get_grimoire().get_cell(_main._first_to_level())
+	assert_true(_guide.get_focus_rect().encloses(card.get_global_rect()))
+	await _tap(card.get_global_rect().get_center())
+	await wait_process_frames(6)
+	assert_true(_main.get_grimoire().is_sheet_open())
+	assert_eq(_guide.get_shown(), "first_levelup_button")
+	var button: Button = _main.get_grimoire().get_upgrade_screen().get_level_button()
+	assert_true(_guide.get_focus_rect().encloses(button.get_global_rect()))
+	await _tap(button.get_global_rect().get_center())
+	await wait_process_frames(4)
+	assert_eq(_guide.get_shown(), "", "touched: the guide steps aside, never sticks on the button")
+	assert_true(_main.tutorial.is_done("first_levelup"))
+
+
+func test_the_chest_and_the_first_quest_are_pointed_once() -> void:
+	DirAccess.remove_absolute(PATH)
+	await _veteran()
+	_main.tutorial.skip("first_levelup")
+	# The gains of the launch were offered in a popup; closed, they wait in the chest.
+	_main.get_expedition_popup().hide()
+	_main.clock = func() -> int: return NOW + 7200
+	_main._refresh_chest()
+	await wait_process_frames(4)
+	assert_eq(_guide.get_shown(), "first_chest")
+	await _tap(_main.get_home().get_chest().get_global_rect().get_center())
+	await wait_process_frames(4)
+	assert_true(_main.tutorial.is_done("first_chest"), "the chest was touched")

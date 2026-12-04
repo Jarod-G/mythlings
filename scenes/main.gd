@@ -28,6 +28,7 @@ extends Control
 ## It also opens the saved game (E4-1) and, on opening and on resume, offers to collect what the
 ## expeditions brought back (E4-6).
 
+const WELCOME_SCENE := "welcome"
 const PLACEMENT_SCENE := preload("res://scenes/placement/placement_screen.tscn")
 const FIGHT_SCENE := preload("res://scenes/fight/fight_screen.tscn")
 const GRIMOIRE_SCENE := preload("res://scenes/grimoire/grimoire_screen.tscn")
@@ -816,7 +817,15 @@ func _start_tutorial() -> void:
 	_guide.screen_source = _guided_screen
 	_guide.targets_source = _guided_targets
 	_guide.facts_source = func() -> PackedStringArray:
-		return Tutorials.facts(player, _unlocks, _campaign.chapters_done(player))
+		var held := Tutorials.facts(player, _unlocks, _campaign.chapters_done(player))
+		# What the screens show: something to level up, the chest to open, a quest to claim.
+		if _first_to_level() != "":
+			held.append("can_level")
+		if _home.get_chest().is_claimable():
+			held.append("chest_ready")
+		if _has_claimable_quest(GameDay.of(clock.call())):
+			held.append("claimable_quest")
+		return held
 	# The settings hold "Passer le tutoriel": a forced step of Home leaves that button free.
 	_guide.free_source = func(_step: String) -> Array[Control]:
 		return [_home.get_settings_button()] if _home.visible else []
@@ -824,6 +833,30 @@ func _start_tutorial() -> void:
 		return _fight.get_result_screen().get_guide_slot() if step == "first_result" else null
 	add_child(_guide)
 	_audio.attach_buttons(_guide)
+	_welcome()
+
+
+## The Storyteller welcomes a new player, once: two short lines in the story box, before the hand of
+## the first step (the guide waits while a scene is shown).
+func _welcome() -> void:
+	if tutorial.is_done() or story_seen.is_seen(WELCOME_SCENE, "first") 			or player.get_level_stars(_campaign.level_ids()[0]) > 0:
+		return
+	story_seen.mark_seen(WELCOME_SCENE, "first")
+	var lines: Array = []
+	for key in ["dialogue.welcome_1.text", "dialogue.welcome_2.text"]:
+		lines.append({"speaker": Dialogues.STORYTELLER, "speaker_key": "speaker.storyteller.name",
+				"text_key": key})
+	_dialogue.show_scene(lines)
+	_dialogue.move_to_front()
+	_audio.attach_buttons(_dialogue)
+
+
+## The first owned monster whose level can be paid now, "" for none (the first level-up of the guide).
+func _first_to_level() -> String:
+	for id in player.get_monster_ids():
+		if "level" in _insight.available_actions(player, id, _level_cap()):
+			return id
+	return ""
 
 
 ## "Passer le tutoriel" of the settings: every tutorial ends, the guide goes away.
@@ -858,7 +891,7 @@ func _guided_screen() -> String:
 	if _team and _team.visible:
 		return "team"
 	if _grimoire and _grimoire.visible:
-		return "grimoire"
+		return "sheet" if _grimoire.is_sheet_open() else "grimoire"
 	if _well and _well.visible:
 		return "well"
 	if _boss and _boss.visible:
@@ -884,6 +917,23 @@ func _guided_targets(target: String) -> Array[Control]:
 			return _placement.get_play_area()
 		"nav_team":
 			return [_nav.get_tab_button("team")]
+		"nav_grimoire":
+			return [_nav.get_tab_button("grimoire")]
+		"grimoire_card":
+			var card := _first_to_level()
+			var cards: Array[Control] = []
+			if card != "" and _grimoire:
+				cards.append(_grimoire.get_cell(card))
+			return cards
+		"level_button":
+			var buttons: Array[Control] = []
+			if _grimoire:
+				buttons.append(_grimoire.get_upgrade_screen().get_level_button())
+			return buttons
+		"chest":
+			return [_home.get_chest()]
+		"quests":
+			return [_home.get_quests_button()]
 	return []
 
 

@@ -6,7 +6,8 @@ extends RefCounted
 
 ## What a trigger may wait for, besides its screen (see `facts`).
 const FACTS: Array[String] = ["unlocked_quests", "unlocked_well", "unlocked_echo",
-		"unlocked_titan", "first_fragment", "first_relic"]
+		"unlocked_titan", "first_fragment", "first_relic", "can_level", "chest_ready",
+		"claimable_quest"]
 
 var _rows := {}  # step id -> row
 var _chains := {}  # tutorial id -> PackedStringArray of step ids
@@ -72,7 +73,13 @@ func step(step_id: String) -> Dictionary:
 ## True for a step of the forced path (E12-10): everything but its target is blocked and no skip is
 ## offered, until the player does what it asks.
 func is_forced(step_id: String) -> bool:
-	return int(_rows.get(step_id, {}).get("forced", 0)) == 1
+	return int(_rows.get(step_id, {}).get("forced", 0)) in [1, 2]
+
+
+## True for a forced step that also ends when its control is touched (`forced` 2, E12-10): the
+## steps that ask for an action on a control that stays on screen (Niveau +1, the chest).
+func advances_on_touch(step_id: String) -> bool:
+	return int(_rows.get(step_id, {}).get("forced", 0)) == 2
 
 
 ## The screen a step shows on.

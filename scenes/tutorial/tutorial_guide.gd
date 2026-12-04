@@ -106,6 +106,22 @@ func refresh() -> void:
 	queue_redraw()
 
 
+## A forced step of kind 2 ends when its control is touched (a release inside it), so that it never
+## keeps the hand on a control that stays on screen once the player has used it.
+func _input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if click == null or click.pressed or click.button_index != MOUSE_BUTTON_LEFT or not visible 			or _shown == "" or not _progress.rules().advances_on_touch(_shown) or not _focus.has_area():
+		return
+	var local := get_global_transform().affine_inverse() * click.global_position
+	if _focus.has_point(local):
+		_advance_if_still.call_deferred(_shown)
+
+
+func _advance_if_still(step_id: String) -> void:
+	if _shown == step_id:
+		advance()
+
+
 ## A forced step takes every touch outside its control and the ones `free_source` leaves free.
 func _block(id: String) -> void:
 	_forced = _progress.rules().is_forced(id)
