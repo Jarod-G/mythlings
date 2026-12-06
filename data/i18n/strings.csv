@@ -344,12 +344,12 @@ region.deep_archipelago.name,Archipel Profond
 region.deep_archipelago.short,Archipel
 region.forest_lanterns.name,Forêt des Mille Lanternes
 region.forest_lanterns.short,Forêt
-shop.catch_up.name,Boutique de rattrapage
+shop.catch_up.name,Comptoir des Écailles
 shop.catch_up.teaser,"Des paquets de ressources contre vos écailles, chaque semaine."
-shop.item.essences,Essences : +%d
-shop.item.fragments,Fragments : +%d
-shop.item.gold,Or : +%d
-shop.item.souls,Âmes : +%d
+shop.kind.essences,Essences
+shop.kind.fragments,Fragments
+shop.kind.gold,Or
+shop.kind.souls,Âmes
 shop.season.name,Boutique de saison
 shop.season.teaser,Des nouveautés à chaque saison.
 shop.unique_relics.name,Reliques uniques
@@ -632,12 +632,21 @@ ui.settings.skip_tutorial,Passer le tutoriel
 ui.settings.sound,Sons
 ui.settings.music,Musique
 ui.settings.vibration,Vibrations
-ui.shop.buy,Acheter
+ui.shop.cancel,Annuler
+ui.shop.confirm,Confirmer
+ui.shop.confirm_body,Vous donnez {scales} %d et vous recevez %s.
+ui.shop.confirm_title,Confirmer l'achat
 ui.shop.done,Acheté !
-ui.shop.left,Reste %d / %d cette semaine
+ui.shop.goods,+%d %s
+ui.shop.help,"Les Écailles se gagnent au classement du Titan. Chaque semaine, le comptoir propose des paquets en quantité limitée.
+Touchez un paquet pour l'acheter."
+ui.shop.ok,Super !
+ui.shop.pick_element,Pour quel élément ?
+ui.shop.pick_monster,Pour quel monstre ?
 ui.shop.price,{scales} %d
 ui.shop.refused,Achat impossible.
-ui.shop.sold_out,Épuisé cette semaine
+ui.shop.stamp,Épuisé
+ui.shop.stock,%d/%d
 ui.skill.attack,Attaque
 ui.skill.attack.about,Le coup de base. Chaque attaque donne de l'énergie.
 ui.skill.effect.damage,Dégâts %s %%

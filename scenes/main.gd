@@ -632,6 +632,8 @@ func go_back() -> void:
 		_grimoire.go_back()
 		if _sheet_from_team and not _grimoire.is_sheet_open():
 			show_tab("team")
+	elif _catch_up and _catch_up.visible and _catch_up.get_popup().visible:
+		_catch_up.get_popup().close()
 	elif _catch_up and _catch_up.visible:
 		show_tab("shop")
 	elif (_boss and _boss.visible) or (_well and _well.visible):

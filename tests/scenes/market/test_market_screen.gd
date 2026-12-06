@@ -39,12 +39,24 @@ func test_one_card_per_shop_in_order_the_unbuilt_ones_soon_with_their_teaser() -
 	for id: String in ["catch_up", "unique_relics", "season"]:
 		var text := _market.get_card_text(id)
 		assert_string_contains(text, tr("shop.%s.name" % id))
-		assert_string_contains(text, tr("shop.%s.teaser" % id))
+		assert_string_contains(text, tr("shop.%s.teaser" % id) if id == "catch_up" else "Bientôt")
 		assert_eq(text.contains("Bientôt"), id != "catch_up", id)
 		assert_eq(_market.get_card(id).disabled, id != "catch_up", id)
 		var top := _market.get_card(id).get_global_rect().position.y
-		assert_gt(top, previous, id)
+		assert_gte(top, previous, id)
 		previous = top
+
+
+func test_the_open_shop_is_a_big_card_and_the_others_small_locked_tiles_below_it() -> void:
+	await _open()
+	var big := _market.get_card("catch_up").get_global_rect()
+	assert_gte(big.size.y, 100.0)
+	for id: String in ["unique_relics", "season"]:
+		var tile := _market.get_card(id).get_global_rect()
+		assert_lt(tile.size.y, big.size.y, id)
+		assert_gte(tile.position.y, big.end.y, id)
+		assert_gte(tile.size.y, 48.0)
+	assert_eq(_market.get_card_text("catch_up").get_slice("\n", 0), "Comptoir des Écailles")
 
 
 func test_the_cards_fit_above_the_bar() -> void:
