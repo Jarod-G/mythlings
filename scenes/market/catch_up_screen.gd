@@ -283,13 +283,31 @@ func _build_tile(item: Dictionary) -> Button:
 		label.mouse_filter = MOUSE_FILTER_IGNORE
 		box.add_child(label)
 	box.add_child(price)
-	var stamp := Label.new()
-	stamp.text = tr("ui.shop.stamp")
-	stamp.theme_type_variation = &"SectionLabel"
-	stamp.add_theme_color_override("font_color", UiPalette.DANGER)
-	stamp.rotation = -0.2
+	# A real stamp: a plate with its own outline, tilted, centred on the tile.
+	var stamp := PanelContainer.new()
+	var plate := StyleBoxFlat.new()
+	plate.bg_color = Color(0.1, 0.05, 0.06, 0.92)
+	plate.border_color = UiPalette.DANGER
+	plate.set_border_width_all(3)
+	plate.set_corner_radius_all(4)
+	plate.content_margin_left = 12.0
+	plate.content_margin_right = 12.0
+	plate.content_margin_top = 4.0
+	plate.content_margin_bottom = 4.0
+	stamp.add_theme_stylebox_override("panel", plate)
+	var stamp_text := Label.new()
+	stamp_text.text = tr("ui.shop.stamp")
+	stamp_text.theme_type_variation = &"TitleLabel"
+	stamp_text.add_theme_font_size_override("font_size", 22)
+	stamp_text.add_theme_color_override("font_color", Color("ff8a9a"))
+	stamp.add_child(stamp_text)
 	stamp.mouse_filter = MOUSE_FILTER_IGNORE
+	stamp_text.mouse_filter = MOUSE_FILTER_IGNORE
 	stamp.set_anchors_and_offsets_preset(PRESET_CENTER, PRESET_MODE_MINSIZE)
+	stamp.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	stamp.grow_vertical = Control.GROW_DIRECTION_BOTH
+	stamp.pivot_offset = Vector2(56, 18)
+	stamp.rotation = -0.2
 	stamp.visible = false
 	button.add_child(stamp)
 	_tiles[item["id"]] = {"button": button, "quantity": quantity, "name": item_name, "left": left,
