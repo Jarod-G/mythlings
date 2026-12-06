@@ -16,6 +16,8 @@ var _index := 0
 
 
 func _ready() -> void:
+	# The text takes the room left, so that the buttons stay put from one line to the next.
+	_text.fit_content = false
 	_next_button.pressed.connect(next)
 	_skip_button.pressed.connect(skip)
 	_skip_button.text = tr("ui.story.skip")
