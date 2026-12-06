@@ -33,6 +33,9 @@ var free_source: Callable = func(_id: String) -> Array[Control]: return []
 ## Whether what a step of kind 3 asked was done (a level gained): the step ends then, not on a touch.
 var done_source: Callable = func(_id: String) -> bool: return false
 
+## A step just came up (its first frame): what it measures starts from here.
+signal step_started(step_id: String)
+
 var _progress: TutorialProgress
 var _shown := ""
 var _focus := Rect2()
@@ -97,6 +100,7 @@ func refresh() -> void:
 		_free_slot()
 		if visible:
 			_show_line(id)
+			step_started.emit(id)
 	if not visible:
 		return
 	if _progress.rules().ends_on_outcome(id) and done_source.call(id):

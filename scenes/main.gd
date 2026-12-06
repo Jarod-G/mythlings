@@ -831,6 +831,8 @@ func _start_tutorial() -> void:
 		if _fact_wanted("claimable_quest") and _has_claimable_quest(GameDay.of(clock.call())):
 			held.append("claimable_quest")
 		return held
+	# Each time the level-up step comes up (a replay from the Book too) it measures from that moment.
+	_guide.step_started.connect(func(step: String) -> void: _step_baseline.erase(step))
 	# The level-up step ends when a level was gained, not on a touch: Niveau +1 is a hold button.
 	_guide.done_source = func(step: String) -> bool:
 		if step != "first_levelup_button":

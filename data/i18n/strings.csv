@@ -695,7 +695,7 @@ ui.tutorial.home,"Touchez « Jouer » pour partir à l'aventure."
 ui.tutorial.level,"Premier niveau ! Ses créatures peuvent se capturer. Touchez-le, puis « Combattre »."
 ui.tutorial.levelup_button,"Niveau +1 coûte de l'or et des Âmes, gagnées en combat. Maintenez le bouton."
 ui.tutorial.levelup_card,Ce monstre peut monter de niveau : touchez-le.
-ui.tutorial.levelup_home,{alert} Un de vos monstres peut progresser. Ouvrez le Grimoire.
+ui.tutorial.levelup_home,"Cette pastille {alert} signale un monstre qui peut progresser. Touchez la même en bas, sur le Grimoire."
 ui.tutorial.name.echo,L'Écho du jour
 ui.tutorial.name.first_chest,Le coffre
 ui.tutorial.name.first_levelup,Monter de niveau

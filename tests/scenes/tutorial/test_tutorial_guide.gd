@@ -336,7 +336,7 @@ func test_the_alert_marker_shows_the_real_mark_inline() -> void:
 	await _veteran()
 	assert_eq(_guide.get_shown(), "first_levelup")
 	assert_string_contains(_guide._line.text, "[img=16x16]res://assets/sprites/ui/icons/alert_16.png")
-	assert_eq(_guide.get_line_text(), "Un de vos monstres peut progresser. Ouvrez le Grimoire.")
+	assert_eq(_guide.get_line_text(), "Cette pastille signale un monstre qui peut progresser. Touchez la même en bas, sur le Grimoire.")
 	assert_true(ResourceLoader.exists(UiIcons.PATH % ["alert", 16]))
 
 
@@ -385,3 +385,11 @@ func test_facts_are_not_computed_once_their_tutorials_are_over() -> void:
 		_guide.facts_source.call()
 	assert_lt((Time.get_ticks_usec() - started) / 200.0, 1500.0, "microseconds per frame, with none left")
 
+
+func test_a_replay_of_the_level_up_step_measures_from_its_new_start() -> void:
+	DirAccess.remove_absolute(PATH)
+	await _veteran()
+	_main._step_baseline["first_levelup_button"] = 0  # left over from a first run
+	_main._guide.step_started.emit("first_levelup_button")
+	assert_false(_main._step_baseline.has("first_levelup_button"), "reset when the step starts")
+	assert_false(_main._guide.done_source.call("first_levelup_button"), "no level gained since it came up")
