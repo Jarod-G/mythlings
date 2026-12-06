@@ -247,6 +247,7 @@ dialogue.forest_20_before_3.text,"Celui qui attend, je crois. Je commence."
 dialogue.forest_20_after_1.text,"Un renard... c'était donc ça. Merci, conteur."
 dialogue.forest_20_after_2.text,"Les lanternes restent allumées. Chapitre suivant : les forges. Prends des gants, Renard."
 dialogue.closing_1.text,"À vous de jouer, Conteur ! Les légendes ne s'écrivent pas toutes seules."
+dialogue.closing_2.text,Pour votre départ : {souls} +%d !
 dialogue.welcome_1.text,"Bienvenue ! Des créatures de légende rôdent dans ce monde, et vous allez les rassembler."
 dialogue.welcome_2.text,"Je vous guide pas à pas : suivez simplement la main."
 monster.echo_flame.name,Écho des Braises

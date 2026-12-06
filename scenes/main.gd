@@ -922,8 +922,12 @@ func _close_first_session() -> void:
 	if amount > 0:
 		_save_together(func() -> void: player.add_currency("souls", amount, clock.call()))
 		_refresh_progress()
-	_dialogue.show_scene([{"speaker": Dialogues.STORYTELLER, "speaker_key": "speaker.storyteller.name",
-			"text_key": "dialogue.closing_1.text"}])
+	var lines: Array = [{"speaker": Dialogues.STORYTELLER, "speaker_key": "speaker.storyteller.name",
+			"text_key": "dialogue.closing_1.text"}]
+	if amount > 0:
+		lines.append({"speaker": Dialogues.STORYTELLER, "speaker_key": "speaker.storyteller.name",
+				"text_key": "dialogue.closing_2.text", "arg": amount})
+	_dialogue.show_scene(lines)
 	_dialogue.move_to_front()
 	_audio.attach_buttons(_dialogue)
 

@@ -405,7 +405,10 @@ func test_the_storyteller_sends_a_welcomed_player_off_once_the_first_level_up_is
 	_main._refresh_badges()
 	assert_true(_main.get_dialogue().visible, "the closing line")
 	assert_eq(_main.get_dialogue().get_line_text(), tr("dialogue.closing_1.text"))
-	assert_eq(_main.player.get_currency("souls"), souls, "no reward until the amount is decided (0)")
+	assert_eq(_main.player.get_currency("souls"), souls + 500, "the reward is paid")
+	_main.get_dialogue().next()
+	assert_eq(_main.get_dialogue().get_line_text(), "Pour votre départ : +500 !")
+	assert_true(_main.get_dialogue().get_line_markup().contains("[img"), "with the Souls icon")
 	_main.get_dialogue().skip()
 	_main._refresh_badges()
 	assert_false(_main.get_dialogue().visible, "only once")
@@ -427,7 +430,7 @@ func test_a_veteran_never_welcomed_never_gets_the_closing_line() -> void:
 	assert_false(_main.get_dialogue().visible)
 
 
-func test_the_reward_amount_is_in_the_data_and_none_for_now() -> void:
+func test_the_reward_amount_is_in_the_data() -> void:
 	var balance := DataLoader.new().load_table("balance")
 	assert_true(balance.has("tutorial_reward_souls"))
-	assert_eq(int(balance["tutorial_reward_souls"]["value"]), 0)
+	assert_eq(int(balance["tutorial_reward_souls"]["value"]), 500)
