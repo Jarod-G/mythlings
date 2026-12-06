@@ -7,6 +7,7 @@ extends VBoxContainer
 var audio: AudioDirector
 
 var _buttons := {}  # setting key -> CheckButton
+var _sliders := {}  # "sound" / "music" -> HSlider (volume, percent)
 
 
 func _ready() -> void:
@@ -20,8 +21,39 @@ func _ready() -> void:
 		button.button_pressed = audio.settings.get(key)
 		button.toggled.connect(_on_toggled.bind(key))
 		add_child(button)
+		neutral(button)
 		_buttons[key] = button
+		if key in ["sound", "music"]:
+			_add_volume(key)
 	audio.attach_buttons(self)
+
+
+## A switch whose row stays the colour of the others when on: the toggle carries the colour.
+static func neutral(button: CheckButton) -> void:
+	button.add_theme_stylebox_override(&"pressed", button.get_theme_stylebox(&"normal"))
+	button.add_theme_stylebox_override(&"hover_pressed", button.get_theme_stylebox(&"hover"))
+
+
+func get_slider(key: String) -> HSlider:
+	return _sliders.get(key)
+
+
+## A volume slider under its switch: 0 to 100 percent, saved as it moves.
+func _add_volume(key: String) -> void:
+	var slider := HSlider.new()
+	slider.min_value = 0
+	slider.max_value = AudioSettings.MAX_VOLUME
+	slider.step = 5
+	slider.value = audio.settings.get(key + "_volume")
+	slider.custom_minimum_size = Vector2(0, 32)
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.value_changed.connect(func(percent: float) -> void:
+		if key == "sound":
+			audio.set_sound_volume(int(percent))
+		else:
+			audio.set_music_volume(int(percent)))
+	add_child(slider)
+	_sliders[key] = slider
 
 
 func get_toggle(key: String) -> CheckButton:

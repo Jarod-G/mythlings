@@ -627,11 +627,23 @@ ui.reward.tier,Palier
 ui.save.failed,Sauvegarde impossible : vérifiez l'espace libre.
 ui.save.newer_version,"Cette sauvegarde vient d'une version plus récente. Mettez le jeu à jour."
 ui.score.outdated,Mettez le jeu à jour pour envoyer vos scores.
+ui.settings.credits,Crédits
+ui.settings.credits_text,"Polices : Nunito et Pixelify Sans (licence OFL).
+Interface et sons : Kenney (CC0).
+Musique de combat : Juhani Junkala (CC0).
+Musique et voix : générées avec ElevenLabs.
+Jeu créé par Mistling Studio."
+ui.settings.prologue,Revoir le prologue
 ui.settings.reduce_motion,Réduire les animations
+ui.settings.section_account,Compte
+ui.settings.section_display,Affichage
+ui.settings.section_sound,Son
 ui.settings.skip_tutorial,Passer le tutoriel
 ui.settings.sound,Sons
 ui.settings.music,Musique
 ui.settings.vibration,Vibrations
+ui.settings.version,Version %s · %s
+ui.settings.version_only,Version %s
 ui.shop.cancel,Annuler
 ui.shop.confirm,Confirmer
 ui.shop.confirm_body,Vous donnez {scales} %d et vous recevez %s.
