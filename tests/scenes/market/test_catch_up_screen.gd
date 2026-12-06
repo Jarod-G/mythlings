@@ -57,8 +57,9 @@ func test_a_pack_for_a_monster_asks_for_it_in_a_sheet_then_confirms_and_pays() -
 	_screen.get_popup().get_button(1).pressed.emit()
 	assert_eq(_state.get_fragments("ember_fox"), item["amount"])
 	assert_eq(_state.get_currency("scales"), 500 - item["price"])
-	assert_eq(_screen.get_message_text(), "Acheté !")
+	assert_eq(_screen.get_message_text(), "", "the pop says it, not the status line")
 	assert_true(_screen.get_popup().visible, "the reward pop")
+	assert_is(_screen.get_popup().get_content(), TextureRect, "with the goods' icon")
 	assert_string_contains(_screen.get_popup().get_body_text(), "+%d" % item["amount"])
 	assert_string_contains(_screen.get_tile_text("fragments_pack"), "4/5")
 
@@ -121,3 +122,16 @@ func test_back_closes_an_open_popup_before_leaving_the_shop() -> void:
 	assert_true(_screen.visible)
 	_main.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 	assert_false(_screen.visible)
+
+
+func test_a_long_monster_name_is_never_cut() -> void:
+	await _open()
+	_screen.tap("fragments_pack")
+	await wait_process_frames(3)
+	var label: Label = _screen.get_target_button("ember_fox").get_child(0)
+	assert_eq(label.autowrap_mode, TextServer.AUTOWRAP_WORD_SMART)
+	assert_false(label.clip_text)
+	assert_gte(label.size.y, 2.0 * label.get_line_height() - 1.0, "room for two lines")
+	var button: Button = _screen.get_target_button("ember_fox")
+	assert_true(button.get_global_rect().encloses(label.get_global_rect()),
+			"%s in %s" % [label.get_global_rect(), button.get_global_rect()])

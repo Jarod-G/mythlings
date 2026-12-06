@@ -160,10 +160,17 @@ func _confirm(target: String) -> void:
 
 func _buy(item_id: String, target: String) -> void:
 	var errors := _shop.buy(_state, item_id, target, clock.call())
-	_message.text = tr("ui.shop.done") if errors.is_empty() else tr("ui.shop.refused")
+	_message.text = "" if errors.is_empty() else tr("ui.shop.refused")
 	show_state(_state)
 	if errors.is_empty():
-		_popup.open(tr("ui.shop.done"), _goods(_item(item_id), target), [{"text": tr("ui.shop.ok")}])
+		var item := _item(item_id)
+		var icon := TextureRect.new()
+		icon.texture = UiIcons.texture("currency_%s" % item["kind"], 24)
+		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		icon.custom_minimum_size = Vector2(ICON_SIZE, ICON_SIZE)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		_popup.open(tr("ui.shop.done"), _goods(item, target), [{"text": tr("ui.shop.ok")}], icon)
 
 
 ## "+10 Fragments (Renard de Braise)", the goods of a pack for a target.
@@ -193,7 +200,7 @@ func _targets(kind: String) -> Array:
 func _build_sheet(kind: String) -> Control:
 	var catalog := MonsterCatalog.load_from(DataLoader.new())
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(0, 220)
+	scroll.custom_minimum_size = Vector2(0, 240)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	var grid := GridContainer.new()
 	grid.columns = SHEET_COLUMNS
@@ -203,16 +210,18 @@ func _build_sheet(kind: String) -> Control:
 	scroll.add_child(grid)
 	for id: String in _targets(kind):
 		var button := Button.new()
-		button.custom_minimum_size = Vector2(88, 88)
+		button.custom_minimum_size = Vector2(88, 112)
 		button.size_flags_horizontal = SIZE_EXPAND_FILL
 		button.pressed.connect(choose.bind(id))
 		var label := Label.new()
 		label.theme_type_variation = &"SmallLabel"
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		label.clip_text = true
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		label.mouse_filter = MOUSE_FILTER_IGNORE
 		label.set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE)
-		label.offset_top = -20.0
+		label.offset_top = -44.0
+		label.offset_bottom = -2.0
+		label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 		button.add_child(label)
 		if kind == "monster":
 			label.text = tr("monster.%s.name" % id)
@@ -221,7 +230,7 @@ func _build_sheet(kind: String) -> Control:
 			portrait.mouse_filter = MOUSE_FILTER_IGNORE
 			portrait.size = Vector2(48, 48)
 			portrait.set_anchors_and_offsets_preset(PRESET_CENTER_TOP, PRESET_MODE_KEEP_SIZE)
-			portrait.position.y = 6.0
+			portrait.position.y = 4.0
 			portrait.show_monster(id, element, true)
 			button.add_child(portrait)
 		else:
