@@ -39,6 +39,7 @@ static func replace(label: Label) -> CostLabel:
 	cost.unique_name_in_owner = label.unique_name_in_owner
 	cost.visible = label.visible
 	cost.size_flags_vertical = label.size_flags_vertical
+	cost.vertical_alignment = label.vertical_alignment as VerticalAlignment
 	cost.centered = label.horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER
 	cost.add_theme_font_size_override(&"normal_font_size", label.get_theme_font_size(&"font_size", variation if variation != &"" else &"Label"))
 	cost.add_theme_color_override(&"default_color", label.get_theme_color(&"font_color", variation if variation != &"" else &"Label"))

@@ -63,6 +63,10 @@ func get_line_text() -> String:
 	return _text.get_plain()
 
 
+func get_text_alignment() -> int:
+	return _text.vertical_alignment
+
+
 ## The text with its icons as markup.
 func get_line_markup() -> String:
 	return _text.text
