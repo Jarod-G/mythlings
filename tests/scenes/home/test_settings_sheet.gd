@@ -48,6 +48,8 @@ func test_the_switches_come_with_volume_sliders_that_persist() -> void:
 	assert_not_null(toggles.get_slider("sound"))
 	assert_not_null(toggles.get_slider("music"))
 	assert_eq(toggles.get_slider("music").value, 100.0, "full by default")
+	assert_gte(toggles.get_slider("music").size.y, 48.0, "a touch target")
+	assert_gte(toggles.get_slider("sound").size.y, 48.0)
 	toggles.get_slider("music").value = 40
 	toggles.get_slider("sound").value = 70
 	var read := AudioSettings.new()
@@ -83,7 +85,7 @@ func test_the_credits_name_the_sources() -> void:
 	_home.get_credits_button().pressed.emit()
 	assert_true(InfoTooltip.is_open())
 	InfoTooltip.close_open()
-	for name in ["Kenney", "ElevenLabs", "Mistling Studio", "OFL"]:
+	for name in ["Kenney", "ElevenLabs", "Mistling Studio", "OFL", "Alagard", "Hewett Tsoi", "PixelLab"]:
 		assert_string_contains(tr("ui.settings.credits_text"), name)
 
 
