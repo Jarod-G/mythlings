@@ -39,8 +39,8 @@ func _init(audio_settings: AudioSettings = null) -> void:
 		_voices.append(voice)
 		add_child(voice)
 	_music_player = AudioStreamPlayer.new()
-	_music_player.volume_db = MUSIC_VOLUME_DB
 	add_child(_music_player)
+	_apply_volumes()
 
 
 ## The shared director, created under the tree root on first use.
@@ -137,6 +137,36 @@ func set_music(on: bool) -> void:
 	settings.music = on
 	settings.save_settings()
 	_update_music()
+
+
+## The sound effects' volume, 0 to 100 percent.
+func set_sound_volume(percent: int) -> void:
+	settings.sound_volume = clampi(percent, 0, AudioSettings.MAX_VOLUME)
+	settings.save_settings()
+	_apply_volumes()
+
+
+## The music's volume, 0 to 100 percent.
+func set_music_volume(percent: int) -> void:
+	settings.music_volume = clampi(percent, 0, AudioSettings.MAX_VOLUME)
+	settings.save_settings()
+	_apply_volumes()
+
+
+## The volume of the voices and of the music player now, in decibels.
+func volumes_db() -> Dictionary:
+	return {"sound": _db(settings.sound_volume, 0.0), "music": _db(settings.music_volume, MUSIC_VOLUME_DB)}
+
+
+func _apply_volumes() -> void:
+	for voice in _voices:
+		voice.volume_db = _db(settings.sound_volume, 0.0)
+	_music_player.volume_db = _db(settings.music_volume, MUSIC_VOLUME_DB)
+
+
+## `base` lowered by `percent` of the full volume (0 is silent).
+static func _db(percent: int, base: float) -> float:
+	return -80.0 if percent <= 0 else base + linear_to_db(percent / float(AudioSettings.MAX_VOLUME))
 
 
 func set_vibration(on: bool) -> void:

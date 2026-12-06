@@ -15,6 +15,8 @@ signal book_requested
 signal profile_requested
 ## The player tapped the "Nouveautés" letter.
 signal letter_requested
+## "Revoir le prologue" of the settings.
+signal prologue_requested
 ## "Passer le tutoriel" in the settings, for players who know the game (E12-10).
 signal tutorial_skip_requested
 ## The player tapped the AFK chest.
@@ -57,6 +59,12 @@ var _rules: UnlockRules
 var _profile_button := Button.new()
 var _motion_toggle := CheckButton.new()
 var _skip_tutorial := Button.new()
+var _display_box := VBoxContainer.new()
+var _account_box := VBoxContainer.new()
+var _version := Label.new()
+var _credits_button := Button.new()
+var _news_button := Button.new()
+var _prologue_button := Button.new()
 var _book_button := Button.new()
 var _backdrop := HomeBackdrop.new()
 var _chest := AfkChest.new()
@@ -435,23 +443,80 @@ func _build_motion_toggle() -> void:
 	_motion_toggle.text = tr("ui.settings.reduce_motion")
 	_motion_toggle.custom_minimum_size = Vector2(0, 48)
 	_motion_toggle.button_pressed = Motion.is_reduced()
+	AudioToggles.neutral(_motion_toggle)
 	_motion_toggle.toggled.connect(func(on: bool) -> void:
 		Motion.set_reduced(on, get_tree())
 		_backdrop.set_reduce_motion(on))
-	%AudioToggles.add_sibling(_motion_toggle)
+	_display_box.add_child(_motion_toggle)
 	_skip_tutorial.text = tr("ui.settings.skip_tutorial")
 	_skip_tutorial.custom_minimum_size = Vector2(0, 48)
 	_skip_tutorial.pressed.connect(func() -> void: tutorial_skip_requested.emit())
 	_skip_tutorial.hide()
-	_motion_toggle.add_sibling(_skip_tutorial)
+	_account_box.add_child(_skip_tutorial)
 
 
 
-## The settings window: a banner over the game settings.
+## The settings sheet: a banner, then Son (switches and volumes), Affichage and Compte, and the
+## version at the bottom. Neutral rows; the switches carry the colour.
 func _build_settings() -> void:
+	var panel: PanelContainer = _close_button.get_parent().get_parent()
+	panel.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, int(ScreenTemplate.MARGIN))
 	var box: Container = _close_button.get_parent()
 	var banner := HeaderBanner.new()
 	banner.set_title(tr("ui.home.settings"))
 	box.add_child(banner)
 	box.move_child(banner, 0)
 	ScreenTemplate.add_header(box, banner, _close_button)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_vertical = SIZE_EXPAND_FILL
+	box.add_child(scroll)
+	var body := VBoxContainer.new()
+	body.size_flags_horizontal = SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation", 8)
+	scroll.add_child(body)
+	body.add_child(SectionHeader.new(tr("ui.settings.section_sound")))
+	%AudioToggles.reparent(body, false)
+	body.add_child(SectionHeader.new(tr("ui.settings.section_display")))
+	body.add_child(_display_box)
+	body.add_child(SectionHeader.new(tr("ui.settings.section_account")))
+	body.add_child(_account_box)
+	for entry: Array in [[_news_button, "ui.home.letter", letter_requested],
+			[_prologue_button, "ui.settings.prologue", prologue_requested]]:
+		var button: Button = entry[0]
+		button.text = tr(entry[1])
+		button.custom_minimum_size = Vector2(0, 48)
+		var wanted: Signal = entry[2]
+		button.pressed.connect(func() -> void:
+			close_settings()
+			wanted.emit())
+		_account_box.add_child(button)
+	_credits_button.text = tr("ui.settings.credits")
+	_credits_button.custom_minimum_size = Vector2(0, 48)
+	_credits_button.pressed.connect(func() -> void:
+		InfoTooltip.show_text(_credits_button, tr("ui.settings.credits"), tr("ui.settings.credits_text")))
+	_account_box.add_child(_credits_button)
+	_version.theme_type_variation = &"SmallLabel"
+	_version.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	body.add_child(_version)
+
+
+## The version and build day at the bottom of the settings ("" for an unknown day).
+func set_build_info(version: String, date: String) -> void:
+	_version.text = tr("ui.settings.version") % [version, date] if date != "" 			else tr("ui.settings.version_only") % version
+
+
+func get_version_text() -> String:
+	return _version.text
+
+
+func get_news_button() -> Button:
+	return _news_button
+
+
+func get_prologue_button() -> Button:
+	return _prologue_button
+
+
+func get_credits_button() -> Button:
+	return _credits_button
