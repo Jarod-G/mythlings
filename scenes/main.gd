@@ -29,6 +29,8 @@ extends Control
 ## expeditions brought back (E4-6).
 
 const WELCOME_SCENE := "welcome"
+const CLOSING_SCENE := "closing"
+const CLOSING_REWARD_ID := "tutorial_reward_souls"
 const PLACEMENT_SCENE := preload("res://scenes/placement/placement_screen.tscn")
 const FIGHT_SCENE := preload("res://scenes/fight/fight_screen.tscn")
 const GRIMOIRE_SCENE := preload("res://scenes/grimoire/grimoire_screen.tscn")
@@ -909,10 +911,29 @@ func _first_to_level() -> String:
 	return _levelable
 
 
+## The end of the guided first session (E12-10): once the first path and the first level-up are done,
+## the Storyteller sends the player off, with the small Souls reward of `balance.csv` (0 until the
+## amount is decided). Only for a player who was welcomed, and never after "Passer le tutoriel".
+func _close_first_session() -> void:
+	if tutorial == null or story_seen.is_seen(CLOSING_SCENE, "first") 			or not story_seen.is_seen(WELCOME_SCENE, "first") or _fight or _dialogue.visible 			or not (tutorial.is_done("first_session") and tutorial.is_done("first_levelup")):
+		return
+	story_seen.mark_seen(CLOSING_SCENE, "first")
+	var amount := int(DataLoader.new().load_table("balance")[CLOSING_REWARD_ID]["value"])
+	if amount > 0:
+		_save_together(func() -> void: player.add_currency("souls", amount, clock.call()))
+		_refresh_progress()
+	_dialogue.show_scene([{"speaker": Dialogues.STORYTELLER, "speaker_key": "speaker.storyteller.name",
+			"text_key": "dialogue.closing_1.text"}])
+	_dialogue.move_to_front()
+	_audio.attach_buttons(_dialogue)
+
+
 ## "Passer le tutoriel" of the settings: every tutorial ends, the guide goes away.
 func skip_tutorials() -> void:
 	if tutorial == null:
 		return
+	# A player who skips is not sent off with a speech and a reward.
+	story_seen.mark_seen(CLOSING_SCENE, "first")
 	for id in tutorial.rules().ids():
 		tutorial.skip(id)
 	if _guide:
@@ -1291,6 +1312,7 @@ func _refresh_badges() -> void:
 	_nav.set_badge("home", claimable)
 	_home.set_quests_alert(claimable)
 	_home.set_letter_alert(not _unread_notes().is_empty())
+	_close_first_session()
 	_home.set_tutorial_skippable(tutorial != null and Array(tutorial.rules().ids()).any(
 			func(id: String) -> bool:
 				return tutorial.rules().is_forced_tutorial(id) and not tutorial.is_done(id)))

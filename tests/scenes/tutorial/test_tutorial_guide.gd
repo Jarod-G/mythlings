@@ -393,3 +393,41 @@ func test_a_replay_of_the_level_up_step_measures_from_its_new_start() -> void:
 	_main._guide.step_started.emit("first_levelup_button")
 	assert_false(_main._step_baseline.has("first_levelup_button"), "reset when the step starts")
 	assert_false(_main._guide.done_source.call("first_levelup_button"), "no level gained since it came up")
+
+
+## E12-10: the end of the guided first session.
+func test_the_storyteller_sends_a_welcomed_player_off_once_the_first_level_up_is_done() -> void:
+	assert_true(_main.story_seen.is_seen("welcome", "first"))
+	var souls: int = _main.player.get_currency("souls")
+	assert_false(_main.get_dialogue().visible)
+	_main.tutorial.skip("first_session")
+	_main.tutorial.skip("first_levelup")
+	_main._refresh_badges()
+	assert_true(_main.get_dialogue().visible, "the closing line")
+	assert_eq(_main.get_dialogue().get_line_text(), tr("dialogue.closing_1.text"))
+	assert_eq(_main.player.get_currency("souls"), souls, "no reward until the amount is decided (0)")
+	_main.get_dialogue().skip()
+	_main._refresh_badges()
+	assert_false(_main.get_dialogue().visible, "only once")
+
+
+func test_a_player_who_skips_the_tutorial_is_not_sent_off_with_a_speech() -> void:
+	_main.skip_tutorials()
+	await wait_process_frames(2)
+	assert_false(_main.get_dialogue().visible)
+	_main._refresh_badges()
+	assert_false(_main.get_dialogue().visible)
+
+
+func test_a_veteran_never_welcomed_never_gets_the_closing_line() -> void:
+	DirAccess.remove_absolute(PATH)
+	await _veteran()
+	_main.tutorial.skip("first_levelup")
+	_main._refresh_badges()
+	assert_false(_main.get_dialogue().visible)
+
+
+func test_the_reward_amount_is_in_the_data_and_none_for_now() -> void:
+	var balance := DataLoader.new().load_table("balance")
+	assert_true(balance.has("tutorial_reward_souls"))
+	assert_eq(int(balance["tutorial_reward_souls"]["value"]), 0)

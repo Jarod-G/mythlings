@@ -55,3 +55,4 @@ search_elites,4,Team search: best teams kept from a generation to the next.
 search_level,30,Team search: level of every monster (the Balanced level).
 titan_fatigue_monsters,2,Top damage dealers of a top 100 team exhausted for the next Titan (decision on #189).
 titan_first_top_shards_multiplier,2,Mist Shards of the rank reward on the first top 100 entry (GDD 2).
+tutorial_reward_souls,0,Souls given once at the end of the guided first session (E12-10); 0 = none until decided.
