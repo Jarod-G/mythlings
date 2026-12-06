@@ -13,16 +13,21 @@ signal team_confirmed(team: Array[Dictionary])
 signal back_requested
 
 ## Touch targets (GDD §8: ≥ 48 × 48 dp, ≥ 8 dp apart).
-const CELL_SIZE := Vector2(96, 88)
+const CELL_SIZE := Vector2(96, 100)
 const GAP := 8
 ## Below this height the screen goes compact (E10-23): lower cells, narrow margins, no bench gap.
 const FULL_HEIGHT := 660.0
-const COMPACT_CELL_SIZE := Vector2(96, 64)
+const COMPACT_CELL_SIZE := Vector2(96, 76)
 const MARGIN := 16
 const COMPACT_MARGIN := 8
 const GLOW := Color(1.35, 1.25, 0.9)
 
 var board := PlacementBoard.new()
+
+var _backdrop := FightBackdrop.new()
+## Power and active synergies of the team on the grid, as chips at the top.
+var _chips := HFlowContainer.new()
+var _insight: TeamInsight
 
 var _elements := {}
 var _cells := {}  # Vector2i(row, col) -> PlacementSlot
@@ -54,6 +59,16 @@ func _ready() -> void:
 	%BackButton.text = tr("ui.campaign.back")
 	%BackButton.pressed.connect(func() -> void: back_requested.emit())
 	_catalog = MonsterCatalog.load_from(DataLoader.new())
+	_insight = TeamInsight.load_from(DataLoader.new())
+	_backdrop.set_reduce_motion(true)
+	_backdrop.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	add_child(_backdrop)
+	move_child(_backdrop, $Background.get_index() + 1)
+	_chips.alignment = FlowContainer.ALIGNMENT_CENTER
+	_chips.add_theme_constant_override(&"h_separation", 6)
+	_chips.add_theme_constant_override(&"v_separation", 4)
+	$Margin/Layout.add_child(_chips)
+	$Margin/Layout.move_child(_chips, 0)
 	for row_box: HBoxContainer in [_front_row, _back_row]:
 		row_box.add_theme_constant_override("separation", GAP)
 	for row in CombatLogValidator.ROWS:
@@ -91,6 +106,24 @@ func setup(roster: Array[Dictionary], elements: Dictionary = {},
 	%Notice.text = tr("ui.placement.exhausted") if tired else ""
 	_fit()
 	_refresh()
+
+
+## The ground behind the stage: the place of the fight (a `FightBackdrop` place; the Echo takes its
+## element).
+func set_place(place: String, element := "") -> void:
+	_backdrop.set_place(place, element)
+
+
+func get_backdrop() -> FightBackdrop:
+	return _backdrop
+
+
+## The chips at the top: the texts, in order.
+func get_chip_texts() -> PackedStringArray:
+	var texts := PackedStringArray()
+	for chip in _chips.get_children():
+		texts.append((chip.get_child(0) as Label).text)
+	return texts
 
 
 func get_cell(row: int, col: int) -> PlacementSlot:
@@ -282,6 +315,10 @@ func _make_slot(row: int, col: int, min_size: Vector2) -> PlacementSlot:
 	var slot := PlacementSlot.new(row, col, min_size)
 	slot.tapped.connect(tap)
 	slot.dropped.connect(drop)
+	slot.ghost_shown.connect(func(shown: PlacementSlot) -> void:
+		for other: PlacementSlot in _cells.values():
+			if other != shown:
+				other.hide_ghost())
 	return slot
 
 
@@ -308,13 +345,14 @@ func _refresh() -> void:
 		_stats_label.visible = _stats_label.text != ""
 		_orders.show_orders(board.order_of(_selected, "target"), board.order_of(_selected, "ultimate"))
 	_confirm_button.disabled = not board.is_complete()
+	_refresh_chips()
 
 
 func _show(slot: PlacementSlot, index: int) -> void:
 	var id := ""
 	if index >= 0:
 		id = board.roster[index].get("monster_id", "")
-	slot.show_monster(index, _elements.get(id, ""), id)
+	slot.show_monster(index, _elements.get(id, ""), id, board.roster[index].get("level", 1) if index >= 0 else 0)
 	slot.set_selected(index >= 0 and index == _selected)
 	# "+" only while the team has room: with 5 on the grid the sixth cell is just a place to move to.
 	if index < 0:
@@ -400,3 +438,37 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_DRAG_BEGIN or what == NOTIFICATION_DRAG_END:
 		for cell: PlacementSlot in _cells.values():
 			cell.self_modulate = GLOW if what == NOTIFICATION_DRAG_BEGIN else Color.WHITE
+
+
+## Power of the monsters on the grid, then the lineage bonuses and hidden links they wake.
+func _refresh_chips() -> void:
+	for chip in _chips.get_children():
+		_chips.remove_child(chip)
+		chip.queue_free()
+	var units: Array = []
+	var power := 0
+	for i in board.roster.size():
+		if board.is_placed(i):
+			var id: String = board.roster[i].get("monster_id", "")
+			units.append({"monster_id": id})
+			power += int(_powers.get(id, 0))
+	if units.is_empty():
+		return
+	if power > 0:
+		_add_chip(tr("ui.team.power") % NumberFormat.compact(power))
+	var synergies := _insight.synergies(units)
+	for entry: Dictionary in synergies["lineages"]:
+		_add_chip("%s ×%d" % [tr("lineage.%s.name" % entry["lineage"]), entry["count"]])
+	for link: String in synergies["links"]:
+		_add_chip(tr("link.%s.name" % link))
+
+
+func _add_chip(text: String) -> void:
+	var chip := PanelContainer.new()
+	chip.theme_type_variation = &"Card"
+	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var label := Label.new()
+	label.text = text
+	label.theme_type_variation = &"SmallLabel"
+	chip.add_child(label)
+	_chips.add_child(chip)
