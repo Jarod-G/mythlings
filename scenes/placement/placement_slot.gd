@@ -7,10 +7,14 @@ extends Button
 
 signal tapped(slot: PlacementSlot)
 signal dropped(slot: PlacementSlot, index: int)
+## A ghost appeared here: the others hide theirs.
+signal ghost_shown(slot: PlacementSlot)
 
 ## The drag preview is drawn this far above the touch point, so the finger does not hide it.
 const DRAG_LIFT := 56.0
-const BADGE_SIZE := Vector2(48, 48)
+const BADGE_SIZE := Vector2(64, 64)
+## The ghost of the monster being dragged, on the cell it hovers.
+const GHOST_ALPHA := 0.45
 
 var row := -1
 var col := -1
@@ -21,6 +25,9 @@ var monster_id := ""
 
 var _badge: ElementBadge
 var _portrait: MonsterPortrait
+var _ghost: MonsterPortrait
+## "Niv. 12" under the monster.
+var _level_chip := Label.new()
 
 
 func _init(slot_row: int = -1, slot_col: int = -1, min_size: Vector2 = Vector2(48, 48)) -> void:
@@ -38,6 +45,19 @@ func _init(slot_row: int = -1, slot_col: int = -1, min_size: Vector2 = Vector2(4
 	_portrait = _centered_portrait()
 	_portrait.visible = false
 	add_child(_portrait)
+	_ghost = _centered_portrait()
+	_ghost.visible = false
+	_ghost.modulate.a = GHOST_ALPHA
+	_ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_ghost)
+	_level_chip.theme_type_variation = &"SmallLabel"
+	_level_chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_level_chip.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	_level_chip.offset_top = -18.0
+	_level_chip.offset_bottom = -2.0
+	_level_chip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_level_chip.visible = false
+	add_child(_level_chip)
 	pressed.connect(func() -> void: tapped.emit(self))
 
 
@@ -46,8 +66,10 @@ func is_bench() -> bool:
 
 
 ## Shows monster `monster_index` (its sprite, else its element badge), or nothing when it is -1.
-func show_monster(monster_index: int, element: String = "", id: String = "") -> void:
+func show_monster(monster_index: int, element: String = "", id: String = "", level := 0) -> void:
 	index = monster_index
+	_level_chip.visible = monster_index >= 0 and level > 0
+	_level_chip.text = tr("ui.placement.level") % level if level > 0 else ""
 	element_id = element
 	monster_id = id
 	_badge.element_id = element
@@ -62,6 +84,10 @@ func set_selected(selected: bool) -> void:
 	theme_type_variation = &"PrimaryButton" if selected else &""
 
 
+func get_level_text() -> String:
+	return _level_chip.text if _level_chip.visible else ""
+
+
 func get_badge() -> ElementBadge:
 	return _badge
 
@@ -70,7 +96,7 @@ func get_badge() -> ElementBadge:
 func drag_data() -> Variant:
 	if index < 0:
 		return null
-	return {"placement_index": index}
+	return {"placement_index": index, "monster_id": monster_id, "element": element_id}
 
 
 func _get_drag_data(_at_position: Vector2) -> Variant:
@@ -81,10 +107,35 @@ func _get_drag_data(_at_position: Vector2) -> Variant:
 
 
 func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
-	return data is Dictionary and data.has("placement_index")
+	var ok: bool = data is Dictionary and data.has("placement_index")
+	if ok:
+		_show_ghost(data.get("monster_id", ""), data.get("element", ""))
+	return ok
+
+
+## Hovering a cell with a monster in hand shows where it would stand.
+func _show_ghost(id: String, element: String) -> void:
+	if _ghost.visible or id == "" or not _show_sprite(_ghost, id, element):
+		return
+	_ghost.visible = true
+	ghost_shown.emit(self)
+
+
+func has_ghost() -> bool:
+	return _ghost.visible
+
+
+func hide_ghost() -> void:
+	_ghost.visible = false
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_MOUSE_EXIT or what == NOTIFICATION_DRAG_END:
+		hide_ghost()
 
 
 func _drop_data(_at_position: Vector2, data: Variant) -> void:
+	hide_ghost()
 	dropped.emit(self, int(data["placement_index"]))
 
 

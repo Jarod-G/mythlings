@@ -228,3 +228,63 @@ func test_the_panel_shows_name_stats_and_orders_together() -> void:
 	assert_lt(name_rect.end.y, orders.position.y + 1.0, "the name is above its orders")
 	assert_lt(orders.position.y - name_rect.end.y, 70.0, "and close to them")
 
+
+
+## E10-64 part 2: the stage.
+func test_the_ground_is_the_place_of_the_fight() -> void:
+	_screen.set_place("amber_dunes")
+	assert_eq(_screen.get_backdrop().get_place(), "amber_dunes")
+	assert_true(_screen.get_backdrop().get_index() < _screen.get_node("Margin").get_index(), "behind the cells")
+
+
+func test_a_monster_shows_its_level_and_stands_larger() -> void:
+	_screen.setup([{"monster_id": "ember_fox", "level": 12}, {"monster_id": "granite_ram", "level": 3}] as Array[Dictionary],
+			{"ember_fox": "flame"})
+	_put(0, 0, 0)
+	var cell := _screen.get_cell(0, 0)
+	assert_eq(cell.get_level_text(), "Niv. 12")
+	assert_eq(_screen.get_cell(0, 1).get_level_text(), "", "an empty cell has none")
+	assert_gte(cell.get_portrait().size.x, 64.0)
+
+
+func test_chips_show_power_and_active_lineages() -> void:
+	assert_eq(_screen.get_chip_texts().size(), 0, "nothing on the grid")
+	var roster: Array[Dictionary] = []
+	for id in ["ember_fox", "granite_ram"]:
+		roster.append({"monster_id": id, "level": 1})
+	_screen.setup(roster, {}, PackedStringArray(), [] as Array[Dictionary], {"ember_fox": 120, "granite_ram": 80})
+	_put(0, 0, 0)
+	_put(1, 1, 0)
+	assert_string_contains(_screen.get_chip_texts()[0], "200")
+
+
+func test_the_hovered_cell_shows_a_ghost_and_only_one_at_a_time() -> void:
+	var data := {"placement_index": 0, "monster_id": "ember_fox", "element": "flame"}
+	var first := _screen.get_cell(0, 0)
+	var second := _screen.get_cell(0, 1)
+	assert_true(first._can_drop_data(Vector2.ZERO, data))
+	assert_true(first.has_ghost())
+	assert_true(second._can_drop_data(Vector2.ZERO, data))
+	assert_true(second.has_ghost())
+	assert_false(first.has_ghost(), "the ghost follows the finger")
+	second._drop_data(Vector2.ZERO, data)
+	assert_false(second.has_ghost())
+	first._can_drop_data(Vector2.ZERO, data)
+	first._notification(Node.NOTIFICATION_DRAG_END)
+	assert_false(first.has_ghost())
+
+
+func test_the_larger_cells_fit_the_screen_in_both_heights() -> void:
+	for height in [640.0, 600.0]:
+		var frame := Control.new()
+		frame.size = Vector2(360, height)
+		add_child_autofree(frame)
+		var screen: PlacementScreen = load(SCENE).instantiate()
+		frame.add_child(screen)
+		await wait_process_frames(2)
+		var area := Rect2(Vector2.ZERO, frame.size)
+		for row in 2:
+			for col in 3:
+				assert_true(area.encloses(screen.get_cell(row, col).get_global_rect()), "%s %d,%d" % [height, row, col])
+		assert_lte(screen.get_cell(1, 0).get_global_rect().end.y,
+				screen.get_confirm_button().get_global_rect().position.y, "above the buttons %s" % height)

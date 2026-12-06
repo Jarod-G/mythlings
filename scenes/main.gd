@@ -1519,6 +1519,17 @@ func _open_day() -> void:
 	_dailies.show_state(player)
 
 
+## The ground of the placement is the one of the fight to come.
+func _set_placement_place() -> void:
+	if _is_boss_target():
+		var week := Echo.load_from(DataLoader.new()).of_day(GameDay.of(clock.call())) if _target == BossScreen.ECHO else {}
+		_placement.set_place(_target, week.get("element", ""))
+	elif _target == WELL_TARGET:
+		_placement.set_place(WELL_TARGET)
+	elif not _campaign.level(_target).is_empty():
+		_placement.set_place(_campaign.level(_target)["region"])
+
+
 ## Places `roster` on a new board, or shows the board as it was when `keep`.
 func _open_placement(roster: Array[Dictionary], keep: bool,
 		exhausted := PackedStringArray()) -> void:
@@ -1542,6 +1553,7 @@ func _open_placement(roster: Array[Dictionary], keep: bool,
 			if not id in in_roster:
 				others.append({"monster_id": id, "level": player.get_monster(id)["level"]})
 		_placement.setup(roster, FightScreen.load_elements(), exhausted, others, powers, stats)
+		_set_placement_place()
 	_audio.attach_buttons(_placement)
 	_hide_tabs()
 	if _boss:
