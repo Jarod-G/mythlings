@@ -122,6 +122,7 @@ func show_state(state: PlayerState) -> void:
 		var portrait: MonsterPortrait = _cells[id].get_meta(&"portrait")
 		portrait.show_monster(id, _catalog.get_def(id).element, has)
 		_show_cell_texts(id, Grimoire.status(state, id))
+		_cells[id].get_meta(&"max_outline").visible = has and _is_max_awakened(state, id)
 		# A monster never met stays neutral.
 		_cells[id].get_meta(&"backdrop").element_id = "" 				if Grimoire.status(state, id) == Grimoire.UNKNOWN else _catalog.get_def(id).element
 	_refresh_badges()
@@ -301,6 +302,25 @@ func _sort_key(id: String) -> Array:
 			MonsterDef.RARITIES.find(definition.rarity), id]
 
 
+## True when the card of `monster_id` shows the golden outline of a max awakening.
+func has_max_outline(monster_id: String) -> bool:
+	return _cells[monster_id].get_meta(&"max_outline").visible
+
+
+## Transparent frame with a golden border, for a max-awakened monster.
+static func max_outline_style() -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color(0, 0, 0, 0)
+	box.border_color = UiPalette.GLOW
+	box.set_border_width_all(3)
+	box.set_corner_radius_all(6)
+	return box
+
+
+static func _is_max_awakened(state: PlayerState, id: String) -> bool:
+	return state.owns(id) and int(state.get_monster(id)["stars"]) >= PlayerState.STARS_MAX
+
+
 func _make_cell(id: String) -> Button:
 	var cell := Button.new()
 	cell.custom_minimum_size = CELL_SIZE
@@ -326,6 +346,14 @@ func _make_cell(id: String) -> Button:
 	label.max_lines_visible = NAME_LINES
 	label.add_theme_constant_override("line_spacing", 0)
 	box.add_child(label)
+	# The golden outline of a monster awakened to the last star (E10-68).
+	var outline := Panel.new()
+	outline.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	outline.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	outline.add_theme_stylebox_override(&"panel", max_outline_style())
+	outline.hide()
+	cell.add_child(outline)
+	cell.set_meta(&"max_outline", outline)
 	cell.set_meta(&"portrait", portrait)
 	cell.set_meta(&"label", label)
 	var source := Label.new()
