@@ -210,27 +210,3 @@ func test_holding_awaken_with_shards_shows_and_pays_them() -> void:
 	assert_eq(_state.get_monster("ember_fox")["stars"], 2)
 	assert_eq(_state.get_currency("awakening_shards"), 2)
 
-
-## E10-53: a bar of the Souls owned over the Souls needed, gold once the level can be bought.
-func test_the_level_bar_shows_souls_over_souls_needed() -> void:
-	var need := _leveling.souls_to_next(11)
-	await _open(11, 1, need / 4, 100000)
-	var bar := _screen.get_level_bar()
-	assert_almost_eq(bar.value, 25.0, 1.0)
-	assert_eq(bar.theme_type_variation, &"EnergyBar")
-	assert_true(_screen.get_level_button().disabled)
-
-
-func test_a_full_bar_with_enough_gold_is_highlighted() -> void:
-	await _open(11, 1, 100000, 100000)
-	assert_eq(_screen.get_level_bar().value, 100.0)
-	assert_eq(_screen.get_level_bar().theme_type_variation, &"ReadyBar")
-	assert_false(_screen.get_level_button().disabled)
-	await _open(11, 1, 100000, 0)
-	assert_eq(_screen.get_level_bar().value, 100.0)
-	assert_eq(_screen.get_level_bar().theme_type_variation, &"EnergyBar", "no gold: not ready")
-
-
-func test_at_the_level_cap_the_bar_is_full() -> void:
-	await _open(30, 1, 5, 100000)
-	assert_eq(_screen.get_level_bar().value, 100.0)

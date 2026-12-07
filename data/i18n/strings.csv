@@ -56,7 +56,7 @@ book.placement.grid,"Placez %d monstres sur une grille de %d lignes et %d colonn
 book.placement.rows,La ligne avant reçoit les coups. Mettez-y les plus solides.
 book.placement.back,"Un monstre derrière est protégé tant qu'un allié se tient devant lui. Les Traqueurs le visent quand même."
 book.progression.title,Progression
-book.progression.level,"Un niveau coûte de l'or et de l'XP. Il ajoute %d %% de PV, d'ATQ et de DÉF."
+book.progression.level,"Un niveau coûte de l'or et des âmes. Il ajoute %d %% de PV, d'ATQ et de DÉF."
 book.progression.cap,"Niveau maximum : %d au départ, +%d par semaine, et jamais plus que votre rang de Conteur +%d."
 book.progression.stars,"L'éveil monte jusqu'à %d étoiles, pour +%d %% de PV, d'ATQ et de DÉF."
 book.progression.relics,"%d emplacements de reliques par monstre. En forger une coûte %d or."
@@ -308,6 +308,7 @@ notes.profile_card,"Nouveau Profil : touchez votre nom sur l'Accueil. Grand avat
 notes.region_3,"La Forêt des Mille Lanternes ouvre la région 3, avec six nouveaux yōkai à capturer."
 notes.result_buttons,Les boutons secondaires de l'écran de résultat sont plus discrets.
 notes.souls_level_up,Les montées de niveau des monstres se paient désormais en âmes.
+notes.sheet_no_bar,"La fiche monstre n'affiche plus la barre d'âmes : seul le coût du niveau reste, en vert ou en rouge."
 notes.story_chapters,"Le Conteur ouvre chaque chapitre, présente son Titan et referme le chapitre après la victoire."
 notes.swipe_tabs,Glissez le doigt à gauche ou à droite pour passer d'un écran de la barre du bas à l'autre.
 notes.upgrade_badges,Un « ! » marque aussi dans le Grimoire les monstres que vous pouvez améliorer.
