@@ -27,7 +27,7 @@ func test_the_data_loads_without_errors() -> void:
 func test_each_chain_starts_where_no_step_leads() -> void:
 	assert_eq(_rules.ids(),
 			PackedStringArray(["first_session", "first_levelup", "first_chest", "first_quests",
-					"team_rows", "grimoire", "well", "echo", "titan"]))
+					"team_rows", "first_awakening", "first_relic", "grimoire", "well", "echo", "titan"]))
 	assert_eq(_rules.chain("first_session"), PackedStringArray(["first_session", "first_level",
 			"first_placement", "first_fight", "first_result", "first_team"]))
 	assert_eq(_rules.chain("well"), PackedStringArray(["well"]))
@@ -85,3 +85,11 @@ func test_the_team_lesson_waits_for_five_monsters_in_the_team() -> void:
 	assert_true(_rules.matches("team_rows", "team", PackedStringArray(["team_full"])))
 	assert_eq(_rules.chain("team_rows"),
 			PackedStringArray(["team_rows", "team_elements", "team_lineages"]))
+
+
+## E12-4: awakening and relic lessons come on the monster sheet, once their fact holds.
+func test_the_awakening_and_relic_lessons_wait_for_the_sheet_and_their_fact() -> void:
+	assert_false(_rules.matches("first_awakening", "sheet", PackedStringArray()))
+	assert_true(_rules.matches("first_awakening", "sheet", PackedStringArray(["first_fragment"])))
+	assert_false(_rules.matches("first_relic", "grimoire", PackedStringArray(["first_relic"])))
+	assert_true(_rules.matches("first_relic", "sheet", PackedStringArray(["first_relic"])))
