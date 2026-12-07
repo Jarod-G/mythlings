@@ -139,7 +139,13 @@ func level_up() -> void:
 
 
 func awaken() -> void:
-	_celebrate(_state.awaken(_definition, _upgrades, clock.call()))
+	var errors := _state.awaken(_definition, _upgrades, clock.call())
+	_celebrate(errors)
+	if errors.is_empty():
+		var stars: int = _state.get_monster(_definition.id)["stars"]
+		var gain := _upgrades.awakening_bonus(stars) - _upgrades.awakening_bonus(stars - 1)
+		progression_show().play_awaken(_definition.id, _definition.element, stars,
+				PlayerState.STARS_MAX, tr("ui.show.awaken_gain") % NumberFormat.percent(gain))
 
 
 ## One more level while the button is held, until the core refuses.
