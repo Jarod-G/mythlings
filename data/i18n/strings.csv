@@ -300,6 +300,7 @@ notes.element_style,Chaque élément a son décor dans le Grimoire et sur la pag
 notes.home_play,"Sur l'Accueil, le bouton Jouer ne passe plus sous le coffre, même avec un long nom de région."
 notes.intro_video,Une courte vidéo raconte le début de l'histoire. Vous pouvez la revoir à tout moment dans le Livre du Conteur.
 notes.level_costs,Monter un monstre coûte plus d'âmes et un peu moins d'or : les deux comptent pour progresser.
+notes.max_outline,"Un monstre éveillé au maximum porte désormais un contour doré dans le Grimoire et sur sa fiche."
 notes.lineup,"Touchez un monstre placé pour le retirer, maintenez-le pour le déplacer."
 notes.monster_sheet,"La page d'un monstre montre ses statistiques, ses compétences et son histoire. Vous pouvez l'améliorer sur place."
 notes.new_home,"Nouvel accueil : votre équipe affronte sans relâche des monstres sauvages, dans une forêt au crépuscule."
