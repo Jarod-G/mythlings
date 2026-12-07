@@ -81,11 +81,11 @@ func test_the_top_bar_shows_rank_xp_and_currencies() -> void:
 func test_play_names_the_next_level_and_shows_it_on_the_map() -> void:
 	await _open(1, 0, ["ember_fox"])
 	var home: HomeScreen = _main.get_home()
-	assert_eq(home.get_play_button().text, "Jouer\nDunes d'Ambre · Niv. 1")
+	assert_eq(home.get_play_button().text, "Jouer\nNiv. 1 · Dunes d'Ambre")
 	assert_eq(home.get_stars_text(), "Étoiles : 0 / 60")
 	_main.player.record_level_stars("dunes_01", 2, NOW)
 	_main.show_home()
-	assert_string_ends_with(home.get_play_button().text, "Niv. 2")
+	assert_string_contains(home.get_play_button().text, "Niv. 2 ·")
 	assert_eq(home.get_stars_text(), "Étoiles : 2 / 60")
 	home.get_play_button().pressed.emit()
 	assert_true(_main.get_campaign().visible)
