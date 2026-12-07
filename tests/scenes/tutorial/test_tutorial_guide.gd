@@ -80,9 +80,11 @@ func test_the_first_session_is_guided_to_the_team_tab() -> void:
 	_main.get_dialogue().skip()
 	await _expect("first_team", _main.get_nav_bar().get_tab_button("team"))
 	_main.get_nav_bar().get_tab_button("team").pressed.emit()
+	# The team of five is full: its lesson (E12-6) follows, one line per visit of the tab.
+	await _expect("team_rows")
+	_guide.get_button().pressed.emit()
 	await wait_process_frames(3)
-	assert_false(_guide.visible)
-	assert_true(_main.tutorial.is_done())
+	assert_false(_guide.visible, "the next line waits for the next visit of the tab")
 
 
 func test_skip_ends_the_guide() -> void:

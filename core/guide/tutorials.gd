@@ -7,7 +7,7 @@ extends RefCounted
 ## What a trigger may wait for, besides its screen (see `facts`).
 const FACTS: Array[String] = ["unlocked_quests", "unlocked_well", "unlocked_echo",
 		"unlocked_titan", "first_fragment", "first_relic", "can_level", "chest_ready",
-		"claimable_quest"]
+		"claimable_quest", "team_full"]
 
 var _rows := {}  # step id -> row
 var _chains := {}  # tutorial id -> PackedStringArray of step ids
@@ -124,6 +124,8 @@ static func facts(state: PlayerState, unlocks: UnlockRules,
 	for mode: String in ["quests", "well", "echo", "titan"]:
 		if unlocks.is_unlocked(mode, state.get_storyteller_rank(), chapters_done):
 			held.append("unlocked_%s" % mode)
+	if state.get_team().size() >= PlayerState.TEAM_SIZE_MAX:
+		held.append("team_full")
 	var owned := state.get_monster_ids()
 	if Array(owned).any(func(id: String) -> bool: return state.get_fragments(id) > 0):
 		held.append("first_fragment")
