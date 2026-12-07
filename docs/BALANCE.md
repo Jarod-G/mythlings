@@ -184,4 +184,4 @@ first defeat costs one day, at levels 8, 11, 17, 24 and 27 for the 45 min profil
 
 ## Level costs, Souls + gold (E13-10, #415)
 
-Audit rerun after the Souls pool (#412): Souls earned 13k to 31k a day but only 5k to 12k spent (gold was the only brake), 510k to 1.1M held at day 60 (about 40 days of income). `level_souls_base` 100 to 250, `level_gold_base` 20 to 18 (growths unchanged). Day 60 held: Souls under 2 days of income, gold 6 days at 45 min. Pacing check: regular 93, casual 149, light 231 days, all on target (casual near the upper edge, 150).
+Audit rerun after the Souls pool (#412): Souls earned 13k to 31k a day but only 5k to 12k spent (gold was the only brake), 510k to 1.1M held at day 60 (about 40 days of income). First try (base 250, growth 1.12) fixed the end but slowed the start (region 2 on day 9 at 45 min). Now `level_souls_base` 125, `level_souls_growth` 1.136, `level_gold_base` 18 (gold growth unchanged): Souls drain (170k to 285k held at day 60, was 510k+), region 1 on day 4 and region 2 on day 7 at 45 min (main: 4 and 6). Pacing check: regular 92, casual 145, light 224 days, all on target. Tried 115 / 1.14: casual 158, light 244, too slow.
