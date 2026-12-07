@@ -117,3 +117,13 @@ func test_a_player_who_read_nothing_has_only_the_latest_unread() -> void:
 	assert_eq(floor, _notes.messages("2026-12-31")[1]["date"])
 	assert_true(_notes.unread_dates(floor, PackedStringArray([latest]), "2026-12-31").is_empty())
 
+
+
+## E10-69: plain notes, 25 words at most.
+func test_every_shipped_note_is_short() -> void:
+	var table := DataLoader.new().load_table("patch_notes")
+	assert_gt(table.size(), 20)
+	for id: String in table:
+		var text := tr(table[id]["text_key"])
+		assert_ne(text, table[id]["text_key"], id)
+		assert_lte(text.split(" ").size(), 25, id)

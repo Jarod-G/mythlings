@@ -5,7 +5,7 @@ description: Write the patch note line every PR with a player-visible change nee
 # Patch notes
 
 Every PR with a player-visible change adds:
-1. One row in `data/patch_notes.csv`: `id,date,kind,text_key` (kind `new` / `improved` / `fixed`; date = today, `YYYY-MM-DD`). Columns added later by stories (title, icon, link, highlight) are filled too when they exist.
+1. One row in `data/patch_notes.csv`: `id,date,kind,text_key` (kind `new` / `improved` / `fixed`; date = today, `YYYY-MM-DD`).
 2. Its French text under `notes.<id>` in `strings.csv` (see the strings-csv skill; quote commas).
 
 ## Writing rules (players read this)
