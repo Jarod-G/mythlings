@@ -972,6 +972,8 @@ func _guided_screen() -> String:
 		return "team"
 	if _grimoire and _grimoire.visible:
 		return "sheet" if _grimoire.is_sheet_open() else "grimoire"
+	if _leaderboard and _leaderboard.visible:
+		return "leaderboard"
 	if _well and _well.visible:
 		return "well"
 	if _boss and _boss.visible:

@@ -15,6 +15,7 @@ team_elements,team:team_full,,ui.tutorial.team_elements,team_lineages,0
 team_lineages,team:team_full,,ui.tutorial.team_lineages,,0
 first_awakening,sheet:first_fragment,,ui.tutorial.awakening,,0
 first_relic,sheet:first_relic,,ui.tutorial.relic,,0
+leaderboard,leaderboard,,ui.tutorial.leaderboard,,0
 grimoire,grimoire,,ui.tutorial.grimoire,,0
 well,well,,ui.tutorial.well,,0
 echo,echo,,ui.tutorial.echo,,0

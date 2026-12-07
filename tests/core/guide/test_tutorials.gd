@@ -27,7 +27,7 @@ func test_the_data_loads_without_errors() -> void:
 func test_each_chain_starts_where_no_step_leads() -> void:
 	assert_eq(_rules.ids(),
 			PackedStringArray(["first_session", "first_levelup", "first_chest", "first_quests",
-					"team_rows", "first_awakening", "first_relic", "grimoire", "well", "echo", "titan"]))
+					"team_rows", "first_awakening", "first_relic", "leaderboard", "grimoire", "well", "echo", "titan"]))
 	assert_eq(_rules.chain("first_session"), PackedStringArray(["first_session", "first_level",
 			"first_placement", "first_fight", "first_result", "first_team"]))
 	assert_eq(_rules.chain("well"), PackedStringArray(["well"]))
@@ -93,3 +93,9 @@ func test_the_awakening_and_relic_lessons_wait_for_the_sheet_and_their_fact() ->
 	assert_true(_rules.matches("first_awakening", "sheet", PackedStringArray(["first_fragment"])))
 	assert_false(_rules.matches("first_relic", "grimoire", PackedStringArray(["first_relic"])))
 	assert_true(_rules.matches("first_relic", "sheet", PackedStringArray(["first_relic"])))
+
+
+## E12-5: the leaderboard explains itself on its own screen.
+func test_the_leaderboard_lesson_shows_on_the_leaderboard_screen() -> void:
+	assert_true(_rules.matches("leaderboard", "leaderboard", PackedStringArray()))
+	assert_false(_rules.matches("leaderboard", "well", PackedStringArray()))
