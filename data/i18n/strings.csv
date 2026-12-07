@@ -294,6 +294,7 @@ notes.team_auto,Le bouton Auto de l'écran Équipe place vos cinq monstres les p
 notes.lineup,"Équipe : touchez un monstre placé pour le retirer, maintenez-le pour le déplacer."
 notes.monster_sheet,"La page d'un monstre montre ses statistiques, ses compétences et son histoire, et permet de l'améliorer sur place."
 notes.new_home,Un nouvel accueil : une forêt au crépuscule où votre équipe affronte sans relâche des monstres sauvages.
+notes.profile_card,"Nouveau Profil : touchez votre nom sur l'Accueil. Grand avatar à changer d'un coup de crayon, votre XP en chiffres et vos records en tuiles."
 notes.region_3,"La Forêt des Mille Lanternes ouvre la région 3, avec six nouveaux yōkai à capturer."
 notes.result_buttons,Les boutons secondaires de l'écran de résultat sont plus discrets.
 notes.souls_level_up,Les montées de niveau des monstres se paient désormais en âmes.
@@ -596,14 +597,18 @@ ui.order.asap.detail,"Ultime : dès que possible."
 ui.order.boss_below_50.detail,"Ultime : quand le boss passe sous %d %% de PV."
 ui.order.ally_below_30.detail,"Ultime : quand un allié passe sous %d %% de PV."
 ui.profile.avatar_locked,Capturez %s pour l'obtenir.
-ui.profile.monsters,Monstres : %d / %d
+ui.profile.change_avatar,Choisir un avatar
 ui.profile.no_team,Aucune équipe enregistrée.
-ui.profile.stars,Étoiles de campagne : %d / %d
 ui.profile.team,Équipe
+ui.profile.tile_days,Jours de jeu
+ui.profile.tile_monsters,Monstres
+ui.profile.tile_stars,Étoiles de campagne
+ui.profile.tile_titan,"Titan, record de la semaine"
+ui.profile.tile_well,Meilleur étage du Puits
 ui.profile.title,Profil
 ui.profile.updated_hours,Mis à jour il y a %d h
 ui.profile.updated_now,Mis à jour à l'instant
-ui.profile.well,Meilleur étage du Puits : %d
+ui.profile.xp,XP %d / %d
 ui.result.replay,Revoir
 ui.result.home,Accueil
 ui.result.back,Retour

@@ -51,7 +51,8 @@ func test_it_shows_the_progress_and_the_team_snapshot() -> void:
 	var screen: ProfileScreen = await _open()
 	assert_true(screen.visible)
 	var text := screen.get_summary_text()
-	for part: String in ["Rang", "Monstres : 2 / 30", "Puits : 7", "0 / 180", "à l'instant"]:
+	for part: String in ["Rang", "XP 0 / ", "Monstres : 2 / 30", "Puits : 7", "0 / 180",
+			"Jours de jeu : ", "Titan, record de la semaine : 0", "à l'instant"]:
 		assert_string_contains(text, part)
 	assert_eq(screen.get_team_size(), 2)
 	assert_eq(_state.get_profile_snapshot()["taken_at"], NOW)
@@ -65,6 +66,7 @@ func test_a_chosen_avatar_shows_here_and_on_home() -> void:
 	assert_true(screen.get_avatar_button(2).button_pressed)
 	assert_false(screen.get_avatar_button(0).button_pressed)
 	assert_eq(_main.get_home().get_profile_button().icon, Avatars.texture(2))
+	assert_eq(screen.get_current_avatar().icon, Avatars.texture(2), "the big avatar follows")
 
 
 func test_close_and_back_leave_it() -> void:
@@ -79,8 +81,11 @@ func test_close_and_back_leave_it() -> void:
 
 func test_it_fits_the_screen() -> void:
 	var screen: ProfileScreen = await _open()
+	screen.get_pencil_button().pressed.emit()
+	await wait_process_frames(2)
 	var area := Rect2(_main.global_position, Vector2(360, 640))
 	assert_true(area.encloses(screen.get_close_button().get_global_rect()))
+	assert_true(area.encloses(screen.get_settings_button().get_global_rect()))
 	for index in ProfileScreen.AVATAR_COLUMNS:
 		var rect := screen.get_avatar_button(index).get_global_rect()
 		assert_true(area.encloses(rect), str(index))
@@ -123,3 +128,27 @@ func test_the_list_grows_with_captures() -> void:
 	data["monsters"]["storm_hare"] = {"level": 1, "stars": 0, "relics": [null, null],
 			"talents": [null, null, null], "obtained_at": NOW}
 	assert_true(Avatars.is_available(PlayerState.from_dict(data), index))
+
+
+## E10-65: the name in the Home top bar opens the profile too.
+func test_the_name_on_home_opens_it() -> void:
+	_main.get_home().get_name_tap().pressed.emit()
+	await wait_process_frames(2)
+	assert_true(_main.get_profile_screen().visible)
+
+
+func test_the_pencil_opens_and_closes_the_avatar_picker() -> void:
+	var screen: ProfileScreen = await _open()
+	assert_false(screen.is_picker_open())
+	screen.get_pencil_button().pressed.emit()
+	assert_true(screen.is_picker_open())
+	assert_true(screen.get_avatar_button(0).is_visible_in_tree())
+	screen.get_current_avatar().pressed.emit()
+	assert_false(screen.is_picker_open())
+
+
+func test_the_gear_opens_the_settings() -> void:
+	var screen: ProfileScreen = await _open()
+	screen.get_settings_button().pressed.emit()
+	assert_false(screen.visible)
+	assert_true(_main.get_home().is_settings_open())

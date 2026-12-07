@@ -671,6 +671,7 @@ func show_profile() -> void:
 		_profile_screen.setup(DataLoader.new())
 		_profile_screen.name_requested.connect(func() -> void: _name_popup.open(profile))
 		_profile_screen.avatar_chosen.connect(_on_avatar_chosen)
+		_profile_screen.settings_requested.connect(_home.open_settings)
 		_audio.attach_buttons(_profile_screen)
 	_summary.refresh(player, clock.call())
 	_profile_screen.show_profile(player, profile, _summary.progress(player),
