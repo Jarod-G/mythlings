@@ -31,15 +31,7 @@ Agent commands (`.claude/commands/`, the only source): `/next` (work session), `
 ## Language
 
 - Code, docs, issues, PRs and comments in English.
-- Player-facing text in French, only in `data/i18n/strings.csv`: a Godot translation CSV with the header
-  `key,fr`. Code and other data files use **keys only** (`tr("ui.result.replay")`), never French text.
-  Keys are lowercase and dotted: `<area>.<id>.<field>` (e.g. `ui.result.replay`, `monster.ember_fox.name`).
-  Each agent adds the keys of its own screens or content. This file is the one exception to the `.csv.import`
-  rule: Godot imports it as a translation (no `importer="keep"`, not in `DataLoader.SCHEMAS`), and it is
-  listed in `project.godot` under `internationalization/locale/translations`. The first story that needs a
-  player-facing string creates the file and that setting.
-- Keys are grouped in blocks by `<area>.<id>` prefix (`monster.ember_fox.*`, `ui.result.*`…). Add a key inside its block; a new block goes in alphabetical order among the blocks of its area (`ui.result.*` between `ui.placement.*` and `ui.settings.*`), never at the end of the file by default. Existing blocks do not move. On a rebase conflict in this file, keep both sides.
-
+- Player-facing text in French, only in `data/i18n/strings.csv` (keys only in code: `tr("ui.result.replay")`). Rules (key names, blocks, quoting, conflicts): **`strings-csv` skill**.
 
 ## Writing style (save tokens)
 
@@ -52,9 +44,8 @@ Player-facing text stays French in `strings.csv`.
 
 ## Session speed (save time and tokens)
 
-- Locally, run only the test files you touch or that cover what you changed (`-gconfig= -gtest=res://tests/...`: without `-gconfig=` the `.gutconfig.json` dirs make GUT run the whole suite). Never the full suite: CI runs it on every PR, and a PR merges only when CI is green. Red CI on your PR = fix it first thing at the next `/next`.
-- `--import` only after a clone, a new `class_name` or a new asset; not before each test run.
-- Captures only for stories with a visible change, in **one pass at the end**; none for core-only work.
+- Tests: only the touched files, never the full suite (CI runs it); exact commands, `-gconfig=`, `--import` rules: **`godot-tests` skill**. Red CI on your PR = fix it first at the next `/next`.
+- Captures only for visible changes, one pass at the end: **`captures-and-supabase` skill**. Patch note for player-visible changes: **`patch-notes` skill**.
 - Do not loop on the same failing step: after 2 tries, open the PR as draft or ask.
 
 ## Layout and what each folder may contain
@@ -88,30 +79,7 @@ Player-facing text stays French in `strings.csv`.
 
 ## Commands
 
-Tests (headless, from the repo root):
-
-```sh
-godot --headless --import                              # after a clone, a new class_name or a new asset
-godot --headless -s addons/gut/gut_cmdln.gd -gexit -gconfig= -gtest=res://tests/core/x/test_y.gd   # touched tests only
-godot --headless -s addons/gut/gut_cmdln.gd -gexit    # full suite: CI only
-```
-
-On Windows, `godot` means `Godot_v4.7.2-stable_win64_console.exe` (on Jarod's machine:
-`C:/Users/ginja/Desktop/godot/Godot_v4.7.2-stable_win64_console.exe`).
-
-### Running the project through the godot MCP
-
-The `godot` MCP server ([godot-mcp](https://github.com/Coding-Solo/godot-mcp)) is declared
-in `.mcp.json` and reads the executable from the `GODOT_PATH` environment variable.
-
-- `GODOT_PATH` must point to the `_console.exe` executable **with forward slashes** (`C:/…`):
-  the server strips backslashes from paths.
-- To check that the project starts without errors:
-  1. `run_project` with `projectPath` = repo root, **with forward slashes**
-     (e.g. `C:/Users/ginja/Documents/mythlings`);
-  2. wait a few seconds, then `get_debug_output`: `errors` must be empty;
-  3. `stop_project`.
-- After changing `.mcp.json` or `GODOT_PATH`, restart Claude Code.
+Tests and starting the game through the godot MCP: **`godot-tests` skill**. Supabase migrations and `db push`: **`captures-and-supabase` skill**.
 
 ## Team
 
