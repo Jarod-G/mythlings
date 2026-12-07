@@ -54,6 +54,8 @@ func _ready() -> void:
 		below.move_child(_buttons[boss], ranking.get_index())
 		var button: Button = _buttons[boss]
 		button.pressed.connect(func() -> void: fight_requested.emit(boss))
+		# The "!" of the Événements entry ends on the button that fights.
+		button.set_meta(&"alert", Badge.attach_alert(button))
 	_back.pressed.connect(func() -> void: back_requested.emit())
 	ScreenTemplate.apply(_title.get_parent(), _title, _back)
 	ScreenTemplate.pin_primary(_title.get_parent().get_parent(), _buttons.values())
@@ -101,6 +103,7 @@ func show_state(state: PlayerState) -> void:
 			and _titan.attempts_left(state, day) > 0 and complete)
 	for boss: String in _buttons:
 		_buttons[boss].text = tr("ui.boss.fight_%s" % boss)
+		_buttons[boss].get_meta(&"alert").visible = not _buttons[boss].disabled
 	_rewards_label.show_cost("\n".join(_rewards))
 	_show_rewards_label()
 	_hint.text = "" if complete else (tr("ui.well.need_team")
@@ -168,6 +171,11 @@ func get_affix_button() -> Button:
 ## What the affix does, "" while it is folded.
 func get_affix_text() -> String:
 	return _cards[TITAN].get_affix_text()
+
+
+## True when the fight button of `boss` shows its "!": an attempt is left and it can start.
+func has_fight_badge(boss: String) -> bool:
+	return _buttons[boss].get_meta(&"alert").visible
 
 
 func get_fight_button(boss: String) -> Button:

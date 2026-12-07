@@ -7,6 +7,12 @@ const DEFAULT_PATH := "user://settings.cfg"
 const SECTION := "audio"
 const KEYS: Array[String] = ["sound", "music", "vibration"]
 
+## The volume sliders of the settings, in percent.
+const VOLUME_KEYS: Array[String] = ["sound_volume", "music_volume"]
+const MAX_VOLUME := 100
+
+var sound_volume := MAX_VOLUME
+var music_volume := MAX_VOLUME
 var sound := true
 var music := true
 var vibration := true
@@ -25,6 +31,8 @@ func load_settings() -> void:
 		return
 	for key in KEYS:
 		set(key, bool(config.get_value(SECTION, key, get(key))))
+	for key in VOLUME_KEYS:
+		set(key, clampi(int(config.get_value(SECTION, key, get(key))), 0, MAX_VOLUME))
 
 
 ## Writes the toggles. Other sections of the file are kept.
@@ -32,5 +40,7 @@ func save_settings() -> Error:
 	var config := ConfigFile.new()
 	config.load(_path)
 	for key in KEYS:
+		config.set_value(SECTION, key, get(key))
+	for key in VOLUME_KEYS:
 		config.set_value(SECTION, key, get(key))
 	return config.save(_path)

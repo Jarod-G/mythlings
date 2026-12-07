@@ -244,6 +244,14 @@ The reference backlog. The `/plan-backlog` command turns it into GitHub issues. 
 | E10-59 | Dropdown labels not cut ("Tous les élément") | quentin | 1 | — |
 | E10-60 | Texts cut at a comma in strings.csv (quote them, test the columns) | quentin | 1 | — |
 | E10-61 | A tap on a currency or XP icon tells its name | quentin | 2 | #465 |
+| E10-62 | "!" follows down to the action button (level up, awaken, talent, quests, events) | any | 3 | — |
+| E10-63 | Marché and shop UI/UX redo: tiles, icons, clear purchase flow | any | 5 | — |
+| E10-64 | Pre-fight composition redo: tap = panel with orders, drag and drop, no bench, minimal Auto, Retour | any | 5 | — |
+| E10-65 | Profil and Réglages redo: clear entry, profile card, stat tiles, grouped settings | any | 5 | — |
+| E10-66 | Nouveautés as messages per update, each opens its devlog | any | 3 | — |
+| E12-10 | Strongly guided first session: pointing hand, forced path, resume | any | 5 | — |
+| E10-67 | Monster sheet redo: rarity header, clear Améliorer blocks | any | 5 | — |
+| E10-68 | Forge and awakening animations | any | 5 | — |
 
 ## M5 Store & telemetry
 

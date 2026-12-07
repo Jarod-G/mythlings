@@ -28,6 +28,9 @@ extends Control
 ## It also opens the saved game (E4-1) and, on opening and on resume, offers to collect what the
 ## expeditions brought back (E4-6).
 
+const WELCOME_SCENE := "welcome"
+const CLOSING_SCENE := "closing"
+const CLOSING_REWARD_ID := "tutorial_reward_souls"
 const PLACEMENT_SCENE := preload("res://scenes/placement/placement_screen.tscn")
 const FIGHT_SCENE := preload("res://scenes/fight/fight_screen.tscn")
 const GRIMOIRE_SCENE := preload("res://scenes/grimoire/grimoire_screen.tscn")
@@ -148,6 +151,9 @@ var _help := Button.new()
 var _started := false
 var _dialogue: DialoguePanel
 var _guide: TutorialGuide
+var _step_baseline := {}
+var _levelable_key := []
+var _levelable := ""
 var _intro: IntroPlayer
 var _dialogues: Dialogues
 ## The level just won for the first time, whose lines play once its fight is left.
@@ -226,6 +232,9 @@ func _ready() -> void:
 	_nav.tab_selected.connect(show_tab)
 	_home.profile_requested.connect(show_profile)
 	_home.letter_requested.connect(show_letter)
+	_home.tutorial_skip_requested.connect(skip_tutorials)
+	_home.prologue_requested.connect(play_intro)
+	_home.set_build_info(str(ProjectSettings.get_setting("application/config/version")), build_date)
 	_build_motion()
 	_home.book_requested.connect(show_book)
 	_build_help()
@@ -375,7 +384,6 @@ func show_tab(tab: String) -> void:
 		_team.hide()
 	if tab == "grimoire":
 		_open_grimoire()
-		_seen_monsters = player.get_monster_ids()
 	elif _grimoire:
 		_grimoire.hide()
 	_nav.set_current(nav_tab)
@@ -504,7 +512,7 @@ func show_level_placement(level_id: String) -> void:
 	_target = level_id
 	_open_placement(_campaign_screen.team_roster(), keep)
 	if not keep and player.get_level_stars(level_id) == 0:
-		_play_story(level_id, "before")
+		_play_story(level_id, Dialogues.BEFORE_LEVEL)
 
 
 ## Placement of the saved team for the current Well floor; coming back from a defeat keeps the board.
@@ -598,7 +606,7 @@ func go_back() -> void:
 	elif _name_popup and _name_popup.visible and not _dialogue.visible:
 		_name_popup.close()
 	elif _letter and _letter.visible:
-		_letter.close()
+		_letter.go_back()
 	elif _profile_screen and _profile_screen.visible:
 		_profile_screen.hide()
 	elif _dialogue.visible:
@@ -609,7 +617,7 @@ func go_back() -> void:
 		if not _fight.back():
 			_edit_team()
 	elif _placement and _placement.visible:
-		if _placement.get_selected() >= 0:
+		if _placement.get_selected() >= 0 or _placement.is_picking():
 			_placement.deselect()
 		else:
 			_leave_placement()
@@ -626,6 +634,8 @@ func go_back() -> void:
 		_grimoire.go_back()
 		if _sheet_from_team and not _grimoire.is_sheet_open():
 			show_tab("team")
+	elif _catch_up and _catch_up.visible and _catch_up.get_popup().visible:
+		_catch_up.get_popup().close()
 	elif _catch_up and _catch_up.visible:
 		show_tab("shop")
 	elif (_boss and _boss.visible) or (_well and _well.visible):
@@ -661,6 +671,7 @@ func show_profile() -> void:
 		_profile_screen.setup(DataLoader.new())
 		_profile_screen.name_requested.connect(func() -> void: _name_popup.open(profile))
 		_profile_screen.avatar_chosen.connect(_on_avatar_chosen)
+		_profile_screen.settings_requested.connect(_home.open_settings)
 		_audio.attach_buttons(_profile_screen)
 	_summary.refresh(player, clock.call())
 	_profile_screen.show_profile(player, profile, _summary.progress(player),
@@ -812,19 +823,138 @@ func _start_tutorial() -> void:
 	if tutorial == null:
 		return
 	tutorial.begin(player.get_level_stars(_campaign.level_ids()[0]) > 0)
+	_skip_what_was_done()
 	_guide = TutorialGuide.new(tutorial)
 	_guide.screen_source = _guided_screen
 	_guide.targets_source = _guided_targets
 	_guide.facts_source = func() -> PackedStringArray:
-		return Tutorials.facts(player, _unlocks, _campaign.chapters_done(player))
+		var held := Tutorials.facts(player, _unlocks, _campaign.chapters_done(player))
+		# What the screens show: something to level up, the chest to open, a quest to claim; each only
+		# while a tutorial that waits for it is not over.
+		if _fact_wanted("can_level") and _first_to_level() != "":
+			held.append("can_level")
+		if _fact_wanted("chest_ready") and _home.get_chest().is_claimable():
+			held.append("chest_ready")
+		if _fact_wanted("claimable_quest") and _has_claimable_quest(GameDay.of(clock.call())):
+			held.append("claimable_quest")
+		return held
+	# Each time the level-up step comes up (a replay from the Book too) it measures from that moment.
+	_guide.step_started.connect(func(step: String) -> void: _step_baseline.erase(step))
+	# The level-up step ends when a level was gained, not on a touch: Niveau +1 is a hold button.
+	_guide.done_source = func(step: String) -> bool:
+		if step != "first_levelup_button":
+			return false
+		var sum := _level_sum()
+		if not _step_baseline.has(step):
+			_step_baseline[step] = sum
+		return sum > _step_baseline[step]
+	# The settings hold "Passer le tutoriel": a forced step of Home leaves that button free.
+	_guide.free_source = func(_step: String) -> Array[Control]:
+		return [_home.get_settings_button()] if _home.visible else []
 	_guide.slot_source = func(step: String) -> Control:
 		return _fight.get_result_screen().get_guide_slot() if step == "first_result" else null
 	add_child(_guide)
 	_audio.attach_buttons(_guide)
+	_welcome()
+
+
+## The Storyteller welcomes a new player, once: two short lines in the story box, before the hand of
+## the first step (the guide waits while a scene is shown).
+func _welcome() -> void:
+	if tutorial.is_done() or story_seen.is_seen(WELCOME_SCENE, "first") 			or player.get_level_stars(_campaign.level_ids()[0]) > 0:
+		return
+	story_seen.mark_seen(WELCOME_SCENE, "first")
+	var lines: Array = []
+	for key in ["dialogue.welcome_1.text", "dialogue.welcome_2.text"]:
+		lines.append({"speaker": Dialogues.STORYTELLER, "speaker_key": "speaker.storyteller.name",
+				"text_key": key})
+	_dialogue.show_scene(lines)
+	_dialogue.move_to_front()
+	_audio.attach_buttons(_dialogue)
+
+
+## A player who already levelled a monster, collected the chest or claimed a quest is not walked through
+## it after an update: those tutorials are over for them.
+func _skip_what_was_done() -> void:
+	var ids := tutorial.rules().ids()
+	if "first_levelup" in ids and _level_sum() > player.get_monster_ids().size():
+		tutorial.skip("first_levelup")
+	if "first_chest" in ids and player.get_expeditions_last_collected_at() > player.get_created_at():
+		tutorial.skip("first_chest")
+	if "first_quests" in ids and player.get_dailies()["quests"].any(
+			func(entry: Dictionary) -> bool: return entry["claimed"]):
+		tutorial.skip("first_quests")
+
+
+## True while a tutorial waiting for `fact` is not over: only then is the fact worth computing.
+func _fact_wanted(fact: String) -> bool:
+	return Array(tutorial.rules().waiting_for(fact)).any(
+			func(id: String) -> bool: return not tutorial.is_done(id))
+
+
+## The sum of the levels of the owned monsters (a level gained makes it grow).
+func _level_sum() -> int:
+	var sum := 0
+	for id in player.get_monster_ids():
+		sum += int(player.get_monster(id)["level"])
+	return sum
+
+
+## The first owned monster whose level can be paid now, "" for none (the first level-up of the guide).
+## Kept until the state changes: the guide asks every frame.
+func _first_to_level() -> String:
+	var key := [player.get_updated_at(), player.get_currency("souls"), player.get_currency("gold"),
+			_level_sum(), _level_cap()]
+	if _levelable_key == key:
+		return _levelable
+	_levelable_key = key
+	_levelable = ""
+	for id in player.get_monster_ids():
+		if "level" in _insight.available_actions(player, id, _level_cap()):
+			_levelable = id
+			break
+	return _levelable
+
+
+## The end of the guided first session (E12-10): once the first path and the first level-up are done,
+## the Storyteller sends the player off, with the small Souls reward of `balance.csv` (0 until the
+## amount is decided). Only for a player who was welcomed, and never after "Passer le tutoriel".
+func _close_first_session() -> void:
+	if tutorial == null or story_seen.is_seen(CLOSING_SCENE, "first") 			or not story_seen.is_seen(WELCOME_SCENE, "first") or _fight or _dialogue.visible 			or not (tutorial.is_done("first_session") and tutorial.is_done("first_levelup")):
+		return
+	story_seen.mark_seen(CLOSING_SCENE, "first")
+	var amount := int(DataLoader.new().load_table("balance")[CLOSING_REWARD_ID]["value"])
+	if amount > 0:
+		_save_together(func() -> void: player.add_currency("souls", amount, clock.call()))
+		_refresh_progress()
+	var lines: Array = [{"speaker": Dialogues.STORYTELLER, "speaker_key": "speaker.storyteller.name",
+			"text_key": "dialogue.closing_1.text"}]
+	if amount > 0:
+		lines.append({"speaker": Dialogues.STORYTELLER, "speaker_key": "speaker.storyteller.name",
+				"text_key": "dialogue.closing_2.text", "arg": amount})
+	_dialogue.show_scene(lines)
+	_dialogue.move_to_front()
+	_audio.attach_buttons(_dialogue)
+
+
+## "Passer le tutoriel" of the settings: every tutorial ends, the guide goes away.
+func skip_tutorials() -> void:
+	if tutorial == null:
+		return
+	# A player who skips is not sent off with a speech and a reward.
+	story_seen.mark_seen(CLOSING_SCENE, "first")
+	for id in tutorial.rules().ids():
+		tutorial.skip(id)
+	if _guide:
+		_guide.refresh()
+	_refresh_badges()
 
 
 ## What the tutorial calls the screen shown, "" while a panel is over it or it has no step.
 func _guided_screen() -> String:
+	# The intro video covers everything: the guide waits for its end (its bubble drew above it).
+	if _intro and _intro.is_playing():
+		return ""
 	if _dialogue.visible or _expedition_popup.visible or %UpdatePopup.visible \
 			or (_name_popup and _name_popup.visible) or InfoTooltip.is_open() \
 			or (_profile_screen and _profile_screen.visible) or (_book and _book.visible) 			or (_letter and _letter.visible):
@@ -841,7 +971,7 @@ func _guided_screen() -> String:
 	if _team and _team.visible:
 		return "team"
 	if _grimoire and _grimoire.visible:
-		return "grimoire"
+		return "sheet" if _grimoire.is_sheet_open() else "grimoire"
 	if _well and _well.visible:
 		return "well"
 	if _boss and _boss.visible:
@@ -867,6 +997,23 @@ func _guided_targets(target: String) -> Array[Control]:
 			return _placement.get_play_area()
 		"nav_team":
 			return [_nav.get_tab_button("team")]
+		"nav_grimoire":
+			return [_nav.get_tab_button("grimoire")]
+		"grimoire_card":
+			var card := _first_to_level()
+			var cards: Array[Control] = []
+			if card != "" and _grimoire:
+				cards.append(_grimoire.get_cell(card))
+			return cards
+		"level_button":
+			var buttons: Array[Control] = []
+			if _grimoire:
+				buttons.append(_grimoire.get_upgrade_screen().get_level_button())
+			return buttons
+		"chest":
+			return [_home.get_chest()]
+		"quests":
+			return [_home.get_quests_button()]
 	return []
 
 
@@ -882,26 +1029,31 @@ func _replay_tutorial(tutorial_id: String) -> void:
 		show_tab(screen)
 
 
-## The updates the player has not read yet.
-func _unread_notes() -> Array[Dictionary]:
+## The dates of the updates the player has not read yet, newest first.
+func _unread_notes() -> Array[String]:
 	if notes_read == null:
 		return []
-	return _notes.unread(notes_read.last_read(), build_date)
+	return _notes.unread_dates(notes_read.last_read(), notes_read.read_dates(), build_date)
 
 
-## Opens the "Nouveautés" letter: the unread updates, else the whole history. Reading it marks the
-## newest update read and clears the badge.
+## Opens the "Nouveautés" mailbox: one message per update, the unread ones with a dot. Opening a message
+## reads it (`_on_message_opened`).
 func show_letter() -> void:
 	if _letter == null:
 		_letter = LetterPopup.new()
 		add_child(_letter)
 		_audio.attach_buttons(_letter)
-	var groups := _unread_notes()
-	if groups.is_empty():
-		groups = _notes.unread("0000-00-00", build_date)
-	_letter.show_notes(groups)
-	if notes_read:
-		notes_read.mark_read(_notes.newest_date(notes_read.last_read(), build_date))
+		_letter.message_opened.connect(_on_message_opened)
+	_letter.show_messages(_notes.messages(build_date), _unread_notes())
+
+
+func _on_message_opened(date: String) -> void:
+	if notes_read == null:
+		return
+	# A new player has only the latest to read: the history behind it counts as read.
+	if notes_read.last_read() == "" and notes_read.read_dates().is_empty():
+		notes_read.mark_read(_notes.new_player_floor(build_date))
+	notes_read.mark_message_read(date)
 	_refresh_badges()
 
 
@@ -912,8 +1064,9 @@ func get_letter() -> LetterPopup:
 ## Once after an update: the first visit of Home on a build newer than the last one read. A player
 ## who never read any (a new one) only gets the badge.
 func _offer_letter() -> void:
-	if notes_read == null or not _started or notes_read.last_read() == "" 			or _unread_notes().is_empty() or _expedition_popup.visible or _dialogue.visible 			or (_name_popup and _name_popup.visible) or (tutorial and not tutorial.is_done()) 			or (_intro and _intro.is_playing()):
+	if notes_read == null or not _started or notes_read.last_read() == "" 			or _unread_notes().is_empty() or _unread_notes()[0] <= notes_read.offered() or _expedition_popup.visible or _dialogue.visible 			or (_name_popup and _name_popup.visible) or (tutorial and not tutorial.is_done()) 			or (_intro and _intro.is_playing()):
 		return
+	notes_read.mark_offered(_unread_notes()[0])
 	show_letter()
 
 
@@ -1168,13 +1321,19 @@ func _refresh_badges() -> void:
 	_nav.set_badge("home", claimable)
 	_home.set_quests_alert(claimable)
 	_home.set_letter_alert(not _unread_notes().is_empty())
+	_close_first_session()
+	_home.set_tutorial_skippable(tutorial != null and Array(tutorial.rules().ids()).any(
+			func(id: String) -> bool:
+				return tutorial.rules().is_forced_tutorial(id) and not tutorial.is_done(id)))
 	_nav.set_badge("grimoire", Array(player.get_monster_ids()).any(
 			func(id: String) -> bool:
 				return not id in _seen_monsters \
 						or _insight.is_upgradable(player, id, _level_cap())))
-	_nav.set_badge("events",
+	# The same condition as the fight buttons: an attempt left and a complete team.
+	var complete := player.get_team().size() == CombatLogValidator.PLAYER_TEAM_SIZE
+	_nav.set_badge("events", complete and (
 			(_echo.is_open(player) and _echo.attempts_left(player, day) > 0)
-			or (_titan.is_open(player) and _titan.attempts_left(player, day) > 0))
+			or (_titan.is_open(player) and _titan.attempts_left(player, day) > 0)))
 
 
 ## The level cap of the week the server gave, 0 if unknown.
@@ -1212,6 +1371,12 @@ func _open_grimoire() -> void:
 		_grimoire.setup(DataLoader.new())
 		_grimoire.book_requested.connect(show_book)
 		_grimoire.sheet_closed.connect(_refresh_badges)
+		# A new monster keeps its "!" on its card, and the tab's, until its sheet was opened once.
+		_grimoire.is_new = func(id: String) -> bool: return not id in _seen_monsters
+		_grimoire.sheet_shown.connect(func(id: String) -> void:
+			# Only a monster the player owns: the sheet of one not captured yet marks nothing.
+			if player.owns(id) and not id in _seen_monsters:
+				_seen_monsters.append(id))
 		_audio.attach_buttons(_grimoire)
 	_grimoire.show_state(player)
 	_grimoire.show()
@@ -1260,15 +1425,19 @@ func _open_well() -> void:
 	_well.show_state(player)
 
 
-## Plays the story lines of a level, if it has any, over whatever is shown.
-func _play_story(level_id: String, moment: String) -> void:
-	# Once: a lost try, a replay or a sweep never plays it again.
-	if story_seen.is_seen(level_id, moment):
-		return
-	var lines := _dialogues.scene(level_id, moment)
+## Plays the story lines of a level's `moments`, in order and as one scene, over whatever is shown.
+func _play_story(level_id: String, moments: Array[String]) -> void:
+	var lines := []
+	for moment in moments:
+		# Once: a lost try, a replay or a sweep never plays it again.
+		if story_seen.is_seen(level_id, moment):
+			continue
+		var scene := _dialogues.scene(level_id, moment)
+		if not scene.is_empty():
+			story_seen.mark_seen(level_id, moment)
+			lines.append_array(scene)
 	if lines.is_empty():
 		return
-	story_seen.mark_seen(level_id, moment)
 	_dialogue.show_scene(lines)
 	_dialogue.move_to_front()
 	_audio.attach_buttons(_dialogue)
@@ -1359,6 +1528,17 @@ func _open_day() -> void:
 	_dailies.show_state(player)
 
 
+## The ground of the placement is the one of the fight to come.
+func _set_placement_place() -> void:
+	if _is_boss_target():
+		var week := Echo.load_from(DataLoader.new()).of_day(GameDay.of(clock.call())) if _target == BossScreen.ECHO else {}
+		_placement.set_place(_target, week.get("element", ""))
+	elif _target == WELL_TARGET:
+		_placement.set_place(WELL_TARGET)
+	elif not _campaign.level(_target).is_empty():
+		_placement.set_place(_campaign.level(_target)["region"])
+
+
 ## Places `roster` on a new board, or shows the board as it was when `keep`.
 func _open_placement(roster: Array[Dictionary], keep: bool,
 		exhausted := PackedStringArray()) -> void:
@@ -1369,7 +1549,20 @@ func _open_placement(roster: Array[Dictionary], keep: bool,
 		_placement.team_confirmed.connect(_on_team_confirmed)
 		_placement.back_requested.connect(_leave_placement)
 	if not keep:
-		_placement.setup(roster, FightScreen.load_elements(), exhausted)
+		# The owned monsters outside the roster fill the "+" cells, and Auto ranks them by power.
+		var in_roster := PackedStringArray(roster.map(
+				func(unit: Dictionary) -> String: return unit.get("monster_id", "")))
+		var others: Array[Dictionary] = []
+		var powers := {}
+		var stats := {}
+		for id in player.get_monster_ids():
+			powers[id] = _insight.power(player, id)
+			var combat := _insight.stats(player, id)
+			stats[id] = {"hp": combat.hp, "atk": combat.atk, "def": combat.def, "spd": combat.spd}
+			if not id in in_roster:
+				others.append({"monster_id": id, "level": player.get_monster(id)["level"]})
+		_placement.setup(roster, FightScreen.load_elements(), exhausted, others, powers, stats)
+		_set_placement_place()
 	_audio.attach_buttons(_placement)
 	_hide_tabs()
 	if _boss:
@@ -1583,7 +1776,7 @@ func _close_fight() -> void:
 	if _won_level != "":
 		var level_id := _won_level
 		_won_level = ""
-		_play_story(level_id, "after")
+		_play_story(level_id, Dialogues.AFTER_WIN)
 
 
 ## First launch of a new player: the intro video, once, over the tutorial. Other players never see it

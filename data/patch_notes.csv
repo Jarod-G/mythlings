@@ -2,7 +2,7 @@ id,date,kind,text_key
 intro_video,2026-12-02,new,notes.intro_video
 souls_level_up,2026-12-01,improved,notes.souls_level_up
 team_auto,2026-12-03,improved,notes.team_auto
-welcome,2026-12-03,new,notes.welcome
+welcome,2026-11-30,new,notes.welcome
 new_home,2026-12-03,new,notes.new_home
 book,2026-12-03,new,notes.book
 boss_screens,2026-12-03,new,notes.boss_screens
@@ -21,3 +21,8 @@ result_buttons,2026-12-03,improved,notes.result_buttons
 capture_reveal,2026-12-03,new,notes.capture_reveal
 currency_icons,2026-12-03,improved,notes.currency_icons
 level_costs,2026-12-03,improved,notes.level_costs
+chapter3_dialogues,2026-12-03,new,notes.chapter3_dialogues
+composition,2026-12-04,improved,notes.composition
+profile_card,2026-12-07,improved,notes.profile_card
+home_play,2026-12-07,fixed,notes.home_play
+story_chapters,2026-12-07,new,notes.story_chapters

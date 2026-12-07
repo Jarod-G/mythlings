@@ -26,7 +26,8 @@ func test_the_data_loads_without_errors() -> void:
 
 func test_each_chain_starts_where_no_step_leads() -> void:
 	assert_eq(_rules.ids(),
-			PackedStringArray(["first_session", "grimoire", "well", "echo", "titan"]))
+			PackedStringArray(["first_session", "first_levelup", "first_chest", "first_quests",
+					"grimoire", "well", "echo", "titan"]))
 	assert_eq(_rules.chain("first_session"), PackedStringArray(["first_session", "first_level",
 			"first_placement", "first_fight", "first_result", "first_team"]))
 	assert_eq(_rules.chain("well"), PackedStringArray(["well"]))

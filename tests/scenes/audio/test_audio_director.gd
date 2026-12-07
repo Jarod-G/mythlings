@@ -117,3 +117,19 @@ func test_skipped_replay_still_plays_the_end_jingle() -> void:
 	replay.skip_to_result()
 	assert_has(_cues, &"victory")
 	assert_has(_vibrations, AudioCues.VIBRATE_VICTORY_MS)
+
+
+func test_volumes_scale_the_effects_and_the_music_and_are_saved() -> void:
+	assert_almost_eq(_audio.volumes_db()["sound"], 0.0, 0.01)
+	assert_almost_eq(_audio.volumes_db()["music"], AudioDirector.MUSIC_VOLUME_DB, 0.01)
+	_audio.set_sound_volume(50)
+	_audio.set_music_volume(0)
+	assert_lt(_audio.volumes_db()["sound"], -5.0)
+	assert_eq(_audio.volumes_db()["music"], -80.0, "0 % is silent")
+	var read := AudioSettings.new(PATH)
+	read.load_settings()
+	assert_eq(read.sound_volume, 50)
+	assert_eq(read.music_volume, 0)
+	var again := AudioDirector.new(read)
+	add_child_autofree(again)
+	assert_eq(again.volumes_db()["music"], -80.0, "a new director applies what was saved")

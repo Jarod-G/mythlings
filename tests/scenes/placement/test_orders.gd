@@ -19,8 +19,13 @@ func before_each() -> void:
 	_panel = _screen.get_order_panel()
 
 
+## Opens the panel of roster monster `index`: it is put on a cell first, then tapped.
 func _select(index: int) -> void:
-	_screen.tap(_screen.get_bench_slot(index))
+	var cell := _screen.board.cell_of(index)
+	if cell == PlacementBoard.BENCH:
+		_screen.drop(_screen.get_cell(index / 3, index % 3), index)
+		cell = _screen.board.cell_of(index)
+	_screen.tap(_screen.get_cell(cell.x, cell.y))
 
 
 func _tap(value: String) -> void:
@@ -112,7 +117,7 @@ func test_orders_survive_undo() -> void:
 	_select(0)
 	_tap("weakest")
 	_screen.tap(_screen.get_cell(0, 0))
-	_screen.undo()
+	_screen.board.undo()
 	assert_eq(_screen.board.order_of(0, "target"), "weakest")
 
 

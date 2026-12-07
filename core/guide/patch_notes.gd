@@ -50,6 +50,34 @@ func unread(last_read: String, build_date: String) -> Array[Dictionary]:
 	return groups
 
 
+## Every update, newest first, as messages (E10-66): [{date, count, notes: [{kind, text_key}]}], `notes`
+## ordered new / improved / fixed. `build_date` is this build's day ("" when unknown: no upper limit).
+func messages(build_date: String) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for group in unread("0000-00-00", build_date):
+		result.append({"date": group["date"], "count": group["notes"].size(), "notes": group["notes"]})
+	return result
+
+
+## The dates of the messages not read yet, newest first. A message is read when its date is `last_read`
+## or older, or in `read`. A player who never read any (`last_read` "" and `read` empty) has only the
+## latest one to read: the history behind it is old news to them.
+func unread_dates(last_read: String, read: PackedStringArray, build_date: String) -> Array[String]:
+	var dates: Array[String] = []
+	for message in messages(build_date):
+		dates.append(message["date"])
+	if last_read == "" and read.is_empty():
+		return dates.slice(0, 1)
+	return dates.filter(func(date: String) -> bool: return date > last_read and not date in read)
+
+
+## What to keep as the floor of "read" for a new player who opens a message: the update just under the
+## newest, so that the latest alone was unread and the history stays read.
+func new_player_floor(build_date: String) -> String:
+	var all := messages(build_date)
+	return all[1]["date"] if all.size() > 1 else ""
+
+
 ## The date to save as read: the newest update shown, `last_read` when there is none.
 func newest_date(last_read: String, build_date: String) -> String:
 	var groups := unread(last_read, build_date)

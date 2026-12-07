@@ -41,3 +41,29 @@ func test_other_sections_of_the_file_are_kept() -> void:
 	config.load(PATH)
 	assert_eq(config.get_value("display", "lang"), "fr")
 	assert_true(config.get_value("audio", "music"))
+
+
+func test_volumes_default_to_full_and_persist() -> void:
+	var settings := AudioSettings.new(PATH)
+	settings.load_settings()
+	assert_eq(settings.sound_volume, 100)
+	assert_eq(settings.music_volume, 100)
+	settings.sound_volume = 35
+	settings.music_volume = 0
+	settings.save_settings()
+	var read := AudioSettings.new(PATH)
+	read.load_settings()
+	assert_eq(read.sound_volume, 35)
+	assert_eq(read.music_volume, 0)
+	assert_true(read.sound, "the switches are untouched")
+
+
+func test_a_volume_outside_the_range_is_clamped_when_read() -> void:
+	var config := ConfigFile.new()
+	config.set_value("audio", "sound_volume", 400)
+	config.set_value("audio", "music_volume", -5)
+	config.save(PATH)
+	var read := AudioSettings.new(PATH)
+	read.load_settings()
+	assert_eq(read.sound_volume, 100)
+	assert_eq(read.music_volume, 0)
