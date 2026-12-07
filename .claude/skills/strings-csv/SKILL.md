@@ -11,4 +11,5 @@ description: Add or edit player-facing French text in data/i18n/strings.csv (key
 - Placeholders: `%s`, `%d` as `tr(...) % value`.
 - Not in `DataLoader.SCHEMAS`, no `importer="keep"`: Godot imports it as a translation (listed in `project.godot`).
 - Rebase conflict in this file: keep both sides, then check quoting and block order.
+- Wording: the game says "vous" and uses the words checked by `tests/core/test_vocabulary.gd` (run it after editing).
 - Run `tests/core/i18n/test_strings_columns.gd` after editing.
