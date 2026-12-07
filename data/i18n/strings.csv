@@ -299,6 +299,7 @@ notes.element_chart,"Les forces et faiblesses des éléments se lisent sur deux 
 notes.element_style,Chaque élément a son décor dans le Grimoire et sur la page des monstres.
 notes.home_play,"Accueil : le bouton Jouer ne passe plus sous le coffre, et le niveau suivant reste lisible même avec un long nom de région."
 notes.intro_video,Une introduction animée raconte le début de l'histoire. Revoyez-la dans le Livre du Conteur.
+notes.team_lesson,"Quand ton équipe compte cinq monstres, le Conteur t'explique les rangées, les éléments et les lignées."
 notes.team_auto,Le bouton Auto de l'écran Équipe place vos cinq monstres les plus puissants.
 notes.lineup,"Équipe : touchez un monstre placé pour le retirer, maintenez-le pour le déplacer."
 notes.level_costs,"Monter un monstre de niveau coûte désormais plus d'âmes et un peu moins d'or : les deux comptent pour progresser."
@@ -744,6 +745,7 @@ ui.tutorial.name.first_levelup,Monter de niveau
 ui.tutorial.name.first_quests,Les quêtes
 ui.tutorial.name.first_session,Premiers pas
 ui.tutorial.name.grimoire,Le Grimoire
+ui.tutorial.name.team_rows,Composer l'équipe
 ui.tutorial.name.titan,Le Titan
 ui.tutorial.name.well,Le Puits
 ui.tutorial.next,Suivant
@@ -753,6 +755,9 @@ ui.tutorial.quests,"Les quêtes du jour rapportent de quoi progresser. Touchez c
 ui.tutorial.replays,Revoir les tutoriels
 ui.tutorial.result,Vos gains ! Un monstre capturé rejoint votre Grimoire.
 ui.tutorial.team,Ouvrez « Équipe » pour choisir qui combat.
+ui.tutorial.team_elements,"Chaque élément bat un autre et plie devant un autre : les deux triangles sont dans le Livre du Conteur."
+ui.tutorial.team_lineages,"Réunis 2 ou 4 monstres d'une même lignée pour un bonus. Certains voisins de la grille partagent un lien secret."
+ui.tutorial.team_rows,"Devant, les monstres encaissent. Derrière, ils frappent de loin ou soignent. Les rôles se complètent."
 ui.tutorial.titan,"Titan de la semaine : un colosse à entamer, vos meilleurs dégâts comptent."
 ui.tutorial.well,Puits de l'Oubli : chaque étage est une énigme de placement.
 ui.update.allow,Autoriser
