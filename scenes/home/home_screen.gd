@@ -60,6 +60,8 @@ var _profile_button := Button.new()
 var _motion_toggle := CheckButton.new()
 var _skip_tutorial := Button.new()
 var _display_box := VBoxContainer.new()
+var _speed_row := FightSpeedRow.new()
+var _id_row := PlayerIdRow.new()
 var _account_box := VBoxContainer.new()
 var _version := Label.new()
 var _credits_button := Button.new()
@@ -448,6 +450,7 @@ func _build_motion_toggle() -> void:
 		Motion.set_reduced(on, get_tree())
 		_backdrop.set_reduce_motion(on))
 	_display_box.add_child(_motion_toggle)
+	_display_box.add_child(_speed_row)
 	_skip_tutorial.text = tr("ui.settings.skip_tutorial")
 	_skip_tutorial.custom_minimum_size = Vector2(0, 48)
 	_skip_tutorial.pressed.connect(func() -> void: tutorial_skip_requested.emit())
@@ -481,6 +484,11 @@ func _build_settings() -> void:
 	body.add_child(_display_box)
 	body.add_child(SectionHeader.new(tr("ui.settings.section_account")))
 	body.add_child(_account_box)
+	_account_box.add_child(_id_row)
+	_settings.visibility_changed.connect(func() -> void:
+		if _settings.visible:
+			_speed_row.refresh()
+			_id_row.refresh())
 	for entry: Array in [[_news_button, "ui.home.letter", letter_requested],
 			[_prologue_button, "ui.settings.prologue", prologue_requested]]:
 		var button: Button = entry[0]
@@ -520,3 +528,11 @@ func get_prologue_button() -> Button:
 
 func get_credits_button() -> Button:
 	return _credits_button
+
+
+func get_speed_row() -> FightSpeedRow:
+	return _speed_row
+
+
+func get_id_row() -> PlayerIdRow:
+	return _id_row

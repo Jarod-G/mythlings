@@ -234,6 +234,7 @@ func _ready() -> void:
 	_home.letter_requested.connect(show_letter)
 	_home.tutorial_skip_requested.connect(skip_tutorials)
 	_home.prologue_requested.connect(play_intro)
+	_home.get_id_row().id_source = func() -> String: return account.player_id() if account else ""
 	_home.set_build_info(str(ProjectSettings.get_setting("application/config/version")), build_date)
 	_build_motion()
 	_home.book_requested.connect(show_book)
