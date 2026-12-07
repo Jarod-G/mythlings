@@ -310,6 +310,7 @@ notes.sheet_no_bar,"La barre d'âmes disparaît de la fiche : seul le coût du n
 notes.souls_level_up,"Pour monter un monstre de niveau, vous dépensez maintenant des âmes."
 notes.story_chapters,"Le Conteur ouvre chaque chapitre, présente son Titan et referme le chapitre après votre victoire."
 notes.swipe_tabs,Glissez le doigt à gauche ou à droite pour changer d'écran dans la barre du bas.
+notes.forge_show,"Forger une relique et éveiller un monstre se célèbrent : enclume, marteau, étoile gagnée, et une fête pour l'éveil maximal."
 notes.team_lesson,"Quand votre équipe compte cinq monstres, le Conteur vous explique les lignes, les éléments et les lignées."
 notes.progression_lessons,"Le Conteur vous explique l'éveil et les reliques la première fois que vous pouvez les utiliser."
 notes.team_auto,Le bouton Auto de l'écran Équipe place vos cinq monstres les plus puissants.
@@ -682,6 +683,10 @@ ui.shop.price,{scales} %d
 ui.shop.refused,Achat impossible.
 ui.shop.stamp,Épuisé
 ui.shop.stock,%d/%d
+ui.show.awaken_gain,"PV, ATQ et DÉF +%s %%"
+ui.show.awaken_max,Éveil maximal !
+ui.show.ok,Super !
+ui.show.relic_bonus,%s +%s %%
 ui.skill.attack,Attaque
 ui.skill.attack.about,Le coup de base. Chaque attaque donne de l'énergie.
 ui.skill.effect.damage,Dégâts %s %%

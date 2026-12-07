@@ -48,10 +48,23 @@ func select_stat(stat: String) -> void:
 
 ## Forges the chosen stat: a new relic in an empty slot, otherwise the same relic re-forged.
 func forge() -> void:
+	var old := _bonus_text(_current())
+	var errors: PackedStringArray
 	if _current() == null:
-		_apply(_state.forge_relic(_definition.id, _slot, _stat, _upgrades, clock.call()))
+		errors = _state.forge_relic(_definition.id, _slot, _stat, _upgrades, clock.call())
 	else:
-		_apply(_state.reforge_relic(_definition.id, _slot, _stat, _upgrades, clock.call()))
+		errors = _state.reforge_relic(_definition.id, _slot, _stat, _upgrades, clock.call())
+	_apply(errors)
+	if errors.is_empty():
+		progression_show().play_forge(_stat, _bonus_text(_current()), old)
+
+
+## "ATQ +12 %" for a relic, "" for an empty slot.
+func _bonus_text(relic: Variant) -> String:
+	if relic == null:
+		return ""
+	return tr("ui.show.relic_bonus") % [tr("ui.monster.stat_%s" % relic["stat"]),
+			NumberFormat.percent(_upgrades.relic_bonus(relic["stat"], relic["plus"]))]
 
 
 func upgrade() -> void:
