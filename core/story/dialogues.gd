@@ -3,9 +3,16 @@ extends RefCounted
 ## The story dialogue (E3-4, GDD §3): `dialogues.csv` places each line before or after a campaign
 ## level, in file order, with its speaker ("storyteller" or a monster or enemy id). The text of a
 ## line is `dialogue.<id>.text`.
+## Moments (E12-9): `before` (first try of a level, before placement), `after` (first win, before
+## rewards), and three that frame a region: `chapter_intro` (its first level, before `before`),
+## `titan_intro` (its guardian level, before `before`) and `chapter_end` (its last level, after
+## `after`).
 
 const OWN_TABLES: Array[String] = ["dialogues", "campaign_levels", "monsters", "enemies"]
-const MOMENTS: Array[String] = ["before", "after"]
+const MOMENTS: Array[String] = ["chapter_intro", "titan_intro", "before", "after", "chapter_end"]
+## The moments played together, in this order, when a level is first tried or first won.
+const BEFORE_LEVEL: Array[String] = ["chapter_intro", "titan_intro", "before"]
+const AFTER_WIN: Array[String] = ["after", "chapter_end"]
 const STORYTELLER := "storyteller"
 
 var _scenes := {}  # [level id, moment] -> lines
@@ -14,12 +21,16 @@ var _scenes := {}  # [level id, moment] -> lines
 ## `tables` holds the DataLoader tables OWN_TABLES. Invalid lines go to `loader.errors`.
 func _init(loader: DataLoader, tables: Dictionary) -> void:
 	var levels: Dictionary = tables.get("campaign_levels", {})
+	var last_number := {}  # region -> number of its last level
+	for level: Dictionary in levels.values():
+		last_number[level["region"]] = maxi(last_number.get(level["region"], 0), level["number"])
 	for row: Dictionary in tables.get("dialogues", {}).values():
 		var speaker: String = row["speaker"]
 		var is_monster: bool = tables.get("monsters", {}).has(speaker) \
 				or tables.get("enemies", {}).has(speaker)
 		if not levels.has(row["level_id"]) or not row["moment"] in MOMENTS \
-				or not (is_monster or speaker == STORYTELLER):
+				or not (is_monster or speaker == STORYTELLER) \
+				or not _fits(levels[row["level_id"]], row["moment"], last_number):
 			loader.errors.append("dialogues: invalid line \"%s\"" % row["id"])
 			continue
 		var key := [row["level_id"], row["moment"]]
@@ -32,6 +43,18 @@ func _init(loader: DataLoader, tables: Dictionary) -> void:
 		})
 
 
+## A region moment only sits on the level that frames the region.
+static func _fits(level: Dictionary, moment: String, last_number: Dictionary) -> bool:
+	match moment:
+		"chapter_intro":
+			return level["number"] == 1
+		"titan_intro":
+			return level["guardian"]
+		"chapter_end":
+			return level["number"] == last_number[level["region"]]
+	return true
+
+
 static func load_from(loader: DataLoader, data_dir: String = DataLoader.DATA_DIR) -> Dialogues:
 	var tables := {}
 	for table: String in OWN_TABLES:
@@ -39,7 +62,7 @@ static func load_from(loader: DataLoader, data_dir: String = DataLoader.DATA_DIR
 	return Dialogues.new(loader, tables)
 
 
-## The lines to show `moment` ("before" or "after") a level, [] when it has none:
+## The lines to show at `moment` (one of MOMENTS) of a level, [] when it has none:
 ## [{speaker, speaker_key, text_key}].
 func scene(level_id: String, moment: String) -> Array:
 	return _scenes.get([level_id, moment], []).duplicate(true)

@@ -196,6 +196,7 @@ link.sea_chariot.name,L'attelage des mers
 link.sea_chariot.lore,"Le cheval des mers portait les messages du fond. Un jour il vit ce qu'on avait fait d'elle, et ne repartit plus."
 link.solar_court.name,La cour du soleil
 link.solar_court.lore,"Le cobra veillait au front du soleil, le héron chantait son retour. À deux, ils se rappellent encore le matin."
+dialogue.dunes_01_chapter_intro_1.text,Chapitre 1 : les Dunes d'Ambre. Toute histoire commence par une page blanche.
 dialogue.dunes_01_before_1.text,"Les Dunes d'Ambre... Le sable est tiède, et mon Grimoire a encore toutes ses pages blanches."
 dialogue.dunes_01_before_2.text,"Tu écris ? Alors écris-moi ! Ma queue, en grand, avec les étincelles."
 dialogue.dunes_01_before_3.text,Promis. Montre-moi d'abord de quoi elle est capable.
@@ -207,12 +208,15 @@ dialogue.dunes_10_before_2.text,Un esprit des forêts dans le désert... La Brum
 dialogue.dunes_10_after_1.text,"Note-moi près d'une feuille. Comme ça, je saurai rentrer."
 dialogue.dunes_15_after_1.text,"Les rois m'oubliaient déjà quand ils dormaient. La Brume, elle, oublie tout le monde."
 dialogue.dunes_15_after_2.text,Pas tant qu'il reste quelqu'un pour raconter.
+dialogue.dunes_20_titan_intro_1.text,"Voici le gardien des Dunes : un Titan, un mythe que la Brume a presque effacé."
 dialogue.dunes_20_before_1.text,Le sol tremble. Quelque chose d'immense se souvient d'avoir été un feu de joie.
 dialogue.dunes_20_before_2.text,QUI... RACONTE... ENCORE ?
 dialogue.dunes_20_before_3.text,Moi ! Et j'ai toute la nuit.
 dialogue.dunes_20_after_1.text,Les veillées... Je m'en souviens. Il y avait des rires.
 dialogue.dunes_20_after_2.text,"Je les ai notés. Au chapitre suivant : la mer. Tu sais nager, Renard ?"
 dialogue.dunes_20_after_3.text,Pas du tout.
+dialogue.dunes_20_chapter_end_1.text,"Fin du chapitre 1. Un Titan se souvient, et la Brume recule d'un pas."
+dialogue.archipelago_01_chapter_intro_1.text,"Chapitre 2 : l'Archipel Profond. Ici, la Brume monte avec la marée."
 dialogue.archipelago_01_before_1.text,"L'Archipel Profond. Des vagues, des îles, et un renard qui refuse de se mouiller la queue."
 dialogue.archipelago_01_before_2.text,Les bateaux ne passent plus. Tu es venu pour une histoire ?
 dialogue.archipelago_01_before_3.text,Pour toutes celles que tu voudras me confier.
@@ -224,10 +228,13 @@ dialogue.archipelago_10_before_2.text,Et la troisième ?
 dialogue.archipelago_10_before_3.text,La troisième veut se battre. Nous votons souvent.
 dialogue.archipelago_15_after_1.text,"La Brume monte du fond. Elle ne fait pas de bruit, elle efface les noms."
 dialogue.archipelago_15_after_2.text,Alors je les écrirai plus gros.
+dialogue.archipelago_20_titan_intro_1.text,Sous ces eaux dort le Titan des Marées. Il a oublié jusqu'à son propre nom.
 dialogue.archipelago_20_before_1.text,"L'eau se retire d'un seul coup. Le Titan des Marées se lève, grand comme un récit de marin."
 dialogue.archipelago_20_before_2.text,"Il portait les barques jusqu'au port. Rappelle-lui, s'il te plaît."
 dialogue.archipelago_20_after_1.text,Il a souri avant de replonger. Tu l'as vu ?
 dialogue.archipelago_20_after_2.text,"Je l'ai même dessiné. Deux chapitres, et le Grimoire commence à peser."
+dialogue.archipelago_20_chapter_end_1.text,"Fin du chapitre 2. La mer chante de nouveau, et la Brume recule encore."
+dialogue.forest_01_chapter_intro_1.text,Chapitre 3 : la Forêt des Mille Lanternes. Les lumières s'y éteignent une à une.
 dialogue.forest_01_before_1.text,"Mille lanternes, et pas une allumée par une main. Tu les vois flotter ?"
 dialogue.forest_01_before_2.text,"Salue-moi bien bas, conteur. Mon eau est pleine de politesse."
 dialogue.forest_01_before_3.text,"Alors on se salue en combattant. C'est aussi un usage."
@@ -241,11 +248,13 @@ dialogue.forest_10_after_2.text,"Je le note à la page des gardiens. Il y a de l
 dialogue.forest_15_after_1.text,"Dans la brume, une voix chantait un nom : « Léthé ». Si doucement que j'ai failli répondre."
 dialogue.forest_15_after_2.text,"Léthé... Je ne connais pas ce conte. Je le note quand même, en bas de page."
 dialogue.forest_15_after_3.text,"Note-le au crayon. Les noms oubliés reviennent parfois chercher leur place."
+dialogue.forest_20_titan_intro_1.text,Le Titan de la forêt veille derrière les lanternes. Il a plus d'un visage.
 dialogue.forest_20_before_1.text,"Neuf lanternes s'allument d'un coup. Quelqu'un, derrière, sourit de toutes ses dents."
 dialogue.forest_20_before_2.text,Raconte-moi qui je suis. J'ai oublié lequel de mes visages était le bon.
 dialogue.forest_20_before_3.text,"Celui qui attend, je crois. Je commence."
 dialogue.forest_20_after_1.text,"Un renard... c'était donc ça. Merci, conteur."
 dialogue.forest_20_after_2.text,"Les lanternes restent allumées. Chapitre suivant : les forges. Prends des gants, Renard."
+dialogue.forest_20_chapter_end_1.text,"Fin du chapitre 3. Trois Titans se souviennent. La Brume, elle, n'a pas dit son dernier mot."
 dialogue.closing_1.text,"À vous de jouer, Conteur ! Les légendes ne s'écrivent pas toutes seules."
 dialogue.closing_2.text,Pour votre départ : {souls} +%d !
 dialogue.welcome_1.text,"Bienvenue ! Des créatures de légende rôdent dans ce monde, et vous allez les rassembler."
@@ -297,6 +306,7 @@ notes.new_home,Un nouvel accueil : une forêt au crépuscule où votre équipe a
 notes.region_3,"La Forêt des Mille Lanternes ouvre la région 3, avec six nouveaux yōkai à capturer."
 notes.result_buttons,Les boutons secondaires de l'écran de résultat sont plus discrets.
 notes.souls_level_up,Les montées de niveau des monstres se paient désormais en âmes.
+notes.story_chapters,"Le Conteur ouvre chaque chapitre, présente son Titan et referme le chapitre après la victoire."
 notes.swipe_tabs,Glissez le doigt à gauche ou à droite pour passer d'un écran de la barre du bas à l'autre.
 notes.upgrade_badges,Un « ! » marque aussi dans le Grimoire les monstres que vous pouvez améliorer.
 notes.welcome,"Bienvenue, Conteur ! Capturez des créatures de légende et formez une équipe de cinq : les combats se jouent tout seuls."

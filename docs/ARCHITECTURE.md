@@ -101,7 +101,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `mode_unlocks.csv` | Storyteller Rank and campaign chapter needed by each mode. |
 | `catchup_wind.csv` | Wind of the Ancients multipliers by rank gap. |
 | `affixes.csv`, `boss_phases.csv` | The Mist affixes and the Titan phase thresholds and bonuses. |
-| `dialogues.csv` | Which lines play before or after which level, and who speaks. |
+| `dialogues.csv` | Which lines play at which moment of which level (before, after, chapter intro, Titan intro, chapter end), and who speaks. |
 | `titans.csv` | The Titans in rotation order and their level. |
 | `titan_tiers.csv`, `titan_ranks.csv` | Damage reward tiers and rank rewards of the Titan. |
 | `echo_bosses.csv` | The Daily Echo bosses in rotation order: level, essences per attempt. |
