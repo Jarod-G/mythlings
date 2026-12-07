@@ -57,6 +57,16 @@ func test_the_chest_is_apart_from_the_play_button_and_on_screen() -> void:
 	assert_lte(chest.end.y, _main.get_home().get_global_rect().end.y)
 
 
+## #496: the longest region name and a two-digit level still leave the chest alone.
+func test_a_long_region_name_does_not_push_the_play_button_under_the_chest() -> void:
+	_main.get_home().show_next_level("forest_lanterns", 20, 0, 60)
+	await wait_process_frames(2)
+	var button: Button = _main.get_play_button()
+	var chest: Rect2 = _main.get_home().get_chest().get_global_rect()
+	assert_false(chest.grow(7.9).intersects(button.get_global_rect()))
+	assert_true(button.text.contains("Niv. 20"))
+
+
 func test_the_scene_pauses_off_screen_and_in_the_background() -> void:
 	var fps_on_home := Engine.max_fps
 	assert_true(_backdrop().is_running())
