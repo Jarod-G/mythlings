@@ -300,6 +300,7 @@ notes.element_style,Chaque élément a son décor dans le Grimoire et sur la pag
 notes.home_play,"Accueil : le bouton Jouer ne passe plus sous le coffre, et le niveau suivant reste lisible même avec un long nom de région."
 notes.intro_video,Une introduction animée raconte le début de l'histoire. Revoyez-la dans le Livre du Conteur.
 notes.team_lesson,"Quand votre équipe compte cinq monstres, le Conteur vous explique les lignes, les éléments et les lignées."
+notes.progression_lessons,"Le Conteur vous explique l'éveil et les reliques la première fois que vous pouvez les utiliser."
 notes.team_auto,Le bouton Auto de l'écran Équipe place vos cinq monstres les plus puissants.
 notes.lineup,"Équipe : touchez un monstre placé pour le retirer, maintenez-le pour le déplacer."
 notes.level_costs,"Monter un monstre de niveau coûte désormais plus d'âmes et un peu moins d'or : les deux comptent pour progresser."
@@ -730,6 +731,7 @@ ui.team.sort.element,Élément
 ui.team.sort.level,Niveau
 ui.team.sort.power,Puissance
 ui.team.sort.role,Rôle
+ui.tutorial.awakening,"Vous gagnez des fragments à chaque combat. Avec assez de fragments d'un monstre, vous l'éveillez : une étoile de plus, et il devient plus fort."
 ui.tutorial.chest,"Votre coffre se remplit tout seul, même quand vous êtes parti. Touchez-le pour récupérer."
 ui.tutorial.echo,"Écho du jour : frappez fort avant la fin du temps. Essais limités chaque jour."
 ui.tutorial.fight,Le combat se joue tout seul : regardez vos monstres agir.
@@ -740,9 +742,11 @@ ui.tutorial.levelup_button,"Niveau +1 coûte de l'or et des Âmes, gagnées en c
 ui.tutorial.levelup_card,Ce monstre peut monter de niveau : touchez-le.
 ui.tutorial.levelup_home,"Cette pastille {alert} signale un monstre qui peut progresser. Touchez la même en bas, sur le Grimoire."
 ui.tutorial.name.echo,L'Écho du jour
+ui.tutorial.name.first_awakening,L'éveil
 ui.tutorial.name.first_chest,Le coffre
 ui.tutorial.name.first_levelup,Monter de niveau
 ui.tutorial.name.first_quests,Les quêtes
+ui.tutorial.name.first_relic,Les reliques
 ui.tutorial.name.first_session,Premiers pas
 ui.tutorial.name.grimoire,Le Grimoire
 ui.tutorial.name.team_rows,Composer l'équipe
@@ -752,6 +756,7 @@ ui.tutorial.next,Suivant
 ui.tutorial.ok,Compris
 ui.tutorial.placement,"Placez vos monstres : devant ils encaissent, derrière ils sont protégés."
 ui.tutorial.quests,"Les quêtes du jour rapportent de quoi progresser. Touchez celle qui est prête."
+ui.tutorial.relic,"Une relique donne un bonus à votre monstre. Chaque monstre a deux emplacements, et vous choisissez la caractéristique à forger."
 ui.tutorial.replays,Revoir les tutoriels
 ui.tutorial.result,Vos gains ! Un monstre capturé rejoint votre Grimoire.
 ui.tutorial.team,Ouvrez « Équipe » pour choisir qui combat.
