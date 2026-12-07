@@ -512,7 +512,7 @@ func show_level_placement(level_id: String) -> void:
 	_target = level_id
 	_open_placement(_campaign_screen.team_roster(), keep)
 	if not keep and player.get_level_stars(level_id) == 0:
-		_play_story(level_id, "before")
+		_play_story(level_id, Dialogues.BEFORE_LEVEL)
 
 
 ## Placement of the saved team for the current Well floor; coming back from a defeat keeps the board.
@@ -1425,15 +1425,19 @@ func _open_well() -> void:
 	_well.show_state(player)
 
 
-## Plays the story lines of a level, if it has any, over whatever is shown.
-func _play_story(level_id: String, moment: String) -> void:
-	# Once: a lost try, a replay or a sweep never plays it again.
-	if story_seen.is_seen(level_id, moment):
-		return
-	var lines := _dialogues.scene(level_id, moment)
+## Plays the story lines of a level's `moments`, in order and as one scene, over whatever is shown.
+func _play_story(level_id: String, moments: Array[String]) -> void:
+	var lines := []
+	for moment in moments:
+		# Once: a lost try, a replay or a sweep never plays it again.
+		if story_seen.is_seen(level_id, moment):
+			continue
+		var scene := _dialogues.scene(level_id, moment)
+		if not scene.is_empty():
+			story_seen.mark_seen(level_id, moment)
+			lines.append_array(scene)
 	if lines.is_empty():
 		return
-	story_seen.mark_seen(level_id, moment)
 	_dialogue.show_scene(lines)
 	_dialogue.move_to_front()
 	_audio.attach_buttons(_dialogue)
@@ -1772,7 +1776,7 @@ func _close_fight() -> void:
 	if _won_level != "":
 		var level_id := _won_level
 		_won_level = ""
-		_play_story(level_id, "after")
+		_play_story(level_id, Dialogues.AFTER_WIN)
 
 
 ## First launch of a new player: the intro video, once, over the tutorial. Other players never see it
