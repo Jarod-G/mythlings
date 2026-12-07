@@ -138,7 +138,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/story/dialogue_panel` | Story lines over the screen, one at a time, skippable; `main` plays them around campaign levels. |
 | `scenes/book/book_screen` | The Storyteller's Book over any screen: chapter list and pages; opened from Home, the settings and the "?" `main` puts on its screens. |
 | `scenes/leaderboard/leaderboard_screen` | Top 100 and "my rank" per mode, from the Echo, Titan and Well screens; reads through `ScoreService`. |
-| `scenes/profile` | `profile_screen`: the Storyteller profile, from the avatar on Home; `name_popup`: the player name, from the profile and offered once after the first campaign win. |
+| `scenes/profile` | `profile_screen`: the Storyteller profile sheet (avatar card, stat tiles, team; gear to Réglages), from the name or the avatar on Home; `name_popup`: the player name, from the profile and offered once after the first campaign win. |
 | `scenes/events/events_screen` | The Événements tab: one big card per event of `events.csv` (Well, Echo, Titan open their screen, with boss art, attempts, badge and countdown); locked or future ones are "Bientôt" cards. |
 | `scenes/boss/boss_screen` | Echo and Titan screens (one at a time), opened from the Événements tab: `boss_card` shows the boss large on its stage with chips (weakness, affix, attempts, record) or its lock; starts an attempt through `Echo` or `Titan`. |
 | `scenes/market/market_screen` | The Marché tab: the shop currencies, then one card per shop of `shops.csv` ("Bientôt" until its screen exists; the shop stories fill `screen`). |
