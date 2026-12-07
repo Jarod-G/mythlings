@@ -285,36 +285,36 @@ monster.storm_hare.description,Il bondit sur l'arrière-garde plus vite que le t
 monster.storm_hare.grimoire,"Il court entre deux éclairs pour que son nom ne retombe pas à terre. Le jour où il s'arrêtera, l'orage l'oubliera."
 monster.hollow_slime.name,Gelée Creuse
 monster.cinder_titan.name,Titan de Cendres
-notes.auto_mode,Le mode Auto rejoue un niveau gagné pour farmer sans toucher l'écran.
-notes.avatars,Choisissez comme avatar n'importe quel monstre capturé.
-notes.book,"Le Livre du Conteur explique le jeu page par page, depuis l'accueil."
-notes.boss_screens,Les écrans de l'Écho et du Titan présentent chaque boss en grand.
-notes.campaign_map,"La carte de la campagne serpente à travers chaque région, avec le niveau à jouer en vue."
-notes.capture_clarity,Les chances de capture et le Fil du Destin sont clairs avant chaque combat.
+notes.auto_mode,Mode Auto : rejouez un niveau gagné pour farmer sans toucher l'écran.
+notes.avatars,"Nouveau : choisissez n'importe quel monstre capturé comme avatar."
+notes.book,"Nouveau Livre du Conteur : retrouvez les règles du jeu page par page, depuis l'accueil."
+notes.boss_screens,"L'Écho et le Titan ont chacun leur écran, avec leur boss bien en vue."
+notes.campaign_map,La carte serpente à travers chaque région et garde votre prochain niveau en vue.
+notes.capture_clarity,"Avant chaque combat, vous voyez vos chances de capture et votre Fil du Destin."
 notes.capture_reveal,"Une nouvelle capture s'offre un petit moment : silhouette, éclat, cri et nom du monstre."
-notes.chapter3_dialogues,"Nouvelles paroles dans la Forêt des Mille Lanternes : la Jorōgumo et la Yuki-onna parlent de la Brume et d'un nom oublié."
-notes.composition,"La composition avant le combat : glissez les monstres, touchez-en un pour ses ordres, et le bouton Auto range l'équipe."
-notes.currency_icons,"Les coûts et les gains montrent l'icône de la ressource au lieu de son nom."
-notes.element_chart,"Les forces et faiblesses des éléments se lisent sur deux triangles, dans le Livre et la page des monstres."
+notes.chapter3_dialogues,"Dans la Forêt des Mille Lanternes, la Jorōgumo et la Yuki-onna parlent de la Brume et d'un nom oublié."
+notes.composition,"Avant le combat, glissez les monstres et touchez-en un pour ses ordres. Le bouton Auto range l'équipe."
+notes.currency_icons,Les coûts et les gains montrent l'icône de la ressource au lieu de son nom.
+notes.element_chart,"Deux triangles montrent quel élément bat lequel, dans le Livre et sur la page des monstres."
 notes.element_style,Chaque élément a son décor dans le Grimoire et sur la page des monstres.
-notes.home_play,"Accueil : le bouton Jouer ne passe plus sous le coffre, et le niveau suivant reste lisible même avec un long nom de région."
-notes.intro_video,Une introduction animée raconte le début de l'histoire. Revoyez-la dans le Livre du Conteur.
+notes.home_play,"Sur l'Accueil, le bouton Jouer ne passe plus sous le coffre, même avec un long nom de région."
+notes.intro_video,Une courte vidéo raconte le début de l'histoire. Vous pouvez la revoir à tout moment dans le Livre du Conteur.
+notes.level_costs,Monter un monstre coûte plus d'âmes et un peu moins d'or : les deux comptent pour progresser.
+notes.lineup,"Touchez un monstre placé pour le retirer, maintenez-le pour le déplacer."
+notes.monster_sheet,"La page d'un monstre montre ses statistiques, ses compétences et son histoire. Vous pouvez l'améliorer sur place."
+notes.new_home,"Nouvel accueil : votre équipe affronte sans relâche des monstres sauvages, dans une forêt au crépuscule."
+notes.profile_card,"Touchez votre nom sur l'Accueil : grand avatar à changer, XP en chiffres et records en tuiles."
+notes.region_3,"La Forêt des Mille Lanternes vous attend, avec six nouveaux yōkai à capturer."
+notes.result_buttons,Les boutons secondaires de l'écran de résultat sont plus discrets.
+notes.sheet_no_bar,"La barre d'âmes disparaît de la fiche : seul le coût du niveau reste, en vert ou en rouge."
+notes.souls_level_up,"Pour monter un monstre de niveau, vous dépensez maintenant des âmes."
+notes.story_chapters,"Le Conteur ouvre chaque chapitre, présente son Titan et referme le chapitre après votre victoire."
+notes.swipe_tabs,Glissez le doigt à gauche ou à droite pour changer d'écran dans la barre du bas.
 notes.team_lesson,"Quand votre équipe compte cinq monstres, le Conteur vous explique les lignes, les éléments et les lignées."
 notes.progression_lessons,"Le Conteur vous explique l'éveil et les reliques la première fois que vous pouvez les utiliser."
 notes.team_auto,Le bouton Auto de l'écran Équipe place vos cinq monstres les plus puissants.
-notes.lineup,"Équipe : touchez un monstre placé pour le retirer, maintenez-le pour le déplacer."
 notes.leaderboard_lesson,"La première fois que vous ouvrez un classement, le Conteur vous explique à quoi il sert."
-notes.level_costs,"Monter un monstre de niveau coûte désormais plus d'âmes et un peu moins d'or : les deux comptent pour progresser."
-notes.monster_sheet,"La page d'un monstre montre ses statistiques, ses compétences et son histoire, et permet de l'améliorer sur place."
-notes.new_home,Un nouvel accueil : une forêt au crépuscule où votre équipe affronte sans relâche des monstres sauvages.
-notes.profile_card,"Nouveau Profil : touchez votre nom sur l'Accueil. Grand avatar à changer d'un coup de crayon, votre XP en chiffres et vos records en tuiles."
-notes.region_3,"La Forêt des Mille Lanternes ouvre la région 3, avec six nouveaux yōkai à capturer."
-notes.result_buttons,Les boutons secondaires de l'écran de résultat sont plus discrets.
-notes.souls_level_up,Les montées de niveau des monstres se paient désormais en âmes.
-notes.sheet_no_bar,"La fiche monstre n'affiche plus la barre d'âmes : seul le coût du niveau reste, en vert ou en rouge."
-notes.story_chapters,"Le Conteur ouvre chaque chapitre, présente son Titan et referme le chapitre après la victoire."
-notes.swipe_tabs,Glissez le doigt à gauche ou à droite pour passer d'un écran de la barre du bas à l'autre.
-notes.upgrade_badges,Un « ! » marque aussi dans le Grimoire les monstres que vous pouvez améliorer.
+notes.upgrade_badges,Un « ! » marque les monstres que vous pouvez améliorer.
 notes.welcome,"Bienvenue, Conteur ! Capturez des créatures de légende et formez une équipe de cinq : les combats se jouent tout seuls."
 quest.flawless.name,Gagnez 2 combats sans aucun KO
 quest.ultimates.name,Lancez 10 ultimes
@@ -527,6 +527,7 @@ ui.letter.month.9,septembre
 ui.letter.month.10,octobre
 ui.letter.month.11,novembre
 ui.letter.month.12,décembre
+ui.letter.see,Voir
 ui.letter.title,Nouveautés
 ui.market.soon,Bientôt
 ui.mode.campaign,Campagne
