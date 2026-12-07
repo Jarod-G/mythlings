@@ -185,3 +185,7 @@ first defeat costs one day, at levels 8, 11, 17, 24 and 27 for the 45 min profil
 ## Region 4, Granite Forges (E15-4, #387)
 
 Economy simulator with region 4 (20 levels, enemy level 52 to 58), `balance.csv` of `main`: regular 103, casual 121, light 195 days (main without it: 92 / 129 / 213; targets 75-105 / 120-150 / 210-240). The enemy level moves regular and casual but not light: any value that holds light above 210 (flat 56) puts regular at 110. Rewards (20 gold / 100 Souls up to 400 / 3000) move light only 201 to 178. With the Souls retune of #481 (125 / 1.136) flat 56 gives 110 / 146 / 211.
+
+## Level costs, Souls + gold (E13-10, #415)
+
+Audit rerun after the Souls pool (#412): Souls earned 13k to 31k a day but only 5k to 12k spent (gold was the only brake), 510k to 1.1M held at day 60 (about 40 days of income). First try (base 250, growth 1.12) fixed the end but slowed the start (region 2 on day 9 at 45 min). Now `level_souls_base` 125, `level_souls_growth` 1.136, `level_gold_base` 18 (gold growth unchanged): Souls drain (170k to 285k held at day 60, was 510k+), region 1 on day 4 and region 2 on day 7 at 45 min (main: 4 and 6). Pacing check: regular 92, casual 145, light 224 days, all on target. Tried 115 / 1.14: casual 158, light 244, too slow.
