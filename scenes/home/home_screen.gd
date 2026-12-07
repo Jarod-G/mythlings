@@ -130,7 +130,7 @@ func show_storyteller(rank: int, xp: int, xp_next: int, balances: Dictionary) ->
 ## The level "Play" leads to, and the stars won in its region.
 func show_next_level(region: String, number: int, stars: int, max_stars: int) -> void:
 	_play_button.text = "%s\n%s" % [tr("ui.home.play"),
-			tr("ui.home.next_level") % [tr("region.%s.name" % region), number]]
+			tr("ui.home.next_level") % [number, tr("region.%s.name" % region)]]
 	_stars.text = tr("ui.home.stars") % [stars, max_stars]
 
 

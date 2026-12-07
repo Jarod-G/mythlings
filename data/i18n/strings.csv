@@ -288,6 +288,7 @@ notes.composition,"La composition avant le combat : glissez les monstres, touche
 notes.currency_icons,"Les coûts et les gains montrent l'icône de la ressource au lieu de son nom."
 notes.element_chart,"Les forces et faiblesses des éléments se lisent sur deux triangles, dans le Livre et la page des monstres."
 notes.element_style,Chaque élément a son décor dans le Grimoire et sur la page des monstres.
+notes.home_play,"Accueil : le bouton Jouer ne passe plus sous le coffre, et le niveau suivant reste lisible même avec un long nom de région."
 notes.intro_video,Une introduction animée raconte le début de l'histoire. Revoyez-la dans le Livre du Conteur.
 notes.team_auto,Le bouton Auto de l'écran Équipe place vos cinq monstres les plus puissants.
 notes.lineup,"Équipe : touchez un monstre placé pour le retirer, maintenez-le pour le déplacer."
@@ -466,7 +467,7 @@ ui.home.play,Jouer
 ui.home.settings,Réglages
 ui.home.close,Fermer
 ui.home.letter,Nouveautés
-ui.home.next_level,%s · Niv. %d
+ui.home.next_level,Niv. %d · %s
 ui.home.quests,Quêtes
 ui.home.rank,Rang %d
 ui.home.stars,Étoiles : %d / %d
@@ -631,7 +632,7 @@ ui.score.outdated,Mettez le jeu à jour pour envoyer vos scores.
 ui.settings.copied,Copié !
 ui.settings.copy_id,Copier
 ui.settings.credits,Crédits
-ui.settings.credits_text,"Polices : Alagard (Hewett Tsoi), Nunito et Pixelify Sans (licence OFL).
+ui.settings.credits_text,"Polices : Alagard (Hewett Tsoi) ; Nunito et Pixelify Sans (licence OFL).
 Interface et sons : Kenney (CC0).
 Musique de combat : Juhani Junkala (CC0).
 Musique et voix : générées avec ElevenLabs.
