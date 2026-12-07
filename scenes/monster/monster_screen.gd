@@ -24,8 +24,6 @@ var _gain := Label.new()
 var _action_badges := {}
 var _level_text := ""
 var _stars_text := ""
-## Souls owned over the Souls the next level needs; gold when it is ready.
-var _progress_bar := ProgressBar.new()
 var _repeat := Timer.new()
 var _embedded := false
 
@@ -61,10 +59,6 @@ func _ready() -> void:
 	_gain.theme_type_variation = &"SmallLabel"
 	_gain.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_level_cost.add_sibling(_gain)
-	_progress_bar.show_percentage = false
-	_progress_bar.custom_minimum_size = Vector2(0, 8)
-	_progress_bar.theme_type_variation = &"EnergyBar"
-	_level_cost.add_sibling(_progress_bar)
 	_action_badges["level"] = Badge.attach_alert(_level_button)
 	_action_badges["awaken"] = Badge.attach_alert(_awaken_button)
 	_action_badges["talent"] = Badge.attach_alert(_talents_button)
@@ -275,7 +269,6 @@ func _show_level(owned: Dictionary) -> void:
 				_have_need("gold", _state.get_currency("gold"),
 						_leveling.gold_to_next(level, _weekly_cap()))])
 	_gain.visible = not maxed
-	_show_progress(level, maxed)
 	if not maxed:
 		var gain := _insight.level_gain(_state, _definition.id)
 		_gain.text = " · ".join(PackedStringArray(gain.keys().map(
@@ -283,21 +276,6 @@ func _show_level(owned: Dictionary) -> void:
 					return tr("ui.grimoire.%s" % stat) % ("+" + NumberFormat.compact(gain[stat])))))
 	_level_button.disabled = not _copy().level_up(_definition.id, _leveling, _weekly_cap(),
 			clock.call()).is_empty()
-
-
-## Full at the level cap; otherwise the Souls owned against the Souls needed, in gold once the
-## level can be bought.
-func _show_progress(level: int, maxed: bool) -> void:
-	var need := 1 if maxed else _leveling.souls_to_next(level, _weekly_cap())
-	var have: int = need if maxed else _state.get_currency("souls")
-	_progress_bar.value = 100.0 * clampf(float(have) / maxf(need, 1.0), 0.0, 1.0)
-	var ready := not maxed and _copy().level_up(_definition.id, _leveling, _weekly_cap(),
-			clock.call()).is_empty()
-	_progress_bar.theme_type_variation = &"ReadyBar" if ready or maxed else &"EnergyBar"
-
-
-func get_level_bar() -> ProgressBar:
-	return _progress_bar
 
 
 func _show_awakening(owned: Dictionary) -> void:
