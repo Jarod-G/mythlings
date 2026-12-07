@@ -18,7 +18,7 @@ func _strings() -> Dictionary:
 func test_every_monster_has_a_description_and_a_grimoire_entry() -> void:
 	var rows := _strings()
 	var ids := MonsterCatalog.load_from(DataLoader.new()).ids()
-	assert_eq(ids.size(), 30)
+	assert_eq(ids.size(), 36)
 	var seen := {}
 	for id in ids:
 		for field: String in ["description", "grimoire"]:

@@ -29,3 +29,9 @@ karasu_tengu,storm,rare,wandering_spirit,stalker,2700,250,90,125,karasu_tengu_pa
 stone_komainu,rock,common,hollow,blade,3200,230,140,90,stone_komainu_passive,stone_komainu_ultimate
 yuki_onna,frost,epic,sylph,arcanist,2600,250,100,105,yuki_onna_passive,yuki_onna_ultimate
 kyubi_kitsune,flame,legendary,wandering_spirit,arcanist,2700,250,100,105,kyubi_kitsune_passive,kyubi_kitsune_ultimate
+stone_troll,rock,common,colossus,guardian,3800,130,180,65,stone_troll_passive,stone_troll_ultimate
+huginn_raven,storm,common,wandering_spirit,stalker,2500,250,90,130,huginn_raven_passive,huginn_raven_ultimate
+valkyrie_lancer,flame,rare,sylph,support,3200,150,140,110,valkyrie_lancer_passive,valkyrie_lancer_ultimate
+sleipnir_steed,sylve,rare,totem_beast,binder,2900,180,120,125,sleipnir_steed_passive,sleipnir_steed_ultimate
+fenrir_wolf,frost,epic,hollow,stalker,2700,260,80,125,fenrir_wolf_passive,fenrir_wolf_ultimate
+jormungandr_serpent,tide,legendary,drac,guardian,4200,150,160,60,jormungandr_serpent_passive,jormungandr_serpent_ultimate

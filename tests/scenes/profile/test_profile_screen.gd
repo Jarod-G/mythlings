@@ -51,7 +51,7 @@ func test_it_shows_the_progress_and_the_team_snapshot() -> void:
 	var screen: ProfileScreen = await _open()
 	assert_true(screen.visible)
 	var text := screen.get_summary_text()
-	for part: String in ["Rang", "XP 0 / ", "Monstres : 2 / 30", "Puits : 7", "0 / 180",
+	for part: String in ["Rang", "XP 0 / ", "Monstres : 2 / 36", "Puits : 7", "0 / 240",
 			"Jours de jeu : ", "Titan, record de la semaine : 0", "à l'instant"]:
 		assert_string_contains(text, part)
 	assert_eq(screen.get_team_size(), 2)

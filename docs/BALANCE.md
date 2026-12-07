@@ -181,3 +181,7 @@ zmey_gorynych,860,0.4070,-0.1185,13382.9,true
 Economy simulator: 93 / 141 / 226 days to 95 % power (targets 75-105 / 120-150 / 210-240). Campaign: a
 first defeat costs one day, at levels 8, 11, 17, 24 and 27 for the 45 min profile. Still open: Well floors
 (too fast, flag 1), the other flags of the audit (#391-#393).
+
+## Region 4, Granite Forges (E15-4, #387)
+
+Economy simulator with region 4 (20 levels, enemy level 52 to 58), `balance.csv` of `main`: regular 103, casual 121, light 195 days (main without it: 92 / 129 / 213; targets 75-105 / 120-150 / 210-240). The enemy level moves regular and casual but not light: any value that holds light above 210 (flat 56) puts regular at 110. Rewards (20 gold / 100 Souls up to 400 / 3000) move light only 201 to 178. With the Souls retune of #481 (125 / 1.136) flat 56 gives 110 / 146 / 211.

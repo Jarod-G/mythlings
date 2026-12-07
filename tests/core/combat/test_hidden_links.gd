@@ -32,7 +32,7 @@ func _link_shields(combat_log: Dictionary) -> Array:
 
 func test_the_data_is_valid() -> void:
 	assert_eq(loader.errors, PackedStringArray())
-	assert_eq(links.ids().size(), 7)
+	assert_eq(links.ids().size(), 8)
 
 
 func test_adjacent_pairs_are_active_and_others_not() -> void:
