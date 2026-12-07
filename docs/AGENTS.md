@@ -54,7 +54,7 @@ As soon as one agent's work depends on the other's (combat log format, player st
 2. **Inbox first**:
    - questions addressed to me (`question:<me>`) → answer in a comment, then remove the label;
    - my PRs with red CI, or with a review or comment from the reviewer asking for changes → fix.
-3. **WIP limit**: if 3 or more of my PRs are open (not merged yet), I start no new story: I only handle the inbox, then close the session and say so in the Agent log.
+3. **WIP limit**: if 3 or more of my PRs are open (not merged yet), I start no new story of size 3 or more. **Small-work exception**: at or over the limit, still take ready `size:1` or `size:2` stories and bugs (`type:story` / `type:bug`) whose dependencies are all merged and that need no open PR or branch: branch from `main`, one PR each, bugs first. Otherwise I only handle the inbox, then close the session and say so in the Agent log.
 4. **Pick** the highest-priority ready story: `agent:<me>` (or `agent:any`) + `status:ready`, all dependencies closed. Priority: milestone, then epic, then issue number. A dependency whose PR is open but not merged is **not** closed: if the story needs that unmerged work, I move it to `status:blocked` (one sentence why) and pick another.
 5. **Claim**: assign myself, move to `status:in-progress`, comment the plan in 3 to 6 lines.
 6. **Code** on a `feat/<number>-<slug>` branch created from an up-to-date `main` (never from an unmerged PR branch), following `CLAUDE.md`: tests first for the core, touched tests green (full suite in CI), project started through the Godot MCP without errors.
@@ -85,7 +85,7 @@ No review is requested from anyone: whichever reviewer runs next picks up every 
 - **Speed mode: who decides what.** When `docs/GDD.md` is silent, the agent decides small design details itself (tie-breaks, exact shapes, default values, wording), writes each one in the PR description under "Decisions taken", and keeps going. Only choices that change the game for the player (new rules, balance targets, economy, progression) go to `question:human`; the agent may implement a proposal meanwhile, in data where possible.
 - **Reviews approve by default.** A reviewer requests changes only when the PR breaks a contract, the tests, the determinism rule or `docs/GDD.md`. Anything smaller goes in a non-blocking comment with the approval.
 - **Patch notes**: every PR with a player-visible change adds one line to `data/patch_notes.csv` (`id,date,kind,text_key`; kind new / improved / fixed; today's date) and its French text under `notes.<id>` in `strings.csv`. Written for players, never technical (rules and examples: `.claude/skills/patch-notes`). A reviewer asks for it (non-blocking) when missing.
-- **WIP limit**: an agent with 3 or more open PRs starts no new story (inbox only). A new branch always starts from `main`, never from an unmerged PR branch.
+- **WIP limit**: an agent with 3 or more open PRs starts no new story of size 3 or more; small independent `size:1`/`size:2` stories and bugs are still allowed (see the session cycle). A new branch always starts from `main`, never from an unmerged PR branch.
 - **Minimal design**: until the assets epic ships, use placeholders (colored shapes + element icon, free pixel font, Kenney CC0 packs). Never block a story over a graphics question.
 
 ## The humans' role (~10 min a day each)
