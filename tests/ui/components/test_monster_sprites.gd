@@ -136,6 +136,14 @@ func test_the_region_3_monsters_have_their_sprites() -> void:
 		assert_true(FileAccess.file_exists("res://assets/sprites/monster_%s_idle.png" % id), id)
 
 
+## E15-5: the six Norse monsters of region 4 have their sprite (ids decided on #504).
+func test_the_region_4_monsters_have_their_sprites() -> void:
+	for id in ["stone_troll", "huginn_raven", "sleipnir_steed", "surtr_ember", "ratatoskr",
+			"jormungandr_coil"]:
+		assert_not_null(MonsterSprites.frames_for(id), id)
+		assert_true(FileAccess.file_exists("res://assets/sprites/monster_%s_idle.png" % id), id)
+
+
 ## E10-54: the visible pixels, not the 48x48 cell, decide where a monster stands.
 func test_the_visible_pixels_are_centred_with_the_feet_on_the_bottom_row() -> void:
 	var strip := Image.create_empty(96, 48, false, Image.FORMAT_RGBA8)
