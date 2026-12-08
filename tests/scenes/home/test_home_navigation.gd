@@ -262,3 +262,30 @@ func test_settings_sit_on_the_right_edge_apart_from_quests() -> void:
 	assert_almost_eq(profile.position.y, quests.position.y, 0.1)
 	assert_almost_eq(profile.position.x, settings.position.x, 0.1)
 	assert_gt(settings.position.y, profile.end.y, "the profile above the settings")
+
+
+## E11-6: a pill tells what the currency is for, its "+" opens where it is earned.
+func test_a_pill_leads_to_where_its_currency_is_earned() -> void:
+	await _open(12, 0, ["ember_fox"])
+	var home: HomeScreen = _main.get_home()
+	(home.get_chip("gold").get_meta(&"plus") as Button).pressed.emit()
+	assert_true(_main.get_campaign().visible, "gold: the campaign")
+	_main.show_home()
+	(home.get_chip("mist_shards").get_meta(&"plus") as Button).pressed.emit()
+	assert_false(_main.is_home_shown(), "mist shards: Événements")
+	_main.show_home()
+	(home.get_chip("scales").get_meta(&"info") as Button).pressed.emit()
+	assert_true(InfoTooltip.is_open())
+	var tooltip: InfoTooltip = home.get_tree().get_nodes_in_group(&"__none").front() \
+			if false else _tooltip()
+	var actions := tooltip.get_actions()
+	assert_eq(actions.map(func(b: Button) -> String: return b.text),
+			[tr("ui.home.earn"), tr("ui.home.book")])
+	(actions[1] as Button).pressed.emit()
+	assert_false(InfoTooltip.is_open())
+	assert_eq(_main.get_book().get_chapter(), "currencies")
+
+
+func _tooltip() -> InfoTooltip:
+	return _main.get_parent().find_children("*", "", true, false).filter(
+			func(node: Node) -> bool: return node is InfoTooltip).front()

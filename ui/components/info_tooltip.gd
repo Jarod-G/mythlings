@@ -10,6 +10,7 @@ static var _open: InfoTooltip
 var _title := Label.new()
 var _text := Label.new()
 var _panel := PanelContainer.new()
+var _actions := HBoxContainer.new()
 
 
 ## Shows the entry of `term` over the screen holding `from`.
@@ -61,6 +62,10 @@ func _init() -> void:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		box.add_child(label)
+	_actions.alignment = BoxContainer.ALIGNMENT_CENTER
+	_actions.add_theme_constant_override(&"separation", 8)
+	_actions.hide()
+	box.add_child(_actions)
 	_panel.add_child(box)
 	add_child(_panel)
 
@@ -69,6 +74,24 @@ func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and not event.pressed:
 		accept_event()
 		close_open()
+
+
+## A button under the text: a tap closes the tooltip, then runs `action`.
+func add_action(text: String, action: Callable) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.custom_minimum_size = Vector2(0, 48)
+	button.pressed.connect(func() -> void:
+		close_open()
+		action.call())
+	_actions.add_child(button)
+	_actions.show()
+	_panel.mouse_filter = Control.MOUSE_FILTER_PASS
+	return button
+
+
+func get_actions() -> Array[Node]:
+	return _actions.get_children()
 
 
 func get_title_text() -> String:

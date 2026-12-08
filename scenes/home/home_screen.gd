@@ -11,6 +11,10 @@ signal play_requested
 signal quests_requested
 ## The player asked for the Storyteller's Book.
 signal book_requested
+## The Book opened on one chapter.
+signal book_chapter_requested(chapter: String)
+## The player wants the place where `currency` is earned (EARN_PLACES).
+signal earn_requested(currency: String)
 ## The player tapped their avatar.
 signal profile_requested
 ## The player tapped the "Nouveautés" letter.
@@ -24,6 +28,8 @@ signal collect_requested
 
 ## The currencies of the top bar, each with its glossary term.
 const CURRENCIES: Array[String] = ["gold", "scales", "mist_shards"]
+## Where each top-bar currency is earned: the campaign, the daily quests, the Événements tab.
+const EARN_PLACES := {"gold": "campaign", "scales": "quests", "mist_shards": "events"}
 ## Dims the scene behind the title and under the Play button.
 const BAND_COLOR := Color(0, 0, 0, 0.45)
 const TOP_BAND := 112.0
@@ -310,13 +316,29 @@ func _build_top_bar() -> void:
 		chip.size_flags_horizontal = SIZE_EXPAND_FILL
 		chips.add_child(chip)
 		_chips[currency] = chip
-		# An invisible button over the chip: a tap tells what the currency is for.
+		# An invisible button over the chip: a tap tells what the currency is for and where to get it.
 		var info := Button.new()
 		info.flat = true
 		info.focus_mode = FOCUS_NONE
-		info.pressed.connect(func() -> void: InfoTooltip.show_term(info, currency))
+		info.pressed.connect(func() -> void:
+			var tooltip := InfoTooltip.show_term(info, currency)
+			tooltip.add_action(tr("ui.home.earn"), earn_requested.emit.bind(currency))
+			tooltip.add_action(tr("ui.home.book"),
+					book_chapter_requested.emit.bind("currencies")))
 		chip.add_child(info)
 		chip.set_meta(&"info", info)
+		# The "+" on the right end: straight to where it is earned.
+		var plus := Button.new()
+		plus.text = "+"
+		plus.focus_mode = FOCUS_NONE
+		plus.tooltip_text = tr("ui.home.earn")
+		plus.custom_minimum_size = Vector2(28, 28)
+		plus.theme_type_variation = &"PrimaryButton"
+		plus.set_anchors_and_offsets_preset(PRESET_CENTER_RIGHT, PRESET_MODE_MINSIZE, 6)
+		plus.pressed.connect(func() -> void: earn_requested.emit(currency))
+		# On the full-chip button: a container would stretch it.
+		info.add_child(plus)
+		chip.set_meta(&"plus", plus)
 
 
 ## Round buttons stacked under the top bar, quests on the left edge and settings on the right one,
