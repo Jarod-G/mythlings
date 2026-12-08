@@ -23,6 +23,8 @@ signal tutorial_skip_requested
 signal collect_requested
 
 ## The currencies of the top bar, each with its glossary term.
+## The smallest touch target, in px.
+const MIN_TOUCH := 48.0
 const CURRENCIES: Array[String] = ["gold", "scales", "mist_shards"]
 ## Dims the scene behind the title and under the Play button.
 const BAND_COLOR := Color(0, 0, 0, 0.45)
@@ -293,6 +295,12 @@ func _build_top_bar() -> void:
 	_name_tap.flat = true
 	_name_tap.focus_mode = FOCUS_NONE
 	_name_tap.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	# Taller than the text line: a touch target is at least MIN_TOUCH high (#522).
+	_name.resized.connect(func() -> void:
+		var grow := maxf(0.0, MIN_TOUCH - _name.size.y)
+		# Half above, but never past the top of the screen; the rest below.
+		_name_tap.offset_top = -minf(grow / 2.0, maxf(0.0, _name.get_global_rect().position.y))
+		_name_tap.offset_bottom = grow + _name_tap.offset_top)
 	_name_tap.tooltip_text = tr("ui.profile.title")
 	_name_tap.pressed.connect(func() -> void: profile_requested.emit())
 	_name.add_child(_name_tap)
