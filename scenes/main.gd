@@ -234,6 +234,7 @@ func _ready() -> void:
 	_home.letter_requested.connect(show_letter)
 	_home.tutorial_skip_requested.connect(skip_tutorials)
 	_home.prologue_requested.connect(play_intro)
+	_home.get_id_row().id_source = func() -> String: return account.player_id() if account else ""
 	_home.set_build_info(str(ProjectSettings.get_setting("application/config/version")), build_date)
 	_build_motion()
 	_home.book_requested.connect(show_book)
@@ -601,7 +602,7 @@ func go_back() -> void:
 		%UpdatePopup.dismiss()
 	elif InfoTooltip.close_open():
 		pass
-	elif _book and _book.visible:
+	elif _book and _book.visible and not _dialogue.visible:
 		_book.go_back()
 	elif _name_popup and _name_popup.visible and not _dialogue.visible:
 		_name_popup.close()
@@ -694,7 +695,9 @@ func show_book(chapter := "") -> void:
 			_book.set_tutorials(tutorial.rules().ids())
 			_book.replay_requested.connect(_replay_tutorial)
 		_book.prologue_requested.connect(play_intro)
+		_book.story_requested.connect(_reread_story)
 		_audio.attach_buttons(_book)
+	_book.set_stories(_dialogues.read_scenes(_campaign.level_ids(), story_seen.is_seen))
 	_book.open(player, _campaign.chapters_done(player), chapter)
 
 
@@ -1425,6 +1428,13 @@ func _open_well() -> void:
 		_audio.attach_buttons(_well)
 	_well.show()
 	_well.show_state(player)
+
+
+## A scene read again from the Book, over it.
+func _reread_story(lines: Array) -> void:
+	_dialogue.show_scene(lines)
+	_dialogue.move_to_front()
+	_audio.attach_buttons(_dialogue)
 
 
 ## Plays the story lines of a level's `moments`, in order and as one scene, over whatever is shown.

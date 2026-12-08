@@ -74,3 +74,18 @@ func test_a_region_moment_on_the_wrong_level_is_reported() -> void:
 		assert_gt(errors.errors.size(), 0, str(bad))
 	assert_eq(Dialogues.BEFORE_LEVEL.back(), "before")
 	assert_eq(Dialogues.AFTER_WIN.front(), "after")
+
+
+## E12-9: the Book offers again the scenes read, and only the moments read.
+func test_read_scenes_lists_what_was_read_in_level_order() -> void:
+	var read := ["dunes_05:after", "dunes_01:before", "dunes_20:chapter_end", "dunes_02:before"]
+	var is_seen := func(level_id: String, moment: String) -> bool:
+		return "%s:%s" % [level_id, moment] in read
+	var scenes := dialogues.read_scenes(campaign.level_ids(), is_seen)
+	assert_eq(scenes.map(func(s: Dictionary) -> Array: return [s["level_id"], s["after"]]),
+			[["dunes_01", false], ["dunes_05", true], ["dunes_20", true]])
+	assert_eq(scenes[0]["lines"], dialogues.scene("dunes_01", "before"), "chapter intro not read")
+	assert_eq(scenes[2]["lines"], dialogues.scene("dunes_20", "chapter_end"))
+	assert_eq([scenes[1]["region"], scenes[1]["number"]], ["amber_dunes", 5])
+	assert_eq(dialogues.read_scenes(campaign.level_ids(), func(_l: String, _m: String) -> bool:
+			return false), [])

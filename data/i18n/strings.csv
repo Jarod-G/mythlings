@@ -307,9 +307,11 @@ notes.new_home,"Nouvel accueil : votre équipe affronte sans relâche des monstr
 notes.profile_card,"Touchez votre nom sur l'Accueil : grand avatar à changer, XP en chiffres et records en tuiles."
 notes.region_3,"La Forêt des Mille Lanternes vous attend, avec six nouveaux yōkai à capturer."
 notes.result_buttons,Les boutons secondaires de l'écran de résultat sont plus discrets.
+notes.settings_account,"Réglages : choisissez la vitesse de départ des combats, et copiez votre identifiant de joueur en un geste."
 notes.sheet_no_bar,"La barre d'âmes disparaît de la fiche : seul le coût du niveau reste, en vert ou en rouge."
 notes.souls_level_up,"Pour monter un monstre de niveau, vous dépensez maintenant des âmes."
 notes.story_chapters,"Le Conteur ouvre chaque chapitre, présente son Titan et referme le chapitre après votre victoire."
+notes.story_reread,"Le Livre du Conteur a un chapitre Histoire : relisez chaque scène déjà vue, avant le combat ou après la victoire."
 notes.swipe_tabs,Glissez le doigt à gauche ou à droite pour changer d'écran dans la barre du bas.
 notes.forge_show,"Forger une relique et éveiller un monstre se célèbrent : enclume, marteau, étoile gagnée, et une fête pour l'éveil maximal."
 notes.team_lesson,"Quand votre équipe compte cinq monstres, le Conteur vous explique les lignes, les éléments et les lignées."
@@ -394,6 +396,9 @@ ui.boss.rank_reward,Récompense du Titan : rang %d / %d · {scales} +%d · {mist
 ui.boss.weak,Faible
 ui.book.chapters,Chapitres
 ui.book.prologue,Prologue
+ui.book.story,Histoire
+ui.book.story_after,%s %d · après la victoire
+ui.book.story_before,%s %d · avant le combat
 ui.book.title,Livre du Conteur
 ui.capture.chance,%s %% par victoire
 ui.capture.status.owned,Capturé
@@ -651,13 +656,17 @@ ui.reward.tier,Palier
 ui.save.failed,Sauvegarde impossible : vérifiez l'espace libre.
 ui.save.newer_version,"Cette sauvegarde vient d'une version plus récente. Mettez le jeu à jour."
 ui.score.outdated,Mettez le jeu à jour pour envoyer vos scores.
+ui.settings.copied,Copié !
+ui.settings.copy_id,Copier
 ui.settings.credits,Crédits
-ui.settings.credits_text,"Polices : Alagard (Hewett Tsoi), Nunito et Pixelify Sans (licence OFL).
+ui.settings.credits_text,"Polices : Alagard (Hewett Tsoi) ; Nunito et Pixelify Sans (licence OFL).
 Interface et sons : Kenney (CC0).
 Musique de combat : Juhani Junkala (CC0).
 Musique et voix : générées avec ElevenLabs.
 Sprites des monstres : PixelLab.
 Jeu créé par Mistling Studio."
+ui.settings.fight_speed,Vitesse des combats au départ
+ui.settings.player_id,Identifiant : %s
 ui.settings.prologue,Revoir le prologue
 ui.settings.reduce_motion,Réduire les animations
 ui.settings.section_account,Compte

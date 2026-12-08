@@ -23,6 +23,7 @@ currency_icons,2026-12-03,improved,notes.currency_icons
 level_costs,2026-12-03,improved,notes.level_costs
 chapter3_dialogues,2026-12-03,new,notes.chapter3_dialogues
 composition,2026-12-04,improved,notes.composition
+settings_account,2026-12-07,new,notes.settings_account
 profile_card,2026-12-07,improved,notes.profile_card
 home_play,2026-12-07,fixed,notes.home_play
 story_chapters,2026-12-07,new,notes.story_chapters
@@ -32,3 +33,4 @@ progression_lessons,2026-12-07,new,notes.progression_lessons
 leaderboard_lesson,2026-12-07,new,notes.leaderboard_lesson
 forge_show,2026-12-07,new,notes.forge_show
 max_outline,2026-12-07,new,notes.max_outline
+story_reread,2026-12-08,new,notes.story_reread
