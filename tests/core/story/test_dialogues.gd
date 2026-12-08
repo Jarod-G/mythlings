@@ -87,5 +87,21 @@ func test_read_scenes_lists_what_was_read_in_level_order() -> void:
 	assert_eq(scenes[0]["lines"], dialogues.scene("dunes_01", "before"), "chapter intro not read")
 	assert_eq(scenes[2]["lines"], dialogues.scene("dunes_20", "chapter_end"))
 	assert_eq([scenes[1]["region"], scenes[1]["number"]], ["amber_dunes", 5])
+	assert_eq(scenes.map(func(s: Dictionary) -> String: return s["moment"]),
+			["before", "after", "chapter_end"])
+	assert_eq(scenes[2]["chapter"], 1)
+	var all := dialogues.read_scenes(campaign.level_ids(), func(_l: String, _m: String) -> bool:
+		return true)
+	assert_eq(all[all.size() - 1]["chapter"], campaign.regions().size())
 	assert_eq(dialogues.read_scenes(campaign.level_ids(), func(_l: String, _m: String) -> bool:
 			return false), [])
+
+
+## E12-9 follow-up: the Book names each level scene by its title.
+func test_every_level_scene_has_a_title() -> void:
+	var text := FileAccess.get_file_as_string("res://data/i18n/strings.csv")
+	for id in campaign.level_ids():
+		for moment: String in ["before", "after"]:
+			if not dialogues.scene(id, moment).is_empty():
+				assert_string_contains(text, "
+dialogue.%s_%s.title," % [id, moment])
