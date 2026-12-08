@@ -146,7 +146,12 @@ func test_the_story_scenes_read_can_be_read_again() -> void:
 	assert_true(book.is_showing_stories())
 	var entries := book.get_story_entries()
 	assert_eq(entries.size(), 2)
-	assert_eq((entries[0] as Button).text, tr("ui.book.story_before") % [tr("region.amber_dunes.short"), 1])
+	assert_eq((entries[0] as Button).text, tr("ui.book.story_chapter_intro"), "named by its first moment")
+	assert_eq((entries[1] as Button).text, tr("dialogue.dunes_05_after.title"))
+	var headers := book.get_story_headers()
+	assert_eq(headers.size(), 1)
+	assert_eq((headers[0] as SectionHeader).get_title(),
+			tr("ui.book.story_chapter") % [1, tr("region.amber_dunes.name")])
 	(entries[1] as Button).pressed.emit()
 	var panel: DialoguePanel = _main.get_dialogue()
 	assert_true(panel.visible)

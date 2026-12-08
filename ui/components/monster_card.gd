@@ -9,8 +9,8 @@ extends Button
 const RARITY_COLORS := {"common": Color("8b9bb4"), "rare": Color("124e89"),
 		"epic": Color("68386c"), "legendary": UiPalette.GOLD}
 const FRAME_BORDER := 2
-## Space between the edge and the content: narrow, the longest names (Hippocampe) need the room.
-const MARGIN := 1
+## Space between the edge and the content: the text keeps clear of the frame.
+const MARGIN := FRAME_BORDER + 2
 const ELEMENT_SIDE := 16.0
 const PORTRAIT_SIZE := Vector2(48, 48)
 
@@ -32,6 +32,7 @@ func _init() -> void:
 	clip_contents = true
 	# Lets a finger drag scroll the grid or list.
 	mouse_filter = MOUSE_FILTER_PASS
+	_backdrop.top_only = true
 	add_child(_backdrop)
 	_box.mouse_filter = MOUSE_FILTER_IGNORE
 	_box.alignment = BoxContainer.ALIGNMENT_CENTER

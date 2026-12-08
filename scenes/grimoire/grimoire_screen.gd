@@ -15,10 +15,12 @@ signal sheet_shown(monster_id: String)
 const COLUMNS := 4
 ## Room for a name on three lines and the capture place of a met monster; four columns and the
 ## scroll bar fit between the screen margins.
-const CELL_SIZE := Vector2(78, 136)
+const CELL_SIZE := Vector2(84, 136)
 const NAME_LINES := 3
 ## Narrow, so that the longest names fit without splitting a word.
 const CELL_MARGIN := MonsterCard.MARGIN
+## Where names wrap, clear of the frame.
+const NAME_ROOM := CELL_SIZE.x - 2.0 * CELL_MARGIN - 8.0
 
 ## Current Unix time in seconds, given by the owner.
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
@@ -307,11 +309,24 @@ func has_max_outline(monster_id: String) -> bool:
 	return (_cells[monster_id] as MonsterCard).has_max_outline()
 
 
+## The width a name wraps at: NAME_ROOM, or its longest word if wider.
+func _name_width(text: String) -> float:
+	var font := get_theme_font(&"font", &"SmallLabel")
+	var font_size := get_theme_font_size(&"font_size", &"SmallLabel")
+	var widest := 0.0
+	for word in text.split(" "):
+		widest = maxf(widest, font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+	return minf(maxf(NAME_ROOM, ceilf(widest)), CELL_SIZE.x - 2.0 * CELL_MARGIN)
+
+
 func _make_cell(id: String) -> Button:
 	var cell := MonsterCard.new()
 	cell.custom_minimum_size = CELL_SIZE
 	var label := cell.add_line(tr("monster.%s.name" % id))
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# Lines wrap a few px inside the frame; only a word longer than that gets the full width.
+	label.size_flags_horizontal = SIZE_SHRINK_CENTER
+	label.custom_minimum_size.x = _name_width(label.text)
 	label.max_lines_visible = NAME_LINES
 	label.add_theme_constant_override("line_spacing", 0)
 	cell.set_meta(&"portrait", cell.get_portrait())
