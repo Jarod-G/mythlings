@@ -78,3 +78,11 @@ func test_the_catch_up_card_opens_its_shop_and_back_returns() -> void:
 	_market.get_card("catch_up").pressed.emit()
 	_main.get_catch_up().get_back_button().pressed.emit()
 	assert_true(_market.visible)
+
+
+## #524: no text of the Marché under the 13 px minimum, the locked tiles' titles included.
+func test_no_text_under_the_smallest_size() -> void:
+	await _open()
+	for label: Label in _market.find_children("*", "Label", true, false):
+		if label.is_visible_in_tree():
+			assert_gte(label.get_theme_font_size(&"font_size"), 13, label.text)
