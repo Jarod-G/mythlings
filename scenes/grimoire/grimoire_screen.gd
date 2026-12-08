@@ -18,8 +18,7 @@ const COLUMNS := 4
 const CELL_SIZE := Vector2(78, 136)
 const NAME_LINES := 3
 ## Narrow, so that the longest names fit without splitting a word.
-const CELL_MARGIN := 1
-const PORTRAIT_SIZE := Vector2(48, 48)
+const CELL_MARGIN := MonsterCard.MARGIN
 
 ## Current Unix time in seconds, given by the owner.
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
@@ -119,12 +118,13 @@ func show_state(state: PlayerState) -> void:
 	for id: String in _cells:
 		var has := state.owns(id)
 		owned += int(has)
-		var portrait: MonsterPortrait = _cells[id].get_meta(&"portrait")
-		portrait.show_monster(id, _catalog.get_def(id).element, has)
-		_show_cell_texts(id, Grimoire.status(state, id))
-		_cells[id].get_meta(&"max_outline").visible = has and _is_max_awakened(state, id)
+		var definition := _catalog.get_def(id)
+		var card: MonsterCard = _cells[id]
 		# A monster never met stays neutral.
-		_cells[id].get_meta(&"backdrop").element_id = "" 				if Grimoire.status(state, id) == Grimoire.UNKNOWN else _catalog.get_def(id).element
+		card.show_monster(id, definition.element, definition.rarity,
+				state.get_monster(id) if has else {},
+				Grimoire.status(state, id) != Grimoire.UNKNOWN)
+		_show_cell_texts(id, Grimoire.status(state, id))
 	_refresh_badges()
 	_count.text = tr("ui.grimoire.count") % [owned, _cells.size()]
 	_regions.text = " · ".join(PackedStringArray(Array(_info.regions()).map(
@@ -141,8 +141,8 @@ func show_state(state: PlayerState) -> void:
 ## Marks the cards of the monsters that can be upgraded, by the rule of the team screen.
 func _refresh_badges() -> void:
 	for id: String in _cells:
-		_cells[id].get_meta(&"badge").visible = _state.owns(id) and (is_new.call(id)
-				or _insight.is_upgradable(_state, id, cap_source.call()))
+		(_cells[id] as MonsterCard).set_alert(_state.owns(id) and (is_new.call(id)
+				or _insight.is_upgradable(_state, id, cap_source.call())))
 
 
 ## The name under the portrait ("???" while unknown) and, for a met monster, where to capture it.
@@ -164,7 +164,7 @@ func _show_cell_texts(id: String, status: String) -> void:
 
 ## The element of the backdrop of a card, "" for a neutral one.
 func get_cell_style(monster_id: String) -> String:
-	return _cells[monster_id].get_meta(&"backdrop").element_id
+	return (_cells[monster_id] as MonsterCard).get_backdrop().element_id
 
 
 ## Where a met monster can be captured, "" on the other cells.
@@ -252,7 +252,7 @@ func close_sheet() -> void:
 
 ## True when the card of `monster_id` shows the "upgrade available" mark of the team screen.
 func has_upgrade_badge(monster_id: String) -> bool:
-	return _cells[monster_id].get_meta(&"badge").visible
+	return (_cells[monster_id] as MonsterCard).has_alert()
 
 
 func is_sheet_open() -> bool:
@@ -304,73 +304,21 @@ func _sort_key(id: String) -> Array:
 
 ## True when the card of `monster_id` shows the golden outline of a max awakening.
 func has_max_outline(monster_id: String) -> bool:
-	return _cells[monster_id].get_meta(&"max_outline").visible
-
-
-## Transparent frame with a golden border, for a max-awakened monster.
-static func max_outline_style() -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = Color(0, 0, 0, 0)
-	box.border_color = UiPalette.GLOW
-	box.set_border_width_all(3)
-	box.set_corner_radius_all(6)
-	return box
-
-
-static func _is_max_awakened(state: PlayerState, id: String) -> bool:
-	return state.owns(id) and int(state.get_monster(id)["stars"]) >= PlayerState.STARS_MAX
+	return (_cells[monster_id] as MonsterCard).has_max_outline()
 
 
 func _make_cell(id: String) -> Button:
-	var cell := Button.new()
+	var cell := MonsterCard.new()
 	cell.custom_minimum_size = CELL_SIZE
-	cell.clip_contents = true
-	# Lets a finger drag scroll the grid.
-	cell.mouse_filter = Control.MOUSE_FILTER_PASS
-	var backdrop := ElementBackdrop.new()
-	cell.add_child(backdrop)
-	cell.set_meta(&"backdrop", backdrop)
-	var box := VBoxContainer.new()
-	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, CELL_MARGIN)
-	cell.add_child(box)
-	var portrait := MonsterPortrait.new()
-	portrait.custom_minimum_size = PORTRAIT_SIZE
-	portrait.size_flags_horizontal = SIZE_SHRINK_CENTER
-	box.add_child(portrait)
-	var label := Label.new()
-	label.text = tr("monster.%s.name" % id)
-	label.theme_type_variation = &"SmallLabel"
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var label := cell.add_line(tr("monster.%s.name" % id))
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.max_lines_visible = NAME_LINES
 	label.add_theme_constant_override("line_spacing", 0)
-	box.add_child(label)
-	# The golden outline of a monster awakened to the last star (E10-68).
-	var outline := Panel.new()
-	outline.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	outline.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	outline.add_theme_stylebox_override(&"panel", max_outline_style())
-	outline.hide()
-	cell.add_child(outline)
-	cell.set_meta(&"max_outline", outline)
-	cell.set_meta(&"portrait", portrait)
+	cell.set_meta(&"portrait", cell.get_portrait())
 	cell.set_meta(&"label", label)
-	var source := Label.new()
-	source.theme_type_variation = &"SmallLabel"
-	source.add_theme_color_override("font_color", UiPalette.GOLD)
-	source.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var source := cell.add_line("", UiPalette.GOLD)
 	source.clip_text = true
 	source.hide()
-	box.add_child(source)
 	cell.set_meta(&"source", source)
 	cell.pressed.connect(open_sheet.bind(id))
-	var badge := Badge.new()
-	cell.add_child(badge)
-	badge.show_alert()
-	badge.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	badge.offset_left = -24.0
-	badge.offset_right = 0.0
-	badge.hide()
-	cell.set_meta(&"badge", badge)
 	return cell
