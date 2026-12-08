@@ -72,17 +72,25 @@ func scene(level_id: String, moment: String) -> Array:
 
 ## The scenes already read, to read again from the Book, in the order of `level_ids`: a first try
 ## (`BEFORE_LEVEL`, `after` false) then a first win (`AFTER_WIN`), each with only its moments read.
-## `is_seen` is (level_id, moment) -> bool. [{level_id, region, number, after, lines}].
+## `is_seen` is (level_id, moment) -> bool. `moment` is the first moment read, `chapter` the
+## region's rank in `level_ids` from 1. [{level_id, region, chapter, number, after, moment, lines}].
 func read_scenes(level_ids: PackedStringArray, is_seen: Callable) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
+	var regions: Array[String] = []
 	for level_id in level_ids:
+		var level: Dictionary = _levels[level_id]
+		if not level["region"] in regions:
+			regions.append(level["region"])
 		for after: bool in [false, true]:
 			var lines := []
+			var first := ""
 			for moment: String in AFTER_WIN if after else BEFORE_LEVEL:
-				if is_seen.call(level_id, moment):
+				if is_seen.call(level_id, moment) and not scene(level_id, moment).is_empty():
 					lines.append_array(scene(level_id, moment))
+					if first == "":
+						first = moment
 			if not lines.is_empty():
-				var level: Dictionary = _levels[level_id]
 				result.append({"level_id": level_id, "region": level["region"],
-						"number": level["number"], "after": after, "lines": lines})
+						"chapter": regions.size(), "number": level["number"], "after": after,
+						"moment": first, "lines": lines})
 	return result
