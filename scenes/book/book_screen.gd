@@ -7,6 +7,8 @@ extends ColorRect
 signal replay_requested(tutorial_id: String)
 ## The player wants to see the intro video again.
 signal prologue_requested
+## The player wants to read a story scene again: its lines, for the `DialoguePanel`.
+signal story_requested(lines: Array)
 
 const DIM := Color(0, 0, 0, 0.7)
 const SWIPE_DISTANCE := 48.0
@@ -41,6 +43,9 @@ var _chapters := VBoxContainer.new()
 var _replays_button := Button.new()
 var _replays := VBoxContainer.new()
 var _replay_buttons := {}  # tutorial id -> Button
+## Opens the list of story scenes read (E12-9), hidden before the first one.
+var _story_button := Button.new()
+var _stories := VBoxContainer.new()
 var _page := VBoxContainer.new()
 var _element := ElementBadge.new()
 var _skill := SkillCard.new()
@@ -73,7 +78,7 @@ func _ready() -> void:
 	entries.size_flags_horizontal = SIZE_EXPAND_FILL
 	entries.add_theme_constant_override("separation", 8)
 	_list.add_child(entries)
-	for box: VBoxContainer in [_chapters, _replays]:
+	for box: VBoxContainer in [_chapters, _replays, _stories]:
 		box.add_theme_constant_override("separation", 8)
 		entries.add_child(box)
 	_prologue.text = tr("ui.book.prologue")
@@ -82,6 +87,14 @@ func _ready() -> void:
 	_prologue.mouse_filter = MOUSE_FILTER_PASS
 	_prologue.pressed.connect(prologue_requested.emit)
 	_chapters.add_child(_prologue)
+	_story_button.text = tr("ui.book.story")
+	_story_button.icon = UiIcons.texture("mode_campaign", 24)
+	_story_button.custom_minimum_size = BUTTON_SIZE
+	_story_button.theme_type_variation = &"CardButton"
+	_story_button.mouse_filter = MOUSE_FILTER_PASS
+	_story_button.pressed.connect(show_stories)
+	_story_button.hide()
+	_chapters.add_child(_story_button)
 	for chapter in StorytellerBook.CHAPTERS:
 		var button := Button.new()
 		button.custom_minimum_size = BUTTON_SIZE
@@ -123,6 +136,40 @@ func set_tutorials(ids: PackedStringArray) -> void:
 	_replays_button.visible = not ids.is_empty()
 
 
+## The story scenes read, from `Dialogues.read_scenes`; call before `open`.
+func set_stories(scenes: Array[Dictionary]) -> void:
+	for child in _stories.get_children():
+		child.queue_free()
+	for scene: Dictionary in scenes:
+		var button := Button.new()
+		button.text = tr("ui.book.story_after" if scene["after"] else "ui.book.story_before") 				% [tr("region.%s.short" % scene["region"]), scene["number"]]
+		button.custom_minimum_size = BUTTON_SIZE
+		button.theme_type_variation = &"CardButton"
+		button.mouse_filter = MOUSE_FILTER_PASS
+		var lines: Array = scene["lines"]
+		button.pressed.connect(func() -> void: story_requested.emit(lines))
+		_stories.add_child(button)
+	_story_button.visible = not scenes.is_empty()
+
+
+## The list of story scenes read, one tap to read one again.
+func show_stories() -> void:
+	_banner.set_title(tr("ui.book.story"))
+	_chapters.hide()
+	_stories.show()
+	_list.scroll_vertical = 0
+
+
+func get_story_button() -> Button:
+	return _story_button
+
+
+## The buttons of the scenes read, in order.
+func get_story_entries() -> Array[Node]:
+	return _stories.get_children().filter(func(child: Node) -> bool:
+			return not child.is_queued_for_deletion())
+
+
 ## The list of tutorials, one tap to see one again.
 func show_replays() -> void:
 	_banner.set_title(tr("ui.tutorial.replays"))
@@ -134,6 +181,10 @@ func show_replays() -> void:
 ## True on the list of tutorials.
 func is_showing_replays() -> bool:
 	return _list.visible and _replays.visible
+
+
+func is_showing_stories() -> bool:
+	return _list.visible and _stories.visible
 
 
 func get_replays_button() -> Button:
@@ -159,7 +210,7 @@ func open(state: PlayerState, chapters_done: int, chapter := "") -> void:
 
 ## From a chapter or the tutorials to the list; otherwise closes the book.
 func go_back() -> void:
-	if is_showing_replays() or (_chapter != "" and not _direct):
+	if is_showing_replays() or is_showing_stories() or (_chapter != "" and not _direct):
 		_show_list()
 	else:
 		hide()
@@ -264,6 +315,7 @@ func _show_list() -> void:
 	_banner.set_title(tr("ui.book.title"))
 	_chapters.show()
 	_replays.hide()
+	_stories.hide()
 	_list.show()
 	_page.hide()
 	_turn.hide()
@@ -280,6 +332,7 @@ func _show_chapter(chapter: String) -> void:
 	_banner.set_title(tr("book.%s.title" % chapter))
 	_list.hide()
 	_replays.hide()
+	_stories.hide()
 	_page.show()
 	_turn.show()
 	_show_page()
