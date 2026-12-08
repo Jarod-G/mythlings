@@ -169,6 +169,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `tools/balance/run_levels.gd` | Difficulty tuning command: the enemy level of each campaign level for a target first-try win chance (`BalanceAudit.tune_levels`). |
 | `tools/sim/mass_simulator.gd` | `MassSimulator`: matchups and seeds → core fights → CSV rows with the damage of each monster. |
 | `tools/sim/run_sim.gd` | Its headless command; usage in `tools/sim/README.md`, sample in `example_spec.json`. |
+| `tools/captures/readability_pass.gd` | Device readability pass: captures of the main screens at the window size it runs at, and the touch, off-screen and font-size findings. |
 
 ## Android plugins (owner: quentin)
 
