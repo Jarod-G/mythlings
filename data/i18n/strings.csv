@@ -318,6 +318,7 @@ notes.team_lesson,"Quand votre équipe compte cinq monstres, le Conteur vous exp
 notes.progression_lessons,"Le Conteur vous explique l'éveil et les reliques la première fois que vous pouvez les utiliser."
 notes.team_auto,Le bouton Auto de l'écran Équipe place vos cinq monstres les plus puissants.
 notes.leaderboard_lesson,"La première fois que vous ouvrez un classement, le Conteur vous explique à quoi il sert."
+notes.toasts,"Un petit message confirme quand votre nom est enregistré ou votre identifiant copié."
 notes.upgrade_badges,Un « ! » marque les monstres que vous pouvez améliorer.
 notes.welcome,"Bienvenue, Conteur ! Capturez des créatures de légende et formez une équipe de cinq : les combats se jouent tout seuls."
 quest.flawless.name,Gagnez 2 combats sans aucun KO
@@ -656,7 +657,6 @@ ui.reward.tier,Palier
 ui.save.failed,Sauvegarde impossible : vérifiez l'espace libre.
 ui.save.newer_version,"Cette sauvegarde vient d'une version plus récente. Mettez le jeu à jour."
 ui.score.outdated,Mettez le jeu à jour pour envoyer vos scores.
-ui.settings.copied,Copié !
 ui.settings.copy_id,Copier
 ui.settings.credits,Crédits
 ui.settings.credits_text,"Polices : Alagard (Hewett Tsoi) ; Nunito et Pixelify Sans (licence OFL).
@@ -748,6 +748,8 @@ ui.team.sort.element,Élément
 ui.team.sort.level,Niveau
 ui.team.sort.power,Puissance
 ui.team.sort.role,Rôle
+ui.toast.id_copied,Identifiant copié
+ui.toast.name_saved,Nom enregistré
 ui.tutorial.awakening,"Vous gagnez des fragments à chaque combat. Avec assez de fragments d'un monstre, vous l'éveillez : une étoile de plus, et il devient plus fort."
 ui.tutorial.chest,"Votre coffre se remplit tout seul, même quand vous êtes parti. Touchez-le pour récupérer."
 ui.tutorial.echo,"Écho du jour : frappez fort avant la fin du temps. Essais limités chaque jour."
