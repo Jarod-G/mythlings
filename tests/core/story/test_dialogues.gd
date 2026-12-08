@@ -50,3 +50,27 @@ func test_bad_rows_are_reported() -> void:
 		tables["dialogues"] = {"x": row}
 		assert_eq(Dialogues.new(errors, tables).scene("dunes_01", "before"), [], str(bad))
 		assert_gt(errors.errors.size(), 0, str(bad))
+
+
+## E12-9: each region opens with its chapter, meets its Titan and ends with its chapter.
+func test_every_region_is_framed_by_its_moments() -> void:
+	for region in campaign.regions():
+		var ids := campaign.region_level_ids(region)
+		var last := ids[ids.size() - 1]
+		for scene: Array in [[ids[0], "chapter_intro"], [last, "titan_intro"], [last, "chapter_end"]]:
+			assert_gt(dialogues.scene(scene[0], scene[1]).size(), 0, str(scene))
+
+
+func test_a_region_moment_on_the_wrong_level_is_reported() -> void:
+	for bad: Array in [["dunes_02", "chapter_intro"], ["dunes_19", "titan_intro"],
+			["dunes_01", "chapter_end"]]:
+		var errors := DataLoader.new()
+		var tables := {}
+		for table: String in Dialogues.OWN_TABLES:
+			tables[table] = errors.load_table(table)
+		tables["dialogues"] = {"x": {"id": "x", "level_id": bad[0], "moment": bad[1],
+				"speaker": "storyteller"}}
+		assert_eq(Dialogues.new(errors, tables).scene(bad[0], bad[1]), [], str(bad))
+		assert_gt(errors.errors.size(), 0, str(bad))
+	assert_eq(Dialogues.BEFORE_LEVEL.back(), "before")
+	assert_eq(Dialogues.AFTER_WIN.front(), "after")

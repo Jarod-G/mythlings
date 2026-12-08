@@ -57,6 +57,7 @@ var _stars := Label.new()
 var _quests_locked := true
 var _rules: UnlockRules
 var _profile_button := Button.new()
+var _name_tap := Button.new()
 var _motion_toggle := CheckButton.new()
 var _skip_tutorial := Button.new()
 var _display_box := VBoxContainer.new()
@@ -76,7 +77,7 @@ func _ready() -> void:
 	_play_button.text = tr("ui.home.play")
 	_settings_button.text = tr("ui.home.settings")
 	_play_button.pressed.connect(func() -> void: play_requested.emit())
-	_settings_button.pressed.connect(_settings.show)
+	_settings_button.pressed.connect(open_settings)
 	_close_button.pressed.connect(close_settings)
 	_quests_button.pressed.connect(_on_menu.bind(_quests_button, quests_requested))
 	_build_settings()
@@ -232,6 +233,11 @@ func get_profile_button() -> Button:
 	return _profile_button
 
 
+## The flat button over the player's name in the top bar.
+func get_name_tap() -> Button:
+	return _name_tap
+
+
 ## Shows "Passer le tutoriel" while a tutorial is still running.
 func set_tutorial_skippable(shown: bool) -> void:
 	_skip_tutorial.visible = shown
@@ -243,6 +249,10 @@ func get_skip_tutorial_button() -> Button:
 
 func is_settings_open() -> bool:
 	return _settings.visible
+
+
+func open_settings() -> void:
+	_settings.show()
 
 
 func close_settings() -> void:
@@ -279,6 +289,13 @@ func _build_top_bar() -> void:
 	_name.size_flags_horizontal = SIZE_EXPAND_FILL
 	_name.clip_text = true
 	line.add_child(_name)
+	# The name is the way into the profile (E10-65): a flat button over it.
+	_name_tap.flat = true
+	_name_tap.focus_mode = FOCUS_NONE
+	_name_tap.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_name_tap.tooltip_text = tr("ui.profile.title")
+	_name_tap.pressed.connect(func() -> void: profile_requested.emit())
+	_name.add_child(_name_tap)
 	line.add_child(_rank)
 	_xp.show_percentage = false
 	_xp.custom_minimum_size = Vector2(0, 8)

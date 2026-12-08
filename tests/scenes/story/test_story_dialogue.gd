@@ -56,15 +56,28 @@ func _fight(placement: PlacementScreen) -> void:
 	placement.team_confirmed.emit(team)
 
 
-func test_an_unwon_level_opens_with_its_lines() -> void:
-	await _start()
-	var lines := _dialogues.scene("dunes_01", "before")
-	assert_true(_panel().visible)
+## The lines of `moments` of a level, as one scene.
+func _scene(level_id: String, moments: Array[String]) -> Array:
+	var lines := []
+	for moment in moments:
+		lines.append_array(_dialogues.scene(level_id, moment))
+	return lines
+
+
+func _read(lines: Array) -> void:
 	for line: Dictionary in lines:
 		assert_eq(_panel().get_speaker_text(), tr(line["speaker_key"]))
 		assert_eq(_panel().get_line_text(), tr(line["text_key"]))
 		_panel().get_next_button().pressed.emit()
 	assert_false(_panel().visible)
+
+
+func test_an_unwon_level_opens_with_its_lines() -> void:
+	await _start()
+	var lines := _scene("dunes_01", Dialogues.BEFORE_LEVEL)
+	assert_eq(lines[0]["text_key"], "dialogue.dunes_01_chapter_intro_1.text", "the chapter opens first")
+	assert_true(_panel().visible)
+	_read(lines)
 
 
 func test_the_lines_can_be_skipped_by_button_or_back() -> void:
@@ -131,6 +144,9 @@ func test_a_level_with_a_story_to_read_shows_a_scroll() -> void:
 	assert_true(map.get_cell("dunes_01").story, "unread: the scroll")
 	fresh.mark_seen("dunes_01", "before")
 	map.show_state(_state)
+	assert_true(map.get_cell("dunes_01").story, "the chapter intro is still to read")
+	fresh.mark_seen("dunes_01", "chapter_intro")
+	map.show_state(_state)
 	assert_false(map.get_cell("dunes_01").story)
 	assert_false(map.get_cell("dunes_02").story, "no lines, no scroll")
 
@@ -152,3 +168,26 @@ func test_a_won_level_never_wears_a_scroll_even_with_nothing_read() -> void:
 	map.story_seen = StorySeen.new()
 	map.show_state(_state)
 	assert_false(map.get_cell("dunes_01").story, "its scenes can no longer play")
+
+
+## E12-9 part 2: a guardian level opens with its Titan and its first win closes the chapter.
+func test_the_titan_level_frames_the_chapter() -> void:
+	var stars := {}
+	for i in range(1, 20):
+		stars["dunes_%02d" % i] = 3
+	var placement := await _start(stars)
+	_panel().skip()
+	_main.show_level_placement("dunes_20")
+	var before := _scene("dunes_20", Dialogues.BEFORE_LEVEL)
+	assert_eq(before[0]["text_key"], "dialogue.dunes_20_titan_intro_1.text")
+	_read(before)
+	_fight(placement)
+	if _state.get_level_stars("dunes_20") == 0:
+		pending("team too weak for dunes_20")
+		return
+	_main.show_home()
+	var after := _scene("dunes_20", Dialogues.AFTER_WIN)
+	assert_eq(after[after.size() - 1]["text_key"], "dialogue.dunes_20_chapter_end_1.text")
+	_read(after)
+	_main.show_level_placement("dunes_20")
+	assert_false(_panel().visible, "each moment once")

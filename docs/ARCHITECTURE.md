@@ -101,7 +101,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `mode_unlocks.csv` | Storyteller Rank and campaign chapter needed by each mode. |
 | `catchup_wind.csv` | Wind of the Ancients multipliers by rank gap. |
 | `affixes.csv`, `boss_phases.csv` | The Mist affixes and the Titan phase thresholds and bonuses. |
-| `dialogues.csv` | Which lines play before or after which level, and who speaks. |
+| `dialogues.csv` | Which lines play at which moment of which level (before, after, chapter intro, Titan intro, chapter end), and who speaks. |
 | `titans.csv` | The Titans in rotation order and their level. |
 | `titan_tiers.csv`, `titan_ranks.csv` | Damage reward tiers and rank rewards of the Titan. |
 | `echo_bosses.csv` | The Daily Echo bosses in rotation order: level, essences per attempt. |
@@ -125,6 +125,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/expeditions/expedition_popup` | "Welcome back" panel: the expedition gains and the collect button. |
 | `scenes/grimoire/grimoire_screen` | Grimoire tab: every monster in a grid (silhouettes if not owned, the "!" of upgradable monsters from `TeamInsight`); `monster_sheet` is one monster: header (arrows, recap) and the tabs stats (with the upgrades), skills, story. |
 | `scenes/team/team_screen` | Team tab: the 2x3 grid (tap = bench, hold then tap = move or swap, or a drag), team power and synergies, then sortable monster cards with an upgrade "!"; a card opens `team_panel` (stats, equip, sheet). `drag_preview` follows the finger. `team_picks` builds the array for `PlayerState.set_team`. |
+| `scenes/monster/progression_show` | `ProgressionShow`: overlay of the forge (anvil, three hammer hits, result card) and star / max awakening shows; created by `ProgressionPanel.progression_show()`, tap to skip, instant under reduce motion. |
 | `scenes/monster/monster_screen` | Progression of an owned monster (level, awakening), embedded in the sheet's stats tab; `relic_panel` and `talent_panel` open over it. All three extend `progression_panel`; every action is a `PlayerState` call. |
 | `scenes/campaign/campaign_screen` | Campaign map, opened by "Play": regions, `level_path` of `level_cell` nodes (stars, locks) over the region ground, `level_panel` (captures, sweep, auto, fight), `auto_farm` (the auto mode: runs, summed gains, stop reasons; `main.gd` loops). Fights go through `Campaign`. |
 | `scenes/well/well_screen` | Well screen, opened from Événements: the 50 floors on one vertical path (`well_step`), Guardian rewards; the current floor goes to placement and `Well.fight`. |
@@ -138,7 +139,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/story/dialogue_panel` | Story lines over the screen, one at a time, skippable; `main` plays them around campaign levels. |
 | `scenes/book/book_screen` | The Storyteller's Book over any screen: chapter list and pages; opened from Home, the settings and the "?" `main` puts on its screens. |
 | `scenes/leaderboard/leaderboard_screen` | Top 100 and "my rank" per mode, from the Echo, Titan and Well screens; reads through `ScoreService`. |
-| `scenes/profile` | `profile_screen`: the Storyteller profile, from the avatar on Home; `name_popup`: the player name, from the profile and offered once after the first campaign win. |
+| `scenes/profile` | `profile_screen`: the Storyteller profile sheet (avatar card, stat tiles, team; gear to Réglages), from the name or the avatar on Home; `name_popup`: the player name, from the profile and offered once after the first campaign win. |
 | `scenes/events/events_screen` | The Événements tab: one big card per event of `events.csv` (Well, Echo, Titan open their screen, with boss art, attempts, badge and countdown); locked or future ones are "Bientôt" cards. |
 | `scenes/boss/boss_screen` | Echo and Titan screens (one at a time), opened from the Événements tab: `boss_card` shows the boss large on its stage with chips (weakness, affix, attempts, record) or its lock; starts an attempt through `Echo` or `Titan`. |
 | `scenes/market/market_screen` | The Marché tab: the shop currencies, then one card per shop of `shops.csv` ("Bientôt" until its screen exists; the shop stories fill `screen`). |

@@ -266,3 +266,16 @@ func test_no_bang_without_essences_to_pay() -> void:
 	assert_false(panel.has_tier_badge(1))
 	for id in panel.get_option_ids():
 		assert_false(panel.has_option_badge(id), id)
+
+
+## E10-68: the forge show tells the relic the core made.
+func test_forging_plays_the_forge_show_with_the_core_relic() -> void:
+	await _open()
+	var panel: RelicPanel = await _relics()
+	panel.get_stat_button("atk").pressed.emit()
+	panel.get_forge_button().long_pressed.emit()
+	var show := panel.progression_show()
+	assert_true(show.is_playing())
+	await wait_seconds(ProgressionShow.HITS * ProgressionShow.HIT_SECONDS + 0.5)
+	assert_eq(show.get_card_text(), "ATQ +5 %")
+	show.skip()

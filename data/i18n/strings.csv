@@ -56,7 +56,7 @@ book.placement.grid,"Placez %d monstres sur une grille de %d lignes et %d colonn
 book.placement.rows,La ligne avant reçoit les coups. Mettez-y les plus solides.
 book.placement.back,"Un monstre derrière est protégé tant qu'un allié se tient devant lui. Les Traqueurs le visent quand même."
 book.progression.title,Progression
-book.progression.level,"Un niveau coûte de l'or et de l'XP. Il ajoute %d %% de PV, d'ATQ et de DÉF."
+book.progression.level,"Un niveau coûte de l'or et des âmes. Il ajoute %d %% de PV, d'ATQ et de DÉF."
 book.progression.cap,"Niveau maximum : %d au départ, +%d par semaine, et jamais plus que votre rang de Conteur +%d."
 book.progression.stars,"L'éveil monte jusqu'à %d étoiles, pour +%d %% de PV, d'ATQ et de DÉF."
 book.progression.relics,"%d emplacements de reliques par monstre. En forger une coûte %d or."
@@ -196,6 +196,7 @@ link.sea_chariot.name,L'attelage des mers
 link.sea_chariot.lore,"Le cheval des mers portait les messages du fond. Un jour il vit ce qu'on avait fait d'elle, et ne repartit plus."
 link.solar_court.name,La cour du soleil
 link.solar_court.lore,"Le cobra veillait au front du soleil, le héron chantait son retour. À deux, ils se rappellent encore le matin."
+dialogue.dunes_01_chapter_intro_1.text,Chapitre 1 : les Dunes d'Ambre. Toute histoire commence par une page blanche.
 dialogue.dunes_01_before_1.text,"Les Dunes d'Ambre... Le sable est tiède, et mon Grimoire a encore toutes ses pages blanches."
 dialogue.dunes_01_before_2.text,"Tu écris ? Alors écris-moi ! Ma queue, en grand, avec les étincelles."
 dialogue.dunes_01_before_3.text,Promis. Montre-moi d'abord de quoi elle est capable.
@@ -207,12 +208,15 @@ dialogue.dunes_10_before_2.text,Un esprit des forêts dans le désert... La Brum
 dialogue.dunes_10_after_1.text,"Note-moi près d'une feuille. Comme ça, je saurai rentrer."
 dialogue.dunes_15_after_1.text,"Les rois m'oubliaient déjà quand ils dormaient. La Brume, elle, oublie tout le monde."
 dialogue.dunes_15_after_2.text,Pas tant qu'il reste quelqu'un pour raconter.
+dialogue.dunes_20_titan_intro_1.text,"Voici le gardien des Dunes : un Titan, un mythe que la Brume a presque effacé."
 dialogue.dunes_20_before_1.text,Le sol tremble. Quelque chose d'immense se souvient d'avoir été un feu de joie.
 dialogue.dunes_20_before_2.text,QUI... RACONTE... ENCORE ?
 dialogue.dunes_20_before_3.text,Moi ! Et j'ai toute la nuit.
 dialogue.dunes_20_after_1.text,Les veillées... Je m'en souviens. Il y avait des rires.
 dialogue.dunes_20_after_2.text,"Je les ai notés. Au chapitre suivant : la mer. Tu sais nager, Renard ?"
 dialogue.dunes_20_after_3.text,Pas du tout.
+dialogue.dunes_20_chapter_end_1.text,"Fin du chapitre 1. Un Titan se souvient, et la Brume recule d'un pas."
+dialogue.archipelago_01_chapter_intro_1.text,"Chapitre 2 : l'Archipel Profond. Ici, la Brume monte avec la marée."
 dialogue.archipelago_01_before_1.text,"L'Archipel Profond. Des vagues, des îles, et un renard qui refuse de se mouiller la queue."
 dialogue.archipelago_01_before_2.text,Les bateaux ne passent plus. Tu es venu pour une histoire ?
 dialogue.archipelago_01_before_3.text,Pour toutes celles que tu voudras me confier.
@@ -224,10 +228,13 @@ dialogue.archipelago_10_before_2.text,Et la troisième ?
 dialogue.archipelago_10_before_3.text,La troisième veut se battre. Nous votons souvent.
 dialogue.archipelago_15_after_1.text,"La Brume monte du fond. Elle ne fait pas de bruit, elle efface les noms."
 dialogue.archipelago_15_after_2.text,Alors je les écrirai plus gros.
+dialogue.archipelago_20_titan_intro_1.text,Sous ces eaux dort le Titan des Marées. Il a oublié jusqu'à son propre nom.
 dialogue.archipelago_20_before_1.text,"L'eau se retire d'un seul coup. Le Titan des Marées se lève, grand comme un récit de marin."
 dialogue.archipelago_20_before_2.text,"Il portait les barques jusqu'au port. Rappelle-lui, s'il te plaît."
 dialogue.archipelago_20_after_1.text,Il a souri avant de replonger. Tu l'as vu ?
 dialogue.archipelago_20_after_2.text,"Je l'ai même dessiné. Deux chapitres, et le Grimoire commence à peser."
+dialogue.archipelago_20_chapter_end_1.text,"Fin du chapitre 2. La mer chante de nouveau, et la Brume recule encore."
+dialogue.forest_01_chapter_intro_1.text,Chapitre 3 : la Forêt des Mille Lanternes. Les lumières s'y éteignent une à une.
 dialogue.forest_01_before_1.text,"Mille lanternes, et pas une allumée par une main. Tu les vois flotter ?"
 dialogue.forest_01_before_2.text,"Salue-moi bien bas, conteur. Mon eau est pleine de politesse."
 dialogue.forest_01_before_3.text,"Alors on se salue en combattant. C'est aussi un usage."
@@ -241,11 +248,13 @@ dialogue.forest_10_after_2.text,"Je le note à la page des gardiens. Il y a de l
 dialogue.forest_15_after_1.text,"Dans la brume, une voix chantait un nom : « Léthé ». Si doucement que j'ai failli répondre."
 dialogue.forest_15_after_2.text,"Léthé... Je ne connais pas ce conte. Je le note quand même, en bas de page."
 dialogue.forest_15_after_3.text,"Note-le au crayon. Les noms oubliés reviennent parfois chercher leur place."
+dialogue.forest_20_titan_intro_1.text,Le Titan de la forêt veille derrière les lanternes. Il a plus d'un visage.
 dialogue.forest_20_before_1.text,"Neuf lanternes s'allument d'un coup. Quelqu'un, derrière, sourit de toutes ses dents."
 dialogue.forest_20_before_2.text,Raconte-moi qui je suis. J'ai oublié lequel de mes visages était le bon.
 dialogue.forest_20_before_3.text,"Celui qui attend, je crois. Je commence."
 dialogue.forest_20_after_1.text,"Un renard... c'était donc ça. Merci, conteur."
 dialogue.forest_20_after_2.text,"Les lanternes restent allumées. Chapitre suivant : les forges. Prends des gants, Renard."
+dialogue.forest_20_chapter_end_1.text,"Fin du chapitre 3. Trois Titans se souviennent. La Brume, elle, n'a pas dit son dernier mot."
 dialogue.closing_1.text,"À vous de jouer, Conteur ! Les légendes ne s'écrivent pas toutes seules."
 dialogue.closing_2.text,Pour votre départ : {souls} +%d !
 dialogue.welcome_1.text,"Bienvenue ! Des créatures de légende rôdent dans ce monde, et vous allez les rassembler."
@@ -276,30 +285,39 @@ monster.storm_hare.description,Il bondit sur l'arrière-garde plus vite que le t
 monster.storm_hare.grimoire,"Il court entre deux éclairs pour que son nom ne retombe pas à terre. Le jour où il s'arrêtera, l'orage l'oubliera."
 monster.hollow_slime.name,Gelée Creuse
 monster.cinder_titan.name,Titan de Cendres
-notes.auto_mode,Le mode Auto rejoue un niveau gagné pour farmer sans toucher l'écran.
-notes.avatars,Choisissez comme avatar n'importe quel monstre capturé.
-notes.book,"Le Livre du Conteur explique le jeu page par page, depuis l'accueil."
-notes.boss_screens,Les écrans de l'Écho et du Titan présentent chaque boss en grand.
-notes.campaign_map,"La carte de la campagne serpente à travers chaque région, avec le niveau à jouer en vue."
-notes.capture_clarity,Les chances de capture et le Fil du Destin sont clairs avant chaque combat.
+notes.auto_mode,Mode Auto : rejouez un niveau gagné pour farmer sans toucher l'écran.
+notes.avatars,"Nouveau : choisissez n'importe quel monstre capturé comme avatar."
+notes.book,"Nouveau Livre du Conteur : retrouvez les règles du jeu page par page, depuis l'accueil."
+notes.boss_screens,"L'Écho et le Titan ont chacun leur écran, avec leur boss bien en vue."
+notes.campaign_map,La carte serpente à travers chaque région et garde votre prochain niveau en vue.
+notes.capture_clarity,"Avant chaque combat, vous voyez vos chances de capture et votre Fil du Destin."
 notes.capture_reveal,"Une nouvelle capture s'offre un petit moment : silhouette, éclat, cri et nom du monstre."
-notes.chapter3_dialogues,"Nouvelles paroles dans la Forêt des Mille Lanternes : la Jorōgumo et la Yuki-onna parlent de la Brume et d'un nom oublié."
-notes.composition,"La composition avant le combat : glissez les monstres, touchez-en un pour ses ordres, et le bouton Auto range l'équipe."
-notes.currency_icons,"Les coûts et les gains montrent l'icône de la ressource au lieu de son nom."
-notes.element_chart,"Les forces et faiblesses des éléments se lisent sur deux triangles, dans le Livre et la page des monstres."
+notes.chapter3_dialogues,"Dans la Forêt des Mille Lanternes, la Jorōgumo et la Yuki-onna parlent de la Brume et d'un nom oublié."
+notes.composition,"Avant le combat, glissez les monstres et touchez-en un pour ses ordres. Le bouton Auto range l'équipe."
+notes.currency_icons,Les coûts et les gains montrent l'icône de la ressource au lieu de son nom.
+notes.element_chart,"Deux triangles montrent quel élément bat lequel, dans le Livre et sur la page des monstres."
 notes.element_style,Chaque élément a son décor dans le Grimoire et sur la page des monstres.
-notes.home_play,"Accueil : le bouton Jouer ne passe plus sous le coffre, et le niveau suivant reste lisible même avec un long nom de région."
-notes.intro_video,Une introduction animée raconte le début de l'histoire. Revoyez-la dans le Livre du Conteur.
-notes.team_auto,Le bouton Auto de l'écran Équipe place vos cinq monstres les plus puissants.
-notes.lineup,"Équipe : touchez un monstre placé pour le retirer, maintenez-le pour le déplacer."
-notes.monster_sheet,"La page d'un monstre montre ses statistiques, ses compétences et son histoire, et permet de l'améliorer sur place."
-notes.new_home,Un nouvel accueil : une forêt au crépuscule où votre équipe affronte sans relâche des monstres sauvages.
-notes.region_3,"La Forêt des Mille Lanternes ouvre la région 3, avec six nouveaux yōkai à capturer."
+notes.home_play,"Sur l'Accueil, le bouton Jouer ne passe plus sous le coffre, même avec un long nom de région."
+notes.intro_video,Une courte vidéo raconte le début de l'histoire. Vous pouvez la revoir à tout moment dans le Livre du Conteur.
+notes.level_costs,Monter un monstre coûte plus d'âmes et un peu moins d'or : les deux comptent pour progresser.
+notes.max_outline,"Un monstre éveillé au maximum porte désormais un contour doré dans le Grimoire et sur sa fiche."
+notes.lineup,"Touchez un monstre placé pour le retirer, maintenez-le pour le déplacer."
+notes.monster_sheet,"La page d'un monstre montre ses statistiques, ses compétences et son histoire. Vous pouvez l'améliorer sur place."
+notes.new_home,"Nouvel accueil : votre équipe affronte sans relâche des monstres sauvages, dans une forêt au crépuscule."
+notes.profile_card,"Touchez votre nom sur l'Accueil : grand avatar à changer, XP en chiffres et records en tuiles."
+notes.region_3,"La Forêt des Mille Lanternes vous attend, avec six nouveaux yōkai à capturer."
 notes.result_buttons,Les boutons secondaires de l'écran de résultat sont plus discrets.
 notes.settings_account,"Réglages : choisissez la vitesse de départ des combats, et copiez votre identifiant de joueur en un geste."
-notes.souls_level_up,Les montées de niveau des monstres se paient désormais en âmes.
-notes.swipe_tabs,Glissez le doigt à gauche ou à droite pour passer d'un écran de la barre du bas à l'autre.
-notes.upgrade_badges,Un « ! » marque aussi dans le Grimoire les monstres que vous pouvez améliorer.
+notes.sheet_no_bar,"La barre d'âmes disparaît de la fiche : seul le coût du niveau reste, en vert ou en rouge."
+notes.souls_level_up,"Pour monter un monstre de niveau, vous dépensez maintenant des âmes."
+notes.story_chapters,"Le Conteur ouvre chaque chapitre, présente son Titan et referme le chapitre après votre victoire."
+notes.swipe_tabs,Glissez le doigt à gauche ou à droite pour changer d'écran dans la barre du bas.
+notes.forge_show,"Forger une relique et éveiller un monstre se célèbrent : enclume, marteau, étoile gagnée, et une fête pour l'éveil maximal."
+notes.team_lesson,"Quand votre équipe compte cinq monstres, le Conteur vous explique les lignes, les éléments et les lignées."
+notes.progression_lessons,"Le Conteur vous explique l'éveil et les reliques la première fois que vous pouvez les utiliser."
+notes.team_auto,Le bouton Auto de l'écran Équipe place vos cinq monstres les plus puissants.
+notes.leaderboard_lesson,"La première fois que vous ouvrez un classement, le Conteur vous explique à quoi il sert."
+notes.upgrade_badges,Un « ! » marque les monstres que vous pouvez améliorer.
 notes.welcome,"Bienvenue, Conteur ! Capturez des créatures de légende et formez une équipe de cinq : les combats se jouent tout seuls."
 quest.flawless.name,Gagnez 2 combats sans aucun KO
 quest.ultimates.name,Lancez 10 ultimes
@@ -512,6 +530,7 @@ ui.letter.month.9,septembre
 ui.letter.month.10,octobre
 ui.letter.month.11,novembre
 ui.letter.month.12,décembre
+ui.letter.see,Voir
 ui.letter.title,Nouveautés
 ui.market.soon,Bientôt
 ui.mode.campaign,Campagne
@@ -597,14 +616,18 @@ ui.order.asap.detail,"Ultime : dès que possible."
 ui.order.boss_below_50.detail,"Ultime : quand le boss passe sous %d %% de PV."
 ui.order.ally_below_30.detail,"Ultime : quand un allié passe sous %d %% de PV."
 ui.profile.avatar_locked,Capturez %s pour l'obtenir.
-ui.profile.monsters,Monstres : %d / %d
+ui.profile.change_avatar,Choisir un avatar
 ui.profile.no_team,Aucune équipe enregistrée.
-ui.profile.stars,Étoiles de campagne : %d / %d
 ui.profile.team,Équipe
+ui.profile.tile_days,Jours de jeu
+ui.profile.tile_monsters,Monstres
+ui.profile.tile_stars,Étoiles de campagne
+ui.profile.tile_titan,"Titan, record de la semaine"
+ui.profile.tile_well,Meilleur étage du Puits
 ui.profile.title,Profil
 ui.profile.updated_hours,Mis à jour il y a %d h
 ui.profile.updated_now,Mis à jour à l'instant
-ui.profile.well,Meilleur étage du Puits : %d
+ui.profile.xp,XP %d / %d
 ui.result.replay,Revoir
 ui.result.home,Accueil
 ui.result.back,Retour
@@ -666,6 +689,10 @@ ui.shop.price,{scales} %d
 ui.shop.refused,Achat impossible.
 ui.shop.stamp,Épuisé
 ui.shop.stock,%d/%d
+ui.show.awaken_gain,"PV, ATQ et DÉF +%s %%"
+ui.show.awaken_max,Éveil maximal !
+ui.show.ok,Super !
+ui.show.relic_bonus,%s +%s %%
 ui.skill.attack,Attaque
 ui.skill.attack.about,Le coup de base. Chaque attaque donne de l'énergie.
 ui.skill.effect.damage,Dégâts %s %%
@@ -717,30 +744,40 @@ ui.team.sort.element,Élément
 ui.team.sort.level,Niveau
 ui.team.sort.power,Puissance
 ui.team.sort.role,Rôle
+ui.tutorial.awakening,"Vous gagnez des fragments à chaque combat. Avec assez de fragments d'un monstre, vous l'éveillez : une étoile de plus, et il devient plus fort."
 ui.tutorial.chest,"Votre coffre se remplit tout seul, même quand vous êtes parti. Touchez-le pour récupérer."
 ui.tutorial.echo,"Écho du jour : frappez fort avant la fin du temps. Essais limités chaque jour."
 ui.tutorial.fight,Le combat se joue tout seul : regardez vos monstres agir.
 ui.tutorial.grimoire,Votre Grimoire consigne chaque monstre. Touchez-en un pour lire sa page.
 ui.tutorial.home,"Touchez « Jouer » pour partir à l'aventure."
 ui.tutorial.level,"Premier niveau ! Ses créatures peuvent se capturer. Touchez-le, puis « Combattre »."
+ui.tutorial.leaderboard,"Le classement compare votre meilleur score à celui des autres Conteurs."
 ui.tutorial.levelup_button,"Niveau +1 coûte de l'or et des Âmes, gagnées en combat. Maintenez le bouton."
 ui.tutorial.levelup_card,Ce monstre peut monter de niveau : touchez-le.
 ui.tutorial.levelup_home,"Cette pastille {alert} signale un monstre qui peut progresser. Touchez la même en bas, sur le Grimoire."
 ui.tutorial.name.echo,L'Écho du jour
+ui.tutorial.name.first_awakening,L'éveil
 ui.tutorial.name.first_chest,Le coffre
 ui.tutorial.name.first_levelup,Monter de niveau
 ui.tutorial.name.first_quests,Les quêtes
+ui.tutorial.name.first_relic,Les reliques
 ui.tutorial.name.first_session,Premiers pas
 ui.tutorial.name.grimoire,Le Grimoire
+ui.tutorial.name.team_rows,Composer l'équipe
+ui.tutorial.name.leaderboard,Le classement
 ui.tutorial.name.titan,Le Titan
 ui.tutorial.name.well,Le Puits
 ui.tutorial.next,Suivant
 ui.tutorial.ok,Compris
 ui.tutorial.placement,"Placez vos monstres : devant ils encaissent, derrière ils sont protégés."
 ui.tutorial.quests,"Les quêtes du jour rapportent de quoi progresser. Touchez celle qui est prête."
+ui.tutorial.relic,"Une relique donne un bonus à votre monstre. Chaque monstre a deux emplacements, et vous choisissez la caractéristique à forger."
 ui.tutorial.replays,Revoir les tutoriels
 ui.tutorial.result,Vos gains ! Un monstre capturé rejoint votre Grimoire.
 ui.tutorial.team,Ouvrez « Équipe » pour choisir qui combat.
+ui.tutorial.team_elements,"Chaque élément bat un autre et plie devant un autre : les deux triangles sont dans le Livre du Conteur."
+ui.tutorial.team_lineages,"Réunis 2 ou 4 monstres d'une même lignée pour un bonus. Certains voisins de la grille partagent un lien secret."
+ui.tutorial.team_rows,"Devant, les monstres encaissent. Derrière, ils frappent de loin ou soignent. Les rôles se complètent."
 ui.tutorial.titan,"Titan de la semaine : un colosse à entamer, vos meilleurs dégâts comptent."
 ui.tutorial.well,Puits de l'Oubli : chaque étage est une énigme de placement.
 ui.update.allow,Autoriser

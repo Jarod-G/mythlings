@@ -13,6 +13,7 @@ var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system()
 var quiet := false
 
 var _definition: MonsterDef
+var _show: ProgressionShow
 var _state: PlayerState
 
 @onready var _name: Label = %Name
@@ -63,6 +64,14 @@ func _hold_to_confirm(button: LongPressButton, action: Callable) -> void:
 
 
 ## After a core action that returned `errors`.
+## The shows of forging and awakening (E10-68), created on first use over the whole screen.
+func progression_show() -> ProgressionShow:
+	if _show == null:
+		_show = ProgressionShow.new()
+		add_child(_show)
+	return _show
+
+
 func _apply(errors: PackedStringArray) -> void:
 	if errors.is_empty():
 		_message.text = tr("ui.monster.done")
