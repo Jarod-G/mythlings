@@ -21,7 +21,7 @@ func _ready() -> void:
 	_copy.custom_minimum_size = Vector2(0, 48)
 	_copy.pressed.connect(func() -> void:
 		DisplayServer.clipboard_set(_id)
-		_copy.text = tr("ui.settings.copied"))
+		Toast.show_on(Toast.host_of(self), tr("ui.toast.id_copied")))
 	add_child(_copy)
 	refresh()
 

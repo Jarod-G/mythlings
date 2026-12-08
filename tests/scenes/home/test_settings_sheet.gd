@@ -116,4 +116,7 @@ func test_the_player_id_shows_short_and_copies_whole() -> void:
 	assert_true(row.visible)
 	assert_eq(row.get_text(), "Identifiant : A1B2C3D4")
 	row.get_copy_button().pressed.emit()
-	assert_eq(row.get_copy_button().text, "Copié !")
+	assert_eq(row.get_copy_button().text, tr("ui.settings.copy_id"), "the button stays")
+	var toasts := get_tree().get_nodes_in_group(Toast.GROUP)
+	assert_eq(toasts.size(), 1)
+	assert_eq((toasts[0] as Toast).get_text(), tr("ui.toast.id_copied"))
