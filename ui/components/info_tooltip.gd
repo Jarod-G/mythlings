@@ -4,6 +4,8 @@ extends ColorRect
 ## a tap anywhere, Esc or Android back (the owner calls `close_open`). Only one is open at a time.
 
 const MARGIN := 16
+## Every action button has this width, so that a row of them lines up.
+const ACTION_WIDTH := 132.0
 
 static var _open: InfoTooltip
 
@@ -80,7 +82,8 @@ func _gui_input(event: InputEvent) -> void:
 func add_action(text: String, action: Callable) -> Button:
 	var button := Button.new()
 	button.text = text
-	button.custom_minimum_size = Vector2(0, 48)
+	button.custom_minimum_size = Vector2(ACTION_WIDTH, 48)
+	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	button.pressed.connect(func() -> void:
 		close_open()
 		action.call())

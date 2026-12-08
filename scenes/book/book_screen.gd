@@ -140,9 +140,16 @@ func set_tutorials(ids: PackedStringArray) -> void:
 func set_stories(scenes: Array[Dictionary]) -> void:
 	for child in _stories.get_children():
 		child.queue_free()
+	var chapter := 0
 	for scene: Dictionary in scenes:
+		if scene["chapter"] != chapter:
+			chapter = scene["chapter"]
+			var header := SectionHeader.new()
+			header.set_title(tr("ui.book.story_chapter") % [chapter,
+					tr("region.%s.name" % scene["region"])])
+			_stories.add_child(header)
 		var button := Button.new()
-		button.text = tr("ui.book.story_after" if scene["after"] else "ui.book.story_before") 				% [tr("region.%s.short" % scene["region"]), scene["number"]]
+		button.text = story_title(scene)
 		button.custom_minimum_size = BUTTON_SIZE
 		button.theme_type_variation = &"CardButton"
 		button.mouse_filter = MOUSE_FILTER_PASS
@@ -150,6 +157,15 @@ func set_stories(scenes: Array[Dictionary]) -> void:
 		button.pressed.connect(func() -> void: story_requested.emit(lines))
 		_stories.add_child(button)
 	_story_button.visible = not scenes.is_empty()
+
+
+## A scene named by its first moment: a chapter or Titan moment by its kind, a level scene by its
+## own title.
+func story_title(scene: Dictionary) -> String:
+	var moment: String = scene["moment"]
+	if moment in ["before", "after"]:
+		return tr("dialogue.%s_%s.title" % [scene["level_id"], moment])
+	return tr("ui.book.story_%s" % moment)
 
 
 ## The list of story scenes read, one tap to read one again.
@@ -167,7 +183,13 @@ func get_story_button() -> Button:
 ## The buttons of the scenes read, in order.
 func get_story_entries() -> Array[Node]:
 	return _stories.get_children().filter(func(child: Node) -> bool:
-			return not child.is_queued_for_deletion())
+			return child is Button and not child.is_queued_for_deletion())
+
+
+## The chapter headers of the list, in order.
+func get_story_headers() -> Array[Node]:
+	return _stories.get_children().filter(func(child: Node) -> bool:
+			return child is SectionHeader and not child.is_queued_for_deletion())
 
 
 ## The list of tutorials, one tap to see one again.

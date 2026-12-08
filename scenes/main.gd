@@ -1098,6 +1098,7 @@ func _on_avatar_chosen(index: int) -> void:
 
 func _on_renamed() -> void:
 	_show_identity()
+	Toast.show_on(self, tr("ui.toast.name_saved"))
 	_send_name()
 
 

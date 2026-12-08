@@ -30,6 +30,8 @@ signal collect_requested
 const CURRENCIES: Array[String] = ["gold", "scales", "mist_shards"]
 ## Where each top-bar currency is earned: the campaign, the daily quests, the Événements tab.
 const EARN_PLACES := {"gold": "campaign", "scales": "quests", "mist_shards": "events"}
+const PLUS_SIZE := Vector2(28, 28)
+const PLUS_GAP := 8.0
 ## Dims the scene behind the title and under the Play button.
 const BAND_COLOR := Color(0, 0, 0, 0.45)
 const TOP_BAND := 112.0
@@ -332,13 +334,36 @@ func _build_top_bar() -> void:
 		plus.text = "+"
 		plus.focus_mode = FOCUS_NONE
 		plus.tooltip_text = tr("ui.home.earn")
-		plus.custom_minimum_size = Vector2(28, 28)
+		plus.custom_minimum_size = PLUS_SIZE
 		plus.theme_type_variation = &"PrimaryButton"
-		plus.set_anchors_and_offsets_preset(PRESET_CENTER_RIGHT, PRESET_MODE_MINSIZE, 6)
+		# The theme's button margins would grow it past PLUS_SIZE.
+		for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
+			plus.add_theme_stylebox_override(state, _plus_box(state in [&"pressed", &"hover_pressed"]))
+		plus.add_theme_stylebox_override(&"focus", StyleBoxEmpty.new())
+		# Same size on every pill, centred on its height, a fixed gap from the right end.
+		plus.anchor_left = 1.0
+		plus.anchor_right = 1.0
+		plus.anchor_top = 0.5
+		plus.anchor_bottom = 0.5
+		plus.offset_left = -PLUS_SIZE.x - PLUS_GAP
+		plus.offset_right = -PLUS_GAP
+		plus.offset_top = -PLUS_SIZE.y / 2.0
+		plus.offset_bottom = PLUS_SIZE.y / 2.0
 		plus.pressed.connect(func() -> void: earn_requested.emit(currency))
 		# On the full-chip button: a container would stretch it.
 		info.add_child(plus)
 		chip.set_meta(&"plus", plus)
+
+
+## The compact fill of a pill's "+": no content margin, so that it keeps PLUS_SIZE.
+static func _plus_box(pressed: bool) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = UiPalette.PRIMARY.darkened(0.15) if pressed else UiPalette.PRIMARY
+	box.border_color = UiPalette.PRIMARY_EDGE
+	box.set_border_width_all(2)
+	box.set_corner_radius_all(6)
+	box.set_content_margin_all(0)
+	return box
 
 
 ## Round buttons stacked under the top bar, quests on the left edge and settings on the right one,
