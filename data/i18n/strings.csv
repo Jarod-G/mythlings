@@ -307,6 +307,7 @@ notes.new_home,"Nouvel accueil : votre équipe affronte sans relâche des monstr
 notes.profile_card,"Touchez votre nom sur l'Accueil : grand avatar à changer, XP en chiffres et records en tuiles."
 notes.region_3,"La Forêt des Mille Lanternes vous attend, avec six nouveaux yōkai à capturer."
 notes.result_buttons,Les boutons secondaires de l'écran de résultat sont plus discrets.
+notes.settings_account,"Réglages : choisissez la vitesse de départ des combats, et copiez votre identifiant de joueur en un geste."
 notes.sheet_no_bar,"La barre d'âmes disparaît de la fiche : seul le coût du niveau reste, en vert ou en rouge."
 notes.souls_level_up,"Pour monter un monstre de niveau, vous dépensez maintenant des âmes."
 notes.story_chapters,"Le Conteur ouvre chaque chapitre, présente son Titan et referme le chapitre après votre victoire."
@@ -651,13 +652,17 @@ ui.reward.tier,Palier
 ui.save.failed,Sauvegarde impossible : vérifiez l'espace libre.
 ui.save.newer_version,"Cette sauvegarde vient d'une version plus récente. Mettez le jeu à jour."
 ui.score.outdated,Mettez le jeu à jour pour envoyer vos scores.
+ui.settings.copied,Copié !
+ui.settings.copy_id,Copier
 ui.settings.credits,Crédits
-ui.settings.credits_text,"Polices : Alagard (Hewett Tsoi), Nunito et Pixelify Sans (licence OFL).
+ui.settings.credits_text,"Polices : Alagard (Hewett Tsoi) ; Nunito et Pixelify Sans (licence OFL).
 Interface et sons : Kenney (CC0).
 Musique de combat : Juhani Junkala (CC0).
 Musique et voix : générées avec ElevenLabs.
 Sprites des monstres : PixelLab.
 Jeu créé par Mistling Studio."
+ui.settings.fight_speed,Vitesse des combats au départ
+ui.settings.player_id,Identifiant : %s
 ui.settings.prologue,Revoir le prologue
 ui.settings.reduce_motion,Réduire les animations
 ui.settings.section_account,Compte
