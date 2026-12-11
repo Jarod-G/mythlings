@@ -277,7 +277,7 @@ func get_synergies_text() -> String:
 
 
 func has_upgrade_badge(monster_id: String) -> bool:
-	return _rows[monster_id].get_meta(&"badge").visible
+	return (_rows[monster_id] as MonsterCard).has_alert()
 
 
 ## Adds `monster_id` to the team, or sends it to the bench.
@@ -528,84 +528,28 @@ func _rank(id: String) -> Array:
 	return [-level, id]
 
 
-## A card: sprite, level and stars, element and role, power and where the monster is.
+## A card: the shared `MonsterCard` with the role, the power and where the monster is.
 func _make_card(id: String) -> Button:
 	var definition := _catalog.get_def(id)
-	var owned := _state.get_monster(id)
-	var card := Button.new()
+	var card := MonsterCard.new()
 	card.theme_type_variation = &"CardButton"
 	card.toggle_mode = true
 	card.custom_minimum_size = CARD_SIZE
 	card.size_flags_horizontal = SIZE_EXPAND_FILL
 	card.tooltip_text = tr("monster.%s.name" % id)
-	# Lets a finger drag scroll the list.
-	card.mouse_filter = Control.MOUSE_FILTER_PASS
-	var box := VBoxContainer.new()
-	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.add_theme_constant_override("separation", 0)
-	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.set_anchors_preset(Control.PRESET_FULL_RECT)
-	card.add_child(box)
-	var portrait := MonsterPortrait.new()
-	portrait.show_monster(id, definition.element, true)
-	box.add_child(portrait)
-	var traits := HBoxContainer.new()
-	traits.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	traits.alignment = BoxContainer.ALIGNMENT_CENTER
-	var element := ElementBadge.new()
-	element.element_id = definition.element
-	element.custom_minimum_size = Vector2(16, 16)
-	element.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	traits.add_child(element)
+	card.show_monster(id, definition.element, definition.rarity, _state.get_monster(id))
 	var role := TextureRect.new()
 	role.texture = UiIcons.texture("role_%s" % definition.role)
 	role.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-	role.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	traits.add_child(role)
-	box.add_child(traits)
-	_add_level(box, owned)
-	card.set_meta(&"power", _small(box, NumberFormat.compact(_powers[id])))
-	card.set_meta(&"status", _small(box, ""))
+	card.add_row(role)
+	card.set_meta(&"power", card.add_line(NumberFormat.compact(_powers[id])))
+	card.set_meta(&"status", card.add_line())
 	card.set_meta(&"id", id)
 	card.pressed.connect(open_panel.bind(id))
 	card.button_down.connect(func() -> void: _pressed_at = Time.get_ticks_msec())
 	card.set_drag_forwarding(_get_card_drag.bind(id), _can_drop_on_bench, _drop_on_bench)
-	var badge := Badge.new()
-	card.add_child(badge)
-	badge.show_alert()
-	badge.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	badge.offset_left = -24.0
-	badge.offset_right = 0.0
-	badge.visible = _insight.is_upgradable(_state, id, cap_source.call())
-	card.set_meta(&"badge", badge)
+	card.set_alert(_insight.is_upgradable(_state, id, cap_source.call()))
 	return card
-
-
-## "Niv. n", then a star and the number of awakening stars, if any.
-func _add_level(box: Container, owned: Dictionary) -> void:
-	var line := HBoxContainer.new()
-	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	line.alignment = BoxContainer.ALIGNMENT_CENTER
-	line.add_theme_constant_override("separation", 2)
-	box.add_child(line)
-	_small(line, tr("ui.team.level") % owned["level"])
-	if owned["stars"] == 0:
-		return
-	var star := TextureRect.new()
-	star.texture = UiIcons.texture("currency_awakening_shards")
-	star.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-	star.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	line.add_child(star)
-	_small(line, str(owned["stars"]))
-
-
-func _small(box: Container, text: String) -> Label:
-	var label := Label.new()
-	label.text = text
-	label.theme_type_variation = &"SmallLabel"
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(label)
-	return label
 
 
 ## Elements covered, lineage bonuses and hidden links of the team.
