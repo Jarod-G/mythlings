@@ -81,6 +81,8 @@ var _prologue_button := Button.new()
 var _book_button := Button.new()
 var _backdrop := HomeBackdrop.new()
 var _chest := AfkChest.new()
+var _season := ""
+var _winter: WinterDecor  # null outside Christmas
 
 
 func _ready() -> void:
@@ -219,6 +221,27 @@ func get_name_text() -> String:
 ## The saved team, fighting behind the screen.
 func show_team(monster_ids: PackedStringArray) -> void:
 	_backdrop.set_team(monster_ids)
+	if _winter:
+		_winter.dress(_backdrop)
+
+
+## The theme of the running season ("" for none, `Season.active`).
+func set_season(id: String) -> void:
+	if id == _season:
+		return
+	_season = id
+	if _winter:
+		_winter.remove()
+		_winter = null
+	if id == "christmas":
+		_winter = WinterDecor.new()
+		_winter.put(self, _backdrop, _chest, _play_button)
+		_winter.dress(_backdrop)
+		_winter.set_still(Motion.is_reduced())
+
+
+func get_winter() -> WinterDecor:
+	return _winter
 
 
 ## The AFK gains waiting (`Expeditions.pending`).
@@ -535,7 +558,9 @@ func _build_motion_toggle() -> void:
 	AudioToggles.neutral(_motion_toggle)
 	_motion_toggle.toggled.connect(func(on: bool) -> void:
 		Motion.set_reduced(on, get_tree())
-		_backdrop.set_reduce_motion(on))
+		_backdrop.set_reduce_motion(on)
+		if _winter:
+			_winter.set_still(on))
 	_display_box.add_child(_motion_toggle)
 	_display_box.add_child(_speed_row)
 	_skip_tutorial.text = tr("ui.settings.skip_tutorial")
