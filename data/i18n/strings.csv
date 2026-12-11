@@ -334,6 +334,7 @@ notes.element_chart,"Deux triangles montrent quel élément bat lequel, dans le 
 notes.element_style,Chaque élément a son décor dans le Grimoire et sur la page des monstres.
 notes.forges_home,"Dans les Forges de Granit, l'Accueil prend leurs couleurs : roche sombre, braises et ciel rouge."
 notes.granite_forges,"Nouvelle région : les Forges de Granit, avec six créatures nordiques à capturer, dont une légendaire."
+notes.inline_relics,"La fiche d'un monstre montre directement ses emplacements de reliques et ses paliers de talents."
 notes.sheet_header,"La fiche d'un monstre s'ouvre sur une carte à la couleur de sa rareté, avec ses étoiles d'éveil."
 notes.region_names,"Les noms des régions ne sont plus coupés sur la carte ni sur le bouton Jouer."
 notes.story_cards,"L'onglet Histoire d'un monstre est rangé en cartes que vous ouvrez d'un toucher."
@@ -613,6 +614,8 @@ ui.monster.done,C'est fait !
 ui.monster.back,Retour
 ui.monster.relics,Reliques
 ui.monster.talents,Talents
+ui.monster.talent_open,Choisir
+ui.monster.talent_locked,Niv. %d
 ui.monster.stat_hp,PV
 ui.monster.stat_atk,ATQ
 ui.monster.stat_def,DÉF

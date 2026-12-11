@@ -177,7 +177,7 @@ func test_targets_are_big_and_above_the_navigation_bar() -> void:
 	var screen := Rect2(_main.global_position, Vector2(360, 640))
 	var nav: Rect2 = _main.get_nav_bar().get_global_rect()
 	for button: Button in [_screen.get_level_button(), _screen.get_awaken_button(),
-			_screen.get_relics_button(), _screen.get_talents_button()]:
+			_screen.get_relic_slot(1), _screen.get_talent_node(3)]:
 		var rect := button.get_global_rect()
 		assert_gte(rect.size.x, 48.0, button.text)
 		assert_gte(rect.size.y, 48.0, button.text)
@@ -195,13 +195,24 @@ func test_the_awakening_card_names_the_next_gain() -> void:
 	assert_string_ends_with(_screen.get_next_star_text(), " %")
 
 
+## E10-67: relics and talents show inline, and a tap opens on that slot or tier.
+func test_relic_slots_and_talent_tiers_are_inline() -> void:
+	await _open()
+	assert_eq(_screen.get_relic_slot(0).text, "+")
+	assert_string_starts_with(_screen.get_talent_node(3).text, "Niv. ")
+	_screen.get_talent_node(2).pressed.emit()
+	assert_eq(_screen.get_talent_panel().get_tier(), 2)
+	_screen.go_back()
+	assert_false(_screen.has_open_panel())
+
+
 ## Under the stats (E10-31), the actions scroll with them.
 func test_every_upgrade_action_is_reached_by_scrolling() -> void:
 	await _open()
 	var scroll: ScrollContainer = _grimoire.get_sheet().get_scroll()
 	var nav: Rect2 = _main.get_nav_bar().get_global_rect()
 	assert_lte(scroll.get_global_rect().end.y, nav.position.y)
-	for button: Button in [_screen.get_relics_button(), _screen.get_talents_button(),
+	for button: Button in [_screen.get_relic_slot(0), _screen.get_talent_node(1),
 			_screen.get_level_button(), _screen.get_awaken_button()]:
 		scroll.ensure_control_visible(button)
 		await wait_process_frames(2)

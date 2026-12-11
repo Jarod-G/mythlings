@@ -26,6 +26,10 @@ var _level_text := ""
 var _stars_text := ""
 var _repeat := Timer.new()
 var _embedded := false
+## Embedded only: the relic slots and talent tiers shown inline, with the "!" of each tier.
+var _relic_slots: Array[Button] = []
+var _talent_nodes: Array[Button] = []
+var _talent_badges: Array[Badge] = []
 ## Embedded only, in the awakening card: its title, a bar per cost and what the next star gives.
 var _awaken_title := Label.new()
 var _fragment_bar := ProgressBar.new()
@@ -130,6 +134,7 @@ func embed(host: Control) -> void:
 		bar.size_flags_horizontal = SIZE_EXPAND_FILL
 		bars.add_child(bar)
 	_add_card(progress, [_awaken_title, _stars_cost, bars, _next_star, _awaken_button])
+	_build_inline()
 
 
 ## One block of the sheet: `parts` stacked in a card.
@@ -171,6 +176,71 @@ func _show_awaken_card(stars: int) -> void:
 
 func get_next_star_text() -> String:
 	return _next_star.text if _next_star.visible else ""
+
+
+## The relic slots and the talent tiers in the place of their two buttons; a tap opens the panel
+## on that slot or tier.
+func _build_inline() -> void:
+	var links: Control = _relics_button.get_parent()
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 4)
+	links.add_sibling(box)
+	links.hide()
+	for i in PlayerState.RELIC_SLOTS:
+		_relic_slots.append(Button.new())
+		_relic_slots[i].pressed.connect(func() -> void:
+			open_panel(_relics)
+			_relics.select_slot(i))
+	for i in PlayerState.TALENT_TIERS:
+		_talent_nodes.append(Button.new())
+		_talent_badges.append(Badge.attach_alert(_talent_nodes[i]))
+		_talent_nodes[i].pressed.connect(func() -> void:
+			open_panel(_talent_panel)
+			_talent_panel.select_tier(i + 1))
+	for entry: Array in [["ui.monster.relics", _relic_slots], ["ui.monster.talents", _talent_nodes]]:
+		box.add_child(SectionHeader.new(entry[0]))
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		box.add_child(row)
+		for button: Button in entry[1]:
+			button.theme_type_variation = &"CardButton"
+			button.custom_minimum_size = Vector2(0, 56)
+			button.size_flags_horizontal = SIZE_EXPAND_FILL
+			button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			button.add_theme_font_size_override("font_size", 13)
+			button.mouse_filter = MOUSE_FILTER_PASS
+			row.add_child(button)
+
+
+## An empty relic slot is a "+"; a tier reads its talent, that it can be chosen, or its level.
+func _show_inline(owned: Dictionary) -> void:
+	for i in _relic_slots.size():
+		var relic: Variant = owned["relics"][i]
+		_relic_slots[i].text = "+" if relic == null else tr("ui.show.relic_bonus") % [
+				tr("ui.monster.stat_%s" % relic["stat"]),
+				NumberFormat.percent(_upgrades.relic_bonus(relic["stat"], relic["plus"]))]
+	for i in _talent_nodes.size():
+		var talent: Variant = owned["talents"][i]
+		var level: int = _talents.tier_cost(i + 1)["min_level"]
+		var locked: bool = talent == null and owned["level"] < level
+		if talent != null:
+			_talent_nodes[i].text = tr("talent.%s.name" % _talents.talent(talent)["effect"])
+		else:
+			_talent_nodes[i].text = tr("ui.monster.talent_locked") % level if locked 					else tr("ui.monster.talent_open")
+		_talent_nodes[i].modulate.a = 0.55 if locked else 1.0
+
+
+func get_relic_slot(slot: int) -> Button:
+	return _relic_slots[slot]
+
+
+func get_talent_node(tier: int) -> Button:
+	return _talent_nodes[tier - 1]
+
+
+## True when the node of `tier` shows a "!": the free slot, with a talent that can be paid.
+func has_node_badge(tier: int) -> bool:
+	return _talent_badges[tier - 1].visible
 
 
 ## True while a relic or talent panel is open.
@@ -298,6 +368,7 @@ func _refresh() -> void:
 	_show_action_badges()
 	if _embedded:
 		_show_awaken_card(owned["stars"])
+		_show_inline(owned)
 		_message.visible = _message.text != ""
 		_level_cost.show_cost(_level_text.replace("\n", "  ·  "))
 		_stars_cost.show_cost(_stars_text.replace("\n", "  ·  "))
@@ -310,6 +381,9 @@ func _show_action_badges() -> void:
 	var actions := _insight.available_actions(_state, _definition.id, cap_source.call())
 	for action: String in _action_badges:
 		_action_badges[action].visible = action in actions
+	var free: int = _state.get_monster(_definition.id)["talents"].find(null)
+	for i in _talent_badges.size():
+		_talent_badges[i].visible = i == free and "talent" in actions
 
 
 ## True when the button of `action` ("level", "awaken", "talent") shows its "!".
