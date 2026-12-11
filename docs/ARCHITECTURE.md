@@ -32,6 +32,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `player/starter_team.gd` | `StarterTeam` | Grants the five starting monsters to a player who owns none. |
 | `progression/leveling.gd` | `Leveling` | Souls (`souls_*` keys) and gold curves, weekly cap, rank cap, Storyteller XP. |
 | `progression/upgrades.gd` | `Upgrades` | Awakening and relic costs; a monster's stats with level, stars and relics. |
+| `progression/unique_relics.gd` | `UniqueRelics` | The unique relics of `unique_relics.csv`: items, effects in a fight, purchase with Mist Shards (E13-8). |
 | `progression/talents.gd` | `Talents` | Talent options per role, tier unlocks and costs, their stat and unit bonuses. |
 | `progression/unlock_rules.gd` | `UnlockRules` | Rank and chapter that open each game mode. |
 | `progression/team_power.gd` | `TeamPower` | Power of a team for the leaderboards. |
@@ -97,6 +98,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `awakening.csv` | Cost, stat bonus and shard-replaceable fragments of each awakening star. |
 | `relic_stats.csv` | Stat bonus of a relic, per stat and plus level. |
 | `talents.csv`, `talent_tiers.csv` | Talent options per role and tier; unlock level and essence cost of each tier. |
+| `unique_relics.csv` | Unique relics: element, effect, value, price in Mist Shards. |
 | `economy.csv` | Currencies and economy values. |
 | `events.csv` | The cards of the Événements tab in order: screen, unlock mode, renewal. |
 | `shop.csv` | The catch-up shop packs: kind (fragments, essences, gold, souls), amount, price in Scales, weekly limit. |

@@ -200,7 +200,8 @@ func _combat_input(state: PlayerState, team: Array, boss: Dictionary, fight_seed
 func _input(player: Array, boss: Dictionary, fight_seed: int) -> Dictionary:
 	var enemy := {"monster_id": boss["boss_id"], "source": "enemies", "level": boss["level"],
 			"row": BOSS_CELL.y, "col": BOSS_CELL.x}
-	var input := {"version": CombatLogValidator.BOSS_RULES_VERSION, "mode": "boss", "seed": fight_seed,
+	var input := {"version": CombatLogValidator.input_version(player, CombatLogValidator.BOSS_RULES_VERSION),
+			"mode": "boss", "seed": fight_seed,
 			"teams": {"player": player, "enemy": [enemy]}}
 	if boss.has("affix"):
 		input["affix"] = boss["affix"]

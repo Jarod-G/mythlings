@@ -253,6 +253,7 @@ team, today's dailies and five calendar days.
 	"titan_balanced": {"week": "2026-W48", "attempts": 1, "best": 30500, "stock": 5, "stock_day": "2026-11-28", "tier": 1, "ranked_week": ""},
 	"legends": {"fatigue_week": "2026-W48", "exhausted": ["ember_fox", "storm_hare"], "first_top_100_week": "2026-W47"},
 	"profile_snapshot": {"taken_at": 1796076000, "team": ["ember_fox", "granite_ram", "lantern_wisp", "tide_sprite", "storm_hare"], "power": 2150},
-	"shop": {"week": "2026-W48", "bought": {"fragments_pack": 2, "gold_pack": 1}}
+	"shop": {"week": "2026-W48", "bought": {"fragments_pack": 2, "gold_pack": 1}},
+	"uniques": []
 }
 ```

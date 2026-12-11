@@ -11,7 +11,7 @@ extends RefCounted
 signal changed
 
 ## Current version of the state shape. Bump it, with a migration, in a contract PR (C3 §4).
-const VERSION := 8
+const VERSION := 9
 
 const CURRENCIES: Array[String] = ["gold", "scales", "mist_shards", "awakening_shards", "souls"]
 const ELEMENTS: Array[String] = ["flame", "tide", "sylve", "rock", "storm", "frost", "light", "mist"]
@@ -70,6 +70,7 @@ static func new_game(now: int) -> PlayerState:
 		"legends": _new_legends(),
 		"profile_snapshot": _new_snapshot(),
 		"shop": _new_shop(),
+		"uniques": [],
 	})
 
 
@@ -189,6 +190,7 @@ static func validate(data: Dictionary) -> PackedStringArray:
 	var shop: Dictionary = _section(errors, data, "shop", TYPE_DICTIONARY)
 	if data.get("shop") is Dictionary:
 		_check_shop(errors, shop)
+	_check_uniques(errors, data)
 	var snapshot: Dictionary = _section(errors, data, "profile_snapshot", TYPE_DICTIONARY)
 	if data.get("profile_snapshot") is Dictionary:
 		_check_snapshot(errors, snapshot)
@@ -312,6 +314,11 @@ func get_titan(balanced := false) -> Dictionary:
 ## any other week.
 func get_shop_bought(week: String) -> Dictionary:
 	return _data["shop"]["bought"].duplicate() if _data["shop"]["week"] == week else {}
+
+
+## Copy of the owned unique relic ids (E13-8).
+func get_uniques() -> Array:
+	return _data["uniques"].duplicate()
 
 
 ## Copy of the legend fatigue (E6-8): {fatigue_week, exhausted (monster ids), first_top_100_week}.
@@ -497,6 +504,8 @@ func upgrade_relic(monster_id: String, slot: int, upgrades: Upgrades, now: int) 
 	var relic: Variant = _data["monsters"][monster_id]["relics"][slot]
 	if relic == null:
 		return PackedStringArray(["slot %d is empty" % slot])
+	if relic.has("unique"):
+		return PackedStringArray(["a unique relic has no level"])
 	if relic["plus"] >= RELIC_PLUS_MAX:
 		return PackedStringArray(["already at +%d" % RELIC_PLUS_MAX])
 	var upgraded := {"stat": relic["stat"], "plus": relic["plus"] + 1}
@@ -515,6 +524,8 @@ func reforge_relic(monster_id: String, slot: int, stat: String, upgrades: Upgrad
 	var relic: Variant = _data["monsters"][monster_id]["relics"][slot]
 	if relic == null:
 		return PackedStringArray(["slot %d is empty" % slot])
+	if relic.has("unique"):
+		return PackedStringArray(["a unique relic cannot be reforged"])
 	if relic["stat"] == stat:
 		return PackedStringArray(["the relic already raises %s" % stat])
 	var reforged := {"stat": stat, "plus": relic["plus"]}
@@ -788,6 +799,60 @@ func record_shop_purchase(week: String, item_id: String, amount: int, now: int) 
 	return true
 
 
+## Adds a unique relic to the owned ones. False, with no change, for an invalid or owned id. The
+## price is paid by the caller in the same `batch` (UniqueRelics).
+func add_unique(id: String, now: int) -> bool:
+	var errors: PackedStringArray = []
+	_check_id(errors, "unique", id)
+	if not errors.is_empty() or id in _data["uniques"]:
+		return false
+	_data["uniques"].append(id)
+	_commit(now)
+	return true
+
+
+## Wears the owned unique relic `id` in `slot`: it leaves any other monster, and a forged relic in
+## the slot is given back as the gold of its forge and levels. Returns the reasons it was refused.
+func equip_unique(monster_id: String, slot: int, id: String, upgrades: Upgrades,
+		now: int) -> PackedStringArray:
+	var errors := _check_slot(monster_id, slot)
+	if not errors.is_empty():
+		return errors
+	if not id in _data["uniques"]:
+		return PackedStringArray(["unique relic \"%s\" is not owned" % id])
+	var relics: Array = _data["monsters"][monster_id]["relics"]
+	for other in RELIC_SLOTS:
+		if other != slot and relics[other] != null and relics[other].has("unique"):
+			return PackedStringArray(["a monster wears one unique relic"])
+	if relics[slot] != null and relics[slot].get("unique") == id:
+		return PackedStringArray(["\"%s\" is already worn there" % id])
+	for owned: Dictionary in _data["monsters"].values():
+		for i in RELIC_SLOTS:
+			if owned["relics"][i] != null and owned["relics"][i].get("unique") == id:
+				owned["relics"][i] = null
+	if relics[slot] != null and relics[slot].has("stat"):
+		var gold := upgrades.forge_gold()
+		for plus in relics[slot]["plus"]:
+			gold += upgrades.upgrade_gold(plus)
+		_data["currencies"]["gold"] += gold
+	relics[slot] = {"unique": id}
+	_commit(now)
+	return PackedStringArray()
+
+
+## Empties a slot that holds a unique relic; it stays owned.
+func unequip_unique(monster_id: String, slot: int, now: int) -> PackedStringArray:
+	var errors := _check_slot(monster_id, slot)
+	if not errors.is_empty():
+		return errors
+	var relic: Variant = _data["monsters"][monster_id]["relics"][slot]
+	if relic == null or not relic.has("unique"):
+		return PackedStringArray(["slot %d holds no unique relic" % slot])
+	_data["monsters"][monster_id]["relics"][slot] = null
+	_commit(now)
+	return PackedStringArray()
+
+
 ## Replaces the profile snapshot: up to 5 owned monsters, each once, and their team power. When it
 ## is due is a core rule. False, with no change, otherwise.
 func record_profile_snapshot(monster_ids: PackedStringArray, power: int, now: int) -> bool:
@@ -914,6 +979,9 @@ static func _migrate_step(data: Dictionary) -> Dictionary:
 		7:
 			data["shop"] = _new_shop()
 			data["version"] = 8
+		8:
+			data["uniques"] = []
+			data["version"] = 9
 		_:
 			push_error("PlayerState: no migration from version %d" % data["version"])
 			data["version"] = VERSION
@@ -961,6 +1029,10 @@ static func _check_monster(errors: PackedStringArray, where: String, monster: Va
 			if not relic is Dictionary:
 				errors.append("%s.relics[%d] must be null or an object" % [where, i])
 				continue
+			if relic.has("unique"):
+				_check_keys(errors, "%s.relics[%d]" % [where, i], relic, ["unique"])
+				_check_id(errors, "%s.relics[%d].unique" % [where, i], relic["unique"])
+				continue
 			_check_id(errors, "%s.relics[%d].stat" % [where, i], relic.get("stat"))
 			_check_range(errors, "%s.relics[%d].plus" % [where, i], relic.get("plus"), 0, RELIC_PLUS_MAX)
 	var talents: Variant = monster.get("talents")
@@ -970,6 +1042,34 @@ static func _check_monster(errors: PackedStringArray, where: String, monster: Va
 		for i in TALENT_TIERS:
 			if talents[i] != null:
 				_check_id(errors, "%s.talents[%d]" % [where, i], talents[i])
+
+
+## Owned uniques are ids, each once; each is worn once at most, only if owned, one per monster.
+static func _check_uniques(errors: PackedStringArray, data: Dictionary) -> void:
+	var owned: Array = _section(errors, data, "uniques", TYPE_ARRAY)
+	var seen := {}
+	for id: Variant in owned:
+		_check_id(errors, "uniques", id)
+		if seen.has(id):
+			errors.append("uniques: \"%s\" twice" % str(id))
+		seen[id] = true
+	var worn := {}
+	var monsters: Variant = data.get("monsters")
+	if not monsters is Dictionary:
+		return
+	for monster: Variant in monsters.values():
+		if not monster is Dictionary or not monster.get("relics") is Array:
+			continue
+		var on_this := 0
+		for relic: Variant in monster["relics"]:
+			if not relic is Dictionary or not relic.has("unique"):
+				continue
+			on_this += 1
+			if not seen.has(relic["unique"]) or worn.has(relic["unique"]):
+				errors.append("relics: unique \"%s\" is not owned or worn twice" % str(relic["unique"]))
+			worn[relic["unique"]] = true
+		if on_this > 1:
+			errors.append("relics: a monster wears one unique relic")
 
 
 static func _check_team(errors: PackedStringArray, team: Array, monsters: Dictionary) -> void:

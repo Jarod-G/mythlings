@@ -105,7 +105,8 @@ func boosted(definition: MonsterDef, stars: int, relics: Array) -> MonsterDef:
 	for stat in RELIC_STATS:
 		var relic_share := 0.0
 		for relic: Variant in relics:
-			if relic != null and relic["stat"] == stat:
+			# A unique relic raises no stat: its effect is in the fight (UniqueRelics).
+			if relic != null and relic.get("stat") == stat:
 				relic_share += relic_bonus(stat, relic["plus"])
 		var awakened := awakening_bonus(stars) if stat in AWAKENED_STATS else 0.0
 		stats[stat] = roundi(definition.get(stat) * (1.0 + awakened) * (1.0 + relic_share))

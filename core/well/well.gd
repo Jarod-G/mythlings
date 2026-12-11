@@ -95,7 +95,7 @@ func combat_input(number: int, team: Array, state: PlayerState) -> Dictionary:
 		var unit := spec.duplicate()
 		unit["level"] = data["enemy_level"]
 		enemy.append(unit)
-	return {"version": 3, "mode": "tower", "seed": number,
+	return {"version": CombatLogValidator.input_version(player, 3), "mode": "tower", "seed": number,
 			"teams": {"player": player, "enemy": enemy}}
 
 

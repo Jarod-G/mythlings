@@ -176,6 +176,18 @@ lineage.wandering_spirit.name,Esprits Errants
 lineage.sylph.name,Sylphes
 lineage.drac.name,Dracs
 lineage.hollow.name,Creux
+relic.ember_fang.desc,Rend en PV 15 % des dégâts infligés.
+relic.ember_fang.name,Croc de braise
+relic.frost_mirror.desc,Esquive le premier étourdissement.
+relic.frost_mirror.name,Miroir de givre
+relic.stone_aegis.desc,Annule le premier coup reçu.
+relic.stone_aegis.name,Égide de pierre
+relic.storm_feather.desc,Commence le combat avec 30 d'énergie.
+relic.storm_feather.name,Plume d'orage
+relic.sylvan_bark.desc,Commence le combat avec un bouclier de 15 % des PV.
+relic.sylvan_bark.name,Écorce sylvestre
+relic.tide_chalice.desc,Ses soins sont augmentés de 25 %.
+relic.tide_chalice.name,Calice des marées
 role.guardian.name,Gardien
 role.blade.name,Lame
 role.arcanist.name,Arcaniste

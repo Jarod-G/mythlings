@@ -1,0 +1,7 @@
+id,element,effect,value,price
+ember_fang,flame,lifesteal,0.15,60
+tide_chalice,tide,heal_bonus,0.25,60
+sylvan_bark,sylve,start_shield,0.15,60
+stone_aegis,rock,cancel_first_hit,1,60
+storm_feather,storm,start_energy,30,60
+frost_mirror,frost,dodge_first_control,1,60
