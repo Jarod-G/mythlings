@@ -137,3 +137,15 @@ func test_the_path_runs_between_the_top_bar_and_the_play_button() -> void:
 		var middle := origin + HomeScenery.path_y(scene.size, x)
 		assert_gt(middle - HomeScenery.PATH_HALF, _main.global_position.y + 640.0 * 0.4)
 		assert_lt(middle + HomeScenery.PATH_HALF, play)
+
+
+## E15-5: Home takes the colours of the Granite Forges once the player is there.
+func test_the_forges_have_their_own_home_ground() -> void:
+	var backdrop := HomeBackdrop.new()
+	add_child_autofree(backdrop)
+	backdrop.set_place("granite_forges")
+	assert_eq(backdrop.get_place(), "granite_forges")
+	var colors: Dictionary = HomeScenery.PLACES["granite_forges"]
+	for name: String in colors:
+		assert_true(name.begins_with("CANOPY") or (HomeScenery as Script)
+				.get_script_constant_map().has(name), "%s is a forest colour" % name)
