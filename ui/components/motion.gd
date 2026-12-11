@@ -21,6 +21,9 @@ const POP_FROM := 0.85
 const POP_SECONDS := 0.2
 const HOP_PIXELS := 8.0
 const HOP_SECONDS := 0.12
+const JUMP_PIXELS := 18.0
+const JUMP_SECONDS := 0.18
+const LANDING_SCALE := Vector2(1.15, 0.85)
 const WIGGLE_RADIANS := 0.25
 const WIGGLE_SECONDS := 0.06
 const SPARKS := 8
@@ -115,6 +118,19 @@ static func hop(control: Control) -> void:
 				HOP_SECONDS).set_ease(Tween.EASE_OUT)
 		tween.tween_property(control, "offset_transform_position", Vector2.ZERO, HOP_SECONDS) \
 				.set_ease(Tween.EASE_IN)
+		tween.tween_callback(_loop.bind(control))
+
+
+## A real jump: up, back down, a squash on landing.
+static func jump(control: Control) -> void:
+	var tween := _restart(control)
+	if tween:
+		tween.tween_property(control, "offset_transform_position", Vector2(0, -JUMP_PIXELS),
+				JUMP_SECONDS).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tween.tween_property(control, "offset_transform_position", Vector2.ZERO, JUMP_SECONDS) \
+				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tween.tween_property(control, "offset_transform_scale", LANDING_SCALE, PRESS_SECONDS)
+		tween.tween_property(control, "offset_transform_scale", Vector2.ONE, PRESS_SECONDS)
 		tween.tween_callback(_loop.bind(control))
 
 

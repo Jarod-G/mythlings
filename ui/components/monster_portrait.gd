@@ -9,8 +9,6 @@ const MARK_SIZE := 24
 ## Large portraits: the 48 px sprite at twice its size, so its pixels stay square.
 const LARGE := Vector2(96, 96)
 
-## A tap on this portrait makes its monster hop.
-var _tappable := false
 ## Folder the sprite strips are read from (tests point it at fixtures).
 var sprites_dir := MonsterSprites.SPRITES_DIR
 
@@ -62,16 +60,10 @@ func hop() -> void:
 		Motion.hop(picture)
 
 
-## Lets a tap on the portrait make it hop.
-func make_tappable() -> void:
-	_tappable = true
-	mouse_filter = Control.MOUSE_FILTER_PASS
-
-
-func _gui_input(event: InputEvent) -> void:
-	var button := event as InputEventMouseButton
-	if _tappable and button and button.button_index == MOUSE_BUTTON_LEFT and not button.pressed:
-		hop()
+## The jump of a tapped monster, with its landing squash.
+func jump() -> void:
+	if _owned:
+		Motion.jump(_sprite if _sprite.visible else _badge)
 
 
 ## Owned monsters breathe; silhouettes stay still.
@@ -80,6 +72,18 @@ func _breathe() -> void:
 		Motion.breathe(_sprite)
 	else:
 		Motion.stop_loop(_sprite)
+
+
+## Height in this portrait of the lowest visible pixel, its bottom when there is no sprite.
+func get_feet_height() -> float:
+	var texture := _sprite.texture
+	if texture == null:
+		return size.y
+	var picture := texture.get_size()
+	var zoom := minf(size.x / picture.x, size.y / picture.y)
+	var feet := (size.y - picture.y * zoom) / 2.0 + texture.get_image().get_used_rect().end.y * zoom
+	# The display scale grows it around its middle.
+	return size.y / 2.0 + (feet - size.y / 2.0) * _sprite.scale.y
 
 
 ## True when a sprite is shown (its silhouette for a monster not owned).
