@@ -90,17 +90,17 @@ func confirm() -> void:
 		Mode.REMINDER:
 			_show_mode(Mode.LINK)
 		Mode.LINK:
-			await _step(await _link.request_link(_email.text), Mode.CODE)
+			_step(await _link.request_link(_email.text), Mode.CODE)
 		Mode.CODE:
-			await _step(await _link.confirm_link(_code.text, _password.text), Mode.STATUS)
+			_step(await _link.confirm_link(_code.text, _password.text), Mode.STATUS)
 		Mode.SIGN_IN:
-			await _step(await _link.sign_in(_email.text, _password.text), Mode.STATUS)
+			_step(await _link.sign_in(_email.text, _password.text), Mode.STATUS)
 		Mode.FORGOT:
-			await _step(await _link.request_reset(_email.text), Mode.RESET)
+			_step(await _link.request_reset(_email.text), Mode.RESET)
 		Mode.RESET:
-			await _step(await _link.confirm_reset(_email.text, _code.text, _password.text), Mode.STATUS)
+			_step(await _link.confirm_reset(_email.text, _code.text, _password.text), Mode.STATUS)
 		Mode.DELETE:
-			await _step(await _link.delete_account(), Mode.STATUS)
+			_step(await _link.delete_account(), Mode.STATUS)
 	_busy = false
 	_main_button.disabled = false
 
