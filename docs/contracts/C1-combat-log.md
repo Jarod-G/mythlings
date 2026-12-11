@@ -4,7 +4,7 @@
 | --- | --- |
 | Owner | `jarod` (core) |
 | Consumers | `quentin` (placement E2-2, orders UI E2-5, replay scene E2-1, simulator E9-1, server re-simulation later) |
-| Version | 4 (input: 2 added `stars` and `relics`, 3 `talents`, 4 `affix`; 4 also adds the `phase` event; the log stays version 1) |
+| Version | 5 (input: 2 added `stars` and `relics`, 3 `talents`, 4 `affix`, 5 unique relics; 4 also adds the `phase` event; the log stays version 1) |
 | Status | Version 4 frozen once its contract PR is approved; changes go through a contract PR (see `docs/AGENTS.md`) |
 
 The core takes a **combat input**, simulates the fight, and returns a **combat log**. The display never
@@ -48,7 +48,7 @@ document. The fixture files are the canonical copy.
 
 | Key | Type | Values |
 | --- | --- | --- |
-| `version` | int | `1` to `4`. Version 2 adds the optional unit keys `stars` and `relics`, version 3 adds `talents`. Lower versions stay valid and never carry the later keys. Version 4 adds `affix` and boss phases. |
+| `version` | int | `1` to `5`. Version 5 allows `{"unique": <id>}` in `relics`. Version 2 adds the optional unit keys `stars` and `relics`, version 3 adds `talents`. Lower versions stay valid and never carry the later keys. Version 4 adds `affix` and boss phases. |
 | `mode` | string | `"tower"`: reaching the time limit is a defeat. `"boss"`: reaching the time limit ends scoring and the `end` event carries a `score`. Which game mode uses which rule is decided on the core side, not by this contract. |
 | `affix` | string, optional | Version 4, `"boss"` mode only: id of the week's Mist affix, from the affix data (E6-7). |
 | `seed` | int | Seed of the fight's `Rng`. Only breaks exact ties. |
@@ -65,7 +65,7 @@ A `<unit>`:
 | `row` | int | yes | `0` (front) or `1` (back). |
 | `col` | int | yes | `0`, `1` or `2`. Two units of a side never share a cell. |
 | `stars` | int | no, default `0` | Version 2. Awakening, `0` to `5`. |
-| `relics` | array of 2 | no, default `[null, null]` | Version 2. One entry per slot, the format of contract C3: `null` or `{"stat": <stat>, "plus": 0..10}`, with `<stat>` an id of `data/relic_stats.csv` (`"hp"`, `"atk"`, `"def"`, `"spd"`). |
+| `relics` | array of 2 | no, default `[null, null]` | Version 2. One entry per slot, the format of contract C3: `null` or `{"stat": <stat>, "plus": 0..10}`, with `<stat>` an id of `data/relic_stats.csv` (`"hp"`, `"atk"`, `"def"`, `"spd"`). Version 5: also `{"unique": <id>}`, at most one per unit. |
 | `talents` | array of 3 | no, default `[null, null, null]` | Version 3. One entry per tier, the format of contract C3: `null` or the id of a `data/talents.csv` row of the monster's role and of that tier. |
 | `orders` | object | no | Pre-combat orders, below. A missing key takes its default. |
 
@@ -90,6 +90,11 @@ key is only allowed on a `"monsters"` unit. An id that is not a talent of the mo
 an invalid input. Effects at the start of the fight (shield, energy) emit the usual `shield` / `energy`
 events at `t = 0` with the reason or cause `"passive"`. No new event, key or value: the `<log>` keeps
 `"version": 1`.
+
+**Version 5** (E13-8, #392). A `relics` entry may be `{"unique": <id>}` with `<id>` from the unique relic data; an
+unknown id, or two on one unit, is an invalid input. The core applies its fixed effect through the existing
+events (`shield`, `energy`, `heal`…), with the reason or cause `"relic"`. A replay that does not know `"relic"`
+shows the event as usual. No new event type: the `<log>` keeps `"version": 1`.
 
 **Version 4** (E6-7, #45). A boss fight may name an `affix`; the core applies it, its effects use the
 cause or reason `"affix"`. In a version 4 fight a Titan changes phase when its HP falls to the phase
@@ -175,7 +180,7 @@ Closed value sets (version 1):
 
 | Key | Values |
 | --- | --- |
-| `cause` | `"basic"`, `"ultimate"`, `"passive"`, `"lineage"`, `"link"` (hidden link), `"affix"`, `"phase"` |
+| `cause` | `"basic"`, `"ultimate"`, `"passive"`, `"lineage"`, `"link"` (hidden link), `"affix"`, `"phase"`, `"relic"` (version 5) |
 | `effectiveness` | `"advantage"`, `"neutral"`, `"disadvantage"` (type chart, for the display) |
 | `status` | `"stun"`, `"slow"`, `"taunt"` |
 | `op` | `"apply"`, `"remove"` |

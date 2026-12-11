@@ -4,8 +4,8 @@
 | --- | --- |
 | Owner | `jarod` (core) |
 | Consumers | `quentin` (local save E4-1, expeditions E4-6, monster screen E7-4, Grimoire E7-3, dailies screen E5-6, home E7-2) |
-| Version | 8 (adds `shop`; 7 added `currencies.souls`, removes per-monster `xp`; 6 added `profile_snapshot`; 5 added `legends`; 4 `titan_balanced` and the paid Titan rewards; 3 added `echo` and `titan`; 2 `campaign` and `well`) |
-| Status | Version 8 frozen once this contract PR is approved (see `docs/AGENTS.md`) |
+| Version | 9 (adds `uniques` and unique relic slot entries; 8 added `shop`; 7 added `currencies.souls`, removes per-monster `xp`; 6 added `profile_snapshot`; 5 added `legends`; 4 `titan_balanced` and the paid Titan rewards; 3 added `echo` and `titan`; 2 `campaign` and `well`) |
+| Status | Version 9 frozen once this contract PR is approved (see `docs/AGENTS.md`) |
 
 `PlayerState` (`core/player/player_state.gd`) holds the player's whole progress. The core changes it; the
 screens and the save read it. This contract fixes its shape, its read API, its versioning and the format the
@@ -24,11 +24,11 @@ a valid state copied at the end of this document. `PlayerState.validate()` check
   as C4 §1). `""` when not set yet. The instant comes from the phone clock in M2 and from server time from M3.
 - A counter or balance is never negative.
 
-## 2. Shape (version 8)
+## 2. Shape (version 9)
 
 ```
 {
-  "version": 7,
+  "version": 9,
   "created_at": <int>,                 // first launch
   "updated_at": <int>,                 // last mutation, never goes backwards
   "storyteller": {"rank": <int ≥ 1>, "xp": <int>},
@@ -52,7 +52,8 @@ a valid state copied at the end of this document. `PlayerState.validate()` check
   "titan_balanced": {<same keys as titan>},
   "legends": {"fatigue_week": "<YYYY-Www>", "exhausted": ["<monster_id>", ...], "first_top_100_week": "<YYYY-Www>"},
   "profile_snapshot": {"taken_at": <int>, "team": ["<monster_id>", ...], "power": <int>},
-  "shop": {"week": "<YYYY-Www>" or "", "bought": {"<item_id>": <int>, ...}}
+  "shop": {"week": "<YYYY-Www>" or "", "bought": {"<item_id>": <int>, ...}},
+  "uniques": ["<unique_id>", ...]
 }
 ```
 
@@ -79,6 +80,7 @@ a valid state copied at the end of this document. `PlayerState.validate()` check
 | `currencies.souls` | Version 7. The shared pool that pays monster levels (with gold), replacing per-monster XP. Migration from 6: the sum of every owned monster's stored `xp`, 1:1. |
 | `profile_snapshot` | Version 6. The team shown on the profile (#274): up to 5 monster ids, each once, their team power (C4 `team_power`), and when it was taken (`taken_at`, 0 before the first). How often it is taken again is a core rule. |
 | `shop` | Version 8. What the catch-up shop sold (E13-7): the ISO `week` of the last purchase (`""` before the first) and the packs `bought` that week, by item id (`shop.csv`). A purchase in a later week starts the count again; the weekly limit is a core rule. |
+| `uniques` | Version 9. Unique relics owned (E13-8), each once, ids from the unique relic data. Bought with Mist Shards; price and effect are data and core rules. |
 
 `<owned monster>`:
 
@@ -86,7 +88,7 @@ a valid state copied at the end of this document. `PlayerState.validate()` check
 | --- | --- | --- |
 | `level` | int | 1 to 60 (the current level cap is a core rule, E4-2). |
 | `stars` | int | Awakening, 0 to 5. |
-| `relics` | array of 2 | One entry per slot: `null` (nothing forged) or `{"stat": <id>, "plus": 0..10}`. The allowed `stat` ids come from the relic data (E4-4). |
+| `relics` | array of 2 | One entry per slot: `null` (nothing), `{"stat": <id>, "plus": 0..10}` (forged; ids from the relic data, E4-4) or, since version 9, `{"unique": <unique_id>}` (an owned unique relic). At most one unique per monster; a unique is on at most one monster at a time. |
 | `talents` | array of 3 | One entry per tier: `null` (no choice yet) or the chosen talent id (E4-7). |
 | `obtained_at` | int | Timestamp of the first capture. |
 
@@ -113,6 +115,7 @@ All read methods return **copies**: changing what they return never changes the 
 | `get_storyteller_rank()`, `get_storyteller_xp()` | `int` |
 | `get_currency(id)` | balance of `"gold"`, `"scales"`, `"mist_shards"`, `"awakening_shards"`, `"souls"`; 0 for any other id |
 | `get_essence(element)` | `int` |
+| `get_uniques()` | Version 9. Copy of the owned unique relic ids. |
 | `get_fragments(monster_id)` | `int`, 0 if none |
 | `owns(monster_id)` | `bool` |
 | `get_monster_ids()` | `PackedStringArray` of owned monsters, sorted |
@@ -162,6 +165,8 @@ state. The display never writes the state directly and never calls a `_` method.
 `changed` to save after every action.
 
 ## 4. Versions and migration
+
+Version 8 to 9: adds `"uniques": []`; relic slots are unchanged.
 
 - `version` is an integer, starting at 1. `PlayerState.VERSION` is the current one.
 - **Any change to the shape** (new key, renamed key, new meaning) goes through a C3 contract PR, approved by
