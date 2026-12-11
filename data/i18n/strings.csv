@@ -501,7 +501,7 @@ ui.chart.neutral,Les deux triangles sont neutres l'un envers l'autre.
 ui.chart.primal,Primal
 ui.cloud.keep,Garder celle-ci
 ui.cloud.load,Charger
-ui.cloud.text,"Niv. %d, %d Mythlings. La charger ? Si vous gardez la partie de ce téléphone, elle remplacera la sauvegarde en ligne."
+ui.cloud.text,"Niv. %d, %d monstres. La charger ? Si vous gardez la partie de ce téléphone, elle remplacera la sauvegarde en ligne."
 ui.cloud.title,Une sauvegarde plus récente existe
 ui.combat.attack,Attaque
 ui.combat.phase,Phase %d / %d

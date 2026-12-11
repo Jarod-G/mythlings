@@ -47,7 +47,7 @@ func test_loading_writes_the_server_copy_on_the_phone() -> void:
 	main.show_home()
 	var popup: CloudPopup = main.get_cloud_popup()
 	assert_true(popup.visible)
-	assert_string_contains(popup.get_text(), "0 Mythlings")
+	assert_string_contains(popup.get_text(), "0 monstres")
 	popup.get_button(0).pressed.emit()
 	assert_eq(_reloads, 1)
 	assert_eq(GameSave.new(DIR + "/save.dat").open(0).get_monster_ids().size(), 0)
