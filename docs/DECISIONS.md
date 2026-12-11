@@ -855,3 +855,4 @@ Human decision on #370 (rules 1 to 5 accepted, region pace set by the human; the
 | Monster sheet redo, skill cards (E10-67, part 6): flat like the other blocks; only an ultimate keeps its gold frame and glow (the Book shows the same cards). |
 | Smaller test APK (E9-30, part 4): exported with the release template, signed with the same fixed key; native libraries compressed; `tests/`, `docs/`, `tools/` and GUT left out. The file keeps the name `mythlings-debug.apk` that installed builds know. |
 | Monster sheet redo, level and awakening (E10-67, part 5): two cards; the awakening one has its stars, a bar for fragments and for essences, and the next star's gain. The level card has no title (its button says it) to keep it above the fold. |
+| Monster usage (E9-5): views over the stored scores, no new data collected; a monster counts once per team; the alert looks at the last closed Balanced week and warns in the weekly job; readable by `service_role` only. |

@@ -16,6 +16,7 @@ docker exec -i supabase_db_mythlings psql -U postgres < tests_pseudo.sql
 docker exec -i supabase_db_mythlings psql -U postgres < tests_weekly.sql
 docker exec -i supabase_db_mythlings psql -U postgres < tests_avatar.sql
 docker exec -i supabase_db_mythlings psql -U postgres < tests_perf.sql
+docker exec -i supabase_db_mythlings psql -U postgres < tests_usage.sql
 ```
 
 A local database made before the current migrations (tables `team_snapshots`…) needs the `db reset`.
@@ -53,6 +54,13 @@ job: the game derives them from the week. Once:
 
 GitHub disables scheduled workflows after 60 days without activity in the repository: re-enable it in the
 Actions tab if that happens.
+
+## Monster usage
+
+`monster_usage` (dashboard, SQL editor) gives, per mode and period, the share of the top 100 teams each
+monster plays in; `monster_usage_alerts` lists those over `config.usage_alert_share` in the Balanced Titan
+of the last closed week, which the weekly job turns into a warning. Aggregates only; players cannot read
+them.
 
 ## Player names
 
