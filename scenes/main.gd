@@ -1702,6 +1702,16 @@ func _offer_next(level_id: String) -> void:
 			else tr("ui.result.next_level") % _campaign.level(next)["number"]
 	_to_map = true
 	_fight.get_result_screen().offer_campaign(label)
+	_fight.get_result_screen().set_goal(_next_goal(_campaign.level(level_id)["region"]))
+
+
+## What is left to finish the chapter of `region`, "" once finished.
+func _next_goal(region: String) -> String:
+	var left := _campaign.levels_left(region, player)
+	if left == 0:
+		return ""
+	var chapter := _campaign.regions().find(region) + 1
+	return tr("ui.result.goal_one") % chapter if left == 1 			else tr("ui.result.goal") % [left, chapter]
 
 
 ## The result of a cleared Well floor offers the next one and the way back to the Well.
