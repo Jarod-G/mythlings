@@ -286,14 +286,18 @@ func test_settings_sit_on_the_right_edge_apart_from_quests() -> void:
 	assert_gt(settings.position.y, profile.end.y, "the profile above the settings")
 
 
-## E11-6: a pill tells what the currency is for, its "+" opens where it is earned.
+## E11-6: a tap on a pill tells what the currency is for and opens where it is earned (#579: no "+").
 func test_a_pill_leads_to_where_its_currency_is_earned() -> void:
 	await _open(12, 0, ["ember_fox"])
 	var home: HomeScreen = _main.get_home()
-	(home.get_chip("gold").get_meta(&"plus") as Button).pressed.emit()
+	for currency: String in HomeScreen.CURRENCIES:
+		assert_false(home.get_chip(currency).has_meta(&"plus"), "no + on %s" % currency)
+	home.get_chip("gold").get_meta(&"info").pressed.emit()
+	_tooltip().get_actions()[0].pressed.emit()
 	assert_true(_main.get_campaign().visible, "gold: the campaign")
 	_main.show_home()
-	(home.get_chip("mist_shards").get_meta(&"plus") as Button).pressed.emit()
+	home.get_chip("mist_shards").get_meta(&"info").pressed.emit()
+	_tooltip().get_actions()[0].pressed.emit()
 	assert_false(_main.is_home_shown(), "mist shards: Événements")
 	_main.show_home()
 	(home.get_chip("scales").get_meta(&"info") as Button).pressed.emit()
@@ -305,16 +309,23 @@ func test_a_pill_leads_to_where_its_currency_is_earned() -> void:
 			[tr("ui.home.earn"), tr("ui.home.book")])
 	await wait_process_frames(2)
 	assert_eq((actions[0] as Button).size, (actions[1] as Button).size, "actions line up")
-	var plus_sizes := HomeScreen.CURRENCIES.map(func(currency: String) -> Vector2:
-		return (home.get_chip(currency).get_meta(&"plus") as Button).size)
-	assert_eq(plus_sizes, [HomeScreen.PLUS_SIZE, HomeScreen.PLUS_SIZE, HomeScreen.PLUS_SIZE])
-	var gold: CurrencyChip = home.get_chip("gold")
-	var plus_rect := (gold.get_meta(&"plus") as Button).get_global_rect()
-	assert_almost_eq(plus_rect.get_center().y, gold.get_global_rect().get_center().y, 1.0,
-			"centred in its pill")
 	(actions[1] as Button).pressed.emit()
 	assert_false(InfoTooltip.is_open())
 	assert_eq(_main.get_book().get_chapter(), "currencies")
+
+
+## #579: the amount has the whole pill, big values included.
+func test_big_amounts_fit_their_pill() -> void:
+	await _open(12, 0, ["ember_fox"])
+	var home: HomeScreen = _main.get_home()
+	for amount: int in [99999, 1200000]:
+		for currency: String in HomeScreen.CURRENCIES:
+			home.get_chip(currency).show_amount(currency, amount)
+		await wait_seconds(CurrencyChip.TICK_SECONDS + 0.2)
+		for currency: String in HomeScreen.CURRENCIES:
+			var chip := home.get_chip(currency)
+			assert_lte(chip.get_combined_minimum_size().x, chip.size.x, "%s %d" % [currency, amount])
+			assert_eq(chip.get_amount_text(), NumberFormat.compact(amount))
 
 
 func _tooltip() -> InfoTooltip:

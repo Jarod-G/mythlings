@@ -292,6 +292,7 @@ Human decision on #370 (rules 1 to 5 accepted, region pace set by the human; the
 
 | Decision | Source |
 | --- | --- |
+| Home currency pills have no "+": the tap on the pill opens its tooltip with "Où en gagner" (human, #579). | #579 |
 | The backdrop and the wild monsters are drawn in code (placeholders until the assets); each attack pops "Attaque"; one forest for every region for now. | #243 |
 | The chest is a pixel chest drawn in code: closed and still with nothing due; open, glowing, wiggling, with a "!" and the gold on a pill for any gain ("0" if only XP or essences). Counted again every 20 s; a tap opens the expedition panel or says there is nothing; it bounces when coins land. | #243, #271 |
 | Home is capped at 30 fps and the loop stops off Home or in the background; `set_reduce_motion` freezes it, the setting itself comes with #242. | #243 |
