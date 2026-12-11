@@ -864,3 +864,5 @@ Human decision on #370 (rules 1 to 5 accepted, region pace set by the human; the
 | Mist Shards for Hollows: later story. | #392 |
 | Cloud save (E14-10): a server row this device did not write is never replaced without the prompt ("Charger" / "Garder celle-ci"); closing it asks again at the next launch or resume, nothing is sent meanwhile; a row from a newer game is left alone; client cap 512 KB, server check 1 MB of jsonb text. | #553 |
 | Public profile popup (E6-43): closed by "Fermer", a tap outside or back; the team is the profile snapshot with current levels and stars; published at launch, resume and before a leaderboard, only when changed; the title and Arena grade stay hidden until #559 and #558. | #560 |
+| Account email (E14-11): the email is proven with a code typed in the game (no deep link or web page); linking is two steps (email, then code and password), so the anonymous user id is kept. | #554 |
+| Account email: signing in takes the account's name and avatar and offers its cloud save; signing out or deleting keeps the phone's progress under a new anonymous account; the reminder shows once, from Storyteller Rank 10. | #554 |

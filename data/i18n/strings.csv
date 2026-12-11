@@ -345,6 +345,7 @@ monster.storm_hare.description,Il bondit sur l'arrière-garde plus vite que le t
 monster.storm_hare.grimoire,"Il court entre deux éclairs pour que son nom ne retombe pas à terre. Le jour où il s'arrêtera, l'orage l'oubliera."
 monster.hollow_slime.name,Gelée Creuse
 monster.cinder_titan.name,Titan de Cendres
+notes.account_email,"Liez une adresse e-mail à votre compte (Réglages) pour retrouver votre partie sur un autre téléphone."
 notes.auto_mode,Mode Auto : rejouez un niveau gagné pour farmer sans toucher l'écran.
 notes.avatars,"Nouveau : choisissez n'importe quel monstre capturé comme avatar."
 notes.book,"Nouveau Livre du Conteur : retrouvez les règles du jeu page par page, depuis l'accueil."
@@ -462,6 +463,39 @@ shop.season.teaser,Des nouveautés à chaque saison.
 shop.unique_relics.name,Reliques uniques
 shop.unique_relics.teaser,Des reliques d'exception contre des éclats de Brume.
 speaker.storyteller.name,Conteur
+ui.account.cancel,Annuler
+ui.account.close,Fermer
+ui.account.code,Code reçu par e-mail
+ui.account.code_sent,"Un code a été envoyé à %s. Saisissez-le, puis choisissez votre mot de passe."
+ui.account.confirm,Valider
+ui.account.delete,Supprimer mon compte
+ui.account.delete_confirm,Supprimer définitivement
+ui.account.delete_info,"Votre compte et ses données en ligne (sauvegarde, nom, scores) seront effacés. La partie reste sur ce téléphone."
+ui.account.email,Adresse e-mail
+ui.account.error_code,Code incorrect ou expiré.
+ui.account.error_email,Cette adresse n'est pas valide.
+ui.account.error_network,Pas de connexion au serveur.
+ui.account.error_password,Mot de passe refusé : 8 caractères au moins.
+ui.account.error_rate,"Trop d'essais, patientez quelques minutes."
+ui.account.error_server,"Le serveur a refusé, réessayez plus tard."
+ui.account.error_used,Cette adresse est déjà utilisée.
+ui.account.error_wrong,Adresse ou mot de passe incorrect.
+ui.account.forgot,Mot de passe oublié
+ui.account.forgot_info,Vous recevrez un code pour choisir un nouveau mot de passe.
+ui.account.have_account,J'ai déjà un compte
+ui.account.later,Plus tard
+ui.account.link_info,"Votre adresse ne sert qu'à vous connecter et à retrouver votre compte."
+ui.account.linked,Compte lié : %s
+ui.account.manage,Gérer mon compte
+ui.account.other_email,Changer d'adresse
+ui.account.password,Mot de passe (%d caractères au moins)
+ui.account.secure,Sécuriser mon compte
+ui.account.send_code,Envoyer le code
+ui.account.sign_in,Se connecter
+ui.account.sign_in_info,Retrouvez votre partie avec votre adresse et votre mot de passe.
+ui.account.sign_out,Se déconnecter
+ui.account.title,Compte et sauvegarde
+ui.account.unlinked,Votre progression n'est sauvegardée que sur ce téléphone.
 ui.auto.count,Combat %d
 ui.auto.gains,Gains cumulés : %s
 ui.auto.next,Prochain combat… %d

@@ -8,6 +8,8 @@ extends ColorRect
 signal name_requested
 signal avatar_chosen(index: int)
 signal settings_requested
+## The account line's button (E14-11).
+signal account_requested
 
 const DIM := Color(0, 0, 0, 0.7)
 const BIG_AVATAR := Vector2(96, 96)
@@ -46,6 +48,9 @@ var _tiles := {}
 var _team := HBoxContainer.new()
 var _power := Label.new()
 var _updated := Label.new()
+var _account_box := VBoxContainer.new()
+var _account_line := GamePopup.make_line(&"SmallLabel")
+var _account_button := Button.new()
 var _close_button := Button.new()
 var _settings_button := Button.new()
 var _catalog: MonsterCatalog
@@ -82,6 +87,13 @@ func _ready() -> void:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		body.add_child(label)
 	_updated.theme_type_variation = &"SmallLabel"
+	_account_box.add_theme_constant_override("separation", 6)
+	_account_box.hide()
+	_account_box.add_child(_account_line)
+	_account_button.custom_minimum_size = Vector2(0, 48)
+	_account_button.pressed.connect(func() -> void: account_requested.emit())
+	_account_box.add_child(_account_button)
+	body.add_child(_account_box)
 	_close_button.pressed.connect(hide)
 	_settings_button.theme_type_variation = &"RoundButton"
 	_settings_button.custom_minimum_size = Vector2(48, 48)
@@ -232,6 +244,25 @@ func show_profile(state: PlayerState, profile: PlayerProfile, progress: Dictiona
 	_show_team(state.get_profile_snapshot(), now)
 	show()
 	move_to_front()
+
+
+## Whether the progress is tied to an email; nothing without a server.
+func show_account(link: AccountLink) -> void:
+	_account_box.visible = link != null
+	if link == null:
+		return
+	var linked := link.is_linked()
+	_account_line.text = tr("ui.account.linked") % link.masked_email() if linked \
+			else tr("ui.account.unlinked")
+	_account_button.text = tr("ui.account.manage" if linked else "ui.account.secure")
+
+
+func get_account_text() -> String:
+	return _account_line.text if _account_box.visible else ""
+
+
+func get_account_button() -> Button:
+	return _account_button
 
 
 ## The chosen avatar and the name.
