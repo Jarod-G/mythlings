@@ -4,19 +4,31 @@ extends Control
 ## own rank. Reads through `ScoreService`, which caches; display only.
 
 signal back_requested
+## "Modifier" on the player's own popup.
+signal edit_requested
 
 const MODES: Array[String] = ["well", "echo", "titan_free", "titan_balanced"]
 const RANK_WIDTH := 40.0
+const ROW_HEIGHT := 48
+## A press that moved further than this was a scroll.
+const TAP_SLOP := 10.0
 
 ## Current Unix time in seconds, given by the owner.
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
 ## Null when the game has no server.
 var service: ScoreService
+## Null when the game has no server: rows then open nothing.
+var profiles: PublicProfiles
 
 var _mode := ""
 ## Answers of an earlier request are ignored.
 var _request := 0
 var _buttons := {}  # mode -> Button
+var _popup := PlayerPopup.new()
+## Where the row being pressed was touched.
+var _pressed_at := Vector2.INF
+## Player ids of the rows shown, in order.
+var _row_players: Array[Dictionary] = []
 
 @onready var _title: Label = %Title
 @onready var _modes: GridContainer = %Modes
@@ -42,6 +54,8 @@ func _ready() -> void:
 		button.pressed.connect(show_mode.bind(mode))
 		_modes.add_child(button)
 		_buttons[mode] = button
+	add_child(_popup)
+	_popup.edit_requested.connect(func() -> void: edit_requested.emit())
 
 
 ## The period of a mode at `now` (C4 §1).
@@ -55,6 +69,7 @@ static func period_of(mode: String, now: int) -> String:
 ## Shows `mode`, as soon as the cache or the server answers.
 func show_mode(mode: String) -> void:
 	_mode = mode
+	_popup.hide()
 	_request += 1
 	var request := _request
 	for other: String in _buttons:
@@ -106,7 +121,35 @@ func get_row_texts() -> PackedStringArray:
 	return texts
 
 
+func get_player_popup() -> PlayerPopup:
+	return _popup
+
+
+## Opens the profile of the row `index` of the top.
+func open_player(index: int) -> void:
+	if profiles == null:
+		return
+	var row := _row_players[index]
+	_popup.show_loading(row["name"], row["own"])
+	var request := _request
+	var profile: Dictionary = await profiles.fetch(row["id"])
+	# Closed, or another mode meanwhile: nothing to fill.
+	if request == _request and _popup.visible:
+		_popup.show_profile(profile)
+
+
+func _on_row_input(event: InputEvent, index: int) -> void:
+	var button := event as InputEventMouseButton
+	if button == null or button.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if button.pressed:
+		_pressed_at = button.global_position
+	elif button.global_position.distance_to(_pressed_at) <= TAP_SLOP:
+		open_player(index)
+
+
 func _clear() -> void:
+	_row_players.clear()
 	for row in _rows.get_children():
 		_rows.remove_child(row)
 		row.queue_free()
@@ -144,6 +187,10 @@ func _show_mine(mine: Dictionary) -> void:
 func _add_row(row: Dictionary, own: bool) -> void:
 	var line := HBoxContainer.new()
 	line.add_theme_constant_override("separation", 8)
+	line.custom_minimum_size.y = ROW_HEIGHT
+	# PASS: a drag still scrolls the list.
+	line.mouse_filter = MOUSE_FILTER_PASS
+	line.gui_input.connect(_on_row_input.bind(_row_players.size()))
 	_rows.add_child(line)
 	var rank := _label(str(row["rank"]), own)
 	rank.custom_minimum_size = Vector2(RANK_WIDTH, 0)
@@ -154,6 +201,7 @@ func _add_row(row: Dictionary, own: bool) -> void:
 	line.add_child(names)
 	var pseudo: Variant = row.get("pseudo")
 	var player := _label(tr("ui.leaderboard.anonymous") if pseudo == null else str(pseudo), own)
+	_row_players.append({"id": str(row.get("player_id", "")), "name": player.text, "own": own})
 	# A name is the player's own text: never translated, cut if too long.
 	player.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	player.clip_text = true

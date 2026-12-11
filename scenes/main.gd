@@ -83,6 +83,8 @@ var _cloud_dismissed := false
 var scores: ScoreService
 ## What the server decides (time, level cap), null when the game stays offline; set it in tests.
 var server: ServerState
+## The public profiles of the leaderboards, null when the game stays offline; set it in tests.
+var public_profiles: PublicProfiles
 ## The player's leaderboard name, null in tests that do not set it.
 var profile: PlayerProfile
 ## The first-launch guide, null in tests that do not set it.
@@ -273,6 +275,7 @@ func _ready() -> void:
 	_sign_in()
 	_send_name()
 	_send_rank()
+	_publish_profile()
 	_check_update()
 	_sync_cloud()
 	_started = true
@@ -299,6 +302,7 @@ func _notification(what: int) -> void:
 		_sign_in()
 		_send_name()
 		_send_rank()
+		_publish_profile()
 		_check_update()
 		if cloud:
 			_cloud_dismissed = false
@@ -486,8 +490,11 @@ func show_leaderboard(mode: String, from: String) -> void:
 		_leaderboard.offset_bottom = _soon.offset_bottom
 		_leaderboard.clock = clock
 		_leaderboard.service = scores
+		_leaderboard.profiles = public_profiles
+		_leaderboard.edit_requested.connect(show_profile)
 		_leaderboard.back_requested.connect(func() -> void: show_tab(_leaderboard_tab))
 		_fade_when_shown(_leaderboard)
+	_publish_profile()
 	_leaderboard.show()
 	_leaderboard.show_mode(mode)
 	_audio.attach_buttons(_leaderboard)
@@ -638,6 +645,8 @@ func go_back() -> void:
 		_name_popup.close()
 	elif _letter and _letter.visible:
 		_letter.go_back()
+	elif _leaderboard and _leaderboard.visible and _leaderboard.get_player_popup().visible:
+		_leaderboard.get_player_popup().hide()
 	elif _profile_screen and _profile_screen.visible:
 		_profile_screen.hide()
 	elif _dialogue.visible:
@@ -1162,6 +1171,8 @@ func _go_online() -> void:
 	cloud = CloudSave.new(config["url"], config["anon_key"], account, _send(),
 			func() -> Dictionary: return player.to_dict(),
 			ProjectSettings.get_setting("application/config/version"))
+	public_profiles = PublicProfiles.new(config["url"], config["anon_key"], account, _send(),
+			PublicProfiles.DEFAULT_PATH)
 	profile = PlayerProfile.new(PseudoRules.load_from(DataLoader.new()),
 			PlayerProfile.DEFAULT_PATH, account, config["url"], config["anon_key"], _send())
 	rank_report = RankReport.new(config["url"], config["anon_key"], account, _send(),
@@ -1286,6 +1297,14 @@ func _sign_in() -> void:
 func _send_rank() -> void:
 	if rank_report:
 		rank_report.send(player.get_storyteller_rank())
+
+
+## Left running, like the sign in; sent only when it changed.
+func _publish_profile() -> void:
+	if public_profiles == null:
+		return
+	_summary.refresh(player, clock.call())
+	public_profiles.publish(PublicProfiles.describe(player))
 
 
 ## What the chest of Home shows as waiting.

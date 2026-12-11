@@ -17,6 +17,7 @@ docker exec -i supabase_db_mythlings psql -U postgres < tests_weekly.sql
 docker exec -i supabase_db_mythlings psql -U postgres < tests_avatar.sql
 docker exec -i supabase_db_mythlings psql -U postgres < tests_perf.sql
 docker exec -i supabase_db_mythlings psql -U postgres < tests_saves.sql
+docker exec -i supabase_db_mythlings psql -U postgres < tests_player_public.sql
 ```
 
 A local database made before the current migrations (tables `team_snapshots`…) needs the `db reset`.
