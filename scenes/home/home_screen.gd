@@ -337,6 +337,8 @@ func _build_top_bar() -> void:
 			tooltip.add_action(tr("ui.home.book"),
 					book_chapter_requested.emit.bind("currencies")))
 		chip.add_child(info)
+		# The pill's margins would leave the tap 40 px high: it takes the whole pill (#523).
+		chip.sort_children.connect(func() -> void: chip.fit_child_in_rect(info, Rect2(Vector2.ZERO, chip.size)))
 		chip.set_meta(&"info", info)
 		# The "+" on the right end: straight to where it is earned.
 		var plus := Button.new()
