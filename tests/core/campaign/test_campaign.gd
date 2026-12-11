@@ -311,14 +311,14 @@ func test_the_lantern_forest_captures_its_six_yokai_and_ends_on_the_legendary() 
 
 
 func test_the_granite_forges_capture_their_six_norse_monsters_and_end_on_the_legendary() -> void:
-	var norse := ["stone_troll", "huginn_raven", "valkyrie_lancer", "sleipnir_steed", "fenrir_wolf", "jormungandr_serpent"]
+	var norse := ["stone_troll", "huginn_raven", "surtr_ember", "sleipnir_steed", "ratatoskr", "jormungandr_coil"]
 	var caught := {}
 	for id in campaign.region_level_ids("granite_forges"):
 		for monster_id: String in campaign.level(id)["captures"]:
 			caught[monster_id] = true
 	for monster_id in norse:
 		assert_true(caught.has(monster_id), monster_id)
-	assert_eq(campaign.level("forges_20")["captures"].has("jormungandr_serpent"), true)
+	assert_eq(campaign.level("forges_20")["captures"].has("jormungandr_coil"), true)
 
 
 func test_the_levels_left_in_a_region() -> void:

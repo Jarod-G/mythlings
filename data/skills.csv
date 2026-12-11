@@ -63,11 +63,11 @@ stone_troll_passive,passive,ally,adjacent
 stone_troll_ultimate,ultimate,ally,self
 huginn_raven_passive,passive,enemy,single
 huginn_raven_ultimate,ultimate,enemy,single
-valkyrie_lancer_passive,passive,ally,adjacent
-valkyrie_lancer_ultimate,ultimate,ally,all
+surtr_ember_passive,passive,ally,adjacent
+surtr_ember_ultimate,ultimate,ally,all
 sleipnir_steed_passive,passive,enemy,single
 sleipnir_steed_ultimate,ultimate,enemy,line
-fenrir_wolf_passive,passive,enemy,single
-fenrir_wolf_ultimate,ultimate,enemy,single
-jormungandr_serpent_passive,passive,ally,self
-jormungandr_serpent_ultimate,ultimate,enemy,adjacent
+ratatoskr_passive,passive,enemy,single
+ratatoskr_ultimate,ultimate,enemy,single
+jormungandr_coil_passive,passive,ally,self
+jormungandr_coil_ultimate,ultimate,enemy,adjacent

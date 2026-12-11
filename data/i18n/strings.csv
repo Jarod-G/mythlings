@@ -192,8 +192,8 @@ link.mountain_feud.name,La querelle de la montagne
 link.mountain_feud.lore,"L'un enseignait aux hommes l'art de l'épée, l'autre leur faisait peur pour qu'ils l'apprennent. Ils ne savent plus lequel avait raison."
 link.old_misfortunes.name,Les vieux malheurs
 link.old_misfortunes.lore,"Aux mêmes veillées, on nommait l'une et l'autre pour effrayer les enfants. Les veillées se sont éteintes."
-link.rainbow_bridge.name,Le pont arc-en-ciel
-link.rainbow_bridge.lore,"Elle choisissait ceux qu'il fallait porter ; lui les portait au-delà. Le pont n'a jamais été un pont, seulement leur trajet."
+link.world_tree_news.name,Les nouvelles de l'arbre
+link.world_tree_news.lore,"L'un montait les ragots le long du tronc, l'autre les rapportait d'en haut. Aucun des deux n'a jamais dit toute la vérité."
 link.sea_chariot.name,L'attelage des mers
 link.sea_chariot.lore,"Le cheval des mers portait les messages du fond. Un jour il vit ce qu'on avait fait d'elle, et ne repartit plus."
 link.solar_court.name,La cour du soleil
@@ -278,11 +278,14 @@ dialogue.forest_20_after_1.text,"Un renard... c'était donc ça. Merci, conteur.
 dialogue.forest_20_after_2.text,"Les lanternes restent allumées. Chapitre suivant : les forges. Prends des gants, Renard."
 dialogue.forest_20_chapter_end_1.text,"Fin du chapitre 3. Trois Titans se souviennent. La Brume, elle, n'a pas dit son dernier mot."
 dialogue.forges_01_chapter_intro_1.text,Chapitre 4 : les Forges de Granit. On y bat encore les contes sur l'enclume.
+dialogue.forges_01_before.title,La pierre chaude
 dialogue.forges_01_before_1.text,"Ça sent la pierre chaude et le métal. Quelqu'un a forgé ici, il y a très longtemps."
 dialogue.forges_01_before_2.text,"Chut. Les ponts dorment, et moi avec eux. Repasse demain."
 dialogue.forges_20_titan_intro_1.text,"Le Titan des forges bat sous la montagne, au rythme d'un marteau que personne ne tient."
+dialogue.forges_20_before.title,L'anneau du monde
 dialogue.forges_20_before_1.text,"Un anneau immense referme le monde autour de la forge. Il se mord la queue, patiemment."
 dialogue.forges_20_before_2.text,"Tant que je serre, rien ne se perd. Pourquoi veux-tu que je lâche ?"
+dialogue.forges_20_after.title,Un nom à porter
 dialogue.forges_20_after_1.text,"Tu as raconté mon nom jusqu'au bout. C'est plus lourd à porter que ma queue."
 dialogue.forges_20_after_2.text,"On le porte à deux, alors. Le chapitre suivant nous attend."
 dialogue.forges_20_chapter_end_1.text,"Fin du chapitre 4. Les forges sont calmes, mais quelque chose, plus haut, hurle déjà dans le vent."
@@ -330,15 +333,7 @@ notes.currency_icons,Les coûts et les gains montrent l'icône de la ressource a
 notes.element_chart,"Deux triangles montrent quel élément bat lequel, dans le Livre et sur la page des monstres."
 notes.element_style,Chaque élément a son décor dans le Grimoire et sur la page des monstres.
 notes.granite_forges,"Nouvelle région : les Forges de Granit, avec six créatures nordiques à capturer, dont une légendaire."
-notes.home_play,"Accueil : le bouton Jouer ne passe plus sous le coffre, et le niveau suivant reste lisible même avec un long nom de région."
-notes.intro_video,Une introduction animée raconte le début de l'histoire. Revoyez-la dans le Livre du Conteur.
 notes.team_auto,Le bouton Auto de l'écran Équipe place vos cinq monstres les plus puissants.
-notes.lineup,"Équipe : touchez un monstre placé pour le retirer, maintenez-le pour le déplacer."
-notes.level_costs,"Monter un monstre de niveau coûte désormais plus d'âmes et un peu moins d'or : les deux comptent pour progresser."
-notes.monster_sheet,"La page d'un monstre montre ses statistiques, ses compétences et son histoire, et permet de l'améliorer sur place."
-notes.new_home,Un nouvel accueil : une forêt au crépuscule où votre équipe affronte sans relâche des monstres sauvages.
-notes.profile_card,"Nouveau Profil : touchez votre nom sur l'Accueil. Grand avatar à changer d'un coup de crayon, votre XP en chiffres et vos records en tuiles."
-notes.region_3,"La Forêt des Mille Lanternes ouvre la région 3, avec six nouveaux yōkai à capturer."
 notes.currency_pills,"Sur l'Accueil, le « + » d'une monnaie vous mène là où la gagner ; touchez-la pour savoir à quoi elle sert."
 notes.filter_chips,"Les filtres du Grimoire et de l'Équipe sont des boutons à faire glisser, au lieu de listes déroulantes."
 notes.home_play,"Sur l'Accueil, le bouton Jouer ne passe plus sous le coffre, même avec un long nom de région."
@@ -366,7 +361,6 @@ notes.empty_states,"Quand le Grimoire ou l'Équipe n'ont rien à montrer, un bou
 notes.forge_show,"Forger une relique et éveiller un monstre se célèbrent : enclume, marteau, étoile gagnée, et une fête pour l'éveil maximal."
 notes.team_lesson,"Quand votre équipe compte cinq monstres, le Conteur vous explique les lignes, les éléments et les lignées."
 notes.progression_lessons,"Le Conteur vous explique l'éveil et les reliques la première fois que vous pouvez les utiliser."
-notes.team_auto,Le bouton Auto de l'écran Équipe place vos cinq monstres les plus puissants.
 notes.leaderboard_lesson,"La première fois que vous ouvrez un classement, le Conteur vous explique à quoi il sert."
 notes.toasts,"Un petit message confirme quand votre nom est enregistré ou votre identifiant copié."
 notes.transitions,"La carte, les quêtes, les classements et le placement apparaissent en douceur, et un message confirme la récompense d'une quête."
@@ -953,18 +947,18 @@ monster.stone_troll.grimoire,"On disait que le soleil le changeait en roche. Il 
 monster.huginn_raven.name,Huginn
 monster.huginn_raven.description,Un corbeau qui rapporte les secrets du monde à son maître.
 monster.huginn_raven.grimoire,"Chaque matin il volait vers le monde et revenait avec une histoire. À force de les raconter, il en a oublié le chemin du retour."
-monster.valkyrie_lancer.name,Valkyrie à la lance
-monster.valkyrie_lancer.description,Elle choisit ceux qui méritent d'être relevés.
-monster.valkyrie_lancer.grimoire,"Elle emportait les braves vers la grande salle. Aujourd'hui la salle est vide, et elle relève encore ceux qui tombent, au cas où."
+monster.surtr_ember.name,Braise de Surtr
+monster.surtr_ember.description,Une étincelle tombée de l'épée du géant de feu.
+monster.surtr_ember.grimoire,"Elle devait embraser le monde à la fin des temps. En attendant, elle réchauffe ceux qui restent, et fait semblant que c'est un entraînement."
 monster.sleipnir_steed.name,Sleipnir
 monster.sleipnir_steed.description,Un cheval gris à huit pattes que rien ne rattrape.
 monster.sleipnir_steed.grimoire,"Huit sabots pour porter un dieu au bout des mondes. Le dieu a disparu ; le cheval galope toujours, par habitude, et parfois par espoir."
-monster.fenrir_wolf.name,Fenrir
-monster.fenrir_wolf.description,Un loup immense dont la chaîne ne le retient plus tout à fait.
-monster.fenrir_wolf.grimoire,"On l'a enchaîné par peur de ce qu'il deviendrait. Il est devenu exactement cela : une peur qui attend son heure."
-monster.jormungandr_serpent.name,Jörmungand
-monster.jormungandr_serpent.description,Le serpent qui encercle le monde et se mord la queue.
-monster.jormungandr_serpent.grimoire,"Il est si long que le monde tient dans son étreinte. S'il lâche sa queue, dit-on, tout finit. Alors il serre, et il se souvient."
+monster.ratatoskr.name,Ratatosk
+monster.ratatoskr.description,Un écureuil qui court le long de l'arbre du monde.
+monster.ratatoskr.grimoire,"Il portait les insultes de l'aigle au dragon et retour. Personne ne l'écoute plus ; alors il mord, pour qu'on se souvienne de lui."
+monster.jormungandr_coil.name,Jörmungand
+monster.jormungandr_coil.description,Le serpent qui encercle le monde et se mord la queue.
+monster.jormungandr_coil.grimoire,"Il est si long que le monde tient dans son étreinte. S'il lâche sa queue, dit-on, tout finit. Alors il serre, et il se souvient."
 skill.scarab_ward_passive.name,Carapace solaire
 skill.scarab_ward_passive.description,"Commence le combat avec un bouclier sur lui et ses voisins."
 skill.scarab_ward_ultimate.name,Disque de Rê
@@ -1069,22 +1063,22 @@ skill.huginn_raven_passive.name,Pensée volée
 skill.huginn_raven_passive.description,"Chaque attaque retire un peu d'énergie à la cible."
 skill.huginn_raven_ultimate.name,Vol d'Odin
 skill.huginn_raven_ultimate.description,"Frappe et étourdit un instant un ennemi."
-skill.valkyrie_lancer_passive.name,Chant des élues
-skill.valkyrie_lancer_passive.description,"Ses coups soignent un allié voisin."
-skill.valkyrie_lancer_ultimate.name,Appel du Valhalla
-skill.valkyrie_lancer_ultimate.description,"Soigne toute l'équipe et ajoute un petit bouclier."
+skill.surtr_ember_passive.name,Foyer qui veille
+skill.surtr_ember_passive.description,"Ses coups soignent un allié voisin."
+skill.surtr_ember_ultimate.name,Brasier de Muspell
+skill.surtr_ember_ultimate.description,"Soigne toute l'équipe et ajoute un petit bouclier."
 skill.sleipnir_steed_passive.name,Huit sabots
 skill.sleipnir_steed_passive.description,"Chaque attaque retire un peu d'énergie à la cible."
 skill.sleipnir_steed_ultimate.name,Galop du monde
 skill.sleipnir_steed_ultimate.description,"Blesse une ligne d'ennemis et les étourdit."
-skill.fenrir_wolf_passive.name,Crocs de la chaîne
-skill.fenrir_wolf_passive.description,"Chaque attaque inflige un peu de dégâts en plus."
-skill.fenrir_wolf_ultimate.name,Hurlement du Ragnarök
-skill.fenrir_wolf_ultimate.description,"Mord un ennemi de toutes ses forces."
-skill.jormungandr_serpent_passive.name,Anneaux du monde
-skill.jormungandr_serpent_passive.description,"Provoque les ennemis au début du combat."
-skill.jormungandr_serpent_ultimate.name,Marée de venin
-skill.jormungandr_serpent_ultimate.description,"Blesse des ennemis voisins et se soigne."
+skill.ratatoskr_passive.name,Dents pointues
+skill.ratatoskr_passive.description,"Chaque attaque inflige un peu de dégâts en plus."
+skill.ratatoskr_ultimate.name,Insulte de trop
+skill.ratatoskr_ultimate.description,"Mord un ennemi de toutes ses forces."
+skill.jormungandr_coil_passive.name,Anneaux du monde
+skill.jormungandr_coil_passive.description,"Provoque les ennemis au début du combat."
+skill.jormungandr_coil_ultimate.name,Marée de venin
+skill.jormungandr_coil_ultimate.description,"Blesse des ennemis voisins et se soigne."
 talent.hp.name,Vitalité
 talent.hp.description,Augmente les points de vie.
 talent.atk.name,Férocité
