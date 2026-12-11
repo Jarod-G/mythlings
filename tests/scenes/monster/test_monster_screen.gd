@@ -184,7 +184,15 @@ func test_targets_are_big_and_above_the_navigation_bar() -> void:
 		assert_gte(rect.position.x, screen.position.x, button.text)
 		assert_lte(rect.end.x, screen.end.x, button.text)
 	var first := _screen.get_level_button().get_global_rect()
-	assert_lte(first.end.y, nav.position.y, "the level button without scrolling")
+	assert_lte(first.end.y, _grimoire.get_sheet().get_scroll().get_global_rect().end.y,
+			"the whole level button without scrolling")
+
+
+## E10-67: the awakening card says what the next star gives.
+func test_the_awakening_card_names_the_next_gain() -> void:
+	await _open()
+	assert_string_starts_with(_screen.get_next_star_text(), "Prochaine étoile : PV, ATQ et DÉF +")
+	assert_string_ends_with(_screen.get_next_star_text(), " %")
 
 
 ## E10-67: relics and talents show inline, and a tap opens on that slot or tier.

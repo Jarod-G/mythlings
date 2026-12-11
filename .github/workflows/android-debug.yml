@@ -61,6 +61,11 @@ jobs:
             echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$KEYSTORE"
             echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey"
             echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android"
+            # The test build is exported as a release, signed with the same key: it installs
+            # over the earlier debug builds.
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$KEYSTORE"
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=androiddebugkey"
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=android"
           } >> "$GITHUB_ENV"
 
       - name: Stamp the version and mark a test build
@@ -81,6 +86,9 @@ jobs:
           sed -i 's|^custom_features=""|custom_features="test_build"|' export_presets.cfg
           # Android plugins need the Gradle build (E9-11); release exports keep the plain one.
           sed -i 's|^gradle_build/use_gradle_build=false|gradle_build/use_gradle_build=true|' export_presets.cfg
+          # A smaller download (E9-30): the native libraries are stored compressed.
+          sed -i 's|^gradle_build/compress_native_libraries=false|gradle_build/compress_native_libraries=true|' export_presets.cfg
+          grep -qx 'gradle_build/compress_native_libraries=true' export_presets.cfg
           grep -qx "version/code=$CODE" export_presets.cfg
           grep -qx 'custom_features="test_build"' export_presets.cfg
           grep -qx 'gradle_build/use_gradle_build=true' export_presets.cfg
@@ -110,11 +118,11 @@ jobs:
       - name: Import the project
         run: godot --headless --import
 
-      - name: Export the debug APK
+      - name: Export the test APK
         run: |
           mkdir -p build/android
           godot --headless --install-android-build-template \
-            --export-debug "Android" build/android/mythlings-debug.apk
+            --export-release "Android" build/android/mythlings-debug.apk
           test -s build/android/mythlings-debug.apk
           # The installer plugin and its permission made it in.
           AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -n 1)
@@ -128,6 +136,8 @@ jobs:
           fi
           cp build_info.json build/android/
           ls -lh build/android
+          SIZE=$(stat -c %s build/android/mythlings-debug.apk)
+          [ "$SIZE" -lt 40000000 ] || echo "::warning::APK is $SIZE bytes, over the 40 MB target (E9-30)."
 
       - name: Export the content pack
         # Game data and scripts alone, for the update without an install (E9-30).

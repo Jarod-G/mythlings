@@ -30,6 +30,11 @@ var _embedded := false
 var _relic_slots: Array[Button] = []
 var _talent_nodes: Array[Button] = []
 var _talent_badges: Array[Badge] = []
+## Embedded only, in the awakening card: its title, a bar per cost and what the next star gives.
+var _awaken_title := Label.new()
+var _fragment_bar := ProgressBar.new()
+var _essence_bar := ProgressBar.new()
+var _next_star := Label.new()
 
 @onready var _portrait: MonsterPortrait = %Portrait
 @onready var _stats: Label = %Stats
@@ -105,13 +110,72 @@ func embed(host: Control) -> void:
 			_stars]:
 		node.hide()
 	var progress: Container = _level.get_parent()
-	for entry: Array in [[_level_button, _gain], [_awaken_button, _stars_cost]]:
-		var button: Button = entry[0]
-		button.reparent(progress)
-		button.owner = self
+	for button: Button in [_level_button, _awaken_button]:
 		button.custom_minimum_size = Vector2(200, 48)
-		progress.move_child(button, entry[1].get_index() + 1)
+		button.size_flags_horizontal = SIZE_SHRINK_CENTER
+	_awaken_title.theme_type_variation = &"SectionLabel"
+	_awaken_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	for bar: ProgressBar in [_fragment_bar, _essence_bar]:
+		bar.custom_minimum_size = Vector2(0, 6)
+		bar.show_percentage = false
+		for part: Array in [["background", Color(0, 0, 0, 0.55)], ["fill", UiPalette.GOLD]]:
+			var box := StyleBoxFlat.new()
+			box.bg_color = part[1]
+			box.set_corner_radius_all(3)
+			bar.add_theme_stylebox_override(part[0], box)
+	_next_star.theme_type_variation = &"SmallLabel"
+	_next_star.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_next_star.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_add_card(progress, [_level_cost, _gain, _level_button])
+	# Side by side, in the order of the cost line.
+	var bars := HBoxContainer.new()
+	bars.add_theme_constant_override("separation", 12)
+	for bar: ProgressBar in [_fragment_bar, _essence_bar]:
+		bar.size_flags_horizontal = SIZE_EXPAND_FILL
+		bars.add_child(bar)
+	_add_card(progress, [_awaken_title, _stars_cost, bars, _next_star, _awaken_button])
 	_build_inline()
+
+
+## One block of the sheet: `parts` stacked in a card.
+func _add_card(parent: Container, parts: Array) -> void:
+	var card := PanelContainer.new()
+	card.theme_type_variation = &"Card"
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 0)
+	card.add_child(column)
+	parent.add_child(card)
+	# Thin top and bottom: the level button stays above the fold.
+	var style: StyleBox = card.get_theme_stylebox("panel").duplicate()
+	style.content_margin_top = 2
+	style.content_margin_bottom = 2
+	card.add_theme_stylebox_override("panel", style)
+	for part: Control in parts:
+		if part.get_parent():
+			part.reparent(column)
+		else:
+			column.add_child(part)
+
+
+## The stars held, a bar for each part of the cost and the gain of the next star.
+func _show_awaken_card(stars: int) -> void:
+	_awaken_title.text = tr("ui.monster.stars") % [stars, PlayerState.STARS_MAX]
+	var maxed := stars >= PlayerState.STARS_MAX
+	for part: Control in [_fragment_bar, _essence_bar, _next_star]:
+		part.visible = not maxed
+	if maxed:
+		return
+	var cost := _upgrades.awakening_cost(stars + 1)
+	_fragment_bar.max_value = cost["fragments"]
+	_fragment_bar.value = _state.get_fragments(_definition.id)
+	_essence_bar.max_value = cost["essences"]
+	_essence_bar.value = _state.get_essence(_definition.element)
+	var gain := _upgrades.awakening_bonus(stars + 1) - _upgrades.awakening_bonus(stars)
+	_next_star.text = tr("ui.monster.next_star") % tr("ui.show.awaken_gain") 			% NumberFormat.percent(gain)
+
+
+func get_next_star_text() -> String:
+	return _next_star.text if _next_star.visible else ""
 
 
 ## The relic slots and the talent tiers in the place of their two buttons; a tap opens the panel
@@ -303,6 +367,7 @@ func _refresh() -> void:
 	_show_awakening(owned)
 	_show_action_badges()
 	if _embedded:
+		_show_awaken_card(owned["stars"])
 		_show_inline(owned)
 		_message.visible = _message.text != ""
 		_level_cost.show_cost(_level_text.replace("\n", "  ·  "))
