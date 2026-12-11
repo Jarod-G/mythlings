@@ -217,9 +217,12 @@ func _build_inline() -> void:
 func _show_inline(owned: Dictionary) -> void:
 	for i in _relic_slots.size():
 		var relic: Variant = owned["relics"][i]
-		_relic_slots[i].text = "+" if relic == null else tr("ui.show.relic_bonus") % [
-				tr("ui.monster.stat_%s" % relic["stat"]),
-				NumberFormat.percent(_upgrades.relic_bonus(relic["stat"], relic["plus"]))]
+		if relic != null and relic.has("unique"):
+			_relic_slots[i].text = tr("relic.%s.name" % relic["unique"])
+		else:
+			_relic_slots[i].text = "+" if relic == null else tr("ui.show.relic_bonus") % [
+					tr("ui.monster.stat_%s" % relic["stat"]),
+					NumberFormat.percent(_upgrades.relic_bonus(relic["stat"], relic["plus"]))]
 	for i in _talent_nodes.size():
 		var talent: Variant = owned["talents"][i]
 		var level: int = _talents.tier_cost(i + 1)["min_level"]

@@ -39,9 +39,9 @@ func test_one_card_per_shop_in_order_the_unbuilt_ones_soon_with_their_teaser() -
 	for id: String in ["catch_up", "unique_relics", "season"]:
 		var text := _market.get_card_text(id)
 		assert_string_contains(text, tr("shop.%s.name" % id))
-		assert_string_contains(text, tr("shop.%s.teaser" % id) if id == "catch_up" else "Bientôt")
-		assert_eq(text.contains("Bientôt"), id != "catch_up", id)
-		assert_eq(_market.get_card(id).disabled, id != "catch_up", id)
+		assert_string_contains(text, tr("shop.%s.teaser" % id) if id != "season" else "Bientôt")
+		assert_eq(text.contains("Bientôt"), id == "season", id)
+		assert_eq(_market.get_card(id).disabled, id == "season", id)
 		var top := _market.get_card(id).get_global_rect().position.y
 		assert_gte(top, previous, id)
 		previous = top
@@ -51,7 +51,7 @@ func test_the_open_shop_is_a_big_card_and_the_others_small_locked_tiles_below_it
 	await _open()
 	var big := _market.get_card("catch_up").get_global_rect()
 	assert_gte(big.size.y, 100.0)
-	for id: String in ["unique_relics", "season"]:
+	for id: String in ["season"]:
 		var tile := _market.get_card(id).get_global_rect()
 		assert_lt(tile.size.y, big.size.y, id)
 		assert_gte(tile.position.y, big.end.y, id)
@@ -91,7 +91,7 @@ func test_no_text_under_the_smallest_size() -> void:
 ## #524: a locked tile holds its whole content, nothing on or past its frame.
 func test_locked_tiles_hold_their_content() -> void:
 	await _open()
-	for id: String in ["unique_relics", "season"]:
+	for id: String in ["season"]:
 		var tile := _market.get_card(id)
 		var inner := tile.get_global_rect().grow_individual(0, -4, 0, -4)
 		for part: Control in tile.find_children("*", "Control", true, false):
