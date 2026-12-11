@@ -836,3 +836,4 @@ Human decision on #370 (rules 1 to 5 accepted, region pace set by the human; the
 | Next goal (E13-5, part 2): a gold line under the gains of a won campaign level, "Encore N niveaux pour terminer le chapitre C" (singular wording at 1), nothing once the chapter is done; Well and boss results have none. |
 | New-player test (E12-8): the scripted walk restarts the app on a later state of the same tutorial progress for the late triggers; the human checklist is `docs/PLAYTEST.md`. |
 | Unified components, part 4 (E11-4): `FilterChips` replaces the Grimoire and Team dropdowns, one line per group (element then state; sort then element and role), scrolled sideways, the chosen chip gold. The dropdown fit test (E10-59) goes with them. |
+| Unified components, part 3 (E11-4): the capture card of the result shows the monster as a 72 px `MonsterCard` (rarity frame, element, no level, no touch); the full-screen capture reveal keeps its big portrait. |
