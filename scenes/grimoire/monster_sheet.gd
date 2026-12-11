@@ -47,6 +47,9 @@ var _tab_buttons := {}  # tab -> Button
 var _pages := {}  # tab -> VBoxContainer
 var _sections := {}  # section -> VBoxContainer
 var _texts := {}  # section -> Label
+## The cards of the story tab: section -> their header button and what it folds.
+var _headers := {}
+var _bodies := {}
 var _stat_cells := {}  # stat -> Button
 var _header := HBoxContainer.new()
 var _frame := PanelContainer.new()
@@ -103,6 +106,9 @@ func show_monster(definition: MonsterDef, state: PlayerState) -> void:
 	# Another monster starts at the top; a refresh after an upgrade stays where it was.
 	if not visible or id != _monster_id:
 		_scroll.scroll_vertical = 0
+	# A new monster or a new visit: the cards fold again.
+	if not visible or id != _monster_id:
+		_fold_all_but("lore" if owned else "sources")
 	_monster_id = id
 	_owned = owned
 	_recap.hide()
@@ -397,17 +403,60 @@ static func _narrow(button: Button) -> void:
 
 
 
-## A box with a text; the story tab also names each section.
+## A box with a text; on the story tab it is a card that its header folds.
 func _add_section(section: String, tab: String) -> void:
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override(&"separation", 4)
+	var box: Container = PanelContainer.new() if tab == "story" else VBoxContainer.new()
+	var body := VBoxContainer.new()
+	body.add_theme_constant_override(&"separation", 4)
 	_pages[tab].add_child(box)
 	if tab == "story":
-		box.add_child(SectionHeader.new("ui.grimoire.section.%s" % section))
+		box.theme_type_variation = &"Card"
+		var column := VBoxContainer.new()
+		box.add_child(column)
+		var header := Button.new()
+		header.flat = true
+		header.toggle_mode = true
+		header.custom_minimum_size = BUTTON
+		header.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		header.focus_mode = FOCUS_NONE
+		# Lets a finger drag scroll the tab.
+		header.mouse_filter = MOUSE_FILTER_PASS
+		header.toggled.connect(func(_on: bool) -> void: _fold(section))
+		column.add_child(header)
+		column.add_child(body)
+		_headers[section] = header
+		_bodies[section] = body
+	else:
+		box.add_theme_constant_override(&"separation", 4)
+		box.add_child(body)
+		body.size_flags_vertical = SIZE_EXPAND_FILL
 	var text := _label(&"")
-	box.add_child(text)
+	body.add_child(text)
 	_sections[section] = box
 	_texts[section] = text
+
+
+## Shows or hides a story card's content, as its header is down or up.
+func _fold(section: String) -> void:
+	var open: bool = _headers[section].button_pressed
+	_bodies[section].visible = open
+	_headers[section].text = "%s  %s" % ["-" if open else "+",
+			tr("ui.grimoire.section.%s" % section)]
+
+
+## One card open: the tale of an owned monster, else where to capture it.
+func _fold_all_but(section: String) -> void:
+	for other: String in _headers:
+		_headers[other].set_pressed_no_signal(other == section)
+		_fold(other)
+
+
+func get_section_button(section: String) -> Button:
+	return _headers[section]
+
+
+func is_section_open(section: String) -> bool:
+	return _bodies[section].visible
 
 
 func _label(variation: StringName) -> Label:
@@ -440,9 +489,9 @@ func _build_stats() -> void:
 ## The subtitle over the lore, and the Thread of Fate with its bar.
 func _build_story() -> void:
 	_subtitle = _label(&"SmallLabel")
-	_sections["lore"].add_child(_subtitle)
-	_sections["lore"].move_child(_subtitle, 1)
-	var box: VBoxContainer = _sections["thread"]
+	_bodies["lore"].add_child(_subtitle)
+	_bodies["lore"].move_child(_subtitle, 0)
+	var box: VBoxContainer = _bodies["thread"]
 	_texts["thread"].hide()
 	_thread.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_thread)

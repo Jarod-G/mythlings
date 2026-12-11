@@ -149,6 +149,21 @@ func test_filters_with_no_match_show_the_empty_state() -> void:
 	assert_gt(_grimoire.get_shown_ids().size(), 1)
 
 
+## E10-67: the story tab is cards that fold; an owned monster opens on its tale.
+func test_the_story_cards_fold() -> void:
+	var sheet: MonsterSheet = await _open("ember_fox")
+	assert_true(sheet.is_section_open("lore"))
+	assert_false(sheet.is_section_open("sources"))
+	sheet.get_section_button("sources").button_pressed = true
+	assert_true(sheet.is_section_open("sources"))
+	sheet.get_section_button("lore").button_pressed = false
+	assert_false(sheet.is_section_open("lore"))
+	assert_gte(sheet.get_section_button("lore").custom_minimum_size.y, 48.0)
+	sheet.hide()
+	sheet = await _open("tide_sprite")
+	assert_true(sheet.is_section_open("sources"), "not owned: where to capture it")
+
+
 func test_numbers_are_rounded() -> void:
 	var cases := {0: "0", 950: "950", 9999: "9999", 10000: "10k", 12449: "12.4k",
 			999940: "999.9k", 999960: "1M", 2500000: "2.5M", -12400: "-12.4k"}
