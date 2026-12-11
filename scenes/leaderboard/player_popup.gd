@@ -10,7 +10,7 @@ const PORTRAIT_SIZE := Vector2(52, 52)
 
 var _avatar := TextureRect.new()
 var _name := GamePopup.make_line(&"TitleLabel")
-## Empty until the titles exist (E6-42).
+## The worn title (E6-42), hidden without one.
 var _title_line := GamePopup.make_line(&"SmallLabel")
 var _info := GamePopup.make_line()
 var _team := HBoxContainer.new()
@@ -66,6 +66,7 @@ func show_profile(profile: Dictionary) -> void:
 		return
 	if profile["pseudo"] != "":
 		_name.text = profile["pseudo"]
+	TitleTag.apply(_title_line, profile.get("title_id", ""))
 	_avatar.texture = Avatars.texture(profile["avatar"])
 	_avatar.show()
 	_info.text = "%s\n%s" % [tr("ui.home.rank") % profile["rank"],
@@ -83,6 +84,10 @@ func show_profile(profile: Dictionary) -> void:
 		column.add_child(level)
 		_team.add_child(column)
 		portrait.show_monster(unit["id"], _catalog.get_def(unit["id"]).element, true)
+
+
+func get_title_text() -> String:
+	return _title_line.text if _title_line.visible else ""
 
 
 func get_name_text() -> String:

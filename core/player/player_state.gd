@@ -11,7 +11,7 @@ extends RefCounted
 signal changed
 
 ## Current version of the state shape. Bump it, with a migration, in a contract PR (C3 §4).
-const VERSION := 9
+const VERSION := 10
 
 const CURRENCIES: Array[String] = ["gold", "scales", "mist_shards", "awakening_shards", "souls"]
 const ELEMENTS: Array[String] = ["flame", "tide", "sylve", "rock", "storm", "frost", "light", "mist"]
@@ -71,6 +71,7 @@ static func new_game(now: int) -> PlayerState:
 		"profile_snapshot": _new_snapshot(),
 		"shop": _new_shop(),
 		"uniques": [],
+		"titles": _new_titles(),
 	})
 
 
@@ -191,6 +192,7 @@ static func validate(data: Dictionary) -> PackedStringArray:
 	if data.get("shop") is Dictionary:
 		_check_shop(errors, shop)
 	_check_uniques(errors, data)
+	_check_titles(errors, data)
 	var snapshot: Dictionary = _section(errors, data, "profile_snapshot", TYPE_DICTIONARY)
 	if data.get("profile_snapshot") is Dictionary:
 		_check_snapshot(errors, snapshot)
@@ -319,6 +321,36 @@ func get_shop_bought(week: String) -> Dictionary:
 ## Copy of the owned unique relic ids (E13-8).
 func get_uniques() -> Array:
 	return _data["uniques"].duplicate()
+
+
+## Version 10: {owned (title ids), worn (an owned id, or "")}.
+func get_titles() -> Dictionary:
+	return _data["titles"].duplicate(true)
+
+
+func owns_title(id: String) -> bool:
+	return id in _data["titles"]["owned"]
+
+
+## Adds a title to the owned ones. False, with no change, for an invalid or owned id.
+func add_title(id: String, now: int) -> bool:
+	var errors: PackedStringArray = []
+	_check_id(errors, "title", id)
+	if not errors.is_empty() or owns_title(id):
+		return false
+	_data["titles"]["owned"].append(id)
+	_commit(now)
+	return true
+
+
+## Wears the owned title `id`, or none with "". False, with no change, for a title not owned.
+func wear_title(id: String, now: int) -> bool:
+	if id != "" and not owns_title(id):
+		return false
+	if _data["titles"]["worn"] != id:
+		_data["titles"]["worn"] = id
+		_commit(now)
+	return true
 
 
 ## Copy of the legend fatigue (E6-8): {fatigue_week, exhausted (monster ids), first_top_100_week}.
@@ -982,6 +1014,9 @@ static func _migrate_step(data: Dictionary) -> Dictionary:
 		8:
 			data["uniques"] = []
 			data["version"] = 9
+		9:
+			data["titles"] = _new_titles()
+			data["version"] = 10
 		_:
 			push_error("PlayerState: no migration from version %d" % data["version"])
 			data["version"] = VERSION
@@ -1138,6 +1173,31 @@ static func _check_week(errors: PackedStringArray, where: String, value: Variant
 	if not value is String or value.length() != 8 or value.substr(4, 2) != "-W" \
 			or not value.substr(0, 4).is_valid_int() or not value.substr(6, 2).is_valid_int():
 		errors.append("%s must be YYYY-Www" % where)
+
+
+static func _new_titles() -> Dictionary:
+	return {"owned": [], "worn": ""}
+
+
+## Owned titles are ids, each once; the worn one is owned, or "".
+static func _check_titles(errors: PackedStringArray, data: Dictionary) -> void:
+	var titles: Dictionary = _section(errors, data, "titles", TYPE_DICTIONARY)
+	if titles.is_empty():
+		return
+	_check_keys(errors, "titles", titles, ["owned", "worn"])
+	var owned: Variant = titles.get("owned")
+	if not owned is Array:
+		errors.append("titles.owned must be an array")
+		return
+	var seen := {}
+	for id: Variant in owned:
+		_check_id(errors, "titles.owned", id)
+		if seen.has(id):
+			errors.append("titles.owned: \"%s\" twice" % str(id))
+		seen[id] = true
+	var worn: Variant = titles.get("worn")
+	if not worn is String or (worn != "" and not seen.has(worn)):
+		errors.append("titles.worn must be \"\" or an owned title")
 
 
 static func _new_legends() -> Dictionary:

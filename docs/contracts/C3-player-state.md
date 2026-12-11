@@ -4,8 +4,8 @@
 | --- | --- |
 | Owner | `jarod` (core) |
 | Consumers | `quentin` (local save E4-1, expeditions E4-6, monster screen E7-4, Grimoire E7-3, dailies screen E5-6, home E7-2) |
-| Version | 9 (adds `uniques` and unique relic slot entries; 8 added `shop`; 7 added `currencies.souls`, removes per-monster `xp`; 6 added `profile_snapshot`; 5 added `legends`; 4 `titan_balanced` and the paid Titan rewards; 3 added `echo` and `titan`; 2 `campaign` and `well`) |
-| Status | Version 9 frozen once this contract PR is approved (see `docs/AGENTS.md`) |
+| Version | 10 (adds `titles`; 9 added `uniques` and unique relic slot entries; 8 added `shop`; 7 added `currencies.souls`, removes per-monster `xp`; 6 added `profile_snapshot`; 5 added `legends`; 4 `titan_balanced` and the paid Titan rewards; 3 added `echo` and `titan`; 2 `campaign` and `well`) |
+| Status | Version 10 frozen once this contract PR is approved (see `docs/AGENTS.md`) |
 
 `PlayerState` (`core/player/player_state.gd`) holds the player's whole progress. The core changes it; the
 screens and the save read it. This contract fixes its shape, its read API, its versioning and the format the
@@ -24,11 +24,11 @@ a valid state copied at the end of this document. `PlayerState.validate()` check
   as C4 §1). `""` when not set yet. The instant comes from the phone clock in M2 and from server time from M3.
 - A counter or balance is never negative.
 
-## 2. Shape (version 9)
+## 2. Shape (version 10)
 
 ```
 {
-  "version": 9,
+  "version": 10,
   "created_at": <int>,                 // first launch
   "updated_at": <int>,                 // last mutation, never goes backwards
   "storyteller": {"rank": <int ≥ 1>, "xp": <int>},
@@ -53,7 +53,8 @@ a valid state copied at the end of this document. `PlayerState.validate()` check
   "legends": {"fatigue_week": "<YYYY-Www>", "exhausted": ["<monster_id>", ...], "first_top_100_week": "<YYYY-Www>"},
   "profile_snapshot": {"taken_at": <int>, "team": ["<monster_id>", ...], "power": <int>},
   "shop": {"week": "<YYYY-Www>" or "", "bought": {"<item_id>": <int>, ...}},
-  "uniques": ["<unique_id>", ...]
+  "uniques": ["<unique_id>", ...],
+  "titles": {"owned": ["<title_id>", ...], "worn": "<title_id>" or ""}
 }
 ```
 
@@ -80,6 +81,7 @@ a valid state copied at the end of this document. `PlayerState.validate()` check
 | `currencies.souls` | Version 7. The shared pool that pays monster levels (with gold), replacing per-monster XP. Migration from 6: the sum of every owned monster's stored `xp`, 1:1. |
 | `profile_snapshot` | Version 6. The team shown on the profile (#274): up to 5 monster ids, each once, their team power (C4 `team_power`), and when it was taken (`taken_at`, 0 before the first). How often it is taken again is a core rule. |
 | `shop` | Version 8. What the catch-up shop sold (E13-7): the ISO `week` of the last purchase (`""` before the first) and the packs `bought` that week, by item id (`shop.csv`). A purchase in a later week starts the count again; the weekly limit is a core rule. |
+| `titles` | Version 10. Player titles (E6-42): `owned` ids from `titles.csv`, each once, unlocked by goals the core checks; `worn` is an owned id or `""` and goes out with the public profile (`title_id`, C4 §9). |
 | `uniques` | Version 9. Unique relics owned (E13-8), each once, ids from the unique relic data. Bought with Mist Shards; price and effect are data and core rules. |
 
 `<owned monster>`:
@@ -116,6 +118,7 @@ All read methods return **copies**: changing what they return never changes the 
 | `get_currency(id)` | balance of `"gold"`, `"scales"`, `"mist_shards"`, `"awakening_shards"`, `"souls"`; 0 for any other id |
 | `get_essence(element)` | `int` |
 | `get_uniques()` | Version 9. Copy of the owned unique relic ids. |
+| `get_titles()` | Version 10. Copy of `{owned, worn}`. `owns_title(id)`, `add_title(id, now)` and `wear_title(id, now)` change it. |
 | `get_fragments(monster_id)` | `int`, 0 if none |
 | `owns(monster_id)` | `bool` |
 | `get_monster_ids()` | `PackedStringArray` of owned monsters, sorted |
@@ -165,6 +168,8 @@ state. The display never writes the state directly and never calls a `_` method.
 `changed` to save after every action.
 
 ## 4. Versions and migration
+
+Version 9 to 10: adds `"titles": {"owned": [], "worn": ""}`.
 
 Version 8 to 9: adds `"uniques": []`; relic slots are unchanged.
 

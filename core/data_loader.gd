@@ -191,6 +191,12 @@ const SCHEMAS := {
 		"value": TYPE_FLOAT,
 		"price": TYPE_INT,
 	},
+	"titles": {
+		"id": TYPE_STRING,
+		"kind": TYPE_STRING,
+		"value": TYPE_INT,
+		"rarity": TYPE_STRING,
+	},
 	"shops": {
 		"id": TYPE_STRING,
 		"screen": TYPE_STRING,

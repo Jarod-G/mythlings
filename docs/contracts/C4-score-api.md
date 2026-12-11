@@ -160,6 +160,7 @@ GET {SUPABASE_URL}/rest/v1/leaderboard?mode=eq.<mode>&period=eq.<period>&order=r
 | `score` | int | |
 | `team_power` | int | |
 | `attempts` | int | |
+| `title_id` | String or `null` | Additive (E6-42): the title the player wears (`public_profile.title_id`); `null` or `""` for none. Absent before the migration: clients ignore an unknown or missing id. |
 | `team` | Array of `<unit>` or `null` | **`null` while the period is open**; filled once it is closed (GDD §2: top 100 teams are published at reset, not during the week). Legend fatigue (E6-8) reads the closed period's top 100 from here. |
 
 ### My rank

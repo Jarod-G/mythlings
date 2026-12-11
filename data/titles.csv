@@ -1,0 +1,10 @@
+id,kind,value,rarity
+first_week,days_played,7,common
+wanderer,levels_cleared,10,common
+collector,captured,20,rare
+storyteller,rank,10,rare
+well_walker,well_floor,25,rare
+well_master,well_floor,50,epic
+star_forger,max_awakening,1,epic
+mist_keeper,uniques,1,epic
+titan_slayer,titan_top100,1,legendary

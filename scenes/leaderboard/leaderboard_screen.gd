@@ -206,10 +206,20 @@ func _add_row(row: Dictionary, own: bool) -> void:
 	player.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	player.clip_text = true
 	names.add_child(player)
+	var under := HBoxContainer.new()
+	under.add_theme_constant_override("separation", 6)
+	names.add_child(under)
+	var worn: Variant = row.get("title_id")
+	if worn is String and TitleTag.is_known(worn):
+		var title := _label("", false)
+		title.theme_type_variation = &"SmallLabel"
+		title.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		TitleTag.apply(title, worn)
+		under.add_child(title)
 	var power := _label(tr("ui.leaderboard.power")
 			% NumberFormat.compact(row["team_power"]), false)
 	power.theme_type_variation = &"SmallLabel"
-	names.add_child(power)
+	under.add_child(power)
 	line.add_child(_label(_score(row["score"]), own))
 
 

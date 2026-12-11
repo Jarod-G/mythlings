@@ -32,6 +32,13 @@ begin
 	end;
 end $$;
 
+-- The leaderboard rows carry the worn title (E6-42).
+do $$
+begin
+	assert exists (select 1 from information_schema.columns where table_schema = 'public'
+		and table_name = 'leaderboard' and column_name = 'title_id'), 'title_id in the leaderboard view';
+end $$;
+
 set local role anon;
 do $$
 begin

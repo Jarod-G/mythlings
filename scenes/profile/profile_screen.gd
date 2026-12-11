@@ -7,6 +7,8 @@ extends ColorRect
 
 signal name_requested
 signal avatar_chosen(index: int)
+## The title to wear, "" for none (E6-42).
+signal title_chosen(id: String)
 signal settings_requested
 ## The account line's button (E14-11).
 signal account_requested
@@ -41,6 +43,8 @@ var _locked := Label.new()
 var _state: PlayerState
 var _profile: PlayerProfile
 var _name_button := Button.new()
+var _title_button := Button.new()
+var _title_list := VBoxContainer.new()
 var _rank := Label.new()
 var _xp := ProgressBar.new()
 var _xp_text := Label.new()
@@ -163,6 +167,7 @@ func _build_card(body: VBoxContainer) -> void:
 	_name_button.tooltip_text = tr("ui.name.label")
 	_name_button.pressed.connect(func() -> void: name_requested.emit())
 	body.add_child(_name_button)
+	_build_titles(body)
 	_rank.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_rank.theme_type_variation = &"SectionLabel"
 	body.add_child(_rank)
@@ -181,6 +186,19 @@ func _build_card(body: VBoxContainer) -> void:
 	xp_line.add_child(_xp)
 	_xp_text.theme_type_variation = &"SmallLabel"
 	xp_line.add_child(_xp_text)
+
+
+## The worn title under the name; a tap opens the list of titles.
+func _build_titles(body: VBoxContainer) -> void:
+	_title_button.flat = true
+	_title_button.custom_minimum_size = Vector2(0, 48)
+	_title_button.size_flags_horizontal = SIZE_SHRINK_CENTER
+	_title_button.theme_type_variation = &"GhostButton"
+	_title_button.pressed.connect(func() -> void: _title_list.visible = not _title_list.visible)
+	body.add_child(_title_button)
+	_title_list.hide()
+	_title_list.add_theme_constant_override("separation", 6)
+	body.add_child(_title_list)
 
 
 ## Icon, value and caption tiles, two per row.
@@ -232,6 +250,7 @@ func show_profile(state: PlayerState, profile: PlayerProfile, progress: Dictiona
 	_name_button.visible = profile != null
 	if profile:
 		show_identity(profile)
+	_show_titles(state)
 	_rank.text = tr("ui.home.rank") % state.get_storyteller_rank()
 	_xp.max_value = maxi(xp_next, 1)
 	_xp.value = state.get_storyteller_xp()
@@ -335,6 +354,58 @@ func get_summary_text() -> String:
 		lines.append("%s : %s" % [tr(TILES[id][1]), _tiles[id].text])
 	lines.append_array([_power.text, _updated.text])
 	return "\n".join(lines)
+
+
+## The worn title on its button, and one row per title: owned ones are chosen, the others say how to
+## get them.
+func _show_titles(state: PlayerState) -> void:
+	var worn: String = state.get_titles()["worn"]
+	_title_list.hide()
+	_title_button.text = TitleTag.name_of(worn) if TitleTag.is_known(worn) else tr("ui.title.none")
+	_title_button.add_theme_color_override("font_color", TitleTag.color_of(worn))
+	_title_button.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
+	for child in _title_list.get_children():
+		_title_list.remove_child(child)
+		child.queue_free()
+	var none := Button.new()
+	none.text = tr("ui.title.none")
+	none.toggle_mode = true
+	none.button_pressed = worn == ""
+	none.custom_minimum_size = Vector2(0, 48)
+	none.pressed.connect(func() -> void: title_chosen.emit(""))
+	_title_list.add_child(none)
+	for row: Dictionary in TitleTag.titles().items():
+		var id: String = row["id"]
+		var button := Button.new()
+		button.custom_minimum_size = Vector2(0, 48)
+		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		if state.owns_title(id):
+			button.add_theme_color_override("font_color", TitleTag.color_of(id))
+			button.text = TitleTag.name_of(id)
+			button.toggle_mode = true
+			button.button_pressed = id == worn
+			button.pressed.connect(func() -> void: title_chosen.emit(id))
+		else:
+			button.text = tr("ui.title.locked") % TitleTag.condition_of(id)
+			button.add_theme_color_override("font_color", UiPalette.TEXT_DIM)
+			button.modulate.a = 0.75
+			button.pressed.connect(func() -> void: _locked.text = "")
+		_title_list.add_child(button)
+
+
+func get_title_button() -> Button:
+	return _title_button
+
+
+func is_title_list_open() -> bool:
+	return _title_list.visible
+
+
+## The rows of the title list: "none", then one per title.
+func get_title_rows() -> Array[Button]:
+	var rows: Array[Button] = []
+	rows.assign(_title_list.get_children())
+	return rows
 
 
 func _choose(index: int) -> void:
