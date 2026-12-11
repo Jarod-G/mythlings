@@ -40,9 +40,8 @@ var _cells := {}  # Vector2i(row, col) -> Button
 var _selected := Vector2i(-1, -1)
 var _sort := SORTS[0]
 var _filter := ""  # "" for all, else an element or a role id
-var _filters := PackedStringArray([""])
-var _sort_button := OptionButton.new()
-var _filter_button := OptionButton.new()
+var _sort_chips := FilterChips.new()
+var _filter_chips := FilterChips.new()
 var _glossary := GlossaryRow.new()
 var _insight: TeamInsight
 var _skill_info: SkillInfo
@@ -152,14 +151,14 @@ func show_state(state: PlayerState) -> void:
 ## Orders the cards by one of SORTS: highest level or power first, or grouped by element or role.
 func sort_by(sort: String) -> void:
 	_sort = sort
-	_sort_button.select(SORTS.find(sort))
+	_sort_chips.select(sort)
 	_arrange()
 
 
 ## Shows only the cards of an element or a role; "" shows all.
 func filter_by(filter: String) -> void:
 	_filter = filter
-	_filter_button.select(_filters.find(filter))
+	_filter_chips.select(filter)
 	_arrange()
 
 
@@ -331,12 +330,12 @@ func get_power_of(monster_id: String) -> int:
 	return _powers.get(monster_id, 0)
 
 
-func get_sort_button() -> OptionButton:
-	return _sort_button
+func get_sort_chips() -> FilterChips:
+	return _sort_chips
 
 
-func get_filter_button() -> OptionButton:
-	return _filter_button
+func get_filter_chips() -> FilterChips:
+	return _filter_chips
 
 
 func get_status_text(monster_id: String) -> String:
@@ -494,30 +493,19 @@ func _show_cell(cell: Vector2i, id: String) -> void:
 
 ## The sort and filter choices, above the cards.
 func _build_choices() -> void:
-	var line := HBoxContainer.new()
-	line.add_theme_constant_override("separation", 8)
-	for button: OptionButton in [_sort_button, _filter_button]:
-		button.custom_minimum_size = Vector2(0, 48)
-		button.size_flags_horizontal = SIZE_EXPAND_FILL
-		button.mouse_filter = Control.MOUSE_FILTER_PASS
-		line.add_child(button)
 	for sort in SORTS:
-		_sort_button.add_item(tr("ui.team.sort.%s" % sort))
-	_filter_button.add_item(tr("ui.team.filter_all"))
+		_sort_chips.add_chip(sort, tr("ui.team.sort.%s" % sort))
+	_sort_chips.select(_sort)
+	_filter_chips.add_chip("", tr("ui.team.filter_all"))
 	for element in MonsterDef.ELEMENTS:
-		_add_filter(element, "element.%s.name" % element)
+		_filter_chips.add_chip(element, tr("element.%s.name" % element))
 	for role in MonsterDef.ROLES:
-		_add_filter(role, "role.%s.name" % role)
-	_sort_button.item_selected.connect(func(index: int) -> void: sort_by(SORTS[index]))
-	_filter_button.item_selected.connect(
-			func(index: int) -> void: filter_by(_filters[index]))
-	_body.add_child(line)
-	_body.move_child(line, _list.get_index())
-
-
-func _add_filter(id: String, key: String) -> void:
-	_filters.append(id)
-	_filter_button.add_item(tr(key))
+		_filter_chips.add_chip(role, tr("role.%s.name" % role))
+	_sort_chips.chosen.connect(sort_by)
+	_filter_chips.chosen.connect(filter_by)
+	for chips: FilterChips in [_sort_chips, _filter_chips]:
+		_body.add_child(chips)
+		_body.move_child(chips, _list.get_index())
 
 
 func _arrange() -> void:

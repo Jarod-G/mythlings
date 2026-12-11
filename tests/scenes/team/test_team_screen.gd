@@ -137,7 +137,8 @@ func test_a_new_player_is_told_there_is_nothing_yet() -> void:
 func test_targets_are_big_apart_and_above_the_navigation_bar() -> void:
 	await _open()
 	var screen := Rect2(_main.global_position, Vector2(360, 640))
-	var targets: Array[Control] = [_screen.get_sort_button(), _screen.get_filter_button()]
+	var targets: Array[Control] = [_screen.get_sort_chips().get_chip("level"),
+			_screen.get_filter_chips().get_chip("")]
 	for row in PlayerState.GRID_ROWS:
 		for col in PlayerState.GRID_COLS:
 			targets.append(_screen.get_cell(Vector2i(row, col)))

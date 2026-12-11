@@ -318,6 +318,7 @@ notes.currency_icons,Les coûts et les gains montrent l'icône de la ressource a
 notes.element_chart,"Deux triangles montrent quel élément bat lequel, dans le Livre et sur la page des monstres."
 notes.element_style,Chaque élément a son décor dans le Grimoire et sur la page des monstres.
 notes.currency_pills,"Sur l'Accueil, le « + » d'une monnaie vous mène là où la gagner ; touchez-la pour savoir à quoi elle sert."
+notes.filter_chips,"Les filtres du Grimoire et de l'Équipe sont des boutons à faire glisser, au lieu de listes déroulantes."
 notes.home_play,"Sur l'Accueil, le bouton Jouer ne passe plus sous le coffre, même avec un long nom de région."
 notes.intro_video,Une courte vidéo raconte le début de l'histoire. Vous pouvez la revoir à tout moment dans le Livre du Conteur.
 notes.level_costs,Monter un monstre coûte plus d'âmes et un peu moins d'or : les deux comptent pour progresser.
