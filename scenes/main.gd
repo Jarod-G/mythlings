@@ -208,6 +208,7 @@ func _ready() -> void:
 	if player == null:
 		_hide_tabs()
 		_update_needed.show()
+		PackStore.new().confirm()
 		return
 	var loader := DataLoader.new()
 	_expeditions = Expeditions.load_from(loader)
@@ -263,6 +264,8 @@ func _ready() -> void:
 	_send_rank()
 	_check_update()
 	_started = true
+	# The game is up: a downloaded content pack that was loaded is good (E9-30).
+	PackStore.new().confirm()
 	_offer_letter()
 
 

@@ -21,6 +21,10 @@ boot_splash/image="res://assets/branding/splash.png"
 boot_splash/fullsize=false
 boot_splash/use_filter=false
 
+[autoload]
+
+PackBoot="*res://scenes/update/pack_boot.gd"
+
 [display]
 
 window/size/viewport_width=360

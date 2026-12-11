@@ -68,7 +68,7 @@ func test_the_build_info_file() -> void:
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	file.store_string(JSON.stringify(BUILD.merged({"commit": "abc"})))
 	file.close()
-	assert_eq(UpdateCheck.load_build_info(path), BUILD)
+	assert_eq(UpdateCheck.load_build_info(path), BUILD.merged({"engine": ""}))
 	file = FileAccess.open(path, FileAccess.WRITE)
 	file.store_string("{\"code\": 3}")
 	file.close()
