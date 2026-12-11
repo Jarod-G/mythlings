@@ -137,6 +137,18 @@ func test_filters_by_element_and_state() -> void:
 	assert_string_contains(_grimoire.get_regions_text(), "Archipel Profond 0 %")
 
 
+## E11-4: filters that match nothing say so and offer to show everything again.
+func test_filters_with_no_match_show_the_empty_state() -> void:
+	var empty := _grimoire.get_empty_state()
+	assert_false(empty.visible)
+	_grimoire.filter_by("flame", Grimoire.SEEN)
+	assert_eq(_grimoire.get_shown_ids(), [])
+	assert_true(empty.is_visible_in_tree())
+	empty.get_button().pressed.emit()
+	assert_false(empty.visible)
+	assert_gt(_grimoire.get_shown_ids().size(), 1)
+
+
 func test_numbers_are_rounded() -> void:
 	var cases := {0: "0", 950: "950", 9999: "9999", 10000: "10k", 12449: "12.4k",
 			999940: "999.9k", 999960: "1M", 2500000: "2.5M", -12400: "-12.4k"}

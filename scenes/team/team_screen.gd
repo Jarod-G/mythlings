@@ -10,6 +10,8 @@ extends Control
 
 ## The player asked for the Grimoire sheet of a monster.
 signal details_requested(monster_id: String)
+## The player has no monster yet and asks to go catch one.
+signal adventure_requested
 
 const COLUMNS := 4
 ## A card is held this long before a drag takes it: a quicker swipe scrolls the list.
@@ -58,6 +60,8 @@ var _pressed_at := 0
 ## The cell a dragged monster would drop on, NO_CELL outside a drag.
 var _drop_target := NO_CELL
 var _pulse: Tween
+## Shown instead of the hint while no monster is owned.
+var _empty := EmptyState.new("nav_adventure", "ui.team.empty", "ui.team.go_adventure")
 
 @onready var _title: Label = %Title
 @onready var _count: Label = %Count
@@ -103,6 +107,10 @@ func _ready() -> void:
 	_details.add_child(_glossary)
 	_body.add_child(_details)
 	_body.move_child(_details, 2)
+	_empty.size_flags_vertical = SIZE_EXPAND_FILL
+	_empty.hide()
+	_empty.action_requested.connect(func() -> void: adventure_requested.emit())
+	_hint.add_sibling(_empty)
 	_list.set_drag_forwarding(Callable(), _can_drop_on_bench, _drop_on_bench)
 	add_child(_panel)
 	_panel.toggle_requested.connect(_on_panel_toggle)
@@ -364,7 +372,11 @@ func get_count_text() -> String:
 
 
 func get_hint_text() -> String:
-	return _hint.text
+	return _empty.get_text() if _empty.visible else _hint.text
+
+
+func get_empty_state() -> EmptyState:
+	return _empty
 
 
 func _refresh() -> void:
@@ -384,8 +396,11 @@ func _refresh() -> void:
 		_synergy_button.button_pressed = false
 	_total.text = tr("ui.team.power") % NumberFormat.compact(_power.of(_state, team))
 	# A line only when there is something to do.
-	_hint.text = tr("ui.team.empty") if _rows.is_empty() \
-			else "" if _selected.x < 0 else tr("ui.team.move_hint")
+	_empty.visible = _rows.is_empty()
+	_hint.visible = not _rows.is_empty()
+	# Nothing to place: the empty state takes the room of the grid and the list.
+	(_body.get_parent() as Control).visible = not _rows.is_empty()
+	_hint.text = "" if _selected.x < 0 else tr("ui.team.move_hint")
 	for cell: Vector2i in _cells:
 		_show_cell(cell, TeamPicks.unit_at(team, cell).get("monster_id", ""))
 

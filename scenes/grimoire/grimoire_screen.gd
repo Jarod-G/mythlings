@@ -44,6 +44,8 @@ var _element_filter := OptionButton.new()
 var _status_filter := OptionButton.new()
 ## The elements offered, in filter order after "all".
 var _elements := PackedStringArray()
+## Shown instead of the grid when the filters match nothing.
+var _empty := EmptyState.new("nav_grimoire", "ui.grimoire.empty", "ui.grimoire.show_all")
 
 @onready var _title: Label = %Title
 @onready var _count: Label = %Count
@@ -81,6 +83,13 @@ func _ready() -> void:
 	_status_filter.add_item(tr("ui.grimoire.filter.all_states"))
 	for status in Grimoire.STATUSES:
 		_status_filter.add_item(tr("ui.grimoire.filter.%s" % status))
+	_empty.size_flags_vertical = SIZE_EXPAND_FILL
+	_empty.hide()
+	_empty.action_requested.connect(func() -> void:
+		_element_filter.select(0)
+		_status_filter.select(0)
+		_apply_filters())
+	_grid.get_parent().add_sibling(_empty)
 	_sheet.cap_source = func() -> int: return cap_source.call()
 	_sheet.upgrade_requested.connect(open_upgrade)
 	# Closing the sheet with its button closes the progression screen too.
@@ -288,6 +297,13 @@ func _apply_filters() -> void:
 	for id: String in _cells:
 		_cells[id].visible = (element < 0 or _catalog.get_def(id).element == _elements[element]) \
 				and (status < 0 or Grimoire.status(_state, id) == Grimoire.STATUSES[status])
+	var none := not _cells.values().any(func(cell: Control) -> bool: return cell.visible)
+	_empty.visible = none
+	(_grid.get_parent() as Control).visible = not none
+
+
+func get_empty_state() -> EmptyState:
+	return _empty
 
 
 ## By element, then from common to legendary.

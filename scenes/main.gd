@@ -1423,6 +1423,7 @@ func _open_team() -> void:
 			_team.cap_source = server.level_cap
 		_team.setup(DataLoader.new())
 		_team.details_requested.connect(_show_sheet_from_team)
+		_team.adventure_requested.connect(play)
 	_team.show_state(player)
 	_audio.attach_buttons(_team)
 	_team.show()
