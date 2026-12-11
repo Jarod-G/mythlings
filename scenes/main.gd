@@ -238,6 +238,8 @@ func _ready() -> void:
 	_home.set_build_info(str(ProjectSettings.get_setting("application/config/version")), build_date)
 	_build_motion()
 	_home.book_requested.connect(show_book)
+	_home.book_chapter_requested.connect(show_book)
+	_home.earn_requested.connect(_open_earn_place)
 	_build_help()
 	_expedition_popup.collect_requested.connect(collect_expeditions)
 	_audio.attach_buttons(self)
@@ -1429,6 +1431,17 @@ func _open_well() -> void:
 		_audio.attach_buttons(_well)
 	_well.show()
 	_well.show_state(player)
+
+
+## Where a top-bar currency is earned (`HomeScreen.EARN_PLACES`).
+func _open_earn_place(currency: String) -> void:
+	match HomeScreen.EARN_PLACES.get(currency, ""):
+		"campaign":
+			show_campaign()
+		"quests":
+			show_dailies()
+		"events":
+			show_tab("events")
 
 
 ## A scene read again from the Book, over it.
