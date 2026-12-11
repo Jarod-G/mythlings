@@ -392,6 +392,7 @@ notes.region_3,"La Forêt des Mille Lanternes vous attend, avec six nouveaux yō
 notes.result_buttons,Les boutons secondaires de l'écran de résultat sont plus discrets.
 notes.settings_account,"Réglages : choisissez la vitesse de départ des combats, et copiez votre identifiant de joueur en un geste."
 notes.sheet_no_bar,"La barre d'âmes disparaît de la fiche : seul le coût du niveau reste, en vert ou en rouge."
+notes.titles,"Les titres arrivent : réussissez des objectifs pour en débloquer, puis choisissez celui qui s'affiche sous votre nom (Profil, classements)."
 notes.sheet_scroll,"Fiche d'un monstre : vous pouvez de nouveau faire défiler jusqu'aux reliques et aux talents."
 notes.chip_no_plus,"Accueil : les montants de vos monnaies ne sont plus cachés par un « + ». Touchez la monnaie pour savoir où en gagner."
 notes.souls_level_up,"Pour monter un monstre de niveau, vous dépensez maintenant des âmes."
@@ -775,6 +776,7 @@ ui.profile.tile_stars,Étoiles de campagne
 ui.profile.tile_titan,"Titan, record de la semaine"
 ui.profile.tile_well,Meilleur étage du Puits
 ui.profile.title,Profil
+ui.profile.title_row,Titre
 ui.profile.updated_hours,Mis à jour il y a %d h
 ui.profile.updated_now,Mis à jour à l'instant
 ui.profile.xp,XP %d / %d
@@ -897,6 +899,18 @@ ui.team.sort.element,Élément
 ui.team.sort.level,Niveau
 ui.team.sort.power,Puissance
 ui.team.sort.role,Rôle
+ui.title.none,Aucun titre
+ui.title.picker,Titre
+ui.title.locked,Pas encore débloqué : %s
+ui.title.new,Nouveau titre : %s
+ui.title.cond.days_played,Jouer %d jours
+ui.title.cond.levels_cleared,Réussir %d niveaux de la campagne
+ui.title.cond.captured,Capturer %d monstres
+ui.title.cond.rank,Atteindre le rang %d
+ui.title.cond.well_floor,Atteindre l'étage %d du Puits
+ui.title.cond.max_awakening,Éveiller un monstre au maximum
+ui.title.cond.uniques,Posséder une relique unique
+ui.title.cond.titan_top100,Entrer dans le top 100 d'un Titan
 ui.toast.id_copied,Identifiant copié
 ui.toast.name_saved,Nom enregistré
 ui.toast.reward,Récompense récupérée
@@ -1198,4 +1212,13 @@ talent.cancel_first_hit.name,Esquive
 talent.cancel_first_hit.description,Annule le premier coup reçu.
 talent.dodge_first_control.name,Volonté
 talent.dodge_first_control.description,Résiste au premier étourdissement.
+title.first_week.name,Première semaine
+title.wanderer.name,Marcheur des Dunes
+title.collector.name,Collectionneur
+title.storyteller.name,Conteur confirmé
+title.well_walker.name,Marcheur du Puits
+title.well_master.name,Maître du Puits
+title.star_forger.name,Forgeur d'étoiles
+title.mist_keeper.name,Gardien de la Brume
+title.titan_slayer.name,Terreur des Titans
 ui.wind,Vent des Anciens : XP et or x%s

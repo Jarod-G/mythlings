@@ -127,6 +127,7 @@ var _auto := AutoFarm.new()
 var _auto_wanted := false
 var _auto_restarting := false
 var _summary: ProfileSummary
+var _titles: Titles
 ## The monsters owned at the last visit of the Grimoire (or at launch): a new one gets a dot.
 var _seen_monsters := PackedStringArray()
 var _catalog: MonsterCatalog
@@ -240,6 +241,7 @@ func _ready() -> void:
 	_notes = PatchNotes.load_from(loader)
 	_insight = TeamInsight.load_from(loader)
 	_summary = ProfileSummary.load_from(loader)
+	_titles = Titles.load_from(loader)
 	_seen_monsters = player.get_monster_ids()
 	_dialogue = DIALOGUE_SCENE.instantiate()
 	add_child(_dialogue)
@@ -727,6 +729,7 @@ func show_profile() -> void:
 		_profile_screen.setup(DataLoader.new())
 		_profile_screen.name_requested.connect(func() -> void: _name_popup.open(profile))
 		_profile_screen.avatar_chosen.connect(_on_avatar_chosen)
+		_profile_screen.title_chosen.connect(_wear_title)
 		_profile_screen.settings_requested.connect(_home.open_settings)
 		_profile_screen.account_requested.connect(show_account)
 		_audio.attach_buttons(_profile_screen)
@@ -1427,7 +1430,23 @@ func _save_together(action: Callable) -> void:
 		action.call()
 
 
+## Gives the titles whose goal the player now reaches, with a message for each.
+func _unlock_titles() -> void:
+	var gained: Array[String] = []
+	_save_together(func() -> void: gained.assign(_titles.unlock_new(player, clock.call())))
+	for id in gained:
+		Toast.show_on(self, tr("ui.title.new") % TitleTag.name_of(id), "reward")
+
+
+## The title of the profile list to wear; it goes out with the public profile.
+func _wear_title(id: String) -> void:
+	_save_together(func() -> void: player.wear_title(id, clock.call()))
+	_publish_profile()
+	show_profile()
+
+
 func _refresh_progress() -> void:
+	_unlock_titles()
 	_home.show_team(PackedStringArray(player.get_team().map(
 			func(unit: Dictionary) -> String: return unit["monster_id"])))
 	_refresh_chest()

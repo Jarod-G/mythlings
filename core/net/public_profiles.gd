@@ -38,9 +38,8 @@ static func describe(state: PlayerState) -> Dictionary:
 		var monster := state.get_monster(id)
 		if not monster.is_empty():
 			team.append({"id": id, "level": monster["level"], "stars": monster["stars"]})
-	# `title_id` waits for the titles (E6-42).
 	return {"rank": state.get_storyteller_rank(), "captured": state.get_monster_ids().size(),
-			"title_id": "", "team": team}
+			"title_id": state.get_titles()["worn"], "team": team}
 
 
 ## True when the server has `profile`: it took it now, or already had it.
