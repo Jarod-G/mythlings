@@ -281,6 +281,20 @@ dialogue.forges_01_chapter_intro_1.text,Chapitre 4 : les Forges de Granit. On y 
 dialogue.forges_01_before.title,La pierre chaude
 dialogue.forges_01_before_1.text,"Ça sent la pierre chaude et le métal. Quelqu'un a forgé ici, il y a très longtemps."
 dialogue.forges_01_before_2.text,"Chut. Les ponts dorment, et moi avec eux. Repasse demain."
+dialogue.forges_05_after.title,Le carnet du corbeau
+dialogue.forges_05_after_1.text,"J'ai tout rapporté à mon maître, des années durant. Puis il a oublié qu'il avait un corbeau."
+dialogue.forges_05_after_2.text,"Toi, tu te souviens de lui. C'est déjà un début de page."
+dialogue.forges_05_after_3.text,"Une page ? Alors écris vite : là-haut, quelqu'un efface les miennes en soufflant dessus."
+dialogue.forges_10_before.title,La dernière garde
+dialogue.forges_10_before_1.text,"Je garde cette forge depuis qu'on a cessé de me dire pourquoi."
+dialogue.forges_10_before_2.text,"Alors je te le redirai. Laisse-moi d'abord m'approcher."
+dialogue.forges_10_after.title,La consigne retrouvée
+dialogue.forges_10_after_1.text,"« Veille jusqu'à ce qu'on te raconte. » C'était la consigne. Je peux m'asseoir ?"
+dialogue.forges_10_after_2.text,"Assieds-toi. La page des gardiens commence à être bien remplie."
+dialogue.forges_15_after.title,Ce que dit le tronc
+dialogue.forges_15_after_1.text,"J'ai couru jusqu'à la cime. La Brume n'est pas un temps qu'il fait : elle a un nom, et elle le cherche."
+dialogue.forges_15_after_2.text,"Léthé. Encore elle. Ce n'est donc pas la Brume qui mange les contes..."
+dialogue.forges_15_after_3.text,"C'est un conte aussi. Celui que personne n'a jamais voulu raconter. Je te laisse deviner si c'est triste."
 dialogue.forges_20_titan_intro_1.text,"Le Titan des forges bat sous la montagne, au rythme d'un marteau que personne ne tient."
 dialogue.forges_20_before.title,L'anneau du monde
 dialogue.forges_20_before_1.text,"Un anneau immense referme le monde autour de la forge. Il se mord la queue, patiemment."
@@ -329,6 +343,7 @@ notes.capture_clarity,"Avant chaque combat, vous voyez vos chances de capture et
 notes.capture_reveal,"Une nouvelle capture s'offre un petit moment : silhouette, éclat, cri et nom du monstre."
 notes.chapter3_dialogues,"Dans la Forêt des Mille Lanternes, la Jorōgumo et la Yuki-onna parlent de la Brume et d'un nom oublié."
 notes.christmas_home,"L'Accueil fête l'hiver : neige, sapin décoré, bonnets pour votre équipe et un bonhomme de neige à toucher, jusqu'au 1er janvier."
+notes.forges_story,"Les Forges de Granit racontent leur histoire : de nouvelles scènes aux niveaux 5, 10 et 15."
 notes.composition,"Avant le combat, glissez les monstres et touchez-en un pour ses ordres. Le bouton Auto range l'équipe."
 notes.currency_icons,Les coûts et les gains montrent l'icône de la ressource au lieu de son nom.
 notes.element_chart,"Deux triangles montrent quel élément bat lequel, dans le Livre et sur la page des monstres."
