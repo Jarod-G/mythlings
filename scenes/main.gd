@@ -234,9 +234,12 @@ func _ready() -> void:
 	_home.letter_requested.connect(show_letter)
 	_home.tutorial_skip_requested.connect(skip_tutorials)
 	_home.prologue_requested.connect(play_intro)
+	_home.get_id_row().id_source = func() -> String: return account.player_id() if account else ""
 	_home.set_build_info(str(ProjectSettings.get_setting("application/config/version")), build_date)
 	_build_motion()
 	_home.book_requested.connect(show_book)
+	_home.book_chapter_requested.connect(show_book)
+	_home.earn_requested.connect(_open_earn_place)
 	_build_help()
 	_expedition_popup.collect_requested.connect(collect_expeditions)
 	_audio.attach_buttons(self)
@@ -424,6 +427,7 @@ func show_campaign() -> void:
 		if server:
 			_campaign_screen.rank_source = server.reference_rank
 		_campaign_screen.home_requested.connect(show_home)
+		_fade_when_shown(_campaign_screen)
 		_campaign_screen.fight_requested.connect(_on_level_fight_requested)
 	_close_fight()
 	_hide_tabs()
@@ -460,6 +464,7 @@ func show_leaderboard(mode: String, from: String) -> void:
 		_leaderboard.clock = clock
 		_leaderboard.service = scores
 		_leaderboard.back_requested.connect(func() -> void: show_tab(_leaderboard_tab))
+		_fade_when_shown(_leaderboard)
 	_leaderboard.show()
 	_leaderboard.show_mode(mode)
 	_audio.attach_buttons(_leaderboard)
@@ -601,7 +606,7 @@ func go_back() -> void:
 		%UpdatePopup.dismiss()
 	elif InfoTooltip.close_open():
 		pass
-	elif _book and _book.visible:
+	elif _book and _book.visible and not _dialogue.visible:
 		_book.go_back()
 	elif _name_popup and _name_popup.visible and not _dialogue.visible:
 		_name_popup.close()
@@ -694,7 +699,9 @@ func show_book(chapter := "") -> void:
 			_book.set_tutorials(tutorial.rules().ids())
 			_book.replay_requested.connect(_replay_tutorial)
 		_book.prologue_requested.connect(play_intro)
+		_book.story_requested.connect(_reread_story)
 		_audio.attach_buttons(_book)
+	_book.set_stories(_dialogues.read_scenes(_campaign.level_ids(), story_seen.is_seen))
 	_book.open(player, _campaign.chapters_done(player), chapter)
 
 
@@ -972,6 +979,8 @@ func _guided_screen() -> String:
 		return "team"
 	if _grimoire and _grimoire.visible:
 		return "sheet" if _grimoire.is_sheet_open() else "grimoire"
+	if _leaderboard and _leaderboard.visible:
+		return "leaderboard"
 	if _well and _well.visible:
 		return "well"
 	if _boss and _boss.visible:
@@ -1091,6 +1100,7 @@ func _on_avatar_chosen(index: int) -> void:
 
 func _on_renamed() -> void:
 	_show_identity()
+	Toast.show_on(self, tr("ui.toast.name_saved"))
 	_send_name()
 
 
@@ -1358,6 +1368,17 @@ func _fade_in(screen: Control) -> void:
 		tween.tween_property(screen, "position:x", rest, FADE_SECONDS)
 
 
+## The tabs' fade for a screen outside them (E11-5), each time it appears.
+func _fade_when_shown(screen: Control) -> void:
+	var fade := func() -> void:
+		if screen.visible and not Motion.is_reduced():
+			screen.modulate.a = 0.0
+			screen.create_tween().tween_property(screen, "modulate:a", 1.0, FADE_SECONDS)
+	screen.visibility_changed.connect(fade)
+	# A screen just built is already visible: its first showing fades too.
+	fade.call()
+
+
 func _open_grimoire() -> void:
 	if _grimoire == null:
 		_grimoire = GRIMOIRE_SCENE.instantiate()
@@ -1402,6 +1423,7 @@ func _open_team() -> void:
 			_team.cap_source = server.level_cap
 		_team.setup(DataLoader.new())
 		_team.details_requested.connect(_show_sheet_from_team)
+		_team.adventure_requested.connect(play)
 	_team.show_state(player)
 	_audio.attach_buttons(_team)
 	_team.show()
@@ -1423,6 +1445,24 @@ func _open_well() -> void:
 		_audio.attach_buttons(_well)
 	_well.show()
 	_well.show_state(player)
+
+
+## Where a top-bar currency is earned (`HomeScreen.EARN_PLACES`).
+func _open_earn_place(currency: String) -> void:
+	match HomeScreen.EARN_PLACES.get(currency, ""):
+		"campaign":
+			show_campaign()
+		"quests":
+			show_dailies()
+		"events":
+			show_tab("events")
+
+
+## A scene read again from the Book, over it.
+func _reread_story(lines: Array) -> void:
+	_dialogue.show_scene(lines)
+	_dialogue.move_to_front()
+	_audio.attach_buttons(_dialogue)
 
 
 ## Plays the story lines of a level's `moments`, in order and as one scene, over whatever is shown.
@@ -1523,6 +1563,7 @@ func _open_day() -> void:
 		_dailies.clock = clock
 		_dailies.setup(DataLoader.new())
 		_dailies.back_requested.connect(show_home)
+		_fade_when_shown(_dailies)
 		_audio.attach_buttons(_dailies)
 	_save_together(func() -> void: _dailies.open_day(player))
 	_dailies.show_state(player)
@@ -1548,6 +1589,7 @@ func _open_placement(roster: Array[Dictionary], keep: bool,
 		add_child(_placement)
 		_placement.team_confirmed.connect(_on_team_confirmed)
 		_placement.back_requested.connect(_leave_placement)
+		_fade_when_shown(_placement)
 	if not keep:
 		# The owned monsters outside the roster fill the "+" cells, and Auto ranks them by power.
 		var in_roster := PackedStringArray(roster.map(
@@ -1676,6 +1718,16 @@ func _offer_next(level_id: String) -> void:
 			else tr("ui.result.next_level") % _campaign.level(next)["number"]
 	_to_map = true
 	_fight.get_result_screen().offer_campaign(label)
+	_fight.get_result_screen().set_goal(_next_goal(_campaign.level(level_id)["region"]))
+
+
+## What is left to finish the chapter of `region`, "" once finished.
+func _next_goal(region: String) -> String:
+	var left := _campaign.levels_left(region, player)
+	if left == 0:
+		return ""
+	var chapter := _campaign.regions().find(region) + 1
+	return tr("ui.result.goal_one") % chapter if left == 1 			else tr("ui.result.goal") % [left, chapter]
 
 
 ## The result of a cleared Well floor offers the next one and the way back to the Well.

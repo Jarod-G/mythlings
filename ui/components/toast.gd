@@ -1,0 +1,74 @@
+class_name Toast
+extends PanelContainer
+## A short message over the bottom of the screen (E11-5): something saved, an error, a reward.
+## It fades in, stays a moment and goes by itself; a new one replaces the one shown. It never
+## takes a touch. Display only.
+
+const KINDS: Array[String] = ["saved", "error", "reward"]
+const COLORS := {"saved": UiPalette.CONFIRM, "error": UiPalette.DANGER, "reward": UiPalette.GOLD}
+## Seconds on screen, fades included.
+const DURATION := 1.8
+const FADE := 0.2
+## Above the navigation bar.
+const BOTTOM := 96.0
+const WIDTH := 240.0
+const GROUP := &"toast"
+
+var kind := "saved"
+var _label := Label.new()
+
+
+## Shows `text` over `host` (the root screen), removing the toast already there.
+static func show_on(host: Control, text: String, toast_kind := "saved") -> Toast:
+	for old in host.get_tree().get_nodes_in_group(GROUP):
+		old.remove_from_group(GROUP)
+		old.queue_free()
+	var toast := Toast.new()
+	toast.kind = toast_kind if toast_kind in KINDS else "saved"
+	toast._label.text = text
+	host.add_child(toast)
+	return toast
+
+
+## The screen `node` sits in: its highest Control ancestor.
+static func host_of(node: Node) -> Control:
+	var host: Control = node as Control
+	while host.get_parent() is Control:
+		host = host.get_parent()
+	return host
+
+
+func _init() -> void:
+	add_to_group(GROUP)
+	mouse_filter = MOUSE_FILTER_IGNORE
+	z_index = 10
+	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_label.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(_label)
+
+
+func _ready() -> void:
+	var box := StyleBoxFlat.new()
+	box.bg_color = UiPalette.PANEL
+	box.border_color = COLORS[kind]
+	box.set_border_width_all(2)
+	box.set_corner_radius_all(8)
+	box.set_content_margin_all(10)
+	add_theme_stylebox_override(&"panel", box)
+	_label.add_theme_color_override("font_color", UiPalette.TEXT)
+	custom_minimum_size.x = WIDTH
+	grow_horizontal = GROW_DIRECTION_BOTH
+	grow_vertical = GROW_DIRECTION_BEGIN
+	set_anchors_and_offsets_preset(PRESET_CENTER_BOTTOM, PRESET_MODE_MINSIZE, int(BOTTOM))
+	move_to_front()
+	modulate.a = 0.0
+	var tween := create_tween()
+	var fade := 0.0 if Motion.is_reduced() else FADE
+	tween.tween_property(self, "modulate:a", 1.0, fade)
+	tween.tween_interval(DURATION - 2.0 * FADE)
+	tween.tween_property(self, "modulate:a", 0.0, fade)
+	tween.tween_callback(queue_free)
+
+
+func get_text() -> String:
+	return _label.text

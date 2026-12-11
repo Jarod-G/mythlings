@@ -145,6 +145,18 @@ func test_a_capture_a_duplicate_and_a_miss_are_told_apart() -> void:
 	assert_eq(texts[2], "Raté Fil 7/30")
 
 
+## E11-4: a capture shows the shared card, with the frame of its rarity.
+func test_a_capture_uses_the_monster_card() -> void:
+	var list := RewardList.new()
+	add_child_autofree(list)
+	list.show_entries([{"kind": "capture", "monster_id": "moss_toad", "new": true, "fragments": 0}])
+	var cards := list.find_children("*", "MonsterCard", true, false)
+	assert_eq(cards.size(), 1)
+	var rarity := MonsterCatalog.load_from(DataLoader.new()).get_def("moss_toad").rarity
+	assert_eq(cards[0].get_frame_color(), MonsterCard.RARITY_COLORS[rarity])
+	assert_eq(cards[0].get_level_text(), "")
+
+
 ## The fight itself is random: these gains are the ones that must fit, a capture and two misses.
 func test_a_capture_and_two_misses_fit_without_scrolling() -> void:
 	var result := await _fight("dunes_10", 60)
@@ -162,3 +174,21 @@ func test_a_capture_and_two_misses_fit_without_scrolling() -> void:
 	await wait_process_frames(3)
 	var scroll: ScrollContainer = result.get_rewards().get_parent().get_parent()
 	assert_lte(result.get_rewards().size.y, scroll.size.y)
+
+
+## E13-5: a miss close to its sure capture is told in gold, with the Fil as a bar.
+func test_a_near_miss_is_highlighted() -> void:
+	assert_false(RewardList.is_near_miss({"thread": 7, "guaranteed_at": 30}))
+	assert_true(RewardList.is_near_miss({"thread": 70, "guaranteed_at": 75}))
+	assert_true(RewardList.is_near_miss({"thread": 24, "guaranteed_at": 30}))
+	var list := RewardList.new()
+	add_child_autofree(list)
+	list.show_entries([{"kind": "thread", "monster_id": "granite_ram", "thread": 70,
+			"guaranteed_at": 75}])
+	list.finish()
+	var bars := list.find_children("*", "ProgressBar", true, false)
+	assert_eq(bars.size(), 1)
+	assert_eq([(bars[0] as ProgressBar).value, (bars[0] as ProgressBar).max_value], [70.0, 75.0])
+	var gold := list.find_children("*", "Label", true, false).filter(func(label: Label) -> bool:
+		return label.text == "Fil 70/75")
+	assert_eq((gold[0] as Label).get_theme_color(&"font_color"), UiPalette.GOLD)

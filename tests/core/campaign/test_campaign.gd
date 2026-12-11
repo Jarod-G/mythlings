@@ -319,3 +319,13 @@ func test_the_granite_forges_capture_their_six_norse_monsters_and_end_on_the_leg
 	for monster_id in norse:
 		assert_true(caught.has(monster_id), monster_id)
 	assert_eq(campaign.level("forges_20")["captures"].has("jormungandr_serpent"), true)
+
+
+func test_the_levels_left_in_a_region() -> void:
+	assert_eq(campaign.levels_left("amber_dunes", state), 20)
+	var data := state.to_dict()
+	data["campaign"]["stars"] = _won(18)
+	var later := PlayerState.from_dict(data)
+	assert_eq(campaign.levels_left("amber_dunes", later), 2)
+	assert_eq(campaign.levels_left("deep_archipelago", later), 20)
+	assert_eq(campaign.levels_left("nowhere", later), 0)

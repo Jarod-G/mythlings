@@ -15,11 +15,12 @@ signal sheet_shown(monster_id: String)
 const COLUMNS := 4
 ## Room for a name on three lines and the capture place of a met monster; four columns and the
 ## scroll bar fit between the screen margins.
-const CELL_SIZE := Vector2(78, 136)
+const CELL_SIZE := Vector2(84, 136)
 const NAME_LINES := 3
 ## Narrow, so that the longest names fit without splitting a word.
-const CELL_MARGIN := 1
-const PORTRAIT_SIZE := Vector2(48, 48)
+const CELL_MARGIN := MonsterCard.MARGIN
+## Where names wrap, clear of the frame.
+const NAME_ROOM := CELL_SIZE.x - 2.0 * CELL_MARGIN - 8.0
 
 ## Current Unix time in seconds, given by the owner.
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
@@ -39,10 +40,12 @@ var _insight: TeamInsight
 var _regions := Label.new()
 ## Shows the completion per region.
 var _regions_button := Button.new()
-var _element_filter := OptionButton.new()
-var _status_filter := OptionButton.new()
+var _element_filter := FilterChips.new()
+var _status_filter := FilterChips.new()
 ## The elements offered, in filter order after "all".
 var _elements := PackedStringArray()
+## Shown instead of the grid when the filters match nothing.
+var _empty := EmptyState.new("nav_grimoire", "ui.grimoire.empty", "ui.grimoire.show_all")
 
 @onready var _title: Label = %Title
 @onready var _count: Label = %Count
@@ -66,20 +69,22 @@ func _ready() -> void:
 	_count.add_sibling(_regions_button)
 	_regions_button.custom_minimum_size = Vector2(0, 48)
 	_regions_button.toggled.connect(func(on: bool) -> void: _regions.visible = on)
-	var filters := HBoxContainer.new()
-	filters.add_theme_constant_override("separation", 8)
-	_regions.add_sibling(filters)
-	for filter: OptionButton in [_element_filter, _status_filter]:
-		filter.custom_minimum_size = Vector2(0, 48)
-		filter.size_flags_horizontal = SIZE_EXPAND_FILL
-		filter.clip_text = true
-		# The two share the line, whatever their longest choice.
-		filter.fit_to_longest_item = false
-		filter.item_selected.connect(func(_index: int) -> void: _apply_filters())
-		filters.add_child(filter)
-	_status_filter.add_item(tr("ui.grimoire.filter.all_states"))
+	_regions.add_sibling(_status_filter)
+	_regions.add_sibling(_element_filter)
+	for filter: FilterChips in [_element_filter, _status_filter]:
+		filter.chosen.connect(func(_id: String) -> void: _apply_filters())
+	_element_filter.set_caption(tr("ui.grimoire.filter.element"))
+	_status_filter.set_caption(tr("ui.grimoire.filter.state"))
+	_status_filter.add_chip("", tr("ui.team.filter_all"))
 	for status in Grimoire.STATUSES:
-		_status_filter.add_item(tr("ui.grimoire.filter.%s" % status))
+		_status_filter.add_chip(status, tr("ui.grimoire.filter.%s" % status))
+	_empty.size_flags_vertical = SIZE_EXPAND_FILL
+	_empty.hide()
+	_empty.action_requested.connect(func() -> void:
+		_element_filter.select("")
+		_status_filter.select("")
+		_apply_filters())
+	_grid.get_parent().add_sibling(_empty)
 	_sheet.cap_source = func() -> int: return cap_source.call()
 	_sheet.upgrade_requested.connect(open_upgrade)
 	# Closing the sheet with its button closes the progression screen too.
@@ -107,9 +112,9 @@ func setup(loader: DataLoader) -> void:
 		var element := _catalog.get_def(id).element
 		if not element in _elements:
 			_elements.append(element)
-	_element_filter.add_item(tr("ui.grimoire.filter.all_elements"))
+	_element_filter.add_chip("", tr("ui.team.filter_all"))
 	for element in _elements:
-		_element_filter.add_item(element)
+		_element_filter.add_chip(element, tr("element.%s.name" % element))
 
 
 ## Updates the grid for `state` and closes the sheet.
@@ -119,18 +124,20 @@ func show_state(state: PlayerState) -> void:
 	for id: String in _cells:
 		var has := state.owns(id)
 		owned += int(has)
-		var portrait: MonsterPortrait = _cells[id].get_meta(&"portrait")
-		portrait.show_monster(id, _catalog.get_def(id).element, has)
-		_show_cell_texts(id, Grimoire.status(state, id))
+		var definition := _catalog.get_def(id)
+		var card: MonsterCard = _cells[id]
 		# A monster never met stays neutral.
-		_cells[id].get_meta(&"backdrop").element_id = "" 				if Grimoire.status(state, id) == Grimoire.UNKNOWN else _catalog.get_def(id).element
+		card.show_monster(id, definition.element, definition.rarity,
+				state.get_monster(id) if has else {},
+				Grimoire.status(state, id) != Grimoire.UNKNOWN)
+		_show_cell_texts(id, Grimoire.status(state, id))
 	_refresh_badges()
 	_count.text = tr("ui.grimoire.count") % [owned, _cells.size()]
 	_regions.text = " · ".join(PackedStringArray(Array(_info.regions()).map(
 			func(region: String) -> String: return tr("ui.grimoire.completion") % [
 					tr("region.%s.name" % region), _info.region_completion(state, region)])))
 	for i in _elements.size():
-		_element_filter.set_item_text(i + 1, tr("ui.grimoire.completion") % [
+		_element_filter.set_chip_text(_elements[i], tr("ui.grimoire.completion") % [
 				tr("element.%s.name" % _elements[i]),
 				_info.element_completion(state, _elements[i])])
 	_apply_filters()
@@ -140,8 +147,8 @@ func show_state(state: PlayerState) -> void:
 ## Marks the cards of the monsters that can be upgraded, by the rule of the team screen.
 func _refresh_badges() -> void:
 	for id: String in _cells:
-		_cells[id].get_meta(&"badge").visible = _state.owns(id) and (is_new.call(id)
-				or _insight.is_upgradable(_state, id, cap_source.call()))
+		(_cells[id] as MonsterCard).set_alert(_state.owns(id) and (is_new.call(id)
+				or _insight.is_upgradable(_state, id, cap_source.call())))
 
 
 ## The name under the portrait ("???" while unknown) and, for a met monster, where to capture it.
@@ -163,7 +170,7 @@ func _show_cell_texts(id: String, status: String) -> void:
 
 ## The element of the backdrop of a card, "" for a neutral one.
 func get_cell_style(monster_id: String) -> String:
-	return _cells[monster_id].get_meta(&"backdrop").element_id
+	return (_cells[monster_id] as MonsterCard).get_backdrop().element_id
 
 
 ## Where a met monster can be captured, "" on the other cells.
@@ -194,8 +201,8 @@ func _step(step: int) -> void:
 ## Shows only the monsters of `element` ("" for all) in `status` (of `Grimoire.STATUSES`, "" for
 ## all).
 func filter_by(element: String, status: String) -> void:
-	_element_filter.select(_elements.find(element) + 1)
-	_status_filter.select(Grimoire.STATUSES.find(status) + 1)
+	_element_filter.select(element)
+	_status_filter.select(status)
 	_apply_filters()
 
 
@@ -251,7 +258,7 @@ func close_sheet() -> void:
 
 ## True when the card of `monster_id` shows the "upgrade available" mark of the team screen.
 func has_upgrade_badge(monster_id: String) -> bool:
-	return _cells[monster_id].get_meta(&"badge").visible
+	return (_cells[monster_id] as MonsterCard).has_alert()
 
 
 func is_sheet_open() -> bool:
@@ -280,11 +287,26 @@ func get_count_text() -> String:
 
 
 func _apply_filters() -> void:
-	var element := _element_filter.selected - 1
-	var status := _status_filter.selected - 1
+	var element := _element_filter.get_selected()
+	var status := _status_filter.get_selected()
 	for id: String in _cells:
-		_cells[id].visible = (element < 0 or _catalog.get_def(id).element == _elements[element]) \
-				and (status < 0 or Grimoire.status(_state, id) == Grimoire.STATUSES[status])
+		_cells[id].visible = element in ["", _catalog.get_def(id).element] \
+				and (status == "" or Grimoire.status(_state, id) == status)
+	var none := not _cells.values().any(func(cell: Control) -> bool: return cell.visible)
+	_empty.visible = none
+	(_grid.get_parent() as Control).visible = not none
+
+
+func get_element_chips() -> FilterChips:
+	return _element_filter
+
+
+func get_status_chips() -> FilterChips:
+	return _status_filter
+
+
+func get_empty_state() -> EmptyState:
+	return _empty
 
 
 ## By element, then from common to legendary.
@@ -301,48 +323,36 @@ func _sort_key(id: String) -> Array:
 			MonsterDef.RARITIES.find(definition.rarity), id]
 
 
+## True when the card of `monster_id` shows the golden outline of a max awakening.
+func has_max_outline(monster_id: String) -> bool:
+	return (_cells[monster_id] as MonsterCard).has_max_outline()
+
+
+## The width a name wraps at: NAME_ROOM, or its longest word if wider.
+func _name_width(text: String) -> float:
+	var font := get_theme_font(&"font", &"SmallLabel")
+	var font_size := get_theme_font_size(&"font_size", &"SmallLabel")
+	var widest := 0.0
+	for word in text.split(" "):
+		widest = maxf(widest, font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+	return minf(maxf(NAME_ROOM, ceilf(widest)), CELL_SIZE.x - 2.0 * CELL_MARGIN)
+
+
 func _make_cell(id: String) -> Button:
-	var cell := Button.new()
+	var cell := MonsterCard.new()
 	cell.custom_minimum_size = CELL_SIZE
-	cell.clip_contents = true
-	# Lets a finger drag scroll the grid.
-	cell.mouse_filter = Control.MOUSE_FILTER_PASS
-	var backdrop := ElementBackdrop.new()
-	cell.add_child(backdrop)
-	cell.set_meta(&"backdrop", backdrop)
-	var box := VBoxContainer.new()
-	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, CELL_MARGIN)
-	cell.add_child(box)
-	var portrait := MonsterPortrait.new()
-	portrait.custom_minimum_size = PORTRAIT_SIZE
-	portrait.size_flags_horizontal = SIZE_SHRINK_CENTER
-	box.add_child(portrait)
-	var label := Label.new()
-	label.text = tr("monster.%s.name" % id)
-	label.theme_type_variation = &"SmallLabel"
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var label := cell.add_line(tr("monster.%s.name" % id))
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# Lines wrap a few px inside the frame; only a word longer than that gets the full width.
+	label.size_flags_horizontal = SIZE_SHRINK_CENTER
+	label.custom_minimum_size.x = _name_width(label.text)
 	label.max_lines_visible = NAME_LINES
 	label.add_theme_constant_override("line_spacing", 0)
-	box.add_child(label)
-	cell.set_meta(&"portrait", portrait)
+	cell.set_meta(&"portrait", cell.get_portrait())
 	cell.set_meta(&"label", label)
-	var source := Label.new()
-	source.theme_type_variation = &"SmallLabel"
-	source.add_theme_color_override("font_color", UiPalette.GOLD)
-	source.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var source := cell.add_line("", UiPalette.GOLD)
 	source.clip_text = true
 	source.hide()
-	box.add_child(source)
 	cell.set_meta(&"source", source)
 	cell.pressed.connect(open_sheet.bind(id))
-	var badge := Badge.new()
-	cell.add_child(badge)
-	badge.show_alert()
-	badge.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	badge.offset_left = -24.0
-	badge.offset_right = 0.0
-	badge.hide()
-	cell.set_meta(&"badge", badge)
 	return cell

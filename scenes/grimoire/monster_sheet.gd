@@ -23,9 +23,8 @@ const OWNED_ONLY: Array[String] = ["skills", "lore"]
 ## The Book chapters the recap leads to.
 const CHAPTERS: Array[String] = ["elements", "roles", "lineages"]
 const UNKNOWN_NAME_KEY := "ui.grimoire.unknown_name"
-## Frame colour of each rarity, none of them an element colour.
-const RARITY_COLORS := {"common": Color("8b9bb4"), "rare": Color("124e89"),
-		"epic": Color("68386c"), "legendary": UiPalette.GOLD}
+## Frame colour of each rarity, shared with the cards.
+const RARITY_COLORS := MonsterCard.RARITY_COLORS
 const SWIPE_DISTANCE := 48.0
 const BUTTON := Vector2(48, 48)
 const FRAME_BORDER := 4
@@ -52,6 +51,7 @@ var _stat_cells := {}  # stat -> Button
 var _header := HBoxContainer.new()
 var _frame := PanelContainer.new()
 var _portrait := MonsterPortrait.new()
+var _max_awakened := false
 var _backdrop := ElementBackdrop.new()
 var _badge := ElementBadge.new()
 var _role := TextureRect.new()
@@ -110,6 +110,11 @@ func show_monster(definition: MonsterDef, state: PlayerState) -> void:
 	_name.text = tr("monster.%s.name" % id) if known else tr(UNKNOWN_NAME_KEY)
 	_portrait.show_monster(id, definition.element, owned)
 	_frame.add_theme_stylebox_override(&"panel", _rarity_frame(definition.rarity))
+	_max_awakened = owned and int(state.get_monster(id)["stars"]) >= PlayerState.STARS_MAX
+	if _max_awakened:
+		var gold := _rarity_frame(definition.rarity)
+		gold.border_color = UiPalette.GLOW
+		_frame.add_theme_stylebox_override(&"panel", gold)
 	_badge.element_id = definition.element
 	_backdrop.element_id = definition.element if known else ""
 	_role.texture = UiIcons.texture("role_%s" % definition.role, 24)
@@ -233,6 +238,11 @@ func get_portrait() -> MonsterPortrait:
 
 func get_element_badge() -> ElementBadge:
 	return _badge
+
+
+## True while the sheet shows a monster awakened to the last star: its frame is golden.
+func is_max_awakened() -> bool:
+	return _max_awakened
 
 
 func get_frame_color() -> Color:

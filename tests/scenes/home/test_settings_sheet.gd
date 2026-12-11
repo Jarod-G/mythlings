@@ -92,3 +92,31 @@ func test_the_credits_name_the_sources() -> void:
 func test_the_version_and_build_day_are_shown() -> void:
 	assert_string_contains(_home.get_version_text(), "2026-12-03")
 	assert_string_contains(_home.get_version_text(), str(ProjectSettings.get_setting("application/config/version")))
+
+
+func test_the_fight_speed_default_is_saved_for_the_next_fight() -> void:
+	var row := _home.get_speed_row()
+	row.store = FightSpeed.new(PATH)
+	row.refresh()
+	assert_eq(row.get_speed(), CombatReplay.SPEEDS[0])
+	row.get_button(2).pressed.emit()
+	assert_eq(FightSpeed.new(PATH).load_speed(CombatReplay.SPEEDS), 2)
+	FightSpeed.new(PATH).save_speed(4)
+	_home.close_settings()
+	_home.get_settings_button().pressed.emit()
+	assert_eq(row.get_speed(), 4, "follows a change made in a fight")
+
+
+func test_the_player_id_shows_short_and_copies_whole() -> void:
+	var row := _home.get_id_row()
+	assert_false(row.visible, "no account yet")
+	row.id_source = func() -> String: return "a1b2c3d4-e5f6-7890-abcd-ef0123456789"
+	_home.close_settings()
+	_home.get_settings_button().pressed.emit()
+	assert_true(row.visible)
+	assert_eq(row.get_text(), "Identifiant : A1B2C3D4")
+	row.get_copy_button().pressed.emit()
+	assert_eq(row.get_copy_button().text, tr("ui.settings.copy_id"), "the button stays")
+	var toasts := get_tree().get_nodes_in_group(Toast.GROUP)
+	assert_eq(toasts.size(), 1)
+	assert_eq((toasts[0] as Toast).get_text(), tr("ui.toast.id_copied"))

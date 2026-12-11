@@ -74,3 +74,34 @@ func test_a_region_moment_on_the_wrong_level_is_reported() -> void:
 		assert_gt(errors.errors.size(), 0, str(bad))
 	assert_eq(Dialogues.BEFORE_LEVEL.back(), "before")
 	assert_eq(Dialogues.AFTER_WIN.front(), "after")
+
+
+## E12-9: the Book offers again the scenes read, and only the moments read.
+func test_read_scenes_lists_what_was_read_in_level_order() -> void:
+	var read := ["dunes_05:after", "dunes_01:before", "dunes_20:chapter_end", "dunes_02:before"]
+	var is_seen := func(level_id: String, moment: String) -> bool:
+		return "%s:%s" % [level_id, moment] in read
+	var scenes := dialogues.read_scenes(campaign.level_ids(), is_seen)
+	assert_eq(scenes.map(func(s: Dictionary) -> Array: return [s["level_id"], s["after"]]),
+			[["dunes_01", false], ["dunes_05", true], ["dunes_20", true]])
+	assert_eq(scenes[0]["lines"], dialogues.scene("dunes_01", "before"), "chapter intro not read")
+	assert_eq(scenes[2]["lines"], dialogues.scene("dunes_20", "chapter_end"))
+	assert_eq([scenes[1]["region"], scenes[1]["number"]], ["amber_dunes", 5])
+	assert_eq(scenes.map(func(s: Dictionary) -> String: return s["moment"]),
+			["before", "after", "chapter_end"])
+	assert_eq(scenes[2]["chapter"], 1)
+	var all := dialogues.read_scenes(campaign.level_ids(), func(_l: String, _m: String) -> bool:
+		return true)
+	assert_eq(all[all.size() - 1]["chapter"], campaign.regions().size())
+	assert_eq(dialogues.read_scenes(campaign.level_ids(), func(_l: String, _m: String) -> bool:
+			return false), [])
+
+
+## E12-9 follow-up: the Book names each level scene by its title.
+func test_every_level_scene_has_a_title() -> void:
+	var text := FileAccess.get_file_as_string("res://data/i18n/strings.csv")
+	for id in campaign.level_ids():
+		for moment: String in ["before", "after"]:
+			if not dialogues.scene(id, moment).is_empty():
+				assert_string_contains(text, "
+dialogue.%s_%s.title," % [id, moment])

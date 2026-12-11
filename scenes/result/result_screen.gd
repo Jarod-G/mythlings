@@ -32,6 +32,7 @@ const AUTO_SECONDS := 3
 var _banner := ResultBanner.new()
 var _rewards := RewardList.new()
 var _guide_slot := Control.new()
+var _goal := Label.new()
 var _reveal := CaptureReveal.new()
 ## The capture entries of this fight, revealed one by one before the summary.
 var _captures: Array = []
@@ -55,6 +56,12 @@ func _ready() -> void:
 	layout.move_child(_banner, 0)
 	_gains.add_child(_rewards)
 	%Scroll.add_sibling(_guide_slot)
+	_goal.theme_type_variation = &"SmallLabel"
+	_goal.add_theme_color_override("font_color", UiPalette.GOLD)
+	_goal.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_goal.hide()
+	%Scroll.add_sibling(_goal)
 	_hint.text = tr("ui.reward.defeat_hint")
 	_set_button(_replay_button, "ui.result.replay", "result_replay")
 	_set_button(_home_button, "ui.result.home", "nav_home")
@@ -253,6 +260,16 @@ func set_reward_speed(speed: float) -> void:
 
 func get_rewards() -> RewardList:
 	return _rewards
+
+
+## The next goal, one line under the gains (E13-5); "" shows nothing.
+func set_goal(text: String) -> void:
+	_goal.text = text
+	_goal.visible = text != ""
+
+
+func get_goal_text() -> String:
+	return _goal.text if _goal.visible else ""
 
 
 ## Empty room above the buttons, for the bubble of the tutorial (it gives it its height).

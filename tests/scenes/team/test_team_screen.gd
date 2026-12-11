@@ -129,12 +129,28 @@ func test_a_new_player_is_told_there_is_nothing_yet() -> void:
 	await _open([])
 	assert_eq(_screen.get_row_ids(), [])
 	assert_eq(_screen.get_hint_text(), "Aucun monstre capturé pour le moment.")
+	assert_true(_screen.get_empty_state().get_button().is_visible_in_tree())
+	_screen.get_empty_state().get_button().pressed.emit()
+	assert_false(_screen.visible, "off to catch one")
+
+
+## E11-4: one tap per sort, round and round, on the same line as the filters.
+func test_the_sort_button_cycles_and_names_the_sort() -> void:
+	await _open()
+	var button := _screen.get_sort_button()
+	assert_eq(button.text, "Tri : Niveau")
+	for expected: String in ["Puissance", "Élément", "Rôle", "Niveau"]:
+		button.pressed.emit()
+		assert_eq(button.text, "Tri : %s" % expected)
+	assert_eq(button.get_global_rect().position.y,
+			_screen.get_filter_chips().get_global_rect().position.y)
 
 
 func test_targets_are_big_apart_and_above_the_navigation_bar() -> void:
 	await _open()
 	var screen := Rect2(_main.global_position, Vector2(360, 640))
-	var targets: Array[Control] = [_screen.get_sort_button(), _screen.get_filter_button()]
+	var targets: Array[Control] = [_screen.get_sort_button(),
+			_screen.get_filter_chips().get_chip("")]
 	for row in PlayerState.GRID_ROWS:
 		for col in PlayerState.GRID_COLS:
 			targets.append(_screen.get_cell(Vector2i(row, col)))

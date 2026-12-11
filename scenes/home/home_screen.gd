@@ -11,6 +11,10 @@ signal play_requested
 signal quests_requested
 ## The player asked for the Storyteller's Book.
 signal book_requested
+## The Book opened on one chapter.
+signal book_chapter_requested(chapter: String)
+## The player wants the place where `currency` is earned (EARN_PLACES).
+signal earn_requested(currency: String)
 ## The player tapped their avatar.
 signal profile_requested
 ## The player tapped the "Nouveautés" letter.
@@ -22,8 +26,14 @@ signal tutorial_skip_requested
 ## The player tapped the AFK chest.
 signal collect_requested
 
+## The smallest touch target, in px.
+const MIN_TOUCH := 48.0
 ## The currencies of the top bar, each with its glossary term.
 const CURRENCIES: Array[String] = ["gold", "scales", "mist_shards"]
+## Where each top-bar currency is earned: the campaign, the daily quests, the Événements tab.
+const EARN_PLACES := {"gold": "campaign", "scales": "quests", "mist_shards": "events"}
+const PLUS_SIZE := Vector2(28, 28)
+const PLUS_GAP := 8.0
 ## Dims the scene behind the title and under the Play button.
 const BAND_COLOR := Color(0, 0, 0, 0.45)
 const TOP_BAND := 112.0
@@ -61,6 +71,8 @@ var _name_tap := Button.new()
 var _motion_toggle := CheckButton.new()
 var _skip_tutorial := Button.new()
 var _display_box := VBoxContainer.new()
+var _speed_row := FightSpeedRow.new()
+var _id_row := PlayerIdRow.new()
 var _account_box := VBoxContainer.new()
 var _version := Label.new()
 var _credits_button := Button.new()
@@ -291,6 +303,13 @@ func _build_top_bar() -> void:
 	_name_tap.flat = true
 	_name_tap.focus_mode = FOCUS_NONE
 	_name_tap.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	# Taller than the text line: a touch target is at least MIN_TOUCH high (#522).
+	_name.resized.connect(func() -> void:
+		var grow := maxf(0.0, MIN_TOUCH - _name.size.y)
+		# Half above, but never past the top of this screen (under a notch); the rest below.
+		var room := maxf(0.0, _name.get_global_rect().position.y - get_global_rect().position.y)
+		_name_tap.offset_top = -minf(grow / 2.0, room)
+		_name_tap.offset_bottom = grow + _name_tap.offset_top)
 	_name_tap.tooltip_text = tr("ui.profile.title")
 	_name_tap.pressed.connect(func() -> void: profile_requested.emit())
 	_name.add_child(_name_tap)
@@ -308,13 +327,54 @@ func _build_top_bar() -> void:
 		chip.size_flags_horizontal = SIZE_EXPAND_FILL
 		chips.add_child(chip)
 		_chips[currency] = chip
-		# An invisible button over the chip: a tap tells what the currency is for.
+		# An invisible button over the chip: a tap tells what the currency is for and where to get it.
 		var info := Button.new()
 		info.flat = true
 		info.focus_mode = FOCUS_NONE
-		info.pressed.connect(func() -> void: InfoTooltip.show_term(info, currency))
+		info.pressed.connect(func() -> void:
+			var tooltip := InfoTooltip.show_term(info, currency)
+			tooltip.add_action(tr("ui.home.earn"), earn_requested.emit.bind(currency))
+			tooltip.add_action(tr("ui.home.book"),
+					book_chapter_requested.emit.bind("currencies")))
 		chip.add_child(info)
+		# The pill's margins would leave the tap 40 px high: it takes the whole pill (#523).
+		chip.sort_children.connect(func() -> void: chip.fit_child_in_rect(info, Rect2(Vector2.ZERO, chip.size)))
 		chip.set_meta(&"info", info)
+		# The "+" on the right end: straight to where it is earned.
+		var plus := Button.new()
+		plus.text = "+"
+		plus.focus_mode = FOCUS_NONE
+		plus.tooltip_text = tr("ui.home.earn")
+		plus.custom_minimum_size = PLUS_SIZE
+		plus.theme_type_variation = &"PrimaryButton"
+		# The theme's button margins would grow it past PLUS_SIZE.
+		for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
+			plus.add_theme_stylebox_override(state, _plus_box(state in [&"pressed", &"hover_pressed"]))
+		plus.add_theme_stylebox_override(&"focus", StyleBoxEmpty.new())
+		# Same size on every pill, centred on its height, a fixed gap from the right end.
+		plus.anchor_left = 1.0
+		plus.anchor_right = 1.0
+		plus.anchor_top = 0.5
+		plus.anchor_bottom = 0.5
+		plus.offset_left = -PLUS_SIZE.x - PLUS_GAP
+		plus.offset_right = -PLUS_GAP
+		plus.offset_top = -PLUS_SIZE.y / 2.0
+		plus.offset_bottom = PLUS_SIZE.y / 2.0
+		plus.pressed.connect(func() -> void: earn_requested.emit(currency))
+		# On the full-chip button: a container would stretch it.
+		info.add_child(plus)
+		chip.set_meta(&"plus", plus)
+
+
+## The compact fill of a pill's "+": no content margin, so that it keeps PLUS_SIZE.
+static func _plus_box(pressed: bool) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = UiPalette.PRIMARY.darkened(0.15) if pressed else UiPalette.PRIMARY
+	box.border_color = UiPalette.PRIMARY_EDGE
+	box.set_border_width_all(2)
+	box.set_corner_radius_all(6)
+	box.set_content_margin_all(0)
+	return box
 
 
 ## Round buttons stacked under the top bar, quests on the left edge and settings on the right one,
@@ -465,6 +525,7 @@ func _build_motion_toggle() -> void:
 		Motion.set_reduced(on, get_tree())
 		_backdrop.set_reduce_motion(on))
 	_display_box.add_child(_motion_toggle)
+	_display_box.add_child(_speed_row)
 	_skip_tutorial.text = tr("ui.settings.skip_tutorial")
 	_skip_tutorial.custom_minimum_size = Vector2(0, 48)
 	_skip_tutorial.pressed.connect(func() -> void: tutorial_skip_requested.emit())
@@ -498,6 +559,11 @@ func _build_settings() -> void:
 	body.add_child(_display_box)
 	body.add_child(SectionHeader.new(tr("ui.settings.section_account")))
 	body.add_child(_account_box)
+	_account_box.add_child(_id_row)
+	_settings.visibility_changed.connect(func() -> void:
+		if _settings.visible:
+			_speed_row.refresh()
+			_id_row.refresh())
 	for entry: Array in [[_news_button, "ui.home.letter", letter_requested],
 			[_prologue_button, "ui.settings.prologue", prologue_requested]]:
 		var button: Button = entry[0]
@@ -537,3 +603,11 @@ func get_prologue_button() -> Button:
 
 func get_credits_button() -> Button:
 	return _credits_button
+
+
+func get_speed_row() -> FightSpeedRow:
+	return _speed_row
+
+
+func get_id_row() -> PlayerIdRow:
+	return _id_row
