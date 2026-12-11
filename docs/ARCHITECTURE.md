@@ -62,6 +62,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `balance/economy_simulator.gd` | `EconomySimulator` | Days each play profile needs to reach the power target; command in `tools/balance/`. |
 | `balance/balance_audit.gd` | `BalanceAudit` | 60 days of a play profile through the real rules: milestones, income and sinks, win rates, walls; command in `tools/balance/`, findings in `docs/BALANCE.md`. |
 | `balance/team_search.gd` | `TeamSearch` | Genetic search of the best team per Titan and affix; command in `tools/balance/`. |
+| `save/cloud_save.gd` | `CloudSave` | Owner: quentin. The cloud copy of the save in the `saves` table (E14-10): debounced upload, never over a copy this device does not know. |
 | `save/game_save.gd` | `GameSave` | Owner: quentin. Encrypted local save of a `PlayerState` (C3 §5): saves on every change, backup copy, recovery. |
 | `save/tutorial_progress.gd` | `TutorialProgress` | Owner: quentin. The current step of each tutorial, in `user://tutorial.cfg`: which step shows on a screen, next, skip, replay. |
 | `save/patch_notes_read.gd` | `PatchNotesRead` | Owner: quentin. Last read update date and the messages read one by one (`read`), and the letter offered, in `settings.cfg`; the build date from `build_info.json` (CI writes `date`). |
@@ -140,6 +141,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/update/pack_boot` | Autoload `PackBoot`: test builds load the stored content pack before the main scene and reload translations. |
 | `scenes/tutorial/tutorial_guide` | The Storyteller's guidance over the screens: dim, highlight, one line, next and skip; a forced step adds a pointing hand and blocks every touch outside its control; `main` tells it the screen, facts and targets; replays from the Book. |
 | `scenes/net/http_transport` | `HTTPRequest` calls for `core/net/`. |
+| `scenes/net/cloud_popup` | "A newer cloud save exists": load it or keep the phone's; opened by `main` over Home. |
 | `scenes/home/letter_popup` | "Nouveautés": a mailbox on a letter with a wax seal (one message per update, each opens its devlog by kind); opened by the letter button of Home, by itself once after an update. |
 | `scenes/home/home_screen` | Home: top bar (name, rank, XP, currencies), quests button (left) and settings button (right), "Play" naming the next level; settings sheet (sections Son / Affichage / Compte: audio switches and volume sliders, `fight_speed_row` (default fight speed), `player_id_row` (short id + copy), Nouveautés, prologue, credits, version); `home_backdrop` (idle battle of the team, seeded, display only) on the path drawn by `home_scenery` behind it and `afk_chest` (gains waiting). |
 | `scenes/home/winter_*` | Christmas theme of Home (E10-70): `WinterDecor` puts and removes `WinterGround` (snow caps, fir, snowman), `WinterSnow`, `WinterTrim` and the `WinterHat` of each team monster. |
@@ -185,7 +187,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 
 ## Server (`server/`, owner: quentin)
 
-Supabase config, SQL migrations (`players`, `scores`, `config`, `leaderboard` view, `my_rank`, `server_state`, player names, `weekly_maintenance`, run by `.github/workflows/weekly.yml`) with their checks (`tests_*.sql`), and the `submit_score` Edge Function (`supabase/functions/submit_score/`: `rules.ts` payload and plausibility, `handler.ts` request, node tests); usage in `server/README.md`. `server/perf/` and `docs/PERF_DB.md`: the database audit (seed, plans before and after, candidate rewrites); migration `20261204000000_perf.sql` (`score_rank`, cheaper `leaderboard` view and `my_rank`, purge of answered submissions) with `tests_perf.sql`.
+Supabase config, SQL migrations (`players`, `scores`, `config`, `saves`, `leaderboard` view, `my_rank`, `server_state`, player names, `weekly_maintenance`, run by `.github/workflows/weekly.yml`) with their checks (`tests_*.sql`), and the `submit_score` Edge Function (`supabase/functions/submit_score/`: `rules.ts` payload and plausibility, `handler.ts` request, node tests); usage in `server/README.md`. `server/perf/` and `docs/PERF_DB.md`: the database audit (seed, plans before and after, candidate rewrites); migration `20261204000000_perf.sql` (`score_rank`, cheaper `leaderboard` view and `my_rank`, purge of answered submissions) with `tests_perf.sql`.
 
 ## Contracts (`docs/contracts/`)
 

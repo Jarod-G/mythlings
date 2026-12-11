@@ -58,6 +58,8 @@ const HELP_MARGIN := 8.0
 const BOSS_SCENE := preload("res://scenes/boss/boss_screen.tscn")
 ## How often the AFK chest of Home counts the gains again.
 const CHEST_SECONDS := 20.0
+## How often a pending cloud upload is tried.
+const CLOUD_SYNC_SECONDS := 10.0
 
 ## Leaves the game, swappable in tests.
 var quit_app: Callable = func() -> void: get_tree().quit()
@@ -70,6 +72,13 @@ var save: GameSave
 var account: PlayerAccount
 ## The look for a newer test build. Built in a CI test build; set it in tests.
 var update_check: UpdateCheck
+## The backup of the save on the server, null when the game stays offline; set it in tests.
+var cloud: CloudSave
+## Restarts the game on the save file, swappable in tests.
+var reload_game: Callable = func() -> void: get_tree().reload_current_scene()
+var _cloud_popup: CloudPopup
+## The prompt was closed without a choice: not again before the next resume.
+var _cloud_dismissed := false
 ## The upload queue of ranked scores, null when the game stays offline; set it in tests.
 var scores: ScoreService
 ## What the server decides (time, level cap), null when the game stays offline; set it in tests.
@@ -248,6 +257,7 @@ func _ready() -> void:
 	%UpdatePopup.download_requested.connect(func(url: String) -> void: open_url.call(url))
 	_start_scores()
 	_start_profile()
+	_start_cloud()
 	_home.collect_requested.connect(_on_chest_tapped)
 	var chest_timer := Timer.new()
 	chest_timer.wait_time = CHEST_SECONDS
@@ -264,6 +274,7 @@ func _ready() -> void:
 	_send_name()
 	_send_rank()
 	_check_update()
+	_sync_cloud()
 	_started = true
 	# The game is up: a downloaded content pack that was loaded is good (E9-30).
 	PackStore.new().confirm()
@@ -279,6 +290,8 @@ func _notification(what: int) -> void:
 		go_back()
 	elif what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT]:
 		_stop_auto()
+		if what == NOTIFICATION_APPLICATION_PAUSED and cloud:
+			cloud.sync(true)
 	elif what == NOTIFICATION_APPLICATION_RESUMED and is_node_ready() and player:
 		_start_day()
 		_dress_home()
@@ -287,6 +300,10 @@ func _notification(what: int) -> void:
 		_send_name()
 		_send_rank()
 		_check_update()
+		if cloud:
+			_cloud_dismissed = false
+			cloud.recheck()
+			_sync_cloud()
 
 
 ## A swipe on a tab screen goes to the next or previous tab (E10-39).
@@ -307,7 +324,7 @@ func _input(event: InputEvent) -> void:
 ## True when a press at `at` may start a swipe: on a tab screen of the bar, nothing over it, and not
 ## on a control that already moves sideways.
 func _can_swipe(at: Vector2) -> bool:
-	if player == null or not _started or not _page in NavBar.TABS or _fight != null 			or _dialogue.visible or _expedition_popup.visible or %UpdatePopup.visible 			or (_name_popup and _name_popup.visible) or InfoTooltip.is_open() 			or (_profile_screen and _profile_screen.visible) or (_book and _book.visible) 			or (_letter and _letter.visible) or (_team and _team.visible and _team.get_panel().visible) 			or (_grimoire and _grimoire.visible and _grimoire.is_sheet_open()) 			or _home.is_settings_open() or at.y >= _nav.get_global_rect().position.y:
+	if player == null or not _started or not _page in NavBar.TABS or _fight != null 			or _dialogue.visible or _expedition_popup.visible or %UpdatePopup.visible 			or (_name_popup and _name_popup.visible) or InfoTooltip.is_open() 			or (_profile_screen and _profile_screen.visible) or (_book and _book.visible) 			or (_letter and _letter.visible) or _is_cloud_prompt_shown() or (_team and _team.visible and _team.get_panel().visible) 			or (_grimoire and _grimoire.visible and _grimoire.is_sheet_open()) 			or _home.is_settings_open() or at.y >= _nav.get_global_rect().position.y:
 		return false
 	var node: Node = get_viewport().gui_get_hovered_control()
 	while node and node != self:
@@ -403,6 +420,7 @@ func show_tab(tab: String) -> void:
 				"titan": _boss}[tab])
 	_show_update()
 	if tab == "home":
+		_offer_cloud()
 		_offer_name()
 		_offer_letter()
 	_audio.play_music(&"menu")
@@ -609,6 +627,9 @@ func go_back() -> void:
 		quit_app.call()
 	elif %UpdatePopup.visible:
 		%UpdatePopup.dismiss()
+	elif _is_cloud_prompt_shown():
+		_cloud_dismissed = true
+		_cloud_popup.hide()
 	elif InfoTooltip.close_open():
 		pass
 	elif _book and _book.visible and not _dialogue.visible:
@@ -969,7 +990,7 @@ func _guided_screen() -> String:
 		return ""
 	if _dialogue.visible or _expedition_popup.visible or %UpdatePopup.visible \
 			or (_name_popup and _name_popup.visible) or InfoTooltip.is_open() \
-			or (_profile_screen and _profile_screen.visible) or (_book and _book.visible) 			or (_letter and _letter.visible):
+			or (_profile_screen and _profile_screen.visible) or (_book and _book.visible) 			or (_letter and _letter.visible) or _is_cloud_prompt_shown():
 		return ""
 	if _fight:
 		return "result" if _fight.get_result_screen().visible else "fight"
@@ -1138,6 +1159,9 @@ func _go_online() -> void:
 	scores = ScoreService.new(config["url"], config["anon_key"], account, _send(),
 			ProjectSettings.get_setting("application/config/version"), ScoreService.DEFAULT_PATH,
 			server.now)
+	cloud = CloudSave.new(config["url"], config["anon_key"], account, _send(),
+			func() -> Dictionary: return player.to_dict(),
+			ProjectSettings.get_setting("application/config/version"))
 	profile = PlayerProfile.new(PseudoRules.load_from(DataLoader.new()),
 			PlayerProfile.DEFAULT_PATH, account, config["url"], config["anon_key"], _send())
 	rank_report = RankReport.new(config["url"], config["anon_key"], account, _send(),
@@ -1154,6 +1178,59 @@ func _start_scores() -> void:
 	timer.timeout.connect(scores.flush)
 	timer.timeout.connect(_send_name)
 	add_child(timer)
+
+
+## Every change of the state is owed to the server; the timer pays when the delay allows.
+func _start_cloud() -> void:
+	if cloud == null:
+		return
+	player.changed.connect(cloud.mark_changed)
+	_cloud_popup = CloudPopup.new()
+	add_child(_cloud_popup)
+	_audio.attach_buttons(_cloud_popup)
+	_cloud_popup.load_requested.connect(_load_cloud_save)
+	_cloud_popup.keep_requested.connect(func() -> void:
+		cloud.keep_local()
+		_sync_cloud())
+	cloud.conflict_found.connect(_offer_cloud)
+	var timer := Timer.new()
+	timer.wait_time = CLOUD_SYNC_SECONDS
+	timer.autostart = true
+	timer.timeout.connect(_sync_cloud)
+	timer.timeout.connect(_offer_cloud)
+	add_child(timer)
+
+
+## Left running, like the sign in.
+func _sync_cloud() -> void:
+	if cloud:
+		cloud.sync()
+
+
+## Only over Home, and not on top of a panel that is already asking something.
+func _offer_cloud() -> void:
+	if _cloud_popup == null or cloud.conflict().is_empty() or _cloud_dismissed or not _started \
+			or not _home.visible or _dialogue.visible or _expedition_popup.visible \
+			or (_intro and _intro.is_playing()):
+		return
+	_cloud_popup.move_to_front()
+	_cloud_popup.open(cloud.conflict()["level"], cloud.conflict()["monsters"])
+
+
+func _is_cloud_prompt_shown() -> bool:
+	return _cloud_popup != null and _cloud_popup.visible
+
+
+func get_cloud_popup() -> CloudPopup:
+	return _cloud_popup
+
+
+## Writes the server's save over the phone's and restarts on it.
+func _load_cloud_save() -> void:
+	_stop_auto()
+	if save and save.restore(cloud.conflict()["state"]):
+		cloud.accept_cloud()
+	reload_game.call()
 
 
 ## Left running: sends the best Well floor once if the server does not have it.
