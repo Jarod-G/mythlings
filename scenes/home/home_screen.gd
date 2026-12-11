@@ -142,8 +142,19 @@ func show_storyteller(rank: int, xp: int, xp_next: int, balances: Dictionary) ->
 func show_next_level(region: String, number: int, stars: int, max_stars: int) -> void:
 	_backdrop.set_place(region)
 	_play_button.text = "%s\n%s" % [tr("ui.home.play"),
-			tr("ui.home.next_level") % [number, tr("region.%s.name" % region)]]
+			_next_level_line(region, number)]
 	_stars.text = tr("ui.home.stars") % [stars, max_stars]
+
+
+## "Niv. n · region", with the short region name when the full one would be cut.
+func _next_level_line(region: String, number: int) -> String:
+	var line := tr("ui.home.next_level") % [number, tr("region.%s.name" % region)]
+	var box := _play_button.get_theme_stylebox(&"normal")
+	var room := _play_button.size.x - box.get_margin(SIDE_LEFT) - box.get_margin(SIDE_RIGHT)
+	var width := _play_button.get_theme_font(&"font").get_string_size(line,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, _play_button.get_theme_font_size(&"font_size")).x
+	return line if width <= room else tr("ui.home.next_level") % [number,
+			tr("region.%s.short" % region)]
 
 
 ## A "!" on the quests button: a quest is waiting to be claimed.

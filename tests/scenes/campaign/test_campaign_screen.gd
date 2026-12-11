@@ -57,6 +57,17 @@ func test_four_regions_of_twenty_levels() -> void:
 		assert_eq(_screen.get_shown_level_ids().size(), 20, region)
 
 
+## #542: the four region tabs keep their names whole, on one line, inside the screen.
+func test_region_tabs_are_whole_and_on_screen() -> void:
+	await _open()
+	var screen := Rect2(_main.global_position, Vector2(360, 640))
+	for region: String in _screen.get_region_ids():
+		var button: Button = _screen._region_buttons[region]
+		assert_true(screen.encloses(button.get_global_rect()), region)
+		assert_eq(button.autowrap_mode, TextServer.AUTOWRAP_OFF, region)
+		assert_false(button.clip_text, region)
+
+
 func test_stars_and_locks() -> void:
 	await _open({"dunes_01": 2})
 	assert_eq(_screen.get_cell("dunes_01").stars, 2)
