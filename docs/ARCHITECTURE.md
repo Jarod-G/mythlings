@@ -179,6 +179,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `tools/icons/build_studio_logo.gd` | Draws the "Mistling Studio" logo (lantern wisp) into `assets/branding/`, transparent: `icon.png` (512), `splash.png` (256, the boot splash), `logo_on_dark.png`, `logo_on_light.png`. |
 | `tools/balance/check_pacing.gd` | CI check of the pacing targets: runs `EconomySimulator`, writes `build/balance/pacing.csv`, exits 1 unless every profile is `on_target`; run by `.github/workflows/balance.yml` on PRs touching `data/`, `core/` or the tool. |
 | `tools/balance/run_levels.gd` | Difficulty tuning command: the enemy level of each campaign level for a target first-try win chance (`BalanceAudit.tune_levels`). |
+| `tools/balance/run_well.gd` | Well difficulty command: the enemy level of floors 20 and 50 for the target clear days of the 45 min profile; `--write` updates `well_floors.csv`. |
 | `tools/sim/mass_simulator.gd` | `MassSimulator`: matchups and seeds → core fights → CSV rows with the damage of each monster. |
 | `tools/sim/run_sim.gd` | Its headless command; usage in `tools/sim/README.md`, sample in `example_spec.json`. |
 | `tools/captures/readability_pass.gd` | Device readability pass: captures of the main screens at the window size it runs at, and the touch, off-screen and font-size findings. |
