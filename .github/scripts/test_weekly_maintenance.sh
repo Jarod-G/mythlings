@@ -43,6 +43,9 @@ head -n 1 "$TMP/call" | grep -q service && { echo "FAIL key in the arguments"; F
 check "ping" 0 ping "$URL" anon ""
 called "$URL/rest/v1/rpc/server_state"
 called 'apikey: anon'
+check "alerts" 0 alerts "$URL" anon service
+called "$URL/rest/v1/monster_usage_alerts"
+check "alerts before the push" 0 alerts "$URL" anon service 22
 check "no service key" 1 maintain "$URL" anon ""
 check "no url" 1 ping "" anon service
 check "plain http" 1 ping http://example.test anon service
