@@ -65,6 +65,7 @@ func _ready() -> void:
 	add_child(_repeat, false, Node.INTERNAL_MODE_BACK)
 	_level_button.long_pressed.connect(func() -> void: _repeat.start())
 	_level_button.button_up.connect(_repeat.stop)
+	_level_button.cancelled.connect(_repeat.stop)
 	_gain.theme_type_variation = &"SmallLabel"
 	_gain.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_level_cost.add_sibling(_gain)
