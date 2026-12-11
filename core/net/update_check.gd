@@ -19,7 +19,7 @@ func _init(build: Dictionary, transport: Callable) -> void:
 	_transport = transport
 
 
-## {code, name, version_url} of this build, {} outside a CI test build.
+## {code, name, version_url, engine} of this build, {} outside a CI test build.
 static func load_build_info(path: String = BUILD_INFO_PATH) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return {}
@@ -28,7 +28,8 @@ static func load_build_info(path: String = BUILD_INFO_PATH) -> Dictionary:
 	var url := str(data.get("version_url", ""))
 	if code <= 0 or not url.begins_with(SECURE_PREFIX):
 		return {}
-	return {"code": code, "name": str(data.get("name", "")), "version_url": url}
+	return {"code": code, "name": str(data.get("name", "")), "version_url": url,
+			"engine": str(data.get("engine", ""))}
 
 
 ## {code, name, apk_url} of the published build when its code is higher than this one, else {}.
