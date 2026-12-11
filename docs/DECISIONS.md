@@ -860,5 +860,5 @@ Human decision on #370 (rules 1 to 5 accepted, region pace set by the human; the
 | Fight speed (#563): x4 removed for now, max x2; a stored x4 loads as x2. | #563 |
 | Patch notes (#571): one file per note in `data/patch_notes/`, read sorted by date then id; `strings.csv` and `DECISIONS.md` merge by union. | #571 |
 | Unique relics, core (E13-8): one for each of the six triangle elements, wearable by any monster; effects are existing unit bonuses (lifesteal 15 %, heal +25 %, start shield 15 % HP, first hit cancelled, +30 start energy, first stun dodged); equipping moves it from its wearer; a forged relic it replaces is refunded in gold (forge + levels); unequipping is free; no team power. Inputs are version 5 only when a unique is worn. | #392 |
-| Unique relic price: 60 Mist Shards each (`unique_relics.csv`), proposed. | #392; human to confirm |
+| Unique relic price: 60 Mist Shards each (`unique_relics.csv`), six effects and gold refund of the replaced forged relic: approved by the human (2026-12-11). | #392 |
 | Mist Shards for Hollows: later story. | #392 |
