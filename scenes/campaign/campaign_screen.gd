@@ -63,12 +63,12 @@ func setup(loader: DataLoader) -> void:
 	var group := ButtonGroup.new()
 	for region in _campaign.regions():
 		var button := Button.new()
-		button.text = tr("region.%s.name" % region)
+		# Four regions share the line: the short name here, the full one in the title below.
+		button.text = tr("region.%s.short" % region)
 		button.toggle_mode = true
 		button.button_group = group
 		button.size_flags_horizontal = SIZE_EXPAND_FILL
 		button.custom_minimum_size = Vector2(0, 48)
-		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		button.pressed.connect(show_region.bind(region))
 		_regions.add_child(button)
 		_region_buttons[region] = button
