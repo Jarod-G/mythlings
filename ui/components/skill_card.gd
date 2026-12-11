@@ -105,8 +105,9 @@ func _show(kind: String, title: String, line: String) -> void:
 static func _frame(ultimate: bool) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
 	box.bg_color = UiPalette.PANEL_LIGHT
-	box.border_color = UiPalette.GOLD if ultimate else UiPalette.MUTED
-	box.set_border_width_all(3)
+	# Flat like the sheet's other blocks; only an ultimate is framed.
+	box.border_color = UiPalette.GOLD
+	box.set_border_width_all(3 if ultimate else 0)
 	box.set_corner_radius_all(RADIUS)
 	box.set_content_margin_all(MARGIN)
 	if ultimate:
