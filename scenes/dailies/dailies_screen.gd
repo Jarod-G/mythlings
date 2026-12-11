@@ -103,7 +103,9 @@ func _claim_all() -> void:
 
 func _claim(id: String) -> void:
 	var errors := _dailies.claim(_state, id, clock.call())
-	if not errors.is_empty():
+	if errors.is_empty():
+		Toast.show_on(Toast.host_of(self), tr("ui.toast.reward"), "reward")
+	else:
 		push_warning("dailies: %s" % "; ".join(errors))
 	show_state(_state)
 
