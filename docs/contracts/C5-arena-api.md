@@ -105,7 +105,7 @@ Within 15 minutes of `arena_start`, replaces the provisional loss by the result.
 ### `arena_leaderboard`
 
 Body: `season` (optional, current by default). Returns `rows` (top 100) and `me` (my row or `null`) with
-`total` (players ranked). Row: `rank, player_id, pseudo, avatar` (the `players.avatar` index, as in the profile)`, `rating, wins, losses, title`. Order: rating descending,
+`total` (players ranked). Row: `rank, player_id, pseudo, avatar` (the `players.avatar` index, as in the profile), `rating, wins, losses, title`. Order: rating descending,
 wins descending, losses ascending, earliest `updated_at`. The grade is computed from `rating` by the game.
 
 The public profile reads `rating` and past grades of another player from the same view; defenses are never
