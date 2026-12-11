@@ -40,8 +40,8 @@ var _insight: TeamInsight
 var _regions := Label.new()
 ## Shows the completion per region.
 var _regions_button := Button.new()
-var _element_filter := OptionButton.new()
-var _status_filter := OptionButton.new()
+var _element_filter := FilterChips.new()
+var _status_filter := FilterChips.new()
 ## The elements offered, in filter order after "all".
 var _elements := PackedStringArray()
 ## Shown instead of the grid when the filters match nothing.
@@ -69,25 +69,20 @@ func _ready() -> void:
 	_count.add_sibling(_regions_button)
 	_regions_button.custom_minimum_size = Vector2(0, 48)
 	_regions_button.toggled.connect(func(on: bool) -> void: _regions.visible = on)
-	var filters := HBoxContainer.new()
-	filters.add_theme_constant_override("separation", 8)
-	_regions.add_sibling(filters)
-	for filter: OptionButton in [_element_filter, _status_filter]:
-		filter.custom_minimum_size = Vector2(0, 48)
-		filter.size_flags_horizontal = SIZE_EXPAND_FILL
-		filter.clip_text = true
-		# The two share the line, whatever their longest choice.
-		filter.fit_to_longest_item = false
-		filter.item_selected.connect(func(_index: int) -> void: _apply_filters())
-		filters.add_child(filter)
-	_status_filter.add_item(tr("ui.grimoire.filter.all_states"))
+	_regions.add_sibling(_status_filter)
+	_regions.add_sibling(_element_filter)
+	for filter: FilterChips in [_element_filter, _status_filter]:
+		filter.chosen.connect(func(_id: String) -> void: _apply_filters())
+	_element_filter.set_caption(tr("ui.grimoire.filter.element"))
+	_status_filter.set_caption(tr("ui.grimoire.filter.state"))
+	_status_filter.add_chip("", tr("ui.team.filter_all"))
 	for status in Grimoire.STATUSES:
-		_status_filter.add_item(tr("ui.grimoire.filter.%s" % status))
+		_status_filter.add_chip(status, tr("ui.grimoire.filter.%s" % status))
 	_empty.size_flags_vertical = SIZE_EXPAND_FILL
 	_empty.hide()
 	_empty.action_requested.connect(func() -> void:
-		_element_filter.select(0)
-		_status_filter.select(0)
+		_element_filter.select("")
+		_status_filter.select("")
 		_apply_filters())
 	_grid.get_parent().add_sibling(_empty)
 	_sheet.cap_source = func() -> int: return cap_source.call()
@@ -117,9 +112,9 @@ func setup(loader: DataLoader) -> void:
 		var element := _catalog.get_def(id).element
 		if not element in _elements:
 			_elements.append(element)
-	_element_filter.add_item(tr("ui.grimoire.filter.all_elements"))
+	_element_filter.add_chip("", tr("ui.team.filter_all"))
 	for element in _elements:
-		_element_filter.add_item(element)
+		_element_filter.add_chip(element, tr("element.%s.name" % element))
 
 
 ## Updates the grid for `state` and closes the sheet.
@@ -142,7 +137,7 @@ func show_state(state: PlayerState) -> void:
 			func(region: String) -> String: return tr("ui.grimoire.completion") % [
 					tr("region.%s.name" % region), _info.region_completion(state, region)])))
 	for i in _elements.size():
-		_element_filter.set_item_text(i + 1, tr("ui.grimoire.completion") % [
+		_element_filter.set_chip_text(_elements[i], tr("ui.grimoire.completion") % [
 				tr("element.%s.name" % _elements[i]),
 				_info.element_completion(state, _elements[i])])
 	_apply_filters()
@@ -206,8 +201,8 @@ func _step(step: int) -> void:
 ## Shows only the monsters of `element` ("" for all) in `status` (of `Grimoire.STATUSES`, "" for
 ## all).
 func filter_by(element: String, status: String) -> void:
-	_element_filter.select(_elements.find(element) + 1)
-	_status_filter.select(Grimoire.STATUSES.find(status) + 1)
+	_element_filter.select(element)
+	_status_filter.select(status)
 	_apply_filters()
 
 
@@ -292,14 +287,22 @@ func get_count_text() -> String:
 
 
 func _apply_filters() -> void:
-	var element := _element_filter.selected - 1
-	var status := _status_filter.selected - 1
+	var element := _element_filter.get_selected()
+	var status := _status_filter.get_selected()
 	for id: String in _cells:
-		_cells[id].visible = (element < 0 or _catalog.get_def(id).element == _elements[element]) \
-				and (status < 0 or Grimoire.status(_state, id) == Grimoire.STATUSES[status])
+		_cells[id].visible = element in ["", _catalog.get_def(id).element] \
+				and (status == "" or Grimoire.status(_state, id) == status)
 	var none := not _cells.values().any(func(cell: Control) -> bool: return cell.visible)
 	_empty.visible = none
 	(_grid.get_parent() as Control).visible = not none
+
+
+func get_element_chips() -> FilterChips:
+	return _element_filter
+
+
+func get_status_chips() -> FilterChips:
+	return _status_filter
 
 
 func get_empty_state() -> EmptyState:
