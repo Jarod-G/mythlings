@@ -75,6 +75,7 @@ func test_the_sheet_of_an_owned_monster() -> void:
 	# Level 11 = +50 %, 1 star = +5 % on HP, ATK and DEF; SPD never grows with them.
 	assert_eq(sheet.get_stats_text(), "PV 4725\nATQ 394\nDÉF 189\nVIT 105")
 	assert_string_starts_with(sheet.get_progress_text(), "Niveau 11 · Éveil 1/5 · Puissance : ")
+	assert_eq(sheet.get_lit_stars(), 1, "the awakening shows as stars")
 	assert_true(sheet.is_section_shown("skills"))
 	assert_eq(sheet.get_skill_cards()[0].get_name_text(), "Pelage ardent")
 	assert_has(sheet.get_skill_cards()[1].get_chip_texts(), "Énergie 100")

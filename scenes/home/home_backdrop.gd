@@ -50,6 +50,9 @@ var _app_paused := false
 var _previous_fps := -1
 
 
+var _place := ""
+
+
 func _init() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	clip_contents = true
@@ -82,6 +85,16 @@ func _process(delta: float) -> void:
 
 
 ## The monsters of the saved team, at most five.
+## The region of the next level: its colours, if it has its own.
+func set_place(place: String) -> void:
+	_place = place
+	queue_redraw()
+
+
+func get_place() -> String:
+	return _place
+
+
 func set_team(monster_ids: PackedStringArray) -> void:
 	if monster_ids == _team:
 		return
@@ -230,7 +243,7 @@ func get_team_feet() -> PackedVector2Array:
 
 
 func _draw() -> void:
-	HomeScenery.draw(self, size, _time)
+	HomeScenery.draw(self, size, _time, _place)
 	for body in _bodies:
 		HomeScenery.draw_shadow(self, body.position, TEAM_SHADOW)
 	for i in _wild.size():

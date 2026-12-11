@@ -58,8 +58,16 @@ var _max_awakened := false
 var _backdrop := ElementBackdrop.new()
 var _badge := ElementBadge.new()
 var _role := TextureRect.new()
-var _traits := Label.new()
-var _progress := Label.new()
+## The header card: the rarity colours it.
+var _card := PanelContainer.new()
+## Element, rarity, lineage and role, one chip each.
+var _trait_labels := {}  # "element" | "rarity" | "lineage" | "role" -> Label
+## Level pill, awakening stars and power, of an owned monster.
+var _progress := HFlowContainer.new()
+var _level := Label.new()
+var _stars := HBoxContainer.new()
+var _power := Label.new()
+var _awakening := 0
 var _name := Label.new()
 var _close_button := Button.new()
 var _info_button := Button.new()
@@ -124,9 +132,11 @@ func show_monster(definition: MonsterDef, state: PlayerState) -> void:
 	_badge.element_id = definition.element
 	_backdrop.element_id = definition.element if known else ""
 	_role.texture = UiIcons.texture("role_%s" % definition.role, 24)
-	_traits.text = "%s · %s\n%s · %s" % [tr("element.%s.name" % definition.element),
-			tr("rarity.%s.name" % definition.rarity), tr("lineage.%s.name" % definition.lineage),
-			tr("role.%s.name" % definition.role)]
+	for kind: String in _trait_labels:
+		_trait_labels[kind].text = tr("%s.%s.name" % [kind, definition.get(kind)])
+	_trait_labels["rarity"].add_theme_color_override("font_color",
+			RARITY_COLORS.get(definition.rarity, UiPalette.TEXT).lightened(0.45))
+	_card.add_theme_stylebox_override(&"panel", _card_style(definition.rarity))
 	_progress.visible = owned
 	for section in OWNED_ONLY:
 		_sections[section].visible = owned
@@ -193,7 +203,8 @@ func get_name_text() -> String:
 
 
 func get_traits_text() -> String:
-	return _traits.text
+	return "%s · %s\n%s · %s" % ["element", "rarity", "lineage", "role"].map(
+			func(kind: String) -> String: return _trait_labels[kind].text)
 
 
 ## The current stats, one per line, or that the monster is still to capture.
@@ -205,7 +216,13 @@ func get_stats_text() -> String:
 
 ## Level, stars and power, as the header says them.
 func get_progress_text() -> String:
-	return _progress.text
+	return "%s · %s · %s" % [_level.text,
+			tr("ui.grimoire.awakening") % [_awakening, PlayerState.STARS_MAX], _power.text]
+
+
+## Awakening stars lit in the header.
+func get_lit_stars() -> int:
+	return _stars.get_children().filter(func(star: Control) -> bool: return star.modulate == Color.WHITE).size()
 
 
 func get_subtitle_text() -> String:
@@ -322,13 +339,17 @@ func _build_title(layout: VBoxContainer) -> void:
 	_close_button.tooltip_text = tr("ui.grimoire.close")
 
 
-## The arrows around the framed sprite, then the icons, the traits and the progress.
+## A card in the rarity colour: the arrows around the framed sprite, the trait chips, the progress.
 func _build_header(layout: VBoxContainer) -> void:
 	_header.alignment = BoxContainer.ALIGNMENT_CENTER
 	_header.add_theme_constant_override(&"separation", 16)
 	_header.mouse_filter = MOUSE_FILTER_STOP
 	_header.gui_input.connect(_on_header_input)
-	layout.add_child(_header)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override(&"separation", 4)
+	_card.add_child(column)
+	layout.add_child(_card)
+	column.add_child(_header)
 	for entry: Array in [[_previous, "<", -1], [_next, ">", 1]]:
 		var button: Button = entry[0]
 		button.text = entry[1]
@@ -342,20 +363,59 @@ func _build_header(layout: VBoxContainer) -> void:
 	_frame.add_child(_portrait)
 	_header.add_child(_frame)
 	_header.add_child(_next)
-	var traits := HBoxContainer.new()
-	traits.alignment = BoxContainer.ALIGNMENT_CENTER
-	traits.add_theme_constant_override(&"separation", 8)
-	layout.add_child(traits)
-	_badge.custom_minimum_size = Vector2(32, 32)
+	var traits := HFlowContainer.new()
+	traits.alignment = FlowContainer.ALIGNMENT_CENTER
+	traits.add_theme_constant_override(&"h_separation", 4)
+	traits.add_theme_constant_override(&"v_separation", 4)
+	column.add_child(traits)
+	_badge.custom_minimum_size = Vector2(20, 20)
 	_badge.size_flags_vertical = SIZE_SHRINK_CENTER
-	traits.add_child(_badge)
 	_role.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-	traits.add_child(_role)
-	_traits.theme_type_variation = &"SmallLabel"
-	traits.add_child(_traits)
-	_progress.theme_type_variation = &"SmallLabel"
-	_progress.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	layout.add_child(_progress)
+	var icons := {"element": _badge, "role": _role}
+	for kind: String in ["element", "rarity", "lineage", "role"]:
+		var label := Label.new()
+		label.theme_type_variation = &"SmallLabel"
+		_trait_labels[kind] = label
+		traits.add_child(_chip([icons[kind], label] if icons.has(kind) else [label]))
+	_progress.alignment = FlowContainer.ALIGNMENT_CENTER
+	_progress.add_theme_constant_override(&"h_separation", 8)
+	column.add_child(_progress)
+	_level.theme_type_variation = &"SmallLabel"
+	_level.add_theme_color_override("font_color", UiPalette.GOLD)
+	_progress.add_child(_chip([_level]))
+	_stars.add_theme_constant_override(&"separation", 2)
+	for i in PlayerState.STARS_MAX:
+		var star := TextureRect.new()
+		star.texture = UiIcons.texture("currency_awakening_shards")
+		star.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		_stars.add_child(star)
+	_progress.add_child(_stars)
+	_power.theme_type_variation = &"SmallLabel"
+	_progress.add_child(_power)
+
+
+## A pill holding `parts` in a row.
+static func _chip(parts: Array) -> PanelContainer:
+	var chip := PanelContainer.new()
+	chip.theme_type_variation = &"Chip"
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 4)
+	for part: Control in parts:
+		row.add_child(part)
+	chip.add_child(row)
+	return chip
+
+
+## The header card of a rarity: its colour as the border and a wash over the panel.
+static func _card_style(rarity: String) -> StyleBoxFlat:
+	var color: Color = RARITY_COLORS.get(rarity, UiPalette.MUTED)
+	var box := StyleBoxFlat.new()
+	box.bg_color = UiPalette.PANEL.lerp(color, 0.2)
+	box.border_color = color
+	box.set_border_width_all(FRAME_BORDER)
+	box.set_corner_radius_all(8)
+	box.set_content_margin_all(6)
+	return box
 
 
 func _build_tabs(layout: VBoxContainer) -> void:
@@ -575,9 +635,11 @@ func _show_owned(definition: MonsterDef, state: PlayerState) -> void:
 	for stat in STATS:
 		_stat_cells[stat].text = tr("ui.grimoire.%s" % stat) \
 				% NumberFormat.compact(current.get(stat))
-	_progress.text = "%s · %s · %s" % [tr("ui.grimoire.level") % owned["level"],
-			tr("ui.grimoire.awakening") % [owned["stars"], PlayerState.STARS_MAX],
-			tr("ui.team.power") % NumberFormat.compact(_insight.power(state, id))]
+	_level.text = tr("ui.grimoire.level") % owned["level"]
+	_awakening = int(owned["stars"])
+	for i in PlayerState.STARS_MAX:
+		(_stars.get_child(i) as Control).modulate = Color.WHITE if i < _awakening else Color(0, 0, 0, 0.55)
+	_power.text = tr("ui.team.power") % NumberFormat.compact(_insight.power(state, id))
 	_show_skills(definition)
 	_subtitle.text = tr("monster.%s.description" % id)
 	var key := "monster.%s.grimoire" % id
