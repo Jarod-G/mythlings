@@ -21,11 +21,12 @@ func _on_node_added(node: Node) -> void:
 
 
 func _attach(node: Node) -> void:
+	# Checked again each time: a card built before its screen was moved into a list (E10-31).
+	if node is BaseButton or node is PanelContainer:
+		_let_drags_scroll(node)
 	if node.has_meta(&"motion_attached"):
 		return
 	node.set_meta(&"motion_attached", true)
-	if node is BaseButton or node is PanelContainer:
-		_let_drags_scroll(node)
 	if node is BaseButton:
 		var button: BaseButton = node
 		button.button_down.connect(Motion.press.bind(button))

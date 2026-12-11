@@ -424,6 +424,8 @@ func _build_tabs(layout: VBoxContainer) -> void:
 	layout.add_child(bar)
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.size_flags_vertical = SIZE_EXPAND_FILL
+	# A finger never holds perfectly still: a held button survives that much.
+	_scroll.scroll_deadzone = 8
 	layout.add_child(_scroll)
 	var body := VBoxContainer.new()
 	body.size_flags_horizontal = SIZE_EXPAND_FILL
