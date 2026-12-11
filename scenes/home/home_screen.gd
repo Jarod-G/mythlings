@@ -26,6 +26,8 @@ signal tutorial_skip_requested
 ## The player tapped the AFK chest.
 signal collect_requested
 
+## The smallest touch target, in px.
+const MIN_TOUCH := 48.0
 ## The currencies of the top bar, each with its glossary term.
 const CURRENCIES: Array[String] = ["gold", "scales", "mist_shards"]
 ## Where each top-bar currency is earned: the campaign, the daily quests, the Événements tab.
@@ -301,6 +303,13 @@ func _build_top_bar() -> void:
 	_name_tap.flat = true
 	_name_tap.focus_mode = FOCUS_NONE
 	_name_tap.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	# Taller than the text line: a touch target is at least MIN_TOUCH high (#522).
+	_name.resized.connect(func() -> void:
+		var grow := maxf(0.0, MIN_TOUCH - _name.size.y)
+		# Half above, but never past the top of this screen (under a notch); the rest below.
+		var room := maxf(0.0, _name.get_global_rect().position.y - get_global_rect().position.y)
+		_name_tap.offset_top = -minf(grow / 2.0, room)
+		_name_tap.offset_bottom = grow + _name_tap.offset_top)
 	_name_tap.tooltip_text = tr("ui.profile.title")
 	_name_tap.pressed.connect(func() -> void: profile_requested.emit())
 	_name.add_child(_name_tap)
@@ -328,6 +337,8 @@ func _build_top_bar() -> void:
 			tooltip.add_action(tr("ui.home.book"),
 					book_chapter_requested.emit.bind("currencies")))
 		chip.add_child(info)
+		# The pill's margins would leave the tap 40 px high: it takes the whole pill (#523).
+		chip.sort_children.connect(func() -> void: chip.fit_child_in_rect(info, Rect2(Vector2.ZERO, chip.size)))
 		chip.set_meta(&"info", info)
 		# The "+" on the right end: straight to where it is earned.
 		var plus := Button.new()

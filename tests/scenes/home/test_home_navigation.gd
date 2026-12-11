@@ -78,6 +78,16 @@ func test_the_top_bar_shows_rank_xp_and_currencies() -> void:
 	assert_true(InfoTooltip.close_open())
 
 
+## #523: each currency pill is a full touch target, not just its inside.
+func test_the_pills_are_full_touch_targets() -> void:
+	await _open()
+	for currency: String in HomeScreen.CURRENCIES:
+		var chip: CurrencyChip = _main.get_home().get_chip(currency)
+		var info: Button = chip.get_meta(&"info")
+		assert_gte(info.get_global_rect().size.y, 48.0, currency)
+		assert_eq(info.get_global_rect(), chip.get_global_rect(), currency)
+
+
 func test_play_names_the_next_level_and_shows_it_on_the_map() -> void:
 	await _open(1, 0, ["ember_fox"])
 	var home: HomeScreen = _main.get_home()

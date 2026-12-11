@@ -132,7 +132,10 @@ func test_the_list_grows_with_captures() -> void:
 
 ## E10-65: the name in the Home top bar opens the profile too.
 func test_the_name_on_home_opens_it() -> void:
-	_main.get_home().get_name_tap().pressed.emit()
+	var tap: Button = _main.get_home().get_name_tap()
+	assert_gte(tap.get_global_rect().size.y, HomeScreen.MIN_TOUCH, "#522: a full touch target")
+	assert_gte(tap.get_global_rect().position.y, 0.0)
+	tap.pressed.emit()
 	await wait_process_frames(2)
 	assert_true(_main.get_profile_screen().visible)
 
