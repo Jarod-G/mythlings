@@ -17,7 +17,7 @@ const SMALL_PORTRAIT := Vector2(36, 36)
 ## its count turns gold (E13-5). Display only.
 const NEAR_MISS_SHARE := 0.2
 const PORTRAIT := Vector2(48, 48)
-const CARD_PORTRAIT := Vector2(64, 64)
+const CARD_SIZE := Vector2(72, 72)
 ## Entry kinds shown as tiles.
 const TILES: Array[String] = ["floor", "score", "tier", "currency", "essence", "fragments",
 		"storyteller", "thread"]
@@ -281,7 +281,13 @@ func _capture_card(entry: Dictionary) -> Control:
 	row.add_theme_constant_override(&"separation", 16)
 	card.add_child(row)
 	var definition := _catalog.get_def(entry["monster_id"])
-	_portrait(row, definition.id, CARD_PORTRAIT)
+	var monster := MonsterCard.new()
+	monster.custom_minimum_size = CARD_SIZE
+	monster.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(monster)
+	monster.show_monster(definition.id, definition.element, definition.rarity,
+			{"level": 1, "stars": 0})
+	monster.set_display_only()
 	var box := _column(row)
 	if entry["new"]:
 		var headline := _label(box, tr("ui.reward.new"), &"SectionLabel")

@@ -89,6 +89,13 @@ func show_monster(id: String, element: String, rarity: String, owned: Dictionary
 	_outline.visible = not owned.is_empty() and int(owned["stars"]) >= PlayerState.STARS_MAX
 
 
+## A card that only shows the monster (a capture): no level, no touch.
+func set_display_only() -> void:
+	_level.hide()
+	mouse_filter = MOUSE_FILTER_IGNORE
+	focus_mode = FOCUS_NONE
+
+
 ## A small centred line under the card's content, for the screen to fill.
 func add_line(text := "", color := Color(0, 0, 0, 0)) -> Label:
 	var label := Label.new()
