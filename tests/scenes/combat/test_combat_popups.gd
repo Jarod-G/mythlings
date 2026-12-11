@@ -82,9 +82,8 @@ func test_popups_on_one_unit_do_not_pile_up() -> void:
 
 func test_popups_fade_away_at_the_replay_speed() -> void:
 	_replay.cycle_speed()
-	_replay.cycle_speed()
 	_play([_event("damage", "p0", "e0", {"amount": 5})])
-	await wait_seconds(CombatPopups.SECONDS / 4.0 + 0.15)
+	await wait_seconds(CombatPopups.SECONDS / 2.0 + 0.15)
 	assert_eq(_texts(), [])
 
 

@@ -88,9 +88,8 @@ func test_heal_and_shield_show_on_the_receiver() -> void:
 func test_moves_follow_the_replay_speed() -> void:
 	await _start()
 	_replay.cycle_speed()
-	_replay.cycle_speed()
 	_play([_event("ultimate", "p0", "e0")])
-	await wait_seconds(UnitMotion.WIND_UP_SECONDS / 4.0 + 0.1)
+	await wait_seconds(UnitMotion.WIND_UP_SECONDS / 2.0 + 0.1)
 	assert_eq(_body("p0").offset_transform_scale, Vector2.ONE)
 
 

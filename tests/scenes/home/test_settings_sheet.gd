@@ -101,10 +101,10 @@ func test_the_fight_speed_default_is_saved_for_the_next_fight() -> void:
 	assert_eq(row.get_speed(), CombatReplay.SPEEDS[0])
 	row.get_button(2).pressed.emit()
 	assert_eq(FightSpeed.new(PATH).load_speed(CombatReplay.SPEEDS), 2)
-	FightSpeed.new(PATH).save_speed(4)
+	FightSpeed.new(PATH).save_speed(1)
 	_home.close_settings()
 	_home.get_settings_button().pressed.emit()
-	assert_eq(row.get_speed(), 4, "follows a change made in a fight")
+	assert_eq(row.get_speed(), 1, "follows a change made in a fight")
 
 
 func test_the_player_id_shows_short_and_copies_whole() -> void:

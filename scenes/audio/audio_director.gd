@@ -9,7 +9,7 @@ signal vibrated(ms: int)
 
 const NODE_NAME := "AudioDirector"
 const SFX_VOICES := 6
-## The same cue is not replayed within this window, so x4 replays don't stack identical hits.
+## The same cue is not replayed within this window, so fast replays don't stack identical hits.
 const MIN_REPEAT_MS := 50
 const MUSIC_VOLUME_DB := -8.0
 
