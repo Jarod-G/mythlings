@@ -78,3 +78,21 @@ func test_the_catch_up_card_opens_its_shop_and_back_returns() -> void:
 	_market.get_card("catch_up").pressed.emit()
 	_main.get_catch_up().get_back_button().pressed.emit()
 	assert_true(_market.visible)
+
+
+## #524: no text of the Marché under the 13 px minimum, the locked tiles' titles included.
+func test_no_text_under_the_smallest_size() -> void:
+	await _open()
+	for label: Label in _market.find_children("*", "Label", true, false):
+		if label.is_visible_in_tree():
+			assert_gte(label.get_theme_font_size(&"font_size"), 13, label.text)
+
+
+## #524: a locked tile holds its whole content, nothing on or past its frame.
+func test_locked_tiles_hold_their_content() -> void:
+	await _open()
+	for id: String in ["unique_relics", "season"]:
+		var tile := _market.get_card(id)
+		var inner := tile.get_global_rect().grow_individual(0, -4, 0, -4)
+		for part: Control in tile.find_children("*", "Control", true, false):
+			assert_true(inner.encloses(part.get_global_rect()), "%s %s" % [id, part.get_class()])

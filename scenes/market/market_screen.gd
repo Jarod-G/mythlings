@@ -8,8 +8,14 @@ extends Control
 signal screen_requested(screen: String)
 
 const CARD_HEIGHT := 112
-const LOCKED_SIZE := Vector2(104, 88)
+## The smallest locked tile: wide enough for its name, taller if the content asks.
+const LOCKED_SIZE := Vector2(144, 96)
+## Between a locked tile's frame and its content.
+const LOCKED_PADDING := 8
 const ICON_SIZE := 48
+## Title sizes of the open card and of a locked tile; 16 is the smallest the title font reads at.
+const OPEN_TITLE_SIZE := 22
+const LOCKED_TITLE_SIZE := 16
 ## The currency whose icon stands for each shop, as a merchant's sign.
 const SIGNS := {"catch_up": "scales", "unique_relics": "mist_shards", "season": "scales"}
 
@@ -100,6 +106,13 @@ func _build_card(shop: Dictionary) -> Button:
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_theme_constant_override("separation", 10 if open else 0)
 	button.add_child(box)
+	if not open:
+		box.offset_top = LOCKED_PADDING
+		box.offset_bottom = -LOCKED_PADDING
+		# A Button does not size to its children: the tile grows with them.
+		box.minimum_size_changed.connect(func() -> void:
+			button.custom_minimum_size.y = maxf(LOCKED_SIZE.y,
+					box.get_combined_minimum_size().y + 2 * LOCKED_PADDING))
 	var sign := TextureRect.new()
 	sign.texture = UiIcons.texture("currency_%s" % SIGNS.get(shop["id"], "scales"), 24)
 	sign.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -118,7 +131,7 @@ func _build_card(shop: Dictionary) -> Button:
 	var title := Label.new()
 	title.theme_type_variation = &"TitleLabel"
 	title.text = "shop.%s.name" % shop["id"]
-	title.add_theme_font_size_override("font_size", 22 if open else 12)
+	title.add_theme_font_size_override("font_size", OPEN_TITLE_SIZE if open else LOCKED_TITLE_SIZE)
 	var line := Label.new()
 	line.theme_type_variation = &"SmallLabel"
 	line.add_theme_color_override("font_color", UiPalette.TEXT)
