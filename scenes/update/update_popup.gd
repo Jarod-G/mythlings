@@ -1,5 +1,5 @@
 class_name UpdatePopup
-extends ColorRect
+extends GamePopup
 ## "A new version is available" (E9-9, E9-11, test builds only): "Mettre à jour" downloads it in
 ## the game, then opens the Android installer, first asking for the permission to install apps if
 ## needed. Without the installer plugin, or when it fails, the address opens in the browser.
@@ -20,25 +20,27 @@ var _code := 0
 var _answered := 0
 var _step := Step.OFFER
 var _bar := ProgressBar.new()
-var _status := Label.new()
+var _status := GamePopup.make_line()
 
-@onready var _title: Label = %Title
-@onready var _version: Label = %Version
-@onready var _download_button: Button = %DownloadButton
-@onready var _later_button: Button = %LaterButton
+var _version := GamePopup.make_line()
+var _download_button: Button
+var _later_button: Button
 
 
-func _ready() -> void:
-	_title.text = tr("ui.update.title")
-	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+func _init() -> void:
+	super(Place.BOTTOM)
 	_bar.custom_minimum_size = Vector2(0, 16)
 	_bar.max_value = 1.0
 	_bar.step = 0.0
 	_bar.show_percentage = false
-	for control: Control in [_status, _bar]:
-		_version.add_sibling(control)
-		control.get_parent().move_child(control, _version.get_index() + 1)
+	for control: Control in [_version, _bar, _status]:
+		add_content(control)
+	_download_button = add_button("", true)
+	_later_button = add_button("")
+
+
+func _ready() -> void:
+	set_title(tr("ui.update.title"))
 	if download == null:
 		download = ApkDownload.new()
 	add_child(download)
@@ -90,10 +92,6 @@ func dismiss() -> void:
 
 func get_step() -> Step:
 	return _step
-
-
-func get_title_text() -> String:
-	return _title.text
 
 
 func get_version_text() -> String:
