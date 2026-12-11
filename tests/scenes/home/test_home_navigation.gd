@@ -88,6 +88,18 @@ func test_the_pills_are_full_touch_targets() -> void:
 		assert_eq(info.get_global_rect(), chip.get_global_rect(), currency)
 
 
+## #542: a region name too long for Play gives its short one, never a cut one.
+func test_a_long_region_name_is_not_cut_on_play() -> void:
+	await _open()
+	var home: HomeScreen = _main.get_home()
+	home.show_next_level("granite_forges", 3, 6, 60)
+	assert_eq(home.get_play_button().text, "Jouer
+Niv. 3 · Forges")
+	home.show_next_level("amber_dunes", 1, 0, 60)
+	assert_eq(home.get_play_button().text, "Jouer
+Niv. 1 · Dunes d'Ambre")
+
+
 func test_play_names_the_next_level_and_shows_it_on_the_map() -> void:
 	await _open(1, 0, ["ember_fox"])
 	var home: HomeScreen = _main.get_home()
