@@ -69,6 +69,29 @@ func test_a_finished_quest_is_claimed_once() -> void:
 	button = _screen.get_claim_button(id)
 	assert_true(button.disabled)
 	assert_eq(button.text, "Récupéré")
+	var toasts := get_tree().get_nodes_in_group(Toast.GROUP)
+	assert_eq(toasts.size(), 1)
+	assert_eq(toasts[0].kind, "reward")
+	assert_eq(toasts[0].get_text(), "Récompense récupérée")
+
+
+## E11-5: a screen outside the tabs fades in like them, and not with reduce motion.
+func test_the_screen_fades_in_unless_motion_is_reduced() -> void:
+	var was := Motion.is_reduced()
+	var path := Motion.path
+	Motion.path = "user://test_dailies_motion.cfg"
+	await _open()
+	for reduced: bool in [false, true]:
+		Motion.set_reduced(reduced)
+		_main.get_home().get_quests_button().pressed.emit()
+		_screen = _main.get_dailies_screen()
+		assert_eq(_screen.modulate.a, 1.0 if reduced else 0.0, "reduced %s" % reduced)
+		await wait_seconds(0.3)
+		assert_eq(_screen.modulate.a, 1.0)
+		_back()
+	DirAccess.remove_absolute(Motion.path)
+	Motion.path = path
+	Motion.set_reduced(was)
 
 
 ## Finishes the first `count` quests of the screen.
