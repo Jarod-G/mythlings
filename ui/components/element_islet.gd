@@ -8,10 +8,10 @@ extends Control
 signal jumped
 
 const ISLET := "res://assets/sprites/ui/islets/%s.png"
-const SIZE := Vector2(144, 120)
+const SIZE := Vector2(144, 104)
 ## The islet at twice its 64×32 pixels, and where its surface row ends up.
-const ISLET_RECT := Rect2(8, 56, 128, 64)
-const FEET := 82.0
+const ISLET_RECT := Rect2(8, 40, 128, 64)
+const FEET := 66.0
 const FLOAT_PIXELS := 2.0
 const FLOAT_SECONDS := 3.2
 ## Time before the monster answers another tap.
