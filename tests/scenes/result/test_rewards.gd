@@ -145,6 +145,18 @@ func test_a_capture_a_duplicate_and_a_miss_are_told_apart() -> void:
 	assert_eq(texts[2], "Raté Fil 7/30")
 
 
+## E11-4: a capture shows the shared card, with the frame of its rarity.
+func test_a_capture_uses_the_monster_card() -> void:
+	var list := RewardList.new()
+	add_child_autofree(list)
+	list.show_entries([{"kind": "capture", "monster_id": "moss_toad", "new": true, "fragments": 0}])
+	var cards := list.find_children("*", "MonsterCard", true, false)
+	assert_eq(cards.size(), 1)
+	var rarity := MonsterCatalog.load_from(DataLoader.new()).get_def("moss_toad").rarity
+	assert_eq(cards[0].get_frame_color(), MonsterCard.RARITY_COLORS[rarity])
+	assert_eq(cards[0].get_level_text(), "")
+
+
 ## The fight itself is random: these gains are the ones that must fit, a capture and two misses.
 func test_a_capture_and_two_misses_fit_without_scrolling() -> void:
 	var result := await _fight("dunes_10", 60)
