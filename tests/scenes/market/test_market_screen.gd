@@ -86,3 +86,13 @@ func test_no_text_under_the_smallest_size() -> void:
 	for label: Label in _market.find_children("*", "Label", true, false):
 		if label.is_visible_in_tree():
 			assert_gte(label.get_theme_font_size(&"font_size"), 13, label.text)
+
+
+## #524: a locked tile holds its whole content, nothing on or past its frame.
+func test_locked_tiles_hold_their_content() -> void:
+	await _open()
+	for id: String in ["unique_relics", "season"]:
+		var tile := _market.get_card(id)
+		var inner := tile.get_global_rect().grow_individual(0, -4, 0, -4)
+		for part: Control in tile.find_children("*", "Control", true, false):
+			assert_true(inner.encloses(part.get_global_rect()), "%s %s" % [id, part.get_class()])
