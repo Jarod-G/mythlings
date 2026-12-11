@@ -183,7 +183,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 
 ## Server (`server/`, owner: quentin)
 
-Supabase config, SQL migrations (`players`, `scores`, `config`, `leaderboard` view, `my_rank`, `server_state`, player names, `weekly_maintenance`, run by `.github/workflows/weekly.yml`) with their checks (`tests_*.sql`), and the `submit_score` Edge Function (`supabase/functions/submit_score/`: `rules.ts` payload and plausibility, `handler.ts` request, node tests); usage in `server/README.md`. `server/perf/` and `docs/PERF_DB.md`: the database audit (seed, plans before and after, candidate rewrites); migration `20261204000000_perf.sql` (`score_rank`, cheaper `leaderboard` view and `my_rank`, purge of answered submissions) with `tests_perf.sql`.
+Supabase config, SQL migrations (`players`, `scores`, `config`, `leaderboard` view, `my_rank`, `server_state`, player names, `weekly_maintenance`, run by `.github/workflows/weekly.yml`) with their checks (`tests_*.sql`),; the Arena (C5, migration `20261211180000_arena.sql`, `tests_arena.sql`, Edge Function `supabase/functions/arena_submit/`); and the `submit_score` Edge Function (`supabase/functions/submit_score/`: `rules.ts` payload and plausibility, `handler.ts` request, node tests); usage in `server/README.md`. `server/perf/` and `docs/PERF_DB.md`: the database audit (seed, plans before and after, candidate rewrites); migration `20261204000000_perf.sql` (`score_rank`, cheaper `leaderboard` view and `my_rank`, purge of answered submissions) with `tests_perf.sql`.
 
 ## Contracts (`docs/contracts/`)
 

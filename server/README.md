@@ -16,6 +16,7 @@ docker exec -i supabase_db_mythlings psql -U postgres < tests_pseudo.sql
 docker exec -i supabase_db_mythlings psql -U postgres < tests_weekly.sql
 docker exec -i supabase_db_mythlings psql -U postgres < tests_avatar.sql
 docker exec -i supabase_db_mythlings psql -U postgres < tests_perf.sql
+docker exec -i supabase_db_mythlings psql -U postgres < tests_arena.sql
 ```
 
 A local database made before the current migrations (tables `team_snapshots`…) needs the `db reset`.
@@ -34,6 +35,7 @@ Once, then after each change, from `server/` (project admin):
 npx -y supabase@3.4.0 link --project-ref <ref>
 npx -y supabase@3.4.0 db push
 npx -y supabase@3.4.0 functions deploy submit_score
+npx -y supabase@3.4.0 functions deploy arena_submit
 ```
 
 Enable anonymous sign-ins in the dashboard (Authentication).
@@ -73,3 +75,9 @@ Never put the `service_role` key in the repository or in the game.
 ## Performance audit
 
 `server/perf/` holds the scripts of `docs/PERF_DB.md` (seed of 10k players and 200k scores, the plans of every query, candidate rewrites). Run them on a scratch `perf` database, never on the dev one.
+
+## Arena
+
+Contract C5. Players have no write right: the `arena_*` functions and the `arena_submit` Edge Function
+write. A season is closed by the first arena call of the next month (no job). Settings: `config` rows
+`arena` and `arena_grades`. Suspicious results are only listed in `arena_fights.flags`.

@@ -51,7 +51,7 @@ function isObject(value: unknown): value is Record<string, unknown> {
 	return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function isTeam(team: unknown): boolean {
+export function isTeam(team: unknown): boolean {
 	if (!Array.isArray(team) || team.length !== TEAM_SIZE) return false;
 	const ids = new Set<string>();
 	const cells = new Set<string>();
