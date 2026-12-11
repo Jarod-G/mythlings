@@ -1,5 +1,5 @@
 class_name NamePopup
-extends ColorRect
+extends GamePopup
 ## Choosing the name shown on leaderboards (E6-12), from the settings or offered after the first
 ## campaign win. Display only: rules and storage are the `PlayerProfile`'s.
 
@@ -7,16 +7,26 @@ signal name_chosen
 
 var _profile: PlayerProfile
 
-@onready var _title: Label = %Title
-@onready var _info: Label = %Info
-@onready var _name: LineEdit = %Name
-@onready var _error: Label = %Error
-@onready var _confirm_button: Button = %ConfirmButton
-@onready var _later_button: Button = %LaterButton
+var _info := GamePopup.make_line(&"SmallLabel")
+var _name := LineEdit.new()
+var _error := GamePopup.make_line(&"SmallLabel")
+var _confirm_button: Button
+var _later_button: Button
+
+
+func _init() -> void:
+	super(Place.TOP)
+	_name.custom_minimum_size = Vector2(0, 48)
+	_name.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_name.max_length = 24
+	for control: Control in [_info, _name, _error]:
+		add_content(control)
+	_confirm_button = add_button("", true)
+	_later_button = add_button("")
 
 
 func _ready() -> void:
-	_title.text = tr("ui.name.title")
+	set_title(tr("ui.name.title"))
 	_info.text = tr("ui.name.info")
 	_confirm_button.text = tr("ui.name.confirm")
 	_later_button.text = tr("ui.name.later")

@@ -1,5 +1,5 @@
 class_name ExpeditionPopup
-extends ColorRect
+extends GamePopup
 ## "Welcome back" panel (E4-6): what the bench brought back, and one main button, bottom center,
 ## to collect it. Shows the gains the core computed; collecting is the caller's job.
 
@@ -8,16 +8,25 @@ signal collect_requested
 const SECONDS_PER_HOUR := 3600
 const ESSENCE_ICON_SIZE := Vector2(40, 40)
 
-@onready var _title: Label = %Title
-@onready var _duration: Label = %Duration
-@onready var _gold: CostLabel = CostLabel.replace(%Gold)
-@onready var _xp: Label = %Xp
-@onready var _essences: HFlowContainer = %Essences
-@onready var _collect_button: Button = %CollectButton
+var _duration := GamePopup.make_line()
+var _gold := CostLabel.new()
+var _xp := GamePopup.make_line()
+var _essences := HFlowContainer.new()
+var _collect_button: Button
+
+
+func _init() -> void:
+	super(Place.BOTTOM)
+	_essences.add_theme_constant_override("h_separation", 16)
+	_essences.add_theme_constant_override("v_separation", 8)
+	_essences.alignment = FlowContainer.ALIGNMENT_CENTER
+	for control: Control in [_duration, _gold, _xp, _essences]:
+		add_content(control)
+	_collect_button = add_button("", true)
 
 
 func _ready() -> void:
-	_title.text = tr("ui.expeditions.title")
+	set_title(tr("ui.expeditions.title"))
 	_collect_button.text = tr("ui.expeditions.collect")
 	_collect_button.pressed.connect(func() -> void: collect_requested.emit())
 	# The "!" of the chest ends on the button that collects.
