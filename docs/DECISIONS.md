@@ -858,3 +858,4 @@ Human decision on #370 (rules 1 to 5 accepted, region pace set by the human; the
 | Christmas theme (E10-70): the date is the game day (Paris, 04:00) of the server time, so it switches at 04:00; hats sit on the top visible pixel of each frame, `season_hats.csv` lowers or shifts some and hides them on Stribog, Hydra, Zmey, Bennu and Jörmungand; the snow trim runs along the top edge of Home. | #545 |
 | Chapter 4 story (E15-6): scenes after 5, before and after 10 and after 15, like chapter 3 (speakers Huginn, a draugr, Ratatosk); level 15 tells that the Mist has a name, Léthé, and is itself a tale nobody told. | #389 |
 | Fight speed (#563): x4 removed for now, max x2; a stored x4 loads as x2. | #563 |
+| Patch notes (#571): one file per note in `data/patch_notes/`, read sorted by date then id; `strings.csv` and `DECISIONS.md` merge by union. | #571 |

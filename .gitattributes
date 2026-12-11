@@ -14,3 +14,8 @@
 *.woff2 binary
 *.res binary
 *.scn binary
+
+# Files every PR appends to: keep both sides on a rebase. A line changed on both sides is kept
+# twice (test_strings_columns.gd catches a key twice).
+data/i18n/strings.csv merge=union
+docs/DECISIONS.md merge=union

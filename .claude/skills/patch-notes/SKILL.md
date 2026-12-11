@@ -1,12 +1,12 @@
 ---
 name: patch-notes
-description: Write the patch note line every PR with a player-visible change needs (data/patch_notes.csv + notes.* text). Use when delivering a story or bug fix the player can see.
+description: Write the patch note line every PR with a player-visible change needs (a file in data/patch_notes/ + notes.* text). Use when delivering a story or bug fix the player can see.
 ---
 # Patch notes
 
 Every PR with a player-visible change adds:
-1. One row in `data/patch_notes.csv`: `id,date,kind,text_key` (kind `new` / `improved` / `fixed`; date = today, `YYYY-MM-DD`).
-2. Its French text under `notes.<id>` in `strings.csv` (see the strings-csv skill; quote commas).
+1. One new file `data/patch_notes/<YYYY-MM-DD>_<id>.csv`: header `id,date,kind,text_key`, one row (kind `new` / `improved` / `fixed`; date = today). Beside it, `<same name>.csv.import` holding `[remap]`, a blank line, `importer="keep"` (copy another one).
+2. Its French text under `notes.<id>` in `strings.csv`, **inserted in id order inside the `notes.*` block**, not at its end (see the strings-csv skill; quote commas).
 
 ## Writing rules (players read this)
 - **Vouvoiement** (the game says "vous": `test_vocabulary.gd` fails on tu/ton/ta/tes/toi), plain words, no jargon (no "C3", "auto-fill", "sweep", class names). Game vocabulary: "ligne" not "rangée" (see `test_vocabulary.gd`).
