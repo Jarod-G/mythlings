@@ -403,6 +403,7 @@ notes.progression_lessons,"Le Conteur vous explique l'éveil et les reliques la 
 notes.leaderboard_lesson,"La première fois que vous ouvrez un classement, le Conteur vous explique à quoi il sert."
 notes.toasts,"Un petit message confirme quand votre nom est enregistré ou votre identifiant copié."
 notes.transitions,"La carte, les quêtes, les classements et le placement apparaissent en douceur, et un message confirme la récompense d'une quête."
+notes.unique_relics,Les reliques uniques sont au Marché : six effets contre des éclats de Brume.
 notes.upgrade_badges,Un « ! » marque les monstres que vous pouvez améliorer.
 notes.upgrade_cards,"Niveau et Éveil ont chacun leur carte, avec ce que donne la prochaine étoile."
 notes.welcome,"Bienvenue, Conteur ! Capturez des créatures de légende et formez une équipe de cinq : les combats se jouent tout seuls."
@@ -700,6 +701,11 @@ ui.monster.bonus_next,"Bonus : +%s %% (ensuite : +%s %%)"
 ui.monster.gold_have,{gold} %s
 ui.monster.forge,Forger : %s
 ui.monster.reforge,Reforger : %s
+ui.monster.unique_one,Un monstre ne porte qu'une relique unique.
+ui.monster.unique_pick,Relique unique
+ui.monster.unique_refund,La relique forgée de cet emplacement sera remboursée : %s or.
+ui.monster.unique_remove,Retirer
+ui.monster.unique_worn,Portée par %s
 ui.monster.upgrade,Améliorer : %s
 ui.monster.upgrade_none,Améliorer
 ui.monster.upgrade_max,Au maximum
@@ -928,6 +934,10 @@ ui.tutorial.team_lineages,"Réunis 2 ou 4 monstres d'une même lignée pour un b
 ui.tutorial.team_rows,"Devant, les monstres encaissent. Derrière, ils frappent de loin ou soignent. Les rôles se complètent."
 ui.tutorial.titan,"Titan de la semaine : un colosse à entamer, vos meilleurs dégâts comptent."
 ui.tutorial.well,Puits de l'Oubli : chaque étage est une énigme de placement.
+ui.unique.bought,%s est à vous. Équipez-la depuis la fiche d'un monstre.
+ui.unique.confirm_body,Échanger {mist_shards} %d contre %s ?
+ui.unique.owned,Possédée
+ui.unique.price,{mist_shards} %d
 ui.update.allow,Autoriser
 ui.update.cancel,Annuler
 ui.update.download,Mettre à jour

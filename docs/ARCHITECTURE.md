@@ -158,6 +158,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/boss/boss_screen` | Echo and Titan screens (one at a time), opened from the Événements tab: `boss_card` shows the boss large on its stage with chips (weakness, affix, attempts, record) or its lock; starts an attempt through `Echo` or `Titan`. |
 | `scenes/market/market_screen` | The Marché tab: the shop currencies, then one card per shop of `shops.csv` ("Bientôt" until its screen exists; the shop stories fill `screen`). |
 | `scenes/market/catch_up_screen` | The catch-up shop ("Comptoir des Écailles") opened from the Marché: a grid of pack tiles; a tap opens the target sheet, the confirmation and the reward pop (`shop_popup`), the buy is `Shop.buy`. |
+| `scenes/market/unique_shop_screen` | The unique relics shop (E13-8), from the Marché card. |
 | `scenes/market/shop_popup` | `ShopPopup` (a `game_popup`): body with currency icons, content and buttons; a tap outside closes it. |
 | `scenes/flow/prototype_encounter` | Fixed roster, enemy team and seed of the M1 flow, until encounters come from `data/` (E5-1). |
 | `scenes/placement/placement_screen` | Puts 5 monsters on the 2×3 grid (drag and drop, a tap opens the monster panel, "+" cells open a sheet of owned monsters, Auto, no bench) and hands over the C1 `teams.player`. a `FightBackdrop` stage, level chips on the cells, power and synergy chips at the top, a ghost on the hovered cell while dragging. `placement_board` holds the state, `order_panel` / `order_button` set the pre-combat orders. |

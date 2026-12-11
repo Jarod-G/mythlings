@@ -146,6 +146,7 @@ var _boss: BossScreen
 var _events: EventsScreen
 var _market: MarketScreen
 var _catch_up: CatchUpScreen
+var _unique_shop: UniqueShopScreen
 ## The tab or boss screen shown last, to fade in a new one only.
 var _page := ""
 ## Null until needed, and without a server.
@@ -374,7 +375,7 @@ func show_tab(tab: String) -> void:
 	var changed := tab != _page
 	_page = tab
 	var nav_tab := "events" if tab in [WELL_TARGET, BossScreen.ECHO, BossScreen.TITAN] else tab
-	if tab == "catch_up":
+	if tab in ["catch_up", "unique_relics"]:
 		nav_tab = "shop"
 	_close_fight()
 	if _placement:
@@ -403,6 +404,10 @@ func show_tab(tab: String) -> void:
 		_open_catch_up()
 	elif _catch_up:
 		_catch_up.hide()
+	if tab == "unique_relics":
+		_open_unique_shop()
+	elif _unique_shop:
+		_unique_shop.hide()
 	if tab == "shop":
 		_open_market()
 	elif _market:
@@ -424,7 +429,7 @@ func show_tab(tab: String) -> void:
 	_refresh_badges()
 	if changed and not Motion.is_reduced():
 		_fade_in({"home": _home, "team": _team, "grimoire": _grimoire, "well": _well,
-				"events": _events, "shop": _market, "catch_up": _catch_up, "echo": _boss,
+				"events": _events, "shop": _market, "catch_up": _catch_up, "unique_relics": _unique_shop, "echo": _boss,
 				"titan": _boss}[tab])
 	_show_update()
 	if tab == "home":
@@ -685,6 +690,10 @@ func go_back() -> void:
 		_catch_up.get_popup().close()
 	elif _catch_up and _catch_up.visible:
 		show_tab("shop")
+	elif _unique_shop and _unique_shop.visible and _unique_shop.get_popup().visible:
+		_unique_shop.get_popup().close()
+	elif _unique_shop and _unique_shop.visible:
+		show_tab("shop")
 	elif (_boss and _boss.visible) or (_well and _well.visible):
 		show_tab("events")
 	elif (_dailies and _dailies.visible) or (_team and _team.visible) \
@@ -776,6 +785,10 @@ func get_well() -> WellScreen:
 ## The Boss hub, or null before the first visit.
 func get_catch_up() -> CatchUpScreen:
 	return _catch_up
+
+
+func get_unique_shop() -> UniqueShopScreen:
+	return _unique_shop
 
 
 func get_market() -> MarketScreen:
@@ -1724,6 +1737,20 @@ func _open_catch_up() -> void:
 	_catch_up.show()
 
 
+func _open_unique_shop() -> void:
+	if _unique_shop == null:
+		_unique_shop = UniqueShopScreen.new()
+		add_child(_unique_shop)
+		move_child(_unique_shop, _soon.get_index())
+		_unique_shop.offset_bottom = _soon.offset_bottom
+		_unique_shop.clock = clock
+		_unique_shop.setup(DataLoader.new())
+		_unique_shop.back_requested.connect(show_tab.bind("shop"))
+		_audio.attach_buttons(_unique_shop)
+	_unique_shop.show_state(player)
+	_unique_shop.show()
+
+
 func _open_events() -> void:
 	if _events == null:
 		_events = EventsScreen.new()
@@ -1983,6 +2010,8 @@ func _leave_level_placement() -> void:
 func _hide_tabs() -> void:
 	if _catch_up:
 		_catch_up.hide()
+	if _unique_shop:
+		_unique_shop.hide()
 	if _events:
 		_events.hide()
 	if _market:
