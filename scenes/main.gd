@@ -1181,12 +1181,9 @@ func _go_online() -> void:
 	cloud = CloudSave.new(config["url"], config["anon_key"], account, _send(),
 			func() -> Dictionary: return player.to_dict(),
 			ProjectSettings.get_setting("application/config/version"))
-<<<<<<< HEAD
 	public_profiles = PublicProfiles.new(config["url"], config["anon_key"], account, _send(),
 			PublicProfiles.DEFAULT_PATH)
-=======
 	link = AccountLink.new(config["url"], config["anon_key"], account, _send())
->>>>>>> 1f4c83c (feat(account): link an email and password, sign in, reset, delete (#554))
 	profile = PlayerProfile.new(PseudoRules.load_from(DataLoader.new()),
 			PlayerProfile.DEFAULT_PATH, account, config["url"], config["anon_key"], _send())
 	rank_report = RankReport.new(config["url"], config["anon_key"], account, _send(),
