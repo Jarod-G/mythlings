@@ -23,9 +23,8 @@ const OWNED_ONLY: Array[String] = ["skills", "lore"]
 ## The Book chapters the recap leads to.
 const CHAPTERS: Array[String] = ["elements", "roles", "lineages"]
 const UNKNOWN_NAME_KEY := "ui.grimoire.unknown_name"
-## Frame colour of each rarity, none of them an element colour.
-const RARITY_COLORS := {"common": Color("8b9bb4"), "rare": Color("124e89"),
-		"epic": Color("68386c"), "legendary": UiPalette.GOLD}
+## Frame colour of each rarity, shared with the cards.
+const RARITY_COLORS := MonsterCard.RARITY_COLORS
 const SWIPE_DISTANCE := 48.0
 const BUTTON := Vector2(48, 48)
 const FRAME_BORDER := 4
