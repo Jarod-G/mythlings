@@ -26,6 +26,8 @@ func _ready() -> void:
 			func(stat: String) -> String: return tr("ui.monster.stat_%s" % stat))
 	_stat_buttons = make_choices(_stats, stat_names,
 			func(i: int) -> void: select_stat(Upgrades.RELIC_STATS[i]))
+	for i in _stat_buttons.size():
+		_stat_buttons[i].icon = UiIcons.texture("stat_%s" % Upgrades.RELIC_STATS[i])
 	_hold_to_confirm(_forge_button, forge)
 	_hold_to_confirm(_upgrade_button, upgrade)
 
