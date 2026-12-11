@@ -67,3 +67,18 @@ func test_a_clock_moved_back_ends_the_grace() -> void:
 	assert_false(UpdateGate.offline_allowed(record, 10, NOW + 3600))
 	assert_true(UpdateGate.offline_allowed(record, 10, NOW + 7200))
 	assert_eq(UpdateGate.seen({}, NOW), {})
+
+
+func test_the_verdict_of_a_launch() -> void:
+	var build := {"code": 41, "engine": "e"}
+	var apk := "https://example.test/a.apk"
+	var latest := UpdateGate.verdict(build, {"code": 41}, {}, 1000)
+	assert_eq(latest, {"action": UpdateGate.LATEST, "record": UpdateGate.confirmed(41, 1000)})
+	var offline := UpdateGate.verdict(build, {}, latest["record"], 2000)
+	assert_eq(offline["action"], UpdateGate.OFFLINE)
+	assert_eq(offline["record"]["seen"], 2000)
+	assert_eq(UpdateGate.verdict(build, {}, offline["record"], 1500)["action"], UpdateGate.BLOCKED,
+			"clock moved back")
+	assert_eq(UpdateGate.verdict(build, {"code": 42, "apk_url": apk}, latest["record"], 2000),
+			{"action": UpdateGate.APK, "record": {}}, "outdated: no more grace")
+	assert_eq(UpdateGate.verdict(build, {}, {}, 2000)["action"], UpdateGate.BLOCKED)

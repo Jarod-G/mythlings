@@ -332,6 +332,7 @@ notes.composition,"Avant le combat, glissez les monstres et touchez-en un pour s
 notes.currency_icons,Les coûts et les gains montrent l'icône de la ressource au lieu de son nom.
 notes.element_chart,"Deux triangles montrent quel élément bat lequel, dans le Livre et sur la page des monstres."
 notes.element_style,Chaque élément a son décor dans le Grimoire et sur la page des monstres.
+notes.forced_update,"Le jeu se met à jour tout seul au lancement : plus besoin de le demander."
 notes.forges_home,"Dans les Forges de Granit, l'Accueil prend leurs couleurs : roche sombre, braises et ciel rouge."
 notes.granite_forges,"Nouvelle région : les Forges de Granit, avec six créatures nordiques à capturer, dont une légendaire."
 notes.sheet_header,"La fiche d'un monstre s'ouvre sur une carte à la couleur de sa rareté, avec ses étoiles d'éveil."
@@ -848,17 +849,21 @@ ui.tutorial.team_rows,"Devant, les monstres encaissent. Derrière, ils frappent 
 ui.tutorial.titan,"Titan de la semaine : un colosse à entamer, vos meilleurs dégâts comptent."
 ui.tutorial.well,Puits de l'Oubli : chaque étage est une énigme de placement.
 ui.update.allow,Autoriser
-ui.update.cancel,Annuler
+ui.update.banner,Hors ligne
+ui.update.browser,"Téléchargez la nouvelle version, puis installez-la."
+ui.update.checking,Vérification de la version…
 ui.update.download,Mettre à jour
 ui.update.downloading,Téléchargement…
 ui.update.failed,Le téléchargement a échoué. Vérifiez la connexion.
 ui.update.install,Installer
-ui.update.later,Plus tard
+ui.update.offline,Connectez-vous à Internet pour jouer à la dernière version.
+ui.update.offline_title,Pas de connexion
 ui.update.permission,"Autorisez Mythlings à installer des applications, puis revenez au jeu."
 ui.update.progress,Téléchargement : %d %%
 ui.update.ready,Mise à jour prête à installer.
 ui.update.retry,Réessayer
-ui.update.title,Nouvelle version disponible
+ui.update.restarting,Redémarrage…
+ui.update.title,Mise à jour
 ui.update.version,Version %s
 ui.well.cleared,Franchi
 ui.well.done,Puits franchi

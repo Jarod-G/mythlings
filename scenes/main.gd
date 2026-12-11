@@ -95,6 +95,13 @@ var open_url: Callable = func(url: String) -> void: OS.shell_open(url)
 ## Runs the requests of `core/net/`, made on first use.
 var _transport: HttpTransport
 var _checking_update := false
+## Swappable in tests: the phone's clock for the offline grace, and the restart after a pack.
+var unix_time: Callable = func() -> int: return int(Time.get_unix_time_from_system())
+var restart_app: Callable = func() -> void:
+	OS.set_restart_on_exit(true)
+	get_tree().quit()
+## "Hors ligne", while the game is played without having asked for the latest version.
+var _offline_banner := Label.new()
 ## Current Unix time in seconds, swappable in tests. The server time when there is a `server`.
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
 var _placement: PlacementScreen
@@ -185,6 +192,9 @@ func _ready() -> void:
 	add_child(safe_area)
 	_save_warning.text = tr("ui.save.failed")
 	%UpdateLabel.text = tr("ui.save.newer_version")
+	%UpdatePopup.download_requested.connect(func(url: String) -> void: open_url.call(url))
+	%UpdatePopup.retry_requested.connect(_check_update)
+	%UpdatePopup.restart_requested.connect(func() -> void: restart_app.call())
 	# Neither given a state nor a save file: the player's own game, which may go online.
 	if account == null and player == null and save == null:
 		_go_online()
@@ -209,6 +219,8 @@ func _ready() -> void:
 		_hide_tabs()
 		_update_needed.show()
 		PackStore.new().confirm()
+		# The update is what gets this player out of there.
+		_start_gate()
 		return
 	var loader := DataLoader.new()
 	_expeditions = Expeditions.load_from(loader)
@@ -244,7 +256,6 @@ func _ready() -> void:
 	_build_help()
 	_expedition_popup.collect_requested.connect(collect_expeditions)
 	_audio.attach_buttons(self)
-	%UpdatePopup.download_requested.connect(func(url: String) -> void: open_url.call(url))
 	_start_scores()
 	_start_profile()
 	_home.collect_requested.connect(_on_chest_tapped)
@@ -262,8 +273,8 @@ func _ready() -> void:
 	_sign_in()
 	_send_name()
 	_send_rank()
-	_check_update()
 	_started = true
+	_start_gate()
 	# The game is up: a downloaded content pack that was loaded is good (E9-30).
 	PackStore.new().confirm()
 	_offer_letter()
@@ -399,7 +410,6 @@ func show_tab(tab: String) -> void:
 		_fade_in({"home": _home, "team": _team, "grimoire": _grimoire, "well": _well,
 				"events": _events, "shop": _market, "catch_up": _catch_up, "echo": _boss,
 				"titan": _boss}[tab])
-	_show_update()
 	if tab == "home":
 		_offer_name()
 		_offer_letter()
@@ -601,12 +611,13 @@ func collect_expeditions() -> void:
 
 ## One screen up: what Android back does. On the expedition panel it collects, like its button.
 func go_back() -> void:
-	if _intro and _intro.is_playing():
+	if %UpdatePopup.visible:
+		# Nothing to go back to under the update screen.
+		quit_app.call()
+	elif _intro and _intro.is_playing():
 		_intro.skip()
 	elif player == null:
 		quit_app.call()
-	elif %UpdatePopup.visible:
-		%UpdatePopup.dismiss()
 	elif InfoTooltip.close_open():
 		pass
 	elif _book and _book.visible and not _dialogue.visible:
@@ -1179,22 +1190,48 @@ func _send() -> Callable:
 	return _transport.send
 
 
-## Left running like the sign in; the offer shows when the answer comes.
+## Before the game is played: the update screen covers it until the version is known.
+func _start_gate() -> void:
+	if update_check == null:
+		return
+	_offline_banner.text = tr("ui.update.banner")
+	_offline_banner.theme_type_variation = &"SmallLabel"
+	_offline_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_offline_banner.hide()
+	add_child(_offline_banner)
+	_offline_banner.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	%UpdatePopup.show_checking()
+	_check_update()
+
+
+## At launch, on resume and on "Réessayer"; left running, the screen follows the answer.
 func _check_update() -> void:
 	if update_check == null or _checking_update:
 		return
 	_checking_update = true
-	var update: Dictionary = await update_check.check()
+	var remote: Dictionary = await update_check.fetch()
 	_checking_update = false
-	if %UpdatePopup.prepare(update):
-		_show_update()
+	var popup: UpdatePopup = %UpdatePopup
+	var verdict := UpdateGate.verdict(update_check.get_build(), remote,
+			popup.pack_store.checked(), unix_time.call())
+	popup.pack_store.save_checked(verdict["record"])
+	_offline_banner.visible = verdict["action"] == UpdateGate.OFFLINE
+	_offline_banner.move_to_front()
+	match verdict["action"]:
+		UpdateGate.LATEST, UpdateGate.OFFLINE:
+			var was_shown := popup.visible
+			popup.release()
+			# What waited behind the update screen.
+			if was_shown and _started and _home.visible:
+				_offer_letter()
+		UpdateGate.BLOCKED:
+			popup.block_offline()
+		_:
+			popup.require(remote, verdict["action"])
 
 
-## Only over Home: never in the middle of a fight or another screen.
-func _show_update() -> void:
-	if %UpdatePopup.is_pending() and _home.visible:
-		%UpdatePopup.show()
-		_audio.attach_buttons(%UpdatePopup)
+func is_offline_banner_shown() -> bool:
+	return _offline_banner.visible
 
 
 ## Started and left running: the answer may take as long as the network does.
