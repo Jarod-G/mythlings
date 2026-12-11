@@ -10,6 +10,8 @@ const RADIUS := 8
 ## One motif per element, drawn by `_draw_motif`.
 const MOTIFS: Array[String] = ["flame", "tide", "sylve", "rock", "storm", "frost", "light", "mist"]
 
+## Only the two top motifs: the bottom one would sit on a card's text.
+var top_only := false
 var element_id := "":
 	set(value):
 		element_id = value
@@ -47,6 +49,8 @@ func _draw_motif(color: Color) -> void:
 	var unit := minf(size.x, size.y) / 6.0
 	var spots: Array[Vector2] = [Vector2(unit, unit * 1.2), Vector2(size.x - unit, unit * 1.2),
 			Vector2(size.x * 0.5, size.y - unit * 0.9)]
+	if top_only:
+		spots.resize(2)
 	for spot in spots:
 		match element_id:
 			"flame":
