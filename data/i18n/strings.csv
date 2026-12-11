@@ -369,6 +369,7 @@ notes.leaderboard_lesson,"La première fois que vous ouvrez un classement, le Co
 notes.toasts,"Un petit message confirme quand votre nom est enregistré ou votre identifiant copié."
 notes.transitions,"La carte, les quêtes, les classements et le placement apparaissent en douceur, et un message confirme la récompense d'une quête."
 notes.upgrade_badges,Un « ! » marque les monstres que vous pouvez améliorer.
+notes.upgrade_cards,"Niveau et Éveil ont chacun leur carte, avec ce que donne la prochaine étoile."
 notes.welcome,"Bienvenue, Conteur ! Capturez des créatures de légende et formez une équipe de cinq : les combats se jouent tout seuls."
 quest.flawless.name,Gagnez 2 combats sans aucun KO
 quest.ultimates.name,Lancez 10 ultimes
@@ -602,6 +603,7 @@ ui.mode.titan,Titan
 ui.mode.well,Puits de l'Oubli
 ui.monster.level,Niveau %d / %d
 ui.monster.level_up,Niveau +1
+ui.monster.next_star,Prochaine étoile : %s
 ui.monster.level_max,Niveau maximum pour le moment.
 ui.monster.stars,Éveil %d / %d
 ui.monster.awaken,Éveiller
