@@ -72,6 +72,8 @@ jobs:
           COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
           VERSION_URL: ${{ github.server_url }}/${{ github.repository }}/releases/download/${{ env.RELEASE_TAG }}/version.json
         run: |
+          # Before the stamp: what a content pack cannot change (E9-30).
+          ENGINE=$(sh .github/scripts/engine_id.sh "$GODOT_VERSION")
           BASE=$(sed -n 's/^version\/name="\(.*\)"$/\1/p' export_presets.cfg)
           NAME="$BASE-$CODE"
           sed -i "s|^version/code=.*|version/code=$CODE|" export_presets.cfg
@@ -82,8 +84,8 @@ jobs:
           grep -qx "version/code=$CODE" export_presets.cfg
           grep -qx 'custom_features="test_build"' export_presets.cfg
           grep -qx 'gradle_build/use_gradle_build=true' export_presets.cfg
-          printf '{"code": %s, "name": "%s", "commit": "%s", "version_url": "%s", "date": "%s"}\n' \
-            "$CODE" "$NAME" "$COMMIT" "$VERSION_URL" "$(date -u +%F)" > build_info.json
+          printf '{"code": %s, "name": "%s", "commit": "%s", "version_url": "%s", "date": "%s", "engine": "%s"}\n' \
+            "$CODE" "$NAME" "$COMMIT" "$VERSION_URL" "$(date -u +%F)" "$ENGINE" > build_info.json
           cat build_info.json
 
       - name: Point the build at Supabase
@@ -127,6 +129,13 @@ jobs:
           cp build_info.json build/android/
           ls -lh build/android
 
+      - name: Export the content pack
+        # Game data and scripts alone, for the update without an install (E9-30).
+        run: |
+          godot --headless --export-pack "Android" build/android/mythlings.pck
+          test -s build/android/mythlings.pck
+          ls -lh build/android/mythlings.pck
+
       - name: Upload the APK as an artifact
         uses: actions/upload-artifact@v4
         with:
@@ -134,6 +143,7 @@ jobs:
           path: |
             build/android/mythlings-debug.apk
             build/android/build_info.json
+            build/android/mythlings.pck
           if-no-files-found: error
           retention-days: 14
 
@@ -157,10 +167,12 @@ jobs:
           path: apk
 
       - name: Update the pre-release
-        # version.json goes last: it only announces an APK that is already there.
+        # version.json goes last: it only announces files that are already there.
         run: |
           URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$RELEASE_TAG"
-          jq --arg apk_url "$URL/mythlings-debug.apk" '{code, name, commit, apk_url: $apk_url}' \
+          jq --arg apk_url "$URL/mythlings-debug.apk" --arg pck_url "$URL/mythlings.pck" \
+            --arg sha "$(sha256sum apk/mythlings.pck | cut -d' ' -f1)" \
+            '{code, name, commit, engine, apk_url: $apk_url, pck_url: $pck_url, pck_sha256: $sha}' \
             apk/build_info.json > apk/version.json
           NOTES="Latest test build of main: $(jq -r .name apk/version.json), commit $GITHUB_SHA."
           if gh release view "$RELEASE_TAG" > /dev/null 2>&1; then
@@ -170,4 +182,5 @@ jobs:
               --title "Test build" --notes "$NOTES"
           fi
           gh release upload "$RELEASE_TAG" apk/mythlings-debug.apk --clobber
+          gh release upload "$RELEASE_TAG" apk/mythlings.pck --clobber
           gh release upload "$RELEASE_TAG" apk/version.json --clobber
