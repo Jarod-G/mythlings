@@ -123,6 +123,15 @@ func current_level(state: PlayerState) -> String:
 	return ids[ids.size() - 1] if not ids.is_empty() else ""
 
 
+## Levels of `region` not won yet; 0 for a finished or unknown region.
+func levels_left(region: String, state: PlayerState) -> int:
+	var left := 0
+	for id: String in _regions.get(region, PackedStringArray()):
+		if state.get_level_stars(id) == 0:
+			left += 1
+	return left
+
+
 ## Chapters finished, as `UnlockRules.is_unlocked` takes them: regions whose last level is won.
 func chapters_done(state: PlayerState) -> int:
 	var done := 0

@@ -427,6 +427,7 @@ func show_campaign() -> void:
 		if server:
 			_campaign_screen.rank_source = server.reference_rank
 		_campaign_screen.home_requested.connect(show_home)
+		_fade_when_shown(_campaign_screen)
 		_campaign_screen.fight_requested.connect(_on_level_fight_requested)
 	_close_fight()
 	_hide_tabs()
@@ -463,6 +464,7 @@ func show_leaderboard(mode: String, from: String) -> void:
 		_leaderboard.clock = clock
 		_leaderboard.service = scores
 		_leaderboard.back_requested.connect(func() -> void: show_tab(_leaderboard_tab))
+		_fade_when_shown(_leaderboard)
 	_leaderboard.show()
 	_leaderboard.show_mode(mode)
 	_audio.attach_buttons(_leaderboard)
@@ -1366,6 +1368,17 @@ func _fade_in(screen: Control) -> void:
 		tween.tween_property(screen, "position:x", rest, FADE_SECONDS)
 
 
+## The tabs' fade for a screen outside them (E11-5), each time it appears.
+func _fade_when_shown(screen: Control) -> void:
+	var fade := func() -> void:
+		if screen.visible and not Motion.is_reduced():
+			screen.modulate.a = 0.0
+			screen.create_tween().tween_property(screen, "modulate:a", 1.0, FADE_SECONDS)
+	screen.visibility_changed.connect(fade)
+	# A screen just built is already visible: its first showing fades too.
+	fade.call()
+
+
 func _open_grimoire() -> void:
 	if _grimoire == null:
 		_grimoire = GRIMOIRE_SCENE.instantiate()
@@ -1550,6 +1563,7 @@ func _open_day() -> void:
 		_dailies.clock = clock
 		_dailies.setup(DataLoader.new())
 		_dailies.back_requested.connect(show_home)
+		_fade_when_shown(_dailies)
 		_audio.attach_buttons(_dailies)
 	_save_together(func() -> void: _dailies.open_day(player))
 	_dailies.show_state(player)
@@ -1575,6 +1589,7 @@ func _open_placement(roster: Array[Dictionary], keep: bool,
 		add_child(_placement)
 		_placement.team_confirmed.connect(_on_team_confirmed)
 		_placement.back_requested.connect(_leave_placement)
+		_fade_when_shown(_placement)
 	if not keep:
 		# The owned monsters outside the roster fill the "+" cells, and Auto ranks them by power.
 		var in_roster := PackedStringArray(roster.map(
@@ -1703,6 +1718,16 @@ func _offer_next(level_id: String) -> void:
 			else tr("ui.result.next_level") % _campaign.level(next)["number"]
 	_to_map = true
 	_fight.get_result_screen().offer_campaign(label)
+	_fight.get_result_screen().set_goal(_next_goal(_campaign.level(level_id)["region"]))
+
+
+## What is left to finish the chapter of `region`, "" once finished.
+func _next_goal(region: String) -> String:
+	var left := _campaign.levels_left(region, player)
+	if left == 0:
+		return ""
+	var chapter := _campaign.regions().find(region) + 1
+	return tr("ui.result.goal_one") % chapter if left == 1 			else tr("ui.result.goal") % [left, chapter]
 
 
 ## The result of a cleared Well floor offers the next one and the way back to the Well.
