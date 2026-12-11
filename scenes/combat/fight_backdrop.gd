@@ -6,8 +6,8 @@ extends Control
 ## looks the same.
 
 ## The campaign regions and the modes; any other place is the forest.
-const PLACES: Array[String] = ["amber_dunes", "deep_archipelago", "forest_lanterns", "well", "echo",
-		"titan"]
+const PLACES: Array[String] = ["amber_dunes", "deep_archipelago", "forest_lanterns", "granite_forges",
+		"well", "echo", "titan"]
 const SCENE_SEED := 291
 ## The most saturated and brightest a large surface may be.
 const MAX_SATURATION := 0.55
@@ -17,7 +17,8 @@ const ECHO_TINT := 0.3
 const MOTES := 18
 const SPOTS := 64
 ## The floor tile of each stone place, wider than tall (the 3/4 view): cobbles, slabs, blocks.
-const TILES := {"well": Vector2(36, 28), "echo": Vector2(72, 54), "titan": Vector2(60, 44)}
+const TILES := {"well": Vector2(36, 28), "echo": Vector2(72, 54), "titan": Vector2(60, 44),
+		"granite_forges": Vector2(84, 40)}
 const VIGNETTE_SIZE := 72.0
 const VIGNETTE := Color(0, 0, 0, 0.35)
 const FOREST := "forest"
@@ -34,6 +35,9 @@ const COLORS := {
 	"forest_lanterns": {"ground": Color("26301f"), "shade": Color("1b2318"),
 			"light": Color("35402b"), "detail": Color("5c6b3d"), "mist": Color("4d5b3c"),
 			"mote": Color("ffd27a")},
+	"granite_forges": {"ground": Color("2f2c2e"), "shade": Color("1c1a1c"),
+			"light": Color("3b3739"), "detail": Color("7a4f34"), "mist": Color("4a3a36"),
+			"mote": Color("ffa860")},
 	"well": {"ground": Color("25232f"), "shade": Color("15141c"), "light": Color("302d3c"),
 			"detail": Color("5d5880"), "mist": Color("454058"), "mote": Color("a9a4c8")},
 	"echo": {"ground": Color("1d1932"), "shade": Color("100d1e"), "light": Color("28223e"),
@@ -115,7 +119,7 @@ func _draw() -> void:
 			_draw_sand(tint)
 		"deep_archipelago":
 			_draw_shallows(tint)
-		"well", "echo", "titan":
+		"well", "echo", "titan", "granite_forges":
 			_draw_stone_floor(tint)
 		_:
 			_draw_forest_floor(tint)

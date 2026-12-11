@@ -49,9 +49,9 @@ func _back() -> void:
 	_main.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 
 
-func test_three_regions_of_twenty_levels() -> void:
+func test_four_regions_of_twenty_levels() -> void:
 	await _open()
-	assert_eq(_screen.get_region_ids().size(), 3)
+	assert_eq(_screen.get_region_ids().size(), 4)
 	for region: String in _screen.get_region_ids():
 		_screen.show_region(region)
 		assert_eq(_screen.get_shown_level_ids().size(), 20, region)

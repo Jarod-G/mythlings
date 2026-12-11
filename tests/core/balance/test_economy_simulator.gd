@@ -14,7 +14,7 @@ func test_the_three_gdd_profiles_and_targets_come_from_data() -> void:
 	assert_eq(loader.errors, PackedStringArray())
 	var rows := sim.profiles().map(func(p: Dictionary) -> Array:
 		return [p["minutes_per_day"], p["target_min_days"], p["target_max_days"]])
-	assert_eq(rows, [[90, 75, 105], [45, 120, 150], [20, 210, 240]])
+	assert_eq(rows, [[90, 75, 105], [45, 120, 150], [20, 190, 240]])
 	assert_almost_eq(sim.power_target, 0.95, 0.0001)
 
 

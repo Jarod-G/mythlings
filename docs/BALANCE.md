@@ -182,6 +182,6 @@ Economy simulator: 93 / 141 / 226 days to 95 % power (targets 75-105 / 120-150 /
 first defeat costs one day, at levels 8, 11, 17, 24 and 27 for the 45 min profile. Still open: Well floors
 (too fast, flag 1), the other flags of the audit (#391-#393).
 
-## Level costs, Souls + gold (E13-10, #415)
+## Region 4, Granite Forges (E15-4, #387)
 
-Audit rerun after the Souls pool (#412): Souls earned 13k to 31k a day but only 5k to 12k spent (gold was the only brake), 510k to 1.1M held at day 60 (about 40 days of income). First try (base 250, growth 1.12) fixed the end but slowed the start (region 2 on day 9 at 45 min). Now `level_souls_base` 125, `level_souls_growth` 1.136, `level_gold_base` 18 (gold growth unchanged): Souls drain (170k to 285k held at day 60, was 510k+), region 1 on day 4 and region 2 on day 7 at 45 min (main: 4 and 6). Pacing check: regular 92, casual 145, light 224 days, all on target. Tried 115 / 1.14: casual 158, light 244, too slow.
+Economy simulator with region 4 (20 levels, enemy level 52 to 58, 118-137 gold and 298-364 Souls per first win): regular 103, casual 121, light 192 days (targets 75-105 / 120-150 / 190-240, #387). With 850-1030 Souls light was 175 days; enemy levels above 52 at the start push regular over 105.

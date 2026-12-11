@@ -25,6 +25,11 @@ const LAYOUT := {
 		["bamboo", 0.95, 0.9, 0.8], ["paper_lanterns", 0.05, 0.0, 1.0],
 		["paper_lanterns", 0.95, 0.0, -1.0],
 	],
+	"granite_forges": [
+		["lava_vein", 0.0, 0.5, 1.0], ["lava_vein", 1.0, 0.78, -0.9], ["anvil", 0.92, 0.53, -1.0],
+		["brazier", 0.07, 0.24, 1.0], ["brazier", 0.93, 0.2, -1.0], ["brazier", 0.06, 0.86, 0.9],
+		["runestone", 0.07, 0.6, 1.0], ["runestone", 0.94, 0.9, -0.9],
+	],
 	"well": [
 		["well_rim", 0.5, 0.56, 1.0], ["chain", 0.05, 0.0, 1.0], ["chain", 0.95, 0.0, -0.8],
 		["rubble", 0.07, 0.52, 1.0], ["rubble", 0.94, 0.88, -0.9], ["rubble", 0.93, 0.2, 0.7],
@@ -123,12 +128,18 @@ static func draw(canvas: CanvasItem, place: String, size: Vector2, tint: Diction
 				_crystal(canvas, glow, time + at.x * 0.05 + at.y * 0.02)
 			"glyph":
 				_glyph(canvas, tint, time)
-			"ash_crack":
+			"ash_crack", "lava_vein":
 				_ash_crack(canvas, tint, time + at.y * 0.02)
 			"pillar":
 				_pillar(canvas, tint)
 			"fallen_pillar":
 				_fallen_pillar(canvas, tint)
+			"anvil":
+				_anvil(canvas, tint)
+			"brazier":
+				_brazier(canvas, time + at.y * 0.03)
+			"runestone":
+				_runestone(canvas, tint, time + at.x * 0.02)
 	canvas.draw_set_transform(Vector2.ZERO)
 
 
@@ -441,3 +452,41 @@ static func _fallen_pillar(canvas: CanvasItem, tint: Dictionary) -> void:
 				at.y + 12], BASALT)
 		_oval(canvas, at + Vector2(0, 1), Vector2(6, 11), BASALT.lightened(0.15))
 		_oval(canvas, at + Vector2(0, 1), Vector2(2, 5), tint["shade"])
+
+
+## A dwarf anvil on its block, a hammer leaning on it.
+static func _anvil(canvas: CanvasItem, tint: Dictionary) -> void:
+	_oval(canvas, Vector2(4, 18), Vector2(28, 8), SHADOW)
+	canvas.draw_rect(Rect2(-12, 2, 24, 16), WOOD)
+	canvas.draw_line(Vector2(-12, 2), Vector2(12, 2), WOOD.lightened(0.15), 2.0)
+	_shape(canvas, [-8, 2, -6, -6, 6, -6, 8, 2], IRON.darkened(0.2))
+	_shape(canvas, [-24, -14, 18, -14, 22, -8, -2, -6, -16, -8], IRON)
+	canvas.draw_line(Vector2(-22, -14), Vector2(18, -14), IRON.lightened(0.25), 2.0)
+	canvas.draw_line(Vector2(18, 16), Vector2(28, -4), WOOD, 3.0)
+	canvas.draw_rect(Rect2(23, -10, 10, 7), tint["shade"].lightened(0.15))
+
+
+## An iron basket of coals, the fire breathing.
+static func _brazier(canvas: CanvasItem, time: float) -> void:
+	var breath := sin(time * 1.7) * 0.5 + 0.5
+	_oval(canvas, Vector2(0, 20), Vector2(16, 6), SHADOW)
+	_oval(canvas, Vector2(0, -16), Vector2(24, 20), Color(FLAME, 0.1 + 0.06 * breath))
+	for x: float in [-9.0, 9.0]:
+		canvas.draw_line(Vector2(x * 0.6, -4), Vector2(x, 20), IRON, 2.0)
+	_shape(canvas, [-13, -12, 13, -12, 8, -2, -8, -2], IRON)
+	_oval(canvas, Vector2(0, -12), Vector2(13, 4), EMBER)
+	var lick := 3.0 * breath
+	_shape(canvas, [-8, -12, -3, -24 - lick, 0, -14, 4, -28 - lick, 8, -12], FLAME)
+	_shape(canvas, [-3, -12, 1, -20 - lick, 4, -12], FLAME.lightened(0.25))
+
+
+## A standing stone with a Norse knot of runes, faintly lit.
+static func _runestone(canvas: CanvasItem, tint: Dictionary, time: float) -> void:
+	var glow := Color(EMBER.lightened(0.1), 0.45 + 0.2 * sin(time * 0.7))
+	_oval(canvas, Vector2(6, 22), Vector2(20, 7), SHADOW)
+	_shape(canvas, [-12, 22, -14, -10, -6, -30, 6, -32, 14, -14, 12, 22], ROCK)
+	canvas.draw_line(Vector2(-13, -8), Vector2(-12, 20), ROCK.lightened(0.15), 2.0)
+	_line(canvas, [0, -22, 0, 12], glow, 2.0)
+	_line(canvas, [0, -16, 6, -10, 0, -4], glow, 2.0)
+	_line(canvas, [0, 0, -6, 6], glow, 2.0)
+	_shape(canvas, [8, 22, 14, 14, 20, 20, 16, 24], tint["shade"])

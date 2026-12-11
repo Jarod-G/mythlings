@@ -26,7 +26,7 @@ func _state(team := TEAM) -> PlayerState:
 
 func test_the_progress_of_a_player() -> void:
 	var progress := _rules.progress(_state())
-	assert_eq(progress, {"owned": 2, "total": 30, "well_floor": 7, "stars": 4, "max_stars": 180})
+	assert_eq(progress, {"owned": 2, "total": 36, "well_floor": 7, "stars": 4, "max_stars": 240})
 
 
 func test_the_first_snapshot_takes_the_team_and_its_power() -> void:

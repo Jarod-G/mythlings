@@ -41,7 +41,7 @@ func test_completion_per_element_and_region() -> void:
 			func(id: String) -> bool: return _catalog.get_def(id).element == "flame")
 	assert_eq(_grimoire.element_completion(state, "flame"), floori(100.0 / flames.size()))
 	assert_eq(_grimoire.element_completion(state, "tide"), 0)
-	assert_eq(_grimoire.regions(), PackedStringArray(["amber_dunes", "deep_archipelago", "forest_lanterns"]))
+	assert_eq(_grimoire.regions(), PackedStringArray(["amber_dunes", "deep_archipelago", "forest_lanterns", "granite_forges"]))
 	assert_gt(_grimoire.region_completion(state, "amber_dunes"), 0)
 	assert_eq(_grimoire.region_completion(state, "deep_archipelago"), 0)
 	assert_eq(_grimoire.region_completion(_state(Array(_catalog.ids())), "amber_dunes"), 100)

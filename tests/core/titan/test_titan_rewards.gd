@@ -53,7 +53,7 @@ func _open_balanced() -> Titan:
 ## Two regions won: the third chapter that opens Balanced is not done.
 func _two_chapters() -> PlayerState:
 	var data := _state().to_dict()
-	for id in campaign.region_level_ids("forest_lanterns"):
+	for id in campaign.region_level_ids("forest_lanterns") + campaign.region_level_ids("granite_forges"):
 		data["campaign"]["stars"].erase(id)
 	return PlayerState.from_dict(data)
 
