@@ -39,6 +39,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `progression/catch_up.gd` | `CatchUp` | Wind of the Ancients from the reference rank. |
 | `progression/reward_summary.gd` | `RewardSummary` | What a fight gave, for the result screen. |
 | `capture/capture_rules.gd` | `CaptureRules` | Capture rates, guarantees, duplicate fragments. |
+| `season.gd` | `Season` | The season running on a date, from `seasons.csv` (E10-70). |
 | `story/dialogues.gd` | `Dialogues` | Story lines before and after campaign levels. |
 | `team/team_insight.gd` | `TeamInsight` | Current stats, whether a monster can be upgraded, and a team's elements, lineage bonuses and links. |
 | `team/team_builder.gd` | `TeamBuilder` | The team screen's auto-fill: top five by power with a guardian and a support kept, fighters in front. |
@@ -106,6 +107,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `dialogues.csv` | Which lines play at which moment of which level (before, after, chapter intro, Titan intro, chapter end), and who speaks. |
 | `titans.csv` | The Titans in rotation order and their level. |
 | `titan_tiers.csv`, `titan_ranks.csv` | Damage reward tiers and rank rewards of the Titan. |
+| `seasons.csv`, `season_hats.csv` | Seasons (MM-DD to MM-DD); per monster, the winter hat moved or hidden. |
 | `echo_bosses.csv` | The Daily Echo bosses in rotation order: level, essences per attempt. |
 | `hidden_links.csv` | Hidden link pairs and their shield. |
 | `quests.csv` | Daily quest pool and rewards. |
@@ -138,6 +140,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/net/http_transport` | `HTTPRequest` calls for `core/net/`. |
 | `scenes/home/letter_popup` | "Nouveautés": a mailbox on a letter with a wax seal (one message per update, each opens its devlog by kind); opened by the letter button of Home, by itself once after an update. |
 | `scenes/home/home_screen` | Home: top bar (name, rank, XP, currencies), quests button (left) and settings button (right), "Play" naming the next level; settings sheet (sections Son / Affichage / Compte: audio switches and volume sliders, `fight_speed_row` (default fight speed), `player_id_row` (short id + copy), Nouveautés, prologue, credits, version); `home_backdrop` (idle battle of the team, seeded, display only) on the path drawn by `home_scenery` behind it and `afk_chest` (gains waiting). |
+| `scenes/home/winter_*` | Christmas theme of Home (E10-70): `WinterDecor` puts and removes `WinterGround` (snow caps, fir, snowman), `WinterSnow`, `WinterTrim` and the `WinterHat` of each team monster. |
 | `scenes/story/story_seen` | Which story scenes were read (once each, device setting); `main` skips a scene already read and the campaign map shows a scroll on a level with one still to read. |
 | `scenes/story/dialogue_panel` | Story lines over the screen, one at a time, skippable; `main` plays them around campaign levels. |
 | `scenes/book/book_screen` | The Storyteller's Book over any screen: chapter list and pages, "Histoire" (the story scenes read, `Dialogues.read_scenes`, read again in the `DialoguePanel`); opened from Home, the settings and the "?" `main` puts on its screens. |

@@ -169,6 +169,7 @@ var _floor_cleared := false
 var safe_area := SafeArea.new()
 
 @onready var _home: HomeScreen = %Home
+var _seasons: Season
 @onready var _soon: Control = %Soon
 @onready var _nav: NavBar = %NavBar
 @onready var _expedition_popup: ExpeditionPopup = %ExpeditionPopup
@@ -280,6 +281,7 @@ func _notification(what: int) -> void:
 		_stop_auto()
 	elif what == NOTIFICATION_APPLICATION_RESUMED and is_node_ready() and player:
 		_start_day()
+		_dress_home()
 		_flush_scores()
 		_sign_in()
 		_send_name()
@@ -1247,6 +1249,14 @@ func _refresh_progress() -> void:
 	var chapters_done := _campaign.chapters_done(player)
 	_home.show_progress(rank, chapters_done)
 	_show_top_of_home(rank)
+	_dress_home()
+
+
+## The seasonal theme of Home, by the date of the server time when known.
+func _dress_home() -> void:
+	if _seasons == null:
+		_seasons = Season.load_from(DataLoader.new())
+	_home.set_season(_seasons.active(GameDay.of(clock.call())))
 
 
 ## The rank, the currencies and the next campaign level on Home.

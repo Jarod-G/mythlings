@@ -129,6 +129,11 @@ func get_team() -> PackedStringArray:
 	return _team
 
 
+## The node of each monster shown, in the order of the team (its sprite is its child).
+func get_bodies() -> Array[Control]:
+	return _bodies
+
+
 ## Freezes the loop on a still picture with a wave in sight.
 func set_reduce_motion(reduce: bool) -> void:
 	_reduce_motion = reduce

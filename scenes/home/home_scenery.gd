@@ -90,14 +90,14 @@ static func draw(canvas: CanvasItem, size: Vector2, time: float, place := "") ->
 	_forest_edge(canvas, size, rng, time)
 	_path(canvas, size, rng)
 	for spot in ROCKS:
-		_rock(canvas, _beside(size, spot))
+		_rock(canvas, beside(size, spot))
 	for spot in BUSHES:
-		_bush(canvas, _beside(size, spot), sin(time * 0.6 + spot.x * 9.0))
+		_bush(canvas, beside(size, spot), sin(time * 0.6 + spot.x * 9.0))
 	for i in MUSHROOMS.size():
-		_mushrooms(canvas, _beside(size, MUSHROOMS[i]),
+		_mushrooms(canvas, beside(size, MUSHROOMS[i]),
 				_c("MUSHROOM", MUSHROOM) if i % 2 == 0 else _c("MUSHROOM_PINK", MUSHROOM_PINK), sin(time * 1.2 + i))
 	for i in LANTERNS.size():
-		_lantern(canvas, _beside(size, LANTERNS[i]), sin(time * 2.0 + i * 2.0))
+		_lantern(canvas, beside(size, LANTERNS[i]), sin(time * 2.0 + i * 2.0))
 	for i in 5:
 		var span := size.x + 200.0
 		var x := fposmod(i * 131.0 + time * (4.0 + i), span) - 100.0
@@ -122,7 +122,7 @@ static func draw_shadow(canvas: CanvasItem, feet: Vector2, radius: float) -> voi
 	_oval(canvas, feet, Vector2(radius, radius * 0.35), SHADOW)
 
 
-static func _beside(size: Vector2, spot: Vector3) -> Vector2:
+static func beside(size: Vector2, spot: Vector3) -> Vector2:
 	var x := spot.x * size.x
 	return Vector2(x, path_y(size, x) + spot.y * (PATH_HALF + spot.z))
 
