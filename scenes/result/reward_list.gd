@@ -13,6 +13,9 @@ const MEMBER_WIDTH := 60.0
 const GAP := 8
 const ICON_SIZE := Vector2(28, 28)
 const SMALL_PORTRAIT := Vector2(36, 36)
+## A miss whose Fil du Destin has this share or less left before the sure capture is a near miss:
+## its count turns gold (E13-5). Display only.
+const NEAR_MISS_SHARE := 0.2
 const PORTRAIT := Vector2(48, 48)
 const CARD_PORTRAIT := Vector2(64, 64)
 ## Entry kinds shown as tiles.
@@ -211,13 +214,38 @@ func _tile(entry: Dictionary) -> Array:
 	box.move_child(value, -1)
 	if caption != "":
 		var under := _label(box, caption, &"SmallLabel")
-		if entry["kind"] == "storyteller" and entry["rank_up"] > 0:
+		if entry["kind"] == "storyteller" and entry["rank_up"] > 0 				or entry["kind"] == "thread" and is_near_miss(entry):
 			under.add_theme_color_override("font_color", UiPalette.GOLD)
+	if entry["kind"] == "thread":
+		_thread_bar(box, entry)
 	if amount != "":
 		var total: int = entry[amount]
 		finisher = func(share: float) -> void:
 			value.text = "+" + NumberFormat.compact(roundi(total * share))
 	return [tile, finisher]
+
+
+## True when a missed capture's Fil du Destin is close to its sure capture.
+static func is_near_miss(entry: Dictionary) -> bool:
+	var at: int = entry["guaranteed_at"]
+	return at > 0 and at - int(entry["thread"]) <= ceili(at * NEAR_MISS_SHARE)
+
+
+## The Fil du Destin of a miss as a thin bar, filled gold when it is a near miss.
+func _thread_bar(box: Container, entry: Dictionary) -> void:
+	var bar := ProgressBar.new()
+	bar.show_percentage = false
+	bar.custom_minimum_size = Vector2(0, 4)
+	bar.theme_type_variation = &"EnergyBar"
+	bar.max_value = maxi(int(entry["guaranteed_at"]), 1)
+	bar.value = entry["thread"]
+	if is_near_miss(entry):
+		var fill := StyleBoxFlat.new()
+		fill.bg_color = UiPalette.GOLD
+		bar.add_theme_stylebox_override(&"fill", fill)
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(bar)
+	box.set_meta(&"thread_bar", bar)
 
 
 ## A monster of the team: portrait, XP bar and XP gained, "Niv +1" when it can level up. Returns
