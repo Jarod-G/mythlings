@@ -46,7 +46,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `team/placement_auto.gd` | `PlacementAuto` | The Auto of the pre-fight composition: front roles ahead, back roles behind, empty cells filled with the strongest free monsters; never touches orders. |
 | `guide/storyteller_book.gd` | `StorytellerBook` | Chapters and pages of the Storyteller's Book: numbers from data, locked modes, found links. |
 | `guide/tutorials.gd` | `Tutorials` | Tutorials from `tutorials.csv`: chains of steps, their triggers and the facts they wait for. |
-| `guide/patch_notes.gd` | `PatchNotes` | Owner: any. Unread player-facing update notes of `patch_notes.csv`, grouped by date, from the last read date and the build date. |
+| `guide/patch_notes.gd` | `PatchNotes` | Owner: any. Unread player-facing update notes of `patch_notes/`, grouped by date, from the last read date and the build date. |
 | `titan/titan.gd` | `Titan` | Titan of the week, Free and Balanced: rotation, affix, attempts, scores, reward tiers and rank rewards, C4 submission. |
 | `titan/ranking.gd` | `Ranking` | The leaderboard order of contract C4. |
 | `events/event_board.gd` | `EventBoard` | The events of `events.csv`: locked, open, seconds before the daily or weekly renewal. |
@@ -92,7 +92,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `lineages.csv` | Lineage synergies: lineage, count, effect, value. |
 | `balance.csv` | Every tunable number: combat, damage, levels, ranks, order thresholds… |
 | `tutorials.csv` | Tutorial steps: trigger, target control, text key, next step, `forced` (1: the forced path, pointing hand, touches outside the target blocked, no skip; 2: the same, and the step ends when its control is touched). |
-| `patch_notes.csv` | Player-facing update notes: date, kind (new, improved, fixed), `notes.*` text key. |
+| `patch_notes/<date>_<id>.csv` | Player-facing update notes, one per file: date, kind (new, improved, fixed), `notes.*` text key. |
 | `capture.csv` | Capture rate, guarantee and duplicate fragments per rarity. |
 | `awakening.csv` | Cost, stat bonus and shard-replaceable fragments of each awakening star. |
 | `relic_stats.csv` | Stat bonus of a relic, per stat and plus level. |

@@ -43,6 +43,44 @@ func test_an_unknown_build_date_has_no_upper_limit() -> void:
 	assert_eq(_dates(_notes.unread("2026-12-01", "")), ["2026-12-05"])
 
 
+func test_the_files_come_sorted_by_date_then_id() -> void:
+	var table := _loader.load_table("patch_notes", DIR)
+	assert_eq(table.keys(), ["a", "b", "c", "d"])
+	assert_eq(_loader.errors, PackedStringArray())
+
+
+func test_an_id_in_two_files_is_refused() -> void:
+	var folder := "user://test_notes/patch_notes"
+	DirAccess.make_dir_recursive_absolute(folder)
+	for date: String in ["2026-12-01", "2026-12-02"]:
+		var file := FileAccess.open(folder.path_join(date + "_a.csv"), FileAccess.WRITE)
+		file.store_string("id,date,kind,text_key\na,%s,new,notes.a\n" % date)
+		file.close()
+	var table := _loader.load_table("patch_notes", "user://test_notes")
+	assert_eq(_loader.errors.size(), 1)
+	assert_eq(table["a"]["date"], "2026-12-01")
+	for file in DirAccess.get_files_at(folder):
+		DirAccess.remove_absolute(folder.path_join(file))
+	assert_true(_loader.load_table("patch_notes", "user://test_notes").is_empty(), "empty folder")
+	DirAccess.remove_absolute(folder)
+	assert_true(_loader.load_table("patch_notes", "user://test_notes").is_empty(), "no folder")
+	DirAccess.remove_absolute("user://test_notes")
+
+
+## A note file without its "keep" import would be taken for a translation.
+func test_each_shipped_file_is_one_note_named_after_it_and_kept_as_is() -> void:
+	var folder := DataLoader.DATA_DIR.path_join("patch_notes")
+	for file in DirAccess.get_files_at(folder):
+		if file.get_extension() != "csv":
+			continue
+		var path := folder.path_join(file)
+		var rows := _loader.parse_file(path, DataLoader.SCHEMAS["patch_notes"])
+		assert_eq(rows.size(), 1, file)
+		for row: Dictionary in rows.values():
+			assert_eq(file, "%s_%s.csv" % [row["date"], row["id"]])
+		assert_string_contains(FileAccess.get_file_as_string(path + ".import"), "importer=\"keep\"")
+
+
 func test_bad_rows_are_reported() -> void:
 	var loader := DataLoader.new()
 	var table := {"x": {"id": "x", "date": "soon", "kind": "new", "text_key": "k"},

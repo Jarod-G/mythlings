@@ -9,6 +9,10 @@ extends RefCounted
 
 const DATA_DIR := "res://data/"
 
+## Tables écrites en un dossier de CSV (`data/<table>/*.csv`) au lieu d'un seul fichier, pour que
+## deux PR n'écrivent pas le même (#571).
+const FOLDER_TABLES: Array[String] = ["patch_notes"]
+
 ## Type attendu de chaque colonne, par table. Toute colonne d'un CSV doit y figurer.
 const SCHEMAS := {
 	"monsters": {
@@ -265,7 +269,29 @@ func load_table(table_name: String, data_dir: String = DATA_DIR) -> Dictionary[S
 	if not SCHEMAS.has(table_name):
 		errors.append("Table inconnue : %s" % table_name)
 		return {}
+	if table_name in FOLDER_TABLES:
+		return _parse_folder(data_dir.path_join(table_name), SCHEMAS[table_name])
 	return parse_file(data_dir.path_join(table_name + ".csv"), SCHEMAS[table_name])
+
+
+## Les lignes de tous les CSV de `folder`, dans l'ordre des noms de fichier ; {} sans fichier. Un id
+## présent deux fois est une erreur et la première ligne reste.
+func _parse_folder(folder: String, schema: Dictionary) -> Dictionary[String, Dictionary]:
+	var rows: Dictionary[String, Dictionary] = {}
+	if not DirAccess.dir_exists_absolute(folder):
+		return rows
+	var files := Array(DirAccess.get_files_at(folder))
+	files.sort()
+	for file: String in files:
+		if file.get_extension() != "csv":
+			continue
+		var found := parse_file(folder.path_join(file), schema)
+		for id in found:
+			if rows.has(id):
+				errors.append("%s : id en double « %s »" % [folder.path_join(file), id])
+			else:
+				rows[id] = found[id]
+	return rows
 
 
 ## Lit un CSV quelconque selon `schema` (nom de colonne -> TYPE_*).
