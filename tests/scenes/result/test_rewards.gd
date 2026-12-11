@@ -162,3 +162,21 @@ func test_a_capture_and_two_misses_fit_without_scrolling() -> void:
 	await wait_process_frames(3)
 	var scroll: ScrollContainer = result.get_rewards().get_parent().get_parent()
 	assert_lte(result.get_rewards().size.y, scroll.size.y)
+
+
+## E13-5: a miss close to its sure capture is told in gold, with the Fil as a bar.
+func test_a_near_miss_is_highlighted() -> void:
+	assert_false(RewardList.is_near_miss({"thread": 7, "guaranteed_at": 30}))
+	assert_true(RewardList.is_near_miss({"thread": 70, "guaranteed_at": 75}))
+	assert_true(RewardList.is_near_miss({"thread": 24, "guaranteed_at": 30}))
+	var list := RewardList.new()
+	add_child_autofree(list)
+	list.show_entries([{"kind": "thread", "monster_id": "granite_ram", "thread": 70,
+			"guaranteed_at": 75}])
+	list.finish()
+	var bars := list.find_children("*", "ProgressBar", true, false)
+	assert_eq(bars.size(), 1)
+	assert_eq([(bars[0] as ProgressBar).value, (bars[0] as ProgressBar).max_value], [70.0, 75.0])
+	var gold := list.find_children("*", "Label", true, false).filter(func(label: Label) -> bool:
+		return label.text == "Fil 70/75")
+	assert_eq((gold[0] as Label).get_theme_color(&"font_color"), UiPalette.GOLD)
