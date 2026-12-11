@@ -51,13 +51,15 @@ func _open(relics: Array = [null, null], gold := 100000, level := 30, essences :
 
 
 func _relics() -> RelicPanel:
-	_screen.get_relics_button().pressed.emit()
+	_screen.get_relic_slot(0).pressed.emit()
 	await wait_process_frames(2)
 	return _screen.get_relic_panel()
 
 
 func _talent_choices() -> TalentPanel:
-	_screen.get_talents_button().pressed.emit()
+	# The node of the first free tier, as a player would tap it.
+	var chosen: Array = _main.player.get_monster(ID)["talents"]
+	_screen.get_talent_node(maxi(chosen.find(null), 0) + 1).pressed.emit()
 	await wait_process_frames(2)
 	return _screen.get_talent_panel()
 

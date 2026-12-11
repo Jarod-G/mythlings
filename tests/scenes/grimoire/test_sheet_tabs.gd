@@ -49,16 +49,16 @@ func test_the_upgrades_are_under_the_stats() -> void:
 	assert_eq(MonsterSheet.TABS, ["stats", "skills", "story"] as Array[String])
 	var screen := _grimoire.get_upgrade_screen()
 	for control: Control in [screen.get_level_button(), screen.get_awaken_button(),
-			screen.get_relics_button(), screen.get_talents_button()]:
+			screen.get_relic_slot(0), screen.get_talent_node(1)]:
 		assert_true(control.is_visible_in_tree(), control.name)
 		assert_true(_sheet.get_scroll().is_ancestor_of(control), control.name)
 	var stats := _sheet.get_stat_button("hp").get_global_rect().position.y
 	var level := screen.get_level_button().get_global_rect().position.y
 	assert_gt(level, stats, "stats on top")
 	assert_gt(screen.get_awaken_button().get_global_rect().position.y, level)
-	assert_gt(screen.get_relics_button().get_global_rect().position.y,
+	assert_gt(screen.get_relic_slot(0).get_global_rect().position.y,
 			screen.get_awaken_button().get_global_rect().position.y)
-	screen.get_talents_button().pressed.emit()
+	screen.get_talent_node(1).pressed.emit()
 	assert_true(screen.get_talent_panel().is_visible_in_tree())
 
 
@@ -121,7 +121,7 @@ func test_an_upgrade_stays_on_its_tab() -> void:
 	screen.level_up()
 	assert_eq(_sheet.get_tab(), "stats")
 	assert_string_starts_with(_sheet.get_progress_text(), "Niveau 6")
-	screen.get_relics_button().pressed.emit()
+	screen.get_relic_slot(0).pressed.emit()
 	_back()
 	assert_false(screen.get_relic_panel().visible)
 	assert_true(_grimoire.is_sheet_open())
