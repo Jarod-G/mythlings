@@ -184,6 +184,13 @@ const SCHEMAS := {
 		"price": TYPE_INT,
 		"weekly_limit": TYPE_INT,
 	},
+	"unique_relics": {
+		"id": TYPE_STRING,
+		"element": TYPE_STRING,
+		"effect": TYPE_STRING,
+		"value": TYPE_FLOAT,
+		"price": TYPE_INT,
+	},
 	"shops": {
 		"id": TYPE_STRING,
 		"screen": TYPE_STRING,

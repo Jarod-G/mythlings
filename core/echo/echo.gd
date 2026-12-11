@@ -134,7 +134,7 @@ func _combat_input(state: PlayerState, team: Array, today: Dictionary, fight_see
 		player.append(unit)
 	var boss := {"monster_id": today["boss_id"], "source": "enemies", "level": today["level"],
 			"row": BOSS_CELL.y, "col": BOSS_CELL.x}
-	return {"version": 3, "mode": "boss", "seed": fight_seed,
+	return {"version": CombatLogValidator.input_version(player, 3), "mode": "boss", "seed": fight_seed,
 			"teams": {"player": player, "enemy": [boss]}}
 
 

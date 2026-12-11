@@ -27,6 +27,8 @@ var statuses := {}
 ## one-time bonuses: a hit to cancel, a control to dodge, the energy its next ultimate costs.
 var synergy := {}
 ## Unit bonuses of its talents (Talents.combat_effects), same effect names.
+## effect -> value of its unique relic (UniqueRelics), like `talent_effects`.
+var relic_effects := {}
 var talent_effects := {}
 ## Titan phase from 1, 0 for any other unit; BossRules effect -> value from the phases and affix.
 var phase := 0
