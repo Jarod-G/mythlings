@@ -178,6 +178,9 @@ Version 8 to 9: adds `"uniques": []`; relic slots are unchanged.
   state must validate.
 - A save **newer** than the game (`version > VERSION`, e.g. after a downgrade) is refused: `from_dict`
   returns `null` and the save must not overwrite that file.
+
+The cloud copy (E14-10, `saves.data`) is this same JSON, migrated and refused by the same rules: no
+contract change.
 - A version that is not an integer ≥ 1 is invalid.
 
 ## 5. Save format

@@ -175,3 +175,13 @@ func _fail(reason: String) -> bool:
 	errors.append(reason)
 	save_failed.emit()
 	return false
+
+
+## Replaces the open game with `state` (the cloud copy) and writes it. The old state is no longer
+## saved: reload the scene to play the new one.
+func restore(state: PlayerState) -> bool:
+	_close()
+	_state = state
+	var written := write()
+	_state = null
+	return written

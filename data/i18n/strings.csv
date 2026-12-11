@@ -346,6 +346,7 @@ notes.christmas_home,"L'Accueil fête l'hiver : neige, sapin décoré, bonnets p
 notes.forges_story,"Les Forges de Granit racontent leur histoire : de nouvelles scènes aux niveaux 5, 10 et 15."
 notes.composition,"Avant le combat, glissez les monstres et touchez-en un pour ses ordres. Le bouton Auto range l'équipe."
 notes.currency_icons,Les coûts et les gains montrent l'icône de la ressource au lieu de son nom.
+notes.cloud_save,Votre partie est désormais sauvegardée en ligne.
 notes.element_chart,"Deux triangles montrent quel élément bat lequel, dans le Livre et sur la page des monstres."
 notes.element_style,Chaque élément a son décor dans le Grimoire et sur la page des monstres.
 notes.forges_home,"Dans les Forges de Granit, l'Accueil prend leurs couleurs : roche sombre, braises et ciel rouge."
@@ -498,6 +499,10 @@ ui.chart.celestial,Céleste
 ui.chart.legend,"Chaque flèche part de l'élément fort vers l'élément faible : +%d %% de dégâts, −%d %% en sens inverse."
 ui.chart.neutral,Les deux triangles sont neutres l'un envers l'autre.
 ui.chart.primal,Primal
+ui.cloud.keep,Garder celle-ci
+ui.cloud.load,Charger
+ui.cloud.text,"Niv. %d, %d Mythlings. La charger ? Si vous gardez la partie de ce téléphone, elle remplacera la sauvegarde en ligne."
+ui.cloud.title,Une sauvegarde plus récente existe
 ui.combat.attack,Attaque
 ui.combat.phase,Phase %d / %d
 ui.combat.skip,Passer

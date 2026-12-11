@@ -859,3 +859,4 @@ Human decision on #370 (rules 1 to 5 accepted, region pace set by the human; the
 | Chapter 4 story (E15-6): scenes after 5, before and after 10 and after 15, like chapter 3 (speakers Huginn, a draugr, Ratatosk); level 15 tells that the Mist has a name, Léthé, and is itself a tale nobody told. | #389 |
 | Fight speed (#563): x4 removed for now, max x2; a stored x4 loads as x2. | #563 |
 | Patch notes (#571): one file per note in `data/patch_notes/`, read sorted by date then id; `strings.csv` and `DECISIONS.md` merge by union. | #571 |
+| Cloud save (E14-10): a server row this device did not write is never replaced without the prompt ("Charger" / "Garder celle-ci"); closing it asks again at the next launch or resume, nothing is sent meanwhile; a row from a newer game is left alone; client cap 512 KB, server check 1 MB of jsonb text. | #553 |
