@@ -71,6 +71,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `offline/game_day.gd` | `GameDay` | Owner: quentin. The game day of an instant (C3 §1): Europe/Paris, reset at 04:00. |
 | `net/server_state.gd` | `ServerState` | Owner: quentin. Server time, level cap and reference rank (`server_state` function), last answer kept for offline use. |
 | `net/player_account.gd` | `PlayerAccount` | Owner: quentin. Anonymous Supabase account: sign up, session on disk, refresh, profile row. Takes its transport. |
+| `net/account.gd` | `AccountLink` | Email and password of the account (E14-11): link (code by email), sign in, reset, sign out, delete; reminder from rank 10. |
 | `net/score_service.gd` | `ScoreService` | Owner: quentin. Ranked scores to `submit_score` through a queue saved on disk (C4 §4–7). |
 | `net/public_profiles.gd` | `PublicProfiles` | Owner: quentin. Publishes the player's public profile and reads another's (C4 §9), cached 10 minutes. |
 | `net/leaderboard_cache.gd` | `LeaderboardCache` | Owner: quentin. Last leaderboard reads on disk, fresh for 5 minutes; used by `ScoreService.fetch_top` / `fetch_my_rank`. |
@@ -143,6 +144,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/tutorial/tutorial_guide` | The Storyteller's guidance over the screens: dim, highlight, one line, next and skip; a forced step adds a pointing hand and blocks every touch outside its control; `main` tells it the screen, facts and targets; replays from the Book. |
 | `scenes/net/http_transport` | `HTTPRequest` calls for `core/net/`. |
 | `scenes/net/cloud_popup` | "A newer cloud save exists": load it or keep the phone's; opened by `main` over Home. |
+| `scenes/net/account_popup` | The account screens (E14-11), from Réglages, the Profile and the rank 10 reminder. |
 | `scenes/home/letter_popup` | "Nouveautés": a mailbox on a letter with a wax seal (one message per update, each opens its devlog by kind); opened by the letter button of Home, by itself once after an update. |
 | `scenes/home/home_screen` | Home: top bar (name, rank, XP, currencies), quests button (left) and settings button (right), "Play" naming the next level; settings sheet (sections Son / Affichage / Compte: audio switches and volume sliders, `fight_speed_row` (default fight speed), `player_id_row` (short id + copy), Nouveautés, prologue, credits, version); `home_backdrop` (idle battle of the team, seeded, display only) on the path drawn by `home_scenery` behind it and `afk_chest` (gains waiting). |
 | `scenes/home/winter_*` | Christmas theme of Home (E10-70): `WinterDecor` puts and removes `WinterGround` (snow caps, fir, snowman), `WinterSnow`, `WinterTrim` and the `WinterHat` of each team monster. |

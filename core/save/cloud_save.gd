@@ -70,6 +70,13 @@ func recheck() -> void:
 	_checked = false
 
 
+## Another account is in use: a copy waiting for a choice was the previous one's.
+func reset() -> void:
+	_conflict = {}
+	_checked = false
+	_uploaded_at = 0
+
+
 ## Compares with the server if not done yet, then uploads what is pending. `now` skips the delay
 ## between two uploads (the game is being paused).
 func sync(now := false) -> void:

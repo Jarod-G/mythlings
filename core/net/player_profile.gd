@@ -89,6 +89,33 @@ func send() -> bool:
 	return not _data["pending"] and pseudo() == sent and avatar() == sent_avatar
 
 
+## Takes the name and avatar of the account signed in (E14-11): they replace the phone's.
+func pull() -> void:
+	if _account == null or not await _account.ensure():
+		return
+	var reply: Dictionary = await _transport.call(HTTPClient.METHOD_GET,
+			_url + "/rest/v1/players?select=pseudo,avatar&id=eq." + _account.player_id().uri_encode(),
+			PackedStringArray(["apikey: " + _anon_key,
+			"Authorization: Bearer " + _account.access_token()]), "")
+	var json := JSON.new()
+	if reply["status"] != 200 or json.parse(reply["body"]) != OK or not json.data is Array \
+			or json.data.is_empty() or not json.data[0] is Dictionary \
+			or not json.data[0].get("pseudo") is String:
+		resend()
+		return
+	var taken := clampi(int(json.data[0].get("avatar", 0)), 0, AVATARS - 1)
+	_data.merge({"pseudo": json.data[0]["pseudo"], "accepted": json.data[0]["pseudo"],
+			"avatar": taken, "accepted_avatar": taken, "pending": false}, true)
+	_write()
+
+
+## The account changed and knows nothing of this name yet: the next `send` gives it.
+func resend() -> void:
+	_data["accepted"] = ""
+	_data["pending"] = true
+	_write()
+
+
 ## The name screen was offered (once, after the first campaign win).
 func was_offered() -> bool:
 	return _data["offered"]

@@ -77,6 +77,9 @@ var cloud: CloudSave
 ## Restarts the game on the save file, swappable in tests.
 var reload_game: Callable = func() -> void: get_tree().reload_current_scene()
 var _cloud_popup: CloudPopup
+## The email and password of the account (E14-11); null offline. Set it in tests.
+var link: AccountLink
+var _account_popup: AccountPopup
 ## The prompt was closed without a choice: not again before the next resume.
 var _cloud_dismissed := false
 ## The upload queue of ranked scores, null when the game stays offline; set it in tests.
@@ -260,6 +263,7 @@ func _ready() -> void:
 	_start_scores()
 	_start_profile()
 	_start_cloud()
+	_start_account()
 	_home.collect_requested.connect(_on_chest_tapped)
 	var chest_timer := Timer.new()
 	chest_timer.wait_time = CHEST_SECONDS
@@ -328,7 +332,7 @@ func _input(event: InputEvent) -> void:
 ## True when a press at `at` may start a swipe: on a tab screen of the bar, nothing over it, and not
 ## on a control that already moves sideways.
 func _can_swipe(at: Vector2) -> bool:
-	if player == null or not _started or not _page in NavBar.TABS or _fight != null 			or _dialogue.visible or _expedition_popup.visible or %UpdatePopup.visible 			or (_name_popup and _name_popup.visible) or InfoTooltip.is_open() 			or (_profile_screen and _profile_screen.visible) or (_book and _book.visible) 			or (_letter and _letter.visible) or _is_cloud_prompt_shown() or (_team and _team.visible and _team.get_panel().visible) 			or (_grimoire and _grimoire.visible and _grimoire.is_sheet_open()) 			or _home.is_settings_open() or at.y >= _nav.get_global_rect().position.y:
+	if player == null or not _started or not _page in NavBar.TABS or _fight != null 			or _dialogue.visible or _expedition_popup.visible or %UpdatePopup.visible 			or (_name_popup and _name_popup.visible) or InfoTooltip.is_open() 			or (_profile_screen and _profile_screen.visible) or (_book and _book.visible) 			or (_letter and _letter.visible) or _is_cloud_prompt_shown() or _is_account_popup_shown() or (_team and _team.visible and _team.get_panel().visible) 			or (_grimoire and _grimoire.visible and _grimoire.is_sheet_open()) 			or _home.is_settings_open() or at.y >= _nav.get_global_rect().position.y:
 		return false
 	var node: Node = get_viewport().gui_get_hovered_control()
 	while node and node != self:
@@ -425,6 +429,7 @@ func show_tab(tab: String) -> void:
 	_show_update()
 	if tab == "home":
 		_offer_cloud()
+		_offer_account_reminder()
 		_offer_name()
 		_offer_letter()
 	_audio.play_music(&"menu")
@@ -639,6 +644,8 @@ func go_back() -> void:
 		_cloud_popup.hide()
 	elif InfoTooltip.close_open():
 		pass
+	elif _is_account_popup_shown():
+		_account_popup.close()
 	elif _book and _book.visible and not _dialogue.visible:
 		_book.go_back()
 	elif _name_popup and _name_popup.visible and not _dialogue.visible:
@@ -712,8 +719,10 @@ func show_profile() -> void:
 		_profile_screen.name_requested.connect(func() -> void: _name_popup.open(profile))
 		_profile_screen.avatar_chosen.connect(_on_avatar_chosen)
 		_profile_screen.settings_requested.connect(_home.open_settings)
+		_profile_screen.account_requested.connect(show_account)
 		_audio.attach_buttons(_profile_screen)
 	_summary.refresh(player, clock.call())
+	_profile_screen.show_account(link)
 	_profile_screen.show_profile(player, profile, _summary.progress(player),
 			_leveling.rank_xp_to_next(player.get_storyteller_rank()), clock.call())
 
@@ -999,7 +1008,8 @@ func _guided_screen() -> String:
 		return ""
 	if _dialogue.visible or _expedition_popup.visible or %UpdatePopup.visible \
 			or (_name_popup and _name_popup.visible) or InfoTooltip.is_open() \
-			or (_profile_screen and _profile_screen.visible) or (_book and _book.visible) 			or (_letter and _letter.visible) or _is_cloud_prompt_shown():
+			or (_profile_screen and _profile_screen.visible) or (_book and _book.visible) 			or (_letter and _letter.visible) or _is_cloud_prompt_shown() \
+			or _is_account_popup_shown():
 		return ""
 	if _fight:
 		return "result" if _fight.get_result_screen().visible else "fight"
@@ -1108,7 +1118,7 @@ func get_letter() -> LetterPopup:
 ## Once after an update: the first visit of Home on a build newer than the last one read. A player
 ## who never read any (a new one) only gets the badge.
 func _offer_letter() -> void:
-	if notes_read == null or not _started or notes_read.last_read() == "" 			or _unread_notes().is_empty() or _unread_notes()[0] <= notes_read.offered() or _expedition_popup.visible or _dialogue.visible 			or (_name_popup and _name_popup.visible) or (tutorial and not tutorial.is_done()) 			or (_intro and _intro.is_playing()):
+	if notes_read == null or not _started or notes_read.last_read() == "" 			or _unread_notes().is_empty() or _unread_notes()[0] <= notes_read.offered() or _expedition_popup.visible or _dialogue.visible 			or (_name_popup and _name_popup.visible) or _is_account_popup_shown() or (tutorial and not tutorial.is_done()) 			or (_intro and _intro.is_playing()):
 		return
 	notes_read.mark_offered(_unread_notes()[0])
 	show_letter()
@@ -1117,7 +1127,7 @@ func _offer_letter() -> void:
 ## Once, on the way back to Home or the map after the first campaign win; never at launch, where
 ## the expedition gains come first, and after the tutorial. A story scene stays above it.
 func _offer_name() -> void:
-	if _name_popup == null or not _started or profile.was_offered() \
+	if _name_popup == null or not _started or profile.was_offered() or _is_account_popup_shown() \
 			or _expedition_popup.visible or (tutorial and not tutorial.is_done()) \
 			or player.get_level_stars(_campaign.level_ids()[0]) == 0:
 		return
@@ -1173,6 +1183,7 @@ func _go_online() -> void:
 			ProjectSettings.get_setting("application/config/version"))
 	public_profiles = PublicProfiles.new(config["url"], config["anon_key"], account, _send(),
 			PublicProfiles.DEFAULT_PATH)
+	link = AccountLink.new(config["url"], config["anon_key"], account, _send())
 	profile = PlayerProfile.new(PseudoRules.load_from(DataLoader.new()),
 			PlayerProfile.DEFAULT_PATH, account, config["url"], config["anon_key"], _send())
 	rank_report = RankReport.new(config["url"], config["anon_key"], account, _send(),
@@ -1221,11 +1232,77 @@ func _sync_cloud() -> void:
 ## Only over Home, and not on top of a panel that is already asking something.
 func _offer_cloud() -> void:
 	if _cloud_popup == null or cloud.conflict().is_empty() or _cloud_dismissed or not _started \
-			or not _home.visible or _dialogue.visible or _expedition_popup.visible \
+			or not _home.visible or _dialogue.visible or _expedition_popup.visible or _is_account_popup_shown() \
 			or (_intro and _intro.is_playing()):
 		return
 	_cloud_popup.move_to_front()
 	_cloud_popup.open(cloud.conflict()["level"], cloud.conflict()["monsters"])
+
+
+func _start_account() -> void:
+	_home.set_account_shown(link != null)
+	if link == null:
+		return
+	_account_popup = AccountPopup.new()
+	add_child(_account_popup)
+	_audio.attach_buttons(_account_popup)
+	_home.account_requested.connect(show_account)
+	_account_popup.visibility_changed.connect(func() -> void:
+		if not _account_popup.visible:
+			_refresh_account()
+			_offer_cloud())
+	link.changed.connect(_on_account_changed)
+	link.before_leave = func() -> void:
+		if cloud:
+			await cloud.sync(true)
+
+
+func show_account() -> void:
+	if _account_popup:
+		_account_popup.open(link)
+
+
+func get_account_popup() -> AccountPopup:
+	return _account_popup
+
+
+func _is_account_popup_shown() -> bool:
+	return _account_popup != null and _account_popup.visible
+
+
+## Another account: its name and its cloud save take over from the previous one's.
+func _on_account_changed(existing: bool) -> void:
+	_cloud_dismissed = false
+	if cloud:
+		cloud.reset()
+		_sync_cloud()
+	if profile:
+		if existing:
+			await profile.pull()
+		else:
+			profile.resend()
+			_send_name()
+		_home.show_avatar(profile.avatar())
+		_home.show_player_name(profile.pseudo())
+		_refresh_account()
+
+
+## The profile behind the popup, kept up to date.
+func _refresh_account() -> void:
+	if _profile_screen and _profile_screen.visible:
+		_profile_screen.show_account(link)
+		if profile:
+			_profile_screen.show_identity(profile)
+
+
+## Once, from rank 10, over a quiet Home.
+func _offer_account_reminder() -> void:
+	if _account_popup == null or not _started or not _home.visible or _dialogue.visible \
+			or _expedition_popup.visible or _is_cloud_prompt_shown() or _guided_screen() != "home" \
+			or not link.should_remind(player.get_storyteller_rank()):
+		return
+	link.mark_reminded()
+	_account_popup.open(link, AccountPopup.Mode.REMINDER)
 
 
 func _is_cloud_prompt_shown() -> bool:

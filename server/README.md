@@ -18,6 +18,7 @@ docker exec -i supabase_db_mythlings psql -U postgres < tests_avatar.sql
 docker exec -i supabase_db_mythlings psql -U postgres < tests_perf.sql
 docker exec -i supabase_db_mythlings psql -U postgres < tests_saves.sql
 docker exec -i supabase_db_mythlings psql -U postgres < tests_player_public.sql
+docker exec -i supabase_db_mythlings psql -U postgres < tests_account.sql
 ```
 
 A local database made before the current migrations (tables `team_snapshots`…) needs the `db reset`.
@@ -41,6 +42,16 @@ npx -y supabase@3.4.0 functions deploy submit_score
 Enable anonymous sign-ins in the dashboard (Authentication).
 
 **Migrations are not applied by CI**: a merged PR that adds a file to `supabase/migrations/` is live only after a project admin runs `db push` (and `functions deploy` for a changed function). The PR says so, and the game must keep working before that push (E6-30: an avatar the server does not know yet is dropped quietly, it does not touch the name). CI does not hold the database password or an access token, and an automatic push on merge would put an unreviewed schema change in production.
+
+## Email accounts (E14-11)
+
+Dashboard, Authentication:
+- Providers: Email on, "Confirm email" on, password minimum 8. Anonymous sign-ins stay on.
+- Email templates, in French, with the code `{{ .Token }}` instead of a link (the game asks for it, no redirect URL needed):
+  - "Change email address": subject `Votre code Mythlings`, body `<p>Votre code pour sécuriser votre compte : <b>{{ .Token }}</b></p>`.
+  - "Reset password": same subject, body `<p>Votre code pour choisir un nouveau mot de passe : <b>{{ .Token }}</b></p>`.
+- Rate limits: the built-in sender allows very few emails per hour; set a custom SMTP before opening to testers.
+- `db push` adds `delete_account()`, the only way a player deletes their account (no service key in the game).
 
 ## Weekly job
 

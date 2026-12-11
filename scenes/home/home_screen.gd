@@ -19,6 +19,8 @@ signal earn_requested(currency: String)
 signal profile_requested
 ## The player tapped the "Nouveautés" letter.
 signal letter_requested
+## "Compte et sauvegarde" of the settings (E14-11).
+signal account_requested
 ## "Revoir le prologue" of the settings.
 signal prologue_requested
 ## "Passer le tutoriel" in the settings, for players who know the game (E12-10).
@@ -76,6 +78,7 @@ var _id_row := PlayerIdRow.new()
 var _account_box := VBoxContainer.new()
 var _version := Label.new()
 var _credits_button := Button.new()
+var _account_button := Button.new()
 var _news_button := Button.new()
 var _prologue_button := Button.new()
 var _book_button := Button.new()
@@ -298,6 +301,15 @@ func is_settings_open() -> bool:
 
 func open_settings() -> void:
 	_settings.show()
+
+
+## The account needs a server: hidden without one.
+func set_account_shown(shown: bool) -> void:
+	_account_button.visible = shown
+
+
+func get_account_button() -> Button:
+	return _account_button
 
 
 func close_settings() -> void:
@@ -597,6 +609,13 @@ func _build_settings() -> void:
 	body.add_child(SectionHeader.new(tr("ui.settings.section_account")))
 	body.add_child(_account_box)
 	_account_box.add_child(_id_row)
+	_account_button.text = tr("ui.account.title")
+	_account_button.custom_minimum_size = Vector2(0, 48)
+	_account_button.hide()
+	_account_button.pressed.connect(func() -> void:
+		close_settings()
+		account_requested.emit())
+	_account_box.add_child(_account_button)
 	_settings.visibility_changed.connect(func() -> void:
 		if _settings.visible:
 			_speed_row.refresh()
