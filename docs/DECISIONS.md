@@ -863,3 +863,4 @@ Human decision on #370 (rules 1 to 5 accepted, region pace set by the human; the
 | Unique relic price: 60 Mist Shards each (`unique_relics.csv`), six effects and gold refund of the replaced forged relic: approved by the human (2026-12-11). | #392 |
 | Mist Shards for Hollows: later story. | #392 |
 | Cloud save (E14-10): a server row this device did not write is never replaced without the prompt ("Charger" / "Garder celle-ci"); closing it asks again at the next launch or resume, nothing is sent meanwhile; a row from a newer game is left alone; client cap 512 KB, server check 1 MB of jsonb text. | #553 |
+| Public profile popup (E6-43): closed by "Fermer", a tap outside or back; the team is the profile snapshot with current levels and stars; published at launch, resume and before a leaderboard, only when changed; the title and Arena grade stay hidden until #559 and #558. | #560 |
