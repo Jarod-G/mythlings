@@ -20,6 +20,16 @@ func _init() -> void:
 	add_child(_row)
 
 
+## A small word before the chips, naming what the line filters.
+func set_caption(text: String) -> void:
+	var caption := Label.new()
+	caption.text = text
+	caption.theme_type_variation = &"SmallLabel"
+	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_row.add_child(caption)
+	_row.move_child(caption, 0)
+
+
 ## Adds a chip; the first one starts chosen.
 func add_chip(id: String, text: String) -> void:
 	var chip := Button.new()

@@ -73,7 +73,9 @@ func _ready() -> void:
 	_regions.add_sibling(_element_filter)
 	for filter: FilterChips in [_element_filter, _status_filter]:
 		filter.chosen.connect(func(_id: String) -> void: _apply_filters())
-	_status_filter.add_chip("", tr("ui.grimoire.filter.all_states"))
+	_element_filter.set_caption(tr("ui.grimoire.filter.element"))
+	_status_filter.set_caption(tr("ui.grimoire.filter.state"))
+	_status_filter.add_chip("", tr("ui.team.filter_all"))
 	for status in Grimoire.STATUSES:
 		_status_filter.add_chip(status, tr("ui.grimoire.filter.%s" % status))
 	_empty.size_flags_vertical = SIZE_EXPAND_FILL
@@ -110,7 +112,7 @@ func setup(loader: DataLoader) -> void:
 		var element := _catalog.get_def(id).element
 		if not element in _elements:
 			_elements.append(element)
-	_element_filter.add_chip("", tr("ui.grimoire.filter.all_elements"))
+	_element_filter.add_chip("", tr("ui.team.filter_all"))
 	for element in _elements:
 		_element_filter.add_chip(element, tr("element.%s.name" % element))
 

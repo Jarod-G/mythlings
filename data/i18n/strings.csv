@@ -498,8 +498,8 @@ ui.grimoire.thread,Fil du Destin : %d / %d
 ui.grimoire.guardian_only,Seulement chez les Gardiens.
 ui.grimoire.close,Fermer
 ui.grimoire.completion,%s %d %%
-ui.grimoire.filter.all_elements,Éléments
-ui.grimoire.filter.all_states,États
+ui.grimoire.filter.element,Élément
+ui.grimoire.filter.state,État
 ui.grimoire.filter.owned,Capturé
 ui.grimoire.filter.seen,Rencontré
 ui.grimoire.filter.unknown,Inconnu
@@ -781,6 +781,7 @@ ui.team.front,Avant
 ui.team.move_hint,Touchez une case.
 ui.team.power,Puissance : %s
 ui.team.synergies,Synergies
+ui.team.sort_by,Tri : %s
 ui.team.sort.element,Élément
 ui.team.sort.level,Niveau
 ui.team.sort.power,Puissance

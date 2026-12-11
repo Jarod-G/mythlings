@@ -40,7 +40,8 @@ var _cells := {}  # Vector2i(row, col) -> Button
 var _selected := Vector2i(-1, -1)
 var _sort := SORTS[0]
 var _filter := ""  # "" for all, else an element or a role id
-var _sort_chips := FilterChips.new()
+## Shows the sort in use; a tap takes the next one.
+var _sort_button := Button.new()
 var _filter_chips := FilterChips.new()
 var _glossary := GlossaryRow.new()
 var _insight: TeamInsight
@@ -151,7 +152,7 @@ func show_state(state: PlayerState) -> void:
 ## Orders the cards by one of SORTS: highest level or power first, or grouped by element or role.
 func sort_by(sort: String) -> void:
 	_sort = sort
-	_sort_chips.select(sort)
+	_sort_button.text = tr("ui.team.sort_by") % tr("ui.team.sort.%s" % sort)
 	_arrange()
 
 
@@ -330,8 +331,8 @@ func get_power_of(monster_id: String) -> int:
 	return _powers.get(monster_id, 0)
 
 
-func get_sort_chips() -> FilterChips:
-	return _sort_chips
+func get_sort_button() -> Button:
+	return _sort_button
 
 
 func get_filter_chips() -> FilterChips:
@@ -493,19 +494,25 @@ func _show_cell(cell: Vector2i, id: String) -> void:
 
 ## The sort and filter choices, above the cards.
 func _build_choices() -> void:
-	for sort in SORTS:
-		_sort_chips.add_chip(sort, tr("ui.team.sort.%s" % sort))
-	_sort_chips.select(_sort)
+	_sort_button.custom_minimum_size = FilterChips.CHIP_SIZE
+	_sort_button.mouse_filter = Control.MOUSE_FILTER_PASS
+	_sort_button.text = tr("ui.team.sort_by") % tr("ui.team.sort.%s" % _sort)
+	_sort_button.pressed.connect(func() -> void:
+		sort_by(SORTS[(SORTS.find(_sort) + 1) % SORTS.size()]))
 	_filter_chips.add_chip("", tr("ui.team.filter_all"))
 	for element in MonsterDef.ELEMENTS:
 		_filter_chips.add_chip(element, tr("element.%s.name" % element))
 	for role in MonsterDef.ROLES:
 		_filter_chips.add_chip(role, tr("role.%s.name" % role))
-	_sort_chips.chosen.connect(sort_by)
 	_filter_chips.chosen.connect(filter_by)
-	for chips: FilterChips in [_sort_chips, _filter_chips]:
-		_body.add_child(chips)
-		_body.move_child(chips, _list.get_index())
+	# One line for both, so that the roster stays in sight.
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override("separation", FilterChips.SEPARATION)
+	line.add_child(_sort_button)
+	_filter_chips.size_flags_horizontal = SIZE_EXPAND_FILL
+	line.add_child(_filter_chips)
+	_body.add_child(line)
+	_body.move_child(line, _list.get_index())
 
 
 func _arrange() -> void:
