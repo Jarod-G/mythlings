@@ -8,6 +8,11 @@ signal chosen(id: String)
 
 const CHIP_SIZE := Vector2(48, 48)
 const SEPARATION := 8
+## A round icon chip, without a word.
+const ROUND_SIZE := Vector2(44, 44)
+## Held this long, a round chip says its name.
+const LONG_PRESS := 0.5
+const DIMMED := Color(1, 1, 1, 0.5)
 
 var _row := HBoxContainer.new()
 var _chips := {}  # id -> Button, in order
@@ -48,6 +53,30 @@ func add_chip(id: String, text: String) -> void:
 	_paint()
 
 
+## Adds a round chip showing only `icon`; `label` is its tooltip, accessible name and what a long
+## press says. The chosen one is ringed with `ring`, the others are dimmed.
+func add_icon_chip(id: String, icon: Texture2D, label: String, ring: Color) -> void:
+	add_chip(id, "")
+	var chip := get_chip(id)
+	chip.custom_minimum_size = ROUND_SIZE
+	chip.size_flags_vertical = SIZE_SHRINK_CENTER
+	chip.icon = icon
+	chip.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	chip.expand_icon = true
+	chip.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	chip.tooltip_text = label
+	chip.accessibility_name = label
+	chip.set_meta(&"ring", ring)
+	var hold := Timer.new()
+	hold.one_shot = true
+	hold.wait_time = LONG_PRESS
+	chip.add_child(hold)
+	chip.button_down.connect(func() -> void: hold.start())
+	chip.button_up.connect(hold.stop)
+	hold.timeout.connect(func() -> void: InfoTooltip.show_text(chip, label, ""))
+	_paint()
+
+
 ## Marks `id` as chosen, without a signal; an unknown id changes nothing.
 func select(id: String) -> void:
 	if _chips.has(id):
@@ -73,4 +102,21 @@ func get_ids() -> Array:
 
 func _paint() -> void:
 	for id: String in _chips:
-		(_chips[id] as Button).theme_type_variation = &"PrimaryButton" if id == _selected else &""
+		var chip: Button = _chips[id]
+		if chip.has_meta(&"ring"):
+			_paint_round(chip, id == _selected)
+		else:
+			chip.theme_type_variation = &"PrimaryButton" if id == _selected else &""
+
+
+func _paint_round(chip: Button, chosen_one: bool) -> void:
+	var ring: Color = chip.get_meta(&"ring")
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color(ring, 0.35) if chosen_one else UiPalette.PANEL
+	box.set_border_width_all(3 if chosen_one else 0)
+	box.border_color = ring
+	box.set_corner_radius_all(int(ROUND_SIZE.x / 2.0))
+	box.set_content_margin_all(8)
+	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
+		chip.add_theme_stylebox_override(state, box)
+	chip.modulate = Color.WHITE if chosen_one else DIMMED
