@@ -40,7 +40,7 @@ const EARN_PLACES := {"gold": "campaign", "scales": "quests", "mist_shards": "ev
 const BAND_COLOR := Color(0, 0, 0, 0.45)
 const TOP_BAND := 112.0
 const BOTTOM_BAND := 104.0
-const ROUND_SIZE := Vector2(56, 56)
+const ROUND_SIZE := Vector2(52, 52)
 ## Width of a side menu entry: a round button over its name.
 const MENU_WIDTH := 72.0
 const MENU_MARGIN := 8.0
@@ -474,8 +474,8 @@ func _side_menu(right: bool) -> VBoxContainer:
 	menu.set_anchors_preset(PRESET_TOP_RIGHT if right else PRESET_TOP_LEFT)
 	menu.offset_left = -MENU_WIDTH - MENU_MARGIN if right else MENU_MARGIN
 	menu.offset_right = menu.offset_left + MENU_WIDTH
-	menu.offset_top = TOP_BAND + 16.0
-	menu.add_theme_constant_override("separation", 8)
+	menu.offset_top = TOP_BAND + 6.0
+	menu.add_theme_constant_override("separation", 2)
 	menu.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(menu)
 	return menu
