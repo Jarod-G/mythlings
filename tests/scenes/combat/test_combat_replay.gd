@@ -52,11 +52,13 @@ func test_status_is_shown_then_cleared() -> void:
 	assert_eq(_replay.get_unit_view("e4").get_statuses(), [])
 
 
-func test_speed_cycles_x1_x2() -> void:
+func test_speed_cycles_x1_x2_x3() -> void:
 	_replay.setup(_example_log())
 	assert_eq(_replay.speed, 1)
 	_replay.cycle_speed()
 	assert_eq(_replay.speed, 2)
+	_replay.cycle_speed()
+	assert_eq(_replay.speed, 3)
 	_replay.cycle_speed()
 	assert_eq(_replay.speed, 1)
 
