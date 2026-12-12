@@ -126,8 +126,15 @@ func test_the_first_step_has_one_big_button_and_a_small_link() -> void:
 	assert_gte(main.size.y, 56.0)
 	var link := popup.get_link_button("have_account")
 	assert_lt(main.get_global_rect().position.y, link.get_global_rect().position.y)
-	assert_eq(_order(popup), [main, link, popup.get_other_button()] as Array[Control])
-	assert_false(popup.get_delete_button().visible, "nothing to delete before an account")
+	var erase := popup.get_delete_button()
+	assert_true(erase.visible, "an anonymous id may hold online data")
+	assert_eq(erase.text, tr("ui.account.delete_data"))
+	assert_eq(_order(popup), [main, link, popup.get_other_button(), erase])
+	erase.pressed.emit()
+	assert_eq(popup.get_mode(), AccountPopup.Mode.DELETE)
+	assert_eq(popup.get_info_text(), tr("ui.account.delete_data_info"))
+	popup.get_other_button().pressed.emit()
+	assert_false(popup.visible)
 	assert_gte(link.size.y, 48.0)
 
 
@@ -190,3 +197,15 @@ func test_no_account_button_without_a_server() -> void:
 	_link = null
 	await _start()
 	assert_false(_main.get_home().get_account_button().visible)
+
+
+func test_nothing_to_delete_without_an_online_identity() -> void:
+	var down := func(_m: int, _u: String, _h: PackedStringArray, _b: String) -> Dictionary:
+		return {"status": 0, "body": ""}
+	var account := PlayerAccount.new(URL, "anon-key", down, DIR + "/none_session.json")
+	var link := AccountLink.new(URL, "anon-key", account, down, DIR + "/none_account.json")
+	assert_false(link.has_identity())
+	var popup := AccountPopup.new()
+	add_child_autofree(popup)
+	popup.open(link)
+	assert_false(popup.get_delete_button().visible)

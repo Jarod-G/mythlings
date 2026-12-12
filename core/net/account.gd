@@ -45,6 +45,11 @@ func is_linked() -> bool:
 
 
 ## The email being linked, "" none.
+## Whether this phone has an online identity (an anonymous or a linked account) with data to delete.
+func has_identity() -> bool:
+	return _account.is_signed_in()
+
+
 func pending_email() -> String:
 	return _memo["pending"]
 
