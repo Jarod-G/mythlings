@@ -62,6 +62,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `combat/enemy_team.gd` | `EnemyTeam` | Parses an enemy team written in a CSV cell. |
 | `balance/balance_report.gd` | `BalanceReport` | Win rate, impact and boss damage per monster from seeded fights; command in `tools/balance/`. |
 | `balance/economy_simulator.gd` | `EconomySimulator` | Days each play profile needs to reach the power target; command in `tools/balance/`. |
+| `balance/gear_simulation.gd` | `GearSimulation` | Gear part of a simulated day (E16-8): assumed material incomes, craft, fusion, forge, rarity milestones. |
 | `balance/balance_audit.gd` | `BalanceAudit` | 60 days of a play profile through the real rules: milestones, income and sinks, win rates, walls; command in `tools/balance/`, findings in `docs/BALANCE.md`. |
 | `balance/team_search.gd` | `TeamSearch` | Genetic search of the best team per Titan and affix; command in `tools/balance/`. |
 | `save/cloud_save.gd` | `CloudSave` | Owner: quentin. The cloud copy of the save in the `saves` table (E14-10): debounced upload, never over a copy this device does not know. |
