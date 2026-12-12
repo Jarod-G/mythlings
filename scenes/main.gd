@@ -1494,6 +1494,7 @@ func _refresh_progress() -> void:
 	_unlock_titles()
 	_home.show_team(PackedStringArray(player.get_team().map(
 			func(unit: Dictionary) -> String: return unit["monster_id"])))
+	_home.show_conteur(player.get_equipped(), player.get_appearance())
 	_refresh_chest()
 	var rank := player.get_storyteller_rank()
 	var chapters_done := _campaign.chapters_done(player)

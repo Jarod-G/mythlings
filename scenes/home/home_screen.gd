@@ -226,6 +226,11 @@ func show_team(monster_ids: PackedStringArray) -> void:
 		_winter.dress(_backdrop)
 
 
+## The gear and look of the Storyteller behind the team.
+func show_conteur(equipped: Dictionary, look: String) -> void:
+	_backdrop.get_conteur().dress(equipped, look)
+
+
 ## The theme of the running season ("" for none, `Season.active`).
 func set_season(id: String) -> void:
 	if id == _season:
