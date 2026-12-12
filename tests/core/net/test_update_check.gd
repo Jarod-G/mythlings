@@ -23,7 +23,7 @@ func after_all() -> void:
 	DirAccess.remove_absolute(DIR)
 
 
-func _check(published: Variant = null) -> Dictionary:
+func _fetch(published: Variant = null) -> Dictionary:
 	if published != null:
 		_reply = {"status": 200, "body": published if published is String
 				else JSON.stringify(published)}
@@ -31,35 +31,21 @@ func _check(published: Variant = null) -> Dictionary:
 			_body: String) -> Dictionary:
 		_requests.append({"method": method, "url": url})
 		return _reply
-	return await UpdateCheck.new(BUILD, transport).check()
+	return await UpdateCheck.new(BUILD, transport).fetch()
 
 
-func _published(code: Variant, url := APK_URL) -> Dictionary:
-	return {"code": code, "name": "0.1.0-%s" % code, "apk_url": url, "commit": "abc"}
-
-
-func test_a_higher_code_is_an_update() -> void:
-	var update := await _check(_published(42))
-	assert_eq(update, {"code": 42, "name": "0.1.0-42", "apk_url": APK_URL})
+func test_the_published_version_is_read() -> void:
+	var data := await _fetch({"code": 42, "name": "0.1.0-42", "apk_url": APK_URL})
+	assert_eq(int(data["code"]), 42)
 	assert_eq(_requests, [{"method": HTTPClient.METHOD_GET, "url": VERSION_URL}] as Array[Dictionary])
 
 
-func test_the_same_or_an_older_code_is_not() -> void:
-	assert_eq(await _check(_published(41)), {})
-	assert_eq(await _check(_published(7)), {})
-
-
-func test_no_network_or_a_server_error_is_silent() -> void:
-	assert_eq(await _check(), {})
+func test_no_network_a_server_error_or_a_bad_answer_is_nothing() -> void:
+	assert_eq(await _fetch(), {})
 	_reply = {"status": 404, "body": "Not Found"}
-	assert_eq(await _check(), {})
-
-
-func test_a_bad_answer_is_ignored() -> void:
-	for bad: Variant in ["<html>", "[1]", {}, _published("50"), _published(42.5),
-			_published(42, ""), _published(42, "http://example.test/a.apk"),
-			_published(42, "file:///etc/passwd")]:
-		assert_eq(await _check(bad), {}, str(bad))
+	assert_eq(await _fetch(), {})
+	for bad: String in ["<html>", "[1]"]:
+		assert_eq(await _fetch(bad), {}, bad)
 
 
 func test_the_build_info_file() -> void:
