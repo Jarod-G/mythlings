@@ -179,6 +179,8 @@ glossary.talents.text,"Un choix parmi trois à chaque palier, payé en essences.
 glossary.talents.title,Talents
 glossary.gold.text,Sert à monter de niveau et à forger des reliques.
 glossary.gold.title,Or
+glossary.cloth.text,"Gagnée en campagne, en expédition et par les quêtes. Pour l'équipement du Conteur."
+glossary.cloth.title,Étoffe
 glossary.essences.text,Une par élément. Elles servent à l'éveil et aux talents.
 glossary.essences.title,Essences
 glossary.fragments.text,"Propres à chaque monstre, ils servent à son éveil. Les doublons en donnent."
@@ -186,6 +188,8 @@ glossary.fragments.title,Fragments
 glossary.scales.text,"Gagnées avec les quêtes et le Titan, pour le Comptoir des Écailles."
 glossary.scales.title,Écailles
 glossary.mist_shards.text,"Gagnés au Titan et dans le Puits, pour des objets rares."
+glossary.mist_thread.text,"Gagné au Puits, à l'Écho et au Titan. Pour l'équipement du Conteur."
+glossary.mist_thread.title,Fil de Brume
 glossary.mist_shards.title,Éclats de Brume
 glossary.awakening_shards.text,"Une récompense rare des quêtes. Ils remplacent des fragments manquants pour l'éveil."
 glossary.awakening_shards.title,Éclats d'éveil
@@ -393,6 +397,7 @@ notes.element_chart,"Deux triangles montrent quel élément bat lequel, dans le 
 notes.element_style,Chaque élément a son décor dans le Grimoire et sur la page des monstres.
 notes.forced_update,"Le jeu se met à jour tout seul au lancement : plus besoin de le demander."
 notes.forges_home,"Dans les Forges de Granit, l'Accueil prend leurs couleurs : roche sombre, braises et ciel rouge."
+notes.gear_materials,"L'Étoffe et le Fil de Brume se gagnent en jouant : ils serviront à l'équipement du Conteur."
 notes.granite_forges,"Nouvelle région : les Forges de Granit, avec six créatures nordiques à capturer, dont une légendaire."
 notes.inline_relics,"La fiche d'un monstre montre directement ses emplacements de reliques et ses paliers de talents."
 notes.monster_islet,"Sur sa fiche, chaque monstre se tient sur un îlot de son élément. Touchez-le : il saute et pousse son cri."
@@ -603,7 +608,7 @@ ui.combat.status.taunt,Provocation
 ui.dailies.claim,Récupérer
 ui.dailies.claimed,Récupéré
 ui.dailies.claim_all,Tout récupérer
-ui.dailies.claimed_all,Récupéré : {scales} %d · {awakening_shards} %d · {xp} %d
+ui.dailies.claimed_all,Récupéré : {scales} %d · {awakening_shards} %d · {cloth} %d · {xp} %d
 ui.dailies.progress,%d / %d
 ui.dailies.xp,{xp} %d
 ui.events.reset_days,Nouveau dans %d j %d h
@@ -613,6 +618,7 @@ ui.expeditions.title,Retour d'expédition
 ui.expeditions.duration,Absence : %d h %02d
 ui.expeditions.gold,{gold} +%d
 ui.expeditions.xp,+%d XP par monstre (%d au banc)
+ui.expeditions.cloth,{cloth} +%d
 ui.expeditions.collect,Récupérer
 ui.grimoire.count,%d / %d capturés
 ui.grimoire.level,Niveau %d

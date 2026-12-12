@@ -134,6 +134,7 @@ func test_claim_all_pays_the_sum_of_the_finished_quests_in_one_change() -> void:
 	for id: String in ["win_any", "win_sylve"]:
 		for reward: String in expected:
 			expected[reward] += dailies.quest(id)[reward]
+	expected["cloth"] = 2
 	watch_signals(state)
 	assert_eq(dailies.claim_all(state, NOW), expected)
 	assert_signal_emit_count(state, "changed", 1)

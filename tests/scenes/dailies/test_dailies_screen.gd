@@ -125,7 +125,7 @@ func test_claim_all_pays_once_and_sums_up() -> void:
 	assert_false(_screen.get_claim_all_button().visible)
 	for id: String in ids:
 		assert_true(_screen.get_claim_button(id).disabled)
-	for part in ["Récupéré : 30 · 3 · 120"]:
+	for part in ["Récupéré : 30 · 3 · 3 · 120"]:
 		assert_string_contains(_screen.get_summary_text(), part)
 	_back()
 	await _tap_card()

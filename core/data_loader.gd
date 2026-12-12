@@ -135,6 +135,7 @@ const SCHEMAS := {
 		"percent": TYPE_FLOAT,
 		"scales": TYPE_INT,
 		"mist_shards": TYPE_INT,
+		"mist_thread": TYPE_INT,
 	},
 	"catchup_wind": {
 		"id": TYPE_STRING,

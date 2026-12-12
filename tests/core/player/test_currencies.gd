@@ -97,4 +97,7 @@ func test_economy_csv_holds_the_gdd_values_only() -> void:
 			"expedition_souls_per_monster_hour": 20.0, "expedition_gold_per_monster_hour": 10.0,
 			"expedition_essence_hours_per_unit": 2.0, "echo_daily_attempts": 3.0,
 			"daily_quest_count": 5.0,
-			"titan_daily_attempts": 3.0, "titan_attempt_stock_max": 6.0})
+			"titan_daily_attempts": 3.0, "titan_attempt_stock_max": 6.0,
+			"cloth_campaign_first_win": 3.0, "cloth_campaign_win": 1.0, "cloth_quest": 1.0,
+			"expedition_hours_per_cloth": 2.0, "mist_thread_well_floor": 1.0,
+			"mist_thread_well_guardian": 5.0, "mist_thread_echo_attempt": 1.0})

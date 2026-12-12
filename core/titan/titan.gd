@@ -250,7 +250,8 @@ func claim_rank(state: PlayerState, week: String, rank: int, total: int, now: in
 		shards *= _first_top_multiplier
 	var paid := [false]
 	state.batch(func() -> void:
-		paid[0] = state.claim_titan_rank(week, reward["scales"], shards, now, balanced)
+		paid[0] = state.claim_titan_rank(week, reward["scales"], shards, now, balanced,
+				reward["mist_thread"])
 		if paid[0] and in_top:
 			state.record_top_100(week, week_of(_next_week_day(week)), tired, now))
 	return PackedStringArray() if paid[0] \
