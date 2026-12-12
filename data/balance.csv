@@ -61,3 +61,5 @@ gear_power_unique,0.2,Team power per per mille of a Storyteller unique effect.
 gear_power_start_energy,0.8,Team power per point of Storyteller start energy.
 crit_damage_multiplier,1.5,Damage of a critical hit (Storyteller gear; C1 v6).
 gear_regen_seconds,5,Seconds between two heals of the gear regeneration.
+sim_well_floors_first_day,10,Economy sim: Well floors cleared the first day (Mist Thread).
+sim_well_floors_per_day,1,Economy sim: Well floors cleared each later day.

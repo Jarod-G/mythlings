@@ -5,7 +5,8 @@ extends SceneTree
 ## profile reaches its power target outside its day range (or never), or on a data error.
 
 const COLUMNS: Array[String] = ["id", "minutes_per_day", "days", "target_min_days",
-		"target_max_days", "verdict", "power", "level", "stars", "relic_plus"]
+		"target_max_days", "verdict", "power", "level", "stars", "relic_plus",
+		"rare_day", "epic_day", "legendary_day", "mythic_day", "maxed_day"]
 
 
 func _init() -> void:
@@ -23,6 +24,9 @@ func _main(args: PackedStringArray) -> int:
 		printerr("data errors:\n%s" % "\n".join(loader.errors))
 		return 1
 	var rows := simulator.run()
+	# The same days without the Storyteller gear: monster progression alone stays on target too.
+	simulator.with_gear = false
+	var bare := simulator.run()
 	var lines := PackedStringArray([",".join(COLUMNS)])
 	for row: Dictionary in rows:
 		lines.append(",".join(COLUMNS.map(func(column: String) -> String:
@@ -37,6 +41,10 @@ func _main(args: PackedStringArray) -> int:
 	file.store_string("\n".join(lines) + "\n")
 	print("\n".join(lines))
 	var off := EconomySimulator.off_target(rows)
+	for line in EconomySimulator.off_target(bare):
+		off.append("without gear, " + line)
+	for row: Dictionary in bare:
+		print("without gear: %s, %d days, %s" % [row["id"], row["days"], row["verdict"]])
 	for line in off:
 		printerr("OFF TARGET: %s" % line)
 	return 1 if not off.is_empty() else 0
