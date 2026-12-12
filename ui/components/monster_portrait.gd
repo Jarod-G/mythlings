@@ -28,7 +28,9 @@ func _init() -> void:
 		child.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		child.set_anchors_preset(Control.PRESET_FULL_RECT)
 		add_child(child)
-	_sprite.resized.connect(func() -> void: _sprite.pivot_offset = _sprite.size / 2.0)
+	# Scaled and breathing from the feet, so that every monster stays on the same ground line.
+	_sprite.resized.connect(func() -> void:
+		_sprite.pivot_offset = Vector2(_sprite.size.x / 2.0, _ground_height()))
 	_sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 
@@ -74,6 +76,12 @@ func _breathe() -> void:
 		Motion.stop_loop(_sprite)
 
 
+## Height in this portrait of the ground line of its frame (`MonsterSprites.GROUND`).
+func _ground_height() -> float:
+	var zoom := minf(size.x, size.y) / MonsterSprites.FRAME_SIZE
+	return (size.y - MonsterSprites.FRAME_SIZE * zoom) / 2.0 + MonsterSprites.GROUND * zoom
+
+
 ## Height in this portrait of the lowest visible pixel, its bottom when there is no sprite.
 func get_feet_height() -> float:
 	var texture := _sprite.texture
@@ -82,8 +90,8 @@ func get_feet_height() -> float:
 	var picture := texture.get_size()
 	var zoom := minf(size.x / picture.x, size.y / picture.y)
 	var feet := (size.y - picture.y * zoom) / 2.0 + texture.get_image().get_used_rect().end.y * zoom
-	# The display scale grows it around its middle.
-	return size.y / 2.0 + (feet - size.y / 2.0) * _sprite.scale.y
+	# The display scale grows it from the ground line.
+	return _ground_height() + (feet - _ground_height()) * _sprite.scale.y
 
 
 ## True when a sprite is shown (its silhouette for a monster not owned).

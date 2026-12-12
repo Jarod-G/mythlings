@@ -102,7 +102,8 @@ func _refresh_sprite() -> void:
 	var factor := MonsterDisplay.scale_of(monster_id)
 	_sprite.scale = Vector2.ONE * factor
 	# Scaled about the feet: the bottom row stays where it was.
-	_sprite.position.y = MonsterSprites.FRAME_SIZE - MonsterSprites.FRAME_SIZE / 2.0 * factor
+	_sprite.position.y = MonsterSprites.FRAME_SIZE \
+			- (MonsterSprites.FRAME_SIZE / 2.0 - MonsterSprites.FEET_GAP) * factor
 	_sprite.visible = frames != null
 	_badge.visible = frames == null
 	if frames:

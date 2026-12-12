@@ -1,7 +1,7 @@
-id,element,rarity,lineage,role,hp,atk,def,spd,passive_id,ultimate_id
-ember_fox,flame,common,totem_beast,blade,3000,250,120,105,ember_fox_passive,ember_fox_ultimate
-water_pup,water,common,totem_beast,blade,3000,250,120,105,ember_fox_passive,ember_fox_ultimate
-odd_role,flame,common,totem_beast,healer,3000,250,120,105,ember_fox_passive,ember_fox_ultimate
-no_kit,flame,common,totem_beast,blade,3000,250,120,105,missing_passive,ember_fox_ultimate
-swapped,flame,common,totem_beast,blade,3000,250,120,105,ember_fox_ultimate,ember_fox_passive
-zero_hp,flame,common,totem_beast,blade,0,250,120,105,ember_fox_passive,ember_fox_ultimate
+id,element,rarity,lineage,role,hp,atk,def,spd,passive_id,ultimate_id,hover_px
+ember_fox,flame,common,totem_beast,blade,3000,250,120,105,ember_fox_passive,ember_fox_ultimate,0
+water_pup,water,common,totem_beast,blade,3000,250,120,105,ember_fox_passive,ember_fox_ultimate,0
+odd_role,flame,common,totem_beast,healer,3000,250,120,105,ember_fox_passive,ember_fox_ultimate,0
+no_kit,flame,common,totem_beast,blade,3000,250,120,105,missing_passive,ember_fox_ultimate,0
+swapped,flame,common,totem_beast,blade,3000,250,120,105,ember_fox_ultimate,ember_fox_passive,0
+zero_hp,flame,common,totem_beast,blade,0,250,120,105,ember_fox_passive,ember_fox_ultimate,0

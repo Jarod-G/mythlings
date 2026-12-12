@@ -27,6 +27,7 @@ const SCHEMAS := {
 		"spd": TYPE_INT,
 		"passive_id": TYPE_STRING,
 		"ultimate_id": TYPE_STRING,
+		"hover_px": TYPE_INT,
 	},
 	"skills": {
 		"id": TYPE_STRING,
