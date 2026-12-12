@@ -17,6 +17,8 @@ signal next_requested
 signal auto_continue
 ## The player stopped the auto mode.
 signal auto_stopped
+## The player asked for the battery saver.
+signal veille_requested
 
 const AUTO_SECONDS := 3
 
@@ -42,6 +44,7 @@ var _auto_box := VBoxContainer.new()
 var _auto_count := Label.new()
 var _auto_next := Label.new()
 var _auto_stop := Button.new()
+var _veille_button := Button.new()
 var _auto_timer := Timer.new()
 var _auto_left := 0
 ## The countdown starts once the result shows, after the replay.
@@ -114,6 +117,7 @@ func show_auto(run: int, gains: String, going: bool) -> void:
 " + tr("ui.auto.gains") % gains if gains != "" else "")
 	_auto_next.visible = going
 	_auto_stop.visible = going
+	_veille_button.visible = going
 	_auto_timer.stop()
 	_auto_going = going
 	_auto_left = AUTO_SECONDS
@@ -129,6 +133,7 @@ func show_auto_stopped(reason: String) -> void:
 	_auto_next.text = tr("ui.auto.stopped_defeat" if reason == AutoFarm.DEFEAT
 			else "ui.auto.stopped_capture" if reason == AutoFarm.CAPTURE else "ui.auto.stopped")
 	_auto_stop.hide()
+	_veille_button.hide()
 	_auto_box.show()
 
 
@@ -136,6 +141,10 @@ func hide_auto() -> void:
 	_auto_going = false
 	_auto_timer.stop()
 	_auto_box.hide()
+
+
+func get_veille_button() -> Button:
+	return _veille_button
 
 
 func get_auto_text() -> String:
@@ -167,6 +176,11 @@ func _build_auto(layout: Control) -> void:
 	_auto_stop.pressed.connect(_on_auto_stop)
 	_auto_stop.hide()
 	_auto_box.add_child(_auto_stop)
+	_veille_button.text = tr("ui.veille.enter")
+	_veille_button.custom_minimum_size = Vector2(0, 48)
+	_veille_button.pressed.connect(func() -> void: veille_requested.emit())
+	_veille_button.hide()
+	_auto_box.add_child(_veille_button)
 	_auto_timer.wait_time = 1.0
 	add_child(_auto_timer)
 	_auto_timer.timeout.connect(_on_auto_tick)
