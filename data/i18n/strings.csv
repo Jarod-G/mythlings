@@ -401,6 +401,7 @@ monster.cinder_titan.name,Titan de Cendres
 notes.account_email,"Liez une adresse e-mail à votre compte (Réglages) pour retrouver votre partie sur un autre téléphone."
 notes.account_erase,"Compte : sans adresse e-mail, vous pouvez quand même effacer vos données en ligne avec « Supprimer mes données »."
 notes.account_steps,"Compte : un seul grand bouton par étape, les autres actions en petit dessous, et « Supprimer mon compte » tout en bas."
+notes.atelier,"Conteur, puis Atelier : fabriquez, fusionnez, forgez et recyclez l'équipement, et voyez le gain de puissance avant de valider."
 notes.auto_mode,Mode Auto : rejouez un niveau gagné pour farmer sans toucher l'écran.
 notes.avatars,"Nouveau : choisissez n'importe quel monstre capturé comme avatar."
 notes.awakening_stars,"L'éveil d'un monstre affiche de vraies étoiles, et non plus des carrés."
@@ -567,6 +568,41 @@ ui.account.sign_in_info,Retrouvez votre partie avec votre adresse et votre mot d
 ui.account.sign_out,Se déconnecter
 ui.account.title,Compte et sauvegarde
 ui.account.unlinked,Votre progression n'est sauvegardée que sur ce téléphone.
+ui.atelier.cancel,Annuler
+ui.atelier.collection_count,Collection : %d / %d. La récompense tombe au premier exemplaire.
+ui.atelier.confirm,Valider
+ui.atelier.confirm.craft,Fabriquer ?
+ui.atelier.confirm.forge,Forger ?
+ui.atelier.confirm.fuse,Fusionner ?
+ui.atelier.confirm.recycle,Recycler ?
+ui.atelier.craft,Fabriquer
+ui.atelier.done.craft,Objet fabriqué !
+ui.atelier.done.forge,Objet forgé !
+ui.atelier.done.fuse,Fusion réussie !
+ui.atelier.empty,Aucun objet pour l'instant. Fabriquez-en un !
+ui.atelier.empty_fuse,Rien à fusionner. Fabriquez plusieurs fois le même objet !
+ui.atelier.forge,Forger
+ui.atelier.forge_max,Forge au maximum.
+ui.atelier.fuse,Fusionner
+ui.atelier.fuse_all,Fusionner tout
+ui.atelier.fused_count,Fusions réalisées : %d
+ui.atelier.fusion_line,"%d / %d exemplaires, pour 1 %s"
+ui.atelier.gives,Rend : %s
+ui.atelier.look_reward,tenue %s
+ui.atelier.milestones,Paliers bonus à venir : %s
+ui.atelier.missing,Pas assez de : %s
+ui.atelier.need_copies,Il manque des exemplaires libres : %d
+ui.atelier.power,Puissance de l'équipe : %s
+ui.atelier.recycle,Recycler
+ui.atelier.source.cloth,Aller en campagne
+ui.atelier.source.gold,Aller en campagne
+ui.atelier.source.mist_thread,Aller aux modes
+ui.atelier.tab.collection,Collection
+ui.atelier.tab.craft,Fabriquer
+ui.atelier.tab.forge,Forger
+ui.atelier.tab.fuse,Fusionner
+ui.atelier.tab.recycle,Recycler
+ui.atelier.worn,Porté : retirez-le d'abord.
 ui.atelier.title,Atelier
 ui.auto.count,Combat %d
 ui.auto.gains,Gains cumulés : %s
