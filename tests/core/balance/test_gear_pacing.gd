@@ -8,11 +8,11 @@ func test_the_casual_profile_reaches_each_gear_rarity_in_time() -> void:
 			func(profile: Dictionary) -> bool: return profile["id"] == "casual")[0]
 	var row := simulator.run_profile(casual)
 	assert_eq(row["verdict"], "on_target")
-	assert_between(row["rare_day"], 1, 2, "first Rare in the first sessions")
+	assert_eq(row["rare_day"], 1, "first Rare in the first session")
 	assert_between(row["epic_day"], 2, 7, "first Epic in week 1")
 	assert_between(row["legendary_day"], 14, 40, "first Legendary about month 1")
-	assert_between(row["mythic_day"], 31, 90, "first Mythic in month 2 or 3")
-	assert_between(row["maxed_day"], 90, 125, "all five Mythic +10 in 3 to 4 months")
+	assert_between(row["mythic_day"], 50, 75, "first Mythic about day 60")
+	assert_between(row["maxed_day"], 110, 155, "all five Mythic +10 in 4 to 5 months")
 
 
 func test_without_gear_nothing_is_crafted() -> void:

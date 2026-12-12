@@ -201,14 +201,14 @@ Economy simulator with region 4 (20 levels, enemy level 52 to 58, 118-137 gold a
 
 The economy simulator now crafts, fuses and forges through the real rules (`GearSimulation`): one model per slot, the lowest slot rises first, gear takes the gold before relics. Assumed incomes (not played by the simulator): 5 quests and 3 Echo attempts a day, 10 Well floors the first day then 1 a day, a weekly top 25 % Titan rank. `check_pacing` runs with and without gear.
 
-| 45 min profile | Target | Before (Echo 1 thread) | After (Echo 2 threads) |
+| 45 min profile | Target | Before (#593 data) | After |
 | --- | --- | --- | --- |
 | Monster power target, without gear | 120-150 days | 121 | 121 |
-| Monster power target, with gear | 120-150 days | 137 | 144 |
-| First Rare | session 1 | day 2 | day 2 |
+| Monster power target, with gear | 120-150 days | 137 | 123 |
+| First Rare | session 1 | day 2 | day 1 |
 | First Épique | week 1 | day 7 | day 5 |
-| First Légendaire | ~month 1 | day 21 | day 16 |
-| First Mythique | month 2-3 | day 83 | day 49 |
-| All five Mythique +10 | 3-4 months | day 197 | day 119 |
+| First Légendaire | ~month 1 | day 21 | day 17 |
+| First Mythique | ~day 60 (human) | day 83 | day 58 |
+| All five Mythique +10 | 3-4 months | day 197 | day 144 |
 
-Mist Thread is the only limit of gear; Cloth piles up (about 6000 unused at day 120). Enemy levels are unchanged: pacing counts monster power and stays on target, but a full gear (+20 %) makes the late fights easier.
+Changes: Echo 2 Mist Thread per attempt; recipes 300 gold, 18 Cloth (was 400, 8); forge Cloth doubled; first Common collection reward 25 Cloth (was 5). The last line is over its target: Mythic at day 60 and Mythic +10 at day 120 do not fit together with steady incomes. Enemy levels unchanged (human: gear is a reward).
