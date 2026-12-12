@@ -94,6 +94,26 @@ gear.scholar_hat.name,Chapeau de l'Érudit
 gear.duelist_hat.name,Chapeau du Duelliste
 gear.hunter_hat.name,Chapeau du Chasseur
 gear.healer_robe.name,Robe du Guérisseur
+gear.stat.area_reduction,Dégâts de zone subis en moins
+gear.stat.armor_pierce,Perce-armure
+gear.stat.atk,ATQ
+gear.stat.boss_damage,Dégâts aux boss
+gear.stat.counter_chance,Contre-attaque
+gear.stat.crit_chance,Chance de critique
+gear.stat.def,DÉF
+gear.stat.dodge,Esquive
+gear.stat.effect_duration,Durée des effets
+gear.stat.energy_per_hit,Énergie par coup
+gear.stat.first_turn_speed,VIT au premier tour
+gear.stat.heal_bonus,Soins
+gear.stat.hp,PV
+gear.stat.main_element_damage,Dégâts de l'élément principal
+gear.stat.regeneration,Régénération
+gear.stat.skill_power,Puissance des compétences
+gear.stat.spd,VIT
+gear.stat.start_energy,Énergie de départ
+gear.stat.start_shield,Bouclier de départ
+gear.stat.status_resist,Résistance aux altérations
 gear.watcher_robe.name,Robe du Veilleur
 gear.moss_robe.name,Robe de Mousse
 gear.wind_cape.name,Cape du Vent
@@ -123,6 +143,8 @@ rarity.epic.name,Épique
 rarity.legendary.name,Légendaire
 glossary.flame.text,"Forte contre Sylve, faible contre Marée."
 glossary.flame.title,Flamme
+glossary.storyteller_bonus.text,"Renforce vos monstres en combat, sauf en mode équilibré."
+glossary.storyteller_bonus.title,Bonus du Conteur
 glossary.tide.text,"Forte contre Flamme, faible contre Sylve."
 glossary.tide.title,Marée
 glossary.sylve.text,"Forte contre Marée, faible contre Flamme."
@@ -390,6 +412,7 @@ notes.capture_clarity,"Avant chaque combat, vous voyez vos chances de capture et
 notes.capture_reveal,"Une nouvelle capture s'offre un petit moment : silhouette, éclat, cri et nom du monstre."
 notes.chapter3_dialogues,"Dans la Forêt des Mille Lanternes, la Jorōgumo et la Yuki-onna parlent de la Brume et d'un nom oublié."
 notes.christmas_home,"L'Accueil fête l'hiver : neige, sapin décoré, bonnets pour votre équipe et un bonhomme de neige à toucher, jusqu'au 1er janvier."
+notes.conteur_tab,"Le nouvel onglet Conteur montre son équipement et le bonus qu'il donne à votre équipe. Votre équipe se règle depuis cet onglet."
 notes.forges_story,"Les Forges de Granit racontent leur histoire : de nouvelles scènes aux niveaux 5, 10 et 15."
 notes.composition,"Avant le combat, glissez les monstres et touchez-en un pour ses ordres. Le bouton Auto range l'équipe."
 notes.currency_icons,Les coûts et les gains montrent l'icône de la ressource au lieu de son nom.
@@ -607,6 +630,18 @@ ui.combat.result.time_up,Temps écoulé
 ui.combat.status.stun,Étourdi
 ui.combat.status.slow,Ralenti
 ui.combat.status.taunt,Provocation
+ui.conteur.appearance,Apparence
+ui.conteur.delta,Écart : %s
+ui.conteur.equip,Équiper
+ui.conteur.look.default,Habit du Conteur
+ui.conteur.look.gilded,Habit doré
+ui.conteur.look.starlit,Habit étoilé
+ui.conteur.no_bonus,Aucun bonus : équipez le Conteur.
+ui.conteur.no_item,Aucun objet pour cet emplacement.
+ui.conteur.team,Équipe
+ui.conteur.team_bonus,Bonus de l'équipe : %s
+ui.conteur.title,Conteur
+ui.conteur.unequip,Retirer
 ui.dailies.claim,Récupérer
 ui.dailies.claimed,Récupéré
 ui.dailies.claim_all,Tout récupérer
@@ -997,7 +1032,7 @@ ui.tutorial.quests,"Les quêtes du jour rapportent de quoi progresser. Touchez c
 ui.tutorial.relic,"Une relique donne un bonus à votre monstre. Chaque monstre a deux emplacements, et vous choisissez la caractéristique à forger."
 ui.tutorial.replays,Revoir les tutoriels
 ui.tutorial.result,Vos gains ! Un monstre capturé rejoint votre Grimoire.
-ui.tutorial.team,Ouvrez « Équipe » pour choisir qui combat.
+ui.tutorial.team,"Ouvrez « Conteur », puis « Équipe », pour choisir qui combat."
 ui.tutorial.team_elements,"Chaque élément bat un autre et plie devant un autre : les deux triangles sont dans le Livre du Conteur."
 ui.tutorial.team_lineages,"Réunis 2 ou 4 monstres d'une même lignée pour un bonus. Certains voisins de la grille partagent un lien secret."
 ui.tutorial.team_rows,"Devant, les monstres encaissent. Derrière, ils frappent de loin ou soignent. Les rôles se complètent."

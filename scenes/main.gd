@@ -143,6 +143,7 @@ var _unlocks: UnlockRules
 var _gains_time := 0
 var _grimoire: GrimoireScreen
 var _team: TeamScreen
+var _storyteller: StorytellerScreen
 ## The Grimoire sheet shown was opened from the team.
 var _sheet_from_team := false
 var _campaign_screen: CampaignScreen
@@ -346,7 +347,7 @@ func _input(event: InputEvent) -> void:
 ## True when a press at `at` may start a swipe: on a tab screen of the bar, nothing over it, and not
 ## on a control that already moves sideways.
 func _can_swipe(at: Vector2) -> bool:
-	if player == null or not _started or not _page in NavBar.TABS or _fight != null 			or _dialogue.visible or _expedition_popup.visible or %UpdatePopup.visible 			or (_name_popup and _name_popup.visible) or InfoTooltip.is_open() 			or (_profile_screen and _profile_screen.visible) or (_book and _book.visible) 			or (_letter and _letter.visible) or _is_cloud_prompt_shown() or _is_account_popup_shown() or (_team and _team.visible and _team.get_panel().visible) 			or (_grimoire and _grimoire.visible and _grimoire.is_sheet_open()) 			or _home.is_settings_open() or at.y >= _nav.get_global_rect().position.y:
+	if player == null or not _started or not (_page in NavBar.TABS or _page == "team") or _fight != null 			or _dialogue.visible or _expedition_popup.visible or %UpdatePopup.visible 			or (_name_popup and _name_popup.visible) or InfoTooltip.is_open() 			or (_profile_screen and _profile_screen.visible) or (_book and _book.visible) 			or (_letter and _letter.visible) or _is_cloud_prompt_shown() or _is_account_popup_shown() or (_team and _team.visible and _team.get_panel().visible) 			or (_grimoire and _grimoire.visible and _grimoire.is_sheet_open()) 			or _home.is_settings_open() or at.y >= _nav.get_global_rect().position.y:
 		return false
 	var node: Node = get_viewport().gui_get_hovered_control()
 	while node and node != self:
@@ -388,6 +389,9 @@ func show_tab(tab: String) -> void:
 	var changed := tab != _page
 	_page = tab
 	var nav_tab := "events" if tab in [WELL_TARGET, BossScreen.ECHO, BossScreen.TITAN] else tab
+	# The team screen is opened from the Conteur (E16-9).
+	if tab == "team":
+		nav_tab = "storyteller"
 	if tab in ["catch_up", "unique_relics"]:
 		nav_tab = "shop"
 	_close_fight()
@@ -433,6 +437,10 @@ func show_tab(tab: String) -> void:
 		_open_team()
 	elif _team:
 		_team.hide()
+	if tab == "storyteller":
+		_open_storyteller()
+	elif _storyteller:
+		_storyteller.hide()
 	if tab == "grimoire":
 		_open_grimoire()
 	elif _grimoire:
@@ -441,7 +449,7 @@ func show_tab(tab: String) -> void:
 	_nav.show()
 	_refresh_badges()
 	if changed and not Motion.is_reduced():
-		_fade_in({"home": _home, "team": _team, "grimoire": _grimoire, "well": _well,
+		_fade_in({"home": _home, "team": _team, "storyteller": _storyteller, "grimoire": _grimoire, "well": _well,
 				"events": _events, "shop": _market, "catch_up": _catch_up, "unique_relics": _unique_shop, "echo": _boss,
 				"titan": _boss}[tab])
 	if tab == "home":
@@ -695,6 +703,8 @@ func go_back() -> void:
 			show_home()
 	elif _leaderboard and _leaderboard.visible:
 		show_tab(_leaderboard_tab)
+	elif _storyteller and _storyteller.visible and _storyteller.is_sheet_open():
+		_storyteller.close_sheet()
 	elif _team and _team.visible and _team.get_panel().visible:
 		_team.get_panel().hide()
 	elif _grimoire and _grimoire.visible and _grimoire.is_sheet_open():
@@ -711,7 +721,7 @@ func go_back() -> void:
 		show_tab("shop")
 	elif (_boss and _boss.visible) or (_well and _well.visible):
 		show_tab("events")
-	elif (_dailies and _dailies.visible) or (_team and _team.visible) \
+	elif (_dailies and _dailies.visible) or (_team and _team.visible) or (_storyteller and _storyteller.visible) \
 			or (_grimoire and _grimoire.visible) or (_events and _events.visible) \
 			or (_market and _market.visible):
 		show_home()
@@ -1079,7 +1089,9 @@ func _guided_targets(target: String) -> Array[Control]:
 		"placement":
 			return _placement.get_play_area()
 		"nav_team":
-			return [_nav.get_tab_button("team")]
+			if _storyteller and _storyteller.visible:
+				return [_storyteller.get_team_button()]
+			return [_nav.get_tab_button("storyteller")]
 		"nav_grimoire":
 			return [_nav.get_tab_button("grimoire")]
 		"grimoire_card":
@@ -1693,6 +1705,24 @@ func _open_team() -> void:
 	_team.show()
 
 
+func _open_storyteller() -> void:
+	if _storyteller == null:
+		_storyteller = StorytellerScreen.new()
+		add_child(_storyteller)
+		move_child(_storyteller, _soon.get_index())
+		_storyteller.setup(DataLoader.new())
+		_storyteller.offset_bottom = _soon.offset_bottom
+		_storyteller.clock = clock
+		_storyteller.team_requested.connect(show_tab.bind("team"))
+	_storyteller.show_state(player)
+	_audio.attach_buttons(_storyteller)
+	_storyteller.show()
+
+
+func get_storyteller_screen() -> StorytellerScreen:
+	return _storyteller
+
+
 func _open_well() -> void:
 	if _well == null:
 		_well = WELL_SCENE.instantiate()
@@ -2078,6 +2108,8 @@ func _leave_level_placement() -> void:
 
 
 func _hide_tabs() -> void:
+	if _storyteller:
+		_storyteller.hide()
 	if _catch_up:
 		_catch_up.hide()
 	if _unique_shop:

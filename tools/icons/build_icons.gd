@@ -10,7 +10,7 @@ const COLORS := {
 	"w": Color("c0cbdc"), "g": Color("8b9bb4"), "m": Color("5a6988"), "d": Color("3a4466"),
 	"o": Color("f77622"), "y": Color("fee761"), "s": Color("e4a672"), "c": Color("c28569"),
 	"p": Color("ead4aa"), "r": Color("a22633"), "R": Color("ff0044"), "b": Color("124e89"),
-	"G": Color("3e8948"), "v": Color("68386c"), "k": Color("733e39"), "n": Color("265c42"),
+	"K": Color("181425"), "G": Color("3e8948"), "v": Color("68386c"), "k": Color("733e39"), "n": Color("265c42"),
 }
 const ICONS := {
 	"role_guardian": ["............", ".wwwwwwwwww.", ".wggggggggw.", ".wgggssgggw.", ".wgggssgggw.",
@@ -67,6 +67,9 @@ const ICONS := {
 	"currency_mist_thread": ["............", "..kkkkkkk...", "..kwwwwwk...", "...kcckk....",
 		"...cbbc.....", "...bccb.....", "...cbbc.....", "...kcckk....", "..kwwwwwk...",
 		"..kkkkkkk.c.", "..........c.", "........cc.."],
+	"nav_storyteller": ["....ddd...yy", "...ddddd.yyo", "..dddddddyo.", ".dddKKKKdoo.",
+		".ddKKKKKKd..", ".ddKyKKyKdd.", ".ddKyKKyKdd.", ".dddKbbKddd.",
+		"..ddbbbbdd..", ".dddyddyddd.", "ddddoyyodddd", "dddddooddddd"],
 	"alert": ["....pppp....", "..ppRRRRpp..", ".pRRRwwRRRp.", ".pRRRwwRRRp.", "pRRRRwwRRRRp",
 		"pRRRRwwRRRRp", "pRRRRwwRRRRp", "pRRRRRRRRRRp", ".pRRRwwRRRp.", ".pRRRwwRRRp.",
 		"..ppRRRRpp..", "....pppp...."],

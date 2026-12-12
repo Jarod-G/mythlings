@@ -32,7 +32,7 @@ func _open(owned: Array = OWNED, team: Array = []) -> void:
 	frame.size = Vector2(360, 640)
 	add_child_autofree(frame)
 	frame.add_child(_main)
-	_main.get_nav_bar().get_tab_button("team").pressed.emit()
+	_main.show_tab("team")
 	_screen = _main.get_team_screen()
 	await wait_process_frames(3)
 
@@ -121,7 +121,7 @@ func test_the_screen_shows_the_saved_team_when_reopened() -> void:
 	_tap("storm_hare")
 	_main.show_home()
 	assert_false(_screen.visible)
-	_main.get_nav_bar().get_tab_button("team").pressed.emit()
+	_main.show_tab("team")
 	assert_eq(_screen.get_status_text("storm_hare"), "En équipe")
 
 

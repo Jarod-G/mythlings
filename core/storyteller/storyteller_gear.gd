@@ -217,6 +217,22 @@ func bonus(equipped: Dictionary) -> Dictionary:
 	return {"main": main, "unique": unique, "milestones": milestones}
 
 
+## {stat: value} of the item `key` worn alone: shares in per mille, flat effects in points.
+func item_stats(key: String) -> Dictionary:
+	var parts := key.split(":")
+	if parts.size() != 3 or not _models.has(parts[0]):
+		return {}
+	return item_stats_of(bonus({slot_of(parts[0]): key}))
+
+
+## {stat: value} of a C1 v6 bonus.
+func item_stats_of(of: Dictionary) -> Dictionary:
+	var stats: Dictionary = of.get("main", {}).duplicate()
+	for entry: Dictionary in of.get("unique", []):
+		stats[entry["effect"]] = stats.get(entry["effect"], 0) + entry["value"]
+	return stats
+
+
 ## What `action` ({action, model, rarity, plus, slot}) would change, tried on a copy of `state`:
 ## {errors, before, after (bonuses), power_delta (saved team)}. The item a craft, fusion or forge
 ## makes is compared as if worn.

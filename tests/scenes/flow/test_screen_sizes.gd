@@ -112,7 +112,7 @@ func test_every_screen_stays_in_the_safe_area() -> void:
 		main.get_name_popup().open(main.profile)
 		await _check(main, label + "name")
 		main.get_name_popup().close()
-		for tab: String in NavBar.TABS + (["well", BossScreen.ECHO, BossScreen.TITAN] as Array[String]):
+		for tab: String in NavBar.TABS + (["team", "well", BossScreen.ECHO, BossScreen.TITAN] as Array[String]):
 			main.show_tab(tab)
 			await _check(main, label + tab)
 		main.show_tab("grimoire")

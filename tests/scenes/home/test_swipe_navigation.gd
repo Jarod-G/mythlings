@@ -60,7 +60,7 @@ func test_the_ends_of_the_bar_stop_the_swipe() -> void:
 	assert_eq(_main.get_nav_bar().get_current(), "shop")
 	_main.show_tab("team")
 	await _swipe(150)
-	assert_eq(_main.get_nav_bar().get_current(), "team")
+	assert_eq(_main.get_nav_bar().get_current(), "storyteller")
 
 
 func test_no_swipe_from_the_bar_or_over_a_popup() -> void:
@@ -77,7 +77,7 @@ func test_no_swipe_while_dragging_in_the_team_screen() -> void:
 	_main._input(_mouse(true, Vector2(220, 200)))
 	_main._swipe.cancel()  # what a started drag does
 	_main._input(_mouse(false, Vector2(40, 200)))
-	assert_eq(_main.get_nav_bar().get_current(), "team")
+	assert_eq(_main.get_nav_bar().get_current(), "storyteller")
 
 
 func test_no_swipe_inside_the_monster_sheet() -> void:
