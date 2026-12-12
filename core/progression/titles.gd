@@ -69,6 +69,32 @@ func is_met(state: PlayerState, id: String, now: int) -> bool:
 	return false
 
 
+## How far `state` is from the goal of `id` at `now`: `{"have", "need"}`, `have` never above `need`.
+## Goals that are done or not (max awakening, Titan top 100) count 0 or 1 of 1.
+func progress(state: PlayerState, id: String, now: int) -> Dictionary:
+	if not _items.has(id):
+		return {"have": 0, "need": 1}
+	var need: int = _items[id]["value"]
+	var have := 0
+	match _items[id]["kind"]:
+		"days_played":
+			have = (now - state.get_created_at()) / DAY_SECONDS
+		"levels_cleared":
+			have = state.get_campaign_stars().size()
+		"captured":
+			have = state.get_monster_ids().size()
+		"rank":
+			have = state.get_storyteller_rank()
+		"well_floor":
+			have = state.get_well_floor()
+		"uniques":
+			have = state.get_uniques().size()
+		_:
+			need = 1
+			have = 1 if is_met(state, id, now) else 0
+	return {"have": clampi(have, 0, need), "need": need}
+
+
 ## Gives `state` every title whose goal it now reaches. The ids that are new, in file order.
 func unlock_new(state: PlayerState, now: int) -> Array[String]:
 	var gained: Array[String] = []

@@ -367,6 +367,7 @@ notes.forges_home,"Dans les Forges de Granit, l'Accueil prend leurs couleurs : r
 notes.granite_forges,"Nouvelle région : les Forges de Granit, avec six créatures nordiques à capturer, dont une légendaire."
 notes.inline_relics,"La fiche d'un monstre montre directement ses emplacements de reliques et ses paliers de talents."
 notes.monster_islet,"Sur sa fiche, chaque monstre se tient sur un îlot de son élément. Touchez-le : il saute et pousse son cri."
+notes.profile_titles,"Profil : touchez « Titre : … » pour voir tous les titres, celui que vous portez et l'objectif des autres."
 notes.sheet_header,"La fiche d'un monstre s'ouvre sur une carte à la couleur de sa rareté, avec ses étoiles d'éveil."
 notes.region_names,"Les noms des régions ne sont plus coupés sur la carte ni sur le bouton Jouer."
 notes.skill_cards,"Les cartes de compétences sont plus épurées ; seul l'ultime reste encadré d'or."
@@ -767,9 +768,11 @@ ui.player.close,Fermer
 ui.player.edit,Modifier
 ui.player.level,Niv. %d
 ui.player.unavailable,Profil indisponible
+ui.profile.account,Compte
 ui.profile.avatar_locked,Capturez %s pour l'obtenir.
 ui.profile.change_avatar,Choisir un avatar
 ui.profile.no_team,Aucune équipe enregistrée.
+ui.profile.stats,Statistiques
 ui.profile.team,Équipe
 ui.profile.tile_days,Jours de jeu
 ui.profile.tile_monsters,Monstres
@@ -900,10 +903,15 @@ ui.team.sort.element,Élément
 ui.team.sort.level,Niveau
 ui.team.sort.power,Puissance
 ui.team.sort.role,Rôle
-ui.title.none,Aucun titre
-ui.title.picker,Titre
-ui.title.locked,Pas encore débloqué : %s
+ui.title.chip,Titre : %s
+ui.title.choose,Choisir un titre
+ui.title.count,%d / %d débloqués
+ui.title.helper,"Votre titre s'affiche sous votre nom dans les classements et sur votre profil public."
 ui.title.new,Nouveau titre : %s
+ui.title.progress,%d / %d
+ui.title.sheet,Titres
+ui.title.wear_none,Ne porter aucun titre
+ui.title.worn,Porté
 ui.title.cond.days_played,Jouer %d jours
 ui.title.cond.levels_cleared,Réussir %d niveaux de la campagne
 ui.title.cond.captured,Capturer %d monstres
