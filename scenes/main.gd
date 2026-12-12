@@ -661,6 +661,8 @@ func go_back() -> void:
 		_letter.go_back()
 	elif _leaderboard and _leaderboard.visible and _leaderboard.get_player_popup().visible:
 		_leaderboard.get_player_popup().hide()
+	elif _profile_screen and _profile_screen.is_title_list_open():
+		_profile_screen.close_titles()
 	elif _profile_screen and _profile_screen.visible:
 		_profile_screen.hide()
 	elif _dialogue.visible:
@@ -1435,7 +1437,13 @@ func _unlock_titles() -> void:
 	var gained: Array[String] = []
 	_save_together(func() -> void: gained.assign(_titles.unlock_new(player, clock.call())))
 	for id in gained:
-		Toast.show_on(self, tr("ui.title.new") % TitleTag.name_of(id), "reward")
+		Toast.show_on(self, tr("ui.title.new") % TitleTag.name_of(id), "reward", open_titles)
+
+
+## The profile with its title sheet open (the tap on a "new title" message).
+func open_titles() -> void:
+	show_profile()
+	_profile_screen.open_titles()
 
 
 ## The title of the profile list to wear; it goes out with the public profile.
