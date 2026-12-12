@@ -430,7 +430,6 @@ notes.inline_relics,"La fiche d'un monstre montre directement ses emplacements d
 notes.monster_islet,"Sur sa fiche, chaque monstre se tient sur un îlot de son élément. Touchez-le : il saute et pousse son cri."
 notes.picker_filter,"Au placement, filtrez les monstres à choisir par élément."
 notes.picker_round_filters,"Au choix d'un monstre, les filtres d'élément sont des boutons ronds. Un appui long donne leur nom."
-notes.picker_round_filters,"Au choix d'un monstre, les filtres d'élément sont des boutons ronds. Un appui long donne leur nom."
 notes.placement_cards,"Avant un combat, chaque monstre à choisir montre son dessin, son nom et son niveau."
 notes.placement_levels,"Avant un combat, les monstres de votre équipe affichent leur vrai niveau."
 notes.profile_titles,"Profil : touchez « Titre : … » pour voir tous les titres, celui que vous portez et l'objectif des autres."
