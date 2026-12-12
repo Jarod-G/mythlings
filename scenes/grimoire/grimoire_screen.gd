@@ -2,7 +2,8 @@ class_name GrimoireScreen
 extends Control
 ## The Grimoire (E7-3): every monster in a grid, grey silhouettes for those not owned, and a sheet
 ## on tap; the sheet of an owned monster holds its progression screen (E7-4, E10-23). The grid shows the
-## completion per region and element and filters by element and by state (E10-5).
+## completion per region and element and filters by element (E10-5). It opens on the captured
+## monsters; the "Tous" tab shows them all.
 
 ## The sheet asked for a chapter of the Book.
 signal book_requested(chapter: String)
@@ -13,6 +14,9 @@ signal sheet_shown(monster_id: String)
 
 
 const COLUMNS := 4
+## The two tabs; "" shows every monster.
+const TAB_OWNED := Grimoire.OWNED
+const TAB_ALL := ""
 ## Room for a name on three lines and the capture place of a met monster; four columns and the
 ## scroll bar fit between the screen margins.
 const CELL_SIZE := Vector2(84, 136)
@@ -41,7 +45,7 @@ var _regions := Label.new()
 ## Shows the completion per region.
 var _regions_button := Button.new()
 var _element_filter := FilterChips.new()
-var _status_filter := FilterChips.new()
+var _tabs := FilterChips.new()
 ## The elements offered, in filter order after "all".
 var _elements := PackedStringArray()
 ## Shown instead of the grid when the filters match nothing.
@@ -69,20 +73,19 @@ func _ready() -> void:
 	_count.add_sibling(_regions_button)
 	_regions_button.custom_minimum_size = Vector2(0, 48)
 	_regions_button.toggled.connect(func(on: bool) -> void: _regions.visible = on)
-	_regions.add_sibling(_status_filter)
+	_count.get_parent().add_child(_tabs)
+	_count.get_parent().move_child(_tabs, _count.get_index())
 	_regions.add_sibling(_element_filter)
-	for filter: FilterChips in [_element_filter, _status_filter]:
+	for filter: FilterChips in [_element_filter, _tabs]:
 		filter.chosen.connect(func(_id: String) -> void: _apply_filters())
+	_tabs.add_chip(TAB_OWNED, tr("ui.grimoire.tab.owned"))
+	_tabs.add_chip(TAB_ALL, tr("ui.team.filter_all"))
 	_element_filter.set_caption(tr("ui.grimoire.filter.element"))
-	_status_filter.set_caption(tr("ui.grimoire.filter.state"))
-	_status_filter.add_chip("", tr("ui.team.filter_all"))
-	for status in Grimoire.STATUSES:
-		_status_filter.add_chip(status, tr("ui.grimoire.filter.%s" % status))
 	_empty.size_flags_vertical = SIZE_EXPAND_FILL
 	_empty.hide()
 	_empty.action_requested.connect(func() -> void:
 		_element_filter.select("")
-		_status_filter.select("")
+		_tabs.select(TAB_ALL)
 		_apply_filters())
 	_grid.get_parent().add_sibling(_empty)
 	_sheet.cap_source = func() -> int: return cap_source.call()
@@ -198,11 +201,10 @@ func _step(step: int) -> void:
 		_show_sheet(_sequence[at])
 
 
-## Shows only the monsters of `element` ("" for all) in `status` (of `Grimoire.STATUSES`, "" for
-## all).
-func filter_by(element: String, status: String) -> void:
+## Shows only the monsters of `element` ("" for all) in `tab` (TAB_OWNED or TAB_ALL).
+func filter_by(element: String, tab: String) -> void:
 	_element_filter.select(element)
-	_status_filter.select(status)
+	_tabs.select(tab)
 	_apply_filters()
 
 
@@ -288,10 +290,12 @@ func get_count_text() -> String:
 
 func _apply_filters() -> void:
 	var element := _element_filter.get_selected()
-	var status := _status_filter.get_selected()
+	var all := _tabs.get_selected() == TAB_ALL
+	_regions_button.visible = all
+	_regions.visible = all and _regions_button.button_pressed
 	for id: String in _cells:
 		_cells[id].visible = element in ["", _catalog.get_def(id).element] \
-				and (status == "" or Grimoire.status(_state, id) == status)
+				and (all or _state.owns(id))
 	var none := not _cells.values().any(func(cell: Control) -> bool: return cell.visible)
 	_empty.visible = none
 	(_grid.get_parent() as Control).visible = not none
@@ -301,8 +305,8 @@ func get_element_chips() -> FilterChips:
 	return _element_filter
 
 
-func get_status_chips() -> FilterChips:
-	return _status_filter
+func get_tab_chips() -> FilterChips:
+	return _tabs
 
 
 func get_empty_state() -> EmptyState:
