@@ -184,7 +184,7 @@ func test_back_closes_the_sheet_then_returns_home() -> void:
 
 
 func test_it_leaves_with_the_tab() -> void:
-	_main.show_tab("team")
+	_main.show_tab("storyteller")
 	assert_false(_grimoire.visible)
 
 

@@ -71,7 +71,7 @@ func test_the_scene_pauses_off_screen_and_in_the_background() -> void:
 	var fps_on_home := Engine.max_fps
 	assert_true(_backdrop().is_running())
 	assert_eq(fps_on_home, HomeBackdrop.MAX_FPS)
-	_main.show_tab("team")
+	_main.show_tab("storyteller")
 	assert_false(_backdrop().is_running())
 	assert_ne(Engine.max_fps, HomeBackdrop.MAX_FPS)
 	_main.show_home()
