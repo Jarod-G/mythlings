@@ -1714,6 +1714,9 @@ func _open_storyteller() -> void:
 		_storyteller.offset_bottom = _soon.offset_bottom
 		_storyteller.clock = clock
 		_storyteller.team_requested.connect(show_tab.bind("team"))
+		# Mist Thread comes from the modes (Well, Echo, Titan), the rest from the campaign.
+		_storyteller.source_requested.connect(func(currency: String) -> void:
+			show_tab("events" if currency == "mist_thread" else "home"))
 	_storyteller.show_state(player)
 	_audio.attach_buttons(_storyteller)
 	_storyteller.show()
