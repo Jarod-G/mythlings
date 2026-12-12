@@ -66,8 +66,12 @@ func test_appearance_offers_the_unlocked_looks() -> void:
 	assert_false(_screen.is_sheet_open())
 
 
-func test_the_team_screen_is_one_tap_away() -> void:
+func test_the_team_editor_is_one_tap_away() -> void:
 	_screen.get_team_button().pressed.emit()
 	await wait_process_frames(2)
-	assert_true(_main.get_team_screen().visible)
+	assert_true(_main.get_placement().visible)
+	assert_true(_main.get_placement().save_mode)
 	assert_false(_screen.visible)
+	_main.get_placement().back_requested.emit()
+	await wait_process_frames(2)
+	assert_true(_screen.visible, "back where it came from")

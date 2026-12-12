@@ -55,13 +55,6 @@ func test_the_marks_clear_once_nothing_can_be_upgraded() -> void:
 	assert_false(_main.get_nav_bar().has_badge("grimoire"))
 
 
-func test_the_card_follows_the_rule_of_the_team_screen() -> void:
-	_main.show_home()
-	_main.show_tab("team")
-	assert_true(_main.get_team_screen().has_upgrade_badge("ember_fox"))
-
-
-## E10-62: the "!" goes down the chain to the button that does the action, and clears with it.
 func test_the_bang_follows_the_chain_down_to_the_awaken_button() -> void:
 	_grimoire.get_cell("ember_fox").pressed.emit()
 	await wait_process_frames(3)

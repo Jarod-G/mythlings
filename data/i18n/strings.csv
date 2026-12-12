@@ -472,6 +472,7 @@ notes.progression_lessons,"Le Conteur vous explique l'éveil et les reliques la 
 notes.leaderboard_lesson,"La première fois que vous ouvrez un classement, le Conteur vous explique à quoi il sert."
 notes.toasts,"Un petit message confirme quand votre nom est enregistré ou votre identifiant copié."
 notes.transitions,"La carte, les quêtes, les classements et le placement apparaissent en douceur, et un message confirme la récompense d'une quête."
+notes.team_editor,"L'onglet Équipe a disparu : le bouton Équipe de l'Accueil ouvre la mise en place, où vous enregistrez votre équipe sans combattre."
 notes.unique_relics,Les reliques uniques sont au Marché : six effets contre des éclats de Brume.
 notes.upgrade_badges,Un « ! » marque les monstres que vous pouvez améliorer.
 notes.upgrade_cards,"Niveau et Éveil ont chacun leur carte, avec ce que donne la prochaine étoile."
@@ -695,6 +696,7 @@ ui.expeditions.gold,{gold} +%d
 ui.expeditions.xp,+%d XP par monstre (%d au banc)
 ui.expeditions.cloth,{cloth} +%d
 ui.expeditions.collect,Récupérer
+ui.expeditions.team_note,Les monstres hors de l'équipe partent en expédition.
 ui.grimoire.count,%d / %d capturés
 ui.grimoire.level,Niveau %d
 ui.grimoire.awakening,Éveil %d/%d
@@ -736,6 +738,7 @@ ui.home.earn,Où en gagner
 ui.home.play,Jouer
 ui.home.settings,Réglages
 ui.home.close,Fermer
+ui.home.team,Équipe
 ui.home.letter,Nouveautés
 ui.home.next_level,Niv. %d · %s
 ui.home.quests,Quêtes
@@ -869,7 +872,8 @@ ui.placement.remove,Retirer
 ui.placement.replace,Remplacer
 ui.placement.tired,Épuisé
 ui.placement.confirm,Combattre
-ui.placement.exhausted,Monstre épuisé : remplacez-le dans l'onglet Équipe.
+ui.placement.save,Enregistrer
+ui.placement.exhausted,Monstre épuisé : remplacez-le avec « + ».
 ui.order.closest.detail,"Cible : l'ennemi le plus proche."
 ui.order.weakest.detail,"Cible : l'ennemi qui a le moins de PV."
 ui.order.back_row.detail,"Cible : la ligne arrière ennemie."
@@ -1067,7 +1071,7 @@ ui.tutorial.quests,"Les quêtes du jour rapportent de quoi progresser. Touchez c
 ui.tutorial.relic,"Une relique donne un bonus à votre monstre. Chaque monstre a deux emplacements, et vous choisissez la caractéristique à forger."
 ui.tutorial.replays,Revoir les tutoriels
 ui.tutorial.result,Vos gains ! Un monstre capturé rejoint votre Grimoire.
-ui.tutorial.team,"Ouvrez « Conteur », puis « Équipe », pour choisir qui combat."
+ui.tutorial.team,"Touchez « Équipe » pour choisir qui combat."
 ui.tutorial.team_elements,"Chaque élément bat un autre et plie devant un autre : les deux triangles sont dans le Livre du Conteur."
 ui.tutorial.team_lineages,"Réunis 2 ou 4 monstres d'une même lignée pour un bonus. Certains voisins de la grille partagent un lien secret."
 ui.tutorial.team_rows,"Devant, les monstres encaissent. Derrière, ils frappent de loin ou soignent. Les rôles se complètent."

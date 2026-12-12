@@ -27,6 +27,8 @@ const PICKER_LIST_HEIGHT := 330
 const TIRED_TINT := Color(1, 1, 1, 0.4)
 
 var board := PlacementBoard.new()
+## True when the screen only saves the main team (E16-11): no fight follows.
+var save_mode := false
 
 var _backdrop := FightBackdrop.new()
 ## Power and active synergies of the team on the grid, as chips at the top.
@@ -397,6 +399,12 @@ func auto() -> void:
 			CombatLogValidator.ROWS, CombatLogValidator.COLS)
 	board.arrange(arranged)
 	_refresh()
+
+
+## "Enregistrer" instead of "Combattre": the main team is edited outside any fight.
+func set_save_mode(on: bool) -> void:
+	save_mode = on
+	_confirm_button.text = tr("ui.placement.save" if on else "ui.placement.confirm")
 
 
 func confirm() -> void:
