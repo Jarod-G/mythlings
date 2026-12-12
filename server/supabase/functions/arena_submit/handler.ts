@@ -42,6 +42,8 @@ export function invalidField(body: unknown): string | null {
 		fight_id: typeof value.fight_id === "string" && UUID.test(value.fight_id),
 		won: typeof value.won === "boolean",
 		team: isPlayerTeam(value.team),
+		storyteller: value.storyteller === undefined || (typeof value.storyteller === "object" &&
+			value.storyteller !== null && !Array.isArray(value.storyteller)),
 		log_digest: typeof value.log_digest === "string" && /^[0-9a-f]{64}$/.test(value.log_digest),
 	};
 	return Object.keys(checks).find((field) => !checks[field]) ?? null;

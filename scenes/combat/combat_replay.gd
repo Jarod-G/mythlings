@@ -1,7 +1,7 @@
 class_name CombatReplay
 extends Control
 ## Replays a contract C1 combat log (E2-1): enemy grid on top, player grid at the bottom, speeds
-## x1 / x2 and "skip to result" for a fight already won (GDD §5), over the scenery of the place
+## x1 / x2 / x3 and "skip to result" for a fight already won (GDD §5), over the scenery of the place
 ## (E10-20), with the fight clock and the boss bar of the Echo and the Titan, and the effects of
 ## each hit (E10-20b). Display only: every value comes from the log through ReplayTimeline.
 
@@ -11,7 +11,7 @@ signal finished(end_event: Dictionary)
 signal pause_requested
 
 ## Playback speeds, GDD §5.
-const SPEEDS: Array[int] = [1, 2]
+const SPEEDS: Array[int] = [1, 2, 3]
 ## The places whose single enemy gets the boss bar.
 const BOSS_PLACES: Array[String] = ["echo", "titan"]
 ## A hit taking this share of the target's health shakes the screen.

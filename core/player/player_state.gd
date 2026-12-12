@@ -11,9 +11,13 @@ extends RefCounted
 signal changed
 
 ## Current version of the state shape. Bump it, with a migration, in a contract PR (C3 §4).
-const VERSION := 8
+const VERSION := 11
 
-const CURRENCIES: Array[String] = ["gold", "scales", "mist_shards", "awakening_shards", "souls"]
+const CURRENCIES: Array[String] = ["gold", "scales", "mist_shards", "awakening_shards", "souls",
+		"cloth", "mist_thread"]
+const GEAR_SLOTS: Array[String] = ["hat", "robe", "cape", "boots", "grimoire"]
+const GEAR_RARITIES: Array[String] = ["common", "rare", "epic", "legendary", "mythic"]
+const GEAR_PLUS_MAX := 10
 const ELEMENTS: Array[String] = ["flame", "tide", "sylve", "rock", "storm", "frost", "light", "mist"]
 ## Contract ranges (GDD §6), not balance values.
 const LEVEL_MIN := 1
@@ -35,6 +39,7 @@ const ULTIMATE_ORDERS: Array[String] = ["asap", "boss_below_50", "ally_below_30"
 var _data: Dictionary
 var _batching := false
 var _batch_changed := false
+static var _gear_rules: StorytellerGear
 
 
 func _init(data: Dictionary) -> void:
@@ -53,7 +58,8 @@ static func new_game(now: int) -> PlayerState:
 		"version": VERSION,
 		"created_at": now,
 		"updated_at": now,
-		"storyteller": {"rank": 1, "xp": 0},
+		"storyteller": {"rank": 1, "xp": 0, "appearance": StorytellerGear.BASE_LOOK,
+				"equipped": _new_equipped()},
 		"currencies": currencies,
 		"fragments": {},
 		"monsters": {},
@@ -70,6 +76,11 @@ static func new_game(now: int) -> PlayerState:
 		"legends": _new_legends(),
 		"profile_snapshot": _new_snapshot(),
 		"shop": _new_shop(),
+		"uniques": [],
+		"titles": _new_titles(),
+		"gear": [],
+		"gear_collection": [],
+		"arena_defense": [],
 	})
 
 
@@ -189,6 +200,13 @@ static func validate(data: Dictionary) -> PackedStringArray:
 	var shop: Dictionary = _section(errors, data, "shop", TYPE_DICTIONARY)
 	if data.get("shop") is Dictionary:
 		_check_shop(errors, shop)
+	_check_uniques(errors, data)
+	_check_titles(errors, data)
+	_check_gear(errors, data)
+	var defense_errors := PackedStringArray()
+	_check_team(defense_errors, _section(errors, data, "arena_defense", TYPE_ARRAY), monsters)
+	for error in defense_errors:
+		errors.append("arena_defense: " + error)
 	var snapshot: Dictionary = _section(errors, data, "profile_snapshot", TYPE_DICTIONARY)
 	if data.get("profile_snapshot") is Dictionary:
 		_check_snapshot(errors, snapshot)
@@ -314,6 +332,41 @@ func get_shop_bought(week: String) -> Dictionary:
 	return _data["shop"]["bought"].duplicate() if _data["shop"]["week"] == week else {}
 
 
+## Copy of the owned unique relic ids (E13-8).
+func get_uniques() -> Array:
+	return _data["uniques"].duplicate()
+
+
+## Version 10: {owned (title ids), worn (an owned id, or "")}.
+func get_titles() -> Dictionary:
+	return _data["titles"].duplicate(true)
+
+
+func owns_title(id: String) -> bool:
+	return id in _data["titles"]["owned"]
+
+
+## Adds a title to the owned ones. False, with no change, for an invalid or owned id.
+func add_title(id: String, now: int) -> bool:
+	var errors: PackedStringArray = []
+	_check_id(errors, "title", id)
+	if not errors.is_empty() or owns_title(id):
+		return false
+	_data["titles"]["owned"].append(id)
+	_commit(now)
+	return true
+
+
+## Wears the owned title `id`, or none with "". False, with no change, for a title not owned.
+func wear_title(id: String, now: int) -> bool:
+	if id != "" and not owns_title(id):
+		return false
+	if _data["titles"]["worn"] != id:
+		_data["titles"]["worn"] = id
+		_commit(now)
+	return true
+
+
 ## Copy of the legend fatigue (E6-8): {fatigue_week, exhausted (monster ids), first_top_100_week}.
 func get_legends() -> Dictionary:
 	return _data["legends"].duplicate(true)
@@ -329,7 +382,117 @@ func to_dict() -> Dictionary:
 	return _data.duplicate(true)
 
 
+## Copy of the worn items: slot -> item key ("model:rarity:plus") or null.
+func get_equipped() -> Dictionary:
+	return _data["storyteller"]["equipped"].duplicate()
+
+
+func get_appearance() -> String:
+	return _data["storyteller"]["appearance"]
+
+
+## Copy of the gear stacks: {model, rarity, plus, count}.
+func get_gear() -> Array:
+	return _data["gear"].duplicate(true)
+
+
+func get_gear_count(model: String, rarity: String, plus: int) -> int:
+	var at := _gear_index(model, rarity, plus)
+	return 0 if at < 0 else _data["gear"][at]["count"]
+
+
+## The count of the stack without the worn unit.
+func get_gear_available(model: String, rarity: String, plus: int) -> int:
+	var worn: bool = gear_key(model, rarity, plus) in _data["storyteller"]["equipped"].values()
+	return maxi(get_gear_count(model, rarity, plus) - int(worn), 0)
+
+
+func get_gear_collection() -> Array:
+	return _data["gear_collection"].duplicate()
+
+
+func get_arena_defense() -> Array:
+	return _data["arena_defense"].duplicate(true)
+
+
+## What the worn gear gives the fight team (C1 v6), {} when nothing is worn. `rules` defaults to
+## the data of the game.
+func get_storyteller_bonus(rules: StorytellerGear = null) -> Dictionary:
+	if rules == null:
+		if _gear_rules == null:
+			_gear_rules = StorytellerGear.load_from(DataLoader.new())
+		rules = _gear_rules
+	return rules.bonus(get_equipped())
+
+
+static func gear_key(model: String, rarity: String, plus: int) -> String:
+	return "%s:%s:%d" % [model, rarity, plus]
+
+
 # --- mutations ---------------------------------------------------------------
+
+## Adds `delta` items to a stack (StorytellerGear decides when). False, with no change, when nothing
+## changes or the stack would hold less than the worn unit.
+func change_gear(model: String, rarity: String, plus: int, delta: int, now: int) -> bool:
+	if not _is_snake_case(model) or not rarity in GEAR_RARITIES or plus < 0 or plus > GEAR_PLUS_MAX:
+		return false
+	var count := get_gear_count(model, rarity, plus) + delta
+	var worn := get_gear_count(model, rarity, plus) - get_gear_available(model, rarity, plus)
+	if delta == 0 or count < worn:
+		return false
+	var at := _gear_index(model, rarity, plus)
+	if at < 0:
+		_data["gear"].append({"model": model, "rarity": rarity, "plus": plus, "count": count})
+	elif count == 0:
+		_data["gear"].remove_at(at)
+	else:
+		_data["gear"][at]["count"] = count
+	_commit(now)
+	return true
+
+
+## Wears `key` in `slot`, or nothing with "". StorytellerGear checks that the model fits the slot.
+func set_equipped(slot: String, key: String, now: int) -> bool:
+	if not slot in GEAR_SLOTS:
+		return false
+	if key != "":
+		var parts := key.split(":")
+		if parts.size() != 3 or get_gear_count(parts[0], parts[1], int(parts[2])) == 0:
+			return false
+	_data["storyteller"]["equipped"][slot] = key
+	if key == "":
+		_data["storyteller"]["equipped"][slot] = null
+	_commit(now)
+	return true
+
+
+## False when the "model:rarity" pair was already made once.
+func record_gear_collection(pair: String, now: int) -> bool:
+	if pair in _data["gear_collection"]:
+		return false
+	_data["gear_collection"].append(pair)
+	_commit(now)
+	return true
+
+
+func set_appearance(look: String, now: int) -> bool:
+	if not _is_snake_case(look):
+		return false
+	_data["storyteller"]["appearance"] = look
+	_commit(now)
+	return true
+
+
+## Like set_team, for the Arena defense.
+func set_arena_defense(team: Array, now: int) -> PackedStringArray:
+	var candidate: Array = _normalize(team.duplicate(true))
+	var errors: PackedStringArray = []
+	_check_team(errors, candidate, _data["monsters"])
+	if errors.is_empty():
+		_data["arena_defense"] = candidate
+		_commit(now)
+	return errors
+
 
 ## Replaces the saved team (placement screen). Returns the violations; the team is only changed
 ## when the list is empty.
@@ -497,6 +660,8 @@ func upgrade_relic(monster_id: String, slot: int, upgrades: Upgrades, now: int) 
 	var relic: Variant = _data["monsters"][monster_id]["relics"][slot]
 	if relic == null:
 		return PackedStringArray(["slot %d is empty" % slot])
+	if relic.has("unique"):
+		return PackedStringArray(["a unique relic has no level"])
 	if relic["plus"] >= RELIC_PLUS_MAX:
 		return PackedStringArray(["already at +%d" % RELIC_PLUS_MAX])
 	var upgraded := {"stat": relic["stat"], "plus": relic["plus"] + 1}
@@ -515,6 +680,8 @@ func reforge_relic(monster_id: String, slot: int, stat: String, upgrades: Upgrad
 	var relic: Variant = _data["monsters"][monster_id]["relics"][slot]
 	if relic == null:
 		return PackedStringArray(["slot %d is empty" % slot])
+	if relic.has("unique"):
+		return PackedStringArray(["a unique relic cannot be reforged"])
 	if relic["stat"] == stat:
 		return PackedStringArray(["the relic already raises %s" % stat])
 	var reforged := {"stat": stat, "plus": relic["plus"]}
@@ -609,12 +776,14 @@ func batch(changes: Callable) -> void:
 
 ## Records the win of the next Well floor (E5-3) and credits its reward, in one change. False, with
 ## no change, when `floor_number` is not the next one or a reward is negative.
-func clear_well_floor(floor_number: int, gold: int, mist_shards: int, now: int) -> bool:
-	if floor_number != get_well_floor() + 1 or gold < 0 or mist_shards < 0:
+func clear_well_floor(floor_number: int, gold: int, mist_shards: int, now: int,
+		mist_thread := 0) -> bool:
+	if floor_number != get_well_floor() + 1 or gold < 0 or mist_shards < 0 or mist_thread < 0:
 		return false
 	_data["well"]["floor"] = floor_number
 	_data["currencies"]["gold"] += gold
 	_data["currencies"]["mist_shards"] += mist_shards
+	_data["currencies"]["mist_thread"] += mist_thread
 	_commit(now)
 	return true
 
@@ -640,13 +809,15 @@ func grant_starter_team(team: Array, now: int) -> bool:
 ## Counts one Daily Echo attempt on the game day `day`, keeps the best score and credits the
 ## essences, in one change (E6-6; the daily limit belongs to `Echo`). False, with no change, for an
 ## invalid day or element or a negative value.
-func record_echo_attempt(day: String, score: int, element: String, essences: int, now: int) -> bool:
-	if not is_day(day) or not element in ELEMENTS or score < 0 or essences < 0:
+func record_echo_attempt(day: String, score: int, element: String, essences: int, now: int,
+		mist_thread := 0) -> bool:
+	if not is_day(day) or not element in ELEMENTS or score < 0 or essences < 0 or mist_thread < 0:
 		return false
 	var used := get_echo(day)
 	_data["echo"] = {"day": day, "attempts": used["attempts"] + 1,
 			"best": maxi(used["best"], score)}
 	_data["currencies"]["essences"][element] += essences
+	_data["currencies"]["mist_thread"] += mist_thread
 	_commit(now)
 	return true
 
@@ -680,14 +851,15 @@ func add_quest_progress(quest_id: String, amount: int, goal: int, now: int) -> b
 ## Marks a finished quest claimed and pays it (scales, awakening shards, Storyteller XP). False,
 ## with no change, when it is not drawn, not finished, already claimed or a reward is negative.
 func claim_quest(quest_id: String, goal: int, scales: int, shards: int, xp: int,
-		leveling: Leveling, now: int) -> bool:
+		leveling: Leveling, now: int, cloth := 0) -> bool:
 	var quest := _quest(quest_id)
 	if quest.is_empty() or quest["claimed"] or quest["progress"] < goal \
-			or scales < 0 or shards < 0 or xp < 0:
+			or scales < 0 or shards < 0 or xp < 0 or cloth < 0:
 		return false
 	quest["claimed"] = true
 	_data["currencies"]["scales"] += scales
 	_data["currencies"]["awakening_shards"] += shards
+	_data["currencies"]["cloth"] += cloth
 	_gain_storyteller_xp(xp, leveling)
 	_commit(now)
 	return true
@@ -729,15 +901,18 @@ func claim_titan_tiers(tier: int, scales: int, shards: int, now: int, balanced :
 
 ## Pays the rank reward of the finished ISO week `week` (E6-7). False, with no change, unless the
 ## week is later than the last one paid and the rewards are not negative.
-func claim_titan_rank(week: String, scales: int, shards: int, now: int, balanced := false) -> bool:
+func claim_titan_rank(week: String, scales: int, shards: int, now: int, balanced := false,
+		mist_thread := 0) -> bool:
 	var errors: PackedStringArray = []
 	_check_week(errors, "week", week)
 	var titan: Dictionary = _data["titan_balanced" if balanced else "titan"]
-	if not errors.is_empty() or week <= titan["ranked_week"] or scales < 0 or shards < 0:
+	if not errors.is_empty() or week <= titan["ranked_week"] or scales < 0 or shards < 0 \
+			or mist_thread < 0:
 		return false
 	titan["ranked_week"] = week
 	_data["currencies"]["scales"] += scales
 	_data["currencies"]["mist_shards"] += shards
+	_data["currencies"]["mist_thread"] += mist_thread
 	_commit(now)
 	return true
 
@@ -786,6 +961,60 @@ func record_shop_purchase(week: String, item_id: String, amount: int, now: int) 
 	shop["bought"][item_id] = shop["bought"].get(item_id, 0) + amount
 	_commit(now)
 	return true
+
+
+## Adds a unique relic to the owned ones. False, with no change, for an invalid or owned id. The
+## price is paid by the caller in the same `batch` (UniqueRelics).
+func add_unique(id: String, now: int) -> bool:
+	var errors: PackedStringArray = []
+	_check_id(errors, "unique", id)
+	if not errors.is_empty() or id in _data["uniques"]:
+		return false
+	_data["uniques"].append(id)
+	_commit(now)
+	return true
+
+
+## Wears the owned unique relic `id` in `slot`: it leaves any other monster, and a forged relic in
+## the slot is given back as the gold of its forge and levels. Returns the reasons it was refused.
+func equip_unique(monster_id: String, slot: int, id: String, upgrades: Upgrades,
+		now: int) -> PackedStringArray:
+	var errors := _check_slot(monster_id, slot)
+	if not errors.is_empty():
+		return errors
+	if not id in _data["uniques"]:
+		return PackedStringArray(["unique relic \"%s\" is not owned" % id])
+	var relics: Array = _data["monsters"][monster_id]["relics"]
+	for other in RELIC_SLOTS:
+		if other != slot and relics[other] != null and relics[other].has("unique"):
+			return PackedStringArray(["a monster wears one unique relic"])
+	if relics[slot] != null and relics[slot].get("unique") == id:
+		return PackedStringArray(["\"%s\" is already worn there" % id])
+	for owned: Dictionary in _data["monsters"].values():
+		for i in RELIC_SLOTS:
+			if owned["relics"][i] != null and owned["relics"][i].get("unique") == id:
+				owned["relics"][i] = null
+	if relics[slot] != null and relics[slot].has("stat"):
+		var gold := upgrades.forge_gold()
+		for plus in relics[slot]["plus"]:
+			gold += upgrades.upgrade_gold(plus)
+		_data["currencies"]["gold"] += gold
+	relics[slot] = {"unique": id}
+	_commit(now)
+	return PackedStringArray()
+
+
+## Empties a slot that holds a unique relic; it stays owned.
+func unequip_unique(monster_id: String, slot: int, now: int) -> PackedStringArray:
+	var errors := _check_slot(monster_id, slot)
+	if not errors.is_empty():
+		return errors
+	var relic: Variant = _data["monsters"][monster_id]["relics"][slot]
+	if relic == null or not relic.has("unique"):
+		return PackedStringArray(["slot %d holds no unique relic" % slot])
+	_data["monsters"][monster_id]["relics"][slot] = null
+	_commit(now)
+	return PackedStringArray()
 
 
 ## Replaces the profile snapshot: up to 5 owned monsters, each once, and their team power. When it
@@ -914,10 +1143,79 @@ static func _migrate_step(data: Dictionary) -> Dictionary:
 		7:
 			data["shop"] = _new_shop()
 			data["version"] = 8
+		8:
+			data["uniques"] = []
+			data["version"] = 9
+		9:
+			data["titles"] = _new_titles()
+			data["version"] = 10
+		10:
+			# A damaged section is left for validate() to refuse.
+			if data.get("storyteller") is Dictionary:
+				data["storyteller"].merge(
+						{"appearance": StorytellerGear.BASE_LOOK, "equipped": _new_equipped()})
+			if data.get("currencies") is Dictionary:
+				data["currencies"].merge({"cloth": 0, "mist_thread": 0})
+			data["gear"] = []
+			data["gear_collection"] = []
+			var team: Variant = data.get("team")
+			data["arena_defense"] = team.duplicate(true) if team is Array else []
+			data["version"] = 11
 		_:
 			push_error("PlayerState: no migration from version %d" % data["version"])
 			data["version"] = VERSION
 	return data
+
+
+static func _new_equipped() -> Dictionary:
+	var equipped := {}
+	for slot in GEAR_SLOTS:
+		equipped[slot] = null
+	return equipped
+
+
+func _gear_index(model: String, rarity: String, plus: int) -> int:
+	var stacks: Array = _data["gear"]
+	for i in stacks.size():
+		if stacks[i]["model"] == model and stacks[i]["rarity"] == rarity and stacks[i]["plus"] == plus:
+			return i
+	return -1
+
+
+static func _check_gear(errors: PackedStringArray, data: Dictionary) -> void:
+	var keys := {}
+	for stack: Variant in _section(errors, data, "gear", TYPE_ARRAY):
+		if not stack is Dictionary:
+			errors.append("gear: a stack must be an object")
+			continue
+		_check_id(errors, "gear.model", stack.get("model"))
+		if not stack.get("rarity") in GEAR_RARITIES:
+			errors.append("gear: unknown rarity")
+		_check_range(errors, "gear.plus", stack.get("plus"), 0, GEAR_PLUS_MAX)
+		_check_range(errors, "gear.count", stack.get("count"), 1, -1)
+		var key := "%s:%s:%s" % [stack.get("model"), stack.get("rarity"), stack.get("plus")]
+		if keys.has(key):
+			errors.append("gear: stack \"%s\" twice" % key)
+		keys[key] = true
+	var seen := {}
+	for pair: Variant in _section(errors, data, "gear_collection", TYPE_ARRAY):
+		if not pair is String or pair.get_slice_count(":") != 2 \
+				or not pair.get_slice(":", 1) in GEAR_RARITIES or seen.has(pair):
+			errors.append("gear_collection: bad or repeated \"%s\"" % str(pair))
+		seen[pair] = true
+	var storyteller: Variant = data.get("storyteller")
+	if not storyteller is Dictionary:
+		return
+	_check_id(errors, "storyteller.appearance", storyteller.get("appearance"))
+	var equipped: Variant = storyteller.get("equipped")
+	if not equipped is Dictionary:
+		errors.append("storyteller.equipped must be an object")
+		return
+	_check_keys(errors, "storyteller.equipped", equipped, GEAR_SLOTS)
+	for slot: String in GEAR_SLOTS:
+		var worn: Variant = equipped.get(slot)
+		if worn != null and not keys.has(worn):
+			errors.append("storyteller.equipped.%s: item not in the inventory" % slot)
 
 
 static func _normalize(value: Variant) -> Variant:
@@ -961,6 +1259,10 @@ static func _check_monster(errors: PackedStringArray, where: String, monster: Va
 			if not relic is Dictionary:
 				errors.append("%s.relics[%d] must be null or an object" % [where, i])
 				continue
+			if relic.has("unique"):
+				_check_keys(errors, "%s.relics[%d]" % [where, i], relic, ["unique"])
+				_check_id(errors, "%s.relics[%d].unique" % [where, i], relic["unique"])
+				continue
 			_check_id(errors, "%s.relics[%d].stat" % [where, i], relic.get("stat"))
 			_check_range(errors, "%s.relics[%d].plus" % [where, i], relic.get("plus"), 0, RELIC_PLUS_MAX)
 	var talents: Variant = monster.get("talents")
@@ -970,6 +1272,34 @@ static func _check_monster(errors: PackedStringArray, where: String, monster: Va
 		for i in TALENT_TIERS:
 			if talents[i] != null:
 				_check_id(errors, "%s.talents[%d]" % [where, i], talents[i])
+
+
+## Owned uniques are ids, each once; each is worn once at most, only if owned, one per monster.
+static func _check_uniques(errors: PackedStringArray, data: Dictionary) -> void:
+	var owned: Array = _section(errors, data, "uniques", TYPE_ARRAY)
+	var seen := {}
+	for id: Variant in owned:
+		_check_id(errors, "uniques", id)
+		if seen.has(id):
+			errors.append("uniques: \"%s\" twice" % str(id))
+		seen[id] = true
+	var worn := {}
+	var monsters: Variant = data.get("monsters")
+	if not monsters is Dictionary:
+		return
+	for monster: Variant in monsters.values():
+		if not monster is Dictionary or not monster.get("relics") is Array:
+			continue
+		var on_this := 0
+		for relic: Variant in monster["relics"]:
+			if not relic is Dictionary or not relic.has("unique"):
+				continue
+			on_this += 1
+			if not seen.has(relic["unique"]) or worn.has(relic["unique"]):
+				errors.append("relics: unique \"%s\" is not owned or worn twice" % str(relic["unique"]))
+			worn[relic["unique"]] = true
+		if on_this > 1:
+			errors.append("relics: a monster wears one unique relic")
 
 
 static func _check_team(errors: PackedStringArray, team: Array, monsters: Dictionary) -> void:
@@ -1038,6 +1368,31 @@ static func _check_week(errors: PackedStringArray, where: String, value: Variant
 	if not value is String or value.length() != 8 or value.substr(4, 2) != "-W" \
 			or not value.substr(0, 4).is_valid_int() or not value.substr(6, 2).is_valid_int():
 		errors.append("%s must be YYYY-Www" % where)
+
+
+static func _new_titles() -> Dictionary:
+	return {"owned": [], "worn": ""}
+
+
+## Owned titles are ids, each once; the worn one is owned, or "".
+static func _check_titles(errors: PackedStringArray, data: Dictionary) -> void:
+	var titles: Dictionary = _section(errors, data, "titles", TYPE_DICTIONARY)
+	if titles.is_empty():
+		return
+	_check_keys(errors, "titles", titles, ["owned", "worn"])
+	var owned: Variant = titles.get("owned")
+	if not owned is Array:
+		errors.append("titles.owned must be an array")
+		return
+	var seen := {}
+	for id: Variant in owned:
+		_check_id(errors, "titles.owned", id)
+		if seen.has(id):
+			errors.append("titles.owned: \"%s\" twice" % str(id))
+		seen[id] = true
+	var worn: Variant = titles.get("worn")
+	if not worn is String or (worn != "" and not seen.has(worn)):
+		errors.append("titles.worn must be \"\" or an owned title")
 
 
 static func _new_legends() -> Dictionary:

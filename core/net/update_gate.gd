@@ -12,6 +12,9 @@ const PCK := "pck"
 const APK := "apk"
 ## The answer cannot be used: same as no answer.
 const UNKNOWN := "unknown"
+## Verdicts without an answer: play on the last confirmation, or not at all.
+const OFFLINE := "offline"
+const BLOCKED := "blocked"
 
 ## How long a confirmed build may be played without asking again.
 const OFFLINE_SECONDS := 24 * 3600
@@ -34,6 +37,19 @@ static func decide(build: Dictionary, remote: Dictionary) -> String:
 			and _is_sha256(str(remote.get("pck_sha256", ""))):
 		return PCK
 	return APK if str(remote.get("apk_url", "")).begins_with(_SECURE) else UNKNOWN
+
+
+## What to do at `now` with the published `remote` ({} without an answer) and the stored `record`
+## of the last confirmation: {action: LATEST, PCK, APK, OFFLINE or BLOCKED, record: to store}.
+static func verdict(build: Dictionary, remote: Dictionary, record: Dictionary,
+		now: int) -> Dictionary:
+	var code := int(build.get("code", 0))
+	var decision := UNKNOWN if remote.is_empty() else decide(build, remote)
+	if decision == UNKNOWN:
+		return {"action": OFFLINE if offline_allowed(record, code, now) else BLOCKED,
+				"record": seen(record, now)}
+	# A newer build exists: this one is no longer to be played without an answer.
+	return {"action": decision, "record": confirmed(code, now) if decision == LATEST else {}}
 
 
 ## True when the file at `path` has the SHA-256 `expected` (hex, either case).

@@ -58,6 +58,8 @@ const HELP_MARGIN := 8.0
 const BOSS_SCENE := preload("res://scenes/boss/boss_screen.tscn")
 ## How often the AFK chest of Home counts the gains again.
 const CHEST_SECONDS := 20.0
+## How often a pending cloud upload is tried.
+const CLOUD_SYNC_SECONDS := 10.0
 
 ## Leaves the game, swappable in tests.
 var quit_app: Callable = func() -> void: get_tree().quit()
@@ -70,10 +72,22 @@ var save: GameSave
 var account: PlayerAccount
 ## The look for a newer test build. Built in a CI test build; set it in tests.
 var update_check: UpdateCheck
+## The backup of the save on the server, null when the game stays offline; set it in tests.
+var cloud: CloudSave
+## Restarts the game on the save file, swappable in tests.
+var reload_game: Callable = func() -> void: get_tree().reload_current_scene()
+var _cloud_popup: CloudPopup
+## The email and password of the account (E14-11); null offline. Set it in tests.
+var link: AccountLink
+var _account_popup: AccountPopup
+## The prompt was closed without a choice: not again before the next resume.
+var _cloud_dismissed := false
 ## The upload queue of ranked scores, null when the game stays offline; set it in tests.
 var scores: ScoreService
 ## What the server decides (time, level cap), null when the game stays offline; set it in tests.
 var server: ServerState
+## The public profiles of the leaderboards, null when the game stays offline; set it in tests.
+var public_profiles: PublicProfiles
 ## The player's leaderboard name, null in tests that do not set it.
 var profile: PlayerProfile
 ## The first-launch guide, null in tests that do not set it.
@@ -95,6 +109,13 @@ var open_url: Callable = func(url: String) -> void: OS.shell_open(url)
 ## Runs the requests of `core/net/`, made on first use.
 var _transport: HttpTransport
 var _checking_update := false
+## Swappable in tests: the phone's clock for the offline grace, and the restart after a pack.
+var unix_time: Callable = func() -> int: return int(Time.get_unix_time_from_system())
+var restart_app: Callable = func() -> void:
+	OS.set_restart_on_exit(true)
+	get_tree().quit()
+## "Hors ligne", while the game is played without having asked for the latest version.
+var _offline_banner := Label.new()
 ## Current Unix time in seconds, swappable in tests. The server time when there is a `server`.
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
 var _placement: PlacementScreen
@@ -113,6 +134,7 @@ var _auto := AutoFarm.new()
 var _auto_wanted := false
 var _auto_restarting := false
 var _summary: ProfileSummary
+var _titles: Titles
 ## The monsters owned at the last visit of the Grimoire (or at launch): a new one gets a dot.
 var _seen_monsters := PackedStringArray()
 var _catalog: MonsterCatalog
@@ -132,6 +154,7 @@ var _boss: BossScreen
 var _events: EventsScreen
 var _market: MarketScreen
 var _catch_up: CatchUpScreen
+var _unique_shop: UniqueShopScreen
 ## The tab or boss screen shown last, to fade in a new one only.
 var _page := ""
 ## Null until needed, and without a server.
@@ -186,6 +209,9 @@ func _ready() -> void:
 	add_child(safe_area)
 	_save_warning.text = tr("ui.save.failed")
 	%UpdateLabel.text = tr("ui.save.newer_version")
+	%UpdatePopup.download_requested.connect(func(url: String) -> void: open_url.call(url))
+	%UpdatePopup.retry_requested.connect(_check_update)
+	%UpdatePopup.restart_requested.connect(func() -> void: restart_app.call())
 	# Neither given a state nor a save file: the player's own game, which may go online.
 	if account == null and player == null and save == null:
 		_go_online()
@@ -210,6 +236,8 @@ func _ready() -> void:
 		_hide_tabs()
 		_update_needed.show()
 		PackStore.new().confirm()
+		# The update is what gets this player out of there.
+		_start_gate()
 		return
 	var loader := DataLoader.new()
 	_expeditions = Expeditions.load_from(loader)
@@ -225,6 +253,7 @@ func _ready() -> void:
 	_notes = PatchNotes.load_from(loader)
 	_insight = TeamInsight.load_from(loader)
 	_summary = ProfileSummary.load_from(loader)
+	_titles = Titles.load_from(loader)
 	_seen_monsters = player.get_monster_ids()
 	_dialogue = DIALOGUE_SCENE.instantiate()
 	add_child(_dialogue)
@@ -245,9 +274,10 @@ func _ready() -> void:
 	_build_help()
 	_expedition_popup.collect_requested.connect(collect_expeditions)
 	_audio.attach_buttons(self)
-	%UpdatePopup.download_requested.connect(func(url: String) -> void: open_url.call(url))
 	_start_scores()
 	_start_profile()
+	_start_cloud()
+	_start_account()
 	_home.collect_requested.connect(_on_chest_tapped)
 	var chest_timer := Timer.new()
 	chest_timer.wait_time = CHEST_SECONDS
@@ -263,8 +293,10 @@ func _ready() -> void:
 	_sign_in()
 	_send_name()
 	_send_rank()
-	_check_update()
+	_publish_profile()
+	_sync_cloud()
 	_started = true
+	_start_gate()
 	# The game is up: a downloaded content pack that was loaded is good (E9-30).
 	PackStore.new().confirm()
 	_offer_letter()
@@ -279,6 +311,8 @@ func _notification(what: int) -> void:
 		go_back()
 	elif what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT]:
 		_stop_auto()
+		if what == NOTIFICATION_APPLICATION_PAUSED and cloud:
+			cloud.sync(true)
 	elif what == NOTIFICATION_APPLICATION_RESUMED and is_node_ready() and player:
 		_start_day()
 		_dress_home()
@@ -286,7 +320,12 @@ func _notification(what: int) -> void:
 		_sign_in()
 		_send_name()
 		_send_rank()
+		_publish_profile()
 		_check_update()
+		if cloud:
+			_cloud_dismissed = false
+			cloud.recheck()
+			_sync_cloud()
 
 
 ## A swipe on a tab screen goes to the next or previous tab (E10-39).
@@ -307,7 +346,7 @@ func _input(event: InputEvent) -> void:
 ## True when a press at `at` may start a swipe: on a tab screen of the bar, nothing over it, and not
 ## on a control that already moves sideways.
 func _can_swipe(at: Vector2) -> bool:
-	if player == null or not _started or not _page in NavBar.TABS or _fight != null 			or _dialogue.visible or _expedition_popup.visible or %UpdatePopup.visible 			or (_name_popup and _name_popup.visible) or InfoTooltip.is_open() 			or (_profile_screen and _profile_screen.visible) or (_book and _book.visible) 			or (_letter and _letter.visible) or (_team and _team.visible and _team.get_panel().visible) 			or (_grimoire and _grimoire.visible and _grimoire.is_sheet_open()) 			or _home.is_settings_open() or at.y >= _nav.get_global_rect().position.y:
+	if player == null or not _started or not _page in NavBar.TABS or _fight != null 			or _dialogue.visible or _expedition_popup.visible or %UpdatePopup.visible 			or (_name_popup and _name_popup.visible) or InfoTooltip.is_open() 			or (_profile_screen and _profile_screen.visible) or (_book and _book.visible) 			or (_letter and _letter.visible) or _is_cloud_prompt_shown() or _is_account_popup_shown() or (_team and _team.visible and _team.get_panel().visible) 			or (_grimoire and _grimoire.visible and _grimoire.is_sheet_open()) 			or _home.is_settings_open() or at.y >= _nav.get_global_rect().position.y:
 		return false
 	var node: Node = get_viewport().gui_get_hovered_control()
 	while node and node != self:
@@ -349,7 +388,7 @@ func show_tab(tab: String) -> void:
 	var changed := tab != _page
 	_page = tab
 	var nav_tab := "events" if tab in [WELL_TARGET, BossScreen.ECHO, BossScreen.TITAN] else tab
-	if tab == "catch_up":
+	if tab in ["catch_up", "unique_relics"]:
 		nav_tab = "shop"
 	_close_fight()
 	if _placement:
@@ -378,6 +417,10 @@ func show_tab(tab: String) -> void:
 		_open_catch_up()
 	elif _catch_up:
 		_catch_up.hide()
+	if tab == "unique_relics":
+		_open_unique_shop()
+	elif _unique_shop:
+		_unique_shop.hide()
 	if tab == "shop":
 		_open_market()
 	elif _market:
@@ -399,10 +442,11 @@ func show_tab(tab: String) -> void:
 	_refresh_badges()
 	if changed and not Motion.is_reduced():
 		_fade_in({"home": _home, "team": _team, "grimoire": _grimoire, "well": _well,
-				"events": _events, "shop": _market, "catch_up": _catch_up, "echo": _boss,
+				"events": _events, "shop": _market, "catch_up": _catch_up, "unique_relics": _unique_shop, "echo": _boss,
 				"titan": _boss}[tab])
-	_show_update()
 	if tab == "home":
+		_offer_cloud()
+		_offer_account_reminder()
 		_offer_name()
 		_offer_letter()
 	_audio.play_music(&"menu")
@@ -468,8 +512,11 @@ func show_leaderboard(mode: String, from: String) -> void:
 		_leaderboard.offset_bottom = _soon.offset_bottom
 		_leaderboard.clock = clock
 		_leaderboard.service = scores
+		_leaderboard.profiles = public_profiles
+		_leaderboard.edit_requested.connect(show_profile)
 		_leaderboard.back_requested.connect(func() -> void: show_tab(_leaderboard_tab))
 		_fade_when_shown(_leaderboard)
+	_publish_profile()
 	_leaderboard.show()
 	_leaderboard.show_mode(mode)
 	_audio.attach_buttons(_leaderboard)
@@ -603,20 +650,30 @@ func collect_expeditions() -> void:
 
 ## One screen up: what Android back does. On the expedition panel it collects, like its button.
 func go_back() -> void:
-	if _intro and _intro.is_playing():
+	if %UpdatePopup.visible:
+		# Nothing to go back to under the update screen.
+		quit_app.call()
+	elif _intro and _intro.is_playing():
 		_intro.skip()
 	elif player == null:
 		quit_app.call()
-	elif %UpdatePopup.visible:
-		%UpdatePopup.dismiss()
+	elif _is_cloud_prompt_shown():
+		_cloud_dismissed = true
+		_cloud_popup.hide()
 	elif InfoTooltip.close_open():
 		pass
+	elif _is_account_popup_shown():
+		_account_popup.close()
 	elif _book and _book.visible and not _dialogue.visible:
 		_book.go_back()
 	elif _name_popup and _name_popup.visible and not _dialogue.visible:
 		_name_popup.close()
 	elif _letter and _letter.visible:
 		_letter.go_back()
+	elif _leaderboard and _leaderboard.visible and _leaderboard.get_player_popup().visible:
+		_leaderboard.get_player_popup().hide()
+	elif _profile_screen and _profile_screen.is_title_list_open():
+		_profile_screen.close_titles()
 	elif _profile_screen and _profile_screen.visible:
 		_profile_screen.hide()
 	elif _dialogue.visible:
@@ -647,6 +704,10 @@ func go_back() -> void:
 	elif _catch_up and _catch_up.visible and _catch_up.get_popup().visible:
 		_catch_up.get_popup().close()
 	elif _catch_up and _catch_up.visible:
+		show_tab("shop")
+	elif _unique_shop and _unique_shop.visible and _unique_shop.get_popup().visible:
+		_unique_shop.get_popup().close()
+	elif _unique_shop and _unique_shop.visible:
 		show_tab("shop")
 	elif (_boss and _boss.visible) or (_well and _well.visible):
 		show_tab("events")
@@ -681,9 +742,12 @@ func show_profile() -> void:
 		_profile_screen.setup(DataLoader.new())
 		_profile_screen.name_requested.connect(func() -> void: _name_popup.open(profile))
 		_profile_screen.avatar_chosen.connect(_on_avatar_chosen)
+		_profile_screen.title_chosen.connect(_wear_title)
 		_profile_screen.settings_requested.connect(_home.open_settings)
+		_profile_screen.account_requested.connect(show_account)
 		_audio.attach_buttons(_profile_screen)
 	_summary.refresh(player, clock.call())
+	_profile_screen.show_account(link)
 	_profile_screen.show_profile(player, profile, _summary.progress(player),
 			_leveling.rank_xp_to_next(player.get_storyteller_rank()), clock.call())
 
@@ -737,6 +801,10 @@ func get_well() -> WellScreen:
 ## The Boss hub, or null before the first visit.
 func get_catch_up() -> CatchUpScreen:
 	return _catch_up
+
+
+func get_unique_shop() -> UniqueShopScreen:
+	return _unique_shop
 
 
 func get_market() -> MarketScreen:
@@ -969,7 +1037,8 @@ func _guided_screen() -> String:
 		return ""
 	if _dialogue.visible or _expedition_popup.visible or %UpdatePopup.visible \
 			or (_name_popup and _name_popup.visible) or InfoTooltip.is_open() \
-			or (_profile_screen and _profile_screen.visible) or (_book and _book.visible) 			or (_letter and _letter.visible):
+			or (_profile_screen and _profile_screen.visible) or (_book and _book.visible) 			or (_letter and _letter.visible) or _is_cloud_prompt_shown() \
+			or _is_account_popup_shown():
 		return ""
 	if _fight:
 		return "result" if _fight.get_result_screen().visible else "fight"
@@ -1078,7 +1147,7 @@ func get_letter() -> LetterPopup:
 ## Once after an update: the first visit of Home on a build newer than the last one read. A player
 ## who never read any (a new one) only gets the badge.
 func _offer_letter() -> void:
-	if notes_read == null or not _started or notes_read.last_read() == "" 			or _unread_notes().is_empty() or _unread_notes()[0] <= notes_read.offered() or _expedition_popup.visible or _dialogue.visible 			or (_name_popup and _name_popup.visible) or (tutorial and not tutorial.is_done()) 			or (_intro and _intro.is_playing()):
+	if notes_read == null or not _started or notes_read.last_read() == "" 			or _unread_notes().is_empty() or _unread_notes()[0] <= notes_read.offered() or _expedition_popup.visible or _dialogue.visible 			or (_name_popup and _name_popup.visible) or _is_account_popup_shown() or (tutorial and not tutorial.is_done()) 			or (_intro and _intro.is_playing()):
 		return
 	notes_read.mark_offered(_unread_notes()[0])
 	show_letter()
@@ -1087,7 +1156,7 @@ func _offer_letter() -> void:
 ## Once, on the way back to Home or the map after the first campaign win; never at launch, where
 ## the expedition gains come first, and after the tutorial. A story scene stays above it.
 func _offer_name() -> void:
-	if _name_popup == null or not _started or profile.was_offered() \
+	if _name_popup == null or not _started or profile.was_offered() or _is_account_popup_shown() \
 			or _expedition_popup.visible or (tutorial and not tutorial.is_done()) \
 			or player.get_level_stars(_campaign.level_ids()[0]) == 0:
 		return
@@ -1138,6 +1207,12 @@ func _go_online() -> void:
 	scores = ScoreService.new(config["url"], config["anon_key"], account, _send(),
 			ProjectSettings.get_setting("application/config/version"), ScoreService.DEFAULT_PATH,
 			server.now)
+	cloud = CloudSave.new(config["url"], config["anon_key"], account, _send(),
+			func() -> Dictionary: return player.to_dict(),
+			ProjectSettings.get_setting("application/config/version"))
+	public_profiles = PublicProfiles.new(config["url"], config["anon_key"], account, _send(),
+			PublicProfiles.DEFAULT_PATH)
+	link = AccountLink.new(config["url"], config["anon_key"], account, _send())
 	profile = PlayerProfile.new(PseudoRules.load_from(DataLoader.new()),
 			PlayerProfile.DEFAULT_PATH, account, config["url"], config["anon_key"], _send())
 	rank_report = RankReport.new(config["url"], config["anon_key"], account, _send(),
@@ -1154,6 +1229,125 @@ func _start_scores() -> void:
 	timer.timeout.connect(scores.flush)
 	timer.timeout.connect(_send_name)
 	add_child(timer)
+
+
+## Every change of the state is owed to the server; the timer pays when the delay allows.
+func _start_cloud() -> void:
+	if cloud == null:
+		return
+	player.changed.connect(cloud.mark_changed)
+	_cloud_popup = CloudPopup.new()
+	add_child(_cloud_popup)
+	_audio.attach_buttons(_cloud_popup)
+	_cloud_popup.load_requested.connect(_load_cloud_save)
+	_cloud_popup.keep_requested.connect(func() -> void:
+		cloud.keep_local()
+		_sync_cloud())
+	cloud.conflict_found.connect(_offer_cloud)
+	var timer := Timer.new()
+	timer.wait_time = CLOUD_SYNC_SECONDS
+	timer.autostart = true
+	timer.timeout.connect(_sync_cloud)
+	timer.timeout.connect(_offer_cloud)
+	add_child(timer)
+
+
+## Left running, like the sign in.
+func _sync_cloud() -> void:
+	if cloud:
+		cloud.sync()
+
+
+## Only over Home, and not on top of a panel that is already asking something.
+func _offer_cloud() -> void:
+	if _cloud_popup == null or cloud.conflict().is_empty() or _cloud_dismissed or not _started \
+			or not _home.visible or _dialogue.visible or _expedition_popup.visible or _is_account_popup_shown() \
+			or (_intro and _intro.is_playing()):
+		return
+	_cloud_popup.move_to_front()
+	_cloud_popup.open(cloud.conflict()["level"], cloud.conflict()["monsters"])
+
+
+func _start_account() -> void:
+	_home.set_account_shown(link != null)
+	if link == null:
+		return
+	_account_popup = AccountPopup.new()
+	add_child(_account_popup)
+	_audio.attach_buttons(_account_popup)
+	_home.account_requested.connect(show_account)
+	_account_popup.visibility_changed.connect(func() -> void:
+		if not _account_popup.visible:
+			_refresh_account()
+			_offer_cloud())
+	link.changed.connect(_on_account_changed)
+	link.before_leave = func() -> void:
+		if cloud:
+			await cloud.sync(true)
+
+
+func show_account() -> void:
+	if _account_popup:
+		_account_popup.open(link)
+
+
+func get_account_popup() -> AccountPopup:
+	return _account_popup
+
+
+func _is_account_popup_shown() -> bool:
+	return _account_popup != null and _account_popup.visible
+
+
+## Another account: its name and its cloud save take over from the previous one's.
+func _on_account_changed(existing: bool) -> void:
+	_cloud_dismissed = false
+	if cloud:
+		cloud.reset()
+		_sync_cloud()
+	if profile:
+		if existing:
+			await profile.pull()
+		else:
+			profile.resend()
+			_send_name()
+		_home.show_avatar(profile.avatar())
+		_home.show_player_name(profile.pseudo())
+		_refresh_account()
+
+
+## The profile behind the popup, kept up to date.
+func _refresh_account() -> void:
+	if _profile_screen and _profile_screen.visible:
+		_profile_screen.show_account(link)
+		if profile:
+			_profile_screen.show_identity(profile)
+
+
+## Once, from rank 10, over a quiet Home.
+func _offer_account_reminder() -> void:
+	if _account_popup == null or not _started or not _home.visible or _dialogue.visible \
+			or _expedition_popup.visible or _is_cloud_prompt_shown() or _guided_screen() != "home" \
+			or not link.should_remind(player.get_storyteller_rank()):
+		return
+	link.mark_reminded()
+	_account_popup.open(link, AccountPopup.Mode.REMINDER)
+
+
+func _is_cloud_prompt_shown() -> bool:
+	return _cloud_popup != null and _cloud_popup.visible
+
+
+func get_cloud_popup() -> CloudPopup:
+	return _cloud_popup
+
+
+## Writes the server's save over the phone's and restarts on it.
+func _load_cloud_save() -> void:
+	_stop_auto()
+	if save and save.restore(cloud.conflict()["state"]):
+		cloud.accept_cloud()
+	reload_game.call()
 
 
 ## Left running: sends the best Well floor once if the server does not have it.
@@ -1181,22 +1375,48 @@ func _send() -> Callable:
 	return _transport.send
 
 
-## Left running like the sign in; the offer shows when the answer comes.
+## Before the game is played: the update screen covers it until the version is known.
+func _start_gate() -> void:
+	if update_check == null:
+		return
+	_offline_banner.text = tr("ui.update.banner")
+	_offline_banner.theme_type_variation = &"SmallLabel"
+	_offline_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_offline_banner.hide()
+	add_child(_offline_banner)
+	_offline_banner.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	%UpdatePopup.show_checking()
+	_check_update()
+
+
+## At launch, on resume and on "Réessayer"; left running, the screen follows the answer.
 func _check_update() -> void:
 	if update_check == null or _checking_update:
 		return
 	_checking_update = true
-	var update: Dictionary = await update_check.check()
+	var remote: Dictionary = await update_check.fetch()
 	_checking_update = false
-	if %UpdatePopup.prepare(update):
-		_show_update()
+	var popup: UpdatePopup = %UpdatePopup
+	var verdict := UpdateGate.verdict(update_check.get_build(), remote,
+			popup.pack_store.checked(), unix_time.call())
+	popup.pack_store.save_checked(verdict["record"])
+	_offline_banner.visible = verdict["action"] == UpdateGate.OFFLINE
+	_offline_banner.move_to_front()
+	match verdict["action"]:
+		UpdateGate.LATEST, UpdateGate.OFFLINE:
+			var was_shown := popup.visible
+			popup.release()
+			# What waited behind the update screen.
+			if was_shown and _started and _home.visible:
+				_offer_letter()
+		UpdateGate.BLOCKED:
+			popup.block_offline()
+		_:
+			popup.require(remote, verdict["action"])
 
 
-## Only over Home: never in the middle of a fight or another screen.
-func _show_update() -> void:
-	if %UpdatePopup.is_pending() and _home.visible:
-		%UpdatePopup.show()
-		_audio.attach_buttons(%UpdatePopup)
+func is_offline_banner_shown() -> bool:
+	return _offline_banner.visible
 
 
 ## Started and left running: the answer may take as long as the network does.
@@ -1209,6 +1429,14 @@ func _sign_in() -> void:
 func _send_rank() -> void:
 	if rank_report:
 		rank_report.send(player.get_storyteller_rank())
+
+
+## Left running, like the sign in; sent only when it changed.
+func _publish_profile() -> void:
+	if public_profiles == null:
+		return
+	_summary.refresh(player, clock.call())
+	public_profiles.publish(PublicProfiles.describe(player))
 
 
 ## What the chest of Home shows as waiting.
@@ -1241,7 +1469,29 @@ func _save_together(action: Callable) -> void:
 		action.call()
 
 
+## Gives the titles whose goal the player now reaches, with a message for each.
+func _unlock_titles() -> void:
+	var gained: Array[String] = []
+	_save_together(func() -> void: gained.assign(_titles.unlock_new(player, clock.call())))
+	for id in gained:
+		Toast.show_on(self, tr("ui.title.new") % TitleTag.name_of(id), "reward", open_titles)
+
+
+## The profile with its title sheet open (the tap on a "new title" message).
+func open_titles() -> void:
+	show_profile()
+	_profile_screen.open_titles()
+
+
+## The title of the profile list to wear; it goes out with the public profile.
+func _wear_title(id: String) -> void:
+	_save_together(func() -> void: player.wear_title(id, clock.call()))
+	_publish_profile()
+	show_profile()
+
+
 func _refresh_progress() -> void:
+	_unlock_titles()
 	_home.show_team(PackedStringArray(player.get_team().map(
 			func(unit: Dictionary) -> String: return unit["monster_id"])))
 	_refresh_chest()
@@ -1551,6 +1801,20 @@ func _open_catch_up() -> void:
 	_catch_up.show()
 
 
+func _open_unique_shop() -> void:
+	if _unique_shop == null:
+		_unique_shop = UniqueShopScreen.new()
+		add_child(_unique_shop)
+		move_child(_unique_shop, _soon.get_index())
+		_unique_shop.offset_bottom = _soon.offset_bottom
+		_unique_shop.clock = clock
+		_unique_shop.setup(DataLoader.new())
+		_unique_shop.back_requested.connect(show_tab.bind("shop"))
+		_audio.attach_buttons(_unique_shop)
+	_unique_shop.show_state(player)
+	_unique_shop.show()
+
+
 func _open_events() -> void:
 	if _events == null:
 		_events = EventsScreen.new()
@@ -1604,6 +1868,11 @@ func _open_placement(roster: Array[Dictionary], keep: bool,
 		_placement.back_requested.connect(_leave_placement)
 		_fade_when_shown(_placement)
 	if not keep:
+		# Saved-team units carry no level (C3): show the one of the player state.
+		for unit in roster:
+			var owned := player.get_monster(unit.get("monster_id", ""))
+			if not unit.has("level") and not owned.is_empty():
+				unit["level"] = owned["level"]
 		# The owned monsters outside the roster fill the "+" cells, and Auto ranks them by power.
 		var in_roster := PackedStringArray(roster.map(
 				func(unit: Dictionary) -> String: return unit.get("monster_id", "")))
@@ -1810,6 +2079,8 @@ func _leave_level_placement() -> void:
 func _hide_tabs() -> void:
 	if _catch_up:
 		_catch_up.hide()
+	if _unique_shop:
+		_unique_shop.hide()
 	if _events:
 		_events.hide()
 	if _market:

@@ -40,7 +40,7 @@ const BALANCE_IDS := {
 ## The DataLoader tables of a full engine.
 const TABLES: Array[String] = ["monsters", "skills", "skill_effects", "enemies", "lineages",
 		"balance", "awakening", "relic_stats", "talents", "talent_tiers", "hidden_links", "titans",
-		"boss_phases", "affixes"]
+		"boss_phases", "affixes", "unique_relics"]
 const OFFENSIVE_SIDE := "enemy"
 const TIME_DECIMALS := 0.0001
 
@@ -78,6 +78,7 @@ var _boss_rules: BossRules
 var _player_mods := {}  # affix effect on the player team -> value
 var _upgrades: Upgrades  # null without the upgrade tables
 var _talents: Talents  # null without the talent tables
+var _uniques: UniqueRelics  # null without the unique relic table
 
 # State of the fight being simulated.
 var _units: Array[CombatUnit] = []
@@ -107,6 +108,8 @@ func _init(loader: DataLoader, tables: Dictionary) -> void:
 		_upgrades = Upgrades.new(loader, tables["awakening"], tables["relic_stats"], balance)
 	if tables.has("talents") and tables.has("talent_tiers"):
 		_talents = Talents.new(loader, tables["talents"], tables["talent_tiers"], balance)
+	if tables.has("unique_relics"):
+		_uniques = UniqueRelics.new(loader, tables["unique_relics"])
 	for key: String in BALANCE_IDS:
 		var id: String = BALANCE_IDS[key]
 		if not balance.has(id):
@@ -217,13 +220,14 @@ func _assign_synergies() -> void:
 		unit.ultimate_cost = roundi(unit.max_energy * (1.0 - discount))
 
 
-## A unit bonus from its lineage synergy and its talents together.
+## A unit bonus from its lineage synergy, its talents and its unique relic together.
 func _bonus(unit: CombatUnit, effect: String) -> float:
-	return unit.synergy.get(effect, 0.0) + unit.talent_effects.get(effect, 0.0)
+	return unit.synergy.get(effect, 0.0) + unit.talent_effects.get(effect, 0.0) \
+			+ unit.relic_effects.get(effect, 0.0)
 
 
 ## Start shields and energy, in uid order: all the lineage ones (cause `lineage`), then all the
-## talent ones (cause `passive`).
+## talent ones (cause `passive`), then all the unique relic ones (cause `relic`).
 func _start_bonuses() -> void:
 	for unit in _units:
 		_start_shield(unit, _lineage_shield(unit), "lineage")
@@ -232,6 +236,10 @@ func _start_bonuses() -> void:
 		var share: float = unit.talent_effects.get(Lineages.START_SHIELD, 0.0)
 		_start_shield(unit, roundi(unit.max_hp * share), "passive")
 		_gain_energy(null, unit, int(unit.talent_effects.get(Lineages.START_ENERGY, 0)), "passive")
+	for unit in _units:
+		var share: float = unit.relic_effects.get(Lineages.START_SHIELD, 0.0)
+		_start_shield(unit, roundi(unit.max_hp * share), "relic")
+		_gain_energy(null, unit, int(unit.relic_effects.get(Lineages.START_ENERGY, 0)), "relic")
 
 
 ## Hidden link shields (cause `link`), after the lineage and talent ones, side by side.
@@ -500,7 +508,8 @@ func _damage(attacker: CombatUnit, target: CombatUnit, multiplier: float, cause:
 	var dealt := absorbed + hp_before - target.hp
 	var stolen := roundi(dealt * _bonus(attacker, Lineages.LIFESTEAL))
 	if stolen > 0:
-		var source := "lineage" if attacker.synergy.has(Lineages.LIFESTEAL) else "passive"
+		var source := "lineage" if attacker.synergy.has(Lineages.LIFESTEAL) \
+				else "passive" if attacker.talent_effects.has(Lineages.LIFESTEAL) else "relic"
 		_heal(attacker, attacker, stolen, source)
 
 
@@ -612,6 +621,10 @@ func _build_units(input: Dictionary) -> Array[CombatUnit]:
 			var unit := CombatUnit.new(definition, _catalog.energy_max)
 			if talented:
 				unit.talent_effects = _talents.combat_effects(definition.role, chosen)
+			if not _check_unique(spec.get("relics", [])):
+				continue
+			if _uniques != null:
+				unit.relic_effects = _uniques.effects_of(spec.get("relics", []))
 			unit.uid = "%s%d" % [CombatLogValidator.UID_PREFIX[side], i]
 			unit.side = side
 			unit.cell = Vector2i(int(spec["col"]), int(spec["row"]))
@@ -639,7 +652,7 @@ func _fighting_definition(definition: MonsterDef, level: int, spec: Dictionary) 
 	var stars := int(spec.get("stars", 0))
 	var relics: Array = []
 	for relic: Variant in spec.get("relics", []):
-		if relic != null:
+		if relic != null and relic.has("stat"):
 			relics.append({"stat": relic["stat"], "plus": int(relic["plus"])})
 	if stars == 0 and relics.is_empty():
 		return definition.at_level(level, stat_growth)
@@ -664,6 +677,16 @@ func _check_talents(definition: MonsterDef, chosen: Array) -> bool:
 			errors.append("input: \"%s\" is not a tier %d talent of a %s" % [chosen[i], i + 1, definition.role])
 			valid = false
 	return valid
+
+
+## True when the unique relic among `relics`, if any, is one of the data.
+func _check_unique(relics: Array) -> bool:
+	for relic: Variant in relics:
+		if relic != null and relic.has("unique") \
+				and (_uniques == null or not _uniques.has(relic["unique"])):
+			errors.append("input: unknown unique relic \"%s\"" % relic["unique"])
+			return false
+	return true
 
 
 ## Gives every unit a seeded rank, used only when two units tie on gauge and SPD.

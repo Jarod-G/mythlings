@@ -42,6 +42,15 @@ end $$;
 set local request.jwt.claims = '{"sub": "00000000-0000-0000-0000-00000000a003", "role": "authenticated"}';
 select public.arena_defense_set((select value from body));
 
+do $$
+begin
+	assert public.arena_defense_set((select value || '{"storyteller": {"main": {"atk": 70}}}' from body))
+		->> 'status' = 'ok', 'bonus';
+	assert public.arena_defense_set((select value || '{"storyteller": {"main": {"atk": 1001}}}' from body))
+		->> 'detail' = 'storyteller', 'bonus too large';
+	assert public.arena_defense_set((select value || '{"storyteller": {"x": 1}}' from body))
+		->> 'detail' = 'storyteller', 'unknown key';
+end $$;
 -- Player 1 attacks.
 set local request.jwt.claims = '{"sub": "00000000-0000-0000-0000-00000000a001", "role": "authenticated"}';
 create temp table offer on commit drop as
@@ -56,6 +65,7 @@ begin
 		and (v_me ->> 'fights_left')::int = 5 and not (v_me ->> 'has_defense')::boolean, 'new player';
 	assert (select jsonb_array_length(value) from offer) = 2, 'both opponents';
 	assert not v_first ? 'seed', 'no seed before the start';
+	assert v_first -> 'storyteller' is not null, 'the owner bonus is offered';
 
 	v_start := public.arena_start((select value from body) || jsonb_build_object(
 		'fight_id', v_first ->> 'fight_id'));

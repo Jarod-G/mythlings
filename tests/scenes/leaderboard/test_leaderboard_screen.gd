@@ -158,3 +158,21 @@ func test_back_returns_to_the_tab_it_came_from() -> void:
 	await _from("echo")
 	_main.get_nav_bar().get_tab_button("home").pressed.emit()
 	assert_false(_main.get_leaderboard().visible)
+
+
+func test_a_row_opens_the_profile_and_back_closes_it() -> void:
+	await _open()
+	var account := PlayerAccount.new("http://server.test", "key", _transport, DIR + "/session.json",
+			func() -> int: return NOW)
+	_main.public_profiles = PublicProfiles.new("http://server.test", "key", account, _transport)
+	var screen: LeaderboardScreen = await _from("echo")
+	_mine = {"pseudo": "Lune", "avatar": 0, "updated_at": null,
+			"profile": {"rank": 7, "captured": 3, "title_id": "", "team": []}}
+	await screen.open_player(0)
+	var popup := screen.get_player_popup()
+	assert_true(popup.visible)
+	assert_eq(popup.get_name_text(), "Lune")
+	assert_false(popup.get_edit_button().visible, "another's row")
+	_back()
+	assert_false(popup.visible)
+	assert_true(screen.visible)

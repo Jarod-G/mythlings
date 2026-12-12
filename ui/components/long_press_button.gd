@@ -7,6 +7,8 @@ extends Button
 
 signal tapped
 signal long_pressed
+## A list started to scroll under the finger: the press is dropped, with no `button_up`.
+signal cancelled
 
 const LONG_PRESS_SECONDS := 0.4
 ## Share of the fill lost per second once released.
@@ -43,6 +45,12 @@ func _init() -> void:
 
 func _ready() -> void:
 	set_process(false)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_SCROLL_BEGIN:
+		_timer.stop()
+		cancelled.emit()
 
 
 ## The share of the button filled by the current hold, 0 to 1.

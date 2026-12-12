@@ -44,7 +44,7 @@ func test_an_affix_needs_version_4_and_boss_mode() -> void:
 			_boss_fight(4, {"affix": ""}), _boss_fight(4, {"affix": 2}),
 			_boss_fight(4, {"affix": "thick_mist", "mode": "tower"})]:
 		assert_gt(validator.validate_input(bad).size(), 0, str(bad.get("affix")))
-	assert_gt(validator.validate_input(_boss_fight(5)).size(), 0)
+	assert_gt(validator.validate_input(_boss_fight(6)).size(), 0)
 
 
 func test_a_phase_event_is_accepted_in_version_4() -> void:

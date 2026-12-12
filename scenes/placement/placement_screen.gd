@@ -21,6 +21,10 @@ const COMPACT_CELL_SIZE := Vector2(96, 76)
 const MARGIN := 16
 const COMPACT_MARGIN := 8
 const GLOW := Color(1.35, 1.25, 0.9)
+## The "+" sheet: its rows and the list height.
+const PICKER_ROW_HEIGHT := 64
+const PICKER_LIST_HEIGHT := 330
+const TIRED_TINT := Color(1, 1, 1, 0.4)
 
 var board := PlacementBoard.new()
 
@@ -223,14 +227,8 @@ func open_picker(row: int, col: int) -> void:
 	for child in _picker_list.get_children():
 		_picker_list.remove_child(child)
 		child.queue_free()
-	for index in _free_indexes():
-		var entry := board.roster[index]
-		var button := Button.new()
-		button.custom_minimum_size = Vector2(0, 48)
-		button.text = "%s · %s" % [tr("monster.%s.name" % entry.get("monster_id", "")),
-				tr("ui.placement.level") % entry.get("level", 1)]
-		button.pressed.connect(pick.bind(index))
-		_picker_list.add_child(button)
+	for index in _picker_order():
+		_picker_list.add_child(_picker_row(index))
 	if _picker_list.get_child_count() == 0:
 		var none := Label.new()
 		none.text = tr("ui.placement.pick_none")
@@ -239,6 +237,74 @@ func open_picker(row: int, col: int) -> void:
 		none.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_picker_list.add_child(none)
 	_picker.show()
+
+
+## The monsters of the "+" sheet: those off the grid, highest level first, then by name; the
+## exhausted ones too, greyed.
+func _picker_order() -> Array[int]:
+	var result: Array[int] = []
+	for i in board.roster.size():
+		if not board.is_placed(i):
+			result.append(i)
+	result.sort_custom(func(a: int, b: int) -> bool:
+		var level_a: int = board.roster[a].get("level", 1)
+		var level_b: int = board.roster[b].get("level", 1)
+		if level_a != level_b:
+			return level_a > level_b
+		return _name_of(a).naturalnocasecmp_to(_name_of(b)) < 0)
+	return result
+
+
+func _name_of(index: int) -> String:
+	return tr("monster.%s.name" % board.roster[index].get("monster_id", ""))
+
+
+## A full-width card: the sprite (as on the grid), the name and the level under it.
+func _picker_row(index: int) -> Button:
+	var entry := board.roster[index]
+	var id: String = entry.get("monster_id", "")
+	var tired := board.is_blocked(index)
+	var button := Button.new()
+	button.custom_minimum_size = Vector2(0, PICKER_ROW_HEIGHT)
+	button.disabled = tired
+	button.mouse_filter = Control.MOUSE_FILTER_PASS  # a drag on a row scrolls the list
+	button.set_meta(&"index", index)
+	button.pressed.connect(pick.bind(index))
+	var line := HBoxContainer.new()
+	line.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 6)
+	line.add_theme_constant_override(&"separation", 12)
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.modulate = TIRED_TINT if tired else Color.WHITE
+	button.add_child(line)
+	var portrait := MonsterPortrait.new()
+	if not PlacementSlot._show_sprite(portrait, id, _elements.get(id, "")):
+		portrait.show_monster(id, _elements.get(id, ""), true)
+	line.add_child(portrait)
+	var words := VBoxContainer.new()
+	words.alignment = BoxContainer.ALIGNMENT_CENTER
+	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.add_child(words)
+	var name_label := Label.new()
+	name_label.name = "Name"
+	name_label.text = _name_of(index)
+	words.add_child(name_label)
+	var level := Label.new()
+	level.name = "Level"
+	level.theme_type_variation = &"SmallLabel"
+	level.text = tr("ui.placement.level") % entry.get("level", 1)
+	if tired:
+		level.text += " · " + tr("ui.placement.tired")
+	words.add_child(level)
+	return button
+
+
+## The rows of the "+" sheet, in order (empty when it offers nothing).
+func get_picker_rows() -> Array[Button]:
+	var rows: Array[Button] = []
+	for child in _picker_list.get_children():
+		if child is Button:
+			rows.append(child)
+	return rows
 
 
 ## A monster of the "+" sheet goes to the cell it was opened for.
@@ -404,11 +470,9 @@ func _build_picker() -> void:
 	_picker.mouse_filter = Control.MOUSE_FILTER_STOP
 	_picker.hide()
 	var card := PanelContainer.new()
-	card.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	card.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE, Control.PRESET_MODE_MINSIZE, MARGIN)
 	card.theme_type_variation = &"Card"
-	card.custom_minimum_size = Vector2(296, 0)
-	card.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	card.grow_vertical = Control.GROW_DIRECTION_BOTH
+	card.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override(&"separation", 8)
 	card.add_child(column)
@@ -418,7 +482,7 @@ func _build_picker() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(0, 240)
+	scroll.custom_minimum_size = Vector2(0, PICKER_LIST_HEIGHT)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	column.add_child(scroll)
 	_picker_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL

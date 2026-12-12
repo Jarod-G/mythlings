@@ -160,6 +160,7 @@ GET {SUPABASE_URL}/rest/v1/leaderboard?mode=eq.<mode>&period=eq.<period>&order=r
 | `score` | int | |
 | `team_power` | int | |
 | `attempts` | int | |
+| `title_id` | String or `null` | Additive (E6-42): the title the player wears (`public_profile.title_id`); `null` or `""` for none. Absent before the migration: clients ignore an unknown or missing id. |
 | `team` | Array of `<unit>` or `null` | **`null` while the period is open**; filled once it is closed (GDD §2: top 100 teams are published at reset, not during the week). Legend fatigue (E6-8) reads the closed period's top 100 from here. |
 
 ### My rank
@@ -226,3 +227,23 @@ Not part of the interface, listed so that both sides see the plan:
 - The weekly job (E6-5) purges `echo` scores older than 30 days.
 - Server re-simulation of a fight (V2) will use `team`, `seed`, `game_version` and the boss data: those
   three are stored from V1 on.
+
+## 9. Public profile (E6-43, additive)
+
+What a leaderboard row opens. The game writes it on its own `players` row, when it changed:
+
+```
+PATCH {SUPABASE_URL}/rest/v1/players?id=eq.<own id>
+{"public_profile": {"rank": 12, "captured": 34, "title_id": "", "team": [{"id": "ember_fox", "level": 20, "stars": 2}]}}
+```
+
+`team` is the profile snapshot (C3), at most 5; the object is at most 2 KB. Others read it only through:
+
+```
+POST {SUPABASE_URL}/rest/v1/rpc/player_public
+{"p_player": "<uuid>"}
+```
+
+Answer: `{"pseudo": String|null, "avatar": int, "profile": <public_profile>|null, "updated_at": String|null}`,
+or `null` for an unknown player. Needs the access token. The values are the player's own claims: readers
+take them field by field and never trust them for game rules.

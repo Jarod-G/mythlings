@@ -23,12 +23,17 @@ var _catalog: MonsterCatalog
 var _capture: CaptureRules
 var _unlocks: UnlockRules
 var _power: TeamPower
+var _thread_floor := 0
+var _thread_guardian := 0
 var _floors: Array[Dictionary] = []  # index = floor - 1
 
 
 ## `tables` holds the DataLoader tables of CombatEngine.TABLES and OWN_TABLES. The tower stops at
 ## the first missing or invalid floor; every problem goes to `loader.errors`.
 func _init(loader: DataLoader, tables: Dictionary) -> void:
+	var economy: Dictionary = tables.get("economy", {})
+	_thread_floor = int(economy.get("mist_thread_well_floor", {}).get("value", 0))
+	_thread_guardian = int(economy.get("mist_thread_well_guardian", {}).get("value", 0))
 	_engine = CombatEngine.new(loader, tables)
 	_catch_up = CatchUp.new(loader, tables.get("catchup_wind", {}))
 	if tables.has("quests"):
@@ -95,7 +100,7 @@ func combat_input(number: int, team: Array, state: PlayerState) -> Dictionary:
 		var unit := spec.duplicate()
 		unit["level"] = data["enemy_level"]
 		enemy.append(unit)
-	return {"version": 3, "mode": "tower", "seed": number,
+	return {"version": CombatLogValidator.input_version(player, 3), "mode": "tower", "seed": number,
 			"teams": {"player": player, "enemy": enemy}}
 
 
@@ -131,7 +136,8 @@ func fight(state: PlayerState, team: Array, rng: Rng, now: int) -> Dictionary:
 	result["gold"] = _catch_up.boost(data["gold"], state.get_storyteller_rank(), reference_rank)
 	result["mist_shards"] = data["mist_shards"]
 	state.batch(func() -> void:
-		state.clear_well_floor(number, result["gold"], data["mist_shards"], now)
+		state.clear_well_floor(number, result["gold"], data["mist_shards"], now,
+				_thread_floor + (_thread_guardian if data["guardian"] else 0))
 		if data["guardian"]:
 			result["capture"] = state.roll_capture(_catalog.get_def(data["capture"]), _capture,
 					true, rng, now)

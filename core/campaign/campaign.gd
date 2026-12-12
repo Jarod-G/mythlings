@@ -29,6 +29,8 @@ var _leveling: Leveling
 var _levels := {}  # id -> level
 var _regions := {}  # region -> ids, in file order
 var _sweep_limit := 0
+var _cloth_first := 0
+var _cloth_win := 0
 var _two_star_max_ko := 0
 var _three_star_max_ko := 0
 
@@ -45,6 +47,8 @@ func _init(loader: DataLoader, tables: Dictionary) -> void:
 	_capture = CaptureRules.new(loader, tables.get("capture", {}))
 	_leveling = Leveling.new(loader, balance)
 	_sweep_limit = _value(loader, tables.get("economy", {}), "economy", SWEEP_LIMIT_ID)
+	_cloth_first = _value(loader, tables.get("economy", {}), "economy", "cloth_campaign_first_win")
+	_cloth_win = _value(loader, tables.get("economy", {}), "economy", "cloth_campaign_win")
 	_two_star_max_ko = _value(loader, balance, "balance", TWO_STAR_KO_ID)
 	_three_star_max_ko = _value(loader, balance, "balance", THREE_STAR_KO_ID)
 	var rows: Dictionary = tables.get("campaign_levels", {})
@@ -175,7 +179,7 @@ func combat_input(level_id: String, state: PlayerState, fight_seed: int) -> Dict
 		var unit := spec.duplicate()
 		unit["level"] = data["enemy_level"]
 		enemy.append(unit)
-	return {"version": 3, "mode": "tower", "seed": fight_seed,
+	return {"version": CombatLogValidator.input_version(player, 3), "mode": "tower", "seed": fight_seed,
 			"teams": {"player": player, "enemy": enemy}}
 
 
@@ -198,8 +202,9 @@ func fight(state: PlayerState, level_id: String, rng: Rng, now: int) -> Dictiona
 	result["log"] = combat_log
 	result["stars"] = stars_for(combat_log)
 	if result["stars"] > 0:
-		var team: Array = input["teams"]["player"]
+		var first := state.get_level_stars(level_id) == 0
 		state.batch(func() -> void:
+			state.add_currency("cloth", _cloth_first if first else _cloth_win, now)
 			state.record_level_stars(level_id, result["stars"], now)
 			_reward(state, _levels[level_id], result, rng, now)
 			if _dailies:
@@ -229,6 +234,7 @@ func sweep(state: PlayerState, level_id: String, day: String, rng: Rng, now: int
 	result["stars"] = STARS_MAX
 	state.batch(func() -> void:
 		state.count_sweep(day, now)
+		state.add_currency("cloth", _cloth_win, now)
 		_reward(state, _levels[level_id], result, rng, now)
 		if _dailies:
 			_dailies.record_sweep(state, state.get_team(), now))

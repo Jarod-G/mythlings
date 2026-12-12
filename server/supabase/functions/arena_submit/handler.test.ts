@@ -50,6 +50,7 @@ test("a missing token, a malformed field and an old game are refused", async () 
 		[400, "won", example({ won: 1 }), "token"],
 		[400, "team", example({ team: team.slice(1) }), "token"],
 		[400, "team", example({ team: team.map((unit) => ({ ...unit, source: "enemies" })) }), "token"],
+		[400, "storyteller", example({ storyteller: [] }), "token"],
 		[400, "log_digest", example({ log_digest: "abc" }), "token"],
 		[426, undefined, example({ game_version: "0.1.9" }), "token"],
 	];

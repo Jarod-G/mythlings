@@ -5,6 +5,7 @@
 create table public.arena_players (
 	user_id uuid primary key references public.players (id) on delete cascade,
 	defense jsonb,
+	storyteller jsonb not null default '{}',
 	c1_version integer,
 	defense_power integer,
 	rating integer not null check (rating >= 0),
@@ -25,6 +26,8 @@ create table public.arena_fights (
 	defender uuid not null references public.players (id) on delete cascade,
 	season text not null,
 	defense jsonb not null,
+	storyteller jsonb not null default '{}',
+	attacker_storyteller jsonb,
 	c1_version integer not null,
 	defender_power integer not null,
 	created_at timestamptz not null default now(),
@@ -289,6 +292,40 @@ language sql stable security definer set search_path = '' as $$
 	where c.key = 'plausibility'
 $$;
 
+-- A Storyteller bonus (C1 v6): its shape only, the server does not recompute it from gear.
+create function public.arena_bonus_ok(p_bonus jsonb) returns boolean
+language plpgsql immutable set search_path = '' as $$
+declare
+	v_key text;
+	v_value jsonb;
+begin
+	if p_bonus is null then
+		return true;
+	end if;
+	if jsonb_typeof(p_bonus) <> 'object' or length(p_bonus::text) > 2048 then
+		return false;
+	end if;
+	if exists (select 1 from jsonb_object_keys(p_bonus) k
+		where k not in ('main', 'unique', 'milestones')) then
+		return false;
+	end if;
+	if p_bonus ? 'main' then
+		if jsonb_typeof(p_bonus -> 'main') <> 'object' then
+			return false;
+		end if;
+		for v_key, v_value in select * from jsonb_each(p_bonus -> 'main') loop
+			if v_key not in ('atk', 'hp', 'def', 'spd', 'skill_power')
+				or jsonb_typeof(v_value) <> 'number'
+				or (v_value #>> '{}') !~ '^\d{1,4}$' or (v_value #>> '{}')::integer > 1000 then
+				return false;
+			end if;
+		end loop;
+	end if;
+	return coalesce(jsonb_typeof(p_bonus -> 'unique'), 'array') = 'array'
+		and coalesce(jsonb_typeof(p_bonus -> 'milestones'), 'array') = 'array';
+end
+$$;
+
 create function public.arena_defense_set(jsonb) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -315,8 +352,12 @@ begin
 	if v_power not between v_bounds.lowest and v_bounds.highest then
 		return public.arena_error(400, 'invalid_payload', '{"detail": "team_power"}');
 	end if;
+	if not public.arena_bonus_ok($1 -> 'storyteller') then
+		return public.arena_error(400, 'invalid_payload', '{"detail": "storyteller"}');
+	end if;
 	perform public.arena_enter(v_me);
 	update public.arena_players set defense = $1 -> 'defense',
+		storyteller = coalesce($1 -> 'storyteller', '{}'),
 		c1_version = ($1 ->> 'c1_version')::integer, defense_power = v_power::integer
 		where user_id = v_me;
 	return '{"status": "ok"}';
@@ -376,13 +417,14 @@ begin
 		order by random() limit 3
 	), offered as (
 		insert into public.arena_fights
-			(attacker, defender, season, defense, c1_version, defender_power)
-		select v_me, user_id, season, defense, c1_version, defense_power from picked
+			(attacker, defender, season, defense, storyteller, c1_version, defender_power)
+		select v_me, user_id, season, defense, storyteller, c1_version, defense_power from picked
 		returning fight_id, defender
 	)
 	select coalesce(jsonb_agg(jsonb_build_object(
 			'fight_id', o.fight_id, 'pseudo', pl.pseudo, 'avatar', pl.avatar, 'rating', p.rating,
-			'team_power', p.defense_power, 'defense', p.defense, 'c1_version', p.c1_version)), '[]')
+			'team_power', p.defense_power, 'defense', p.defense, 'storyteller', p.storyteller,
+			'c1_version', p.c1_version)), '[]')
 		into v_offers
 	from offered o
 	join picked p on p.user_id = o.defender
@@ -439,7 +481,8 @@ begin
 		if v_fight.response is not null then
 			return public.arena_error(409, 'already_submitted');
 		end if;
-		return jsonb_build_object('status', 'ok', 'seed', v_fight.seed, 'defense', v_fight.defense);
+		return jsonb_build_object('status', 'ok', 'seed', v_fight.seed, 'defense', v_fight.defense,
+			'storyteller', v_fight.storyteller);
 	end if;
 	if public.arena_fights_left(v_me) = 0 then
 		return public.arena_error(409, 'limit_reached');
@@ -466,7 +509,8 @@ begin
 		attacker_change = v_change, defender_change = v_other
 		where fight_id = v_fight.fight_id
 		returning * into v_fight;
-	return jsonb_build_object('status', 'ok', 'seed', v_fight.seed, 'defense', v_fight.defense);
+	return jsonb_build_object('status', 'ok', 'seed', v_fight.seed, 'defense', v_fight.defense,
+			'storyteller', v_fight.storyteller);
 end
 $$;
 
@@ -477,6 +521,7 @@ declare
 	v_fight public.arena_fights;
 	v_won boolean := (p_body ->> 'won')::boolean;
 	v_team jsonb := p_body -> 'team';
+	v_bonus jsonb := p_body -> 'storyteller';
 	v_delta integer;
 	v_applied integer;
 	v_flags text[] := '{}';
@@ -501,6 +546,10 @@ begin
 	if v_fight.season <> public.arena_season(now()) or now() > v_fight.started_at
 		+ make_interval(mins => public.arena_setting('fight_minutes')::integer) then
 		return '{"http": 409, "body": {"status": "rejected", "error": "fight_expired"}}';
+	end if;
+
+	if not public.arena_bonus_ok(v_bonus) then
+		return '{"http": 400, "body": {"status": "rejected", "error": "invalid_payload", "detail": "storyteller"}}';
 	end if;
 
 	-- Anti-cheat, V1: written down, nothing is refused.
@@ -538,7 +587,7 @@ begin
 		'fights_left', public.arena_fights_left(p_player),
 		'reward', public.arena_setting(case when v_won then 'reward_win' else 'reward_loss' end));
 	update public.arena_fights set submitted_at = now(), won = v_won, team = v_team,
-		log_digest = p_body ->> 'log_digest', flags = v_flags, response = v_response
+		attacker_storyteller = coalesce(v_bonus, '{}'), log_digest = p_body ->> 'log_digest', flags = v_flags, response = v_response
 		where fight_id = v_fight.fight_id;
 	return jsonb_build_object('http', 200, 'body', v_response);
 end
@@ -571,7 +620,7 @@ revoke execute on function
 	public.arena_season(timestamptz), public.arena_setting(text), public.arena_grade(integer),
 	public.arena_error(integer, text, jsonb), public.arena_check(jsonb), public.arena_rollover(),
 	public.arena_enter(uuid), public.arena_fights_left(uuid), public.arena_team_ok(jsonb),
-	public.arena_power_bounds(jsonb), public.arena_delta(integer, integer, boolean),
+	public.arena_power_bounds(jsonb), public.arena_bonus_ok(jsonb), public.arena_delta(integer, integer, boolean),
 	public.arena_submit_apply(uuid, jsonb), public.arena_me(jsonb), public.arena_ack_season(jsonb),
 	public.arena_defense_set(jsonb), public.arena_opponents(jsonb), public.arena_start(jsonb),
 	public.arena_leaderboard(jsonb)

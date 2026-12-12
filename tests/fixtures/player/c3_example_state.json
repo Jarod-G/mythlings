@@ -1,14 +1,17 @@
 {
-	"version": 8,
+	"version": 11,
 	"created_at": 1795651200,
 	"updated_at": 1796083200,
-	"storyteller": {"rank": 3, "xp": 140},
+	"storyteller": {"rank": 3, "xp": 140, "appearance": "default",
+		"equipped": {"hat": "scholar_hat:rare:3", "robe": null, "cape": null, "boots": null, "grimoire": null}},
 	"currencies": {
 		"gold": 1250,
 		"scales": 40,
 		"mist_shards": 0,
 		"awakening_shards": 2,
 		"souls": 545,
+		"cloth": 24,
+		"mist_thread": 6,
 		"essences": {"flame": 30, "tide": 0, "sylve": 12, "rock": 0, "storm": 5, "frost": 0, "light": 0, "mist": 0}
 	},
 	"fragments": {"ember_fox": 18, "granite_ram": 4, "hollow_moth": 3},
@@ -54,5 +57,10 @@
 	"titan_balanced": {"week": "2026-W48", "attempts": 1, "best": 30500, "stock": 5, "stock_day": "2026-11-28", "tier": 1, "ranked_week": ""},
 	"legends": {"fatigue_week": "2026-W48", "exhausted": ["ember_fox", "storm_hare"], "first_top_100_week": "2026-W47"},
 	"profile_snapshot": {"taken_at": 1796076000, "team": ["ember_fox", "granite_ram", "lantern_wisp", "tide_sprite", "storm_hare"], "power": 2150},
-	"shop": {"week": "2026-W48", "bought": {"fragments_pack": 2, "gold_pack": 1}}
+	"shop": {"week": "2026-W48", "bought": {"fragments_pack": 2, "gold_pack": 1}},
+	"uniques": [],
+	"titles": {"owned": ["first_week", "wanderer"], "worn": "wanderer"},
+	"gear": [{"model": "scholar_hat", "rarity": "rare", "plus": 3, "count": 1}],
+	"gear_collection": ["scholar_hat:common", "scholar_hat:rare"],
+	"arena_defense": []
 }

@@ -182,6 +182,17 @@ Economy simulator: 93 / 141 / 226 days to 95 % power (targets 75-105 / 120-150 /
 first defeat costs one day, at levels 8, 11, 17, 24 and 27 for the 45 min profile. Still open: Well floors
 (too fast, flag 1), the other flags of the audit (#391-#393).
 
+## Well floor levels (E13-11, #419)
+
+`tools/balance/run_well.gd` searches the enemy level of floors 20 and 50 (straight lines from floor 5, floors 1-5 unchanged) so the 45 min profile clears them on the pacing days. Only `enemy_level` of `well_floors.csv` changed.
+
+| Milestone | Target 45 min | Before (45 / 20 min) | After (45 / 20 min) |
+| --- | --- | --- | --- |
+| Well 20 | 6 | 3 / 10 | 6 / 10 |
+| Well 50 | 30 | 11 / 19 | 30 / 31 |
+
+Floor 20 is level 26, floor 50 level 30. `check_pacing` stays `on_target` on all three profiles.
+
 ## Region 4, Granite Forges (E15-4, #387)
 
 Economy simulator with region 4 (20 levels, enemy level 52 to 58, 118-137 gold and 298-364 Souls per first win): regular 103, casual 121, light 192 days (targets 75-105 / 120-150 / 190-240, #387). With 850-1030 Souls light was 175 days; enemy levels above 52 at the start push regular over 105.

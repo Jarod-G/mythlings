@@ -1,7 +1,7 @@
 class_name MonsterSheet
 extends PanelContainer
-## One monster (E10-23), from the Grimoire or the team: a header that stays (sprite in its rarity
-## frame, element and role, level, stars, power, arrows or a swipe to the neighbours, an "i" recap
+## One monster (E10-23), from the Grimoire or the team: a header that stays (the monster on the
+## islet of its element in its rarity frame (E10-71), element and role, level, stars, power, arrows or a swipe to the neighbours, an "i" recap
 ## leading to the Book) over three tabs: stats with the upgrades under them (the progression
 ## screen, put there by the owner, E10-31), skills and story. A monster not owned keeps its stats,
 ## skills and lore hidden, one never met its name too. Every value comes from the core.
@@ -28,6 +28,8 @@ const RARITY_COLORS := MonsterCard.RARITY_COLORS
 const SWIPE_DISTANCE := 48.0
 const BUTTON := Vector2(48, 48)
 const FRAME_BORDER := 4
+## The same squeak as a capture, until the elements have their own cries.
+const CRY := &"capture"
 
 var _capture: CaptureRules
 var _info: Grimoire
@@ -53,13 +55,10 @@ var _bodies := {}
 var _stat_cells := {}  # stat -> Button
 var _header := HBoxContainer.new()
 var _frame := PanelContainer.new()
-var _portrait := MonsterPortrait.new()
+var _stage := ElementIslet.new()
 var _max_awakened := false
-var _backdrop := ElementBackdrop.new()
 var _badge := ElementBadge.new()
 var _role := TextureRect.new()
-## The header card: the rarity colours it.
-var _card := PanelContainer.new()
 ## Element, rarity, lineage and role, one chip each.
 var _trait_labels := {}  # "element" | "rarity" | "lineage" | "role" -> Label
 ## Level pill, awakening stars and power, of an owned monster.
@@ -122,7 +121,7 @@ func show_monster(definition: MonsterDef, state: PlayerState) -> void:
 	_recap.hide()
 	var known := Grimoire.status(state, id) != Grimoire.UNKNOWN
 	_name.text = tr("monster.%s.name" % id) if known else tr(UNKNOWN_NAME_KEY)
-	_portrait.show_monster(id, definition.element, owned)
+	_stage.show_monster(id, definition.element, owned)
 	_frame.add_theme_stylebox_override(&"panel", _rarity_frame(definition.rarity))
 	_max_awakened = owned and int(state.get_monster(id)["stars"]) >= PlayerState.STARS_MAX
 	if _max_awakened:
@@ -130,13 +129,12 @@ func show_monster(definition: MonsterDef, state: PlayerState) -> void:
 		gold.border_color = UiPalette.GLOW
 		_frame.add_theme_stylebox_override(&"panel", gold)
 	_badge.element_id = definition.element
-	_backdrop.element_id = definition.element if known else ""
+	_stage.element_id = definition.element if known else ""
 	_role.texture = UiIcons.texture("role_%s" % definition.role, 24)
 	for kind: String in _trait_labels:
 		_trait_labels[kind].text = tr("%s.%s.name" % [kind, definition.get(kind)])
 	_trait_labels["rarity"].add_theme_color_override("font_color",
 			RARITY_COLORS.get(definition.rarity, UiPalette.TEXT).lightened(0.45))
-	_card.add_theme_stylebox_override(&"panel", _card_style(definition.rarity))
 	_progress.visible = owned
 	for section in OWNED_ONLY:
 		_sections[section].visible = owned
@@ -250,13 +248,17 @@ func get_thread_hint_text() -> String:
 	return _thread_hint.text
 
 
-## The element of the backdrop behind the sprite, "" while the monster is unknown.
+## The element of the islet under the monster, "" while it is unknown.
 func get_backdrop_style() -> String:
-	return _backdrop.element_id
+	return _stage.element_id
 
 
 func get_portrait() -> MonsterPortrait:
-	return _portrait
+	return _stage.get_portrait()
+
+
+func get_stage() -> ElementIslet:
+	return _stage
 
 
 func get_element_badge() -> ElementBadge:
@@ -339,7 +341,7 @@ func _build_title(layout: VBoxContainer) -> void:
 	_close_button.tooltip_text = tr("ui.grimoire.close")
 
 
-## A card in the rarity colour: the arrows around the framed sprite, the trait chips, the progress.
+## The arrows around the islet in its rarity frame, then the trait chips and the progress.
 func _build_header(layout: VBoxContainer) -> void:
 	_header.alignment = BoxContainer.ALIGNMENT_CENTER
 	_header.add_theme_constant_override(&"separation", 16)
@@ -347,24 +349,23 @@ func _build_header(layout: VBoxContainer) -> void:
 	_header.gui_input.connect(_on_header_input)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override(&"separation", 4)
-	_card.add_child(column)
-	layout.add_child(_card)
+	layout.add_child(column)
 	column.add_child(_header)
 	for entry: Array in [[_previous, "<", -1], [_next, ">", 1]]:
 		var button: Button = entry[0]
 		button.text = entry[1]
+		button.flat = true
 		button.custom_minimum_size = BUTTON
 		button.size_flags_vertical = SIZE_SHRINK_CENTER
 		button.pressed.connect(func() -> void: step_requested.emit(entry[2]))
 	_header.add_child(_previous)
-	_portrait.custom_minimum_size = MonsterPortrait.LARGE
-	_portrait.make_tappable()
-	_frame.add_child(_backdrop)
-	_frame.add_child(_portrait)
+	_stage.jumped.connect(_cry)
+	_frame.add_child(_stage)
 	_header.add_child(_frame)
 	_header.add_child(_next)
-	var traits := HFlowContainer.new()
-	traits.alignment = FlowContainer.ALIGNMENT_CENTER
+	var traits := GridContainer.new()
+	traits.columns = 2
+	traits.size_flags_horizontal = SIZE_SHRINK_CENTER
 	traits.add_theme_constant_override(&"h_separation", 4)
 	traits.add_theme_constant_override(&"v_separation", 4)
 	column.add_child(traits)
@@ -376,7 +377,10 @@ func _build_header(layout: VBoxContainer) -> void:
 		var label := Label.new()
 		label.theme_type_variation = &"SmallLabel"
 		_trait_labels[kind] = label
-		traits.add_child(_chip([icons[kind], label] if icons.has(kind) else [label]))
+		var chip := _chip([icons[kind], label] if icons.has(kind) else [label])
+		chip.custom_minimum_size = Vector2(132, 26)
+		(chip.get_child(0) as HBoxContainer).alignment = BoxContainer.ALIGNMENT_CENTER
+		traits.add_child(chip)
 	_progress.alignment = FlowContainer.ALIGNMENT_CENTER
 	_progress.add_theme_constant_override(&"h_separation", 8)
 	column.add_child(_progress)
@@ -394,6 +398,12 @@ func _build_header(layout: VBoxContainer) -> void:
 	_progress.add_child(_power)
 
 
+func _cry() -> void:
+	var audio := AudioDirector.of(self)
+	if audio:
+		audio.play_sfx(CRY, CaptureReveal.pitch_of(_monster_id))
+
+
 ## A pill holding `parts` in a row.
 static func _chip(parts: Array) -> PanelContainer:
 	var chip := PanelContainer.new()
@@ -406,24 +416,14 @@ static func _chip(parts: Array) -> PanelContainer:
 	return chip
 
 
-## The header card of a rarity: its colour as the border and a wash over the panel.
-static func _card_style(rarity: String) -> StyleBoxFlat:
-	var color: Color = RARITY_COLORS.get(rarity, UiPalette.MUTED)
-	var box := StyleBoxFlat.new()
-	box.bg_color = UiPalette.PANEL.lerp(color, 0.2)
-	box.border_color = color
-	box.set_border_width_all(FRAME_BORDER)
-	box.set_corner_radius_all(8)
-	box.set_content_margin_all(6)
-	return box
-
-
 func _build_tabs(layout: VBoxContainer) -> void:
 	var bar := HBoxContainer.new()
 	bar.add_theme_constant_override(&"separation", 2)
 	layout.add_child(bar)
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.size_flags_vertical = SIZE_EXPAND_FILL
+	# A finger never holds perfectly still: a held button survives that much.
+	_scroll.scroll_deadzone = 8
 	layout.add_child(_scroll)
 	var body := VBoxContainer.new()
 	body.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -620,7 +620,8 @@ func _recap_of(definition: MonsterDef) -> String:
 
 static func _rarity_frame(rarity: String) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
-	box.bg_color = UiPalette.PANEL_LIGHT
+	# Only the border: nothing behind the islet.
+	box.draw_center = false
 	box.border_color = RARITY_COLORS.get(rarity, UiPalette.MUTED)
 	box.set_border_width_all(FRAME_BORDER)
 	box.set_corner_radius_all(8)

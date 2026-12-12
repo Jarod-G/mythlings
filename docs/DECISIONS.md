@@ -182,6 +182,7 @@ Human decision on #370 (rules 1 to 5 accepted, region pace set by the human; the
 
 | Decision | Source |
 | --- | --- |
+| Well enemy levels rise in straight lines (floor 5 to 20 to 50) so the 45 min profile clears floor 20 on day 6 and floor 50 on day 30; floors 1-5 unchanged. | #419 |
 | 50 floors, each a placement puzzle: its fight seed is the floor number, so a placement always gives the same result. Reference winning teams (equal level) live in `tests/fixtures/well/`, not in the game data. | #28 |
 | A Well win is applied as one change; campaign and Well share `EnemyTeam` for the enemy cells. | #28 |
 | Accepted (in data, tunable): every 10th floor has a Guardian, gives 100 x floor gold, floor Mist Shards and one capture roll of its legendary; other floors give nothing; a cleared floor cannot be replayed; the player fights with their own upgrades. | #28; Reviewer, #143 |
@@ -291,6 +292,7 @@ Human decision on #370 (rules 1 to 5 accepted, region pace set by the human; the
 
 | Decision | Source |
 | --- | --- |
+| Home currency pills have no "+": the tap on the pill opens its tooltip with "Où en gagner" (human, #579). | #579 |
 | The backdrop and the wild monsters are drawn in code (placeholders until the assets); each attack pops "Attaque"; one forest for every region for now. | #243 |
 | The chest is a pixel chest drawn in code: closed and still with nothing due; open, glowing, wiggling, with a "!" and the gold on a pill for any gain ("0" if only XP or essences). Counted again every 20 s; a tap opens the expedition panel or says there is nothing; it bounces when coins land. | #243, #271 |
 | Home is capped at 30 fps and the loop stops off Home or in the background; `set_reduce_motion` freezes it, the setting itself comes with #242. | #243 |
@@ -341,6 +343,7 @@ Human decision on #370 (rules 1 to 5 accepted, region pace set by the human; the
 | --- | --- |
 | Scrollbars are a 4 px gold-brown grabber without track, visible while the list moves, then gone after 0.6 s with a 0.3 s fade (at once with "reduce motion"). | #341 |
 | Dropdowns look like buttons; their list is a rounded panel with 48 px rows, the choice marked by a gold dot. The Grimoire filters no longer size to their longest choice. | #341 |
+| The monster sheet keeps the fading scrollbar and scrolls with an 8 px deadzone; a drag starting on a held button drops the hold, so scrolling never confirms an upgrade. | #577 |
 
 ## Sideways lists
 
@@ -444,6 +447,8 @@ Human decision on #370 (rules 1 to 5 accepted, region pace set by the human; the
 
 | Decision | Source |
 | --- | --- |
+| Sheet header: monster on a floating islet of its element, rarity border only; chips in two columns; light and mist (no monster yet) fall back to the rock islet, an unmet monster stands on a grey rock. | #578 |
+| Tap on an owned monster: jump and the capture squeak (until element cries exist), at most every 0.7 s; with "reduce motion" no move, the sound stays. | #578 |
 | Tabs are Stats, Compétences, Histoire: the progression screen sits under the stats and scrolls with them (level, awakening, then relics and talents), replacing the "Améliorer" tab of #312 (human); relics and talents open over the sheet, and a refresh keeps the scroll (#340). "Niveau +1" repeats every 0.25 s while held; its stat gain shows under the cost. Arrows stop at the ends of the list (Grimoire cards shown, or the team cards). The "i" recap gives matchups, role and lineage and links to the Book; the glossary rows are gone (replaces #218 sections and #265 stat rows). Back from the sheet closes it whatever the tab. | #312 |
 
 ## Element icons
@@ -674,6 +679,14 @@ Human decision on #370 (rules 1 to 5 accepted, region pace set by the human; the
 | Popups (expedition gains, update, name, quick panels) and the campaign map, placement and fight screens keep their own layout. | #319 |
 | Replaces part of #317: the Echo and Titan screens now have a header back button to the hub. | #319 |
 
+## Titles
+
+| Decision | Source |
+| --- | --- |
+| Titles come from goals the core checks (days played, levels cleared, monsters captured, rank, Well floor, a max awakening, a unique relic, Titan top 100); nine to start, names and goals in `titles.csv` / `strings.csv`. Arena titles come with #558. | #559 |
+| Unlock checks run each time Home is refreshed (back from a fight, a purchase), with a "Nouveau titre" message; one title worn at most, under the name on the profile, the popup and leaderboard rows. | #559 |
+| The leaderboard view gets `title_id` (from `public_profile`) in a new migration; a client without it shows no title. Needs `db push`. | #559 |
+
 ## Online account
 
 | Decision | Source |
@@ -857,7 +870,40 @@ Human decision on #370 (rules 1 to 5 accepted, region pace set by the human; the
 | Monster sheet redo, level and awakening (E10-67, part 5): two cards; the awakening one has its stars, a bar for fragments and for essences, and the next star's gain. The level card has no title (its button says it) to keep it above the fold. |
 | Christmas theme (E10-70): the date is the game day (Paris, 04:00) of the server time, so it switches at 04:00; hats sit on the top visible pixel of each frame, `season_hats.csv` lowers or shifts some and hides them on Stribog, Hydra, Zmey, Bennu and Jörmungand; the snow trim runs along the top edge of Home. | #545 |
 | Chapter 4 story (E15-6): scenes after 5, before and after 10 and after 15, like chapter 3 (speakers Huginn, a draugr, Ratatosk); level 15 tells that the Mist has a name, Léthé, and is itself a tale nobody told. | #389 |
-| Fight speed (#563): x4 removed for now, max x2; a stored x4 loads as x2. | #563 |
+| Fight speed: max x3 (human, 2026-12-12; #563 had removed x4 and set x2); a stored x4 loads as x3. | #563, #613 |
 | Patch notes (#571): one file per note in `data/patch_notes/`, read sorted by date then id; `strings.csv` and `DECISIONS.md` merge by union. | #571 |
 | Arena rewards (human, 2026-12-11): leaving or never sending a started fight is a loss; Éclats de Brume per fight: win 2, loss 0; season reward by final grade: Bronze 20, Argent 40, Or 70, Platine 100, Diamant 140, Mythique 200. | #556 |
 | Arena server (E6-40): a season is closed for everybody at once by the first arena call of the next month; only a player who fought that season is ranked and gets a grade, a title and a reward, but every rating drops one grade. The defender's rating change applies at the start with the provisional loss, and is replaced with it. With too few players, the last three opponents come back. Offers are limited to 90 per 10 minutes. Suspicious wins (levels above the maximum, defender far stronger) are only flagged. | #557 |
+| Unique relics, core (E13-8): one for each of the six triangle elements, wearable by any monster; effects are existing unit bonuses (lifesteal 15 %, heal +25 %, start shield 15 % HP, first hit cancelled, +30 start energy, first stun dodged); equipping moves it from its wearer; a forged relic it replaces is refunded in gold (forge + levels); unequipping is free; no team power. Inputs are version 5 only when a unique is worn. | #392 |
+| Unique relic price: 60 Mist Shards each (`unique_relics.csv`), six effects and gold refund of the replaced forged relic: approved by the human (2026-12-11). | #392 |
+| Mist Shards for Hollows: later story. | #392 |
+| Cloud save (E14-10): a server row this device did not write is never replaced without the prompt ("Charger" / "Garder celle-ci"); closing it asks again at the next launch or resume, nothing is sent meanwhile; a row from a newer game is left alone; client cap 512 KB, server check 1 MB of jsonb text. | #553 |
+| Public profile popup (E6-43): closed by "Fermer", a tap outside or back; the team is the profile snapshot with current levels and stars; published at launch, resume and before a leaderboard, only when changed; the title and Arena grade stay hidden until #559 and #558. | #560 |
+| Account email (E14-11): the email is proven with a code typed in the game (no deep link or web page); linking is two steps (email, then code and password), so the anonymous user id is kept. | #554 |
+| Account email: signing in takes the account's name and avatar and offers its cloud save; signing out or deleting keeps the phone's progress under a new anonymous account; the reminder shows once, from Storyteller Rank 10. | #554 |
+| Unique relics UI (E13-8b): the relic panel has one "Relique unique" button listing the owned ones (who wears each, gold refunded); equipping is a single tap since it can be undone at no cost. | #569 |
+| Storyteller gear (E16): the Storyteller wears 5 crafted slots (Hat, Robe, Cape, Boots, Grimoire) that boost the whole fight team; gear is crafted, never dropped, no randomness; a secondary boost (about +20 % team power fully maxed) next to monsters. Source: human, 2026-12-11. | #587 |
+| Gear slots: every item of a slot gives the same main stat (Attack, HP, Defence, Speed, Skill power); each of the 3 models per slot adds one unique stat from Rare up; 15 models x 5 rarities = 75 items. Source: human, 2026-12-11. | #587 |
+| Gear numbers (starting values in data, E16-8 may retune): main 1 to 5 % by rarity plus 0.2 % per forge level up to +10 (Boots scale 0.5); unique 2 / 4 / 6 / 8 % from Rare; forge milestones at +5 and +10. Source: human, 2026-12-11. | #587 |
+| Gear crafting: craft Common at the Atelier (gold, Cloth, Mist Thread, fixed recipe), fuse 3 identical into the next rarity (keeps the highest forge level, refunds the other levels in gold), forge +0 to +10 with gold and Cloth, recycle a surplus for less than its cost, collection rewards on the first craft or fusion of each item. Source: human, 2026-12-11. | #587 |
+| Gear materials: Cloth (Étoffe) from campaign, expeditions and sweeps; Mist Thread (Fil de Brume) from Well, Titan, Arena and Echo. Source: human, 2026-12-11. | #587 |
+| Gear modes: bonus on in Campaign, Well, Titan, Echo and Arena; off in Balanced modes; Arena defense is its own team set in the Arena screen with the owner's bonus at upload. Source: human, 2026-12-11. | #587 |
+| Conteur tab replaces the Team tab; the main team is edited in the pre-fight placement. Source: human, 2026-12-11. | #587 |
+| E16-1 details (agent): recipes start flat at 400 gold, 8 Cloth, 2 Mist Thread for every model; recycle gives about 40 % of the crafting value of the rarity (3 Commons per Rare); collection rewards grow with rarity and Legendary and Mythic give the looks `gilded` and `starlit`; flat unique values (start energy 5 / 10 / 15 / 20) replace %; slot id `hat` etc. as keys, French names in `gear.*` strings. | #587 |
+| Account redesign (E10-70): one filled button per step right under its fields; the other actions are small text links below it (a framed "Se déconnecter" on the linked status), then the way out ("Annuler" on field steps, "Fermer" on the status, "Plus tard" on the reminder); the linked status has no filled button; "Supprimer mon compte" is the last line, red, only when linked, and still opens the confirmation step. An unlinked player sees no delete link. | #586 |
+| Profile redesign (E10-69): the worn title is a chip "Titre : X" with an edit icon (never "Aucun titre": "Choisir un titre" when none); it opens a bottom sheet with "x / 9 débloqués", the worn title checked and marked "Porté", owned titles first, locked ones with a lock, their goal and progress ("5 / 20") from `Titles.progress`; "Ne porter aucun titre" is the first row; the sheet stays open after wearing; closes by "Fermer", a tap outside or back. | #585 |
+| The "Nouveau titre" toast is tappable (`Toast.show_on(..., on_tap)`) and opens the profile with the title sheet; other toasts still take no touch. | #585 |
+| Unlinked delete (E10-70 follow-up): an anonymous player with an online identity (`AccountLink.has_identity()`) sees a small red "Supprimer mes données" last on the account status; it opens the same confirmation step with its own text (online scores and profile erased, the game stays on the phone); hidden without a session. | #606 |
+| C1 v6 (E16-3): the Storyteller bonus is a top-level `storyteller` key with a bonus per side, in per mille integers, applied after all other stat bonuses at spawn; `milestones` is display only; effects roll the `Rng` in event order and only when their value is above 0; new optional event keys `crit`, `dodged`, `counter` and cause `"gear"` keep the log at version 1. | #589 |
+| C3 v11 (E16-2): materials ids are `cloth` and `mist_thread` (French "Étoffe", "Fil de Brume"); items are named `<model>:<rarity>:<plus>`; a worn item is one unit inside its stack and is not available to fuse or recycle; `arena_defense` starts as a copy of `team` on migration; `get_storyteller_bonus()` is derived, never stored; the fixture moves to v11 with the code PR (E16-5). | #588 |
+| Forced update screen (E9-30, part 3b): one blocking popup (checking, "Pas de connexion", download that starts alone, restart or installer); Android back leaves the app; a build seen outdated loses its offline grace; a pack already installed that did not make the game current is replaced by the APK path. |
+| Fusion uses the highest forged item (level kept) plus the two lowest, never the worn one; the forge gold of the two is refunded. | #591 |
+| Recycling a forged item gives its materials and its forge gold back (Cloth spent forging is lost). Forging a stack that holds the worn item forges the worn one. | #591 |
+| Forge milestones add to the main stat only (times the slot scale), both at +10. | #591 |
+| Team power with gear: main stats applied to HP/ATK/DEF/SPD, plus `balance.csv` `gear_power_*` weights for skill power and unique effects (full Mythic +10 about +20 %). | #591 |
+| Gear preview of a craft, fusion or forge compares with the made item worn. Looks: `default` plus those of the collection rewards; base looks come with E16-12. | #591 |
+| `cloth` and `mist_thread` are `PlayerState.MATERIALS`, not `CURRENCIES`, until the screens have their icons (E16-7). Slot fit of a worn item is checked by `StorytellerGear`, not by the save validation. | #591 |
+| Conteur sprite (E16-12): the default look (`base_default_south`) for everyone; a worn item is drawn only once `<slot>_<model>.png` exists (placeholders only in captures); items are painted with three magenta keys that a shader swaps per rarity; other base looks wait for their art. Spec: `docs/ART_CONTEUR.md`. | #598 |
+| Conteur breathing is done in code on a 1-frame base: the whole doll stretches 3 % and rises 1 art pixel over 2.5 s, feet as pivot, off with reduce motion; idle art is 1 frame per base and item. | #598; Human, 2026-12-12 |
+| Gear materials (E16-7, start values, retuned in E16-8): Cloth 3 for a first campaign win, 1 for a later win or sweep, 1 per claimed quest, 1 per 2 h of expedition (only with a bench); Mist Thread 1 per Well floor (+5 on a Guardian), 1 per Echo attempt, Titan rank 30/25/20/15/10/5. Arena rewards come with the Arena. | #593 |
+| `cloth` and `mist_thread` are now in `PlayerState.CURRENCIES` (icons and glossary added), no longer apart as `MATERIALS`. | #593 |

@@ -200,7 +200,8 @@ func _combat_input(state: PlayerState, team: Array, boss: Dictionary, fight_seed
 func _input(player: Array, boss: Dictionary, fight_seed: int) -> Dictionary:
 	var enemy := {"monster_id": boss["boss_id"], "source": "enemies", "level": boss["level"],
 			"row": BOSS_CELL.y, "col": BOSS_CELL.x}
-	var input := {"version": CombatLogValidator.BOSS_RULES_VERSION, "mode": "boss", "seed": fight_seed,
+	var input := {"version": CombatLogValidator.input_version(player, CombatLogValidator.BOSS_RULES_VERSION),
+			"mode": "boss", "seed": fight_seed,
 			"teams": {"player": player, "enemy": [enemy]}}
 	if boss.has("affix"):
 		input["affix"] = boss["affix"]
@@ -249,7 +250,8 @@ func claim_rank(state: PlayerState, week: String, rank: int, total: int, now: in
 		shards *= _first_top_multiplier
 	var paid := [false]
 	state.batch(func() -> void:
-		paid[0] = state.claim_titan_rank(week, reward["scales"], shards, now, balanced)
+		paid[0] = state.claim_titan_rank(week, reward["scales"], shards, now, balanced,
+				reward["mist_thread"])
 		if paid[0] and in_top:
 			state.record_top_100(week, week_of(_next_week_day(week)), tired, now))
 	return PackedStringArray() if paid[0] \

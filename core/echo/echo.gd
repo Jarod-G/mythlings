@@ -21,6 +21,7 @@ var _dailies: Dailies  # null without the quest tables
 var _power: TeamPower
 var _unlocks: UnlockRules
 var _bosses: Array[Dictionary] = []
+var _thread_attempt := 0
 var _attempts := 0
 
 
@@ -33,6 +34,7 @@ func _init(loader: DataLoader, tables: Dictionary) -> void:
 	_power = TeamPower.new(loader, tables)
 	_unlocks = UnlockRules.new(loader, tables.get("mode_unlocks", {}))
 	var economy: Dictionary = tables.get("economy", {})
+	_thread_attempt = int(economy.get("mist_thread_echo_attempt", {}).get("value", 0))
 	if economy.has(ATTEMPTS_ID):
 		_attempts = int(economy[ATTEMPTS_ID]["value"])
 	else:
@@ -111,7 +113,8 @@ func fight(state: PlayerState, team: Array, now: int) -> Dictionary:
 	var score: int = combat_log["events"][-1]["score"]
 	var power := team_power(state, team)
 	state.batch(func() -> void:
-		state.record_echo_attempt(day, score, today["element"], today["essences"], now)
+		state.record_echo_attempt(day, score, today["element"], today["essences"], now,
+				_thread_attempt)
 		if _dailies:
 			_dailies.record_fight(state, input, combat_log, now))
 	result["input"] = input
@@ -134,7 +137,7 @@ func _combat_input(state: PlayerState, team: Array, today: Dictionary, fight_see
 		player.append(unit)
 	var boss := {"monster_id": today["boss_id"], "source": "enemies", "level": today["level"],
 			"row": BOSS_CELL.y, "col": BOSS_CELL.x}
-	return {"version": 3, "mode": "boss", "seed": fight_seed,
+	return {"version": CombatLogValidator.input_version(player, 3), "mode": "boss", "seed": fight_seed,
 			"teams": {"player": player, "enemy": [boss]}}
 
 

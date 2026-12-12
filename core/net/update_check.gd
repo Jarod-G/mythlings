@@ -32,18 +32,16 @@ static func load_build_info(path: String = BUILD_INFO_PATH) -> Dictionary:
 			"engine": str(data.get("engine", ""))}
 
 
-## {code, name, apk_url} of the published build when its code is higher than this one, else {}.
-func check() -> Dictionary:
+## This build, as given.
+func get_build() -> Dictionary:
+	return _build
+
+
+## The published version.json, {} without a usable answer.
+func fetch() -> Dictionary:
 	var reply: Dictionary = await _transport.call(HTTPClient.METHOD_GET, _build["version_url"],
 			PackedStringArray(), "")
-	if reply["status"] != 200:
-		return {}
-	var data := _parse(reply["body"])
-	var code := _code(data.get("code"))
-	var url := str(data.get("apk_url", ""))
-	if code <= _build["code"] or not url.begins_with(SECURE_PREFIX):
-		return {}
-	return {"code": code, "name": str(data.get("name", "")), "apk_url": url}
+	return _parse(reply["body"]) if reply["status"] == 200 else {}
 
 
 static func _parse(text: String) -> Dictionary:
