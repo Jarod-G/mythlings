@@ -100,8 +100,10 @@ func combat_input(number: int, team: Array, state: PlayerState) -> Dictionary:
 		var unit := spec.duplicate()
 		unit["level"] = data["enemy_level"]
 		enemy.append(unit)
-	return {"version": CombatLogValidator.input_version(player, 3), "mode": "tower", "seed": number,
-			"teams": {"player": player, "enemy": enemy}}
+	var input := {"version": CombatLogValidator.input_version(player, 3), "mode": "tower",
+			"seed": number, "teams": {"player": player, "enemy": enemy}}
+	CombatLogValidator.add_storyteller(input, state.get_storyteller_bonus())
+	return input
 
 
 ## Fights the next floor with `team` and applies a win to `state`; `rng` only rolls the capture of a

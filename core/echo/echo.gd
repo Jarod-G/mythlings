@@ -137,8 +137,10 @@ func _combat_input(state: PlayerState, team: Array, today: Dictionary, fight_see
 		player.append(unit)
 	var boss := {"monster_id": today["boss_id"], "source": "enemies", "level": today["level"],
 			"row": BOSS_CELL.y, "col": BOSS_CELL.x}
-	return {"version": CombatLogValidator.input_version(player, 3), "mode": "boss", "seed": fight_seed,
-			"teams": {"player": player, "enemy": [boss]}}
+	var input := {"version": CombatLogValidator.input_version(player, 3), "mode": "boss",
+			"seed": fight_seed, "teams": {"player": player, "enemy": [boss]}}
+	CombatLogValidator.add_storyteller(input, state.get_storyteller_bonus())
+	return input
 
 
 ## Days since 1970-01-01 of a game day.

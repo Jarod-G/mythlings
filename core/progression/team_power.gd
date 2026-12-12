@@ -26,16 +26,19 @@ func _init(loader: DataLoader, tables: Dictionary) -> void:
 	_energy_weight = balance.get("gear_power_start_energy", {}).get("value", 0.0)
 
 
-## Power of C1 units as they fight (their own level, stars and relics).
-func of_units(units: Array) -> int:
+## Power of C1 units as they fight (their own level, stars and relics), with their side's bonus.
+func of_units(units: Array, bonus := {}) -> int:
 	var total := 0.0
 	for unit: Dictionary in units:
-		total += _budget(unit["monster_id"], unit)
-	return roundi(total)
+		total += _budget(unit["monster_id"], unit, bonus.get("main", {}))
+	return roundi(total * _extra_factor(bonus))
 
 
-## Power of the units of `team` that `state` owns, with `bonus` (C1 v6, the Storyteller gear).
-func of(state: PlayerState, team: Array, bonus := {}) -> int:
+## Power of the units of `team` that `state` owns, with `bonus` (C1 v6, the Storyteller gear);
+## null is the gear `state` wears, {} none.
+func of(state: PlayerState, team: Array, bonus: Variant = null) -> int:
+	if bonus == null:
+		bonus = state.get_storyteller_bonus()
 	var total := 0.0
 	for unit: Dictionary in team:
 		var id: String = unit.get("monster_id", "")
