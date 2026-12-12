@@ -137,7 +137,7 @@ func test_a_save_from_a_newer_game_blocks_without_overwriting() -> void:
 
 func test_a_new_game_starts_with_the_starter_team() -> void:
 	await _open()
-	_main.get_nav_bar().get_tab_button("team").pressed.emit()
+	_main.show_tab("team")
 	assert_eq(_main.get_team_screen().get_row_ids().size(), 5)
 	assert_eq(_saved_state().get_monster_ids().size(), 5)
 	assert_eq(_saved_state().get_team().size(), 5)

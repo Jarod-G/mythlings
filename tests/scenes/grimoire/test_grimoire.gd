@@ -184,7 +184,7 @@ func test_back_closes_the_sheet_then_returns_home() -> void:
 
 
 func test_it_leaves_with_the_tab() -> void:
-	_main.get_nav_bar().get_tab_button("team").pressed.emit()
+	_main.show_tab("team")
 	assert_false(_grimoire.visible)
 
 

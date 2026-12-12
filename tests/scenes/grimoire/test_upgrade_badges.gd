@@ -57,7 +57,7 @@ func test_the_marks_clear_once_nothing_can_be_upgraded() -> void:
 
 func test_the_card_follows_the_rule_of_the_team_screen() -> void:
 	_main.show_home()
-	_main.get_nav_bar().get_tab_button("team").pressed.emit()
+	_main.show_tab("team")
 	assert_true(_main.get_team_screen().has_upgrade_badge("ember_fox"))
 
 

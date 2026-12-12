@@ -39,6 +39,7 @@ const TERMS: Array[String] = [
 	"souls",
 	"cloth",
 	"mist_thread",
+	"storyteller_bonus",
 	"xp_storyteller",
 	"thread_of_fate",
 	"hidden_links",

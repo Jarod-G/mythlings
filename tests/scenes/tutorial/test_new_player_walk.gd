@@ -72,7 +72,7 @@ func _first_session() -> void:
 	_main.show_home()
 	_main.get_dialogue().skip()
 	await wait_process_frames(3)
-	_main.get_nav_bar().get_tab_button("team").pressed.emit()
+	_main.show_tab("team")
 	await wait_process_frames(3)
 
 

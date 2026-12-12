@@ -189,8 +189,8 @@ func test_adventure_is_exactly_in_the_middle() -> void:
 	var nav: NavBar = _main.get_nav_bar()
 	assert_almost_eq(nav.get_tab_button("home").get_global_rect().get_center().x,
 			_main.get_global_rect().get_center().x, 0.5)
-	for tab: String in ["team", "grimoire", "events", "shop"]:
-		assert_almost_eq(nav.get_tab_button(tab).size.x, nav.get_tab_button("team").size.x, 1.0, tab)
+	for tab: String in ["grimoire", "events", "shop"]:
+		assert_almost_eq(nav.get_tab_button(tab).size.x, nav.get_tab_button("storyteller").size.x, 1.0, tab)
 
 
 func test_the_tab_has_no_badge_without_a_complete_team() -> void:

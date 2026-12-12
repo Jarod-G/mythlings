@@ -51,7 +51,7 @@ func _back() -> void:
 func test_five_tabs_at_the_bottom_adventure_raised_in_the_middle() -> void:
 	await _open()
 	var nav: NavBar = _main.get_nav_bar()
-	assert_eq(NavBar.TABS, ["team", "grimoire", "home", "events",
+	assert_eq(NavBar.TABS, ["storyteller", "grimoire", "home", "events",
 			"shop"] as Array[String])
 	for tab in NavBar.TABS:
 		assert_not_null(_tab(tab).icon, tab)
@@ -208,7 +208,7 @@ func test_a_new_monster_is_marked_until_its_sheet_is_opened() -> void:
 
 func test_tabs_switch_screens_and_back_returns_home() -> void:
 	await _open()
-	for tab in ["team", "grimoire"]:
+	for tab in ["storyteller", "grimoire"]:
 		_tab(tab).pressed.emit()
 		assert_false(_main.is_home_shown(), tab)
 		assert_eq(_main.get_nav_bar().get_current(), tab)

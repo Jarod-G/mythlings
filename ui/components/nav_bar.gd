@@ -6,8 +6,8 @@ extends Control
 
 signal tab_selected(tab: String)
 
-const TABS: Array[String] = ["team", "grimoire", "home", "events", "shop"]
-const ICONS := {"team": "nav_team", "grimoire": "nav_grimoire", "home": "nav_adventure",
+const TABS: Array[String] = ["storyteller", "grimoire", "home", "events", "shop"]
+const ICONS := {"storyteller": "nav_storyteller", "grimoire": "nav_grimoire", "home": "nav_adventure",
 		"events": "nav_events", "shop": "nav_shop"}
 const CENTRE := "home"
 const TAB_SIZE := Vector2(48, 56)
