@@ -284,15 +284,23 @@ func _build_filter() -> void:
 	if _picker_filter:
 		_picker_filter.free()
 	_picker_filter = FilterChips.new()
-	_picker_filter.add_chip("", tr("ui.team.filter_all"))
+	_picker_filter.add_icon_chip("", _all_icon(), tr("ui.team.filter_all"), UiPalette.GOLD)
 	var owned := range(board.roster.size()).map(_element_of)
 	for element: String in MonsterDef.ELEMENTS:
 		if element in owned:
-			_picker_filter.add_chip(element, tr("element.%s.name" % element))
-			_picker_filter.get_chip(element).icon = ElementBadge.icon(element)
+			_picker_filter.add_icon_chip(element, ElementBadge.icon(element),
+					tr("element.%s.name" % element), UiPalette.element(element))
 	_picker_filter.chosen.connect(func(_id: String) -> void: _fill_picker())
 	_picker_column.add_child(_picker_filter)
 	_picker_column.move_child(_picker_filter, 1)
+
+
+## Four dots: every element.
+static func _all_icon() -> Texture2D:
+	var image := Image.create_empty(16, 16, false, Image.FORMAT_RGBA8)
+	for at: Vector2i in [Vector2i(2, 2), Vector2i(9, 2), Vector2i(2, 9), Vector2i(9, 9)]:
+		image.fill_rect(Rect2i(at, Vector2i(5, 5)), UiPalette.TEXT)
+	return ImageTexture.create_from_image(image)
 
 
 func _name_of(index: int) -> String:

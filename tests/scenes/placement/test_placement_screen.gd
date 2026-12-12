@@ -332,6 +332,21 @@ func test_the_sheet_filters_and_groups_by_element() -> void:
 	assert_eq(chips.get_selected(), "")
 
 
+func test_the_element_chips_are_round_icons_without_words() -> void:
+	_screen.setup([{"monster_id": "ember_fox"}] as Array[Dictionary], {"ember_fox": "flame"})
+	_screen.open_picker(0, 0)
+	await wait_process_frames(2)
+	var chips := _screen.get_picker_filter()
+	for id: String in chips.get_ids():
+		var chip := chips.get_chip(id)
+		assert_eq(chip.text, "", id)
+		assert_not_null(chip.icon, id)
+		assert_ne(chip.tooltip_text, "", id)
+		assert_eq(chip.size, FilterChips.ROUND_SIZE, id)
+	assert_eq(chips.get_chip("").modulate, Color.WHITE)
+	assert_eq(chips.get_chip("flame").modulate, FilterChips.DIMMED)
+	chips.get_chip("flame").pressed.emit()
+	assert_eq(chips.get_chip("flame").modulate, Color.WHITE)
 ## #631: the sprite stands on its ground line, so the level has its own row under it.
 func test_the_level_the_element_and_the_feet_of_a_cell_do_not_overlap() -> void:
 	for height: float in [640.0, 800.0]:
