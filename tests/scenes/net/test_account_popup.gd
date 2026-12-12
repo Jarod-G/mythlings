@@ -60,7 +60,7 @@ func test_settings_open_it_and_the_link_asks_for_a_code() -> void:
 	assert_true(popup.visible)
 	assert_eq(popup.get_mode(), AccountPopup.Mode.STATUS)
 	assert_string_contains(popup.get_info_text(), "sauvegardée")
-	popup.get_button(0).pressed.emit()
+	popup.get_main_button().pressed.emit()
 	assert_eq(popup.get_mode(), AccountPopup.Mode.LINK)
 	popup.get_email_field().text = "nope"
 	await popup.confirm()
@@ -99,9 +99,91 @@ func test_the_reminder_comes_once_on_home() -> void:
 	var popup: AccountPopup = _main.get_account_popup()
 	assert_true(popup.visible)
 	assert_eq(popup.get_mode(), AccountPopup.Mode.REMINDER)
-	popup.get_button(1).pressed.emit()
+	popup.get_other_button().pressed.emit()
 	_main.show_home()
 	assert_false(popup.visible)
+
+
+## The controls of the popup that show, top to bottom, as the player sees them.
+func _order(popup: AccountPopup) -> Array[Control]:
+	var shown: Array[Control] = []
+	for node in popup.find_children("*", "Control", true, false):
+		var control := node as Control
+		if control.is_visible_in_tree() and (control is Button or control is LineEdit):
+			shown.append(control)
+	shown.sort_custom(func(a: Control, b: Control) -> bool:
+		return a.get_global_rect().position.y < b.get_global_rect().position.y)
+	return shown
+
+
+func test_the_first_step_has_one_big_button_and_a_small_link() -> void:
+	await _start()
+	_main.show_account()
+	var popup: AccountPopup = _main.get_account_popup()
+	await wait_process_frames(2)
+	var main := popup.get_main_button()
+	assert_eq(main.text, tr("ui.account.secure"))
+	assert_gte(main.size.y, 56.0)
+	var link := popup.get_link_button("have_account")
+	assert_lt(main.get_global_rect().position.y, link.get_global_rect().position.y)
+	assert_eq(_order(popup), [main, link, popup.get_other_button()] as Array[Control])
+	assert_false(popup.get_delete_button().visible, "nothing to delete before an account")
+	assert_gte(link.size.y, 48.0)
+
+
+func test_a_field_step_puts_its_button_first_and_the_links_after() -> void:
+	await _start()
+	_main.show_account()
+	var popup: AccountPopup = _main.get_account_popup()
+	popup.get_link_button("have_account").pressed.emit()
+	await wait_process_frames(2)
+	assert_eq(popup.get_mode(), AccountPopup.Mode.SIGN_IN)
+	assert_eq(_order(popup), [popup.get_email_field(), popup.get_password_field(),
+			popup.get_main_button(), popup.get_link_button("forgot"), popup.get_other_button()])
+	assert_eq(popup.get_other_button().text, tr("ui.account.cancel"))
+	popup.get_other_button().pressed.emit()
+	assert_false(popup.visible)
+
+
+func test_the_code_step_keeps_change_address_below_and_cancel_available() -> void:
+	await _start()
+	_main.show_account()
+	var popup: AccountPopup = _main.get_account_popup()
+	popup.get_main_button().pressed.emit()
+	popup.get_email_field().text = "jo@mail.com"
+	await popup.confirm()
+	await wait_process_frames(2)
+	assert_eq(popup.get_mode(), AccountPopup.Mode.CODE)
+	assert_eq(_order(popup), [popup.get_code_field(), popup.get_password_field(),
+			popup.get_main_button(), popup.get_link_button("other_email"), popup.get_other_button()])
+	assert_eq(popup.get_other_button().text, tr("ui.account.cancel"))
+
+
+func test_linked_shows_the_status_first_and_delete_last() -> void:
+	await _start()
+	_main.show_account()
+	var popup: AccountPopup = _main.get_account_popup()
+	popup.get_link_button("have_account").pressed.emit()
+	popup.get_email_field().text = "jo@mail.com"
+	popup.get_password_field().text = "longpassword"
+	await popup.confirm()
+	await wait_process_frames(2)
+	assert_eq(popup.get_mode(), AccountPopup.Mode.STATUS)
+	assert_false(popup.get_main_button().visible, "no filled button on a linked account")
+	assert_string_contains(popup.get_info_text(), "j***@mail.com")
+	var sign_out := popup.get_link_button("sign_out")
+	var delete := popup.get_delete_button()
+	assert_eq(_order(popup), [sign_out, popup.get_other_button(), delete])
+	assert_eq(delete.text, tr("ui.account.delete"))
+	assert_eq(delete.get_theme_color("font_color"), UiPalette.DANGER)
+	delete.pressed.emit()
+	assert_eq(popup.get_mode(), AccountPopup.Mode.DELETE, "the confirmation step stays")
+	assert_eq(popup.get_main_button().text, tr("ui.account.delete_confirm"))
+	assert_eq(popup.get_other_button().text, tr("ui.account.cancel"))
+	popup.get_other_button().pressed.emit()
+	sign_out.pressed.emit()
+	await wait_process_frames(2)
+	assert_false(_link.is_linked())
 
 
 func test_no_account_button_without_a_server() -> void:
