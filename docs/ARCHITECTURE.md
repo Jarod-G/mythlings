@@ -28,7 +28,8 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `combat/hidden_links.gd` | `HiddenLinks` | Pairs of the same myth, active when adjacent; their start shield. |
 | `combat/combat_engine.gd` | `CombatEngine` | The deterministic fight loop: C1 input → C1 log. |
 | `combat/combat_log_validator.gd` | `CombatLogValidator` | Checks a C1 input and log. |
-| `player/player_state.gd` | `PlayerState` | Whole player progress (contract C3 v7): collection, levels (paid in Souls), currencies, Thread of Fate, captures. Read API returns copies. |
+| `player/player_state.gd` | `PlayerState` | Whole player progress (contract C3 v11): collection, levels (paid in Souls), currencies, Thread of Fate, captures. Read API returns copies. |
+| `storyteller/storyteller_gear.gd` | `StorytellerGear` | Storyteller gear (E16): craft, fusion, forge, recycle, equip, looks, C1 v6 bonus and action preview, from the gear CSVs. |
 | `player/starter_team.gd` | `StarterTeam` | Grants the five starting monsters to a player who owns none. |
 | `progression/leveling.gd` | `Leveling` | Souls (`souls_*` keys) and gold curves, weekly cap, rank cap, Storyteller XP. |
 | `progression/upgrades.gd` | `Upgrades` | Awakening and relic costs; a monster's stats with level, stars and relics. |

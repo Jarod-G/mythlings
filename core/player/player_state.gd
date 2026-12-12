@@ -11,9 +11,14 @@ extends RefCounted
 signal changed
 
 ## Current version of the state shape. Bump it, with a migration, in a contract PR (C3 §4).
-const VERSION := 10
+const VERSION := 11
 
 const CURRENCIES: Array[String] = ["gold", "scales", "mist_shards", "awakening_shards", "souls"]
+## Gear materials: balances like the currencies, apart until the screens show them (E16-7).
+const MATERIALS: Array[String] = ["cloth", "mist_thread"]
+const GEAR_SLOTS: Array[String] = ["hat", "robe", "cape", "boots", "grimoire"]
+const GEAR_RARITIES: Array[String] = ["common", "rare", "epic", "legendary", "mythic"]
+const GEAR_PLUS_MAX := 10
 const ELEMENTS: Array[String] = ["flame", "tide", "sylve", "rock", "storm", "frost", "light", "mist"]
 ## Contract ranges (GDD §6), not balance values.
 const LEVEL_MIN := 1
@@ -35,6 +40,7 @@ const ULTIMATE_ORDERS: Array[String] = ["asap", "boss_below_50", "ally_below_30"
 var _data: Dictionary
 var _batching := false
 var _batch_changed := false
+static var _gear_rules: StorytellerGear
 
 
 func _init(data: Dictionary) -> void:
@@ -47,13 +53,14 @@ static func new_game(now: int) -> PlayerState:
 	for element in ELEMENTS:
 		essences[element] = 0
 	var currencies := {"essences": essences}
-	for currency in CURRENCIES:
+	for currency in CURRENCIES + MATERIALS:
 		currencies[currency] = 0
 	return PlayerState.new({
 		"version": VERSION,
 		"created_at": now,
 		"updated_at": now,
-		"storyteller": {"rank": 1, "xp": 0},
+		"storyteller": {"rank": 1, "xp": 0, "appearance": StorytellerGear.BASE_LOOK,
+				"equipped": _new_equipped()},
 		"currencies": currencies,
 		"fragments": {},
 		"monsters": {},
@@ -72,6 +79,9 @@ static func new_game(now: int) -> PlayerState:
 		"shop": _new_shop(),
 		"uniques": [],
 		"titles": _new_titles(),
+		"gear": [],
+		"gear_collection": [],
+		"arena_defense": [],
 	})
 
 
@@ -118,8 +128,8 @@ static func validate(data: Dictionary) -> PackedStringArray:
 
 	var currencies: Dictionary = _section(errors, data, "currencies", TYPE_DICTIONARY)
 	if not currencies.is_empty():
-		_check_keys(errors, "currencies", currencies, CURRENCIES + ["essences"])
-		for currency in CURRENCIES:
+		_check_keys(errors, "currencies", currencies, CURRENCIES + MATERIALS + ["essences"])
+		for currency in CURRENCIES + MATERIALS:
 			_check_count(errors, "currencies." + currency, currencies.get(currency))
 		var essences: Variant = currencies.get("essences")
 		if essences is Dictionary:
@@ -193,6 +203,11 @@ static func validate(data: Dictionary) -> PackedStringArray:
 		_check_shop(errors, shop)
 	_check_uniques(errors, data)
 	_check_titles(errors, data)
+	_check_gear(errors, data)
+	var defense_errors := PackedStringArray()
+	_check_team(defense_errors, _section(errors, data, "arena_defense", TYPE_ARRAY), monsters)
+	for error in defense_errors:
+		errors.append("arena_defense: " + error)
 	var snapshot: Dictionary = _section(errors, data, "profile_snapshot", TYPE_DICTIONARY)
 	if data.get("profile_snapshot") is Dictionary:
 		_check_snapshot(errors, snapshot)
@@ -223,7 +238,7 @@ func get_storyteller_xp() -> int:
 
 ## Balance of "gold", "scales", "mist_shards" or "awakening_shards" (0 for an unknown id).
 func get_currency(currency: String) -> int:
-	return _data["currencies"].get(currency, 0) if currency in CURRENCIES else 0
+	return _data["currencies"].get(currency, 0) if currency in CURRENCIES + MATERIALS else 0
 
 
 func get_essence(element: String) -> int:
@@ -368,7 +383,117 @@ func to_dict() -> Dictionary:
 	return _data.duplicate(true)
 
 
+## Copy of the worn items: slot -> item key ("model:rarity:plus") or null.
+func get_equipped() -> Dictionary:
+	return _data["storyteller"]["equipped"].duplicate()
+
+
+func get_appearance() -> String:
+	return _data["storyteller"]["appearance"]
+
+
+## Copy of the gear stacks: {model, rarity, plus, count}.
+func get_gear() -> Array:
+	return _data["gear"].duplicate(true)
+
+
+func get_gear_count(model: String, rarity: String, plus: int) -> int:
+	var at := _gear_index(model, rarity, plus)
+	return 0 if at < 0 else _data["gear"][at]["count"]
+
+
+## The count of the stack without the worn unit.
+func get_gear_available(model: String, rarity: String, plus: int) -> int:
+	var worn: bool = gear_key(model, rarity, plus) in _data["storyteller"]["equipped"].values()
+	return maxi(get_gear_count(model, rarity, plus) - int(worn), 0)
+
+
+func get_gear_collection() -> Array:
+	return _data["gear_collection"].duplicate()
+
+
+func get_arena_defense() -> Array:
+	return _data["arena_defense"].duplicate(true)
+
+
+## What the worn gear gives the fight team (C1 v6), {} when nothing is worn. `rules` defaults to
+## the data of the game.
+func get_storyteller_bonus(rules: StorytellerGear = null) -> Dictionary:
+	if rules == null:
+		if _gear_rules == null:
+			_gear_rules = StorytellerGear.load_from(DataLoader.new())
+		rules = _gear_rules
+	return rules.bonus(get_equipped())
+
+
+static func gear_key(model: String, rarity: String, plus: int) -> String:
+	return "%s:%s:%d" % [model, rarity, plus]
+
+
 # --- mutations ---------------------------------------------------------------
+
+## Adds `delta` items to a stack (StorytellerGear decides when). False, with no change, when nothing
+## changes or the stack would hold less than the worn unit.
+func change_gear(model: String, rarity: String, plus: int, delta: int, now: int) -> bool:
+	if not _is_snake_case(model) or not rarity in GEAR_RARITIES or plus < 0 or plus > GEAR_PLUS_MAX:
+		return false
+	var count := get_gear_count(model, rarity, plus) + delta
+	var worn := get_gear_count(model, rarity, plus) - get_gear_available(model, rarity, plus)
+	if delta == 0 or count < worn:
+		return false
+	var at := _gear_index(model, rarity, plus)
+	if at < 0:
+		_data["gear"].append({"model": model, "rarity": rarity, "plus": plus, "count": count})
+	elif count == 0:
+		_data["gear"].remove_at(at)
+	else:
+		_data["gear"][at]["count"] = count
+	_commit(now)
+	return true
+
+
+## Wears `key` in `slot`, or nothing with "". StorytellerGear checks that the model fits the slot.
+func set_equipped(slot: String, key: String, now: int) -> bool:
+	if not slot in GEAR_SLOTS:
+		return false
+	if key != "":
+		var parts := key.split(":")
+		if parts.size() != 3 or get_gear_count(parts[0], parts[1], int(parts[2])) == 0:
+			return false
+	_data["storyteller"]["equipped"][slot] = key
+	if key == "":
+		_data["storyteller"]["equipped"][slot] = null
+	_commit(now)
+	return true
+
+
+## False when the "model:rarity" pair was already made once.
+func record_gear_collection(pair: String, now: int) -> bool:
+	if pair in _data["gear_collection"]:
+		return false
+	_data["gear_collection"].append(pair)
+	_commit(now)
+	return true
+
+
+func set_appearance(look: String, now: int) -> bool:
+	if not _is_snake_case(look):
+		return false
+	_data["storyteller"]["appearance"] = look
+	_commit(now)
+	return true
+
+
+## Like set_team, for the Arena defense.
+func set_arena_defense(team: Array, now: int) -> PackedStringArray:
+	var candidate: Array = _normalize(team.duplicate(true))
+	var errors: PackedStringArray = []
+	_check_team(errors, candidate, _data["monsters"])
+	if errors.is_empty():
+		_data["arena_defense"] = candidate
+		_commit(now)
+	return errors
+
 
 ## Replaces the saved team (placement screen). Returns the violations; the team is only changed
 ## when the list is empty.
@@ -385,14 +510,14 @@ func set_team(team: Array, now: int) -> PackedStringArray:
 ## Credits "gold", "scales", "mist_shards" or "awakening_shards" (E4-5). Like every credit and spend
 ## below, returns false, with no change, for an unknown id or an amount <= 0.
 func add_currency(currency: String, amount: int, now: int) -> bool:
-	if not currency in CURRENCIES:
+	if not currency in CURRENCIES + MATERIALS:
 		return false
 	return _credit(_data["currencies"], currency, amount, now)
 
 
 ## Also false when the balance is lower than `amount`: a balance is never negative.
 func spend_currency(currency: String, amount: int, now: int) -> bool:
-	if not currency in CURRENCIES:
+	if not currency in CURRENCIES + MATERIALS:
 		return false
 	return _debit(_data["currencies"], currency, amount, now)
 
@@ -1017,10 +1142,73 @@ static func _migrate_step(data: Dictionary) -> Dictionary:
 		9:
 			data["titles"] = _new_titles()
 			data["version"] = 10
+		10:
+			# A damaged section is left for validate() to refuse.
+			if data.get("storyteller") is Dictionary:
+				data["storyteller"].merge(
+						{"appearance": StorytellerGear.BASE_LOOK, "equipped": _new_equipped()})
+			if data.get("currencies") is Dictionary:
+				data["currencies"].merge({"cloth": 0, "mist_thread": 0})
+			data["gear"] = []
+			data["gear_collection"] = []
+			var team: Variant = data.get("team")
+			data["arena_defense"] = team.duplicate(true) if team is Array else []
+			data["version"] = 11
 		_:
 			push_error("PlayerState: no migration from version %d" % data["version"])
 			data["version"] = VERSION
 	return data
+
+
+static func _new_equipped() -> Dictionary:
+	var equipped := {}
+	for slot in GEAR_SLOTS:
+		equipped[slot] = null
+	return equipped
+
+
+func _gear_index(model: String, rarity: String, plus: int) -> int:
+	var stacks: Array = _data["gear"]
+	for i in stacks.size():
+		if stacks[i]["model"] == model and stacks[i]["rarity"] == rarity and stacks[i]["plus"] == plus:
+			return i
+	return -1
+
+
+static func _check_gear(errors: PackedStringArray, data: Dictionary) -> void:
+	var keys := {}
+	for stack: Variant in _section(errors, data, "gear", TYPE_ARRAY):
+		if not stack is Dictionary:
+			errors.append("gear: a stack must be an object")
+			continue
+		_check_id(errors, "gear.model", stack.get("model"))
+		if not stack.get("rarity") in GEAR_RARITIES:
+			errors.append("gear: unknown rarity")
+		_check_range(errors, "gear.plus", stack.get("plus"), 0, GEAR_PLUS_MAX)
+		_check_range(errors, "gear.count", stack.get("count"), 1, -1)
+		var key := "%s:%s:%s" % [stack.get("model"), stack.get("rarity"), stack.get("plus")]
+		if keys.has(key):
+			errors.append("gear: stack \"%s\" twice" % key)
+		keys[key] = true
+	var seen := {}
+	for pair: Variant in _section(errors, data, "gear_collection", TYPE_ARRAY):
+		if not pair is String or pair.get_slice_count(":") != 2 \
+				or not pair.get_slice(":", 1) in GEAR_RARITIES or seen.has(pair):
+			errors.append("gear_collection: bad or repeated \"%s\"" % str(pair))
+		seen[pair] = true
+	var storyteller: Variant = data.get("storyteller")
+	if not storyteller is Dictionary:
+		return
+	_check_id(errors, "storyteller.appearance", storyteller.get("appearance"))
+	var equipped: Variant = storyteller.get("equipped")
+	if not equipped is Dictionary:
+		errors.append("storyteller.equipped must be an object")
+		return
+	_check_keys(errors, "storyteller.equipped", equipped, GEAR_SLOTS)
+	for slot: String in GEAR_SLOTS:
+		var worn: Variant = equipped.get(slot)
+		if worn != null and not keys.has(worn):
+			errors.append("storyteller.equipped.%s: item not in the inventory" % slot)
 
 
 static func _normalize(value: Variant) -> Variant:
