@@ -59,3 +59,5 @@ tutorial_reward_souls,500,Souls given once at the end of the guided first sessio
 gear_power_skill_power,0.4,Team power per per mille of Storyteller skill power (E16-5; retuned in E16-8).
 gear_power_unique,0.2,Team power per per mille of a Storyteller unique effect.
 gear_power_start_energy,0.8,Team power per point of Storyteller start energy.
+crit_damage_multiplier,1.5,Damage of a critical hit (Storyteller gear; C1 v6).
+gear_regen_seconds,5,Seconds between two heals of the gear regeneration.
