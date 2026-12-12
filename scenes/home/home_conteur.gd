@@ -7,19 +7,22 @@ extends Control
 ## The glow reached monster `index` (team order).
 signal monster_boosted(index: int)
 
-const SPRITE_SIZE := Vector2(96, 96)
-## Feet of the doll, from the top left of the sprite (docs/ART_CONTEUR.md, row 45 of 48, twice).
-const FEET := Vector2(48, 90)
+## Its own size: the Storyteller is as tall as the monsters.
+const SPRITE_SIZE := Vector2(48, 48)
+## Feet of the doll, from the top left of the sprite (docs/ART_CONTEUR.md, row 45 of 48).
+const FEET := Vector2(24, 45)
 const FIRST_CAST_SECONDS := 0.8
 const CAST_EVERY := Vector2i(15, 20)
 const RAISE_SECONDS := 0.4
 const BOLT_GAP := 0.3
 const BOLT_SECONDS := 0.35
 const POP_SECONDS := 0.45
-const LIFT := 6.0
+const LIFT := 3.0
+## Height of the arc a glow follows on its way.
+const BOLT_ARC := 12.0
 const CAST_SEED := 601
 ## Where the glow leaves from (the grimoire) and where it lands, from the feet.
-const BOOK := Vector2(20, -44)
+const BOOK := Vector2(10, -22)
 const CHEST := Vector2(0, -24)
 const RARITIES: Array[String] = ["common", "rare", "epic", "legendary", "mythic"]
 
@@ -147,7 +150,7 @@ func _draw_fx() -> void:
 		var to := _targets[i].position + CHEST
 		var share := (_cast - RAISE_SECONDS - BOLT_GAP * i) / BOLT_SECONDS
 		if share > 0.0 and share < 1.0:
-			var at := from.lerp(to, share) + Vector2(0, -sin(share * PI) * 28.0)
+			var at := from.lerp(to, share) + Vector2(0, -sin(share * PI) * BOLT_ARC)
 			fx.draw_circle(at, radius * 1.8, Color(color, color.a * 0.35))
 			fx.draw_circle(at, radius * 0.8, color)
 		var pop := (_cast - _arrival(i)) / POP_SECONDS

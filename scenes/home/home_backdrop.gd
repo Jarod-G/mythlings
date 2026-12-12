@@ -10,13 +10,16 @@ signal coin_landed
 
 const MAX_FPS := 30
 const SCENE_SEED := 243
-## Feet of the five team monsters: x from the left, y from the middle of the path.
-const TEAM_SPOTS: Array[Vector2] = [Vector2(28, -14), Vector2(58, 16), Vector2(88, -22),
-		Vector2(116, 10), Vector2(150, -8)]
+## Feet of the five team monsters: x from the left, y from the middle of the path. A shallow arc
+## in front of the Storyteller.
+const TEAM_SPOTS: Array[Vector2] = [Vector2(28, -6), Vector2(58, 10), Vector2(89, 18),
+		Vector2(120, 10), Vector2(150, -6)]
+## The spots a team of N takes, centred on the arc.
+const TEAM_PLACES := {1: [2], 2: [1, 3], 3: [1, 2, 3], 4: [0, 1, 3, 4], 5: [0, 1, 2, 3, 4]}
 const FRONT_X := 188.0
 ## Feet of the Storyteller, behind the team.
-const CONTEUR_X := 100.0
-const CONTEUR_Y := -44.0
+const CONTEUR_X := 89.0
+const CONTEUR_Y := -24.0
 const WILD_GAP := 34.0
 const WILD_SPEED := 60.0
 const WILD_KINDS: Array[String] = ["slime", "wisp", "bat"]
@@ -244,7 +247,7 @@ func _path_y(x: float) -> float:
 ## The team on its spots along the path, the lowest in front.
 func _place_team() -> void:
 	for i in _bodies.size():
-		var spot := TEAM_SPOTS[i]
+		var spot := TEAM_SPOTS[TEAM_PLACES[_bodies.size()][i]]
 		_bodies[i].position = Vector2(spot.x, _path_y(spot.x) + spot.y)
 	var ordered := _bodies.duplicate()
 	ordered.sort_custom(func(a: Control, b: Control) -> bool: return a.position.y < b.position.y)
