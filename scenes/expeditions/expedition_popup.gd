@@ -40,7 +40,10 @@ func show_gains(gains: Dictionary) -> void:
 	var hours := floori(seconds / float(SECONDS_PER_HOUR))
 	var minutes := floori((seconds % SECONDS_PER_HOUR) / 60.0)
 	_duration.text = tr("ui.expeditions.duration") % [hours, minutes]
-	_gold.show_cost(tr("ui.expeditions.gold") % gains["gold"])
+	var line := tr("ui.expeditions.gold") % gains["gold"]
+	if gains.get("cloth", 0) > 0:
+		line += "  " + tr("ui.expeditions.cloth") % gains["cloth"]
+	_gold.show_cost(line)
 	# Every bench monster brings back the same XP.
 	var xp: Dictionary = gains["xp"]
 	_xp.visible = not xp.is_empty()

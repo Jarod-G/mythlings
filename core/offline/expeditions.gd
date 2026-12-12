@@ -23,6 +23,7 @@ var max_hours := 0.0
 var souls_per_hour := 0.0
 var gold_per_hour := 0.0
 var essence_hours := 0.0
+var _hours_per_cloth := 0.0
 ## The server's reference rank, 0 while unknown: it drives the Wind of the Ancients.
 var reference_rank := 0
 
@@ -34,6 +35,7 @@ var _catch_up: CatchUp  # null without the wind table
 func _init(loader: DataLoader, economy: Dictionary, wind := {}) -> void:
 	if not wind.is_empty():
 		_catch_up = CatchUp.new(loader, wind)
+	_hours_per_cloth = float(economy.get("expedition_hours_per_cloth", {}).get("value", 0.0))
 	for field: String in ECONOMY_IDS:
 		var id: String = ECONOMY_IDS[field]
 		if economy.has(id):
@@ -58,13 +60,16 @@ func bench(state: PlayerState) -> PackedStringArray:
 
 
 ## What collecting at `now` would bring, without changing anything:
-## {seconds (counted), xp: {monster_id: int}, gold: int, essences: {element: int}}.
+## {seconds (counted), xp: {monster_id: int}, gold: int, essences: {element: int}, cloth: int}.
 ## Zero gains are left out of `xp` and `essences`.
 func pending(state: PlayerState, catalog: MonsterCatalog, now: int) -> Dictionary:
 	var elapsed := maxi(now - state.get_expeditions_last_collected_at(), 0)
 	var seconds := mini(elapsed, roundi(max_hours * SECONDS_PER_HOUR))
 	var start := now - seconds
-	var gains := {"seconds": seconds, "xp": {}, "gold": 0, "essences": {}}
+	var gains := {"seconds": seconds, "xp": {}, "gold": 0, "essences": {}, "cloth": 0}
+	# Cloth comes with the time away, once someone is on expedition.
+	if _hours_per_cloth > 0.0 and not bench(state).is_empty():
+		gains["cloth"] = _marks_passed(start, now, 1.0 / (_hours_per_cloth * SECONDS_PER_HOUR))
 	var xp := _marks_passed(start, now, souls_per_hour / SECONDS_PER_HOUR)
 	var gold := _marks_passed(start, now, gold_per_hour / SECONDS_PER_HOUR)
 	var essences := 0
@@ -90,6 +95,7 @@ func collect(state: PlayerState, catalog: MonsterCatalog, now: int) -> Dictionar
 	for id: String in gains["xp"]:
 		state.add_souls(gains["xp"][id], now)
 	state.add_currency("gold", gains["gold"], now)
+	state.add_currency("cloth", gains["cloth"], now)
 	for element: String in gains["essences"]:
 		state.add_essence(element, gains["essences"][element], now)
 	state.mark_expeditions_collected(now)
@@ -107,7 +113,8 @@ func _raise(state: PlayerState, gains: Dictionary) -> void:
 
 
 static func is_nothing(gains: Dictionary) -> bool:
-	return gains["gold"] == 0 and gains["xp"].is_empty() and gains["essences"].is_empty()
+	return gains["gold"] == 0 and gains["xp"].is_empty() and gains["essences"].is_empty() \
+			and gains.get("cloth", 0) == 0
 
 
 ## Time marks in (start, end] for a rate of `per_second` units: floor(end × rate) − floor(start ×

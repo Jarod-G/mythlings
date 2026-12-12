@@ -13,9 +13,8 @@ signal changed
 ## Current version of the state shape. Bump it, with a migration, in a contract PR (C3 §4).
 const VERSION := 11
 
-const CURRENCIES: Array[String] = ["gold", "scales", "mist_shards", "awakening_shards", "souls"]
-## Gear materials: balances like the currencies, apart until the screens show them (E16-7).
-const MATERIALS: Array[String] = ["cloth", "mist_thread"]
+const CURRENCIES: Array[String] = ["gold", "scales", "mist_shards", "awakening_shards", "souls",
+		"cloth", "mist_thread"]
 const GEAR_SLOTS: Array[String] = ["hat", "robe", "cape", "boots", "grimoire"]
 const GEAR_RARITIES: Array[String] = ["common", "rare", "epic", "legendary", "mythic"]
 const GEAR_PLUS_MAX := 10
@@ -53,7 +52,7 @@ static func new_game(now: int) -> PlayerState:
 	for element in ELEMENTS:
 		essences[element] = 0
 	var currencies := {"essences": essences}
-	for currency in CURRENCIES + MATERIALS:
+	for currency in CURRENCIES:
 		currencies[currency] = 0
 	return PlayerState.new({
 		"version": VERSION,
@@ -128,8 +127,8 @@ static func validate(data: Dictionary) -> PackedStringArray:
 
 	var currencies: Dictionary = _section(errors, data, "currencies", TYPE_DICTIONARY)
 	if not currencies.is_empty():
-		_check_keys(errors, "currencies", currencies, CURRENCIES + MATERIALS + ["essences"])
-		for currency in CURRENCIES + MATERIALS:
+		_check_keys(errors, "currencies", currencies, CURRENCIES + ["essences"])
+		for currency in CURRENCIES:
 			_check_count(errors, "currencies." + currency, currencies.get(currency))
 		var essences: Variant = currencies.get("essences")
 		if essences is Dictionary:
@@ -238,7 +237,7 @@ func get_storyteller_xp() -> int:
 
 ## Balance of "gold", "scales", "mist_shards" or "awakening_shards" (0 for an unknown id).
 func get_currency(currency: String) -> int:
-	return _data["currencies"].get(currency, 0) if currency in CURRENCIES + MATERIALS else 0
+	return _data["currencies"].get(currency, 0) if currency in CURRENCIES else 0
 
 
 func get_essence(element: String) -> int:
@@ -510,14 +509,14 @@ func set_team(team: Array, now: int) -> PackedStringArray:
 ## Credits "gold", "scales", "mist_shards" or "awakening_shards" (E4-5). Like every credit and spend
 ## below, returns false, with no change, for an unknown id or an amount <= 0.
 func add_currency(currency: String, amount: int, now: int) -> bool:
-	if not currency in CURRENCIES + MATERIALS:
+	if not currency in CURRENCIES:
 		return false
 	return _credit(_data["currencies"], currency, amount, now)
 
 
 ## Also false when the balance is lower than `amount`: a balance is never negative.
 func spend_currency(currency: String, amount: int, now: int) -> bool:
-	if not currency in CURRENCIES + MATERIALS:
+	if not currency in CURRENCIES:
 		return false
 	return _debit(_data["currencies"], currency, amount, now)
 
@@ -777,12 +776,14 @@ func batch(changes: Callable) -> void:
 
 ## Records the win of the next Well floor (E5-3) and credits its reward, in one change. False, with
 ## no change, when `floor_number` is not the next one or a reward is negative.
-func clear_well_floor(floor_number: int, gold: int, mist_shards: int, now: int) -> bool:
-	if floor_number != get_well_floor() + 1 or gold < 0 or mist_shards < 0:
+func clear_well_floor(floor_number: int, gold: int, mist_shards: int, now: int,
+		mist_thread := 0) -> bool:
+	if floor_number != get_well_floor() + 1 or gold < 0 or mist_shards < 0 or mist_thread < 0:
 		return false
 	_data["well"]["floor"] = floor_number
 	_data["currencies"]["gold"] += gold
 	_data["currencies"]["mist_shards"] += mist_shards
+	_data["currencies"]["mist_thread"] += mist_thread
 	_commit(now)
 	return true
 
@@ -808,13 +809,15 @@ func grant_starter_team(team: Array, now: int) -> bool:
 ## Counts one Daily Echo attempt on the game day `day`, keeps the best score and credits the
 ## essences, in one change (E6-6; the daily limit belongs to `Echo`). False, with no change, for an
 ## invalid day or element or a negative value.
-func record_echo_attempt(day: String, score: int, element: String, essences: int, now: int) -> bool:
-	if not is_day(day) or not element in ELEMENTS or score < 0 or essences < 0:
+func record_echo_attempt(day: String, score: int, element: String, essences: int, now: int,
+		mist_thread := 0) -> bool:
+	if not is_day(day) or not element in ELEMENTS or score < 0 or essences < 0 or mist_thread < 0:
 		return false
 	var used := get_echo(day)
 	_data["echo"] = {"day": day, "attempts": used["attempts"] + 1,
 			"best": maxi(used["best"], score)}
 	_data["currencies"]["essences"][element] += essences
+	_data["currencies"]["mist_thread"] += mist_thread
 	_commit(now)
 	return true
 
@@ -848,14 +851,15 @@ func add_quest_progress(quest_id: String, amount: int, goal: int, now: int) -> b
 ## Marks a finished quest claimed and pays it (scales, awakening shards, Storyteller XP). False,
 ## with no change, when it is not drawn, not finished, already claimed or a reward is negative.
 func claim_quest(quest_id: String, goal: int, scales: int, shards: int, xp: int,
-		leveling: Leveling, now: int) -> bool:
+		leveling: Leveling, now: int, cloth := 0) -> bool:
 	var quest := _quest(quest_id)
 	if quest.is_empty() or quest["claimed"] or quest["progress"] < goal \
-			or scales < 0 or shards < 0 or xp < 0:
+			or scales < 0 or shards < 0 or xp < 0 or cloth < 0:
 		return false
 	quest["claimed"] = true
 	_data["currencies"]["scales"] += scales
 	_data["currencies"]["awakening_shards"] += shards
+	_data["currencies"]["cloth"] += cloth
 	_gain_storyteller_xp(xp, leveling)
 	_commit(now)
 	return true
@@ -897,15 +901,18 @@ func claim_titan_tiers(tier: int, scales: int, shards: int, now: int, balanced :
 
 ## Pays the rank reward of the finished ISO week `week` (E6-7). False, with no change, unless the
 ## week is later than the last one paid and the rewards are not negative.
-func claim_titan_rank(week: String, scales: int, shards: int, now: int, balanced := false) -> bool:
+func claim_titan_rank(week: String, scales: int, shards: int, now: int, balanced := false,
+		mist_thread := 0) -> bool:
 	var errors: PackedStringArray = []
 	_check_week(errors, "week", week)
 	var titan: Dictionary = _data["titan_balanced" if balanced else "titan"]
-	if not errors.is_empty() or week <= titan["ranked_week"] or scales < 0 or shards < 0:
+	if not errors.is_empty() or week <= titan["ranked_week"] or scales < 0 or shards < 0 \
+			or mist_thread < 0:
 		return false
 	titan["ranked_week"] = week
 	_data["currencies"]["scales"] += scales
 	_data["currencies"]["mist_shards"] += shards
+	_data["currencies"]["mist_thread"] += mist_thread
 	_commit(now)
 	return true
 

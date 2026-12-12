@@ -15,6 +15,8 @@ var _catalog: MonsterCatalog
 var _unlocks: UnlockRules
 var _leveling: Leveling
 var _quests := {}  # id -> row
+## Cloth each claimed quest adds to its own reward.
+var _cloth := 0
 var _count := 0
 
 
@@ -26,6 +28,7 @@ func _init(loader: DataLoader, tables: Dictionary) -> void:
 	_unlocks = UnlockRules.new(loader, tables.get("mode_unlocks", {}))
 	_leveling = Leveling.new(loader, balance)
 	_count = int(tables.get("economy", {}).get(COUNT_ID, {}).get("value", 0))
+	_cloth = int(tables.get("economy", {}).get("cloth_quest", {}).get("value", 0))
 	if _count <= 0:
 		loader.errors.append("economy: missing value \"%s\"" % COUNT_ID)
 	for row: Dictionary in tables.get("quests", {}).values():
@@ -46,6 +49,10 @@ static func load_from(loader: DataLoader, data_dir: String = DataLoader.DATA_DIR
 
 func quest_ids() -> PackedStringArray:
 	return PackedStringArray(_quests.keys())
+
+
+func cloth_per_quest() -> int:
+	return _cloth
 
 
 ## Copy of a quest, {} if unknown: {id, kind, target (element, role or ""), goal, scales,
@@ -115,7 +122,7 @@ func _record(state: PlayerState, team: Array, won: bool, ultimates: int, ko: int
 func claim(state: PlayerState, id: String, now: int) -> PackedStringArray:
 	var row: Dictionary = _quests.get(id, {})
 	if row.is_empty() or not state.claim_quest(id, row["goal"], row["scales"],
-			row["awakening_shards"], row["xp"], _leveling, now):
+			row["awakening_shards"], row["xp"], _leveling, now, _cloth):
 		return PackedStringArray(["quest \"%s\" cannot be claimed" % id])
 	return PackedStringArray()
 
@@ -131,14 +138,15 @@ func claimable_ids(state: PlayerState) -> PackedStringArray:
 
 
 ## Pays every finished quest in one change. Returns the sums paid {scales, awakening_shards, xp
-## (Storyteller)}, {} when there was nothing to claim.
+## (Storyteller), cloth}, {} when there was nothing to claim.
 func claim_all(state: PlayerState, now: int) -> Dictionary:
 	var paid := {}
 	state.batch(func() -> void:
 		for id in claimable_ids(state):
 			if claim(state, id, now).is_empty():
 				for reward: String in ["scales", "awakening_shards", "xp"]:
-					paid[reward] = paid.get(reward, 0) + _quests[id][reward])
+					paid[reward] = paid.get(reward, 0) + _quests[id][reward]
+				paid["cloth"] = paid.get("cloth", 0) + _cloth)
 	return paid
 
 

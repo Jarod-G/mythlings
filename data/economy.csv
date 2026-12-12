@@ -10,3 +10,10 @@ echo_daily_attempts,3,Daily Echo attempts per day (GDD 2).
 daily_quest_count,5,Daily quests drawn each day (GDD 2).
 titan_daily_attempts,3,Titan attempts gained per day (GDD 2).
 titan_attempt_stock_max,6,Titan attempts that can be stacked (GDD 2).
+cloth_campaign_first_win,3,Cloth for the first win of a campaign level (E16-7; retuned in E16-8).
+cloth_campaign_win,1,Cloth for a later win or a sweep.
+cloth_quest,1,Cloth for each daily quest claimed.
+expedition_hours_per_cloth,2,Hours of expedition for one Cloth.
+mist_thread_well_floor,1,Mist Thread for a Well floor cleared.
+mist_thread_well_guardian,5,Extra Mist Thread for a Guardian floor.
+mist_thread_echo_attempt,1,Mist Thread for each Echo attempt.
