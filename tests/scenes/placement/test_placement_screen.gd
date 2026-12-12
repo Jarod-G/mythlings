@@ -290,7 +290,7 @@ func test_the_larger_cells_fit_the_screen_in_both_heights() -> void:
 				screen.get_confirm_button().get_global_rect().position.y, "above the buttons %s" % height)
 
 
-func test_the_sheet_shows_sprite_name_and_level_highest_first_tired_greyed() -> void:
+func test_the_sheet_shows_sprite_name_and_level_by_element_tired_greyed() -> void:
 	var roster: Array[Dictionary] = []
 	for entry: Array in [["ember_fox", 3], ["tide_sprite", 12], ["granite_ram", 7], ["moss_toad", 12]]:
 		roster.append({"monster_id": entry[0], "level": entry[1]})
@@ -300,12 +300,33 @@ func test_the_sheet_shows_sprite_name_and_level_highest_first_tired_greyed() -> 
 	_screen.open_picker(0, 0)
 	await wait_process_frames(2)
 	var rows := _screen.get_picker_rows()
-	assert_eq(rows.map(func(row: Button) -> int: return row.get_meta(&"index")), [3, 1, 2, 0],
-			"level, then name")
-	assert_eq((rows[0].find_child("Level", true, false) as Label).text, "Niv. 12")
-	assert_eq((rows[2].find_child("Level", true, false) as Label).text, "Niv. 7 · Épuisé")
-	assert_true(rows[2].disabled, "a tired monster cannot be tapped")
+	assert_eq(rows.map(func(row: Button) -> int: return row.get_meta(&"index")), [0, 1, 3, 2],
+			"element order")
+	assert_eq((rows[0].find_child("Level", true, false) as Label).text, "Niv. 3")
+	assert_eq((rows[3].find_child("Level", true, false) as Label).text, "Niv. 7 · Épuisé")
+	assert_true(rows[3].disabled, "a tired monster cannot be tapped")
 	for row in rows:
 		var portrait: MonsterPortrait = row.find_children("*", "MonsterPortrait", true, false)[0]
 		assert_true(portrait.has_sprite())
 		assert_gte(row.size.y, 48.0)
+
+
+func test_the_sheet_filters_and_groups_by_element() -> void:
+	var roster: Array[Dictionary] = [{"monster_id": "granite_ram", "level": 9},
+			{"monster_id": "ember_fox", "level": 2}, {"monster_id": "tide_sprite", "level": 4},
+			{"monster_id": "kitsune_b", "level": 7}]
+	_screen.setup(roster, {"ember_fox": "flame", "kitsune_b": "flame", "granite_ram": "rock",
+			"tide_sprite": "tide"})
+	_screen.open_picker(0, 0)
+	var order := func() -> Array:
+		return _screen.get_picker_rows().map(func(row: Button) -> int: return row.get_meta(&"index"))
+	assert_eq(order.call(), [3, 1, 2, 0], "element order, then level")
+	var chips := _screen.get_picker_filter()
+	assert_eq(chips.get_ids(), ["", "flame", "tide", "rock"])
+	chips.get_chip("flame").pressed.emit()
+	assert_eq(order.call(), [3, 1])
+	_screen.pick(3)
+	_screen.open_picker(0, 1)
+	assert_eq(order.call(), [1], "the filter is kept")
+	_screen.hide()
+	assert_eq(chips.get_selected(), "")

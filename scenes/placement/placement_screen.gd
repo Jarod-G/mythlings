@@ -48,6 +48,9 @@ var _remove_button := Button.new()
 var _picker := ColorRect.new()
 var _picker_list := VBoxContainer.new()
 var _picker_cell := Vector2i(-1, -1)
+## The element chips of the "+" sheet; "" is every element.
+var _picker_filter: FilterChips
+var _picker_column: VBoxContainer
 
 @onready var _front_row: HBoxContainer = %FrontRow
 @onready var _back_row: HBoxContainer = %BackRow
@@ -105,6 +108,7 @@ func setup(roster: Array[Dictionary], elements: Dictionary = {},
 	_stats = stats
 	_selected = -1
 	_picker.hide()
+	_build_filter()
 	var tired := range(everyone.size()).any(board.is_blocked)
 	%Notice.visible = tired
 	%Notice.text = tr("ui.placement.exhausted") if tired else ""
@@ -224,11 +228,22 @@ func drop(slot: PlacementSlot, index: int) -> void:
 ## Opens the sheet of the monsters that can fill cell `row` / `col`.
 func open_picker(row: int, col: int) -> void:
 	_picker_cell = Vector2i(row, col)
+	_fill_picker()
+	_picker.show()
+
+
+func get_picker_filter() -> FilterChips:
+	return _picker_filter
+
+
+func _fill_picker() -> void:
 	for child in _picker_list.get_children():
 		_picker_list.remove_child(child)
 		child.queue_free()
+	var shown := _picker_filter.get_selected()
 	for index in _picker_order():
-		_picker_list.add_child(_picker_row(index))
+		if shown == "" or _element_of(index) == shown:
+			_picker_list.add_child(_picker_row(index))
 	if _picker_list.get_child_count() == 0:
 		var none := Label.new()
 		none.text = tr("ui.placement.pick_none")
@@ -236,23 +251,46 @@ func open_picker(row: int, col: int) -> void:
 		none.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		none.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_picker_list.add_child(none)
-	_picker.show()
 
 
-## The monsters of the "+" sheet: those off the grid, highest level first, then by name; the
-## exhausted ones too, greyed.
+## The monsters of the "+" sheet: those off the grid, by element, then highest level first, then
+## by name; the exhausted ones too, greyed.
 func _picker_order() -> Array[int]:
 	var result: Array[int] = []
 	for i in board.roster.size():
 		if not board.is_placed(i):
 			result.append(i)
 	result.sort_custom(func(a: int, b: int) -> bool:
+		var element_a := MonsterDef.ELEMENTS.find(_element_of(a))
+		var element_b := MonsterDef.ELEMENTS.find(_element_of(b))
+		if element_a != element_b:
+			return element_a < element_b
 		var level_a: int = board.roster[a].get("level", 1)
 		var level_b: int = board.roster[b].get("level", 1)
 		if level_a != level_b:
 			return level_a > level_b
 		return _name_of(a).naturalnocasecmp_to(_name_of(b)) < 0)
 	return result
+
+
+func _element_of(index: int) -> String:
+	return _elements.get(board.roster[index].get("monster_id", ""), "")
+
+
+## "Tous" and the elements of the roster, in the fixed order.
+func _build_filter() -> void:
+	if _picker_filter:
+		_picker_filter.free()
+	_picker_filter = FilterChips.new()
+	_picker_filter.add_chip("", tr("ui.team.filter_all"))
+	var owned := range(board.roster.size()).map(_element_of)
+	for element: String in MonsterDef.ELEMENTS:
+		if element in owned:
+			_picker_filter.add_chip(element, tr("element.%s.name" % element))
+			_picker_filter.get_chip(element).icon = ElementBadge.icon(element)
+	_picker_filter.chosen.connect(func(_id: String) -> void: _fill_picker())
+	_picker_column.add_child(_picker_filter)
+	_picker_column.move_child(_picker_filter, 1)
 
 
 func _name_of(index: int) -> String:
@@ -476,13 +514,14 @@ func _build_picker() -> void:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override(&"separation", 8)
 	card.add_child(column)
+	_picker_column = column
 	var title := Label.new()
 	title.text = tr("ui.placement.pick")
 	title.theme_type_variation = &"SectionLabel"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(0, PICKER_LIST_HEIGHT)
+	scroll.custom_minimum_size = Vector2(0, PICKER_LIST_HEIGHT - FilterChips.CHIP_SIZE.y - 8)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	column.add_child(scroll)
 	_picker_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -499,6 +538,9 @@ func _build_picker() -> void:
 
 ## The cells glow while a monster is dragged: any of them takes it.
 func _notification(what: int) -> void:
+	# The filter lasts while the screen stays open.
+	if what == NOTIFICATION_VISIBILITY_CHANGED and not visible and _picker_filter:
+		_picker_filter.select("")
 	if what == NOTIFICATION_DRAG_BEGIN or what == NOTIFICATION_DRAG_END:
 		for cell: PlacementSlot in _cells.values():
 			cell.self_modulate = GLOW if what == NOTIFICATION_DRAG_BEGIN else Color.WHITE
