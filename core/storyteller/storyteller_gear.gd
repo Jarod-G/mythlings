@@ -217,6 +217,21 @@ func bonus(equipped: Dictionary) -> Dictionary:
 	return {"main": main, "unique": unique, "milestones": milestones}
 
 
+## The rarity of the aura around the Storyteller: the lowest rarity of the five worn items, "" when
+## a slot is empty or that lowest is Common. Cosmetic only (E16 polish).
+func aura_rarity(equipped: Dictionary) -> String:
+	var lowest := -1
+	for slot: String in PlayerState.GEAR_SLOTS:
+		if equipped.get(slot) == null:
+			return ""
+		var parts: PackedStringArray = str(equipped[slot]).split(":")
+		var rank := PlayerState.GEAR_RARITIES.find(parts[1]) if parts.size() == 3 else -1
+		if rank < 0:
+			return ""
+		lowest = rank if lowest < 0 else mini(lowest, rank)
+	return "" if lowest <= 0 else PlayerState.GEAR_RARITIES[lowest]
+
+
 ## {stat: value} of the item `key` worn alone: shares in per mille, flat effects in points.
 func item_stats(key: String) -> Dictionary:
 	var parts := key.split(":")

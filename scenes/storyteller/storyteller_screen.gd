@@ -7,18 +7,16 @@ extends Control
 ## "Équipe": the team screen, until E16-11 moves it.
 signal team_requested
 
-const SPRITE := "res://assets/sprites/storyteller/base_default_south.png"
-const SPRITE_SIZE := Vector2(144, 144)
-const SLOT_SIZE := Vector2(96, 72)
 const SHEET_HEIGHT := 320.0
-const STAGE_SIZE := Vector2(344, 328)
-## Top left of each slot on the stage.
+## Stats that have an icon; the others say their name in their chip.
+const ICON_STATS: Array[String] = ["hp", "atk", "def", "spd"]
+## Top left of each slot tile on the stage: the hat over the head, the others at the sides.
 const SLOT_POSITIONS := {
-	"hat": Vector2(124, 0),
-	"robe": Vector2(0, 76),
-	"cape": Vector2(248, 76),
-	"boots": Vector2(0, 232),
-	"grimoire": Vector2(248, 232),
+	"hat": Vector2(140, 0),
+	"robe": Vector2(4, 84),
+	"cape": Vector2(276, 84),
+	"boots": Vector2(4, 164),
+	"grimoire": Vector2(276, 164),
 }
 const RARITY_COLORS := {
 	"common": UiPalette.TEXT_DIM,
@@ -33,8 +31,12 @@ var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system()
 
 var _state: PlayerState
 var _rules: StorytellerGear
-var _slot_buttons := {}  # slot -> Button
-var _bonus_label := Label.new()
+var _shown := false
+var _tiles := {}  # slot -> GearTile
+var _stage := StorytellerIslet.new()
+var _chips := HFlowContainer.new()
+var _no_bonus := Label.new()
+var _bonus_text := ""
 var _sheet := ColorRect.new()
 var _sheet_title := Label.new()
 var _sheet_list := VBoxContainer.new()
@@ -51,7 +53,7 @@ func setup(loader: DataLoader) -> void:
 	add_child(background)
 	var column := VBoxContainer.new()
 	column.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, int(ScreenTemplate.MARGIN))
-	column.add_theme_constant_override(&"separation", 8)
+	column.add_theme_constant_override(&"separation", 6)
 	add_child(column)
 	var title := Label.new()
 	title.text = tr("ui.conteur.title")
@@ -59,27 +61,22 @@ func setup(loader: DataLoader) -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
 	column.add_child(_build_stage())
-	var bonus_line := HBoxContainer.new()
-	bonus_line.add_theme_constant_override(&"separation", 8)
-	column.add_child(bonus_line)
-	_bonus_label.size_flags_horizontal = SIZE_EXPAND_FILL
-	_bonus_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_bonus_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	bonus_line.add_child(_bonus_label)
-	var help := Button.new()
-	help.text = "?"
-	help.custom_minimum_size = Vector2(48, 48)
-	help.pressed.connect(func() -> void: InfoTooltip.show_term(self, "storyteller_bonus"))
-	bonus_line.add_child(help)
+	column.add_child(_build_bonus_block())
 	var actions := HBoxContainer.new()
-	actions.alignment = BoxContainer.ALIGNMENT_CENTER
 	actions.add_theme_constant_override(&"separation", 8)
 	column.add_child(actions)
 	for pair: Array in [[_appearance_button, "ui.conteur.appearance"], [_team_button, "ui.conteur.team"]]:
 		var button: Button = pair[0]
 		button.text = tr(pair[1])
-		button.custom_minimum_size = Vector2(136, 48)
+		button.custom_minimum_size = Vector2(0, 48)
+		button.size_flags_horizontal = SIZE_EXPAND_FILL
 		actions.add_child(button)
+	# Room for the primary "Atelier" button (#596), so that the row does not move when it comes.
+	var atelier := Control.new()
+	atelier.name = "AtelierSlot"
+	atelier.custom_minimum_size = Vector2(0, 48)
+	atelier.size_flags_horizontal = SIZE_EXPAND_FILL
+	actions.add_child(atelier)
 	_team_button.pressed.connect(func() -> void: team_requested.emit())
 	_appearance_button.pressed.connect(open_appearance)
 	_build_sheet()
@@ -92,7 +89,23 @@ func show_state(state: PlayerState) -> void:
 
 
 func get_slot_button(slot: String) -> Button:
-	return _slot_buttons[slot]
+	return _tiles[slot].button
+
+
+func get_slot_tile(slot: String) -> GearTile:
+	return _tiles[slot]
+
+
+func get_stage() -> StorytellerIslet:
+	return _stage
+
+
+## One chip per stat of the team bonus.
+func get_chips() -> Array[Control]:
+	var chips: Array[Control] = []
+	for child in _chips.get_children():
+		chips.append(child)
+	return chips
 
 
 func get_team_button() -> Button:
@@ -104,7 +117,7 @@ func get_appearance_button() -> Button:
 
 
 func get_bonus_text() -> String:
-	return _bonus_label.text
+	return _bonus_text
 
 
 func is_sheet_open() -> bool:
@@ -159,6 +172,7 @@ func _equip(item: Dictionary) -> void:
 	_rules.equip(_state, item["model"], item["rarity"], item["plus"], clock.call())
 	_sheet.hide()
 	_refresh()
+	_stage.bounce()
 
 
 func _unequip(slot: String) -> void:
@@ -169,31 +183,101 @@ func _unequip(slot: String) -> void:
 
 func _refresh() -> void:
 	var equipped := _state.get_equipped()
-	for slot: String in _slot_buttons:
-		var button: Button = _slot_buttons[slot]
-		var worn: Variant = equipped.get(slot)
-		if worn == null:
-			button.text = "+\n%s" % tr("gear.slot.%s" % slot)
-			button.remove_theme_color_override(&"font_color")
-			continue
-		var parts: PackedStringArray = str(worn).split(":")
-		button.text = "%s +%s\n%s" % [tr("gear.slot.%s" % slot), parts[2], tr("gear.rarity.%s" % parts[1])]
-		button.add_theme_color_override(&"font_color", RARITY_COLORS[parts[1]])
+	for slot: String in _tiles:
+		_tiles[slot].show_item(equipped.get(slot))
+	_stage.set_look(_state.get_appearance())
+	_stage.set_equipped(equipped)
+	var aura := _rules.aura_rarity(equipped)
+	_stage.set_aura(aura, aura != "" and aura != _stage.get_aura_rarity() and _shown)
+	_shown = true
 	var bonus := _state.get_storyteller_bonus(_rules)
+	for chip in _chips.get_children():
+		_chips.remove_child(chip)
+		chip.queue_free()
 	if bonus.is_empty():
-		_bonus_label.text = tr("ui.conteur.no_bonus")
+		_bonus_text = tr("ui.conteur.no_bonus")
+		_no_bonus.text = _bonus_text
+		_no_bonus.show()
 		return
+	_no_bonus.hide()
 	var stats := _rules.item_stats_of(bonus)
 	var texts := PackedStringArray()
 	for stat: String in stats:
 		texts.append(_stat_text(stat, stats[stat]))
-	_bonus_label.text = tr("ui.conteur.team_bonus") % ", ".join(texts)
+		_chips.add_child(_chip(stat, stats[stat]))
+	_bonus_text = tr("ui.conteur.team_bonus") % ", ".join(texts)
+
+
+## An icon and a value, or the stat's name and its value when it has no icon.
+func _chip(stat: String, value: int) -> Control:
+	var chip := PanelContainer.new()
+	chip.theme_type_variation = &"Chip"
+	var box := chip.get_theme_stylebox(&"panel", &"Chip").duplicate() as StyleBoxFlat
+	box.set_content_margin_all(0)
+	box.content_margin_left = 6
+	box.content_margin_right = 6
+	box.content_margin_top = 2
+	box.content_margin_bottom = 2
+	chip.add_theme_stylebox_override(&"panel", box)
+	chip.set_meta(&"stat", stat)
+	chip.tooltip_text = tr("gear.stat.%s" % stat)
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override(&"separation", 4)
+	chip.add_child(line)
+	var icon := UiIcons.texture("stat_" + stat) if stat in ICON_STATS else null
+	if icon != null:
+		var picture := TextureRect.new()
+		picture.texture = icon
+		picture.stretch_mode = TextureRect.STRETCH_KEEP
+		picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		line.add_child(picture)
+	var label := Label.new()
+	label.theme_type_variation = &"SmallLabel"
+	label.add_theme_font_size_override(&"font_size", 11)
+	label.text = _value_text(value, stat) if icon != null 			else "%s %s" % [tr("gear.stat_short.%s" % stat), _value_text(value, stat)]
+	line.add_child(label)
+	return chip
+
+
+func _build_bonus_block() -> Control:
+	var block := PanelContainer.new()
+	block.theme_type_variation = &"Card"
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override(&"separation", 8)
+	block.add_child(line)
+	_chips.size_flags_horizontal = SIZE_EXPAND_FILL
+	_chips.add_theme_constant_override(&"h_separation", 4)
+	_chips.add_theme_constant_override(&"v_separation", 4)
+	var stack := VBoxContainer.new()
+	stack.size_flags_horizontal = SIZE_EXPAND_FILL
+	stack.size_flags_vertical = SIZE_SHRINK_CENTER
+	line.add_child(stack)
+	_no_bonus.theme_type_variation = &"SmallLabel"
+	_no_bonus.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_no_bonus.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	stack.add_child(_no_bonus)
+	stack.add_child(_chips)
+	var info := Button.new()
+	info.theme_type_variation = &"RoundButton"
+	info.name = "Info"
+	info.text = "i"
+	info.custom_minimum_size = Vector2(44, 44)
+	info.size_flags_vertical = SIZE_SHRINK_CENTER
+	info.pressed.connect(func() -> void: InfoTooltip.show_term(self, "storyteller_bonus"))
+	line.add_child(info)
+	return block
 
 
 ## "ATQ +4 %": shares come in per mille, the flat effects as points.
 func _stat_text(stat: String, value: int) -> String:
-	var number := str(value) if stat in StorytellerGear.FLAT_EFFECTS else "%s %%" % String.num(value / 10.0, 1).trim_suffix(".0")
-	return "%s %s%s" % [tr("gear.stat.%s" % stat), "+" if value >= 0 else "", number]
+	return "%s %s" % [tr("gear.stat.%s" % stat), _value_text(value, stat)]
+
+
+## "+2,6 %": French decimal comma.
+func _value_text(value: int, stat: String) -> String:
+	var number := str(value) if stat in StorytellerGear.FLAT_EFFECTS \
+			else "%s %%" % String.num(value / 10.0, 1).trim_suffix(".0").replace(".", ",")
+	return "%s%s" % ["+" if value >= 0 else "", number]
 
 
 func _item_row(item: Dictionary, key: String, worn: bool, worn_stats: Dictionary) -> Control:
@@ -260,27 +344,14 @@ func _note(text: String) -> Label:
 
 
 func _build_stage() -> Control:
-	var stage := Control.new()
-	stage.custom_minimum_size = STAGE_SIZE
-	stage.size_flags_horizontal = SIZE_SHRINK_CENTER
-	var sprite := TextureRect.new()
-	sprite.texture = load(SPRITE)
-	sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	sprite.position = (STAGE_SIZE - SPRITE_SIZE) / 2.0
-	sprite.size = SPRITE_SIZE
-	stage.add_child(sprite)
+	_stage.size_flags_horizontal = SIZE_SHRINK_CENTER
 	for slot: String in SLOT_POSITIONS:
-		var button := Button.new()
-		button.position = SLOT_POSITIONS[slot]
-		button.size = SLOT_SIZE
-		button.clip_text = true
-		button.add_theme_font_size_override(&"font_size", 13)
-		button.pressed.connect(open_slot.bind(slot))
-		stage.add_child(button)
-		_slot_buttons[slot] = button
-	return stage
+		var tile := GearTile.new(slot)
+		tile.position = SLOT_POSITIONS[slot]
+		tile.button.pressed.connect(open_slot.bind(slot))
+		_stage.add_child(tile)
+		_tiles[slot] = tile
+	return _stage
 
 
 func _open_sheet(title: String) -> void:
