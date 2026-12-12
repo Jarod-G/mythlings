@@ -55,20 +55,21 @@ func before_each() -> void:
 	_popup.apk_path = PATH
 	add_child_autofree(_popup)
 	watch_signals(_popup)
-	_popup.prepare({"code": 42, "name": "0.1.0-42", "apk_url": APK_URL})
-	_popup.show()
+
+
+func _require() -> void:
+	_popup.require({"code": 42, "name": "0.1.0-42", "apk_url": APK_URL}, UpdateGate.APK)
 
 
 func _tap() -> void:
-	_popup.get_download_button().pressed.emit()
+	_popup.get_action_button().pressed.emit()
 
 
-func test_the_button_downloads_in_the_game_with_its_progress() -> void:
-	_tap()
+func test_it_downloads_in_the_game_with_its_progress() -> void:
+	_require()
 	assert_eq(_download.urls, [APK_URL] as Array[String])
 	assert_true(_popup.get_progress_bar().visible)
-	assert_false(_popup.get_download_button().visible)
-	assert_eq(_popup.get_later_button().text, "Annuler")
+	assert_false(_popup.get_action_button().visible, "no way to put it off")
 	_download.share = 0.426
 	await wait_process_frames(2)
 	assert_string_contains(_popup.get_status_text(), "42 %")
@@ -76,7 +77,7 @@ func test_the_button_downloads_in_the_game_with_its_progress() -> void:
 
 
 func test_a_finished_download_opens_the_installer() -> void:
-	_tap()
+	_require()
 	_download.finished.emit(true)
 	assert_eq(_plugin.installed, [PATH] as Array[String])
 	assert_eq(_popup.get_step(), UpdatePopup.Step.READY)
@@ -84,31 +85,28 @@ func test_a_finished_download_opens_the_installer() -> void:
 	assert_eq(_plugin.installed.size(), 2, "the window can be opened again")
 
 
-func test_cancel_stops_the_download() -> void:
-	_tap()
-	_popup.get_later_button().pressed.emit()
-	assert_gt(_download.cancelled, 0)
-	assert_false(_popup.visible)
-
-
 func test_a_new_check_does_not_disturb_a_download() -> void:
-	_tap()
-	assert_false(_popup.prepare({"code": 43, "name": "0.1.0-43", "apk_url": APK_URL}))
+	_require()
+	_require()
+	_popup.block_offline()
+	_popup.release()
+	assert_eq(_download.urls.size(), 1)
 	assert_eq(_popup.get_step(), UpdatePopup.Step.DOWNLOADING)
+	assert_true(_popup.visible)
 
 
 func test_a_failure_can_be_retried() -> void:
-	_tap()
+	_require()
 	_download.finished.emit(false)
 	assert_eq(_popup.get_status_text(), tr("ui.update.failed"))
-	assert_eq(_popup.get_download_button().text, "Réessayer")
+	assert_eq(_popup.get_action_button().text, "Réessayer")
 	_tap()
 	assert_eq(_download.urls.size(), 2)
 
 
 func test_the_permission_is_asked_once_then_the_install_goes_on() -> void:
 	_plugin.allowed = false
-	_tap()
+	_require()
 	_download.finished.emit(true)
 	assert_eq(_popup.get_step(), UpdatePopup.Step.PERMISSION)
 	_tap()
@@ -122,10 +120,10 @@ func test_the_permission_is_asked_once_then_the_install_goes_on() -> void:
 
 func test_a_failing_plugin_falls_back_to_the_browser() -> void:
 	_plugin.works = false
-	_tap()
+	_require()
 	_download.finished.emit(true)
 	assert_signal_emitted_with_parameters(_popup, "download_requested", [APK_URL])
-	assert_false(_popup.visible)
+	assert_eq(_popup.get_step(), UpdatePopup.Step.BROWSER)
 
 
 ## Without a network the real download fails, or stalls, leaving nothing behind.
