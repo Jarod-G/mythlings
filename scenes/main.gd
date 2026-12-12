@@ -1091,7 +1091,7 @@ func _guided_targets(target: String) -> Array[Control]:
 			return targets
 		"placement":
 			return _placement.get_play_area()
-		"home_team":
+		"nav_team":
 			return [_home.get_team_button()]
 		"nav_grimoire":
 			return [_nav.get_tab_button("grimoire")]

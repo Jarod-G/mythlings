@@ -4,7 +4,7 @@ first_level,level,level_fight,ui.tutorial.level,first_placement,1
 first_placement,placement,placement,ui.tutorial.placement,first_fight,1
 first_fight,fight,,ui.tutorial.fight,first_result,0
 first_result,result,,ui.tutorial.result,first_team,0
-first_team,home,home_team,ui.tutorial.team,,1
+first_team,home,nav_team,ui.tutorial.team,,1
 first_levelup,home:can_level,nav_grimoire,ui.tutorial.levelup_home,first_levelup_card,2
 first_levelup_card,grimoire:can_level,grimoire_card,ui.tutorial.levelup_card,first_levelup_button,2
 first_levelup_button,sheet:can_level,level_button,ui.tutorial.levelup_button,,3
