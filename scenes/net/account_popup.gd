@@ -140,7 +140,7 @@ func get_other_button() -> Button:
 	return _other_button
 
 
-## "Supprimer mon compte", only on the linked status.
+## "Supprimer mon compte" (linked) or "Supprimer mes données" (anonymous), last on the status.
 func get_delete_button() -> Button:
 	return _delete_button
 
@@ -199,7 +199,7 @@ func _show_mode(mode: Mode) -> void:
 		Mode.RESET:
 			_info.text = tr("ui.account.code_sent") % _email.text.strip_edges()
 		Mode.DELETE:
-			_info.text = tr("ui.account.delete_info")
+			_info.text = tr("ui.account.delete_info" if linked else "ui.account.delete_data_info")
 		Mode.REMINDER:
 			_info.text = tr("ui.account.unlinked")
 	var keys: Array = BUTTONS.get(mode, ["secure", "close"])
@@ -211,8 +211,9 @@ func _show_mode(mode: Mode) -> void:
 	if mode == Mode.DELETE:
 		_main_button.add_theme_color_override("font_color", UiPalette.DANGER)
 	_other_button.text = tr("ui.account.%s" % keys[1])
-	_delete_button.visible = done
-	_delete_button.text = tr("ui.account.delete")
+	var erasable := mode == Mode.STATUS and (linked or _link.has_identity())
+	_delete_button.visible = erasable
+	_delete_button.text = tr("ui.account.delete" if linked else "ui.account.delete_data")
 	_build_links(mode, linked)
 
 
