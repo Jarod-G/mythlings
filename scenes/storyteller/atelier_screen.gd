@@ -163,7 +163,7 @@ func _show_fuse() -> void:
 	for item: Dictionary in _state.get_gear():
 		if _rules.next_rarity(item["rarity"]) != "":
 			stacks["%s:%s" % [item["model"], item["rarity"]]] = item
-	var ready := 0
+	var possible := 0
 	for key: String in stacks:
 		var model: String = stacks[key]["model"]
 		var rarity: String = stacks[key]["rarity"]
@@ -177,7 +177,7 @@ func _show_fuse() -> void:
 		if button.disabled:
 			card.add_child(_reason(tr("ui.atelier.need_copies") % (needed - owned)))
 		else:
-			ready += 1
+			possible += 1
 		button.pressed.connect(_confirm.bind({"action": "fuse", "model": model, "rarity": rarity}))
 		card.add_child(button)
 	if stacks.is_empty():
@@ -185,7 +185,7 @@ func _show_fuse() -> void:
 		return
 	var all := _button("ui.atelier.fuse_all")
 	all.name = "FuseAll"
-	all.disabled = ready == 0
+	all.disabled = possible == 0
 	all.pressed.connect(_fuse_all)
 	_list.add_child(all)
 	_list.move_child(all, 0)
