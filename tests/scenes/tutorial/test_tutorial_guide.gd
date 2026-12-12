@@ -78,9 +78,8 @@ func test_the_first_session_is_guided_to_the_team_tab() -> void:
 				"the gains and the way out stay free")
 	_main.show_home()
 	_main.get_dialogue().skip()
-	await _expect("first_team", _main.get_nav_bar().get_tab_button("storyteller"))
-	_main.get_nav_bar().get_tab_button("storyteller").pressed.emit()
-	_main.get_storyteller_screen().get_team_button().pressed.emit()
+	await _expect("first_team", _main.get_home().get_team_button())
+	_main.get_home().get_team_button().pressed.emit()
 	# The team of five is full: its lesson (E12-6) follows, one line per visit of the tab.
 	await _expect("team_rows")
 	_guide.get_button().pressed.emit()

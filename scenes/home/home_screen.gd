@@ -9,6 +9,8 @@ extends Control
 signal play_requested
 ## The player tapped the open daily quests button.
 signal quests_requested
+## "Équipe": the main team, edited in the placement screen (E16-11).
+signal team_requested
 ## The player asked for the Storyteller's Book.
 signal book_requested
 ## The Book opened on one chapter.
@@ -55,6 +57,7 @@ var _rank := Label.new()
 var _xp := ProgressBar.new()
 var _chips := {}  # currency -> CurrencyChip
 var _quests_button := Button.new()
+var _team_button := Button.new()
 var _letter_button := Button.new()
 var _letter_badge := Badge.new()
 var _quests_badge := Badge.new()
@@ -176,6 +179,10 @@ func has_letter_alert() -> bool:
 
 func get_letter_button() -> Button:
 	return _letter_button
+
+
+func get_team_button() -> Button:
+	return _team_button
 
 
 func get_quests_button() -> Button:
@@ -403,6 +410,12 @@ func _build_menu() -> void:
 	_settings_button.tooltip_text = tr("ui.home.settings")
 	_settings_button.icon = UiIcons.texture("menu_settings", 24)
 	_menu_entry(menu, _quests_button, _quests_name)
+	_team_button.tooltip_text = tr("ui.home.team")
+	_team_button.icon = UiIcons.texture("nav_team", 24)
+	_team_button.pressed.connect(func() -> void: team_requested.emit())
+	var team_name := Label.new()
+	team_name.text = tr("ui.home.team")
+	_menu_entry(menu, _team_button, team_name)
 	_book_button.tooltip_text = tr("ui.book.title")
 	_book_button.icon = UiIcons.texture("nav_grimoire", 24)
 	_book_button.pressed.connect(func() -> void: book_requested.emit())

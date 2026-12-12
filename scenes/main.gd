@@ -34,7 +34,6 @@ const CLOSING_REWARD_ID := "tutorial_reward_souls"
 const PLACEMENT_SCENE := preload("res://scenes/placement/placement_screen.tscn")
 const FIGHT_SCENE := preload("res://scenes/fight/fight_screen.tscn")
 const GRIMOIRE_SCENE := preload("res://scenes/grimoire/grimoire_screen.tscn")
-const TEAM_SCENE := preload("res://scenes/team/team_screen.tscn")
 const CAMPAIGN_SCENE := preload("res://scenes/campaign/campaign_screen.tscn")
 const WELL_SCENE := preload("res://scenes/well/well_screen.tscn")
 const DIALOGUE_SCENE := preload("res://scenes/story/dialogue_panel.tscn")
@@ -142,10 +141,11 @@ var _unlocks: UnlockRules
 ## The time the shown expedition gains were computed at: collecting gives exactly those.
 var _gains_time := 0
 var _grimoire: GrimoireScreen
-var _team: TeamScreen
 var _storyteller: StorytellerScreen
-## The Grimoire sheet shown was opened from the team.
-var _sheet_from_team := false
+## The placement shown edits the main team and saves it, no fight (E16-11).
+var _saving_team := false
+## The tab the team editor came from.
+var _team_origin := "home"
 var _campaign_screen: CampaignScreen
 var _campaign: Campaign
 ## What is being placed or fought: a campaign level id, WELL_TARGET, or "" for the prototype fight.
@@ -270,6 +270,7 @@ func _ready() -> void:
 	_home.set_build_info(str(ProjectSettings.get_setting("application/config/version")), build_date)
 	_build_motion()
 	_home.book_requested.connect(show_book)
+	_home.team_requested.connect(show_team_editor.bind("home"))
 	_home.book_chapter_requested.connect(show_book)
 	_home.earn_requested.connect(_open_earn_place)
 	_build_help()
@@ -347,7 +348,7 @@ func _input(event: InputEvent) -> void:
 ## True when a press at `at` may start a swipe: on a tab screen of the bar, nothing over it, and not
 ## on a control that already moves sideways.
 func _can_swipe(at: Vector2) -> bool:
-	if player == null or not _started or not (_page in NavBar.TABS or _page == "team") or _fight != null 			or _dialogue.visible or _expedition_popup.visible or %UpdatePopup.visible 			or (_name_popup and _name_popup.visible) or InfoTooltip.is_open() 			or (_profile_screen and _profile_screen.visible) or (_book and _book.visible) 			or (_letter and _letter.visible) or _is_cloud_prompt_shown() or _is_account_popup_shown() or (_team and _team.visible and _team.get_panel().visible) 			or (_grimoire and _grimoire.visible and _grimoire.is_sheet_open()) 			or _home.is_settings_open() or at.y >= _nav.get_global_rect().position.y:
+	if player == null or not _started or not (_page in NavBar.TABS) or _fight != null 			or _dialogue.visible or _expedition_popup.visible or %UpdatePopup.visible 			or (_name_popup and _name_popup.visible) or InfoTooltip.is_open() 			or (_profile_screen and _profile_screen.visible) or (_book and _book.visible) 			or (_letter and _letter.visible) or _is_cloud_prompt_shown() or _is_account_popup_shown() or (_grimoire and _grimoire.visible and _grimoire.is_sheet_open()) 			or _home.is_settings_open() or at.y >= _nav.get_global_rect().position.y:
 		return false
 	var node: Node = get_viewport().gui_get_hovered_control()
 	while node and node != self:
@@ -385,13 +386,9 @@ func show_home() -> void:
 ## Shows a tab of the navigation bar (any of `NavBar.TABS`), or the screen of a boss
 ## (BossScreen.ECHO or TITAN), which belongs to the Boss tab.
 func show_tab(tab: String) -> void:
-	_sheet_from_team = false
 	var changed := tab != _page
 	_page = tab
 	var nav_tab := "events" if tab in [WELL_TARGET, BossScreen.ECHO, BossScreen.TITAN] else tab
-	# The team screen is opened from the Conteur (E16-9).
-	if tab == "team":
-		nav_tab = "storyteller"
 	if tab in ["catch_up", "unique_relics"]:
 		nav_tab = "shop"
 	_close_fight()
@@ -433,10 +430,6 @@ func show_tab(tab: String) -> void:
 		_open_well()
 	elif _well:
 		_well.hide()
-	if tab == "team":
-		_open_team()
-	elif _team:
-		_team.hide()
 	if tab == "storyteller":
 		_open_storyteller()
 	elif _storyteller:
@@ -449,7 +442,7 @@ func show_tab(tab: String) -> void:
 	_nav.show()
 	_refresh_badges()
 	if changed and not Motion.is_reduced():
-		_fade_in({"home": _home, "team": _team, "storyteller": _storyteller, "grimoire": _grimoire, "well": _well,
+		_fade_in({"home": _home, "storyteller": _storyteller, "grimoire": _grimoire, "well": _well,
 				"events": _events, "shop": _market, "catch_up": _catch_up, "unique_relics": _unique_shop, "echo": _boss,
 				"titan": _boss}[tab])
 	if tab == "home":
@@ -530,8 +523,24 @@ func show_leaderboard(mode: String, from: String) -> void:
 	_audio.attach_buttons(_leaderboard)
 
 
+## Edits the main team in the placement screen and saves it, with no fight (E16-11); "Retour" or
+## "Enregistrer" goes back to `origin`, a tab.
+func show_team_editor(origin := "home") -> void:
+	_saving_team = true
+	_team_origin = origin
+	_target = ""
+	var roster: Array[Dictionary] = []
+	roster.assign(player.get_team())
+	_open_placement(roster, false)
+
+
+func _placement_busy() -> bool:
+	return _fight != null or _dialogue.visible
+
+
 ## The prototype fight of M1: fixed roster and enemies. Coming back keeps the board.
 func show_placement() -> void:
+	_saving_team = false
 	var keep := _placement != null and _target == ""
 	_target = ""
 	_open_placement(PrototypeEncounter.roster(), keep)
@@ -573,6 +582,7 @@ func _auto_next_run() -> void:
 
 ## Placement of the saved team for a campaign level; coming back from its fight keeps the board.
 func show_level_placement(level_id: String) -> void:
+	_saving_team = false
 	var keep := _target == level_id and _fight != null
 	_target = level_id
 	_open_placement(_campaign_screen.team_roster(), keep)
@@ -582,6 +592,7 @@ func show_level_placement(level_id: String) -> void:
 
 ## Placement of the saved team for the current Well floor; coming back from a defeat keeps the board.
 func show_well_placement() -> void:
+	_saving_team = false
 	var keep := _target == WELL_TARGET and _fight != null
 	_target = WELL_TARGET
 	_open_placement(_well.team_roster(), keep)
@@ -589,6 +600,7 @@ func show_well_placement() -> void:
 
 ## Placement of the saved team for an attempt against `boss` (BossScreen.ECHO or TITAN).
 func show_boss_placement(boss: String) -> void:
+	_saving_team = false
 	_target = boss
 	var tired := _boss.exhausted() if boss == BossScreen.TITAN else PackedStringArray()
 	_open_placement(_boss.team_roster(), false, tired)
@@ -705,12 +717,8 @@ func go_back() -> void:
 		show_tab(_leaderboard_tab)
 	elif _storyteller and _storyteller.visible and _storyteller.is_sheet_open():
 		_storyteller.close_sheet()
-	elif _team and _team.visible and _team.get_panel().visible:
-		_team.get_panel().hide()
 	elif _grimoire and _grimoire.visible and _grimoire.is_sheet_open():
 		_grimoire.go_back()
-		if _sheet_from_team and not _grimoire.is_sheet_open():
-			show_tab("team")
 	elif _catch_up and _catch_up.visible and _catch_up.get_popup().visible:
 		_catch_up.get_popup().close()
 	elif _catch_up and _catch_up.visible:
@@ -721,7 +729,7 @@ func go_back() -> void:
 		show_tab("shop")
 	elif (_boss and _boss.visible) or (_well and _well.visible):
 		show_tab("events")
-	elif (_dailies and _dailies.visible) or (_team and _team.visible) or (_storyteller and _storyteller.visible) \
+	elif (_dailies and _dailies.visible) or (_storyteller and _storyteller.visible) \
 			or (_grimoire and _grimoire.visible) or (_events and _events.visible) \
 			or (_market and _market.visible):
 		show_home()
@@ -853,11 +861,6 @@ func get_leaderboard() -> LeaderboardScreen:
 ## The daily quests screen, hidden until opened from Home.
 func get_dailies_screen() -> DailiesScreen:
 	return _dailies
-
-
-## The team screen, or null before the first visit.
-func get_team_screen() -> TeamScreen:
-	return _team
 
 
 ## The Grimoire, or null before the first visit.
@@ -1052,6 +1055,8 @@ func _guided_screen() -> String:
 		return ""
 	if _fight:
 		return "result" if _fight.get_result_screen().visible else "fight"
+	if _placement and _placement.visible and _saving_team:
+		return "team"
 	if _placement and _placement.visible:
 		# The guide follows the campaign: other modes explain themselves on their tab.
 		return "" if _target in ["", WELL_TARGET] or _is_boss_target() else "placement"
@@ -1059,8 +1064,6 @@ func _guided_screen() -> String:
 		return "level"
 	if _home.visible:
 		return "" if _home.is_settings_open() else "home"
-	if _team and _team.visible:
-		return "team"
 	if _grimoire and _grimoire.visible:
 		return "sheet" if _grimoire.is_sheet_open() else "grimoire"
 	if _leaderboard and _leaderboard.visible:
@@ -1088,10 +1091,8 @@ func _guided_targets(target: String) -> Array[Control]:
 			return targets
 		"placement":
 			return _placement.get_play_area()
-		"nav_team":
-			if _storyteller and _storyteller.visible:
-				return [_storyteller.get_team_button()]
-			return [_nav.get_tab_button("storyteller")]
+		"home_team":
+			return [_home.get_team_button()]
 		"nav_grimoire":
 			return [_nav.get_tab_button("grimoire")]
 		"grimoire_card":
@@ -1119,8 +1120,9 @@ func _replay_tutorial(tutorial_id: String) -> void:
 	var screen := tutorial.rules().screen_of(tutorial_id)
 	var locked := screen in ["well", BossScreen.ECHO, BossScreen.TITAN] and not _unlocks.is_unlocked(
 			screen, player.get_storyteller_rank(), _campaign.chapters_done(player))
-	if not locked and screen in ["home", "team", "grimoire", "well", BossScreen.ECHO,
-			BossScreen.TITAN]:
+	if screen == "team" and not _placement_busy():
+		show_team_editor("home")
+	elif not locked and screen in ["home", "grimoire", "well", BossScreen.ECHO, BossScreen.TITAN]:
 		show_tab(screen)
 
 
@@ -1569,8 +1571,6 @@ func _help_chapter() -> String:
 		return ""
 	if _dailies and _dailies.visible:
 		return "quests"
-	if _team and _team.visible:
-		return "placement"
 	if _grimoire and _grimoire.visible:
 		return "" if _grimoire.is_sheet_open() else "captures"
 	if _events and _events.visible:
@@ -1679,32 +1679,6 @@ func _open_grimoire() -> void:
 	_grimoire.show()
 
 
-## "Détails" of a team card: its Grimoire sheet, back leading to the team.
-func _show_sheet_from_team(monster_id: String) -> void:
-	show_tab("grimoire")
-	_grimoire.open_sheet(monster_id, _team.get_row_ids())
-	_sheet_from_team = true
-
-
-
-func _open_team() -> void:
-	if _team == null:
-		_team = TEAM_SCENE.instantiate()
-		add_child(_team)
-		# In the same layer as the placeholder, under the navigation bar and the panels.
-		move_child(_team, _soon.get_index())
-		_team.offset_bottom = _soon.offset_bottom
-		_team.clock = clock
-		if server:
-			_team.cap_source = server.level_cap
-		_team.setup(DataLoader.new())
-		_team.details_requested.connect(_show_sheet_from_team)
-		_team.adventure_requested.connect(play)
-	_team.show_state(player)
-	_audio.attach_buttons(_team)
-	_team.show()
-
-
 func _open_storyteller() -> void:
 	if _storyteller == null:
 		_storyteller = StorytellerScreen.new()
@@ -1713,7 +1687,7 @@ func _open_storyteller() -> void:
 		_storyteller.setup(DataLoader.new())
 		_storyteller.offset_bottom = _soon.offset_bottom
 		_storyteller.clock = clock
-		_storyteller.team_requested.connect(show_tab.bind("team"))
+		_storyteller.team_requested.connect(show_team_editor.bind("storyteller"))
 	_storyteller.show_state(player)
 	_audio.attach_buttons(_storyteller)
 	_storyteller.show()
@@ -1918,6 +1892,7 @@ func _open_placement(roster: Array[Dictionary], keep: bool,
 				others.append({"monster_id": id, "level": player.get_monster(id)["level"]})
 		_placement.setup(roster, FightScreen.load_elements(), exhausted, others, powers, stats)
 		_set_placement_place()
+	_placement.set_save_mode(_saving_team)
 	_audio.attach_buttons(_placement)
 	_hide_tabs()
 	if _boss:
@@ -1929,6 +1904,11 @@ func _open_placement(roster: Array[Dictionary], keep: bool,
 
 
 func _on_team_confirmed(team: Array[Dictionary]) -> void:
+	if _saving_team:
+		_save_together(func() -> void: player.set_team(team, clock.call()))
+		_saving_team = false
+		show_tab(_team_origin)
+		return
 	if _target == "":
 		start_fight(team)
 		return
@@ -2089,7 +2069,10 @@ func _edit_team() -> void:
 
 ## From a placement back to where it was opened from: nothing is spent.
 func _leave_placement() -> void:
-	if _target == WELL_TARGET:
+	if _saving_team:
+		_saving_team = false
+		show_tab(_team_origin)
+	elif _target == WELL_TARGET:
 		show_tab("well")
 	elif _is_boss_target():
 		show_tab(_target)
@@ -2122,8 +2105,6 @@ func _hide_tabs() -> void:
 		_leaderboard.hide()
 	if _boss:
 		_boss.hide()
-	if _team:
-		_team.hide()
 	if _grimoire:
 		_grimoire.hide()
 	if _well:
