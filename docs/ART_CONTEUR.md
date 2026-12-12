@@ -13,7 +13,8 @@ A strip of 48x48 frames, left to right, one PNG per animation and direction.
 
 | Anim | Frames | Speed | Direction | Needed |
 | --- | --- | --- | --- | --- |
-| Idle | 4 (1 is fine) | 6 fps | south (front) | now |
+| Idle | **1** per base and per item (4 optional later) | 6 fps if 4 | south (front) | now |
+| Breathing | none | 2.5 s loop | - | done in code on a 1-frame base (off with reduce motion) |
 | Equip bounce | none | - | - | done in code (squash and stretch) |
 | Cast (E16-15) | 6 | 10 fps | south | later |
 

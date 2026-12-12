@@ -1,6 +1,20 @@
 extends GutTest
 ## E16-12: the layered Storyteller sprite.
 
+const SETTINGS := "user://test_conteur_motion.cfg"
+
+
+func before_each() -> void:
+	DirAccess.remove_absolute(SETTINGS)
+	Motion.path = SETTINGS
+	Motion.load_setting()
+
+
+func after_all() -> void:
+	DirAccess.remove_absolute(SETTINGS)
+	Motion.path = Motion.DEFAULT_PATH
+	Motion.load_setting()
+
 
 func _sprite(placeholders: bool) -> ConteurSprite:
 	var sprite := ConteurSprite.new()
@@ -45,3 +59,25 @@ func test_the_palette_follows_the_rarity_and_the_glow_the_forge() -> void:
 	sprite.set_equipped({"hat": "scholar_hat:rare:10"})
 	assert_eq(sprite.get_layer("hat").material.get_shader_parameter("glow"),
 			ConteurSprite.GLOW_PLUS_10)
+
+
+func test_a_one_frame_base_breathes_as_one_block() -> void:
+	var sprite := _sprite(false)
+	sprite.size = Vector2(96, 96)
+	sprite.set_process(false)
+	sprite._process(ConteurSprite.BREATH_SECONDS / 2.0)
+	assert_almost_eq(sprite.get_body().scale.y, 1.0 + ConteurSprite.BREATH_STRETCH, 0.001)
+	assert_eq(sprite.get_body().position.y, -2.0, "one art pixel at x2")
+	assert_eq(sprite.get_layer("hat").get_parent(), sprite.get_body())
+
+
+func test_reduce_motion_stops_the_breath() -> void:
+	var config := ConfigFile.new()
+	config.set_value(Motion.SECTION, Motion.KEY, true)
+	config.save(SETTINGS)
+	Motion.load_setting()
+	var sprite := _sprite(false)
+	sprite.set_process(false)
+	sprite._process(ConteurSprite.BREATH_SECONDS / 2.0)
+	assert_eq(sprite.get_body().scale, Vector2.ONE)
+	assert_eq(sprite.get_body().position, Vector2.ZERO)
