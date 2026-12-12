@@ -1,8 +1,9 @@
 class_name ProfileScreen
 extends ColorRect
-## The Storyteller profile (E10-18, E10-65), a full-height sheet over Home: a card with the big
-## avatar (pencil: the avatar picker), the name (pencil: rename) and the rank with its XP, then stat
-## tiles and the team of the last daily snapshot. The gear opens Réglages. Display only: values
+## The Storyteller profile (E10-18, E10-65, E10-69), a full-height sheet over Home: an identity card
+## with the big avatar (pencil: the avatar picker), the name (pencil: rename), the worn title as a
+## labelled chip (a tap opens the title sheet) and the rank with its XP, then stat tiles and the team
+## of the last daily snapshot. The gear opens Réglages. Display only: values
 ## come from the core and the `PlayerProfile`.
 
 signal name_requested
@@ -19,6 +20,8 @@ const PENCIL_SIZE := Vector2(40, 40)
 const AVATAR_SIZE := Vector2(56, 56)
 const PORTRAIT_SIZE := Vector2(48, 48)
 const AVATAR_COLUMNS := 5
+## Height of the scrolling list in the title sheet.
+const SHEET_LIST_HEIGHT := 288.0
 const TILE_COLUMNS := 2
 const HOUR_SECONDS := 3600
 ## A monster not captured yet shows as a silhouette.
@@ -35,6 +38,7 @@ const TILES := {
 }
 
 var _card := VBoxContainer.new()
+var _avatar_holder := Control.new()
 var _avatar_button := Button.new()
 var _pencil := Button.new()
 var _picker := VBoxContainer.new()
@@ -44,7 +48,10 @@ var _state: PlayerState
 var _profile: PlayerProfile
 var _name_button := Button.new()
 var _title_button := Button.new()
-var _title_list := VBoxContainer.new()
+var _sheet := ColorRect.new()
+var _sheet_list := VBoxContainer.new()
+var _sheet_count := Label.new()
+var _sheet_close := Button.new()
 var _rank := Label.new()
 var _xp := ProgressBar.new()
 var _xp_text := Label.new()
@@ -82,6 +89,7 @@ func _ready() -> void:
 	body.add_theme_constant_override("separation", 12)
 	scroll.add_child(body)
 	_build_card(body)
+	body.add_child(SectionHeader.new("ui.profile.stats"))
 	_build_tiles(body)
 	body.add_child(SectionHeader.new("ui.profile.team"))
 	_team.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -93,6 +101,7 @@ func _ready() -> void:
 	_updated.theme_type_variation = &"SmallLabel"
 	_account_box.add_theme_constant_override("separation", 6)
 	_account_box.hide()
+	_account_box.add_child(SectionHeader.new("ui.profile.account"))
 	_account_box.add_child(_account_line)
 	_account_button.custom_minimum_size = Vector2(0, 48)
 	_account_button.pressed.connect(func() -> void: account_requested.emit())
@@ -108,13 +117,20 @@ func _ready() -> void:
 		hide()
 		settings_requested.emit())
 	ScreenTemplate.add_header(layout, banner, _close_button, _settings_button)
+	_build_sheet()
+	visibility_changed.connect(func() -> void:
+		if not is_visible_in_tree():
+			_sheet.hide())
 
 
 ## The big avatar with its pencil, the picker under it, the name and the rank with its XP.
 func _build_card(body: VBoxContainer) -> void:
+	var identity := PanelContainer.new()
+	identity.theme_type_variation = &"Card"
+	body.add_child(identity)
 	_card.add_theme_constant_override("separation", 6)
-	body.add_child(_card)
-	var holder := Control.new()
+	identity.add_child(_card)
+	var holder := _avatar_holder
 	holder.custom_minimum_size = BIG_AVATAR
 	holder.size_flags_horizontal = SIZE_SHRINK_CENTER
 	_card.add_child(holder)
@@ -166,14 +182,14 @@ func _build_card(body: VBoxContainer) -> void:
 	_name_button.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_name_button.tooltip_text = tr("ui.name.label")
 	_name_button.pressed.connect(func() -> void: name_requested.emit())
-	body.add_child(_name_button)
-	_build_titles(body)
+	_card.add_child(_name_button)
+	_build_titles(_card)
 	_rank.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_rank.theme_type_variation = &"SectionLabel"
-	body.add_child(_rank)
+	_card.add_child(_rank)
 	var xp_line := HBoxContainer.new()
 	xp_line.add_theme_constant_override("separation", 6)
-	body.add_child(xp_line)
+	_card.add_child(xp_line)
 	var xp_icon := TextureRect.new()
 	xp_icon.texture = UiIcons.texture("xp_storyteller", 16)
 	xp_icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
@@ -188,17 +204,64 @@ func _build_card(body: VBoxContainer) -> void:
 	xp_line.add_child(_xp_text)
 
 
-## The worn title under the name; a tap opens the list of titles.
-func _build_titles(body: VBoxContainer) -> void:
-	_title_button.flat = true
+## The worn title as a labelled chip under the name, and what it is for; a tap opens the title sheet.
+func _build_titles(parent: VBoxContainer) -> void:
 	_title_button.custom_minimum_size = Vector2(0, 48)
 	_title_button.size_flags_horizontal = SIZE_SHRINK_CENTER
 	_title_button.theme_type_variation = &"GhostButton"
-	_title_button.pressed.connect(func() -> void: _title_list.visible = not _title_list.visible)
-	body.add_child(_title_button)
-	_title_list.hide()
-	_title_list.add_theme_constant_override("separation", 6)
-	body.add_child(_title_list)
+	_title_button.icon = UiIcons.texture("menu_edit", 16)
+	_title_button.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_title_button.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
+	_title_button.tooltip_text = tr("ui.title.helper")
+	_title_button.pressed.connect(open_titles)
+	parent.add_child(_title_button)
+	var helper := Label.new()
+	helper.text = tr("ui.title.helper")
+	helper.theme_type_variation = &"SmallLabel"
+	helper.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	helper.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	parent.add_child(helper)
+
+
+## The title sheet: a bottom panel over a dimmed screen. A tap on the dim, or "Fermer", closes it.
+func _build_sheet() -> void:
+	_sheet.color = DIM
+	_sheet.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_sheet.hide()
+	_sheet.gui_input.connect(func(event: InputEvent) -> void:
+		var click := event as InputEventMouseButton
+		if click and not click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+			close_titles())
+	add_child(_sheet)
+	var panel := PanelContainer.new()
+	panel.set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE, PRESET_MODE_MINSIZE,
+			int(ScreenTemplate.MARGIN))
+	panel.grow_vertical = GROW_DIRECTION_BEGIN
+	_sheet.add_child(panel)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 8)
+	panel.add_child(column)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 8)
+	column.add_child(head)
+	var heading := Label.new()
+	heading.text = tr("ui.title.sheet")
+	heading.theme_type_variation = &"SectionLabel"
+	heading.size_flags_horizontal = SIZE_EXPAND_FILL
+	head.add_child(heading)
+	_sheet_count.theme_type_variation = &"SmallLabel"
+	head.add_child(_sheet_count)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.custom_minimum_size = Vector2(0, SHEET_LIST_HEIGHT)
+	column.add_child(scroll)
+	_sheet_list.size_flags_horizontal = SIZE_EXPAND_FILL
+	_sheet_list.add_theme_constant_override("separation", 6)
+	scroll.add_child(_sheet_list)
+	_sheet_close.text = tr("ui.account.close")
+	_sheet_close.custom_minimum_size = Vector2(0, 48)
+	_sheet_close.pressed.connect(close_titles)
+	column.add_child(_sheet_close)
 
 
 ## Icon, value and caption tiles, two per row.
@@ -246,11 +309,11 @@ func show_profile(state: PlayerState, profile: PlayerProfile, progress: Dictiona
 	_state = state
 	_locked.text = ""
 	_picker.hide()
-	_card.visible = profile != null
+	_avatar_holder.visible = profile != null
 	_name_button.visible = profile != null
 	if profile:
 		show_identity(profile)
-	_show_titles(state)
+	_show_titles(state, now)
 	_rank.text = tr("ui.home.rank") % state.get_storyteller_rank()
 	_xp.max_value = maxi(xp_next, 1)
 	_xp.value = state.get_storyteller_xp()
@@ -356,41 +419,83 @@ func get_summary_text() -> String:
 	return "\n".join(lines)
 
 
-## The worn title on its button, and one row per title: owned ones are chosen, the others say how to
-## get them.
-func _show_titles(state: PlayerState) -> void:
+## The worn title on its chip, and the sheet rows: the worn title marked, the owned ones next, then the
+## locked ones with their goal and how far the player is.
+func _show_titles(state: PlayerState, now: int) -> void:
 	var worn: String = state.get_titles()["worn"]
-	_title_list.hide()
-	_title_button.text = TitleTag.name_of(worn) if TitleTag.is_known(worn) else tr("ui.title.none")
-	_title_button.add_theme_color_override("font_color", TitleTag.color_of(worn))
-	_title_button.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
-	for child in _title_list.get_children():
-		_title_list.remove_child(child)
+	var has_title := TitleTag.is_known(worn)
+	_title_button.text = tr("ui.title.chip") % TitleTag.name_of(worn) if has_title \
+			else tr("ui.title.choose")
+	_title_button.add_theme_color_override("font_color",
+			TitleTag.color_of(worn) if has_title else UiPalette.GOLD)
+	for child in _sheet_list.get_children():
+		_sheet_list.remove_child(child)
 		child.queue_free()
-	var none := Button.new()
-	none.text = tr("ui.title.none")
-	none.toggle_mode = true
-	none.button_pressed = worn == ""
-	none.custom_minimum_size = Vector2(0, 48)
-	none.pressed.connect(func() -> void: title_chosen.emit(""))
-	_title_list.add_child(none)
-	for row: Dictionary in TitleTag.titles().items():
-		var id: String = row["id"]
-		var button := Button.new()
-		button.custom_minimum_size = Vector2(0, 48)
-		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		if state.owns_title(id):
-			button.add_theme_color_override("font_color", TitleTag.color_of(id))
-			button.text = TitleTag.name_of(id)
-			button.toggle_mode = true
-			button.button_pressed = id == worn
-			button.pressed.connect(func() -> void: title_chosen.emit(id))
-		else:
-			button.text = tr("ui.title.locked") % TitleTag.condition_of(id)
-			button.add_theme_color_override("font_color", UiPalette.TEXT_DIM)
-			button.modulate.a = 0.75
-			button.pressed.connect(func() -> void: _locked.text = "")
-		_title_list.add_child(button)
+	var rows := TitleTag.titles().items()
+	var owned := 0
+	for row: Dictionary in rows:
+		if state.owns_title(row["id"]):
+			owned += 1
+	_sheet_count.text = tr("ui.title.count") % [owned, rows.size()]
+	_add_row(tr("ui.title.wear_none"), worn == "", UiPalette.TEXT, func() -> void: title_chosen.emit(""))
+	for row: Dictionary in rows:
+		if state.owns_title(row["id"]):
+			_add_title_row(row["id"], worn)
+	for row: Dictionary in rows:
+		if not state.owns_title(row["id"]):
+			_add_locked_row(row["id"], state, now)
+
+
+func _add_title_row(id: String, worn: String) -> void:
+	var button := _add_row(TitleTag.name_of(id), id == worn, TitleTag.color_of(id),
+			func() -> void: title_chosen.emit(id))
+	if id == worn:
+		button.text += "  ·  " + tr("ui.title.worn")
+
+
+## A row of the sheet; the worn one has a check.
+func _add_row(text: String, is_worn: bool, color: Color, on_press: Callable) -> Button:
+	var button := Button.new()
+	button.custom_minimum_size = Vector2(0, 48)
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
+	button.text = text
+	button.toggle_mode = true
+	button.button_pressed = is_worn
+	button.add_theme_color_override("font_color", color)
+	button.add_theme_color_override("font_pressed_color", color)
+	if is_worn:
+		button.icon = UiIcons.texture("menu_mark_on", 16)
+	button.pressed.connect(on_press)
+	_sheet_list.add_child(button)
+	return button
+
+
+func _add_locked_row(id: String, state: PlayerState, now: int) -> void:
+	var goal := TitleTag.condition_of(id)
+	var progress := TitleTag.titles().progress(state, id, now)
+	if progress["need"] > 1:
+		goal += "  (%s)" % (tr("ui.title.progress") % [progress["have"], progress["need"]])
+	var button := Button.new()
+	button.custom_minimum_size = Vector2(0, 56)
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
+	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	button.text = "%s\n%s" % [TitleTag.name_of(id), goal]
+	button.icon = UiIcons.texture("lock", 16)
+	button.add_theme_color_override("font_color", UiPalette.TEXT_DIM)
+	button.modulate.a = 0.75
+	_sheet_list.add_child(button)
+
+
+## Opens the title sheet.
+func open_titles() -> void:
+	_sheet.show()
+	_sheet.move_to_front()
+
+
+func close_titles() -> void:
+	_sheet.hide()
 
 
 func get_title_button() -> Button:
@@ -398,13 +503,26 @@ func get_title_button() -> Button:
 
 
 func is_title_list_open() -> bool:
-	return _title_list.visible
+	return _sheet.visible
 
 
-## The rows of the title list: "none", then one per title.
+func get_title_close_button() -> Button:
+	return _sheet_close
+
+
+func get_title_count_text() -> String:
+	return _sheet_count.text
+
+
+## The sheet's tap-outside layer.
+func get_title_dim() -> Control:
+	return _sheet
+
+
+## The rows of the title sheet: "none", the owned titles, then the locked ones.
 func get_title_rows() -> Array[Button]:
 	var rows: Array[Button] = []
-	rows.assign(_title_list.get_children())
+	rows.assign(_sheet_list.get_children())
 	return rows
 
 

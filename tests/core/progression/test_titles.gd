@@ -37,6 +37,18 @@ func test_bad_rows_are_reported() -> void:
 	assert_eq(bad.errors.size(), 2)
 
 
+func test_progress_counts_towards_the_goal() -> void:
+	assert_eq(titles.progress(state, "well_walker", NOW), {"have": 0, "need": 25})
+	_at_floor(12)
+	assert_eq(titles.progress(state, "well_walker", NOW), {"have": 12, "need": 25})
+	_at_floor(40)
+	assert_eq(titles.progress(state, "well_walker", NOW), {"have": 25, "need": 25}, "capped")
+	assert_eq(titles.progress(state, "first_week", NOW + 3 * Titles.DAY_SECONDS),
+			{"have": 3, "need": 7})
+	assert_eq(titles.progress(state, "titan_slayer", NOW), {"have": 0, "need": 1})
+	assert_eq(titles.progress(state, "nope", NOW), {"have": 0, "need": 1})
+
+
 func test_a_new_player_has_none() -> void:
 	assert_eq(state.get_titles(), {"owned": [], "worn": ""})
 	assert_eq(titles.unlock_new(state, NOW), [] as Array[String])
