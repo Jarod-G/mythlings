@@ -27,6 +27,7 @@ func before_each() -> void:
 	frame.add_child(_main)
 	_main.get_nav_bar().get_tab_button("grimoire").pressed.emit()
 	_grimoire = _main.get_grimoire()
+	_grimoire.filter_by("", GrimoireScreen.TAB_ALL)
 	await wait_process_frames(3)
 
 
@@ -126,14 +127,21 @@ func test_a_monster_never_met_has_no_name() -> void:
 	assert_eq(_grimoire.get_cell("tide_sprite").get_meta(&"label").text, "Ondine des Marées")
 
 
-func test_filters_by_element_and_state() -> void:
-	_grimoire.filter_by("flame", "")
+func test_it_opens_on_the_captured_monsters() -> void:
+	_grimoire.get_tab_chips().get_chip(GrimoireScreen.TAB_OWNED).pressed.emit()
+	assert_eq(_grimoire.get_shown_ids(), ["ember_fox"])
+	assert_false(_grimoire.get_regions_button().visible)
+	_grimoire.get_tab_chips().get_chip(GrimoireScreen.TAB_ALL).pressed.emit()
+	assert_gt(_grimoire.get_shown_ids().size(), 1)
+	assert_true(_grimoire.get_regions_button().visible)
+
+
+func test_filters_by_element_and_tab() -> void:
+	_grimoire.filter_by("flame", GrimoireScreen.TAB_ALL)
 	var catalog := MonsterCatalog.load_from(DataLoader.new())
 	for id: String in _grimoire.get_shown_ids():
 		assert_eq(catalog.get_def(id).element, "flame", id)
-	_grimoire.filter_by("", Grimoire.SEEN)
-	assert_eq(_grimoire.get_shown_ids(), ["tide_sprite"])
-	_grimoire.filter_by("flame", Grimoire.OWNED)
+	_grimoire.filter_by("flame", GrimoireScreen.TAB_OWNED)
 	assert_eq(_grimoire.get_shown_ids(), ["ember_fox"])
 	assert_string_contains(_grimoire.get_regions_text(), "Archipel Profond 0 %")
 
@@ -142,7 +150,7 @@ func test_filters_by_element_and_state() -> void:
 func test_filters_with_no_match_show_the_empty_state() -> void:
 	var empty := _grimoire.get_empty_state()
 	assert_false(empty.visible)
-	_grimoire.filter_by("flame", Grimoire.SEEN)
+	_grimoire.filter_by("rock", GrimoireScreen.TAB_OWNED)
 	assert_eq(_grimoire.get_shown_ids(), [])
 	assert_true(empty.is_visible_in_tree())
 	empty.get_button().pressed.emit()
@@ -284,3 +292,9 @@ func test_a_monster_never_met_stays_neutral() -> void:
 	assert_eq(_grimoire.get_cell_style(unknown), "")
 	var sheet := await _open(unknown)
 	assert_eq(sheet.get_backdrop_style(), "")
+
+
+func test_the_tabs_are_on_screen() -> void:
+	var chip := _grimoire.get_tab_chips().get_chip(GrimoireScreen.TAB_OWNED)
+	assert_true(chip.is_visible_in_tree())
+	assert_true(Rect2(0, 0, 360, 640).encloses(chip.get_global_rect()))
