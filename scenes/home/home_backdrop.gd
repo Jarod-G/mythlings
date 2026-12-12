@@ -10,10 +10,16 @@ signal coin_landed
 
 const MAX_FPS := 30
 const SCENE_SEED := 243
-## Feet of the five team monsters: x from the left, y from the middle of the path.
-const TEAM_SPOTS: Array[Vector2] = [Vector2(28, -14), Vector2(58, 16), Vector2(88, -22),
-		Vector2(116, 10), Vector2(150, -8)]
+## Feet of the five team monsters: x from the left, y from the middle of the path. A shallow arc
+## in front of the Storyteller.
+const TEAM_SPOTS: Array[Vector2] = [Vector2(28, -6), Vector2(58, 10), Vector2(89, 18),
+		Vector2(120, 10), Vector2(150, -6)]
+## The spots a team of N takes, centred on the arc.
+const TEAM_PLACES := {1: [2], 2: [1, 3], 3: [1, 2, 3], 4: [0, 1, 3, 4], 5: [0, 1, 2, 3, 4]}
 const FRONT_X := 188.0
+## Feet of the Storyteller, behind the team.
+const CONTEUR_X := 89.0
+const CONTEUR_Y := -24.0
 const WILD_GAP := 34.0
 const WILD_SPEED := 60.0
 const WILD_KINDS: Array[String] = ["slime", "wisp", "bat"]
@@ -51,11 +57,16 @@ var _previous_fps := -1
 
 
 var _place := ""
+## Behind the team, casting on each monster (E16-15).
+var _conteur := HomeConteur.new()
 
 
 func _init() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	clip_contents = true
+	_conteur.visible = false
+	add_child(_conteur)
+	add_child(_conteur.fx)
 	_popups.set_anchors_preset(PRESET_FULL_RECT)
 	add_child(_popups)
 
@@ -72,6 +83,8 @@ func _exit_tree() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_VISIBILITY_CHANGED and is_inside_tree():
 		_update_running()
+		if not is_visible_in_tree():
+			_conteur.rewind()
 	elif what == NOTIFICATION_APPLICATION_PAUSED:
 		_app_paused = true
 		_update_running()
@@ -120,7 +133,6 @@ func set_team(monster_ids: PackedStringArray) -> void:
 		add_child(body)
 		_bodies.append(body)
 		_motions.append(UnitMotion.new(body))
-	move_child(_popups, -1)
 	_place_team()
 	_update_running()
 
@@ -134,9 +146,14 @@ func get_bodies() -> Array[Control]:
 	return _bodies
 
 
+func get_conteur() -> HomeConteur:
+	return _conteur
+
+
 ## Freezes the loop on a still picture with a wave in sight.
 func set_reduce_motion(reduce: bool) -> void:
 	_reduce_motion = reduce
+	_conteur.set_still(reduce)
 	if reduce:
 		if _wild.is_empty():
 			step(0.0)
@@ -156,6 +173,7 @@ func is_running() -> bool:
 ## Plays `delta` seconds of the loop.
 func step(delta: float) -> void:
 	_time += delta
+	_conteur.step(delta)
 	if _wild.is_empty():
 		for i in _rng.int_range(WAVE_SIZE.x, WAVE_SIZE.y):
 			_wild.append({"kind": _rng.pick(WILD_KINDS), "x": size.x + 20.0 + i * WILD_GAP,
@@ -229,14 +247,22 @@ func _path_y(x: float) -> float:
 ## The team on its spots along the path, the lowest in front.
 func _place_team() -> void:
 	for i in _bodies.size():
-		var spot := TEAM_SPOTS[i]
+		var spot := TEAM_SPOTS[TEAM_PLACES[_bodies.size()][i]]
 		_bodies[i].position = Vector2(spot.x, _path_y(spot.x) + spot.y)
 	var ordered := _bodies.duplicate()
 	ordered.sort_custom(func(a: Control, b: Control) -> bool: return a.position.y < b.position.y)
 	for body: Control in ordered:
 		move_child(body, -1)
+	move_child(_conteur.fx, -1)
 	move_child(_popups, -1)
+	_place_conteur()
 	queue_redraw()
+
+
+## Above the middle of the team; hidden without one.
+func _place_conteur() -> void:
+	_conteur.visible = not _bodies.is_empty()
+	_conteur.put(Vector2(CONTEUR_X, _path_y(CONTEUR_X) + CONTEUR_Y), _bodies)
 
 
 ## Where each team monster stands, in the order of the team.
