@@ -1,6 +1,6 @@
 name: Balance check
 
-# E13-6: the pacing targets (docs/DECISIONS.md) must hold after a change of the data or the rules.
+# E13-6: the pacing targets (docs/decisions/pacing-targets.md) must hold after a change of the data or the rules.
 on:
   pull_request:
     paths:
