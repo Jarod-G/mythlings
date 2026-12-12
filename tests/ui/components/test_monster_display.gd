@@ -16,13 +16,13 @@ func test_a_scaled_monster_keeps_its_feet_in_a_fight() -> void:
 	add_child_autofree(scene)
 	var sprite: AnimatedSprite2D = scene.get_node("Body/Sprite")
 	assert_eq(sprite.scale, Vector2.ONE * 1.25)
-	assert_eq(sprite.position.y + 24.0 * sprite.scale.y, 48.0, "bottom row stays at 48")
+	assert_eq(sprite.position.y + 21.0 * sprite.scale.y, 48.0, "the ground line stays at the feet of the body")
 	scene.monster_id = "moss_toad"
 	assert_eq(sprite.scale, Vector2.ONE)
-	assert_eq(sprite.position.y, 24.0)
+	assert_eq(sprite.position.y, 27.0)
 
 
-func test_a_portrait_is_scaled_about_its_centre() -> void:
+func test_a_portrait_is_scaled_from_the_ground_line() -> void:
 	var portrait := MonsterPortrait.new()
 	portrait.size = Vector2(96, 96)
 	add_child_autofree(portrait)
@@ -30,4 +30,4 @@ func test_a_portrait_is_scaled_about_its_centre() -> void:
 	await wait_process_frames(2)
 	var sprite: TextureRect = portrait.get_child(1)
 	assert_eq(sprite.scale, Vector2.ONE * 1.25)
-	assert_eq(sprite.pivot_offset, sprite.size / 2.0)
+	assert_eq(sprite.pivot_offset, Vector2(48, 90), "row 45 of 48, twice")

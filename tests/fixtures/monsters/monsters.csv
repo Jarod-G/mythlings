@@ -1,3 +1,3 @@
-id,element,rarity,lineage,role,hp,atk,def,spd,passive_id,ultimate_id
-ember_fox,flame,common,totem_beast,blade,3000,250,120,105,ember_fox_passive,ember_fox_ultimate
-granite_ram,rock,rare,colossus,guardian,4400,140,200,60,granite_ram_passive,granite_ram_ultimate
+id,element,rarity,lineage,role,hp,atk,def,spd,passive_id,ultimate_id,hover_px
+ember_fox,flame,common,totem_beast,blade,3000,250,120,105,ember_fox_passive,ember_fox_ultimate,0
+granite_ram,rock,rare,colossus,guardian,4400,140,200,60,granite_ram_passive,granite_ram_ultimate,0

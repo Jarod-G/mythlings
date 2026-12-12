@@ -144,34 +144,35 @@ func test_the_region_4_monsters_have_their_sprites() -> void:
 		assert_true(FileAccess.file_exists("res://assets/sprites/monster_%s_idle.png" % id), id)
 
 
-## E10-54: the visible pixels, not the 48x48 cell, decide where a monster stands.
-func test_the_visible_pixels_are_centred_with_the_feet_on_the_bottom_row() -> void:
+## E10-54, #631: the visible pixels of the first frame decide where a monster stands.
+func test_the_first_frame_is_centred_with_its_feet_on_the_ground_line() -> void:
 	var strip := Image.create_empty(96, 48, false, Image.FORMAT_RGBA8)
 	strip.fill_rect(Rect2i(2, 4, 10, 20), Color.WHITE)  # frame 0: x 2-12, y 4-24
-	strip.fill_rect(Rect2i(48 + 6, 10, 10, 20), Color.WHITE)  # frame 1: x 6-16, y 10-30
-	# Together x 2-16 (14 wide) and y 4-30: centred means x 17-31, feet means ending at 48.
-	assert_eq(MonsterSprites._offset_of(strip), Vector2i(15, 18))
+	strip.fill_rect(Rect2i(48 + 6, 10, 10, 20), Color.WHITE)  # frame 1 does not count
+	assert_eq(MonsterSprites._offset_of(strip), Vector2i(17, 21))
+	assert_eq(MonsterSprites._offset_of(strip, 3), Vector2i(17, 18), "hovering")
 
 
-func test_a_centred_sprite_is_not_moved_and_a_shipped_one_stands_on_the_bottom_row() -> void:
-	var centred := Image.create_empty(48, 48, false, Image.FORMAT_RGBA8)
-	centred.fill_rect(Rect2i(14, 20, 20, 28), Color.WHITE)
-	assert_eq(MonsterSprites._offset_of(centred), Vector2i.ZERO)
-	var frames := MonsterSprites.frames_for("ember_fox")
-	var image := frames.get_frame_texture(&"idle", 0).get_image()
-	assert_eq(image.get_used_rect().end.y, 48, "feet on the bottom row")
-	var rect := image.get_used_rect()
-	assert_lte(absi(rect.position.x - (48 - rect.end.x)), 1, "centred")
+func test_every_monster_stands_on_the_line_centred() -> void:
+	for id: String in DataLoader.new().load_table("monsters"):
+		var frames := MonsterSprites.frames_for(id)
+		if frames == null:
+			continue
+		var rect := frames.get_frame_texture(&"idle", 0).get_image().get_used_rect()
+		var ground := MonsterSprites.GROUND - MonsterSprites.hover_of(id)
+		# A drawing taller than the room above the line stays whole instead.
+		assert_eq(rect.end.y, maxi(ground, rect.size.y), id)
+		assert_almost_eq(rect.position.x + rect.size.x / 2.0, 24.0, 0.5, id)
+		assert_eq(MonsterSprites.portrait_texture(id).get_image().get_used_rect(), rect, id)
 
 
-## Portraits are centred both ways, not stood on a ground.
-func test_a_portrait_is_centred_both_ways() -> void:
+## Avatars are round: centred both ways.
+func test_an_avatar_is_centred_both_ways() -> void:
 	var strip := Image.create_empty(48, 48, false, Image.FORMAT_RGBA8)
 	strip.fill_rect(Rect2i(0, 30, 10, 18), Color.WHITE)
-	assert_eq(MonsterSprites._offset_of(strip, true), Vector2i(19, -15))
-	var texture := MonsterSprites.portrait_texture("ember_fox")
+	assert_eq(MonsterSprites._offset_of(strip, 0, true), Vector2i(19, -15))
+	var texture := MonsterSprites.portrait_texture("ember_fox", MonsterSprites.SPRITES_DIR, true)
 	var rect := texture.get_image().get_used_rect()
-	assert_lte(absi(rect.position.x - (48 - rect.end.x)), 1, "centred across")
 	assert_lte(absi(rect.position.y - (48 - rect.end.y)), 1, "centred down")
 	assert_null(MonsterSprites.portrait_texture("does_not_exist"))
 
