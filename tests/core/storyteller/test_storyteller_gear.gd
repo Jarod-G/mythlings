@@ -26,9 +26,9 @@ func _give(model: String, rarity: String, plus: int, count: int) -> void:
 func test_craft_pays_the_recipe_and_adds_a_common() -> void:
 	assert_eq(_rules.craft(_state, "scholar_hat", NOW), PackedStringArray())
 	assert_eq(_state.get_gear_count("scholar_hat", "common", 0), 1)
-	assert_eq(_state.get_currency("gold"), 1000000 - 400)
-	# 5 Cloth back from the collection reward of the first craft.
-	assert_eq(_state.get_currency("cloth"), 10000 - 8 + 5)
+	assert_eq(_state.get_currency("gold"), 1000000 - 300)
+	# 25 Cloth back from the collection reward of the first craft.
+	assert_eq(_state.get_currency("cloth"), 10000 - 18 + 25)
 	assert_eq(_state.get_currency("mist_thread"), 1000 - 2)
 
 
@@ -53,7 +53,7 @@ func test_collection_rewards_once() -> void:
 	_rules.craft(_state, "scholar_hat", NOW)
 	var cloth := _state.get_currency("cloth")
 	_rules.craft(_state, "scholar_hat", NOW)
-	assert_eq(_state.get_currency("cloth"), cloth - 8)
+	assert_eq(_state.get_currency("cloth"), cloth - 18)
 	assert_eq(_state.get_gear_collection(), ["scholar_hat:common"])
 
 
@@ -86,7 +86,7 @@ func test_forge_costs_moves_the_worn_item_and_stops_at_ten() -> void:
 	assert_eq(_rules.forge(_state, "scholar_hat", "rare", 0, NOW), PackedStringArray())
 	assert_eq(_state.get_equipped()["hat"], "scholar_hat:rare:1")
 	assert_eq(_state.get_currency("gold"), gold - 200)
-	assert_eq(_state.get_currency("cloth"), cloth - 2)
+	assert_eq(_state.get_currency("cloth"), cloth - 4)
 	for plus in range(1, 10):
 		assert_eq(_rules.forge(_state, "scholar_hat", "rare", plus, NOW), PackedStringArray())
 	assert_false(_rules.forge(_state, "scholar_hat", "rare", 10, NOW).is_empty())

@@ -100,4 +100,4 @@ func test_economy_csv_holds_the_gdd_values_only() -> void:
 			"titan_daily_attempts": 3.0, "titan_attempt_stock_max": 6.0,
 			"cloth_campaign_first_win": 3.0, "cloth_campaign_win": 1.0, "cloth_quest": 1.0,
 			"expedition_hours_per_cloth": 2.0, "mist_thread_well_floor": 1.0,
-			"mist_thread_well_guardian": 5.0, "mist_thread_echo_attempt": 1.0})
+			"mist_thread_well_guardian": 5.0, "mist_thread_echo_attempt": 2.0})
