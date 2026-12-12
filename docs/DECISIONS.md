@@ -901,3 +901,4 @@ Human decision on #370 (rules 1 to 5 accepted, region pace set by the human; the
 | Team power with gear: main stats applied to HP/ATK/DEF/SPD, plus `balance.csv` `gear_power_*` weights for skill power and unique effects (full Mythic +10 about +20 %). | #591 |
 | Gear preview of a craft, fusion or forge compares with the made item worn. Looks: `default` plus those of the collection rewards; base looks come with E16-12. | #591 |
 | `cloth` and `mist_thread` are `PlayerState.MATERIALS`, not `CURRENCIES`, until the screens have their icons (E16-7). Slot fit of a worn item is checked by `StorytellerGear`, not by the save validation. | #591 |
+| Conteur sprite (E16-12): the default look (`base_default_south`) for everyone; a worn item is drawn only once `<slot>_<model>.png` exists (placeholders only in captures); items are painted with three magenta keys that a shader swaps per rarity; other base looks wait for their art. Spec: `docs/ART_CONTEUR.md`. | #598 |

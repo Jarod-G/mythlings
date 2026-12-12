@@ -1,0 +1,47 @@
+extends GutTest
+## E16-12: the layered Storyteller sprite.
+
+
+func _sprite(placeholders: bool) -> ConteurSprite:
+	var sprite := ConteurSprite.new()
+	sprite.placeholders = placeholders
+	add_child_autofree(sprite)
+	return sprite
+
+
+func test_the_default_look_is_always_drawn() -> void:
+	var sprite := _sprite(false)
+	assert_true(sprite.get_layer("base").visible)
+	sprite.set_look("gilded")
+	assert_true(sprite.get_layer("base").visible, "a look without art falls back")
+
+
+func test_gear_without_art_is_not_drawn() -> void:
+	var sprite := _sprite(false)
+	sprite.set_equipped({"hat": "scholar_hat:rare:3"})
+	assert_false(sprite.get_layer("hat").visible)
+
+
+func test_one_layer_per_worn_slot_above_the_right_ones() -> void:
+	var sprite := _sprite(true)
+	sprite.set_equipped({"hat": "scholar_hat:rare:3", "cape": "wind_cape:common:0", "robe": null})
+	assert_true(sprite.get_layer("hat").visible)
+	assert_true(sprite.get_layer("cape").visible)
+	assert_false(sprite.get_layer("robe").visible)
+	assert_lt(sprite.get_layer("cape").get_index(), sprite.get_layer("base").get_index())
+	assert_gt(sprite.get_layer("hat").get_index(), sprite.get_layer("base").get_index())
+	sprite.set_equipped({})
+	assert_false(sprite.get_layer("hat").visible)
+
+
+func test_the_palette_follows_the_rarity_and_the_glow_the_forge() -> void:
+	var sprite := _sprite(true)
+	for rarity: String in ConteurSprite.PALETTES:
+		sprite.set_equipped({"hat": "scholar_hat:%s:0" % rarity})
+		var material: ShaderMaterial = sprite.get_layer("hat").material
+		assert_eq(material.get_shader_parameter("mid"), ConteurSprite.PALETTES[rarity][1])
+		assert_eq(material.get_shader_parameter("glow").a, 0.0)
+		assert_eq(sprite.get_sparkling().size(), 1 if rarity == "mythic" else 0)
+	sprite.set_equipped({"hat": "scholar_hat:rare:10"})
+	assert_eq(sprite.get_layer("hat").material.get_shader_parameter("glow"),
+			ConteurSprite.GLOW_PLUS_10)
