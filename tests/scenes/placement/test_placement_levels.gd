@@ -30,6 +30,6 @@ func test_team_monsters_show_their_level_in_cells_and_sheet() -> void:
 	placement.tap(cell)
 	placement.remove_selected()
 	placement.open_picker(0, 0)
-	var sheet: Array = placement.find_children("*", "Button", true, false).filter(
-			func(button: Button) -> bool: return button.text.ends_with("Niv. 30"))
+	var sheet: Array = placement.get_picker_rows().filter(func(row: Button) -> bool:
+			return (row.find_child("Level", true, false) as Label).text == "Niv. 30")
 	assert_eq(sheet.size(), 1, "the removed monster is offered with its level")

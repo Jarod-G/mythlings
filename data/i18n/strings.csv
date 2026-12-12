@@ -396,6 +396,7 @@ notes.forges_home,"Dans les Forges de Granit, l'Accueil prend leurs couleurs : r
 notes.granite_forges,"Nouvelle région : les Forges de Granit, avec six créatures nordiques à capturer, dont une légendaire."
 notes.inline_relics,"La fiche d'un monstre montre directement ses emplacements de reliques et ses paliers de talents."
 notes.monster_islet,"Sur sa fiche, chaque monstre se tient sur un îlot de son élément. Touchez-le : il saute et pousse son cri."
+notes.placement_cards,"Avant un combat, chaque monstre à choisir montre son dessin, son nom et son niveau."
 notes.placement_levels,"Avant un combat, les monstres de votre équipe affichent leur vrai niveau."
 notes.profile_titles,"Profil : touchez « Titre : … » pour voir tous les titres, celui que vous portez et l'objectif des autres."
 notes.sheet_header,"La fiche d'un monstre s'ouvre sur une carte à la couleur de sa rareté, avec ses étoiles d'éveil."
@@ -788,6 +789,7 @@ ui.placement.pick,Choisir un monstre
 ui.placement.pick_none,Aucun autre monstre à placer : capturez-en de nouveaux.
 ui.placement.remove,Retirer
 ui.placement.replace,Remplacer
+ui.placement.tired,Épuisé
 ui.placement.confirm,Combattre
 ui.placement.exhausted,Monstre épuisé : remplacez-le dans l'onglet Équipe.
 ui.order.closest.detail,"Cible : l'ennemi le plus proche."
