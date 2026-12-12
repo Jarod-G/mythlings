@@ -1,0 +1,6 @@
+id,main_stat,scale
+hat,atk,1.0
+robe,hp,1.0
+cape,def,1.0
+boots,spd,0.5
+grimoire,skill_power,1.0

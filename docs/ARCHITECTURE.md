@@ -104,6 +104,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `talents.csv`, `talent_tiers.csv` | Talent options per role and tier; unlock level and essence cost of each tier. |
 | `unique_relics.csv` | Unique relics: element, effect, value, price in Mist Shards. |
 | `titles.csv` | Player titles: goal kind and value, rarity (colour). |
+| `storyteller_gear.csv`, `gear_rarities.csv`, `gear_slots.csv`, `gear_forge.csv`, `gear_recipes.csv`, `gear_recycle.csv`, `gear_collection.csv` | Storyteller gear (E16-1): 15 models and unique stats, rarity main stat, slot main stat and scale, forge costs and milestones, recipes, recycle values, collection rewards. |
 | `economy.csv` | Currencies and economy values. |
 | `events.csv` | The cards of the Événements tab in order: screen, unlock mode, renewal. |
 | `shop.csv` | The catch-up shop packs: kind (fragments, essences, gold, souls), amount, price in Scales, weekly limit. |

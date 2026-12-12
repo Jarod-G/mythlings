@@ -90,6 +90,33 @@ event.seasonal_well.name,Puits saisonnier
 event.seasonal_well.teaser,Un Puits qui change à chaque saison.
 event.titan.name,Titan de la semaine
 event.well.name,Puits de l'Oubli
+gear.scholar_hat.name,Chapeau de l'Érudit
+gear.duelist_hat.name,Chapeau du Duelliste
+gear.hunter_hat.name,Chapeau du Chasseur
+gear.healer_robe.name,Robe du Guérisseur
+gear.watcher_robe.name,Robe du Veilleur
+gear.moss_robe.name,Robe de Mousse
+gear.wind_cape.name,Cape du Vent
+gear.pilgrim_cape.name,Cape du Pèlerin
+gear.fog_cape.name,Cape du Brouillard
+gear.spark_boots.name,Bottes d'Étincelle
+gear.courier_boots.name,Bottes du Messager
+gear.dancer_boots.name,Bottes du Danseur
+gear.chant_book.name,Grimoire du Chant
+gear.long_tale_book.name,Grimoire des Longs Récits
+gear.chosen_book.name,Grimoire de l'Élu
+gear.cloth.name,Étoffe
+gear.mist_thread.name,Fil de Brume
+gear.rarity.common,Commun
+gear.rarity.rare,Rare
+gear.rarity.epic,Épique
+gear.rarity.legendary,Légendaire
+gear.rarity.mythic,Mythique
+gear.slot.hat,Chapeau
+gear.slot.robe,Robe
+gear.slot.cape,Cape
+gear.slot.boots,Bottes
+gear.slot.grimoire,Grimoire
 rarity.common.name,Commun
 rarity.rare.name,Rare
 rarity.epic.name,Épique
@@ -503,6 +530,7 @@ ui.account.sign_in_info,Retrouvez votre partie avec votre adresse et votre mot d
 ui.account.sign_out,Se déconnecter
 ui.account.title,Compte et sauvegarde
 ui.account.unlinked,Votre progression n'est sauvegardée que sur ce téléphone.
+ui.atelier.title,Atelier
 ui.auto.count,Combat %d
 ui.auto.gains,Gains cumulés : %s
 ui.auto.next,Prochain combat… %d
@@ -731,6 +759,7 @@ ui.name.error_blocked,Ce nom n'est pas autorisé.
 ui.name.error_server,"Le serveur a refusé ce nom, choisissez-en un autre."
 ui.nav.home,Aventure
 ui.nav.team,Équipe
+ui.nav.storyteller,Conteur
 ui.nav.grimoire,Grimoire
 ui.nav.well,Puits
 ui.nav.expeditions,Expéditions
