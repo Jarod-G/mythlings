@@ -346,6 +346,7 @@ monster.storm_hare.grimoire,"Il court entre deux éclairs pour que son nom ne re
 monster.hollow_slime.name,Gelée Creuse
 monster.cinder_titan.name,Titan de Cendres
 notes.account_email,"Liez une adresse e-mail à votre compte (Réglages) pour retrouver votre partie sur un autre téléphone."
+notes.account_steps,"Compte : un seul grand bouton par étape, les autres actions en petit dessous, et « Supprimer mon compte » tout en bas."
 notes.auto_mode,Mode Auto : rejouez un niveau gagné pour farmer sans toucher l'écran.
 notes.avatars,"Nouveau : choisissez n'importe quel monstre capturé comme avatar."
 notes.book,"Nouveau Livre du Conteur : retrouvez les règles du jeu page par page, depuis l'accueil."
