@@ -19,3 +19,4 @@
 # twice (test_strings_columns.gd catches a key twice).
 data/i18n/strings.csv merge=union
 docs/DECISIONS.md merge=union
+docs/decisions/*.md merge=union

@@ -20,7 +20,7 @@ Read before any story:
 - [`docs/EPICS.md`](docs/EPICS.md): epics, user stories and points per milestone.
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): one-screen map of where each class, data file and scene lives.
   Read it before opening files.
-- [`docs/DECISIONS.md`](docs/DECISIONS.md): every design decision the GDD does not state. Check it before
+- [`docs/decisions/`](docs/decisions/): every design decision the GDD does not state, one file per area. Check it before
   deciding or asking.
 - [`docs/contracts/`](docs/contracts/): interface contracts between the two agents' domains.
   An approved contract is frozen; code against it, never around it.

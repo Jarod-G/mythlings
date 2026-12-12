@@ -61,5 +61,5 @@ godot --headless -s res://tools/balance/check_pacing.gd -- --out=build/balance/p
 ```
 
 The economy simulator on `data/`; writes the CSV (the CI artifact) and exits 1 when a profile is
-`faster`, `slower` or `not_reached` against `docs/DECISIONS.md` "Pacing targets". The workflow
+`faster`, `slower` or `not_reached` against `docs/decisions/pacing-targets.md`. The workflow
 `.github/workflows/balance.yml` runs it on every PR touching `data/`, `core/` or the tool.
