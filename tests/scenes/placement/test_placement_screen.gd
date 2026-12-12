@@ -330,3 +330,18 @@ func test_the_sheet_filters_and_groups_by_element() -> void:
 	assert_eq(order.call(), [1], "the filter is kept")
 	_screen.hide()
 	assert_eq(chips.get_selected(), "")
+
+
+## #631: the sprite stands on its ground line, so the level has its own row under it.
+func test_the_level_the_element_and_the_feet_of_a_cell_do_not_overlap() -> void:
+	for height: float in [640.0, 800.0]:
+		_screen.set_deferred(&"size", Vector2(360, height))
+		_put(0, 0, 0)
+		await wait_process_frames(2)
+		var cell := _screen.get_cell(0, 0)
+		var portrait := cell.get_portrait()
+		var feet := portrait.position.y + PlacementSlot.FEET
+		assert_lte(feet, cell.size.y - PlacementSlot.LEVEL_ROW + 0.5, "%s" % height)
+		var icon := cell.get_element_icon()
+		assert_eq(icon.position, PlacementSlot.ELEMENT_AT)
+		assert_lt(icon.position.y + icon.size.y, cell.size.y - PlacementSlot.LEVEL_ROW, "%s" % height)
