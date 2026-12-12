@@ -288,3 +288,24 @@ func test_the_larger_cells_fit_the_screen_in_both_heights() -> void:
 				assert_true(area.encloses(screen.get_cell(row, col).get_global_rect()), "%s %d,%d" % [height, row, col])
 		assert_lte(screen.get_cell(1, 0).get_global_rect().end.y,
 				screen.get_confirm_button().get_global_rect().position.y, "above the buttons %s" % height)
+
+
+func test_the_sheet_shows_sprite_name_and_level_highest_first_tired_greyed() -> void:
+	var roster: Array[Dictionary] = []
+	for entry: Array in [["ember_fox", 3], ["tide_sprite", 12], ["granite_ram", 7], ["moss_toad", 12]]:
+		roster.append({"monster_id": entry[0], "level": entry[1]})
+	_screen.setup(roster, FightScreen.load_elements(), PackedStringArray(["granite_ram"]))
+	for i in roster.size():
+		_screen.board.remove(i)
+	_screen.open_picker(0, 0)
+	await wait_process_frames(2)
+	var rows := _screen.get_picker_rows()
+	assert_eq(rows.map(func(row: Button) -> int: return row.get_meta(&"index")), [3, 1, 2, 0],
+			"level, then name")
+	assert_eq((rows[0].find_child("Level", true, false) as Label).text, "Niv. 12")
+	assert_eq((rows[2].find_child("Level", true, false) as Label).text, "Niv. 7 · Épuisé")
+	assert_true(rows[2].disabled, "a tired monster cannot be tapped")
+	for row in rows:
+		var portrait: MonsterPortrait = row.find_children("*", "MonsterPortrait", true, false)[0]
+		assert_true(portrait.has_sprite())
+		assert_gte(row.size.y, 48.0)
