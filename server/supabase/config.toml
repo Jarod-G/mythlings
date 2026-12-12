@@ -8,3 +8,6 @@ enable_anonymous_sign_ins = true
 [functions.submit_score]
 # The function checks the token itself and answers as the contract says (C4 §5).
 verify_jwt = false
+
+[functions.arena_submit]
+verify_jwt = false
