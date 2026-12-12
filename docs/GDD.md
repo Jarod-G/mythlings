@@ -111,7 +111,7 @@ MVP 24 monsters (4 per element); launch 36 + Hollow versions; then 4 to 6 per mo
 - Area shapes: line, column, cross, adjacent.
 - Speed → action gauge. Basic attack +25 energy, hit taken +10. At 100, automatic ultimate.
 - Max duration 60 simulated s: defeat (tower) or end of scoring (boss).
-- Playback x1, x2, "skip to result" button for an already won fight.
+- Playback x1, x2, x3, "skip to result" button for an already won fight.
 - Pre-combat orders per monster: target priority (closest, weakest, back row, enemy Support) and ultimate timing (as soon as possible, or trigger: boss < 50 %, ally < 30 %).
 - The core produces a **combat log** (list of events); the display only replays it.
 
