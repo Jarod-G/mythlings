@@ -1868,6 +1868,11 @@ func _open_placement(roster: Array[Dictionary], keep: bool,
 		_placement.back_requested.connect(_leave_placement)
 		_fade_when_shown(_placement)
 	if not keep:
+		# Saved-team units carry no level (C3): show the one of the player state.
+		for unit in roster:
+			var owned := player.get_monster(unit.get("monster_id", ""))
+			if not unit.has("level") and not owned.is_empty():
+				unit["level"] = owned["level"]
 		# The owned monsters outside the roster fill the "+" cells, and Auto ranks them by power.
 		var in_roster := PackedStringArray(roster.map(
 				func(unit: Dictionary) -> String: return unit.get("monster_id", "")))
