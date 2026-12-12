@@ -50,14 +50,17 @@ func test_reduced_motion_shows_the_card_at_once() -> void:
 
 func test_a_star_shows_the_row_and_the_gain() -> void:
 	_show.play_awaken(ID, "flame", 3, 5, "PV +5 %")
-	assert_eq(_show.get_stars_text(), "★★★☆☆")
+	assert_eq(_show.get_star_icons().size(), 5)
+	assert_eq(_show.get_filled_stars(), 3)
+	for icon in _show.get_star_icons():
+		assert_not_null(icon.texture)
 	assert_eq(_show.get_banner_text(), "", "no banner before the last star")
 	_show.skip()
 
 
 func test_the_last_star_adds_the_max_banner() -> void:
 	_show.play_awaken(ID, "flame", 5, 5, "PV +5 %")
-	assert_eq(_show.get_stars_text(), "★★★★★")
+	assert_eq(_show.get_filled_stars(), 5)
 	assert_eq(_show.get_banner_text(), "Éveil maximal !")
 	_show.skip()
 	assert_eq(_show.get_banner_text(), "")
@@ -90,5 +93,6 @@ func test_awakening_on_the_sheet_plays_the_show_with_the_core_result() -> void:
 	assert_eq(state.get_monster(ID)["stars"], 1)
 	var show := screen.progression_show()
 	assert_true(show.is_playing())
-	assert_eq(show.get_stars_text(), "★☆☆☆☆")
+	assert_eq(show.get_star_icons().size(), PlayerState.STARS_MAX)
+	assert_eq(show.get_filled_stars(), 1)
 	show.skip()

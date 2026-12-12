@@ -17,8 +17,9 @@ const MAX_SECONDS := 3.0
 const CARD_SECONDS := 1.5
 const SHAKE_PIXELS := 3.0
 const CONFETTI := 24
-const FILLED := "★"
-const EMPTY := "☆"
+## Awakening stars: the shard icon at twice 24 px, the empty ones dimmed.
+const STAR_SIZE := Vector2(48, 48)
+const EMPTY_TINT := Color(1, 1, 1, 0.25)
 const ANVIL_SIZE := Vector2(140, 90)
 
 var _playing := false
@@ -29,7 +30,7 @@ var _card_label := Label.new()
 var _card_old := Label.new()
 var _ok := Button.new()
 var _portrait := MonsterPortrait.new()
-var _stars := Label.new()
+var _stars := HBoxContainer.new()
 var _gain := Label.new()
 var _banner := Label.new()
 var _pillar := ColorRect.new()
@@ -68,11 +69,14 @@ func _ready() -> void:
 	add_child(_pillar)
 	_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_portrait)
-	for label: Label in [_stars, _gain, _banner]:
+	_stars.alignment = BoxContainer.ALIGNMENT_CENTER
+	_stars.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_stars.add_theme_constant_override("separation", 4)
+	add_child(_stars)
+	for label: Label in [_gain, _banner]:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(label)
-	_stars.add_theme_font_size_override("font_size", 36)
 	_gain.add_theme_font_size_override("font_size", 20)
 	_banner.add_theme_font_size_override("font_size", 28)
 	_banner.add_theme_color_override("font_color", UiPalette.GOLD)
@@ -116,8 +120,7 @@ func play_awaken(monster_id: String, element_id: String, stars: int, max_stars: 
 	_portrait.size = MonsterPortrait.LARGE
 	_portrait.show()
 	_place(_portrait, Vector2(0, -60))
-	_stars.text = FILLED.repeat(stars) + EMPTY.repeat(max_stars - stars)
-	_stars.add_theme_color_override("font_color", UiPalette.GOLD)
+	_fill_stars(stars, max_stars)
 	_stars.show()
 	_place(_stars, Vector2(0, 40), Vector2(size.x, 48))
 	_gain.text = gain_text
@@ -137,6 +140,12 @@ func play_awaken(monster_id: String, element_id: String, stars: int, max_stars: 
 		return
 	Motion.sparkle(_portrait)
 	Motion.pop_in(_stars)
+	if stars > 0:
+		# The new star pops and sparkles on its own once the row has its place.
+		var gained: Control = _stars.get_child(stars - 1)
+		_stars.sort_children.connect(func() -> void:
+			Motion.pop_in(gained)
+			Motion.sparkle(gained), CONNECT_ONE_SHOT)
 	_tween = create_tween().set_parallel()
 	_gain.modulate.a = 0.0
 	_tween.tween_property(_gain, "modulate:a", 1.0, 0.3)
@@ -163,8 +172,19 @@ func get_card_text() -> String:
 	return _card_label.text if _card.visible else ""
 
 
-func get_stars_text() -> String:
-	return _stars.text if _stars.visible else ""
+## The star icons shown, in order; [] when the show has none up.
+func get_star_icons() -> Array[TextureRect]:
+	var icons: Array[TextureRect] = []
+	if _stars.visible:
+		for child in _stars.get_children():
+			icons.append(child)
+	return icons
+
+
+## How many of them are lit.
+func get_filled_stars() -> int:
+	return get_star_icons().filter(
+			func(icon: TextureRect) -> bool: return icon.modulate == Color.WHITE).size()
 
 
 func get_banner_text() -> String:
@@ -192,6 +212,22 @@ func _hide_all() -> void:
 	for child in get_children():
 		if child.has_meta(&"confetti"):
 			child.queue_free()
+
+
+func _fill_stars(stars: int, max_stars: int) -> void:
+	for child in _stars.get_children():
+		_stars.remove_child(child)
+		child.queue_free()
+	for i in max_stars:
+		var icon := TextureRect.new()
+		icon.texture = UiIcons.texture("currency_awakening_shards", 24)
+		icon.custom_minimum_size = STAR_SIZE
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		icon.modulate = Color.WHITE if i < stars else EMPTY_TINT
+		_stars.add_child(icon)
 
 
 func _place(node: Control, offset: Vector2, node_size := Vector2.ZERO) -> void:
