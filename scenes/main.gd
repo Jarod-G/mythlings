@@ -129,6 +129,9 @@ var _swipe := SwipeTabs.new()
 ## The way of the swipe being shown, 0 for a tap on the bar.
 var _slide_way := 0
 var _auto := AutoFarm.new()
+## The battery saver over the auto mode (#639) and the seconds without a touch.
+var _veille: VeilleScreen
+var _idle := 0.0
 ## The player ticked Auto on the level panel: the next confirmed team starts a run.
 var _auto_wanted := false
 var _auto_restarting := false
@@ -332,6 +335,9 @@ func _notification(what: int) -> void:
 
 ## A swipe on a tab screen goes to the next or previous tab (E10-39).
 func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton or event is InputEventScreenTouch \
+			or event is InputEventScreenDrag:
+		_idle = 0.0
 	var button := event as InputEventMouseButton
 	if button and button.button_index == MOUSE_BUTTON_LEFT:
 		if button.pressed:
@@ -551,11 +557,44 @@ func _on_level_fight_requested(level_id: String) -> void:
 	show_level_placement(level_id)
 
 
+## Dims the screen while the auto mode goes on: the fight runs hidden, so nothing of it is drawn
+## and the farming pace stays the same.
+func enter_veille() -> void:
+	if not _auto.is_on() or _in_veille():
+		return
+	if _veille == null:
+		_veille = VeilleScreen.new()
+		_veille.woken.connect(_on_veille_woken)
+		add_child(_veille)
+	move_child(_veille, -1)
+	var level := _campaign.level(_auto.get_level())
+	_veille.start("%s · %s" % [tr("region.%s.name" % level["region"]),
+			tr("ui.campaign.level") % level["number"]], _auto.get_runs(), _auto.gains_text())
+	if _fight:
+		_fight.hide()
+
+
+func get_veille() -> VeilleScreen:
+	return _veille
+
+
+func _in_veille() -> bool:
+	return _veille != null and _veille.is_active()
+
+
+func _on_veille_woken() -> void:
+	_idle = 0.0
+	if _fight:
+		_fight.show()
+
+
 ## The auto mode ends because the player or the app left (the result keeps its counter).
 func _stop_auto() -> void:
 	if not _auto.is_on():
 		return
 	_auto.stop()
+	if _in_veille():
+		_veille.show_ended(AutoFarm.PLAYER)
 	if _fight:
 		_fight.get_result_screen().show_auto_stopped(AutoFarm.PLAYER)
 
@@ -564,6 +603,10 @@ func _stop_auto() -> void:
 func _after_auto_fight(entries: Array, won: bool) -> void:
 	var reason := _auto.record(entries, won)
 	var result_screen := _fight.get_result_screen()
+	if _in_veille():
+		_veille.show_progress(_auto.get_runs(), _auto.gains_text())
+		if reason != "":
+			_veille.show_ended(reason)
 	if reason != "":
 		result_screen.show_auto(_auto.get_runs(), _auto.gains_text(), false)
 		result_screen.show_auto_stopped(reason)
@@ -670,6 +713,9 @@ func collect_expeditions() -> void:
 
 ## One screen up: what Android back does. On the expedition panel it collects, like its button.
 func go_back() -> void:
+	if _in_veille():
+		_veille.wake()
+		return
 	if %UpdatePopup.visible:
 		# Nothing to go back to under the update screen.
 		quit_app.call()
@@ -1585,7 +1631,11 @@ func _help_chapter() -> String:
 
 
 ## The "?" follows whatever screen is shown.
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if _auto.is_on() and not _in_veille() and VeilleScreen.is_automatic():
+		_idle += delta
+		if _idle >= VeilleScreen.IDLE_SECONDS:
+			enter_veille()
 	if player:
 		_help.visible = _help_chapter() != ""
 
@@ -1952,6 +2002,7 @@ func _on_team_confirmed(team: Array[Dictionary]) -> void:
 			_after_auto_fight(_reward_summary.of(before, player, result), result["stars"] > 0)
 			_fight.get_result_screen().auto_continue.connect(_auto_next_run)
 			_fight.get_result_screen().auto_stopped.connect(_stop_auto)
+			_fight.get_result_screen().veille_requested.connect(enter_veille)
 		if unwon and result["stars"] > 0:
 			_won_level = _target
 		if result["stars"] > 0:
@@ -1971,6 +2022,9 @@ func _show_fight(input: Dictionary) -> void:
 	_fight.next_requested.connect(_play_next)
 	_fight.edit_team_requested.connect(_edit_team)
 	_audio.attach_buttons(_fight)
+	if _in_veille():
+		_fight.hide()
+		move_child(_veille, -1)
 	_fight.set_quit_confirmation(_is_boss_target())
 	_hide_tabs()
 	if _placement:

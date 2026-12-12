@@ -15,6 +15,12 @@ const DRAG_LIFT := 56.0
 const BADGE_SIZE := Vector2(64, 64)
 ## The ghost of the monster being dragged, on the cell it hovers.
 const GHOST_ALPHA := 0.45
+## The bottom strip of a cell, kept for "Niv. 12": the sprite stands above it.
+const LEVEL_ROW := 17.0
+## Feet of a monster from the top of its portrait (`MonsterSprites.GROUND`).
+const FEET := BADGE_SIZE.y * MonsterSprites.GROUND / MonsterSprites.FRAME_SIZE
+## Where the element icon sits, in the top-left corner of the cell.
+const ELEMENT_AT := Vector2(4, 4)
 
 var row := -1
 var col := -1
@@ -28,6 +34,7 @@ var _portrait: MonsterPortrait
 var _ghost: MonsterPortrait
 ## "Niv. 12" under the monster.
 var _level_chip := Label.new()
+var _element: TextureRect
 
 
 func _init(slot_row: int = -1, slot_col: int = -1, min_size: Vector2 = Vector2(48, 48)) -> void:
@@ -42,10 +49,10 @@ func _init(slot_row: int = -1, slot_col: int = -1, min_size: Vector2 = Vector2(4
 	_badge.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_KEEP_SIZE)
 	_badge.visible = false
 	add_child(_badge)
-	_portrait = _centered_portrait()
+	_portrait = _standing_portrait()
 	_portrait.visible = false
 	add_child(_portrait)
-	_ghost = _centered_portrait()
+	_ghost = _standing_portrait()
 	_ghost.visible = false
 	_ghost.modulate.a = GHOST_ALPHA
 	_ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -53,9 +60,10 @@ func _init(slot_row: int = -1, slot_col: int = -1, min_size: Vector2 = Vector2(4
 	_level_chip.theme_type_variation = &"SmallLabel"
 	_level_chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_level_chip.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	_level_chip.offset_top = -18.0
-	_level_chip.offset_bottom = -2.0
-	_level_chip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_level_chip.offset_top = -LEVEL_ROW
+	_level_chip.offset_bottom = -1.0
+	_level_chip.offset_right = -6.0
+	_level_chip.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_level_chip.visible = false
 	add_child(_level_chip)
 	pressed.connect(func() -> void: tapped.emit(self))
@@ -73,8 +81,9 @@ func show_monster(monster_index: int, element: String = "", id: String = "", lev
 	element_id = element
 	monster_id = id
 	_badge.element_id = element
-	var with_sprite := monster_index >= 0 and _show_sprite(_portrait, id, element)
+	var with_sprite := monster_index >= 0 and _show_sprite(_portrait, id, element, false)
 	_portrait.visible = with_sprite
+	_show_element(element if with_sprite else "")
 	_badge.visible = monster_index >= 0 and not with_sprite
 	# An empty cell of the grid invites a tap: "+" opens the sheet of monsters to put there.
 	text = "+" if monster_index < 0 and row >= 0 else ""
@@ -115,7 +124,7 @@ func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
 
 ## Hovering a cell with a monster in hand shows where it would stand.
 func _show_ghost(id: String, element: String) -> void:
-	if _ghost.visible or id == "" or not _show_sprite(_ghost, id, element):
+	if _ghost.visible or id == "" or not _show_sprite(_ghost, id, element, false):
 		return
 	_ghost.visible = true
 	ghost_shown.emit(self)
@@ -137,6 +146,23 @@ func _notification(what: int) -> void:
 func _drop_data(_at_position: Vector2, data: Variant) -> void:
 	hide_ghost()
 	dropped.emit(self, int(data["placement_index"]))
+
+
+func _show_element(element: String) -> void:
+	if _element:
+		_element.free()
+		_element = null
+	if element == "":
+		return
+	_element = ElementBadge.make_corner_icon(element)
+	add_child(_element)
+	_element.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_element.position = ELEMENT_AT
+
+
+## The element icon of the cell, null when it shows no sprite.
+func get_element_icon() -> TextureRect:
+	return _element
 
 
 ## The sprite shown instead of the badge, hidden when there is none.
@@ -168,14 +194,31 @@ static func _centered_portrait() -> MonsterPortrait:
 	return portrait
 
 
-## Draws monster `id` in `portrait` with its element icon. False when it has no sprite.
-static func _show_sprite(portrait: MonsterPortrait, id: String, element: String) -> bool:
+## A portrait whose feet stay just above the level row, whatever the height of the cell.
+static func _standing_portrait() -> MonsterPortrait:
+	var portrait := MonsterPortrait.new()
+	portrait.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	portrait.offset_left = -BADGE_SIZE.x / 2.0
+	portrait.offset_right = BADGE_SIZE.x / 2.0
+	portrait.offset_top = -LEVEL_ROW - FEET
+	portrait.offset_bottom = portrait.offset_top + BADGE_SIZE.y
+	return portrait
+
+
+## Draws monster `id` in `portrait`, with its element icon in the top-left corner unless `corner`
+## is false. False when it has no sprite.
+static func _show_sprite(portrait: MonsterPortrait, id: String, element: String,
+		corner := true) -> bool:
 	if id == "" or MonsterSprites.frames_for(id) == null:
 		return false
 	portrait.show_monster(id, element, true)
 	if portrait.has_meta(&"icon"):
 		portrait.get_meta(&"icon").free()
-	var corner := ElementBadge.make_corner_icon(element)
-	portrait.add_child(corner)
-	portrait.set_meta(&"icon", corner)
+		portrait.remove_meta(&"icon")
+	if corner:
+		var icon := ElementBadge.make_corner_icon(element)
+		portrait.add_child(icon)
+		icon.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		icon.position = Vector2.ZERO
+		portrait.set_meta(&"icon", icon)
 	return true

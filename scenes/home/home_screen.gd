@@ -72,6 +72,7 @@ var _rules: UnlockRules
 var _profile_button := Button.new()
 var _name_tap := Button.new()
 var _motion_toggle := CheckButton.new()
+var _veille_toggle := CheckButton.new()
 var _skip_tutorial := Button.new()
 var _display_box := VBoxContainer.new()
 var _speed_row := FightSpeedRow.new()
@@ -277,6 +278,10 @@ func show_player_name(pseudo: String) -> void:
 
 func show_avatar(index: int) -> void:
 	Avatars.show_on(_profile_button, index)
+
+
+func get_veille_toggle() -> CheckButton:
+	return _veille_toggle
 
 
 func get_motion_toggle() -> CheckButton:
@@ -555,6 +560,12 @@ func _build_motion_toggle() -> void:
 		if _winter:
 			_winter.set_still(on))
 	_display_box.add_child(_motion_toggle)
+	_veille_toggle.text = tr("ui.settings.veille")
+	_veille_toggle.custom_minimum_size = Vector2(0, 48)
+	_veille_toggle.button_pressed = VeilleScreen.is_automatic()
+	AudioToggles.neutral(_veille_toggle)
+	_veille_toggle.toggled.connect(VeilleScreen.set_automatic)
+	_display_box.add_child(_veille_toggle)
 	_display_box.add_child(_speed_row)
 	_skip_tutorial.text = tr("ui.settings.skip_tutorial")
 	_skip_tutorial.custom_minimum_size = Vector2(0, 48)

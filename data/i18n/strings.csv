@@ -436,6 +436,7 @@ notes.profile_titles,"Profil : touchez « Titre : … » pour voir tous les titr
 notes.sheet_header,"La fiche d'un monstre s'ouvre sur une carte à la couleur de sa rareté, avec ses étoiles d'éveil."
 notes.region_names,"Les noms des régions ne sont plus coupés sur la carte ni sur le bouton Jouer."
 notes.skill_cards,"Les cartes de compétences sont plus épurées ; seul l'ultime reste encadré d'or."
+notes.sprite_ground,Les monstres sont désormais tous alignés sur la même ligne de sol.
 notes.story_cards,"L'onglet Histoire d'un monstre est rangé en cartes que vous ouvrez d'un toucher."
 notes.team_auto,Le bouton Auto de l'écran Équipe place vos cinq monstres les plus puissants.
 notes.currency_pills,"Sur l'Accueil, le « + » d'une monnaie vous mène là où la gagner ; touchez-la pour savoir à quoi elle sert."
@@ -477,6 +478,7 @@ notes.team_editor,"L'onglet Équipe a disparu : le bouton Équipe de l'Accueil o
 notes.unique_relics,Les reliques uniques sont au Marché : six effets contre des éclats de Brume.
 notes.upgrade_badges,Un « ! » marque les monstres que vous pouvez améliorer.
 notes.upgrade_cards,"Niveau et Éveil ont chacun leur carte, avec ce que donne la prochaine étoile."
+notes.veille,"Mode veille : pendant le mode auto, l'écran s'assombrit et les combats continuent. Via le résultat, ou seul après 60 secondes."
 notes.welcome,"Bienvenue, Conteur ! Capturez des créatures de légende et formez une équipe de cinq : les combats se jouent tout seuls."
 quest.flawless.name,Gagnez 2 combats sans aucun KO
 quest.ultimates.name,Lancez 10 ultimes
@@ -948,6 +950,7 @@ ui.settings.skip_tutorial,Passer le tutoriel
 ui.settings.sound,Sons
 ui.settings.music,Musique
 ui.settings.vibration,Vibrations
+ui.settings.veille,Veille automatique en mode auto
 ui.settings.version,Version %s · %s
 ui.settings.version_only,Version %s
 ui.shop.cancel,Annuler
@@ -1031,6 +1034,9 @@ ui.title.progress,%d / %d
 ui.title.sheet,Titres
 ui.title.wear_none,Ne porter aucun titre
 ui.title.worn,Porté
+ui.veille.enter,Mode veille
+ui.veille.time,Depuis %s
+ui.veille.wake,Touchez pour réveiller
 ui.title.cond.days_played,Jouer %d jours
 ui.title.cond.levels_cleared,Réussir %d niveaux de la campagne
 ui.title.cond.captured,Capturer %d monstres

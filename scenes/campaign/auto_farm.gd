@@ -9,7 +9,7 @@ const DEFEAT := "defeat"
 const CAPTURE := "capture"
 const PLAYER := "player"
 ## The currencies the counter shows.
-const SHOWN: Array[String] = ["gold", "souls"]
+const SHOWN: Array[String] = ["gold", "souls", "cloth"]
 
 var _level := ""
 var _team: Array[Dictionary] = []
