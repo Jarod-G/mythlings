@@ -90,7 +90,8 @@ func _ready() -> void:
 	_grid.get_parent().add_sibling(_empty)
 	_sheet.cap_source = func() -> int: return cap_source.call()
 	_sheet.upgrade_requested.connect(open_upgrade)
-	# Closing the sheet with its button closes the progression screen too.
+	_sheet.close_requested.connect(close_sheet)
+	# Hiding the sheet closes the progression screen too.
 	_sheet.hidden.connect(func() -> void: _upgrade.hide())
 	_sheet.step_requested.connect(_step)
 	_sheet.book_requested.connect(func(chapter: String) -> void: book_requested.emit(chapter))
