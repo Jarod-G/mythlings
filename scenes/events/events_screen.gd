@@ -1,18 +1,13 @@
 class_name EventsScreen
 extends Control
-## The Événements tab (E11-10): one big card per event of `events.csv` (EventBoard) with its boss on
-## a stage, its state, a "!" while an attempt is left and the time before it renews. A locked or not
-## yet built one is a "Bientôt" card with its condition or a teaser. A tap asks to open the event's
-## screen. Display only.
+## The Événements tab (E11-10, E17-1): three tabs (Jour, Semaine, Mois), each with its reset line
+## and one `EventCard` per event of `events.csv`, sorted by EventBoard: playable, waiting, done,
+## then not built and locked. A tap asks to open the event's screen. Display only.
 
 ## The player wants the screen `screen` of an event ("well", "echo" or "titan").
 signal screen_requested(screen: String)
 
-const CARD_HEIGHT := 264
-const SOON_HEIGHT := 84
-## Smaller than the screen title, so that a whole card fits.
-const CARD_TITLE_SIZE := 22
-const BADGE_SIZE := 24.0
+const TAB_HEIGHT := 48
 ## Seconds between two redraws of the countdowns.
 const REFRESH_SECONDS := 20.0
 
@@ -20,15 +15,15 @@ const REFRESH_SECONDS := 20.0
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
 
 var _board: EventBoard
-var _echo: Echo
-var _titan: Titan
-var _well: Well
-var _campaign: Campaign
 var _unlocks: UnlockRules
-var _elements := {}  # monster id -> element
+var _campaign: Campaign
 var _state: PlayerState
+var _tabs := {}  # period -> Button
+var _reset := Label.new()
 var _list := VBoxContainer.new()
-var _cards := {}  # event id -> {button, stage, subject, line, countdown, badge}
+var _cards := {}  # event id -> EventCard
+var _periods := {}  # event id -> period
+var _tab := ""
 var _refresh := Timer.new()
 
 
@@ -36,8 +31,27 @@ func _init() -> void:
 	set_anchors_preset(PRESET_FULL_RECT)
 	var layout := VBoxContainer.new()
 	add_child(layout)
-	var title := _label(&"TitleLabel", "ui.nav.events")
+	var title := Label.new()
+	title.theme_type_variation = &"TitleLabel"
+	title.text = "ui.nav.events"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	ScreenTemplate.apply(layout, title)
+	var bar := HBoxContainer.new()
+	layout.add_child(bar)
+	var group := ButtonGroup.new()
+	for period in EventBoard.PERIODS:
+		var button := Button.new()
+		button.toggle_mode = true
+		button.button_group = group
+		button.focus_mode = FOCUS_NONE
+		button.size_flags_horizontal = SIZE_EXPAND_FILL
+		button.custom_minimum_size = Vector2(0, TAB_HEIGHT)
+		button.pressed.connect(show_tab.bind(period))
+		bar.add_child(button)
+		_tabs[period] = button
+	_reset.theme_type_variation = &"SmallLabel"
+	_reset.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	layout.add_child(_reset)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = SIZE_EXPAND_FILL
@@ -56,173 +70,121 @@ func _init() -> void:
 ## Call once.
 func setup(loader: DataLoader) -> void:
 	_board = EventBoard.load_from(loader)
-	_echo = Echo.load_from(loader)
-	_titan = Titan.load_from(loader)
-	_well = Well.load_from(loader)
-	_campaign = Campaign.load_from(loader)
 	_unlocks = UnlockRules.load_from(loader)
-	var monsters := loader.load_table("monsters")
-	for id: String in monsters:
-		_elements[id] = monsters[id]["element"]
+	_campaign = Campaign.load_from(loader)
 	for entry in _board.entries(0, 0, 0):
-		_list.add_child(_build_card(entry["id"], entry["screen"]))
+		var card := EventCard.new()
+		card.pressed.connect(screen_requested.emit.bind(entry["screen"]))
+		_list.add_child(card)
+		_cards[entry["id"]] = card
+		_periods[entry["id"]] = entry["period"]
 
 
-## Redraws the cards for `state` at the current time.
+## Redraws the cards for `state` at the current time. The first time, opens the first tab with
+## something waiting.
 func show_state(state: PlayerState) -> void:
 	_state = state
 	var now: int = clock.call()
+	var states := _board.states(state, now)
 	var rank := state.get_storyteller_rank()
 	var chapters := _campaign.chapters_done(state)
-	for entry in _board.entries(rank, chapters, now):
-		var card: Dictionary = _cards[entry["id"]]
-		var condition := HomeScreen.lock_text(_unlocks, entry["mode"], rank, chapters) \
-				if entry["locked"] else ""
-		card["button"].disabled = not entry["open"]
-		card["countdown"].visible = entry["reset_in"] > 0
-		card["countdown"].text = countdown_text(entry["reset_in"])
-		card["badge"].hide()
-		if entry["screen"] == "":
-			card["line"].text = "%s\n%s" % [tr("ui.events.soon"),
-					condition if entry["locked"] else tr("event.%s.teaser" % entry["id"])]
-			continue
-		var left := _show_event(card, entry["screen"], state, GameDay.of(now), entry["open"])
-		if not entry["open"]:
-			card["line"].text = "%s · %s" % [tr("ui.events.soon"), condition]
-		card["badge"].visible = entry["open"] and left > 0
+	for i in states.size():
+		var entry := states[i]
+		var card: EventCard = _cards[entry["id"]]
+		_list.move_child(card, i)
+		card.show_event(_info(entry, rank, chapters))
+	for period: String in _tabs:
+		var count := EventBoard.alerts(states, period)
+		var text := tr("ui.events.tab_%s" % period)
+		_tabs[period].text = "%s %d" % [text, count] if count > 0 else text
+	if _tab == "":
+		_tab = EventBoard.PERIODS[0]
+		for period in EventBoard.PERIODS:
+			if EventBoard.alerts(states, period) > 0:
+				_tab = period
+				break
+	show_tab(_tab)
 
 
-## Days and hours from a day on, else hours and minutes; minutes are rounded up.
-func countdown_text(seconds: int) -> String:
+## Shows the events of `period` ("daily", "weekly" or "monthly").
+func show_tab(period: String) -> void:
+	_tab = period
+	for other: String in _tabs:
+		_tabs[other].set_pressed_no_signal(other == period)
+	for id: String in _cards:
+		_cards[id].visible = _periods[id] == period
+	if _state:
+		_reset.text = reset_text(period, _board.period_reset_in(period, clock.call()))
+
+
+## The reset line of a tab, `seconds` before it starts over; minutes are rounded up.
+func reset_text(period: String, seconds: int) -> String:
 	var minutes := ceili(seconds / 60.0)
 	var hours := floori(minutes / 60.0)
-	if hours >= 24:
-		return tr("ui.events.reset_days") % [floori(hours / 24.0), hours % 24]
-	return tr("ui.events.reset_hours") % [hours, minutes % 60]
+	var days := floori(hours / 24.0)
+	match period:
+		"daily":
+			return tr("ui.events.reset_daily") % [hours, minutes % 60]
+		"weekly":
+			return tr("ui.events.reset_weekly") % [days, hours % 24]
+	var left := ceili(seconds / 86400.0)
+	return tr("ui.events.reset_monthly_one" if left == 1 else "ui.events.reset_monthly") % left
 
 
-func get_card(id: String) -> Button:
-	return _cards[id]["button"]
+func get_tab() -> String:
+	return _tab
 
 
-func get_stage(id: String) -> BossStage:
-	return _cards[id]["stage"]
+func get_tab_button(period: String) -> Button:
+	return _tabs[period]
+
+
+func get_reset_line() -> String:
+	return _reset.text
+
+
+func get_card(id: String) -> EventCard:
+	return _cards[id]
+
+
+## The ids of the cards of the shown tab, top first.
+func get_shown_ids() -> Array:
+	var ids := []
+	for card in _list.get_children():
+		if card.visible:
+			ids.append(_cards.find_key(card))
+	return ids
+
+
+func get_card_text(id: String) -> String:
+	return _cards[id].get_info_text()
 
 
 func has_badge(id: String) -> bool:
-	return _cards[id]["badge"].visible
+	return _cards[id].has_alert()
 
 
-## The state line of a card, to check it stays on it.
-func get_line(id: String) -> Label:
-	return _cards[id]["line"]
-
-
-func get_countdown(id: String) -> Label:
-	return _cards[id]["countdown"]
-
-
-## The name of the event, its boss, its state and its countdown.
-func get_card_text(id: String) -> String:
-	var card: Dictionary = _cards[id]
-	var lines := PackedStringArray([tr("event.%s.name" % id)])
-	for key: String in ["subject", "line", "countdown"]:
-		var label: Label = card[key]
-		if label != null and label.visible:
-			lines.append(label.text)
-	return "\n".join(lines)
-
-
-## Fills the art, subject and state of a built event; returns the attempts left (0 without tries).
-func _show_event(card: Dictionary, screen: String, state: PlayerState, day: String,
-		open: bool) -> int:
-	var stage: BossStage = card["stage"]
-	match screen:
+func _info(entry: Dictionary, rank: int, chapters: int) -> Dictionary:
+	var id: String = entry["id"]
+	var info := entry.duplicate()
+	info["title"] = tr("event.%s.name" % id)
+	info["subject"] = ""
+	info["line"] = ""
+	match entry["screen"]:
 		"well":
-			var number := _well.next_floor(state)
-			var guardian := _guardian_from(number)
-			var element: String = _elements.get(guardian, "")
-			stage.show_boss(guardian, element, UiPalette.element(element), not open)
-			card["subject"].text = tr("ui.well.guardian") % tr("monster.%s.name" % guardian)
-			card["line"].text = tr("ui.well.done") if number == 0 else tr("ui.well.floor") % number
-		BossScreen.ECHO:
-			var today := _echo.of_day(day)
-			var element: String = today["element"]
-			stage.show_boss(today["boss_id"], element, UiPalette.element(element), not open)
-			card["subject"].text = tr("monster.%s.name" % today["boss_id"])
-			var left := _echo.attempts_left(state, day)
-			card["line"].text = "%s · %s" % [tr("element.%s.name" % element),
-					tr("ui.boss.attempts") % [left, _echo.daily_attempts()]]
-			return left
-		BossScreen.TITAN:
-			var week := _titan.of_day(day)
-			stage.show_boss(week["boss_id"], _titan.boss_element(week["boss_id"]),
-					BossStage.affix_color(week["affix"]), not open)
-			card["subject"].text = tr("monster.%s.name" % week["boss_id"])
-			var left := _titan.attempts_left(state, day)
-			card["line"].text = "%s · %s" % [tr("affix.%s.name" % week["affix"]),
-					tr("ui.boss.attempts") % [left, _titan.attempt_limit()]]
-			return left
-	return 0
-
-
-## The Guardian of the first floor from `number` that has one, else of the last one.
-func _guardian_from(number: int) -> String:
-	var last := ""
-	for floor_number in range(1, _well.floor_count() + 1):
-		var capture: String = _well.get_floor(floor_number)["capture"]
-		if capture == "":
-			continue
-		last = capture
-		if number > 0 and floor_number >= number:
-			break
-	return last
-
-
-func _build_card(id: String, screen: String) -> Button:
-	var button := Button.new()
-	var built := screen != ""
-	button.custom_minimum_size = Vector2(0, CARD_HEIGHT if built else SOON_HEIGHT)
-	button.pressed.connect(func() -> void: screen_requested.emit(screen))
-	var box := VBoxContainer.new()
-	box.mouse_filter = MOUSE_FILTER_IGNORE
-	box.set_anchors_preset(PRESET_FULL_RECT)
-	box.offset_top = 2.0
-	box.offset_bottom = -4.0
-	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.add_theme_constant_override("separation", 0)
-	button.add_child(box)
-	var title := _label(&"TitleLabel", "event.%s.name" % id)
-	title.add_theme_font_size_override("font_size", CARD_TITLE_SIZE)
-	box.add_child(title)
-	var card := {"button": button, "stage": null, "subject": null}
-	if built:
-		card["stage"] = BossStage.new()
-		box.add_child(card["stage"])
-		card["subject"] = _label(&"", "")
-		box.add_child(card["subject"])
-	for key: String in ["line", "countdown"]:
-		card[key] = _label(&"SmallLabel", "")
-		card[key].add_theme_color_override("font_color", UiPalette.TEXT)
-		box.add_child(card[key])
-	var badge := Badge.new()
-	badge.show_alert()
-	badge.hide()
-	badge.set_anchors_preset(PRESET_TOP_RIGHT)
-	badge.offset_left = -BADGE_SIZE - 4.0
-	badge.offset_top = 4.0
-	button.add_child(badge)
-	card["badge"] = badge
-	_cards[id] = card
-	return button
-
-
-## A centred line; `key` is translated by the label itself.
-func _label(variation: StringName, key: String) -> Label:
-	var label := Label.new()
-	label.theme_type_variation = variation
-	label.text = key
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.clip_text = true
-	label.mouse_filter = MOUSE_FILTER_IGNORE
-	return label
+			info["subject"] = tr("ui.well.guardian") % tr("monster.%s.name" % entry["boss_id"])
+			info["line"] = tr("ui.well.done") if entry["status"] == "done" \
+					else tr("ui.events.floor") % [entry["progress"] + 1, entry["total"]]
+		"echo", "titan":
+			info["subject"] = tr("monster.%s.name" % entry["boss_id"])
+			if entry["affix"] != "":
+				info["subject"] += " · " + tr("affix.%s.name" % entry["affix"])
+			var weak := Array(Grimoire.weak_against(entry["element"])).map(
+					func(element: String) -> String: return tr("element.%s.name" % element))
+			info["line"] = "%s · %s" % [tr("ui.boss.attempts") % [entry["attempts_left"],
+					entry["attempts_max"]], tr("ui.events.weak") % ", ".join(PackedStringArray(weak))]
+		_:
+			info["line"] = "%s · %s" % [tr("ui.events.soon"), tr("event.%s.teaser" % id)]
+	if entry["locked"]:
+		info["line"] = HomeScreen.lock_text(_unlocks, entry["unlock"], rank, chapters)
+	return info

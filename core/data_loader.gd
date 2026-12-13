@@ -203,8 +203,11 @@ const SCHEMAS := {
 	"events": {
 		"id": TYPE_STRING,
 		"screen": TYPE_STRING,
-		"mode": TYPE_STRING,
+		"unlock": TYPE_STRING,
 		"reset": TYPE_STRING,
+		"period": TYPE_STRING,
+		"order": TYPE_INT,
+		"art": TYPE_STRING,
 	},
 	"shop": {
 		"id": TYPE_STRING,

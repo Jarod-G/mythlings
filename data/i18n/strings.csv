@@ -95,6 +95,8 @@ element.storm.name,Orage
 element.frost.name,Givre
 element.light.name,Lumière
 element.mist.name,Brume
+event.arena.name,Arène
+event.arena.teaser,Affrontez les équipes des autres Conteurs.
 event.balanced_titan.name,Titan équilibré
 event.balanced_titan.teaser,"Le même Titan, à force égale."
 event.echo.name,Écho du jour
@@ -162,6 +164,7 @@ race.mist_marsh.name,Marais de Brume
 race.stone_pass.name,Col de Pierre
 race.storm_ridge.name,Crête des Orages
 race.tide_shore.name,Rivage des Marées
+notes.events_tabs,"Événements · trois onglets, Jour, Semaine et Mois, avec une carte par événement."
 rarity.common.name,Commun
 rarity.rare.name,Rare
 rarity.epic.name,Épique
@@ -725,9 +728,16 @@ ui.dailies.claim_all,Tout récupérer
 ui.dailies.claimed_all,Récupéré : {scales} %d · {awakening_shards} %d · {cloth} %d · {xp} %d
 ui.dailies.progress,%d / %d
 ui.dailies.xp,{xp} %d
-ui.events.reset_days,Nouveau dans %d j %d h
-ui.events.reset_hours,Nouveau dans %d h %02d min
+ui.events.floor,Étage %d / %d
+ui.events.reset_daily,Réinitialisation dans %d h %02d
+ui.events.reset_monthly,%d jours
+ui.events.reset_monthly_one,%d jour
+ui.events.reset_weekly,Lundi · %d j %d h
 ui.events.soon,Bientôt
+ui.events.tab_daily,Jour
+ui.events.tab_monthly,Mois
+ui.events.tab_weekly,Semaine
+ui.events.weak,Faible : %s
 ui.expeditions.title,Retour d'expédition
 ui.expeditions.duration,Absence : %d h %02d
 ui.expeditions.gold,{gold} +%d
