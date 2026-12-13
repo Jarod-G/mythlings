@@ -73,6 +73,20 @@ book.titan.rewards,Les paliers de dégâts et le rang de la semaine donnent des 
 book.well.title,Puits de l'Oubli
 book.well.floors,"%d étages à descendre. Chacun est une énigme : le même placement donne le même combat."
 book.well.guardians,"Tous les %d étages, un Gardien : une récompense et une chance de capturer son légendaire."
+challenge.c01.hint,La Sylve craint la Flamme. À vous de la porter au bon endroit.
+challenge.c02.hint,La Tempête bute sur la Roche. Mettez-la en première ligne.
+challenge.c03.hint,"L'Onde éteint la Flamme, encore faut-il que vos soutiens survivent."
+challenge.c04.hint,Le Givre cède sous la Tempête. Frappez vite.
+challenge.c05.hint,La Sylve boit l'Onde. Abritez vos attaquants.
+challenge.c06.hint,La Roche se fend sous le Givre. La patience paie.
+challenge.c07.hint,"La Brume recule devant la Lumière, mais la place compte autant que l'élément."
+challenge.c08.hint,Une meute frappe mieux quand le gardien est devant.
+challenge.c09.hint,La Roche arrête l'orage. Choisissez qui encaisse.
+challenge.c10.hint,"Contre les flammes, l'eau devant et les fragiles derrière."
+challenge.c11.hint,L'orage brise la glace. Ouvrez la bonne colonne.
+challenge.c12.hint,Les racines viennent à bout des vagues.
+challenge.c13.hint,Le Givre fend la pierre : ne laissez pas vos tireurs à découvert.
+challenge.c14.hint,La Lumière se combat par la Brume. Un seul bon placement suffit.
 element.flame.name,Flamme
 element.tide.name,Marée
 element.sylve.name,Sylve
