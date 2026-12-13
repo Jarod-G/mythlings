@@ -11,7 +11,7 @@ extends RefCounted
 signal changed
 
 ## Current version of the state shape. Bump it, with a migration, in a contract PR (C3 §4).
-const VERSION := 11
+const VERSION := 12
 
 const CURRENCIES: Array[String] = ["gold", "scales", "mist_shards", "awakening_shards", "souls",
 		"cloth", "mist_thread"]
@@ -31,6 +31,8 @@ const RELIC_PLUS_MAX := 10
 const TALENT_TIERS := 3
 const TEAM_SIZE_MAX := 5
 const GRID_ROWS := 2
+## The modes that keep their own saved team (C3 v12).
+const TEAM_MODES: Array[String] = ["titan", "echo"]
 const GRID_COLS := 3
 ## Pre-combat orders, same sets as contract C1 §2.
 const TARGET_ORDERS: Array[String] = ["closest", "weakest", "back_row", "support"]
@@ -81,6 +83,7 @@ static func new_game(now: int) -> PlayerState:
 		"gear": [],
 		"gear_collection": [],
 		"arena_defense": [],
+		"mode_teams": {},
 	})
 
 
@@ -102,6 +105,7 @@ static func migrate(data: Dictionary) -> Dictionary:
 		return migrated
 	while migrated["version"] < VERSION:
 		migrated = _migrate_step(migrated)
+	_drop_stale_mode_teams(migrated)
 	return migrated
 
 
@@ -207,6 +211,7 @@ static func validate(data: Dictionary) -> PackedStringArray:
 	_check_team(defense_errors, _section(errors, data, "arena_defense", TYPE_ARRAY), monsters)
 	for error in defense_errors:
 		errors.append("arena_defense: " + error)
+	_check_mode_teams(errors, _section(errors, data, "mode_teams", TYPE_DICTIONARY), monsters)
 	var snapshot: Dictionary = _section(errors, data, "profile_snapshot", TYPE_DICTIONARY)
 	if data.get("profile_snapshot") is Dictionary:
 		_check_snapshot(errors, snapshot)
@@ -502,6 +507,27 @@ func set_team(team: Array, now: int) -> PackedStringArray:
 	_check_team(errors, candidate, _data["monsters"])
 	if errors.is_empty():
 		_data["team"] = candidate
+		_commit(now)
+	return errors
+
+
+## The team saved for `mode` (one of TEAM_MODES), empty if none.
+func get_mode_team(mode: String) -> Array:
+	return _data["mode_teams"].get(mode, []).duplicate(true)
+
+
+## Like set_team, for the team of one mode, never touching the main one; an empty team forgets it.
+func set_mode_team(mode: String, team: Array, now: int) -> PackedStringArray:
+	var candidate: Array = _normalize(team.duplicate(true))
+	var errors: PackedStringArray = []
+	if not mode in TEAM_MODES:
+		errors.append("unknown team mode %s" % mode)
+	_check_team(errors, candidate, _data["monsters"])
+	if errors.is_empty():
+		if candidate.is_empty():
+			_data["mode_teams"].erase(mode)
+		else:
+			_data["mode_teams"][mode] = candidate
 		_commit(now)
 	return errors
 
@@ -1161,10 +1187,42 @@ static func _migrate_step(data: Dictionary) -> Dictionary:
 			var team: Variant = data.get("team")
 			data["arena_defense"] = team.duplicate(true) if team is Array else []
 			data["version"] = 11
+		11:
+			data["mode_teams"] = {}
+			data["version"] = 12
 		_:
 			push_error("PlayerState: no migration from version %d" % data["version"])
 			data["version"] = VERSION
 	return data
+
+
+## A stale saved team is never an error: unowned units and unknown modes are left out on load.
+static func _drop_stale_mode_teams(data: Dictionary) -> void:
+	var teams: Variant = data.get("mode_teams")
+	var monsters: Variant = data.get("monsters")
+	if not teams is Dictionary or not monsters is Dictionary:
+		return
+	for mode: String in teams.keys():
+		var team: Variant = teams[mode]
+		if not mode in TEAM_MODES:
+			teams.erase(mode)
+		elif team is Array:
+			teams[mode] = team.filter(func(unit: Variant) -> bool:
+				return not unit is Dictionary or monsters.has(unit.get("monster_id")))
+			if teams[mode].is_empty():
+				teams.erase(mode)
+
+
+static func _check_mode_teams(errors: PackedStringArray, teams: Dictionary,
+		monsters: Dictionary) -> void:
+	for mode: Variant in teams:
+		if not mode in TEAM_MODES or not teams[mode] is Array:
+			errors.append("mode_teams: bad entry %s" % str(mode))
+			continue
+		var found := PackedStringArray()
+		_check_team(found, teams[mode], monsters)
+		for error in found:
+			errors.append("mode_teams.%s: %s" % [mode, error])
 
 
 static func _new_equipped() -> Dictionary:
