@@ -100,6 +100,14 @@ func offer_well(next_label: String) -> void:
 	_offer_next(next_label)
 
 
+## For a Titan or Echo attempt (#680): "Continue" goes back to the Events and `retry_label`, unless
+## empty (no attempt left), is the main button to another attempt, where the team can be changed.
+func offer_boss(retry_label: String) -> void:
+	_set_button(_leave_button, "ui.result.continue", "nav_events")
+	_edit_team_button.hide()
+	_offer_next(retry_label)
+
+
 ## Without a next step, "Continue" does what the map or Well button would: only one of them shows.
 func _offer_next(next_label: String) -> void:
 	_next_button.text = next_label

@@ -407,6 +407,7 @@ notes.auto_screen_on,"En mode auto, votre téléphone ne se met plus en veille t
 notes.avatars,"Nouveau : choisissez n'importe quel monstre capturé comme avatar."
 notes.awakening_stars,"L'éveil d'un monstre affiche de vraies étoiles, et non plus des carrés."
 notes.book,"Nouveau Livre du Conteur : retrouvez les règles du jeu page par page, depuis l'accueil."
+notes.boss_retry,"Après un combat de Titan ou d'Écho, relancez un essai depuis le résultat et changez votre équipe avant."
 notes.boss_screens,"L'Écho et le Titan ont chacun leur écran, avec leur boss bien en vue."
 notes.campaign_map,La carte serpente à travers chaque région et garde votre prochain niveau en vue.
 notes.capture_card,"Un monstre capturé apparaît sur sa carte, avec le cadre de sa rareté et son élément."
@@ -914,6 +915,8 @@ ui.profile.updated_hours,Mis à jour il y a %d h
 ui.profile.updated_now,Mis à jour à l'instant
 ui.profile.xp,XP %d / %d
 ui.result.replay,Revoir
+ui.result.retry,Nouvel essai · %d restants
+ui.result.retry_one,Nouvel essai · 1 restant
 ui.result.home,Accueil
 ui.result.back,Retour
 ui.result.continue,Continuer
