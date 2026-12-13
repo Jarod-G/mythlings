@@ -1,14 +1,13 @@
 class_name WinterTrim
 extends Control
-## The small Christmas touches on Home's interface (E10-70): a ribbon bow on the chest, holly on a
-## corner of "Play", a snow trim under the top bar. Display only.
+## The small Christmas touches on Home's interface (E10-70): a ribbon bow on the chest and holly
+## on a corner of "Play". Display only.
 
-enum Kind { BOW, HOLLY, SNOW }
+enum Kind { BOW, HOLLY }
 
 const RED := Color("a22633")
 const BERRY := Color("e43b44")
 const HOLLY_LEAF := Color("3e8948")
-const SNOW := Color("e8f0ff")
 
 var _kind: Kind
 
@@ -34,11 +33,3 @@ func _draw() -> void:
 						way * 0.5 - side]), HOLLY_LEAF)
 			for berry: Vector2 in [Vector2(-2, 0), Vector2(3, -1), Vector2(1, 4)]:
 				draw_circle(berry, 2.5, BERRY)
-		Kind.SNOW:
-			draw_rect(Rect2(0, 0, size.x, 2), SNOW)
-			var x := 6.0
-			var i := 0
-			while x < size.x:
-				draw_circle(Vector2(x, 1), 3.0 + (i * 5 % 4), SNOW)
-				x += 11.0 + (i * 7 % 5)
-				i += 1

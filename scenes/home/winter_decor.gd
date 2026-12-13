@@ -14,8 +14,7 @@ func _init() -> void:
 	_table = DataLoader.new().load_table("season_hats")
 
 
-## Adds the scenery over `backdrop`, the bow on `chest`, the holly on `play`, the snow trim
-## on the top edge.
+## Adds the scenery over `backdrop`, the bow on `chest` and the holly on `play`.
 func put(screen: Control, backdrop: HomeBackdrop, chest: Control, play: Control) -> void:
 	_ground = WinterGround.new()
 	_ground.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -32,12 +31,7 @@ func put(screen: Control, backdrop: HomeBackdrop, chest: Control, play: Control)
 	var holly := WinterTrim.new(WinterTrim.Kind.HOLLY)
 	holly.position = Vector2(6, 4)
 	play.add_child(holly)
-	var trim := WinterTrim.new(WinterTrim.Kind.SNOW)
-	trim.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	trim.offset_bottom = 8.0
-	screen.add_child(trim)
-	screen.move_child(trim, _snow.get_index() + 3)
-	_nodes = [_ground, _snow, bow, holly, trim]
+	_nodes = [_ground, _snow, bow, holly]
 
 
 func remove() -> void:
