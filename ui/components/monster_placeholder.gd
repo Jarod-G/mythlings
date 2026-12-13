@@ -22,6 +22,14 @@ extends VBoxContainer
 ## Folder the sprite strips are read from (tests point it at fixtures).
 var sprites_dir := MonsterSprites.SPRITES_DIR
 
+## A whole multiple of the usual picture size, for a boss (#679).
+var display_scale := 1:
+	set(value):
+		display_scale = value
+		if is_node_ready():
+			$Body.custom_minimum_size = Vector2.ONE * MonsterSprites.FRAME_SIZE * value
+			_refresh_sprite()
+
 ## Combat effects of this monster: its badge, sprite and element icon, not its bars.
 var effects := MonsterEffects.new()
 
@@ -100,10 +108,10 @@ func _refresh_sprite() -> void:
 		frames = MonsterSprites.frames_for(monster_id, sprites_dir)
 	_sprite.sprite_frames = frames
 	var factor := MonsterDisplay.scale_of(monster_id)
-	_sprite.scale = Vector2.ONE * factor
+	_sprite.scale = Vector2.ONE * factor * display_scale
 	# Scaled about the feet: the bottom row stays where it was.
-	_sprite.position.y = MonsterSprites.FRAME_SIZE \
-			- (MonsterSprites.FRAME_SIZE / 2.0 - MonsterSprites.FEET_GAP) * factor
+	_sprite.position.y = display_scale * (MonsterSprites.FRAME_SIZE
+			- (MonsterSprites.FRAME_SIZE / 2.0 - MonsterSprites.FEET_GAP) * factor)
 	_sprite.visible = frames != null
 	_badge.visible = frames == null
 	if frames:
