@@ -1,0 +1,4 @@
+id,hours,cost_currency,cost,reward_currency,reward
+sun_bulb,2,gold,50,gold,120
+silk_reed,6,gold,150,cloth,4
+mist_lily,12,cloth,6,mist_thread,1

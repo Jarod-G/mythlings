@@ -65,6 +65,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `side_games/mine.gd` | `Mine` | The mine side game (E17-3): weekly grid, daily picks, tools, sealed chest; state in `side_games.mine`. |
 | `side_games/lost_echoes.gd` | `LostEchoes` | The weekly mini-tower (E17-11): fixed floors, one modifier checked on the team, rewards once; state in `side_games.lost_echoes`. |
 | `side_games/fishing.gd` | `Fishing` | The fishing side game (E17-7): daily casts, gauge and target, catch by precision; state in `side_games.fishing`. |
+| `side_games/garden.gd` | `Garden` | The garden side game (E17-9): plant, real-time growth, harvest, plots by rank; state in `side_games.garden`. |
 | `combat/enemy_team.gd` | `EnemyTeam` | Parses an enemy team written in a CSV cell. |
 | `balance/balance_report.gd` | `BalanceReport` | Win rate, impact and boss damage per monster from seeded fights; command in `tools/balance/`. |
 | `balance/economy_simulator.gd` | `EconomySimulator` | Days each play profile needs to reach the power target; command in `tools/balance/`. |
@@ -112,6 +113,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `side_mine.csv` | Grid, picks, contents and rewards of the mine (E17-3). |
 | `side_lost_echoes.csv`, `side_lost_echoes_modifiers.csv` | The 10 floors with their rewards, and the weekly modifiers (E17-11). |
 | `side_fishing.csv`, `side_fishing_catches.csv` | Casts, gauge and zones; catches of each tier (E17-7). |
+| `side_garden.csv`, `side_garden_plots.csv` | Seeds (time, cost, harvest) and the rank opening each plot (E17-9). |
 | `capture.csv` | Capture rate, guarantee and duplicate fragments per rarity. |
 | `awakening.csv` | Cost, stat bonus and shard-replaceable fragments of each awakening star. |
 | `relic_stats.csv` | Stat bonus of a relic, per stat and plus level. |

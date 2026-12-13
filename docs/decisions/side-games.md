@@ -15,3 +15,5 @@
 | Challenge: a turn is a started second of the fight; the bonus needs fewer turns than `target_turns` and can be earned after the reward. | #657 |
 | Challenge: the day picks the row in turn (14-day cycle) and the fight seed is the row, so a solution stays valid. Level 20, 2 stars, no unlock rank in the core. | #657 |
 | Challenge: 2 cloth a day, 1 awakening shard one day in 7, bonus 1 mist thread; the starting placement (table order) always loses. | #657 |
+| Garden: sun bulb 2 h, 50 gold gives 120 gold; silk reed 6 h, 150 gold gives 4 cloth; mist lily 12 h, 6 cloth gives 1 mist thread. | #661 |
+| Garden: harvest frees the plot; like expeditions, a clock behind the planting counts as no time, and no server time is checked yet. | #661 |

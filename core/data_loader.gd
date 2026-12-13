@@ -109,6 +109,18 @@ const SCHEMAS := {
 		"target_min_days": TYPE_INT,
 		"target_max_days": TYPE_INT,
 	},
+	"side_garden": {
+		"id": TYPE_STRING,
+		"hours": TYPE_INT,
+		"cost_currency": TYPE_STRING,
+		"cost": TYPE_INT,
+		"reward_currency": TYPE_STRING,
+		"reward": TYPE_INT,
+	},
+	"side_garden_plots": {
+		"id": TYPE_STRING,
+		"rank": TYPE_INT,
+	},
 	"echo_bosses": {
 		"id": TYPE_STRING,
 		"level": TYPE_INT,
