@@ -208,6 +208,8 @@ var _seasons: Season
 func _ready() -> void:
 	# Android back is handled here instead of closing the app.
 	get_tree().quit_on_go_back = false
+	# The engine holds the screen on by default: only an auto run does (#672).
+	_auto.keep_on.call(false)
 	if TouchTheme.is_touch_device() and theme:
 		TouchTheme.flatten_hover(theme)
 	add_child(safe_area)

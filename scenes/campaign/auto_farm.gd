@@ -11,6 +11,9 @@ const PLAYER := "player"
 ## The currencies the counter shows.
 const SHOWN: Array[String] = ["gold", "souls", "cloth"]
 
+## Holds the screen on for the whole run: a phone asleep stops it (#672). Replaced in tests.
+var keep_on: Callable = DisplayServer.screen_set_keep_on
+
 var _level := ""
 var _team: Array[Dictionary] = []
 var _runs := 0
@@ -27,12 +30,14 @@ func begin(level_id: String, team: Array[Dictionary]) -> void:
 	_gains = {}
 	_reason = ""
 	_on = true
+	keep_on.call(true)
 
 
 ## Puts it out; `reason` is why (PLAYER when the player chose to).
 func stop(reason := PLAYER) -> void:
 	if _on:
 		_reason = reason
+		keep_on.call(false)
 	_on = false
 
 
