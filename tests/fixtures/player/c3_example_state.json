@@ -1,5 +1,5 @@
 {
-	"version": 12,
+	"version": 13,
 	"created_at": 1795651200,
 	"updated_at": 1796083200,
 	"storyteller": {"rank": 3, "xp": 140, "appearance": "default",
@@ -63,5 +63,9 @@
 	"gear": [{"model": "scholar_hat", "rarity": "rare", "plus": 3, "count": 1}],
 	"gear_collection": ["scholar_hat:common", "scholar_hat:rare"],
 	"arena_defense": [],
-	"mode_teams": {}
+	"mode_teams": {},
+	"side_games": {
+		"mine": {"week": "2026-W50", "day": "2026-12-13", "picks": 7, "opened": [3, 10], "revealed": [17], "tools": {"dynamite": 1, "drill": 0, "lantern": 0}, "chest_taken": false},
+		"pages": ["mine_03"]
+	}
 }

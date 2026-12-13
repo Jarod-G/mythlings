@@ -249,6 +249,11 @@ const SCHEMAS := {
 		"screen": TYPE_STRING,
 		"currency": TYPE_STRING,
 	},
+	"side_mine": {
+		"id": TYPE_STRING,
+		"value": TYPE_INT,
+		"description": TYPE_STRING,
+	},
 	"economy": {
 		"id": TYPE_STRING,
 		"value": TYPE_FLOAT,
