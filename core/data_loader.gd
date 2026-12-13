@@ -29,6 +29,18 @@ const SCHEMAS := {
 		"ultimate_id": TYPE_STRING,
 		"hover_px": TYPE_INT,
 	},
+	"side_race": {
+		"id": TYPE_STRING,
+		"value": TYPE_INT,
+		"description": TYPE_STRING,
+	},
+	"side_race_courses": {
+		"id": TYPE_STRING,
+		"element": TYPE_STRING,
+		"element_bonus": TYPE_INT,
+		"role": TYPE_STRING,
+		"role_bonus": TYPE_INT,
+	},
 	"skills": {
 		"id": TYPE_STRING,
 		"kind": TYPE_STRING,

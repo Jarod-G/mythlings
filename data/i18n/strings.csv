@@ -155,6 +155,13 @@ lost_echoes.all_elements.name,Cinq éléments différents
 lost_echoes.humble.name,Communs et Rares seulement
 lost_echoes.no_guardian.name,Sans Gardien
 lost_echoes.no_support.name,Sans Soutien
+race.ember_track.name,Piste des Braises
+race.frost_lake.name,Lac Gelé
+race.green_path.name,Sentier Vert
+race.mist_marsh.name,Marais de Brume
+race.stone_pass.name,Col de Pierre
+race.storm_ridge.name,Crête des Orages
+race.tide_shore.name,Rivage des Marées
 rarity.common.name,Commun
 rarity.rare.name,Rare
 rarity.epic.name,Épique
