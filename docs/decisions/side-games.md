@@ -8,6 +8,8 @@
 | Lost Echoes: modifiers in turn are commons and rares only, no guardian, five different elements, no support. No team of 3 (C1 needs 5 units), no single element (too few monsters). | #663 |
 | Lost Echoes: floor levels 5 to 60; even floors up to 8 pay gold, odd ones cloth, floor 10 is the chest (500 gold, 1 mist thread, 1 awakening shard). The fight seed is the week and floor. | #663 |
 | Mine: the hidden page is `mine_01`..`mine_08` (`page_count`), by week number. | #655 |
+| Race: score = base speed (level and stars change nothing) + course bonus (element +15, role +5, +10 for guardians); a tie goes to the player; the result is known at entry. | #665 |
+| Race: bet 0 to 200 gold, payout rounded down; rivals and course are seeded by the game day, the course is drawn among 7. | #665 |
 | Challenge: a turn is a started second of the fight; the bonus needs fewer turns than `target_turns` and can be earned after the reward. | #657 |
 | Challenge: the day picks the row in turn (14-day cycle) and the fight seed is the row, so a solution stays valid. Level 20, 2 stars, no unlock rank in the core. | #657 |
 | Challenge: 2 cloth a day, 1 awakening shard one day in 7, bonus 1 mist thread; the starting placement (table order) always loses. | #657 |
