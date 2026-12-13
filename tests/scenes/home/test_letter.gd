@@ -79,8 +79,9 @@ func test_opening_a_message_shows_its_devlog_reads_it_and_back_returns_to_the_li
 	letter.open_message(newest)
 	assert_true(letter.is_reading())
 	var kinds := letter.get_headings()
-	assert_true("Nouveau" in kinds or "Amélioré" in kinds)
+	assert_true(kinds[0].begins_with("Nouveau · ") or kinds[0].begins_with("Amélioré · "), kinds[0])
 	assert_eq(letter.get_line_texts().size(), biggest["count"])
+	assert_eq(letter.get_heading_overline(), "Nouveautés")
 	assert_gt(letter.get_line_texts().size(), 1)
 	assert_true(_read.read_dates().has(newest), "opening reads it")
 	_main.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
@@ -170,3 +171,21 @@ func test_the_welcome_is_the_oldest_message_on_its_own() -> void:
 	assert_eq(oldest["notes"][0]["text_key"], "notes.welcome")
 	assert_eq(titles[-1], _titles()[-1])
 	assert_true(titles[-1].begins_with("Nouveautés du 30 novembre"), titles[-1])
+
+
+
+func test_a_devlog_has_a_bold_lead_per_note_and_counted_sections_in_order() -> void:
+	await _open("2026-11-01")
+	var letter: LetterPopup = _main.get_letter()
+	for message in _notes.messages("2026-12-31"):
+		letter.open_message(message["date"])
+		var expected: Array[String] = []
+		for kind: String in PatchNotes.KINDS:
+			var count: int = message["notes"].filter(
+					func(note: Dictionary) -> bool: return note["kind"] == kind).size()
+			if count > 0:
+				expected.append("%s · %d" % [tr("ui.letter.kind.%s" % kind), count])
+		assert_eq(letter.get_headings(), expected, message["date"])
+		assert_eq(letter.get_line_leads().size(), message["count"])
+		assert_false("" in letter.get_line_leads(), "a note of %s has no lead" % message["date"])
+		letter.go_back()
