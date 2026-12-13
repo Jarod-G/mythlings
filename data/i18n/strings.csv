@@ -442,6 +442,7 @@ notes.sheet_badge,"La pastille « ! » disparaît bien quand vous fermez la fich
 notes.sheet_header,"La fiche d'un monstre s'ouvre sur une carte à la couleur de sa rareté, avec ses étoiles d'éveil."
 notes.region_names,"Les noms des régions ne sont plus coupés sur la carte ni sur le bouton Jouer."
 notes.skill_cards,"Les cartes de compétences sont plus épurées ; seul l'ultime reste encadré d'or."
+notes.snow_trim,"Accueil · la bordure de neige en haut de l'écran a disparu."
 notes.sprite_ground,Les monstres sont désormais tous alignés sur la même ligne de sol.
 notes.still_veille,"L'écran de veille du mode auto est désormais immobile, avec les informations au centre."
 notes.story_cards,"L'onglet Histoire d'un monstre est rangé en cartes que vous ouvrez d'un toucher."
