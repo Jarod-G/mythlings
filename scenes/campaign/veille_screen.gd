@@ -12,9 +12,6 @@ const TEXT_COLOR := Color(0.42, 0.37, 0.3)
 const SECTION := "veille"
 const KEY := "auto"
 const SPRITE := "res://assets/sprites/storyteller/base_default_south.png"
-## How far the block drifts around the centre, so that nothing burns in.
-const DRIFT := Vector2(24, 96)
-const DRIFT_SECONDS := 120.0
 
 var _column := VBoxContainer.new()
 var _level := Label.new()
@@ -47,8 +44,14 @@ func _init() -> void:
 	mouse_filter = MOUSE_FILTER_STOP
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	hide()
+	# Nothing moves (#649): the block is centred by its container.
+	var centre := CenterContainer.new()
+	centre.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	centre.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(centre)
+	_column.mouse_filter = MOUSE_FILTER_IGNORE
 	_column.add_theme_constant_override(&"separation", 12)
-	add_child(_column)
+	centre.add_child(_column)
 	_sprite.texture = load(SPRITE)
 	_sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -83,7 +86,6 @@ func start(level: String, runs: int, gains: String) -> void:
 	Engine.max_fps = MAX_FPS
 	OS.low_processor_usage_mode = true
 	show()
-	_drift()
 
 
 func show_progress(runs: int, gains: String) -> void:
@@ -126,22 +128,11 @@ func _process(delta: float) -> void:
 	if _going:
 		_seconds += delta
 		_show_time()
-	_drift()
 
 
 func _show_time() -> void:
 	var total := int(_seconds)
 	_time.text = tr("ui.veille.time") % ("%d:%02d" % [total / 60, total % 60])
-
-
-func _drift() -> void:
-	var turn := _seconds / DRIFT_SECONDS * TAU
-	_column.size = _column.get_combined_minimum_size()
-	_column.position = ((size - _column.size) / 2.0
-			+ Vector2(sin(turn * 2.0), sin(turn)) * DRIFT).round()
-	# A slow breath, feet still.
-	_sprite.pivot_offset = Vector2(48, 96)
-	_sprite.scale.y = 1.0 if Motion.is_reduced() else 1.0 + 0.03 * sin(_seconds * PI / 2.0)
 
 
 func _gui_input(event: InputEvent) -> void:

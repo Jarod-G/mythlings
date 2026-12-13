@@ -441,6 +441,7 @@ notes.sheet_header,"La fiche d'un monstre s'ouvre sur une carte à la couleur de
 notes.region_names,"Les noms des régions ne sont plus coupés sur la carte ni sur le bouton Jouer."
 notes.skill_cards,"Les cartes de compétences sont plus épurées ; seul l'ultime reste encadré d'or."
 notes.sprite_ground,Les monstres sont désormais tous alignés sur la même ligne de sol.
+notes.still_veille,"L'écran de veille du mode auto est désormais immobile, avec les informations au centre."
 notes.story_cards,"L'onglet Histoire d'un monstre est rangé en cartes que vous ouvrez d'un toucher."
 notes.team_auto,Le bouton Auto de l'écran Équipe place vos cinq monstres les plus puissants.
 notes.currency_pills,"Sur l'Accueil, le « + » d'une monnaie vous mène là où la gagner ; touchez-la pour savoir à quoi elle sert."
