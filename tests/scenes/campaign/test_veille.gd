@@ -8,6 +8,8 @@ const LEVEL := "dunes_01"
 
 var _main: Control
 var _state: PlayerState
+## Every keep-screen-on call of the game.
+var _kept: Array[bool] = []
 
 
 func _open(level := 30, stars := {LEVEL: 3}) -> void:
@@ -27,6 +29,7 @@ func _open(level := 30, stars := {LEVEL: 3}) -> void:
 	_main.player = _state
 	_main.clock = func() -> int: return NOW
 	_main.quit_app = func() -> void: pass
+	_main._auto.keep_on = func(on: bool) -> void: _kept.append(on)
 	var frame := Control.new()
 	frame.size = Vector2(360, 640)
 	add_child_autofree(frame)
@@ -54,14 +57,11 @@ func _finish() -> ResultScreen:
 	return result
 
 
-var _kept: Array[bool] = []
 
 
 func _veille() -> VeilleScreen:
 	_main.enter_veille()
-	var veille: VeilleScreen = _main.get_veille()
-	veille.keep_on = func(on: bool) -> void: _kept.append(on)
-	return veille
+	return _main.get_veille()
 
 
 func before_each() -> void:
@@ -94,7 +94,7 @@ func test_the_result_button_dims_and_a_tap_wakes() -> void:
 	assert_true(_main.get_fight().visible)
 
 
-func test_it_dims_by_itself_after_a_minute_without_a_touch_unless_turned_off() -> void:
+func test_it_dims_by_itself_after_a_short_while_without_a_touch_unless_turned_off() -> void:
 	await _open()
 	await _auto_fight()
 	VeilleScreen.set_automatic(false)
@@ -114,7 +114,9 @@ func test_the_fights_go_on_in_the_dark_and_are_counted() -> void:
 	await _open()
 	var result := await _auto_fight()
 	var veille := _veille()
-	assert_eq(_kept, [] as Array[bool], "replaced after the first start")
+	veille.wake()
+	assert_eq(_kept, [false, true] as Array[bool], "waking does not release the screen")
+	veille = _veille()
 	result.auto_continue.emit()
 	await _finish()
 	assert_false(_main.get_fight().visible)
@@ -127,9 +129,9 @@ func test_an_end_says_why_and_lets_the_phone_sleep() -> void:
 	var veille := _veille()
 	_main._after_auto_fight([], false)
 	assert_eq(veille.get_texts()[4], "Auto arrêté : défaite.")
-	assert_eq(_kept, [false] as Array[bool])
+	assert_eq(_kept, [false, true, false] as Array[bool])
 	veille.wake()
-	assert_eq(_kept, [false] as Array[bool], "not released twice")
+	assert_eq(_kept, [false, true, false] as Array[bool], "not released twice")
 
 
 func test_leaving_the_app_stops_the_auto() -> void:
@@ -138,6 +140,23 @@ func test_leaving_the_app_stops_the_auto() -> void:
 	var veille := _veille()
 	_main.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
 	assert_eq(veille.get_texts()[4], "Auto arrêté.")
+
+
+## #672: held for the whole run, whatever ends it.
+func test_the_screen_stays_on_until_the_auto_ends() -> void:
+	await _open()
+	assert_eq(_kept, [false] as Array[bool], "a phone sleeps as usual outside auto")
+	await _auto_fight()
+	assert_eq(_kept.back(), true)
+	_main._stop_auto()
+	assert_eq(_kept, [false, true, false] as Array[bool], "player stop")
+
+
+func test_leaving_the_fight_releases_the_screen() -> void:
+	await _open()
+	await _auto_fight()
+	_main.show_home()
+	assert_eq(_kept, [false, true, false] as Array[bool])
 
 
 func test_the_setting_is_in_the_settings() -> void:

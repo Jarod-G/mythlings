@@ -1,12 +1,12 @@
 class_name VeilleScreen
 extends ColorRect
-## The battery saver of the auto mode (#639): an almost black screen over the game, the phone kept
-## awake at a few frames a second. Display only: the fights and their rules go on as usual.
+## The battery saver of the auto mode (#639): an almost black screen over the game, drawn at a few
+## frames a second (`AutoFarm` keeps the phone awake). Display only: the fights go on as usual.
 
 signal woken
 
 ## Seconds without a touch before the auto mode dims by itself.
-const IDLE_SECONDS := 60.0
+const IDLE_SECONDS := 20.0
 const MAX_FPS := 5
 const TEXT_COLOR := Color(0.42, 0.37, 0.3)
 const SECTION := "veille"
@@ -15,9 +15,6 @@ const SPRITE := "res://assets/sprites/storyteller/base_default_south.png"
 ## How far the block drifts around the centre, so that nothing burns in.
 const DRIFT := Vector2(24, 96)
 const DRIFT_SECONDS := 120.0
-
-## Holds the screen on; replaced in tests.
-var keep_on: Callable = DisplayServer.screen_set_keep_on
 
 var _column := VBoxContainer.new()
 var _level := Label.new()
@@ -85,7 +82,6 @@ func start(level: String, runs: int, gains: String) -> void:
 	_previous_low = OS.low_processor_usage_mode
 	Engine.max_fps = MAX_FPS
 	OS.low_processor_usage_mode = true
-	keep_on.call(true)
 	show()
 	_drift()
 
@@ -95,12 +91,11 @@ func show_progress(runs: int, gains: String) -> void:
 	_gains.text = tr("ui.auto.gains") % gains if gains != "" else ""
 
 
-## The auto mode is over: says why and lets the phone sleep again.
+## The auto mode is over: says why.
 func show_ended(reason: String) -> void:
 	if not _going:
 		return
 	_going = false
-	keep_on.call(false)
 	_end.text = tr("ui.auto.stopped_defeat" if reason == AutoFarm.DEFEAT
 			else "ui.auto.stopped_capture" if reason == AutoFarm.CAPTURE else "ui.auto.stopped")
 	_end.show()
@@ -110,9 +105,6 @@ func wake() -> void:
 	if not _active:
 		return
 	_active = false
-	if _going:
-		_going = false
-		keep_on.call(false)
 	Engine.max_fps = _previous_fps
 	OS.low_processor_usage_mode = _previous_low
 	hide()
