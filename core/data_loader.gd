@@ -282,6 +282,18 @@ const SCHEMAS := {
 		"value": TYPE_INT,
 		"description": TYPE_STRING,
 	},
+	"side_fishing": {
+		"id": TYPE_STRING,
+		"value": TYPE_INT,
+		"description": TYPE_STRING,
+	},
+	"side_fishing_catches": {
+		"id": TYPE_STRING,
+		"tier": TYPE_STRING,
+		"currency": TYPE_STRING,
+		"amount": TYPE_INT,
+		"page": TYPE_STRING,
+	},
 	"economy": {
 		"id": TYPE_STRING,
 		"value": TYPE_FLOAT,
