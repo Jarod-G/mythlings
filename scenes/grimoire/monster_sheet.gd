@@ -8,6 +8,8 @@ extends PanelContainer
 
 ## The stats tab shows an owned monster: the owner fills its upgrades.
 signal upgrade_requested(monster_id: String)
+## The × of the header: the owner closes the sheet.
+signal close_requested
 ## The player asked for the monster `step` places away in the list the sheet was opened from.
 signal step_requested(step: int)
 ## The player wants the Book chapter about what the recap names.
@@ -336,7 +338,7 @@ func _build_title(layout: VBoxContainer) -> void:
 	_info_button.pressed.connect(func() -> void: _recap.show())
 	ScreenTemplate.add_header(layout, _name, _close_button, _info_button)
 	# A sheet closes rather than goes back.
-	_close_button.pressed.connect(hide)
+	_close_button.pressed.connect(close_requested.emit)
 	_close_button.text = "×"
 	_close_button.tooltip_text = tr("ui.grimoire.close")
 
