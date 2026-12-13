@@ -62,6 +62,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `well/well.gd` | `Well` | Well floors: rank gate, next floor, fixed seed per floor, Guardian rewards and captures. |
 | `side_games/challenge.gd` | `Challenge` | The daily combat puzzle (E17-5): imposed team, placement only, reward and turn bonus once; state in `side_games.challenge`. |
 | `side_games/mine.gd` | `Mine` | The mine side game (E17-3): weekly grid, daily picks, tools, sealed chest; state in `side_games.mine`. |
+| `side_games/lost_echoes.gd` | `LostEchoes` | The weekly mini-tower (E17-11): fixed floors, one modifier checked on the team, rewards once; state in `side_games.lost_echoes`. |
 | `combat/enemy_team.gd` | `EnemyTeam` | Parses an enemy team written in a CSV cell. |
 | `balance/balance_report.gd` | `BalanceReport` | Win rate, impact and boss damage per monster from seeded fights; command in `tools/balance/`. |
 | `balance/economy_simulator.gd` | `EconomySimulator` | Days each play profile needs to reach the power target; command in `tools/balance/`. |
@@ -106,6 +107,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `patch_notes/<date>_<id>.csv` | Player-facing update notes, one per file: date, kind (new, improved, fixed), `notes.*` text key. |
 | `side_challenges.csv` | The 14 daily puzzles (E17-5): teams, levels, a winning placement, target turns and rewards. |
 | `side_mine.csv` | Grid, picks, contents and rewards of the mine (E17-3). |
+| `side_lost_echoes.csv`, `side_lost_echoes_modifiers.csv` | The 10 floors with their rewards, and the weekly modifiers (E17-11). |
 | `capture.csv` | Capture rate, guarantee and duplicate fragments per rarity. |
 | `awakening.csv` | Cost, stat bonus and shard-replaceable fragments of each awakening star. |
 | `relic_stats.csv` | Stat bonus of a relic, per stat and plus level. |

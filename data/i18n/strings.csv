@@ -151,6 +151,10 @@ gear.slot.robe,Robe
 gear.slot.cape,Cape
 gear.slot.boots,Bottes
 gear.slot.grimoire,Grimoire
+lost_echoes.all_elements.name,Cinq éléments différents
+lost_echoes.humble.name,Communs et Rares seulement
+lost_echoes.no_guardian.name,Sans Gardien
+lost_echoes.no_support.name,Sans Soutien
 rarity.common.name,Commun
 rarity.rare.name,Rare
 rarity.epic.name,Épique
