@@ -143,3 +143,24 @@ func test_leaving_the_app_stops_the_auto() -> void:
 func test_the_setting_is_in_the_settings() -> void:
 	await _open()
 	assert_true(_main.get_home().get_veille_toggle().button_pressed)
+
+
+## #649: a still picture, the block in the middle of the screen.
+func test_nothing_moves_and_the_block_is_centred() -> void:
+	await _open()
+	await _auto_fight()
+	var veille := _veille()
+	await wait_process_frames(3)
+	var block: Control = veille.find_children("*", "VBoxContainer", true, false)[0]
+	var before := []
+	for node: Control in veille.find_children("*", "Control", true, false):
+		before.append([node.get_global_rect(), node.scale])
+	assert_almost_eq(block.get_global_rect().get_center(), veille.get_global_rect().get_center(),
+			Vector2.ONE)
+	veille._process(30.0)
+	await wait_process_frames(3)
+	var after := []
+	for node: Control in veille.find_children("*", "Control", true, false):
+		after.append([node.get_global_rect(), node.scale])
+	assert_eq(after, before)
+	assert_string_contains(veille.get_texts()[3], "0:3")
