@@ -8,3 +8,4 @@
 | Tabs without a screen yet show a "Bientôt" placeholder; Android back returns from them to Home. | #36 |
 | The sound, music and vibration switches sit behind a "Réglages" button on Home. | #36 |
 | Unlock thresholds are in `mode_unlocks.csv` (`UnlockRules`); an unlisted mode stays locked. Completed chapters are not stored on their own: `Campaign.chapters_done` derives them from the level stars of C3 v2. | #122; #27 |
+| Patch notes are `Name · sentence.`, 120 characters at most; the letter shows the name in bold, text 15 px, bullets, a count per section; all older notes were rewritten that way. | #677 |
