@@ -2013,6 +2013,7 @@ func _on_team_confirmed(team: Array[Dictionary]) -> void:
 			_submit(attempt)
 			_show_fight(attempt["input"])
 			_show_rewards(before, attempt)
+			_offer_retry(_target)
 		else:
 			push_warning("%s: %s" % [_target, "; ".join(attempt["errors"])])
 			show_tab(_target)
@@ -2115,8 +2116,20 @@ func _offer_next_floor() -> void:
 	_fight.get_result_screen().offer_well(label)
 
 
+## The result of a Titan or Echo attempt offers another one while attempts are left.
+func _offer_retry(boss: String) -> void:
+	var left := _boss.attempts_left(boss)
+	var label := ""
+	if left > 0:
+		label = tr("ui.result.retry_one") if left == 1 else tr("ui.result.retry") % left
+	_fight.get_result_screen().offer_boss(label)
+
+
 ## The second button of a result: the Well or the map after a win there, else home.
 func _leave_result() -> void:
+	if _is_boss_target():
+		show_tab("events")
+		return
 	if _target == WELL_TARGET and _floor_cleared:
 		show_tab("well")
 		return
@@ -2128,8 +2141,12 @@ func _leave_result() -> void:
 	_campaign_screen.show_region(region)
 
 
-## The placement of the level after the one just won, or of the next Well floor with the same board.
+## The placement of the level after the one just won, of the next Well floor with the same board, or
+## of another attempt against the boss.
 func _play_next() -> void:
+	if _is_boss_target():
+		show_boss_placement(_target)
+		return
 	if _target == WELL_TARGET:
 		show_well_placement()
 		return
