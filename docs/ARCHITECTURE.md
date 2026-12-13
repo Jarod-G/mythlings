@@ -60,6 +60,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `daily/dailies.gd` | `Dailies` | Daily quest draw, progress from fights and claims. |
 | `campaign/campaign.gd` | `Campaign` | Campaign levels, level order, stars, rewards and captures of a win, sweeps. Builds the fight from the saved team and applies it to `PlayerState`. |
 | `well/well.gd` | `Well` | Well floors: rank gate, next floor, fixed seed per floor, Guardian rewards and captures. |
+| `side_games/challenge.gd` | `Challenge` | The daily combat puzzle (E17-5): imposed team, placement only, reward and turn bonus once; state in `side_games.challenge`. |
 | `side_games/mine.gd` | `Mine` | The mine side game (E17-3): weekly grid, daily picks, tools, sealed chest; state in `side_games.mine`. |
 | `combat/enemy_team.gd` | `EnemyTeam` | Parses an enemy team written in a CSV cell. |
 | `balance/balance_report.gd` | `BalanceReport` | Win rate, impact and boss damage per monster from seeded fights; command in `tools/balance/`. |
@@ -103,6 +104,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `balance.csv` | Every tunable number: combat, damage, levels, ranks, order thresholds… |
 | `tutorials.csv` | Tutorial steps: trigger, target control, text key, next step, `forced` (1: the forced path, pointing hand, touches outside the target blocked, no skip; 2: the same, and the step ends when its control is touched). |
 | `patch_notes/<date>_<id>.csv` | Player-facing update notes, one per file: date, kind (new, improved, fixed), `notes.*` text key. |
+| `side_challenges.csv` | The 14 daily puzzles (E17-5): teams, levels, a winning placement, target turns and rewards. |
 | `side_mine.csv` | Grid, picks, contents and rewards of the mine (E17-3). |
 | `capture.csv` | Capture rate, guarantee and duplicate fragments per rarity. |
 | `awakening.csv` | Cost, stat bonus and shard-replaceable fragments of each awakening star. |
