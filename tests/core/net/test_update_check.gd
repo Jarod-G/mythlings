@@ -59,3 +59,30 @@ func test_the_build_info_file() -> void:
 	file.store_string("{\"code\": 3}")
 	file.close()
 	assert_eq(UpdateCheck.load_build_info(path), {}, "no address to ask")
+
+
+## #667: a single failed try is not "offline".
+func test_it_retries_with_backoff_before_giving_up() -> void:
+	var replies := [{"status": 0, "body": ""}, {"status": 503, "body": ""},
+			{"status": 200, "body": JSON.stringify({"code": 42})}]
+	var waits: Array[float] = []
+	var transport := func(_m: int, _u: String, _h: PackedStringArray, _b: String) -> Dictionary:
+		return replies.pop_front()
+	var check := UpdateCheck.new(BUILD, transport, func(seconds: float) -> void: waits.append(seconds))
+	assert_eq(int((await check.fetch())["code"]), 42)
+	assert_eq(waits, [2.0, 5.0] as Array[float])
+	assert_eq(replies, [])
+
+
+func test_every_try_failing_is_nothing() -> void:
+	assert_eq(await _fetch(), {})
+	assert_eq(_requests.size(), 1 + UpdateCheck.RETRY_DELAYS.size())
+
+
+func test_the_first_try_can_be_delayed() -> void:
+	var waits: Array[float] = []
+	var transport := func(_m: int, _u: String, _h: PackedStringArray, _b: String) -> Dictionary:
+		return {"status": 200, "body": "{}"}
+	var check := UpdateCheck.new(BUILD, transport, func(seconds: float) -> void: waits.append(seconds))
+	await check.fetch(UpdateCheck.RESUME_DELAY)
+	assert_eq(waits[0], UpdateCheck.RESUME_DELAY)

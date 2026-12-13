@@ -108,6 +108,8 @@ var open_url: Callable = func(url: String) -> void: OS.shell_open(url)
 ## Runs the requests of `core/net/`, made on first use.
 var _transport: HttpTransport
 var _checking_update := false
+## Server requests that succeeded, so that a check that failed meanwhile is not "offline".
+var _reached := 0
 ## Swappable in tests: the phone's clock for the offline grace, and the restart after a pack.
 var unix_time: Callable = func() -> int: return int(Time.get_unix_time_from_system())
 var restart_app: Callable = func() -> void:
@@ -326,7 +328,7 @@ func _notification(what: int) -> void:
 		_send_name()
 		_send_rank()
 		_publish_profile()
-		_check_update()
+		_check_update(UpdateCheck.RESUME_DELAY)
 		if cloud:
 			_cloud_dismissed = false
 			cloud.recheck()
@@ -1425,14 +1427,32 @@ func _flush_scores() -> void:
 ## Null when the build carries no information about itself.
 func _make_update_check() -> UpdateCheck:
 	var build := UpdateCheck.load_build_info()
-	return null if build.is_empty() else UpdateCheck.new(build, _send())
+	return null if build.is_empty() else UpdateCheck.new(build, _send(), _wait)
+
+
+func _wait(seconds: float) -> void:
+	await get_tree().create_timer(seconds).timeout
 
 
 func _send() -> Callable:
 	if _transport == null:
 		_transport = HttpTransport.new()
 		add_child(_transport)
-	return _transport.send
+	return watch_requests(_transport.send)
+
+
+## `transport`, with every success hiding the "offline" banner (#667). Public for the tests.
+func watch_requests(transport: Callable) -> Callable:
+	var watch := ReachWatch.new(transport)
+	watch.reached.connect(_on_server_reached)
+	# The callable does not keep the object alive.
+	return func(method: int, url: String, headers: PackedStringArray, body: String) -> Dictionary:
+		return await watch.send(method, url, headers, body)
+
+
+func _on_server_reached() -> void:
+	_reached += 1
+	_offline_banner.hide()
 
 
 ## Before the game is played: the update screen covers it until the version is known.
@@ -1449,18 +1469,20 @@ func _start_gate() -> void:
 	_check_update()
 
 
-## At launch, on resume and on "Réessayer"; left running, the screen follows the answer.
-func _check_update() -> void:
+## At launch, on resume (after `first_delay` seconds) and on "Réessayer"; left running, the screen
+## follows the answer.
+func _check_update(first_delay := 0.0) -> void:
 	if update_check == null or _checking_update:
 		return
 	_checking_update = true
-	var remote: Dictionary = await update_check.fetch()
+	var reached := _reached
+	var remote: Dictionary = await update_check.fetch(first_delay)
 	_checking_update = false
 	var popup: UpdatePopup = %UpdatePopup
 	var verdict := UpdateGate.verdict(update_check.get_build(), remote,
 			popup.pack_store.checked(), unix_time.call())
 	popup.pack_store.save_checked(verdict["record"])
-	_offline_banner.visible = verdict["action"] == UpdateGate.OFFLINE
+	_offline_banner.visible = verdict["action"] == UpdateGate.OFFLINE and _reached == reached
 	_offline_banner.move_to_front()
 	match verdict["action"]:
 		UpdateGate.LATEST, UpdateGate.OFFLINE:

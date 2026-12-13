@@ -82,6 +82,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `net/titan_ranks.gd` | `TitanRanks` | Owner: quentin. Claims finished Titan weeks with the server rank (`my_rank`) through `Titan.claim_rank`. |
 | `net/well_catch_up.gd` | `WellCatchUp` | Owner: quentin. Sends the best Well floor once at launch if the server does not have it. |
 | `net/update_gate.gd` | `UpdateGate` | Owner: quentin. Forced update rules (E9-30): content pack or APK, SHA-256, pack usable at boot, 24 h offline grace. |
+| `net/reach_watch.gd` | `ReachWatch` | Wraps a transport and signals a successful request, to hide the "offline" banner (#667). |
 | `net/pack_store.gd` | `PackStore` | Owner: quentin. The downloaded content pack: install with hash check, what to load at boot, drop one that never reached the game. |
 | `net/update_check.gd` | `UpdateCheck` | Owner: quentin. Test builds: reads `build_info.json` and fetches the release `version.json`. |
 | `net/apk_installer.gd` | `ApkInstaller` | Owner: quentin. The Android installer plugin of the test builds, absent elsewhere. |
