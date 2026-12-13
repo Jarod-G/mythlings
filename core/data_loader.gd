@@ -45,6 +45,21 @@ const SCHEMAS := {
 		"value": TYPE_FLOAT,
 		"duration": TYPE_FLOAT,
 	},
+	"side_lost_echoes": {
+		"id": TYPE_STRING,
+		"enemies": TYPE_STRING,
+		"enemy_level": TYPE_INT,
+		"gold": TYPE_INT,
+		"cloth": TYPE_INT,
+		"mist_thread": TYPE_INT,
+		"awakening_shards": TYPE_INT,
+	},
+	"side_lost_echoes_modifiers": {
+		"id": TYPE_STRING,
+		"max_rarity": TYPE_STRING,
+		"banned_role": TYPE_STRING,
+		"distinct_elements": TYPE_INT,
+	},
 	"enemies": {
 		"id": TYPE_STRING,
 		"element": TYPE_STRING,

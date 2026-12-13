@@ -1,0 +1,5 @@
+id,max_rarity,banned_role,distinct_elements
+humble,rare,,0
+no_guardian,legendary,guardian,0
+all_elements,legendary,,1
+no_support,legendary,support,0
