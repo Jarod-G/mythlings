@@ -1,5 +1,5 @@
 {
-	"version": 11,
+	"version": 12,
 	"created_at": 1795651200,
 	"updated_at": 1796083200,
 	"storyteller": {"rank": 3, "xp": 140, "appearance": "default",
@@ -62,5 +62,6 @@
 	"titles": {"owned": ["first_week", "wanderer"], "worn": "wanderer"},
 	"gear": [{"model": "scholar_hat", "rarity": "rare", "plus": 3, "count": 1}],
 	"gear_collection": ["scholar_hat:common", "scholar_hat:rare"],
-	"arena_defense": []
+	"arena_defense": [],
+	"mode_teams": {}
 }

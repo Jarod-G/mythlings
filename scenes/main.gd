@@ -650,7 +650,7 @@ func show_boss_placement(boss: String) -> void:
 	_saving_team = false
 	_target = boss
 	var tired := _boss.exhausted() if boss == BossScreen.TITAN else PackedStringArray()
-	_open_placement(_boss.team_roster(), false, tired)
+	_open_placement(_boss.team_roster(boss), false, tired)
 
 
 ## Fights `team` (C1 `teams.player` units) against the prototype enemy team.
@@ -1970,6 +1970,8 @@ func _open_placement(roster: Array[Dictionary], keep: bool,
 		_placement.setup(roster, FightScreen.load_elements(), exhausted, others, powers, stats)
 		_set_placement_place()
 	_placement.set_save_mode(_saving_team)
+	_placement.set_team_title(tr("ui.placement.team_%s" % _target)
+			if _is_boss_target() and not _saving_team else "")
 	_audio.attach_buttons(_placement)
 	_hide_tabs()
 	if _boss:
@@ -2004,8 +2006,10 @@ func _on_team_confirmed(team: Array[Dictionary]) -> void:
 			show_tab("well")
 		return
 	if _is_boss_target():
+		var tired := _boss.exhausted() if _target == BossScreen.TITAN else PackedStringArray()
 		var attempt := _boss.fight(_target, team)
 		if attempt["errors"].is_empty():
+			ModeTeam.remember(player, _target, team, tired, clock.call())
 			_submit(attempt)
 			_show_fight(attempt["input"])
 			_show_rewards(before, attempt)

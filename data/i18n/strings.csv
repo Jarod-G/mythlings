@@ -428,6 +428,7 @@ notes.granite_forges,"Nouvelle région : les Forges de Granit, avec six créatur
 notes.grimoire_tabs,"Le Grimoire s'ouvre sur vos monstres capturés. L'onglet « Tous » montre aussi les autres."
 notes.home_conteur,"À l'Accueil, le Conteur veille derrière votre équipe et salue chaque monstre d'un sort."
 notes.inline_relics,"La fiche d'un monstre montre directement ses emplacements de reliques et ses paliers de talents."
+notes.mode_teams,"Le Titan et l'Écho du jour gardent chacun leur équipe, sans changer votre équipe principale."
 notes.monster_islet,"Sur sa fiche, chaque monstre se tient sur un îlot de son élément. Touchez-le : il saute et pousse son cri."
 notes.offline_banner,"Le bandeau « Hors ligne » ne s'affiche plus quand votre téléphone est bien connecté."
 notes.picker_filter,"Au placement, filtrez les monstres à choisir par élément."
@@ -878,6 +879,8 @@ ui.placement.pick,Choisir un monstre
 ui.placement.pick_none,Aucun autre monstre à placer : capturez-en de nouveaux.
 ui.placement.remove,Retirer
 ui.placement.replace,Remplacer
+ui.placement.team_echo,Équipe de l'Écho
+ui.placement.team_titan,Équipe du Titan
 ui.placement.tired,Épuisé
 ui.placement.confirm,Combattre
 ui.placement.save,Enregistrer

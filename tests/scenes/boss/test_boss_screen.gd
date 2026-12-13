@@ -118,7 +118,7 @@ func test_a_boss_opens_placement_then_combat_and_back_returns_to_the_tab() -> vo
 		assert_false(placement.visible, boss)
 		_screen.get_fight_button(boss).pressed.emit()
 		var team: Array[Dictionary] = []
-		team.assign(_screen.team_roster().map(_with_level))
+		team.assign(_screen.team_roster(boss).map(_with_level))
 		placement.team_confirmed.emit(team)
 		assert_not_null(_main.get_fight(), boss)
 		assert_eq(_scores.pending(), 1, "%s score queued" % boss)
@@ -230,3 +230,25 @@ func test_the_buttons_fit_above_the_navigation_bar() -> void:
 			assert_true(area.encloses(rect), boss)
 			assert_gte(rect.size.y, 48.0, boss)
 			assert_lte(rect.end.y, nav.position.y, boss)
+
+
+## #651: each boss opens with its own team, and the main one is left alone.
+func test_a_fight_saves_the_team_of_the_mode_only() -> void:
+	await _open()
+	var main_team: Array = _state.get_team()
+	_main.show_tab("titan")
+	_screen.get_fight_button("titan").pressed.emit()
+	var placement: PlacementScreen = _main.get_placement()
+	assert_eq(placement.get_team_title(), "Équipe du Titan")
+	var team: Array[Dictionary] = []
+	team.assign(_screen.team_roster("titan").map(_with_level))
+	var first: Dictionary = team[0].duplicate()
+	team[0]["row"] = team[1]["row"]
+	team[0]["col"] = team[1]["col"]
+	team[1]["row"] = first["row"]
+	team[1]["col"] = first["col"]
+	placement.team_confirmed.emit(team)
+	assert_eq(_state.get_team(), main_team)
+	assert_eq(_state.get_mode_team("titan").size(), 5)
+	assert_eq(_state.get_mode_team("titan")[0]["col"], team[0]["col"])
+	assert_eq(_state.get_mode_team("echo"), [])

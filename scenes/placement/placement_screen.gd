@@ -33,6 +33,8 @@ var save_mode := false
 var _backdrop := FightBackdrop.new()
 ## Power and active synergies of the team on the grid, as chips at the top.
 var _chips := HFlowContainer.new()
+## Which saved team is shown, for the modes that keep their own (#651).
+var _team_title := Label.new()
 var _insight: TeamInsight
 
 var _elements := {}
@@ -78,6 +80,12 @@ func _ready() -> void:
 	_chips.add_theme_constant_override(&"v_separation", 4)
 	$Margin/Layout.add_child(_chips)
 	$Margin/Layout.move_child(_chips, 0)
+	_team_title.theme_type_variation = &"SmallLabel"
+	_team_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_team_title.add_theme_color_override(&"font_color", UiPalette.GOLD)
+	_team_title.hide()
+	$Margin/Layout.add_child(_team_title)
+	$Margin/Layout.move_child(_team_title, 0)
 	for row_box: HBoxContainer in [_front_row, _back_row]:
 		row_box.add_theme_constant_override("separation", GAP)
 	for row in CombatLogValidator.ROWS:
@@ -116,6 +124,16 @@ func setup(roster: Array[Dictionary], elements: Dictionary = {},
 	%Notice.text = tr("ui.placement.exhausted") if tired else ""
 	_fit()
 	_refresh()
+
+
+## The line above the chips, "" for none.
+func set_team_title(text: String) -> void:
+	_team_title.text = text
+	_team_title.visible = text != ""
+
+
+func get_team_title() -> String:
+	return _team_title.text
 
 
 ## The ground behind the stage: the place of the fight (a `FightBackdrop` place; the Echo takes its
