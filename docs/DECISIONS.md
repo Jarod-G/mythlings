@@ -65,6 +65,7 @@ Every design decision that `docs/GDD.md` does not state, so agents don't have to
 - [Score server](decisions/score-server.md)
 - [Server time](decisions/server-time.md)
 - [Weekly job](decisions/weekly-job.md)
+- [Side games](decisions/side-games.md)
 - [Player name](decisions/player-name.md)
 - [Dev tooling](decisions/dev-tooling.md)
 - [Game flow](decisions/game-flow.md)

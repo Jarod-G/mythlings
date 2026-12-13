@@ -4,8 +4,8 @@
 | --- | --- |
 | Owner | `jarod` (core) |
 | Consumers | `quentin` (local save E4-1, expeditions E4-6, monster screen E7-4, Grimoire E7-3, dailies screen E5-6, home E7-2) |
-| Version | 12 (adds `mode_teams`, the saved team of the Titan and of the daily Echo; 11 added the Storyteller gear: `storyteller.appearance`, `.equipped`, `gear`, `gear_collection`, `arena_defense`, the materials `cloth` and `mist_thread`; 10 added `titles`; 9 added `uniques` and unique relic slot entries; 8 added `shop`; 7 added `currencies.souls`, removes per-monster `xp`; 6 added `profile_snapshot`; 5 added `legends`; 4 `titan_balanced` and the paid Titan rewards; 3 added `echo` and `titan`; 2 `campaign` and `well`) |
-| Status | Version 12 frozen once this contract PR is approved (see `docs/AGENTS.md`) |
+| Version | 13 (adds `side_games`, §7; 12 added `mode_teams`, the saved team of the Titan and of the daily Echo; 11 added the Storyteller gear: `storyteller.appearance`, `.equipped`, `gear`, `gear_collection`, `arena_defense`, the materials `cloth` and `mist_thread`; 10 added `titles`; 9 added `uniques` and unique relic slot entries; 8 added `shop`; 7 added `currencies.souls`, removes per-monster `xp`; 6 added `profile_snapshot`; 5 added `legends`; 4 `titan_balanced` and the paid Titan rewards; 3 added `echo` and `titan`; 2 `campaign` and `well`) |
+| Status | Version 13 frozen once this contract PR is approved (see `docs/AGENTS.md`) |
 
 `PlayerState` (`core/player/player_state.gd`) holds the player's whole progress. The core changes it; the
 screens and the save read it. This contract fixes its shape, its read API, its versioning and the format the
@@ -301,3 +301,47 @@ team, today's dailies and five calendar days.
 Version 11 adds, on the same state: `storyteller.appearance` `"default"`, `storyteller.equipped` `{"hat": "scholar_hat:rare:3", "robe": null, "cape": null, "boots": null, "grimoire": null}`, `currencies.cloth` 24 and `.mist_thread` 6.
 
 Version 12 adds `"mode_teams": {"titan": [{"monster_id": "tide_sprite", "row": 0, "col": 0}]}`.
+
+## 7. Version 13: side games (E17, #654)
+
+Additive, after version 12 (`mode_teams`, #650). Migration 12 to 13 adds `"side_games": {}`.
+
+```
+"side_games": {
+  "mine": {"week": "<YYYY-Www>", "day": "<YYYY-MM-DD>", "picks": <int>, "opened": [<cell>, ...],
+           "revealed": [<cell>, ...], "tools": {"dynamite": <int>, "drill": <int>, "lantern": <int>},
+           "chest_taken": <bool>},
+  "challenge": {"day": "<YYYY-MM-DD>", "done": <bool>, "best_turns": <int>},
+  "fishing": {"day": "<YYYY-MM-DD>", "casts_left": <int>, "catches": ["<item_id>", ...]},
+  "garden": {"plots": [{"seed": "<seed_id>", "planted_at": <int>} or null, ...]},
+  "lost_echoes": {"week": "<YYYY-Www>", "floor": <int>},
+  "race": {"day": "<YYYY-MM-DD>", "entry": {"monster_id": "<id>", "bet": <int>} or null, "placing": <int>},
+  "pages": ["<page_id>", ...]
+}
+```
+
+Every key of `side_games` is optional: a missing game is a fresh state. A present game has all its fields.
+`day` and `week` are the game day and its ISO week (§1, C4 §1). A game whose period is not the current one
+reads as fresh, except what is listed as kept.
+
+| Game | Fields | Kept across periods |
+| --- | --- | --- |
+| `mine` | `week`: grid shown. `day`: last pick refill. `picks` left. `opened`: cells dug, index = `row × 7 + col`, each once. `revealed`: cells shown by a lantern, not dug. `tools` held. `chest_taken`: bottom chest of the week. | `day`, `picks`, `tools` |
+| `challenge` | `done`: today's reward paid. `best_turns`: best win of the day, 0 if none. | nothing |
+| `fishing` | `casts_left` today, `catches`: item ids of today, in cast order. | nothing |
+| `garden` | `plots`: by plot index, `null` when empty; a missing index is empty. `planted_at`: Unix seconds, same clock rules as expeditions. | everything (no period) |
+| `lost_echoes` | `floor`: highest floor cleared this week, 0 to 10; each floor and the chest pay once. | nothing |
+| `race` | `entry`: today's runner and gold bet, `null` before entering. `placing`: 1 to 6, 0 before. | nothing |
+| `pages` | Book pages found in the mine and by fishing, each once. | everything |
+
+Not stored, because the core recomputes it: the mine layout, the daily challenge, the week's modifier, the
+rival runners and the number of unlocked plots (Storyteller rank).
+
+**Validation** (`PlayerState.validate`): types above, ints ≥ 0, `placing` ≤ 6, lists without duplicates
+(`catches` may repeat), no unknown key in `side_games`. Limits that come from data (pick cap, casts, plot
+count, bet cap) and ownership of the runner are core rules, checked when the player acts. An id that the data
+no longer has (seed, item, page) is kept and ignored, never an error.
+
+**API.** `get_side_game(game_id)` returns a copy of the stored entry, `{}` if none; `get_book_pages()` the
+page ids. `PlayerState.SIDE_GAMES` lists the six game ids. Each game's core story adds its own mutations
+(§3 "Mutations") and its period reset.
