@@ -52,7 +52,7 @@ func test_three_tabs_with_the_count_of_what_waits() -> void:
 	assert_eq(_hub.get_tab_button("daily").text, "Jour 1")
 	assert_eq(_hub.get_tab_button("weekly").text, "Semaine 2")
 	assert_eq(_hub.get_tab_button("monthly").text, "Mois")
-	assert_eq(_hub.get_shown_ids(), ["echo", "well"])
+	assert_eq(_hub.get_shown_ids(), ["echo", "well", "garden"])
 	_hub.get_tab_button("weekly").pressed.emit()
 	assert_eq(_hub.get_shown_ids(), ["titan", "mine", "balanced_titan"])
 	_hub.get_tab_button("monthly").pressed.emit()
@@ -109,7 +109,7 @@ func test_a_done_event_is_checked_and_goes_last() -> void:
 	_hub.show_state(_main.player)
 	assert_true(_hub.get_card("echo").is_marked_done())
 	assert_false(_hub.has_badge("echo"))
-	assert_eq(_hub.get_shown_ids(), ["well", "echo"])
+	assert_eq(_hub.get_shown_ids(), ["well", "garden", "echo"])
 	assert_eq(_hub.get_tab_button("daily").text, "Jour")
 
 

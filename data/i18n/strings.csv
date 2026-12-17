@@ -100,6 +100,7 @@ event.arena.teaser,Affrontez les équipes des autres Conteurs.
 event.balanced_titan.name,Titan équilibré
 event.balanced_titan.teaser,"Le même Titan, à force égale."
 event.echo.name,Écho du jour
+event.garden.name,Jardin de Brume
 event.limited.name,Événements éphémères
 event.limited.teaser,Des défis à durée limitée.
 event.mine.name,Galeries oubliées
@@ -432,6 +433,7 @@ monster.hollow_slime.name,Gelée Creuse
 monster.cinder_titan.name,Titan de Cendres
 notes.big_boss,"Titan et Écho · un boss géant, avec son entrée, son aura et sa grande barre de vie."
 notes.boss_retry,"Titan et Écho · relancez un essai depuis le résultat, et changez votre équipe avant."
+notes.garden_screen,Jardin de Brume · plantez des graines dans les Événements et récoltez-les quelques heures plus tard.
 notes.mine_screen,"Galeries oubliées · creusez la mine de la semaine depuis les Événements, avec pioches, dynamite, foreuse et lanterne."
 notes.snow_trim,"Accueil · la bordure de neige en haut de l'écran a disparu."
 notes.account_email,Compte · liez une adresse e-mail (Réglages) pour retrouver votre partie sur un autre téléphone.
@@ -734,6 +736,9 @@ ui.dailies.claimed_all,Récupéré : {scales} %d · {awakening_shards} %d · {cl
 ui.dailies.progress,%d / %d
 ui.dailies.xp,{xp} %d
 ui.events.floor,Étage %d / %d
+ui.events.garden_empty,Rien de planté
+ui.events.garden_growing,Récolte dans %s
+ui.events.garden_ready,Prêt à récolter
 ui.events.mine_done,Coffre ouvert
 ui.events.mine_picks,Pioches %d / %d
 ui.events.mine_row,Rangée %d / %d
@@ -753,6 +758,20 @@ ui.expeditions.xp,+%d XP par monstre (%d au banc)
 ui.expeditions.cloth,{cloth} +%d
 ui.expeditions.collect,Récupérer
 ui.expeditions.team_note,Les monstres hors de l'équipe partent en expédition.
+ui.garden.cancel,Annuler
+ui.garden.empty,Planter
+ui.garden.growing,Ça pousse encore : prêt dans %s.
+ui.garden.harvested,Récolte faite !
+ui.garden.locked,Cette parcelle s'ouvre au rang %d.
+ui.garden.planted,Graine plantée.
+ui.garden.rank,Rang %d
+ui.garden.refused,Impossible pour le moment.
+ui.garden.ripe,Récolter
+ui.garden.seed_line,{%s} %d donne {%s} %d
+ui.garden.sheet,Quelle graine ?
+ui.garden.time_hm,%d h %02d
+ui.garden.time_m,%d min
+ui.garden.title,Le Jardin
 ui.grimoire.count,%d / %d capturés
 ui.grimoire.level,Niveau %d
 ui.grimoire.awakening,Éveil %d/%d

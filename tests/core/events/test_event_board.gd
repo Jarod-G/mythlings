@@ -23,7 +23,7 @@ func _entry(id: String, rank := 10, chapters := 1) -> Dictionary:
 
 func test_the_data_lists_the_events_by_tab_and_order() -> void:
 	assert_eq(_loader.errors, PackedStringArray())
-	var expected := {"daily": ["echo", "well"], "weekly": ["titan", "balanced_titan", "mine"],
+	var expected := {"daily": ["echo", "well", "garden"], "weekly": ["titan", "balanced_titan", "mine"],
 			"monthly": ["arena", "limited", "seasonal_well"]}
 	for period: String in expected:
 		var ids: Array = _board.entries(1, 0, NOW).filter(func(e: Dictionary) -> bool:
@@ -125,7 +125,7 @@ func test_a_done_event_goes_below_the_ones_to_play() -> void:
 	assert_eq(_by_id(states)["echo"]["status"], "done")
 	var daily: Array = states.filter(func(e: Dictionary) -> bool: return e["period"] == "daily") \
 			.map(func(e: Dictionary) -> String: return e["id"])
-	assert_eq(daily, ["well", "echo"])
+	assert_eq(daily, ["well", "garden", "echo"])
 	assert_eq(EventBoard.alerts(states, "daily"), 0)
 
 
