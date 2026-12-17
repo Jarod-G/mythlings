@@ -4,7 +4,7 @@ extends Control
 ## and one `EventCard` per event of `events.csv`, sorted by EventBoard: playable, waiting, done,
 ## then not built and locked. A tap asks to open the event's screen. Display only.
 
-## The player wants the screen `screen` of an event ("well", "echo", "titan", "mine" or "garden").
+## The player wants the screen `screen` of an event ("well", "echo", "titan", "mine", "garden" or "fishing").
 signal screen_requested(screen: String)
 
 const TAB_HEIGHT := 48
@@ -191,6 +191,10 @@ func _info(entry: Dictionary, rank: int, chapters: int) -> Dictionary:
 					func(element: String) -> String: return tr("element.%s.name" % element))
 			info["line"] = "%s · %s" % [tr("ui.boss.attempts") % [entry["attempts_left"],
 					entry["attempts_max"]], tr("ui.events.weak") % ", ".join(PackedStringArray(weak))]
+		"fishing":
+			info["subject"] = tr("ui.events.fishing_casts") % [entry["attempts_left"],
+					entry["attempts_max"]]
+			info["line"] = tr("ui.events.fishing_done") if entry["status"] == "done" else ""
 		"garden":
 			if entry["plots_ready"] > 0:
 				info["subject"] = tr("ui.events.garden_ready")

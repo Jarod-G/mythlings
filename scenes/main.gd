@@ -158,6 +158,7 @@ var _target := ""
 var _well: WellScreen
 var _mine: MineScreen
 var _garden: GardenScreen
+var _fishing: FishingScreen
 var _boss: BossScreen
 var _events: EventsScreen
 var _market: MarketScreen
@@ -400,7 +401,7 @@ func show_home() -> void:
 func show_tab(tab: String) -> void:
 	var changed := tab != _page
 	_page = tab
-	var nav_tab := "events" if tab in [WELL_TARGET, "mine", "garden", BossScreen.ECHO, BossScreen.TITAN] else tab
+	var nav_tab := "events" if tab in [WELL_TARGET, "mine", "garden", "fishing", BossScreen.ECHO, BossScreen.TITAN] else tab
 	if tab in ["catch_up", "unique_relics"]:
 		nav_tab = "shop"
 	_close_fight()
@@ -450,6 +451,10 @@ func show_tab(tab: String) -> void:
 		_open_garden()
 	elif _garden:
 		_garden.hide()
+	if tab == "fishing":
+		_open_fishing()
+	elif _fishing:
+		_fishing.hide()
 	if tab == "storyteller":
 		_open_storyteller()
 	elif _storyteller:
@@ -462,7 +467,7 @@ func show_tab(tab: String) -> void:
 	_nav.show()
 	_refresh_badges()
 	if changed and not Motion.is_reduced():
-		_fade_in({"home": _home, "storyteller": _storyteller, "grimoire": _grimoire, "well": _well, "mine": _mine, "garden": _garden,
+		_fade_in({"home": _home, "storyteller": _storyteller, "grimoire": _grimoire, "well": _well, "mine": _mine, "garden": _garden, "fishing": _fishing,
 				"events": _events, "shop": _market, "catch_up": _catch_up, "unique_relics": _unique_shop, "echo": _boss,
 				"titan": _boss}[tab])
 	if tab == "home":
@@ -788,7 +793,7 @@ func go_back() -> void:
 	elif _unique_shop and _unique_shop.visible:
 		show_tab("shop")
 	elif (_boss and _boss.visible) or (_well and _well.visible) or (_mine and _mine.visible) \
-			or (_garden and _garden.visible):
+			or (_garden and _garden.visible) or (_fishing and _fishing.visible):
 		show_tab("events")
 	elif (_dailies and _dailies.visible) or (_storyteller and _storyteller.visible) \
 			or (_grimoire and _grimoire.visible) or (_events and _events.visible) \
@@ -1660,7 +1665,8 @@ func _help_chapter() -> String:
 		return "market"
 	if _well and _well.visible:
 		return "well"
-	if (_mine and _mine.visible) or (_garden and _garden.visible):
+	if (_mine and _mine.visible) or (_garden and _garden.visible) \
+			or (_fishing and _fishing.visible):
 		return "events"
 	if _boss and _boss.visible:
 		return _boss.get_boss_shown()
@@ -1789,6 +1795,24 @@ func get_storyteller_screen() -> StorytellerScreen:
 
 func get_mine() -> MineScreen:
 	return _mine
+
+
+func get_fishing() -> FishingScreen:
+	return _fishing
+
+
+func _open_fishing() -> void:
+	if _fishing == null:
+		_fishing = FishingScreen.new()
+		add_child(_fishing)
+		move_child(_fishing, _soon.get_index())
+		_fishing.offset_bottom = _soon.offset_bottom
+		_fishing.clock = clock
+		_fishing.setup(DataLoader.new())
+		_fishing.back_requested.connect(show_tab.bind("events"))
+		_audio.attach_buttons(_fishing)
+	_fishing.show()
+	_fishing.show_state(player)
 
 
 func get_garden() -> GardenScreen:
@@ -2264,6 +2288,8 @@ func _hide_tabs() -> void:
 		_mine.hide()
 	if _garden:
 		_garden.hide()
+	if _fishing:
+		_fishing.hide()
 	if _dailies:
 		_dailies.hide()
 	_home.hide()
