@@ -102,6 +102,7 @@ event.balanced_titan.teaser,"Le même Titan, à force égale."
 event.echo.name,Écho du jour
 event.limited.name,Événements éphémères
 event.limited.teaser,Des défis à durée limitée.
+event.mine.name,Galeries oubliées
 event.seasonal_well.name,Puits saisonnier
 event.seasonal_well.teaser,Un Puits qui change à chaque saison.
 event.titan.name,Titan de la semaine
@@ -431,6 +432,7 @@ monster.hollow_slime.name,Gelée Creuse
 monster.cinder_titan.name,Titan de Cendres
 notes.big_boss,"Titan et Écho · un boss géant, avec son entrée, son aura et sa grande barre de vie."
 notes.boss_retry,"Titan et Écho · relancez un essai depuis le résultat, et changez votre équipe avant."
+notes.mine_screen,"Galeries oubliées · creusez la mine de la semaine depuis les Événements, avec pioches, dynamite, foreuse et lanterne."
 notes.snow_trim,"Accueil · la bordure de neige en haut de l'écran a disparu."
 notes.account_email,Compte · liez une adresse e-mail (Réglages) pour retrouver votre partie sur un autre téléphone.
 notes.account_erase,"Vos données · « Supprimer mes données » les efface en ligne, même sans adresse e-mail."
@@ -732,6 +734,9 @@ ui.dailies.claimed_all,Récupéré : {scales} %d · {awakening_shards} %d · {cl
 ui.dailies.progress,%d / %d
 ui.dailies.xp,{xp} %d
 ui.events.floor,Étage %d / %d
+ui.events.mine_done,Coffre ouvert
+ui.events.mine_picks,Pioches %d / %d
+ui.events.mine_row,Rangée %d / %d
 ui.events.reset_daily,Réinitialisation dans %d h %02d
 ui.events.reset_monthly,%d jours
 ui.events.reset_monthly_one,%d jour
@@ -839,6 +844,20 @@ ui.letter.month.12,décembre
 ui.letter.see,Voir
 ui.letter.title,Nouveautés
 ui.market.soon,Bientôt
+ui.mine.chest_ok,Super !
+ui.mine.chest_sealed,Le coffre s'ouvre après %d cases de plus.
+ui.mine.chest_title,Le grand coffre
+ui.mine.done,Le coffre est ouvert. Nouvelle mine lundi.
+ui.mine.hint,Creusez une case voisine d'une case ouverte.
+ui.mine.hint_drill,"Foreuse : touchez une case, elle perce toute la colonne."
+ui.mine.hint_dynamite,"Dynamite : touchez une case, elle ouvre les cases autour."
+ui.mine.hint_lantern,Lanterne : touchez une case pour voir ses voisines.
+ui.mine.no_picks,Plus de pioches. Revenez demain.
+ui.mine.page,Une page du Livre du Conteur !
+ui.mine.picks,Pioches %d / %d
+ui.mine.refused,Impossible d'utiliser cela ici.
+ui.mine.title,Les Galeries
+ui.mine.unreachable,Creusez à côté d'une case ouverte.
 ui.mode.campaign,Campagne
 ui.mode.expeditions,Expéditions
 ui.mode.quests,Quêtes du jour

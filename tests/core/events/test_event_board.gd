@@ -23,7 +23,7 @@ func _entry(id: String, rank := 10, chapters := 1) -> Dictionary:
 
 func test_the_data_lists_the_events_by_tab_and_order() -> void:
 	assert_eq(_loader.errors, PackedStringArray())
-	var expected := {"daily": ["echo", "well"], "weekly": ["titan", "balanced_titan"],
+	var expected := {"daily": ["echo", "well"], "weekly": ["titan", "balanced_titan", "mine"],
 			"monthly": ["arena", "limited", "seasonal_well"]}
 	for period: String in expected:
 		var ids: Array = _board.entries(1, 0, NOW).filter(func(e: Dictionary) -> bool:
@@ -96,7 +96,24 @@ func test_states_tell_what_waits_in_each_tab() -> void:
 	assert_eq([by_id["well"]["progress"], by_id["well"]["total"] > 0], [0, true])
 	assert_eq(by_id["arena"]["status"], "soon")
 	assert_eq([EventBoard.alerts(states, "daily"), EventBoard.alerts(states, "weekly"),
-			EventBoard.alerts(states, "monthly")], [1, 1, 0])
+			EventBoard.alerts(states, "monthly")], [1, 2, 0])
+
+
+func test_the_mine_tells_its_picks_and_depth_until_the_chest_is_taken() -> void:
+	var state := _state()
+	var mine: Dictionary = _by_id(_board.states(state, NOW))["mine"]
+	assert_eq([mine["status"], mine["alert"]], ["playable", true])
+	assert_eq([mine["picks"], mine["picks_max"], mine["row"], mine["rows"]], [12, 12, 0, 12])
+	var game := Mine.load_from(_loader)
+	var entry := game.view(state, GameDay.of(NOW))
+	entry["opened"] = [3, 10, 17]
+	entry["picks"] = 0
+	assert_eq(state.save_side_game(Mine.GAME_ID, entry, {}, [], NOW), PackedStringArray())
+	mine = _by_id(_board.states(state, NOW))["mine"]
+	assert_eq([mine["status"], mine["alert"], mine["row"]], ["waiting", false, 3])
+	entry["chest_taken"] = true
+	assert_eq(state.save_side_game(Mine.GAME_ID, entry, {}, [], NOW), PackedStringArray())
+	assert_eq(_by_id(_board.states(state, NOW))["mine"]["status"], "done")
 
 
 func test_a_done_event_goes_below_the_ones_to_play() -> void:

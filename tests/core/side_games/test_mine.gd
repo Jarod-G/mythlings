@@ -165,3 +165,10 @@ func _next_cell(entry: Dictionary) -> int:
 		if cell != _mine.chest_cell() and _mine.is_diggable(entry, cell):
 			return cell
 	return -1
+
+
+func test_the_screen_reads_the_picks_and_the_depth() -> void:
+	assert_eq([_mine.picks_per_day(), _mine.pick_cap()], [12, 36])
+	assert_eq(_mine.row_reached(_view()), 0)
+	_set_mine({"opened": [3, 10, 31]})
+	assert_eq(_mine.row_reached(_view()), 5)
