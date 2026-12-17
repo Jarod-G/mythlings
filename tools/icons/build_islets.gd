@@ -3,6 +3,7 @@ extends SceneTree
 ## Endesga 32: godot --headless -s res://tools/icons/build_islets.gd
 
 const OUTPUT := "res://assets/sprites/ui/islets/%s.png"
+const STORYTELLER_OUTPUT := "res://assets/sprites/ui/islets/islet_storyteller.png"
 const SIZE := Vector2i(64, 32)
 ## Row of the top surface where the monster stands, and its half width and depth.
 const SURFACE := 12
@@ -36,6 +37,11 @@ func _init() -> void:
 		_outline()
 		_sparks(element)
 		_image.save_png(OUTPUT % element)
+	_image = Image.create(SIZE.x, SIZE.y, false, Image.FORMAT_RGBA8)
+	_books()
+	_outline()
+	_mist()
+	_image.save_png(STORYTELLER_OUTPUT)
 	quit()
 
 
@@ -49,6 +55,51 @@ func _rock(colors: Array) -> void:
 			_dot(x, SURFACE + 1 + row, colors[3] if shaded else colors[2])
 	_ellipse(middle, SURFACE, HALF_WIDTH, HALF_DEPTH, colors[0])
 	_ellipse(middle - 4, SURFACE - 2, HALF_WIDTH - 12, 2, colors[1])
+
+
+## The Storyteller's islet: a giant open book on stacked old books, a lantern, an ink pot and a
+## quill, above the Mist. Candle and moss palette.
+func _books() -> void:
+	var middle := SIZE.x / 2
+	# Five stacked books of 3 rows each: cover, its shade.
+	var books: Array = [["733e39", "3e2731"], ["3e8948", "265c3e"], ["3a4466", "262b44"],
+			["a22633", "5a1a2a"], ["b86f50", "733e39"]]
+	var half_widths: Array[int] = [27, 27, 26, 27, 26, 25, 24, 25, 23, 21, 19, 17, 13, 8, 3]
+	for row in half_widths.size():
+		# Each book sticks out a little more or less than the one above it.
+		var half := clampi(half_widths[row] + [0, 2, -1, 1, 0][row / 3], 1, 29)
+		var book: Array = books[row / 3]
+		for x in range(middle - half, middle + half):
+			var shaded := x > middle + half / 3 or (x + row * 3) % 13 == 0
+			var edge := row % 3 == 0 and row > 0 and absi(x - middle) > half - 4
+			_dot(x, SURFACE + 1 + row, "ead4aa" if edge else book[1] if shaded else book[0])
+	_ellipse(middle, SURFACE, HALF_WIDTH, HALF_DEPTH, "ead4aa")
+	_ellipse(middle - 3, SURFACE - 2, HALF_WIDTH - 10, 2, "f4e6c4")
+	for y in range(SURFACE - 4, SURFACE + 5):
+		_dot(middle, y, "b86f50")
+	for line: Array in [[9, 11, 9], [10, 13, 8], [38, 10, 9], [37, 12, 9], [38, 14, 8]]:
+		for i in line[2]:
+			if i % 4 != 3:
+				_dot(line[0] + i, line[1], "c4a46c")
+	_stamp(10, 4, [".kkk.", "fyyyf", "fywyf", "fyyyf", ".fff."],
+			{"k": "181425", "f": "b86f50", "y": "fee761", "w": "ffffff"})
+	_stamp(47, 8, ["ddddd", "dhddd", "ddddd"], {"d": "262b44", "h": "5a6988"})
+	_stamp(48, 2, ["..ww", "..ww", ".ww.", "ww..", "k..."], {"w": "ffffff", "k": "181425"})
+	for page: Array in [[20, 3], [42, 1], [55, 6]]:
+		_stamp(page[0], page[1], ["ee", "ee"], {"e": "ead4aa"})
+
+
+## Wisps of Mist curling under and around the islet, translucent and not outlined.
+func _mist() -> void:
+	var tint := Color(0.78, 0.84, 0.92)
+	for wisp: Array in [[2, 24, 16, 1.0], [46, 23, 16, -1.0], [20, 29, 24, 1.0], [8, 18, 8, -1.0]]:
+		for i in wisp[2]:
+			var curl: float = sin(i * 0.5) * 1.5 * wisp[3]
+			for thick in 2:
+				var x: int = wisp[0] + i
+				var y: int = wisp[1] + int(round(curl)) + thick
+				if x >= 0 and y >= 0 and x < SIZE.x and y < SIZE.y and _image.get_pixel(x, y).a == 0.0:
+					_image.set_pixel(x, y, Color(tint, 0.75 - 0.25 * thick))
 
 
 func _cloud() -> void:
