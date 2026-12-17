@@ -44,6 +44,24 @@ func height() -> int:
 	return _values["height"]
 
 
+## Picks given each game day.
+func picks_per_day() -> int:
+	return _values["picks_per_day"]
+
+
+## Picks held at most.
+func pick_cap() -> int:
+	return _values["pick_cap"]
+
+
+## The deepest row opened in `entry` (1 for the top row), 0 while nothing is.
+func row_reached(entry: Dictionary) -> int:
+	var row := 0
+	for cell: int in entry["opened"]:
+		row = maxi(row, cell / width() + 1)
+	return row
+
+
 ## Cells to open before the chest can be.
 func chest_seal() -> int:
 	return _values["chest_seal"]

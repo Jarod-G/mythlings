@@ -178,6 +178,8 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/leaderboard/player_popup` | The public profile a leaderboard row opens (`PlayerPopup`, a `game_popup`). |
 | `scenes/profile` | `profile_screen`: the Storyteller profile sheet (identity card with the title chip and its title sheet, stat tiles, team; gear to Réglages), from the name or the avatar on Home; `name_popup`: the player name, from the profile and offered once after the first campaign win. |
 | `scenes/events/events_screen` | The Événements tab (E17-1): tabs Jour / Semaine / Mois with their counts and reset line, one `EventCard` per event of `events.csv`, sorted by `EventBoard`. A new event is a row and its screen. |
+| `scenes/mine/mine_screen` | The mine (E17-4), opened from its Semaine card: picks and chips on top, 7x12 grid of `MineCell`s, tools armed then tapped on a cell, debris, loot floating up, page banner, chest reveal. Rules and rewards are `Mine`'s. |
+| `scenes/mine/mine_cell` | `MineCell`: one cell, rock (hard darker) or hollow with its loot, amber edge when it can be dug. |
 | `scenes/boss/boss_screen` | Echo and Titan screens (one at a time), opened from the Événements tab: `boss_card` shows the boss large on its stage with chips (weakness, affix, attempts, record) or its lock; starts an attempt through `Echo` or `Titan`. |
 | `scenes/market/market_screen` | The Marché tab: the shop currencies, then one card per shop of `shops.csv` ("Bientôt" until its screen exists; the shop stories fill `screen`). |
 | `scenes/market/catch_up_screen` | The catch-up shop ("Comptoir des Écailles") opened from the Marché: a grid of pack tiles; a tap opens the target sheet, the confirmation and the reward pop (`shop_popup`), the buy is `Shop.buy`. |

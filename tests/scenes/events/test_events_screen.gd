@@ -50,11 +50,11 @@ func test_three_tabs_with_the_count_of_what_waits() -> void:
 	await _open()
 	assert_eq(_hub.get_tab(), "daily")
 	assert_eq(_hub.get_tab_button("daily").text, "Jour 1")
-	assert_eq(_hub.get_tab_button("weekly").text, "Semaine 1")
+	assert_eq(_hub.get_tab_button("weekly").text, "Semaine 2")
 	assert_eq(_hub.get_tab_button("monthly").text, "Mois")
 	assert_eq(_hub.get_shown_ids(), ["echo", "well"])
 	_hub.get_tab_button("weekly").pressed.emit()
-	assert_eq(_hub.get_shown_ids(), ["titan", "balanced_titan"])
+	assert_eq(_hub.get_shown_ids(), ["titan", "mine", "balanced_titan"])
 	_hub.get_tab_button("monthly").pressed.emit()
 	assert_eq(_hub.get_shown_ids(), ["arena", "limited", "seasonal_well"])
 	assert_eq(EventBoard.PERIODS.filter(func(period: String) -> bool:

@@ -18,17 +18,19 @@ var _echo: Echo
 var _titan: Titan
 var _well: Well
 var _campaign: Campaign
+var _mine: Mine
 
 
 ## `table` is the DataLoader "events" table. Invalid rows go to `loader.errors`. The other rules
 ## are only needed by `states`.
 func _init(loader: DataLoader, table: Dictionary, unlocks: UnlockRules, echo: Echo = null,
-		titan: Titan = null, well: Well = null, campaign: Campaign = null) -> void:
+		titan: Titan = null, well: Well = null, campaign: Campaign = null, mine: Mine = null) -> void:
 	_unlocks = unlocks
 	_echo = echo
 	_titan = titan
 	_well = well
 	_campaign = campaign
+	_mine = mine
 	for id: String in table:
 		var row: Dictionary = table[id]
 		if not row["reset"] in RESETS:
@@ -46,7 +48,7 @@ static func load_from(loader: DataLoader, data_dir: String = DataLoader.DATA_DIR
 	return EventBoard.new(loader, loader.load_table("events", data_dir),
 			UnlockRules.load_from(loader, data_dir), Echo.load_from(loader, data_dir),
 			Titan.load_from(loader, data_dir), Well.load_from(loader, data_dir),
-			Campaign.load_from(loader, data_dir))
+			Campaign.load_from(loader, data_dir), Mine.load_from(loader, data_dir))
 
 
 ## Every event at the Unix time `now`, by `order`: {id, screen, unlock, period, art, locked, open
@@ -69,7 +71,8 @@ func entries(rank: int, chapters_done: int, now: int) -> Array[Dictionary]:
 
 ## `entries` for `state` with what the cards show, sorted by status (STATUSES), then `order`:
 ## {status, alert (an attempt waits), attempts_left, attempts_max (0 without attempts), progress,
-## total (0 without progress), boss_id, element, affix ("" without)}.
+## total (0 without progress), boss_id, element, affix ("" without), picks, picks_max, row, rows
+## (the mine, 0 elsewhere)}.
 func states(state: PlayerState, now: int) -> Array[Dictionary]:
 	var rank := state.get_storyteller_rank()
 	var day := GameDay.of(now)
@@ -77,7 +80,8 @@ func states(state: PlayerState, now: int) -> Array[Dictionary]:
 	var by_status := {}
 	for entry in entries(rank, _campaign.chapters_done(state), now):
 		entry.merge({"status": "soon", "alert": false, "attempts_left": 0, "attempts_max": 0,
-				"progress": 0, "total": 0, "boss_id": "", "element": "", "affix": ""})
+				"progress": 0, "total": 0, "boss_id": "", "element": "", "affix": "", "picks": 0,
+				"picks_max": 0, "row": 0, "rows": 0})
 		_fill(entry, state, day)
 		if entry["locked"]:
 			entry["status"] = "locked"
@@ -138,6 +142,16 @@ func _fill(entry: Dictionary, state: PlayerState, day: String) -> void:
 			entry["alert"] = entry["attempts_left"] > 0
 			# Attempts come back each day of the week.
 			entry["status"] = "playable" if entry["alert"] else "waiting"
+		"mine":
+			if _mine == null:
+				return
+			var mine := _mine.view(state, day)
+			entry["picks"] = mine["picks"]
+			entry["picks_max"] = _mine.picks_per_day()
+			entry["row"] = _mine.row_reached(mine)
+			entry["rows"] = _mine.height()
+			entry["alert"] = mine["picks"] > 0 and not mine["chest_taken"]
+			entry["status"] = "done" if mine["chest_taken"] else ("playable" if entry["alert"] else "waiting")
 
 
 ## The Guardian of the first floor from `number` that has one, else of the last one.
