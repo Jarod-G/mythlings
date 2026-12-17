@@ -100,6 +100,7 @@ event.arena.teaser,Affrontez les équipes des autres Conteurs.
 event.balanced_titan.name,Titan équilibré
 event.balanced_titan.teaser,"Le même Titan, à force égale."
 event.echo.name,Écho du jour
+event.fishing.name,Pêche dans la Brume
 event.garden.name,Jardin de Brume
 event.limited.name,Événements éphémères
 event.limited.teaser,Des défis à durée limitée.
@@ -108,6 +109,15 @@ event.seasonal_well.name,Puits saisonnier
 event.seasonal_well.teaser,Un Puits qui change à chaque saison.
 event.titan.name,Titan de la semaine
 event.well.name,Puits de l'Oubli
+fishing.drifting_sail.name,Voile à la dérive
+fishing.mist_eel.name,Anguille de brume
+fishing.page_ferry.name,Page du passeur
+fishing.page_heron.name,Page du héron
+fishing.page_lantern.name,Page de la lanterne
+fishing.page_well.name,Page du puits
+fishing.pale_scale.name,Écaille pâle
+fishing.reed_scrap.name,Bout de roseau
+fishing.sunken_purse.name,Bourse engloutie
 garden.mist_lily.name,Lys de Brume
 garden.silk_reed.name,Roseau à étoffe
 garden.sun_bulb.name,Bulbe doré
@@ -433,6 +443,7 @@ monster.hollow_slime.name,Gelée Creuse
 monster.cinder_titan.name,Titan de Cendres
 notes.big_boss,"Titan et Écho · un boss géant, avec son entrée, son aura et sa grande barre de vie."
 notes.boss_retry,"Titan et Écho · relancez un essai depuis le résultat, et changez votre équipe avant."
+notes.fishing_screen,"Pêche dans la Brume · lancez votre ligne dans les Événements, relâchez dans la zone et remontez des trésors."
 notes.garden_screen,Jardin de Brume · plantez des graines dans les Événements et récoltez-les quelques heures plus tard.
 notes.mine_screen,"Galeries oubliées · creusez la mine de la semaine depuis les Événements, avec pioches, dynamite, foreuse et lanterne."
 notes.snow_trim,"Accueil · la bordure de neige en haut de l'écran a disparu."
@@ -735,6 +746,8 @@ ui.dailies.claim_all,Tout récupérer
 ui.dailies.claimed_all,Récupéré : {scales} %d · {awakening_shards} %d · {cloth} %d · {xp} %d
 ui.dailies.progress,%d / %d
 ui.dailies.xp,{xp} %d
+ui.events.fishing_casts,%d / %d lancers
+ui.events.fishing_done,Lancers terminés
 ui.events.floor,Étage %d / %d
 ui.events.garden_empty,Rien de planté
 ui.events.garden_growing,Récolte dans %s
@@ -758,6 +771,17 @@ ui.expeditions.xp,+%d XP par monstre (%d au banc)
 ui.expeditions.cloth,{cloth} +%d
 ui.expeditions.collect,Récupérer
 ui.expeditions.team_note,Les monstres hors de l'équipe partent en expédition.
+ui.fishing.casts,Lancers %d / %d
+ui.fishing.hold,"Maintenez, puis relâchez dans la zone"
+ui.fishing.holding,Relâchez !
+ui.fishing.miss,Rien n'a mordu…
+ui.fishing.no_casts,Plus de lancers. Revenez demain.
+ui.fishing.page,Une page du Livre du Conteur !
+ui.fishing.refused,Impossible de lancer.
+ui.fishing.tier_common,Une prise.
+ui.fishing.tier_good,Belle prise !
+ui.fishing.tier_perfect,Parfait !
+ui.fishing.title,La Pêche
 ui.garden.cancel,Annuler
 ui.garden.empty,Planter
 ui.garden.growing,Ça pousse encore : prêt dans %s.

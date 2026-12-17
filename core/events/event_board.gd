@@ -20,13 +20,14 @@ var _well: Well
 var _campaign: Campaign
 var _mine: Mine
 var _garden: Garden
+var _fishing: Fishing
 
 
 ## `table` is the DataLoader "events" table. Invalid rows go to `loader.errors`. The other rules
 ## are only needed by `states`.
 func _init(loader: DataLoader, table: Dictionary, unlocks: UnlockRules, echo: Echo = null,
 		titan: Titan = null, well: Well = null, campaign: Campaign = null, mine: Mine = null,
-		garden: Garden = null) -> void:
+		garden: Garden = null, fishing: Fishing = null) -> void:
 	_unlocks = unlocks
 	_echo = echo
 	_titan = titan
@@ -34,6 +35,7 @@ func _init(loader: DataLoader, table: Dictionary, unlocks: UnlockRules, echo: Ec
 	_campaign = campaign
 	_mine = mine
 	_garden = garden
+	_fishing = fishing
 	for id: String in table:
 		var row: Dictionary = table[id]
 		if not row["reset"] in RESETS:
@@ -52,7 +54,7 @@ static func load_from(loader: DataLoader, data_dir: String = DataLoader.DATA_DIR
 			UnlockRules.load_from(loader, data_dir), Echo.load_from(loader, data_dir),
 			Titan.load_from(loader, data_dir), Well.load_from(loader, data_dir),
 			Campaign.load_from(loader, data_dir), Mine.load_from(loader, data_dir),
-			Garden.load_from(loader, data_dir))
+			Garden.load_from(loader, data_dir), Fishing.load_from(loader, data_dir))
 
 
 ## Every event at the Unix time `now`, by `order`: {id, screen, unlock, period, art, locked, open
@@ -148,6 +150,14 @@ func _fill(entry: Dictionary, state: PlayerState, day: String, now: int) -> void
 			entry["alert"] = entry["attempts_left"] > 0
 			# Attempts come back each day of the week.
 			entry["status"] = "playable" if entry["alert"] else "waiting"
+		"fishing":
+			if _fishing == null:
+				return
+			var casts := _fishing.view(state, day)
+			entry["attempts_left"] = casts["casts_left"]
+			entry["attempts_max"] = _fishing.casts_per_day()
+			entry["alert"] = casts["casts_left"] > 0
+			entry["status"] = "playable" if entry["alert"] else "done"
 		"garden":
 			if _garden == null:
 				return
