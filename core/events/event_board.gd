@@ -19,18 +19,21 @@ var _titan: Titan
 var _well: Well
 var _campaign: Campaign
 var _mine: Mine
+var _garden: Garden
 
 
 ## `table` is the DataLoader "events" table. Invalid rows go to `loader.errors`. The other rules
 ## are only needed by `states`.
 func _init(loader: DataLoader, table: Dictionary, unlocks: UnlockRules, echo: Echo = null,
-		titan: Titan = null, well: Well = null, campaign: Campaign = null, mine: Mine = null) -> void:
+		titan: Titan = null, well: Well = null, campaign: Campaign = null, mine: Mine = null,
+		garden: Garden = null) -> void:
 	_unlocks = unlocks
 	_echo = echo
 	_titan = titan
 	_well = well
 	_campaign = campaign
 	_mine = mine
+	_garden = garden
 	for id: String in table:
 		var row: Dictionary = table[id]
 		if not row["reset"] in RESETS:
@@ -48,7 +51,8 @@ static func load_from(loader: DataLoader, data_dir: String = DataLoader.DATA_DIR
 	return EventBoard.new(loader, loader.load_table("events", data_dir),
 			UnlockRules.load_from(loader, data_dir), Echo.load_from(loader, data_dir),
 			Titan.load_from(loader, data_dir), Well.load_from(loader, data_dir),
-			Campaign.load_from(loader, data_dir), Mine.load_from(loader, data_dir))
+			Campaign.load_from(loader, data_dir), Mine.load_from(loader, data_dir),
+			Garden.load_from(loader, data_dir))
 
 
 ## Every event at the Unix time `now`, by `order`: {id, screen, unlock, period, art, locked, open
@@ -72,7 +76,8 @@ func entries(rank: int, chapters_done: int, now: int) -> Array[Dictionary]:
 ## `entries` for `state` with what the cards show, sorted by status (STATUSES), then `order`:
 ## {status, alert (an attempt waits), attempts_left, attempts_max (0 without attempts), progress,
 ## total (0 without progress), boss_id, element, affix ("" without), picks, picks_max, row, rows
-## (the mine, 0 elsewhere)}.
+## (the mine, 0 elsewhere), plots_ready, plots_growing, plots_empty (open ones), ready_in (seconds to
+## the next harvest, 0 when none grows) (the garden)}.
 func states(state: PlayerState, now: int) -> Array[Dictionary]:
 	var rank := state.get_storyteller_rank()
 	var day := GameDay.of(now)
@@ -81,8 +86,9 @@ func states(state: PlayerState, now: int) -> Array[Dictionary]:
 	for entry in entries(rank, _campaign.chapters_done(state), now):
 		entry.merge({"status": "soon", "alert": false, "attempts_left": 0, "attempts_max": 0,
 				"progress": 0, "total": 0, "boss_id": "", "element": "", "affix": "", "picks": 0,
-				"picks_max": 0, "row": 0, "rows": 0})
-		_fill(entry, state, day)
+				"picks_max": 0, "row": 0, "rows": 0, "plots_ready": 0, "plots_growing": 0,
+				"plots_empty": 0, "ready_in": 0})
+		_fill(entry, state, day, now)
 		if entry["locked"]:
 			entry["status"] = "locked"
 			entry["alert"] = false
@@ -116,7 +122,7 @@ func period_reset_in(period: String, now: int) -> int:
 
 
 ## What the built screens say about an open or locked event; a locked one still shows its boss.
-func _fill(entry: Dictionary, state: PlayerState, day: String) -> void:
+func _fill(entry: Dictionary, state: PlayerState, day: String, now: int) -> void:
 	match entry["screen"]:
 		"well":
 			var number := _well.next_floor(state)
@@ -142,6 +148,21 @@ func _fill(entry: Dictionary, state: PlayerState, day: String) -> void:
 			entry["alert"] = entry["attempts_left"] > 0
 			# Attempts come back each day of the week.
 			entry["status"] = "playable" if entry["alert"] else "waiting"
+		"garden":
+			if _garden == null:
+				return
+			for plot in _garden.view(state, now):
+				if not plot["unlocked"]:
+					continue
+				if plot["seed"] == "":
+					entry["plots_empty"] += 1
+				elif plot["ready"]:
+					entry["plots_ready"] += 1
+				else:
+					entry["plots_growing"] += 1
+					entry["ready_in"] = plot["ready_in"] if entry["ready_in"] == 0 							else mini(entry["ready_in"], plot["ready_in"])
+			entry["alert"] = entry["plots_ready"] > 0
+			entry["status"] = "playable" if entry["alert"] or entry["plots_empty"] > 0 else "waiting"
 		"mine":
 			if _mine == null:
 				return

@@ -4,7 +4,7 @@ extends Control
 ## and one `EventCard` per event of `events.csv`, sorted by EventBoard: playable, waiting, done,
 ## then not built and locked. A tap asks to open the event's screen. Display only.
 
-## The player wants the screen `screen` of an event ("well", "echo", "titan" or "mine").
+## The player wants the screen `screen` of an event ("well", "echo", "titan", "mine" or "garden").
 signal screen_requested(screen: String)
 
 const TAB_HEIGHT := 48
@@ -131,6 +131,14 @@ func reset_text(period: String, seconds: int) -> String:
 	return tr("ui.events.reset_monthly_one" if left == 1 else "ui.events.reset_monthly") % left
 
 
+## "1 h 20", "12 min": the time left, minutes rounded up.
+func time_text(seconds: int) -> String:
+	var minutes := ceili(seconds / 60.0)
+	if minutes >= 60:
+		return tr("ui.garden.time_hm") % [minutes / 60, minutes % 60]
+	return tr("ui.garden.time_m") % maxi(minutes, 1)
+
+
 func get_tab() -> String:
 	return _tab
 
@@ -183,6 +191,13 @@ func _info(entry: Dictionary, rank: int, chapters: int) -> Dictionary:
 					func(element: String) -> String: return tr("element.%s.name" % element))
 			info["line"] = "%s · %s" % [tr("ui.boss.attempts") % [entry["attempts_left"],
 					entry["attempts_max"]], tr("ui.events.weak") % ", ".join(PackedStringArray(weak))]
+		"garden":
+			if entry["plots_ready"] > 0:
+				info["subject"] = tr("ui.events.garden_ready")
+			elif entry["plots_growing"] > 0:
+				info["subject"] = tr("ui.events.garden_growing") % time_text(entry["ready_in"])
+			else:
+				info["subject"] = tr("ui.events.garden_empty")
 		"mine":
 			info["subject"] = tr("ui.events.mine_picks") % [entry["picks"], entry["picks_max"]]
 			info["line"] = tr("ui.events.mine_done") if entry["status"] == "done" 					else tr("ui.events.mine_row") % [entry["row"], entry["rows"]]
