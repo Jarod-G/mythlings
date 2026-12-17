@@ -8,10 +8,12 @@ extends Control
 signal jumped
 
 const ISLET := "res://assets/sprites/ui/islets/%s.png"
-const SIZE := Vector2(144, 104)
+## Tall enough for the tallest sprite (90 px at 2x above its feet), bob and breath included (#648),
+## and no taller: the level button under it must stay above the fold.
+const SIZE := Vector2(144, 130)
 ## The islet at twice its 64×32 pixels, and where its surface row ends up.
-const ISLET_RECT := Rect2(8, 40, 128, 64)
-const FEET := 66.0
+const ISLET_RECT := Rect2(8, 71, 128, 64)
+const FEET := 97.0
 const FLOAT_PIXELS := 2.0
 const FLOAT_SECONDS := 3.2
 ## Time before the monster answers another tap.

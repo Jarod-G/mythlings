@@ -55,13 +55,6 @@ func test_the_marks_clear_once_nothing_can_be_upgraded() -> void:
 	assert_false(_main.get_nav_bar().has_badge("grimoire"))
 
 
-func test_the_card_follows_the_rule_of_the_team_screen() -> void:
-	_main.show_home()
-	_main.show_tab("team")
-	assert_true(_main.get_team_screen().has_upgrade_badge("ember_fox"))
-
-
-## E10-62: the "!" goes down the chain to the button that does the action, and clears with it.
 func test_the_bang_follows_the_chain_down_to_the_awaken_button() -> void:
 	_grimoire.get_cell("ember_fox").pressed.emit()
 	await wait_process_frames(3)
@@ -113,3 +106,24 @@ func test_looking_at_a_monster_not_owned_marks_nothing_seen() -> void:
 	await wait_process_frames(3)
 	_grimoire.close_sheet()
 	assert_false(_main._seen_monsters.has("tide_sprite"), "not owned: not marked seen")
+
+
+## #652: the × goes through the same path as the back gesture.
+func test_closing_with_the_cross_clears_the_new_mark() -> void:
+	assert_true(_state.awaken(MonsterCatalog.load_from(DataLoader.new()).get_def("ember_fox"),
+			_upgrades, NOW).is_empty())
+	var seen: PackedStringArray = _main._seen_monsters
+	seen.remove_at(seen.find("granite_ram"))
+	_main._seen_monsters = seen
+	_grimoire.show_state(_state)
+	_main._refresh_badges()
+	assert_true(_grimoire.has_upgrade_badge("granite_ram"))
+	assert_true(_main.get_nav_bar().has_badge("grimoire"))
+	_grimoire.get_cell("granite_ram").pressed.emit()
+	await wait_process_frames(2)
+	watch_signals(_grimoire)
+	_grimoire.get_sheet().get_close_button().pressed.emit()
+	assert_false(_grimoire.is_sheet_open())
+	assert_signal_emit_count(_grimoire, "sheet_closed", 1)
+	assert_false(_grimoire.has_upgrade_badge("granite_ram"))
+	assert_false(_main.get_nav_bar().has_badge("grimoire"))

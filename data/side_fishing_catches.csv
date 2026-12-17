@@ -1,0 +1,10 @@
+id,tier,currency,amount,page
+reed_scrap,common,cloth,1,
+drifting_sail,common,cloth,2,
+sunken_purse,good,gold,100,
+page_ferry,good,gold,50,fish_01
+page_heron,good,gold,50,fish_02
+page_lantern,good,gold,50,fish_03
+page_well,good,gold,50,fish_04
+pale_scale,perfect,awakening_shards,1,
+mist_eel,perfect,mist_thread,1,

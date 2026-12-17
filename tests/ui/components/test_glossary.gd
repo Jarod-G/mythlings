@@ -57,12 +57,6 @@ func test_the_screens_show_their_terms() -> void:
 	var state := PlayerState.new_game(0)
 	StarterTeam.load_from(DataLoader.new()).grant(state, 0)
 	var catalog := MonsterCatalog.load_from(DataLoader.new())
-	var team: TeamScreen = load("res://scenes/team/team_screen.tscn").instantiate()
-	_frame.add_child(team)
-	team.setup(DataLoader.new())
-	team.show_state(state)
-	for term: String in ["flame", "guardian", "hidden_links"]:
-		assert_has(team.get_glossary().get_terms(), term)
 	var sheet: MonsterSheet = load("res://scenes/grimoire/monster_sheet.tscn").instantiate()
 	_frame.add_child(sheet)
 	sheet.setup(DataLoader.new())

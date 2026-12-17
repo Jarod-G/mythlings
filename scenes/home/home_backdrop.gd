@@ -128,7 +128,8 @@ func set_team(monster_ids: PackedStringArray) -> void:
 			# The body's origin is the monster's feet.
 			var factor := MonsterDisplay.scale_of(id)
 			sprite.scale = Vector2.ONE * factor
-			sprite.position = Vector2(0, -MonsterSprites.FRAME_SIZE / 2.0 * factor)
+			sprite.position = Vector2(0,
+					-(MonsterSprites.FRAME_SIZE / 2.0 - MonsterSprites.FEET_GAP) * factor)
 			body.add_child(sprite)
 		add_child(body)
 		_bodies.append(body)

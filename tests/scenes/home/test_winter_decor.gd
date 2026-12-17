@@ -36,6 +36,13 @@ func test_christmas_dresses_the_scene_and_the_team_and_comes_off() -> void:
 	assert_true(nodes.all(func(node: Variant) -> bool: return not is_instance_valid(node)))
 
 
+func test_no_trim_lies_along_the_top_edge() -> void:
+	_home.set_season("christmas")
+	assert_eq(_home.get_winter().nodes().size(), 4)
+	for child in _home.get_children():
+		assert_false(child is WinterTrim, "no trim on the screen itself")
+
+
 func test_a_new_team_gets_its_hats() -> void:
 	_home.set_season("christmas")
 	_home.show_team(PackedStringArray(["ember_fox", "tide_sprite", "granite_ram"]))

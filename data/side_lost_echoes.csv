@@ -1,0 +1,11 @@
+id,enemies,enemy_level,gold,cloth,mist_thread,awakening_shards
+floor_01,moss_toad:0:1;ember_fox:0:0,5,100,0,0,0
+floor_02,granite_ram:0:1;tide_sprite:1:1;storm_hare:0:0,10,100,0,0,0
+floor_03,pond_kappa:0:1;ember_fox:0:2;kodama_sprout:1:0,15,0,1,0,0
+floor_04,scarab_ward:0:1;sun_cobra:0:0;huginn_raven:1:1;moss_toad:1:2,20,200,0,0,0
+floor_05,stone_komainu:0:1;tupilaq:0:0;yuki_onna:1:1;stribog_gust:1:2,25,0,2,0,0
+floor_06,granite_ram:0:1;draugr_warrior:0:0;jorogumo_weaver:1:1;karasu_tengu:1:2,30,300,0,0,0
+floor_07,stone_troll:0:1;amarok_wolf:0:2;lantern_wisp:1:0;abyss_scylla:1:1;reef_hippocamp:0:0,35,0,2,0,0
+floor_08,tornit_giant:0:1;lerna_hydra:0:0;aurora_spirit:1:1;sleipnir_steed:0:2;dvergr_smith:1:0,40,400,0,0,0
+floor_09,fafnir_wyrm:0:1;surtr_ember:0:0;kyubi_kitsune:1:2;bennu_phoenix:1:1;stone_komainu:0:2,50,0,3,0,0
+floor_10,tornit_giant:0:1;jormungandr_coil:0:0;zmey_gorynych:0:2;likho_one_eye:1:1;bennu_phoenix:1:0,60,500,0,1,1

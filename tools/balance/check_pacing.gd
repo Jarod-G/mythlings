@@ -1,5 +1,5 @@
 extends SceneTree
-## CI check of the pacing targets (E13-6, `docs/DECISIONS.md` "Pacing targets"):
+## CI check of the pacing targets (E13-6, `docs/decisions/pacing-targets.md`):
 ##   godot --headless -s res://tools/balance/check_pacing.gd -- [--out=build/balance/pacing.csv]
 ## Runs the economy simulator, prints and writes one CSV row per play profile, and exits 1 when a
 ## profile reaches its power target outside its day range (or never), or on a data error.

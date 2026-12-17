@@ -172,3 +172,9 @@ func test_fuse_all_fuses_every_full_stack() -> void:
 	_give("scholar_hat", "common", 0, 9)
 	assert_eq(_rules.fuse_all(_state, NOW), 4)
 	assert_eq(_state.get_gear_count("scholar_hat", "epic", 0), 1)
+
+
+func test_milestones_and_collection_rewards_are_readable() -> void:
+	assert_eq(_rules.milestone_levels(), [5, 10])
+	assert_eq(_rules.collection_reward("legendary")["look"], "gilded")
+	assert_eq(_rules.collection_reward("nothing"), {})

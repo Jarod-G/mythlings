@@ -10,9 +10,10 @@ Every PR with a player-visible change adds:
 
 ## Writing rules (players read this)
 - **Vouvoiement** (the game says "vous": `test_vocabulary.gd` fails on tu/ton/ta/tes/toi), plain words, no jargon (no "C3", "auto-fill", "sweep", class names). Game vocabulary: "ligne" not "rangée" (see `test_vocabulary.gd`).
-- Say what the player can now do or see, and where. One idea per note, ~25 words max.
+- Format `Feature name · sentence.` (the letter shows the name in bold; ` · ` separates it).
+- One short sentence, 120 characters at most in all: feature name first, then what the player gains.
 - A fix says what was wrong in player terms ("Le coffre ne cache plus le bouton Jouer.").
-- Good: "Nouvelle région : la Forêt aux Mille Lanternes, avec six yōkai à capturer." / "Touchez votre nom sur l'Accueil pour changer d'avatar."
+- Good: "Forêt des Mille Lanternes · six nouveaux yōkai à capturer." / "Profil · touchez votre nom sur l'Accueil pour changer d'avatar."
 - Bad: "Region 3 data and 6 monsters added (E11-2)."
 
 No note for core-only, test, docs or CI work. A reviewer asks for it (non-blocking) when missing.

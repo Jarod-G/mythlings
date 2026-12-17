@@ -25,6 +25,8 @@ const SHADOW := Color(0, 0, 0, 0.22)
 const STATUS_SIZE := 16.0
 ## The monster dissolves, then the whole unit is gone.
 const KO_SECONDS := 0.6
+## The picture of an Echo or Titan boss against the usual one.
+const BOSS_SCALE := 3
 
 var placeholder: MonsterPlaceholder
 var uid := ""
@@ -87,6 +89,19 @@ func refresh(unit: Dictionary, animate: bool, speed: float = 1.0) -> void:
 	if _alive and not unit["alive"]:
 		_alive = false
 		_play_ko(animate, speed)
+
+
+## Draws the unit as a boss (#679): a picture BOSS_SCALE times bigger, and no HP bar of its own
+## (the boss bar shows it).
+func make_boss() -> void:
+	placeholder.display_scale = BOSS_SCALE
+	placeholder.get_node("HpBar").hide()
+	placeholder.get_node("EnergyBar").size_flags_horizontal = SIZE_SHRINK_CENTER
+	queue_redraw()
+
+
+func is_boss() -> bool:
+	return placeholder.display_scale > 1
 
 
 ## Brief white flash and shake when the unit takes a hit, after `delay` seconds (at x1). Not
@@ -185,12 +200,13 @@ func get_status_icons() -> Array:
 
 ## The plate behind the bars and the monster's shadow, drawn under the children.
 func _draw() -> void:
-	var feet := placeholder.position + Vector2(placeholder.size.x / 2.0, 44.0)
+	var big := placeholder.display_scale
+	var feet := placeholder.position + Vector2(placeholder.size.x / 2.0, 44.0 * big)
 	draw_set_transform(feet, 0.0, Vector2(1.0, 0.3))
-	draw_circle(Vector2.ZERO, 26.0, SHADOW)
-	draw_circle(Vector2.ZERO, 19.0, SHADOW)
+	draw_circle(Vector2.ZERO, 26.0 * big, SHADOW)
+	draw_circle(Vector2.ZERO, 19.0 * big, SHADOW)
 	draw_set_transform(Vector2.ZERO)
-	var hp: Control = placeholder.get_node("HpBar")
+	var hp: Control = placeholder.get_node("EnergyBar" if is_boss() else "HpBar")
 	var top := placeholder.position.y + hp.position.y
 	var bottom := _shield_bar.position.y + _shield_bar.size.y
 	draw_style_box(_plate, Rect2((size.x - BAR_WIDTH) / 2.0, top, BAR_WIDTH, bottom - top)

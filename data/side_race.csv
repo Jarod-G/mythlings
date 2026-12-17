@@ -1,0 +1,6 @@
+id,value,description
+bet_cap,200,Highest gold bet of the day.
+rivals,5,Rival runners of the day.
+odds_first,300,Payout of a first place (per cent of the bet).
+odds_second,150,Payout of a second place.
+odds_third,100,Payout of a third place.

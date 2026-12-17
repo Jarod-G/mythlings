@@ -1,0 +1,10 @@
+# Événements and Marché
+
+| Decision | Source |
+| --- | --- |
+| Tabs: Équipe, Grimoire, Aventure, Événements, Marché, all always open (replaces the Puits and Boss tabs and every tab padlock of #219 / #317); the bar has no locked state left. | Human, #395 |
+| Back from the Well, the Echo or the Titan returns to Événements, and the Well has a header back button (the hub of #395 is replaced by the event cards of #396). | #395 |
+| The Événements badge shows while the Echo or the Titan has an attempt left; the Well counts no tries, so it never adds one. Marché has none until a shop has stock. | #395 |
+| Event tabs (E17-1): Jour holds the Echo and the Well (it never renews, so no other tab fits), Semaine the Titan and the Balanced Titan, Mois the Arena, limited events and seasonal Well. Cards sort playable, waiting, done, not built, locked, then by `order`. The Titan without attempts waits (more come each day); the Echo is done. The Well never shows "!". The first tab with something waiting opens first. | #653 |
+| Marché cards (`shops.csv`, one row = one card): catch-up shop (Écailles), unique relics (Éclats de Brume) and a seasonal teaser; the header shows the two shop currencies. A shop opens its `screen` once #391 / #392 fill it, until then the card is disabled and says "Bientôt". | #397 |
+| Événements and Marché each have a "?" opening a Book chapter of the same name (`events`, `market`); the tutorials still start on the Well, Echo and Titan screens, reached through Événements; Android back from those screens returns to Événements (#395). | #398 |

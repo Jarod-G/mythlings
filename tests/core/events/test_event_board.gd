@@ -21,10 +21,14 @@ func _entry(id: String, rank := 10, chapters := 1) -> Dictionary:
 	return {}
 
 
-func test_the_data_lists_the_events_in_order() -> void:
+func test_the_data_lists_the_events_by_tab_and_order() -> void:
 	assert_eq(_loader.errors, PackedStringArray())
-	var ids: Array = _board.entries(1, 0, NOW).map(func(e: Dictionary) -> String: return e["id"])
-	assert_eq(ids, ["well", "echo", "titan", "balanced_titan", "seasonal_well", "limited"])
+	var expected := {"daily": ["echo", "well"], "weekly": ["titan", "balanced_titan"],
+			"monthly": ["arena", "limited", "seasonal_well"]}
+	for period: String in expected:
+		var ids: Array = _board.entries(1, 0, NOW).filter(func(e: Dictionary) -> bool:
+				return e["period"] == period).map(func(e: Dictionary) -> String: return e["id"])
+		assert_eq(ids, expected[period], period)
 
 
 func test_a_built_unlocked_event_is_open() -> void:
@@ -57,9 +61,68 @@ func test_countdowns_follow_the_reset_of_the_event() -> void:
 
 
 func test_a_bad_row_is_reported_and_left_out() -> void:
+	var row := {"screen": "", "unlock": "", "reset": "", "period": "daily", "order": 1, "art": "lock"}
 	var board := EventBoard.new(_loader, {
-		"a": {"id": "a", "screen": "", "mode": "", "reset": "yearly"},
-		"b": {"id": "b", "screen": "", "mode": "nope", "reset": ""},
+		"a": row.merged({"id": "a", "reset": "yearly"}, true),
+		"b": row.merged({"id": "b", "unlock": "nope"}, true),
+		"c": row.merged({"id": "c", "period": "hourly"}, true),
 	}, UnlockRules.load_from(_loader))
 	assert_eq(board.entries(1, 0, NOW), [])
-	assert_eq(_loader.errors.size(), 2, "%s" % [_loader.errors])
+	assert_eq(_loader.errors.size(), 3, "%s" % [_loader.errors])
+
+
+## A player of `rank` with the chapter 1 done when `chapters`.
+func _state(rank := 10, chapters := 1) -> PlayerState:
+	var data := PlayerState.new_game(NOW).to_dict()
+	data["storyteller"]["rank"] = rank
+	if chapters > 0:
+		data["campaign"]["stars"]["dunes_20"] = 1
+	return PlayerState.from_dict(data)
+
+
+func _by_id(states: Array) -> Dictionary:
+	var result := {}
+	for entry: Dictionary in states:
+		result[entry["id"]] = entry
+	return result
+
+
+func test_states_tell_what_waits_in_each_tab() -> void:
+	var states := _board.states(_state(), NOW)
+	var by_id := _by_id(states)
+	assert_eq([by_id["echo"]["status"], by_id["echo"]["alert"]], ["playable", true])
+	assert_eq([by_id["echo"]["attempts_left"], by_id["echo"]["attempts_max"]], [3, 3])
+	assert_eq([by_id["well"]["status"], by_id["well"]["alert"]], ["playable", false])
+	assert_eq([by_id["well"]["progress"], by_id["well"]["total"] > 0], [0, true])
+	assert_eq(by_id["arena"]["status"], "soon")
+	assert_eq([EventBoard.alerts(states, "daily"), EventBoard.alerts(states, "weekly"),
+			EventBoard.alerts(states, "monthly")], [1, 1, 0])
+
+
+func test_a_done_event_goes_below_the_ones_to_play() -> void:
+	var state := _state()
+	var day := GameDay.of(NOW)
+	for i in 3:
+		state.record_echo_attempt(day, 10, "flame", 1, NOW, 0)
+	var states := _board.states(state, NOW)
+	assert_eq(_by_id(states)["echo"]["status"], "done")
+	var daily: Array = states.filter(func(e: Dictionary) -> bool: return e["period"] == "daily") \
+			.map(func(e: Dictionary) -> String: return e["id"])
+	assert_eq(daily, ["well", "echo"])
+	assert_eq(EventBoard.alerts(states, "daily"), 0)
+
+
+func test_locked_events_come_last_without_alert() -> void:
+	var states := _board.states(_state(1, 0), NOW)
+	var by_id := _by_id(states)
+	for id: String in ["echo", "titan", "well"]:
+		assert_eq([by_id[id]["status"], by_id[id]["alert"]], ["locked", false], id)
+	assert_eq(states[-1]["status"], "locked")
+	assert_ne(by_id["echo"]["boss_id"], "", "its silhouette still shows")
+
+
+func test_each_tab_has_its_reset() -> void:
+	assert_eq(_board.period_reset_in("daily", NOW), 15 * HOUR)
+	assert_eq(_board.period_reset_in("weekly", NOW), 5 * 24 * HOUR + 15 * HOUR)
+	# From Tuesday 1 December to 1 January.
+	assert_eq(_board.period_reset_in("monthly", NOW), 30 * 24 * HOUR + 15 * HOUR)

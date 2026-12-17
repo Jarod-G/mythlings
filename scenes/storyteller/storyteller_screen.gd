@@ -6,6 +6,8 @@ extends Control
 
 ## "Équipe": the team screen, until E16-11 moves it.
 signal team_requested
+## The Atelier sends the player to farm `currency`.
+signal source_requested(currency: String)
 
 const SHEET_HEIGHT := 320.0
 ## Stats that have an icon; the others say their name in their chip.
@@ -37,14 +39,19 @@ var _stage := StorytellerIslet.new()
 var _chips := HFlowContainer.new()
 var _no_bonus := Label.new()
 var _bonus_text := ""
+var _loader: DataLoader
 var _sheet := ColorRect.new()
 var _sheet_title := Label.new()
 var _sheet_list := VBoxContainer.new()
 var _team_button := Button.new()
 var _appearance_button := Button.new()
+var _atelier_button := Button.new()
+var _atelier_alert: Badge
+var _atelier: AtelierScreen
 
 
 func setup(loader: DataLoader) -> void:
+	_loader = loader
 	_rules = StorytellerGear.load_from(loader)
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	var background := ColorRect.new()
@@ -65,26 +72,25 @@ func setup(loader: DataLoader) -> void:
 	var actions := HBoxContainer.new()
 	actions.add_theme_constant_override(&"separation", 8)
 	column.add_child(actions)
-	for pair: Array in [[_appearance_button, "ui.conteur.appearance"], [_team_button, "ui.conteur.team"]]:
+	for pair: Array in [[_appearance_button, "ui.conteur.appearance"], [_atelier_button, "ui.atelier.title"],
+			[_team_button, "ui.conteur.team"]]:
 		var button: Button = pair[0]
 		button.text = tr(pair[1])
 		button.custom_minimum_size = Vector2(0, 48)
 		button.size_flags_horizontal = SIZE_EXPAND_FILL
 		actions.add_child(button)
-	# Room for the primary "Atelier" button (#596), so that the row does not move when it comes.
-	var atelier := Control.new()
-	atelier.name = "AtelierSlot"
-	atelier.custom_minimum_size = Vector2(0, 48)
-	atelier.size_flags_horizontal = SIZE_EXPAND_FILL
-	actions.add_child(atelier)
 	_team_button.pressed.connect(func() -> void: team_requested.emit())
 	_appearance_button.pressed.connect(open_appearance)
+	_atelier_button.pressed.connect(open_atelier)
+	_atelier_alert = Badge.attach_alert(_atelier_button)
 	_build_sheet()
 
 
 func show_state(state: PlayerState) -> void:
 	_state = state
 	_sheet.hide()
+	if _atelier:
+		_atelier.hide()
 	_refresh()
 
 
@@ -114,6 +120,25 @@ func get_team_button() -> Button:
 
 func get_appearance_button() -> Button:
 	return _appearance_button
+
+
+func get_atelier_button() -> Button:
+	return _atelier_button
+
+
+func get_atelier() -> AtelierScreen:
+	return _atelier
+
+
+func open_atelier() -> void:
+	if _atelier == null:
+		_atelier = AtelierScreen.new()
+		add_child(_atelier)
+		_atelier.setup(_loader)
+		_atelier.clock = clock
+		_atelier.closed.connect(_refresh)
+		_atelier.source_requested.connect(source_requested.emit)
+	_atelier.open(_state)
 
 
 func get_bonus_text() -> String:
@@ -182,6 +207,7 @@ func _unequip(slot: String) -> void:
 
 
 func _refresh() -> void:
+	_atelier_alert.visible = AtelierScreen.has_fusion(_state, _rules)
 	var equipped := _state.get_equipped()
 	for slot: String in _tiles:
 		_tiles[slot].show_item(equipped.get(slot))
@@ -203,7 +229,7 @@ func _refresh() -> void:
 	var stats := _rules.item_stats_of(bonus)
 	var texts := PackedStringArray()
 	for stat: String in stats:
-		texts.append(_stat_text(stat, stats[stat]))
+		texts.append(stat_text(stat, stats[stat]))
 		_chips.add_child(_chip(stat, stats[stat]))
 	_bonus_text = tr("ui.conteur.team_bonus") % ", ".join(texts)
 
@@ -269,12 +295,12 @@ func _build_bonus_block() -> Control:
 
 
 ## "ATQ +4 %": shares come in per mille, the flat effects as points.
-func _stat_text(stat: String, value: int) -> String:
-	return "%s %s" % [tr("gear.stat.%s" % stat), _value_text(value, stat)]
+static func stat_text(stat: String, value: int) -> String:
+	return "%s %s" % [TranslationServer.translate("gear.stat.%s" % stat), _value_text(value, stat)]
 
 
 ## "+2,6 %": French decimal comma.
-func _value_text(value: int, stat: String) -> String:
+static func _value_text(value: int, stat: String) -> String:
 	var number := str(value) if stat in StorytellerGear.FLAT_EFFECTS \
 			else "%s %%" % String.num(value / 10.0, 1).trim_suffix(".0").replace(".", ",")
 	return "%s%s" % ["+" if value >= 0 else "", number]
@@ -299,7 +325,7 @@ func _item_row(item: Dictionary, key: String, worn: bool, worn_stats: Dictionary
 	words.add_child(heading)
 	var stats := _rules.item_stats(key)
 	for stat: String in stats:
-		var stat_line := _note(_stat_text(stat, stats[stat]))
+		var stat_line := _note(stat_text(stat, stats[stat]))
 		stat_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		words.add_child(stat_line)
 	if not worn:
@@ -307,7 +333,7 @@ func _item_row(item: Dictionary, key: String, worn: bool, worn_stats: Dictionary
 			var delta: int = stats.get(stat, 0) - worn_stats.get(stat, 0)
 			if delta == 0:
 				continue
-			var delta_line := _note(tr("ui.conteur.delta") % _stat_text(stat, delta))
+			var delta_line := _note(tr("ui.conteur.delta") % stat_text(stat, delta))
 			delta_line.name = "Delta_" + stat
 			delta_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 			delta_line.add_theme_color_override(&"font_color",

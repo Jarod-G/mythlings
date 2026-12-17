@@ -9,6 +9,8 @@ extends Control
 signal play_requested
 ## The player tapped the open daily quests button.
 signal quests_requested
+## "Équipe": the main team, edited in the placement screen (E16-11).
+signal team_requested
 ## The player asked for the Storyteller's Book.
 signal book_requested
 ## The Book opened on one chapter.
@@ -38,7 +40,7 @@ const EARN_PLACES := {"gold": "campaign", "scales": "quests", "mist_shards": "ev
 const BAND_COLOR := Color(0, 0, 0, 0.45)
 const TOP_BAND := 112.0
 const BOTTOM_BAND := 104.0
-const ROUND_SIZE := Vector2(56, 56)
+const ROUND_SIZE := Vector2(52, 52)
 ## Width of a side menu entry: a round button over its name.
 const MENU_WIDTH := 72.0
 const MENU_MARGIN := 8.0
@@ -55,6 +57,7 @@ var _rank := Label.new()
 var _xp := ProgressBar.new()
 var _chips := {}  # currency -> CurrencyChip
 var _quests_button := Button.new()
+var _team_button := Button.new()
 var _letter_button := Button.new()
 var _letter_badge := Badge.new()
 var _quests_badge := Badge.new()
@@ -69,6 +72,7 @@ var _rules: UnlockRules
 var _profile_button := Button.new()
 var _name_tap := Button.new()
 var _motion_toggle := CheckButton.new()
+var _veille_toggle := CheckButton.new()
 var _skip_tutorial := Button.new()
 var _display_box := VBoxContainer.new()
 var _speed_row := FightSpeedRow.new()
@@ -178,6 +182,10 @@ func get_letter_button() -> Button:
 	return _letter_button
 
 
+func get_team_button() -> Button:
+	return _team_button
+
+
 func get_quests_button() -> Button:
 	return _quests_button
 
@@ -270,6 +278,10 @@ func show_player_name(pseudo: String) -> void:
 
 func show_avatar(index: int) -> void:
 	Avatars.show_on(_profile_button, index)
+
+
+func get_veille_toggle() -> CheckButton:
+	return _veille_toggle
 
 
 func get_motion_toggle() -> CheckButton:
@@ -403,6 +415,12 @@ func _build_menu() -> void:
 	_settings_button.tooltip_text = tr("ui.home.settings")
 	_settings_button.icon = UiIcons.texture("menu_settings", 24)
 	_menu_entry(menu, _quests_button, _quests_name)
+	_team_button.tooltip_text = tr("ui.home.team")
+	_team_button.icon = UiIcons.texture("nav_team", 24)
+	_team_button.pressed.connect(func() -> void: team_requested.emit())
+	var team_name := Label.new()
+	team_name.text = tr("ui.home.team")
+	_menu_entry(menu, _team_button, team_name)
 	_book_button.tooltip_text = tr("ui.book.title")
 	_book_button.icon = UiIcons.texture("nav_grimoire", 24)
 	_book_button.pressed.connect(func() -> void: book_requested.emit())
@@ -461,8 +479,8 @@ func _side_menu(right: bool) -> VBoxContainer:
 	menu.set_anchors_preset(PRESET_TOP_RIGHT if right else PRESET_TOP_LEFT)
 	menu.offset_left = -MENU_WIDTH - MENU_MARGIN if right else MENU_MARGIN
 	menu.offset_right = menu.offset_left + MENU_WIDTH
-	menu.offset_top = TOP_BAND + 16.0
-	menu.add_theme_constant_override("separation", 8)
+	menu.offset_top = TOP_BAND + 6.0
+	menu.add_theme_constant_override("separation", 2)
 	menu.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(menu)
 	return menu
@@ -542,6 +560,12 @@ func _build_motion_toggle() -> void:
 		if _winter:
 			_winter.set_still(on))
 	_display_box.add_child(_motion_toggle)
+	_veille_toggle.text = tr("ui.settings.veille")
+	_veille_toggle.custom_minimum_size = Vector2(0, 48)
+	_veille_toggle.button_pressed = VeilleScreen.is_automatic()
+	AudioToggles.neutral(_veille_toggle)
+	_veille_toggle.toggled.connect(VeilleScreen.set_automatic)
+	_display_box.add_child(_veille_toggle)
 	_display_box.add_child(_speed_row)
 	_skip_tutorial.text = tr("ui.settings.skip_tutorial")
 	_skip_tutorial.custom_minimum_size = Vector2(0, 48)

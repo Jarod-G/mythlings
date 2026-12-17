@@ -19,6 +19,9 @@ const FONT_SIZE := {Style.ATTACK: UiThemeBuilder.FONT_SIZE_SMALL, Style.ULTIMATE
 		Style.HEAL: 16, Style.SHIELD: 16}
 const PUNCHED: Array[Style] = [Style.ULTIMATE, Style.HARD_HIT]
 const OUTLINE := 4
+## The numbers over a boss.
+const BIG_SCALE := 1.5
+const BIG_SPREAD := 2.2
 
 var _alive := {}  # Label -> unit uid
 
@@ -27,14 +30,15 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-## Pops `text` over the point `at` (global) of unit `uid`, after `delay` seconds.
+## Pops `text` over the point `at` (global) of unit `uid`, after `delay` seconds; `big` over a boss.
 func pop(uid: String, text: String, at: Vector2, style: Style, speed: float,
-		delay: float = 0.0) -> Label:
+		delay: float = 0.0, big: bool = false) -> Label:
 	var label := Label.new()
 	label.text = text
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_font_size_override("font_size", FONT_SIZE[style])
+	var font_size := roundi(FONT_SIZE[style] * (BIG_SCALE if big else 1.0))
+	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", _color(style))
 	# Dark text gets a light edge, light text a dark one.
 	label.add_theme_color_override("font_outline_color",
@@ -43,10 +47,10 @@ func pop(uid: String, text: String, at: Vector2, style: Style, speed: float,
 	add_child(label)
 	# Measured from the font: the label's own minimum size is not up to date yet.
 	var font := label.get_theme_font("font")
-	var text_size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE[style])
+	var text_size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
 	label.size = Vector2(maxf(WIDTH, text_size.x + 2.0 * OUTLINE), text_size.y)
 	label.pivot_offset = label.size / 2.0
-	var start := at - global_position - label.size / 2.0 + SPREAD[_count(uid) % SPREAD.size()]
+	var start := at - global_position - label.size / 2.0 + SPREAD[_count(uid) % SPREAD.size()] * (BIG_SPREAD if big else 1.0)
 	# Never cut by the side of the screen.
 	start.x = clampf(start.x, 0.0, maxf(size.x - label.size.x, 0.0))
 	label.position = start

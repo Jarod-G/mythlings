@@ -27,10 +27,14 @@ const PICKER_LIST_HEIGHT := 330
 const TIRED_TINT := Color(1, 1, 1, 0.4)
 
 var board := PlacementBoard.new()
+## True when the screen only saves the main team (E16-11): no fight follows.
+var save_mode := false
 
 var _backdrop := FightBackdrop.new()
 ## Power and active synergies of the team on the grid, as chips at the top.
 var _chips := HFlowContainer.new()
+## Which saved team is shown, for the modes that keep their own (#651).
+var _team_title := Label.new()
 var _insight: TeamInsight
 
 var _elements := {}
@@ -48,6 +52,9 @@ var _remove_button := Button.new()
 var _picker := ColorRect.new()
 var _picker_list := VBoxContainer.new()
 var _picker_cell := Vector2i(-1, -1)
+## The element chips of the "+" sheet; "" is every element.
+var _picker_filter: FilterChips
+var _picker_column: VBoxContainer
 
 @onready var _front_row: HBoxContainer = %FrontRow
 @onready var _back_row: HBoxContainer = %BackRow
@@ -73,6 +80,12 @@ func _ready() -> void:
 	_chips.add_theme_constant_override(&"v_separation", 4)
 	$Margin/Layout.add_child(_chips)
 	$Margin/Layout.move_child(_chips, 0)
+	_team_title.theme_type_variation = &"SmallLabel"
+	_team_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_team_title.add_theme_color_override(&"font_color", UiPalette.GOLD)
+	_team_title.hide()
+	$Margin/Layout.add_child(_team_title)
+	$Margin/Layout.move_child(_team_title, 0)
 	for row_box: HBoxContainer in [_front_row, _back_row]:
 		row_box.add_theme_constant_override("separation", GAP)
 	for row in CombatLogValidator.ROWS:
@@ -105,11 +118,22 @@ func setup(roster: Array[Dictionary], elements: Dictionary = {},
 	_stats = stats
 	_selected = -1
 	_picker.hide()
+	_build_filter()
 	var tired := range(everyone.size()).any(board.is_blocked)
 	%Notice.visible = tired
 	%Notice.text = tr("ui.placement.exhausted") if tired else ""
 	_fit()
 	_refresh()
+
+
+## The line above the chips, "" for none.
+func set_team_title(text: String) -> void:
+	_team_title.text = text
+	_team_title.visible = text != ""
+
+
+func get_team_title() -> String:
+	return _team_title.text
 
 
 ## The ground behind the stage: the place of the fight (a `FightBackdrop` place; the Echo takes its
@@ -224,11 +248,22 @@ func drop(slot: PlacementSlot, index: int) -> void:
 ## Opens the sheet of the monsters that can fill cell `row` / `col`.
 func open_picker(row: int, col: int) -> void:
 	_picker_cell = Vector2i(row, col)
+	_fill_picker()
+	_picker.show()
+
+
+func get_picker_filter() -> FilterChips:
+	return _picker_filter
+
+
+func _fill_picker() -> void:
 	for child in _picker_list.get_children():
 		_picker_list.remove_child(child)
 		child.queue_free()
+	var shown := _picker_filter.get_selected()
 	for index in _picker_order():
-		_picker_list.add_child(_picker_row(index))
+		if shown == "" or _element_of(index) == shown:
+			_picker_list.add_child(_picker_row(index))
 	if _picker_list.get_child_count() == 0:
 		var none := Label.new()
 		none.text = tr("ui.placement.pick_none")
@@ -236,23 +271,54 @@ func open_picker(row: int, col: int) -> void:
 		none.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		none.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_picker_list.add_child(none)
-	_picker.show()
 
 
-## The monsters of the "+" sheet: those off the grid, highest level first, then by name; the
-## exhausted ones too, greyed.
+## The monsters of the "+" sheet: those off the grid, by element, then highest level first, then
+## by name; the exhausted ones too, greyed.
 func _picker_order() -> Array[int]:
 	var result: Array[int] = []
 	for i in board.roster.size():
 		if not board.is_placed(i):
 			result.append(i)
 	result.sort_custom(func(a: int, b: int) -> bool:
+		var element_a := MonsterDef.ELEMENTS.find(_element_of(a))
+		var element_b := MonsterDef.ELEMENTS.find(_element_of(b))
+		if element_a != element_b:
+			return element_a < element_b
 		var level_a: int = board.roster[a].get("level", 1)
 		var level_b: int = board.roster[b].get("level", 1)
 		if level_a != level_b:
 			return level_a > level_b
 		return _name_of(a).naturalnocasecmp_to(_name_of(b)) < 0)
 	return result
+
+
+func _element_of(index: int) -> String:
+	return _elements.get(board.roster[index].get("monster_id", ""), "")
+
+
+## "Tous" and the elements of the roster, in the fixed order.
+func _build_filter() -> void:
+	if _picker_filter:
+		_picker_filter.free()
+	_picker_filter = FilterChips.new()
+	_picker_filter.add_icon_chip("", _all_icon(), tr("ui.team.filter_all"), UiPalette.GOLD)
+	var owned := range(board.roster.size()).map(_element_of)
+	for element: String in MonsterDef.ELEMENTS:
+		if element in owned:
+			_picker_filter.add_icon_chip(element, ElementBadge.icon(element),
+					tr("element.%s.name" % element), UiPalette.element(element))
+	_picker_filter.chosen.connect(func(_id: String) -> void: _fill_picker())
+	_picker_column.add_child(_picker_filter)
+	_picker_column.move_child(_picker_filter, 1)
+
+
+## Four dots: every element.
+static func _all_icon() -> Texture2D:
+	var image := Image.create_empty(16, 16, false, Image.FORMAT_RGBA8)
+	for at: Vector2i in [Vector2i(2, 2), Vector2i(9, 2), Vector2i(2, 9), Vector2i(9, 9)]:
+		image.fill_rect(Rect2i(at, Vector2i(5, 5)), UiPalette.TEXT)
+	return ImageTexture.create_from_image(image)
 
 
 func _name_of(index: int) -> String:
@@ -359,6 +425,12 @@ func auto() -> void:
 			CombatLogValidator.ROWS, CombatLogValidator.COLS)
 	board.arrange(arranged)
 	_refresh()
+
+
+## "Enregistrer" instead of "Combattre": the main team is edited outside any fight.
+func set_save_mode(on: bool) -> void:
+	save_mode = on
+	_confirm_button.text = tr("ui.placement.save" if on else "ui.placement.confirm")
 
 
 func confirm() -> void:
@@ -476,13 +548,14 @@ func _build_picker() -> void:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override(&"separation", 8)
 	card.add_child(column)
+	_picker_column = column
 	var title := Label.new()
 	title.text = tr("ui.placement.pick")
 	title.theme_type_variation = &"SectionLabel"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(0, PICKER_LIST_HEIGHT)
+	scroll.custom_minimum_size = Vector2(0, PICKER_LIST_HEIGHT - FilterChips.CHIP_SIZE.y - 8)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	column.add_child(scroll)
 	_picker_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -499,6 +572,9 @@ func _build_picker() -> void:
 
 ## The cells glow while a monster is dragged: any of them takes it.
 func _notification(what: int) -> void:
+	# The filter lasts while the screen stays open.
+	if what == NOTIFICATION_VISIBILITY_CHANGED and not visible and _picker_filter:
+		_picker_filter.select("")
 	if what == NOTIFICATION_DRAG_BEGIN or what == NOTIFICATION_DRAG_END:
 		for cell: PlacementSlot in _cells.values():
 			cell.self_modulate = GLOW if what == NOTIFICATION_DRAG_BEGIN else Color.WHITE

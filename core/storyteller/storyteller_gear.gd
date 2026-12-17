@@ -63,6 +63,17 @@ func forge_cost(level: int) -> Dictionary:
 	return _costs(_forge.get(level, {}), ["gold", "cloth"])
 
 
+## The forge levels giving a bonus on top, in order.
+func milestone_levels() -> Array:
+	return _forge.keys().filter(
+			func(level: int) -> bool: return _forge[level]["milestone_bonus"] > 0.0)
+
+
+## {cloth, mist_thread, look} of the first craft or fusion of an item of `rarity`.
+func collection_reward(rarity: String) -> Dictionary:
+	return _costs(_collection.get(rarity, {}), ["cloth", "mist_thread", "look"])
+
+
 ## {gold, cloth, mist_thread} a recycled item gives: its materials, and its forge gold back.
 func recycle_value(rarity: String, plus: int) -> Dictionary:
 	var value := _costs(_recycle.get(rarity, {}), ["cloth", "mist_thread"])

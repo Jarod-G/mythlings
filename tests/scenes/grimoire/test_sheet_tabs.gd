@@ -101,19 +101,6 @@ func test_a_swipe_goes_to_the_next_one() -> void:
 	assert_eq(_sheet.get_monster_id(), ids[1])
 
 
-func test_from_the_team_the_arrows_follow_its_cards() -> void:
-	_main.show_tab("team")
-	var team: TeamScreen = _main.get_team_screen()
-	var ids := team.get_row_ids()
-	team.open_panel(ids[0])
-	team.get_panel().get_details_button().pressed.emit()
-	assert_eq(_sheet.get_monster_id(), ids[0])
-	_sheet.get_next_button().pressed.emit()
-	assert_eq(_sheet.get_monster_id(), ids[1])
-	_back()
-	assert_true(team.visible)
-
-
 func test_an_upgrade_stays_on_its_tab() -> void:
 	_main.player.add_currency("gold", 100000, NOW)
 	_main.player.add_souls(100000, NOW)

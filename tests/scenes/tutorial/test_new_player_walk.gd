@@ -72,7 +72,7 @@ func _first_session() -> void:
 	_main.show_home()
 	_main.get_dialogue().skip()
 	await wait_process_frames(3)
-	_main.show_tab("team")
+	_main.show_team_editor()
 	await wait_process_frames(3)
 
 
@@ -114,7 +114,7 @@ func test_every_tutorial_step_shows_to_a_new_player() -> void:
 	for turn in 3:
 		_main.show_home()
 		await _read()
-		_main.show_tab("team")
+		_main.show_team_editor()
 		await _read()
 		_main.show_tab("grimoire")
 		await _read()

@@ -68,10 +68,11 @@ func test_appearance_offers_the_unlocked_looks() -> void:
 	assert_false(_screen.is_sheet_open())
 
 
-func test_the_team_screen_is_one_tap_away() -> void:
+func test_the_team_editor_is_one_tap_away() -> void:
 	_screen.get_team_button().pressed.emit()
 	await wait_process_frames(2)
-	assert_true(_main.get_team_screen().visible)
+	assert_true(_main.get_placement().visible)
+	assert_true(_main.get_placement().save_mode)
 	assert_false(_screen.visible)
 
 
@@ -101,11 +102,10 @@ func test_the_bonus_is_one_chip_per_stat_with_a_decimal_comma() -> void:
 	assert_not_null(_screen.find_child("Info", true, false), "the round info button")
 
 
-func test_the_row_keeps_room_for_the_atelier_button() -> void:
-	var slot: Control = _screen.find_child("AtelierSlot", true, false)
-	assert_not_null(slot)
-	assert_gte(slot.size.x, 48.0)
-	assert_eq(slot.size.y, 48.0)
+func test_the_row_has_the_atelier_button() -> void:
+	var button := _screen.get_atelier_button()
+	assert_gte(button.size.x, 48.0)
+	assert_eq(button.size.y, 48.0)
 
 
 func test_the_conteur_is_big_and_breathes_unless_motion_is_reduced() -> void:

@@ -14,6 +14,12 @@ signal pause_requested
 const SPEEDS: Array[int] = [1, 2, 3]
 ## The places whose single enemy gets the boss bar.
 const BOSS_PLACES: Array[String] = ["echo", "titan"]
+## An enemy cell, and what the empty ones give up beside a boss.
+const CELL_SIZE := Vector2(100, 96)
+const BOSS_CELL_TRIM := 12.0
+const BOSS_SHAKE_PIXELS := 7.0
+## The stagger of the boss is this much slower than a hit.
+const STAGGER_SPEED := 0.3
 ## A hit taking this share of the target's health shakes the screen.
 const BIG_HIT_SHARE := 0.2
 const RESULT_KEYS := {
@@ -40,6 +46,9 @@ var _clock := Label.new()
 var _pause_button := Button.new()
 var _paused := false
 var _boss_uid := ""
+var _boss_show := BossShow.new()
+## The boss entrance plays once per fight.
+var _entered := false
 ## Plays sounds, music and vibration. Set it before the node enters the tree to inject one
 ## (tests); otherwise the shared AudioDirector is used.
 var audio: AudioDirector
@@ -59,6 +68,10 @@ func _ready() -> void:
 	_backdrop.set_reduce_motion(Motion.is_reduced())
 	_enemy_grid.add_sibling(_boss_bar)
 	_boss_bar.get_parent().move_child(_boss_bar, _enemy_grid.get_index())
+	add_child(_boss_show)
+	# Over the scenery, under the units.
+	move_child(_boss_show, 2)
+	_boss_show.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_clock()
 	_build_pause()
 	add_child(_effects)
@@ -91,6 +104,7 @@ func setup(combat_log: Dictionary, elements: Dictionary = {}, allow_skip: bool =
 	_timeline = ReplayTimeline.new(combat_log)
 	_elements = elements
 	_finished_emitted = false
+	_entered = false
 	_result_label.text = ""
 	_skip_button.visible = allow_skip
 	speed = speed_store.load_speed(SPEEDS) if speed_store else SPEEDS[0]
@@ -128,6 +142,7 @@ func skip_to_result() -> void:
 		view.settle()
 	_effects.clear()
 	_popups.clear()
+	_boss_show.settle()
 	_update_clock()
 	_check_finished()
 
@@ -177,6 +192,10 @@ func get_boss_bar() -> BossBar:
 	return _boss_bar
 
 
+func get_boss_show() -> BossShow:
+	return _boss_show
+
+
 func get_clock_text() -> String:
 	return _clock.text
 
@@ -222,6 +241,8 @@ func _show_events(events: Array[Dictionary], animate: bool) -> void:
 			continue
 		if event["type"] == "phase":
 			_boss_bar.set_phase(int(event["phase"]))
+			if animate and _boss_uid != "":
+				_boss_phase()
 		for ref: Dictionary in event.get("targets", []):
 			touched[ref["uid"]] = true
 		if event["type"] == "death":
@@ -258,6 +279,8 @@ func _play_live(event: Dictionary, casting: Dictionary = {}) -> void:
 				_effects.shake(speed, delay)
 		"damage":
 			if int(event.get("amount", 0)) > 0 and target:
+				if target.uid == _boss_uid and event.get("cause", "") == "ultimate":
+					_effects.shake(speed, delay, BOSS_SHAKE_PIXELS)
 				target.flash(speed, delay, _flashes.allow(delay / speed))
 				_show_hit(event, actor, target, delay)
 				var hard: bool = event.get("cause", "") == "ultimate" \
@@ -277,6 +300,8 @@ func _play_live(event: Dictionary, casting: Dictionary = {}) -> void:
 				actor.act(event["type"] == "ultimate", speed, _flashes.allow())
 				if event["type"] == "ultimate":
 					_effects.charge(_center(actor), _element_of(actor), speed)
+					if actor.uid == _boss_uid:
+						_effects.shake(speed, UnitMotion.WIND_UP_SECONDS, BOSS_SHAKE_PIXELS)
 				elif target:
 					actor.lunge(target.get_picture().global_position
 							- actor.get_picture().global_position, speed)
@@ -304,7 +329,7 @@ func _center(view: CombatUnitView) -> Vector2:
 ## An amount over the middle of the monster.
 func _pop_over(view: CombatUnitView, text: String, style: CombatPopups.Style, delay: float) -> void:
 	var picture := view.get_picture().get_global_rect()
-	_popups.pop(view.uid, text, picture.get_center(), style, speed, delay)
+	_popups.pop(view.uid, text, picture.get_center(), style, speed, delay, view.is_boss())
 
 
 ## The name of what `actor` does, above its head: the ultimate's own name, or a plain attack.
@@ -330,6 +355,8 @@ func _spawn_view(uid: String) -> void:
 func _show_boss() -> void:
 	_boss_uid = ""
 	_boss_bar.hide()
+	_boss_show.clear()
+	_size_enemy_cells(-1)
 	if _timeline == null or not _backdrop.get_place() in BOSS_PLACES:
 		return
 	var enemies := _timeline.units.keys().filter(func(uid: String) -> bool:
@@ -349,6 +376,40 @@ func _show_boss() -> void:
 		if event["type"] == "phase":
 			_boss_bar.set_phase(int(event["phase"]))
 	_update_boss_hp()
+	_stage_boss()
+
+
+## The boss drawn big in its cell, its aura under it, and its entrance at the start of the fight.
+func _stage_boss() -> void:
+	var unit: Dictionary = _timeline.units[_boss_uid]
+	var view: CombatUnitView = _views[_boss_uid]
+	view.make_boss()
+	_size_enemy_cells(_cell_index("enemy", unit["row"], unit["col"]))
+	_boss_show.show_boss(view, view.placeholder.element_id)
+	if not _entered and _timeline.time == 0.0:
+		_entered = true
+		var speed_now := speed
+		_boss_show.enter(speed_now, func() -> void:
+			_effects.shake(speed_now, 0.0, BOSS_SHAKE_PIXELS)
+			_effects.knockout(view.get_picture().get_global_rect().get_center()
+					+ Vector2(0, view.get_picture().size.y / 2.0), "rock", speed_now))
+
+
+## Room for the boss in its cell: the other enemy cells, all empty, give way. -1 restores the grid.
+func _size_enemy_cells(boss_cell: int) -> void:
+	for i in _enemy_grid.get_child_count():
+		var cell: Control = _enemy_grid.get_child(i)
+		cell.custom_minimum_size = CELL_SIZE if boss_cell < 0 or i == boss_cell \
+				else Vector2(CELL_SIZE.x - BOSS_CELL_TRIM, 0)
+
+
+func _boss_phase() -> void:
+	_boss_show.burst(speed)
+	_effects.shake(speed, 0.0, BOSS_SHAKE_PIXELS)
+	var view: CombatUnitView = _views[_boss_uid]
+	_popups.pop(_boss_uid + "/phase", _boss_bar.get_phase_text(),
+			view.get_picture().get_global_rect().get_center(), CombatPopups.Style.ULTIMATE, speed,
+			0.0, true)
 
 
 func _update_boss_hp() -> void:
@@ -397,6 +458,9 @@ func _check_finished() -> void:
 	_skip_button.visible = false
 	_pause_button.hide()
 	var end := _timeline.end_event()
+	# The boss still standing when the time runs out staggers.
+	if _boss_uid != "" and _views.has(_boss_uid) and end.get("winner", "") == "none":
+		_views[_boss_uid].get_motion().recoil(speed * STAGGER_SPEED)
 	_result_label.text = tr(RESULT_KEYS.get(end.get("winner", ""), ""))
 	if audio:
 		audio.play_event(end)
@@ -408,6 +472,7 @@ func _clear() -> void:
 	_popups.clear()
 	_boss_uid = ""
 	_boss_bar.hide()
+	_boss_show.clear()
 	for view: CombatUnitView in _views.values():
 		view.get_parent().remove_child(view)
 		view.queue_free()

@@ -172,3 +172,62 @@ func test_a_campaign_fight_shows_its_region() -> void:
 	main.get_dialogue().skip()
 	main.get_placement().get_confirm_button().pressed.emit()
 	assert_eq(main.get_fight().get_replay().get_backdrop().get_place(), "amber_dunes")
+
+
+func test_the_boss_is_drawn_three_times_bigger_without_its_own_hp_bar() -> void:
+	_replay.set_place("titan")
+	_replay.setup(_boss_log())
+	await wait_process_frames(3)
+	var boss := _replay.get_unit_view("e1")
+	assert_true(boss.is_boss())
+	assert_eq(boss.get_picture().size, Vector2.ONE * 48 * CombatUnitView.BOSS_SCALE)
+	assert_false(boss.placeholder.get_node("HpBar").visible)
+	assert_false(_replay.get_unit_view("p0").is_boss())
+	assert_true(_replay.get_boss_show().visible)
+
+
+func test_a_boss_fight_fits_the_screen_and_popups_follow_the_boss() -> void:
+	var frame := Control.new()
+	frame.size = Vector2(360, 640)
+	add_child_autofree(frame)
+	_replay.reparent(frame)
+	_replay.set_place("echo")
+	_replay.setup(_boss_log())
+	_replay.get_boss_show().settle()
+	await wait_process_frames(3)
+	var screen := Rect2(_replay.global_position, Vector2(360, 640))
+	var picture := _replay.get_unit_view("e1").get_picture().get_global_rect()
+	assert_true(screen.encloses(picture))
+	assert_almost_eq(picture.get_center().x, screen.get_center().x, 2.0)
+	assert_true(screen.encloses(_replay.get_unit_view("p0").get_global_rect()))
+	assert_lt(picture.end.y, _replay.get_unit_view("p0").get_global_rect().position.y)
+	_replay.step(1.0)
+	var numbers := _replay.get_popups().get_popups().filter(
+			func(label: Label) -> bool: return label.text == "-400")
+	assert_eq(numbers.size(), 1)
+	assert_gt(numbers[0].get_theme_font_size("font_size"),
+			CombatPopups.FONT_SIZE[CombatPopups.Style.DAMAGE])
+	assert_true(_replay.get_boss_show().is_bursting(), "the phase changed")
+
+
+func test_reduce_motion_has_no_drop_and_no_burst() -> void:
+	var kept := Motion.path
+	Motion.path = "user://test_boss_motion.cfg"
+	Motion.set_reduced(true)
+	_replay.set_place("titan")
+	_replay.setup(_boss_log())
+	assert_eq(_replay.get_unit_view("e1").offset_transform_position, Vector2.ZERO)
+	_replay.step(1.0)
+	assert_false(_replay.get_boss_show().is_bursting())
+	assert_false(_replay.get_effects().is_shaking())
+	DirAccess.remove_absolute(Motion.path)
+	Motion.path = kept
+	Motion.load_setting()
+
+
+func test_outside_the_boss_places_the_grid_is_the_usual_one() -> void:
+	_replay.set_place("titan")
+	_replay.setup(_boss_log())
+	_replay.set_place("well")
+	assert_false(_replay.get_boss_show().visible)
+	assert_eq(_replay.get_cell("enemy", 1, 0).custom_minimum_size, CombatReplay.CELL_SIZE)

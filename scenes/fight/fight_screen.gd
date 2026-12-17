@@ -70,6 +70,7 @@ func play() -> bool:
 	_pause.hide()
 	_result.hide()
 	_replay.setup(_log, _elements, _already_won)
+	_replay.get_boss_bar().set_affix(_input.get("affix", ""))
 	return true
 
 
