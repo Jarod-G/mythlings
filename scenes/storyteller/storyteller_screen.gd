@@ -313,6 +313,9 @@ func _item_row(item: Dictionary, key: String, worn: bool, worn_stats: Dictionary
 	var line := HBoxContainer.new()
 	line.add_theme_constant_override(&"separation", 8)
 	card.add_child(line)
+	var icon := ItemIcon.from_key(_rules.slot_of(item["model"]), key)
+	icon.name = "Icon"
+	line.add_child(icon)
 	var words := VBoxContainer.new()
 	words.size_flags_horizontal = SIZE_EXPAND_FILL
 	line.add_child(words)
