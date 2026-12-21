@@ -458,6 +458,9 @@ func show_tab(tab: String) -> void:
 	if tab == "storyteller":
 		_open_storyteller()
 	elif _storyteller:
+		if _storyteller.visible:
+			# The gear or the look may have changed; only sent when it did (C4 §9).
+			_publish_profile()
 		_storyteller.hide()
 	if tab == "grimoire":
 		_open_grimoire()
