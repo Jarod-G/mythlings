@@ -178,7 +178,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/story/dialogue_panel` | Story lines over the screen, one at a time, skippable; `main` plays them around campaign levels. |
 | `scenes/book/book_screen` | The Storyteller's Book over any screen: chapter list and pages, "Histoire" (the story scenes read, `Dialogues.read_scenes`, read again in the `DialoguePanel`); opened from Home, the settings and the "?" `main` puts on its screens. |
 | `scenes/leaderboard/leaderboard_screen` | Top 100 and "my rank" per mode, from the Echo, Titan and Well screens; reads through `ScoreService`. |
-| `scenes/leaderboard/player_popup` | The public profile a leaderboard row opens (`PlayerPopup`, a `game_popup`). |
+| `scenes/leaderboard/player_popup` | The public profile a leaderboard row opens (`PlayerPopup`, a `game_popup`); shows the player's Conteur on a half-size `StorytellerIslet`, a tap lists the worn items. |
 | `scenes/profile` | `profile_screen`: the Storyteller profile sheet (identity card with the title chip and its title sheet, stat tiles, team; gear to Réglages), from the name or the avatar on Home; `name_popup`: the player name, from the profile and offered once after the first campaign win. |
 | `scenes/events/events_screen` | The Événements tab (E17-1): tabs Jour / Semaine / Mois with their counts and reset line, one `EventCard` per event of `events.csv`, sorted by `EventBoard`. A new event is a row and its screen. |
 | `scenes/mine/mine_screen` | The mine (E17-4), opened from its Semaine card: picks and chips on top, 7x12 grid of `MineCell`s, tools armed then tapped on a cell, debris, loot floating up, page banner, chest reveal. Rules and rewards are `Mine`'s. |
