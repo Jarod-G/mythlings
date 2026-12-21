@@ -64,9 +64,8 @@ func setup(loader: DataLoader) -> void:
 	add_child(column)
 	var title := Label.new()
 	title.text = tr("ui.conteur.title")
-	title.theme_type_variation = &"SectionLabel"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	column.add_child(title)
+	title.theme_type_variation = &"TitleLabel"
+	ScreenTemplate.add_header(column, title)
 	column.add_child(_build_stage())
 	column.add_child(_build_bonus_block())
 	var actions := HBoxContainer.new()

@@ -42,15 +42,14 @@ func setup(loader: DataLoader) -> void:
 	add_child(column)
 	var title := Label.new()
 	title.text = tr("ui.atelier.title")
-	title.theme_type_variation = &"SectionLabel"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	column.add_child(title)
+	title.theme_type_variation = &"TitleLabel"
 	var owned := HBoxContainer.new()
 	owned.alignment = BoxContainer.ALIGNMENT_CENTER
 	owned.add_theme_constant_override(&"separation", 8)
 	column.add_child(owned)
 	for currency: String in ["gold", "cloth", "mist_thread"]:
 		var chip := CurrencyChip.new()
+		chip.set_named(true)
 		owned.add_child(chip)
 		_chips[currency] = chip
 	column.add_child(_tabs)
@@ -65,12 +64,10 @@ func setup(loader: DataLoader) -> void:
 	_list.add_theme_constant_override(&"separation", 6)
 	scroll.add_child(_list)
 	var back := Button.new()
-	back.text = tr("ui.campaign.back")
-	back.custom_minimum_size = Vector2(0, 48)
 	back.pressed.connect(func() -> void:
 		hide()
 		closed.emit())
-	column.add_child(back)
+	ScreenTemplate.add_header(column, title, back)
 
 
 func open(state: PlayerState, tab := "craft") -> void:

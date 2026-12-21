@@ -385,6 +385,7 @@ func _build_top_bar() -> void:
 	box.add_child(chips)
 	for currency in CURRENCIES:
 		var chip := CurrencyChip.new()
+		chip.set_named(true)
 		chip.custom_minimum_size = Vector2(0, 48)
 		chip.size_flags_horizontal = SIZE_EXPAND_FILL
 		chips.add_child(chip)

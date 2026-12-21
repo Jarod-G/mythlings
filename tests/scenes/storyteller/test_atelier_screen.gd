@@ -124,7 +124,7 @@ func test_the_button_warns_of_a_possible_fusion() -> void:
 
 
 func test_it_fits_the_screen_and_closes() -> void:
-	var back: Button = _screen.get_child(1).get_child(-1)
+	var back: Button = ScreenTemplate.get_header(_screen.get_child(1)).get_child(0)
 	assert_true(Rect2(0, 0, 360, 640).encloses(back.get_global_rect()))
 	back.pressed.emit()
 	assert_false(_screen.visible)

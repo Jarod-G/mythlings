@@ -56,6 +56,7 @@ func setup(loader: DataLoader) -> void:
 	_shops = ShopList.load_from(loader)
 	for currency in _shops.currencies():
 		var chip := CurrencyChip.new()
+		chip.set_named(true)
 		chip.size_flags_horizontal = SIZE_EXPAND_FILL
 		_chip_row.add_child(chip)
 		_chips[currency] = chip
