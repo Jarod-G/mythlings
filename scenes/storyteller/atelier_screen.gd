@@ -333,6 +333,10 @@ func _reveal(action: String, item: Dictionary) -> void:
 		return
 	var popup := _open_popup(tr("ui.atelier.done.%s" % action))
 	var key := PlayerState.gear_key(item["model"], item["rarity"], item["plus"])
+	var icon := ItemIcon.from_key(_rules.slot_of(item["model"]), key)
+	icon.name = "Icon"
+	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	popup.add_content(icon)
 	var heading := _note(_item_name(item))
 	heading.name = "Item"
 	heading.theme_type_variation = &"SectionLabel"
@@ -384,9 +388,19 @@ func _card(key: String, heading: String, rarity: String) -> VBoxContainer:
 	var card := PanelContainer.new()
 	card.theme_type_variation = &"Card"
 	card.set_meta(&"key", key)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 8)
+	card.add_child(row)
+	var model := key.get_slice(":", 0)
+	if _rules.models().has(model):
+		var icon := ItemIcon.from_key(_rules.slot_of(model), key if key.contains(":") \
+				else "%s:%s:0" % [model, rarity])
+		icon.name = "Icon"
+		row.add_child(icon)
 	var column := VBoxContainer.new()
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.add_theme_constant_override(&"separation", 4)
-	card.add_child(column)
+	row.add_child(column)
 	var label := _note(heading)
 	label.name = "Name"
 	label.theme_type_variation = &""
@@ -403,12 +417,12 @@ func _add_cost(card: VBoxContainer, cost: Dictionary) -> void:
 	for currency: String in cost:
 		if cost[currency] <= 0:
 			continue
-		var line := _note("%s %s / %s" % [_currency_name(currency),
-				NumberFormat.compact(_state.get_currency(currency)),
-				NumberFormat.compact(cost[currency])])
+		var line := CostLabel.new()
+		line.centered = false
+		line.add_theme_font_size_override(&"normal_font_size", 12)
 		line.name = "Cost_" + currency
-		if _state.get_currency(currency) < cost[currency]:
-			line.add_theme_color_override(&"font_color", UiPalette.DANGER)
+		line.show_cost("{%s} %s / %s" % [currency, NumberFormat.compact(_state.get_currency(currency)),
+				NumberFormat.compact(cost[currency])], _state.get_currency(currency) < cost[currency])
 		card.add_child(line)
 
 

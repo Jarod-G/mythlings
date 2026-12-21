@@ -128,3 +128,10 @@ func test_it_fits_the_screen_and_closes() -> void:
 	assert_true(Rect2(0, 0, 360, 640).encloses(back.get_global_rect()))
 	back.pressed.emit()
 	assert_false(_screen.visible)
+
+
+func test_craft_rows_show_item_icon_and_currency_icons() -> void:
+	var row := _screen.get_row("scholar_hat")
+	assert_not_null(row.find_child("Icon", true, false) as ItemIcon, "icon next to the name")
+	var cost := row.find_child("Cost_*", true, false) as CostLabel
+	assert_not_null(cost, "cost line is a CostLabel")

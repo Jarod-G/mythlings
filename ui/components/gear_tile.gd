@@ -99,7 +99,7 @@ func show_item(key: Variant) -> void:
 	_badge.text = "+%d" % plus if worn else ""
 	_empty_mark.visible = not worn
 	var light: Color = ConteurSprite.PALETTES[rarity][2] if worn else EMPTY_COLOR
-	_glyph.texture = _glyph_texture(slot, light)
+	_glyph.texture = glyph_texture(slot, light)
 	button.tooltip_text = ""
 
 
@@ -122,7 +122,7 @@ func _pressed_box() -> StyleBoxFlat:
 
 
 ## The slot's glyph in `light`, its main colour a step darker.
-static func _glyph_texture(of: String, light: Color) -> Texture2D:
+static func glyph_texture(of: String, light: Color) -> Texture2D:
 	var cache_key := "%s:%s" % [of, light.to_html()]
 	if _glyph_cache.has(cache_key):
 		return _glyph_cache[cache_key]
