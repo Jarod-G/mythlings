@@ -21,13 +21,14 @@ var _campaign: Campaign
 var _mine: Mine
 var _garden: Garden
 var _fishing: Fishing
+var _challenge: Challenge
 
 
 ## `table` is the DataLoader "events" table. Invalid rows go to `loader.errors`. The other rules
 ## are only needed by `states`.
 func _init(loader: DataLoader, table: Dictionary, unlocks: UnlockRules, echo: Echo = null,
 		titan: Titan = null, well: Well = null, campaign: Campaign = null, mine: Mine = null,
-		garden: Garden = null, fishing: Fishing = null) -> void:
+		garden: Garden = null, fishing: Fishing = null, challenge: Challenge = null) -> void:
 	_unlocks = unlocks
 	_echo = echo
 	_titan = titan
@@ -36,6 +37,7 @@ func _init(loader: DataLoader, table: Dictionary, unlocks: UnlockRules, echo: Ec
 	_mine = mine
 	_garden = garden
 	_fishing = fishing
+	_challenge = challenge
 	for id: String in table:
 		var row: Dictionary = table[id]
 		if not row["reset"] in RESETS:
@@ -54,7 +56,8 @@ static func load_from(loader: DataLoader, data_dir: String = DataLoader.DATA_DIR
 			UnlockRules.load_from(loader, data_dir), Echo.load_from(loader, data_dir),
 			Titan.load_from(loader, data_dir), Well.load_from(loader, data_dir),
 			Campaign.load_from(loader, data_dir), Mine.load_from(loader, data_dir),
-			Garden.load_from(loader, data_dir), Fishing.load_from(loader, data_dir))
+			Garden.load_from(loader, data_dir), Fishing.load_from(loader, data_dir),
+			Challenge.load_from(loader, data_dir))
 
 
 ## Every event at the Unix time `now`, by `order`: {id, screen, unlock, period, art, locked, open
@@ -79,7 +82,7 @@ func entries(rank: int, chapters_done: int, now: int) -> Array[Dictionary]:
 ## {status, alert (an attempt waits), attempts_left, attempts_max (0 without attempts), progress,
 ## total (0 without progress), boss_id, element, affix ("" without), picks, picks_max, row, rows
 ## (the mine, 0 elsewhere), plots_ready, plots_growing, plots_empty (open ones), ready_in (seconds to
-## the next harvest, 0 when none grows) (the garden)}.
+## the next harvest, 0 when none grows) (the garden), best_turns (the challenge, 0 until won)}.
 func states(state: PlayerState, now: int) -> Array[Dictionary]:
 	var rank := state.get_storyteller_rank()
 	var day := GameDay.of(now)
@@ -89,7 +92,7 @@ func states(state: PlayerState, now: int) -> Array[Dictionary]:
 		entry.merge({"status": "soon", "alert": false, "attempts_left": 0, "attempts_max": 0,
 				"progress": 0, "total": 0, "boss_id": "", "element": "", "affix": "", "picks": 0,
 				"picks_max": 0, "row": 0, "rows": 0, "plots_ready": 0, "plots_growing": 0,
-				"plots_empty": 0, "ready_in": 0})
+				"plots_empty": 0, "ready_in": 0, "best_turns": 0})
 		_fill(entry, state, day, now)
 		if entry["locked"]:
 			entry["status"] = "locked"
@@ -126,6 +129,13 @@ func period_reset_in(period: String, now: int) -> int:
 ## What the built screens say about an open or locked event; a locked one still shows its boss.
 func _fill(entry: Dictionary, state: PlayerState, day: String, now: int) -> void:
 	match entry["screen"]:
+		"challenge":
+			if _challenge == null:
+				return
+			var today := _challenge.view(state, day)
+			entry["best_turns"] = today["best_turns"]
+			entry["alert"] = not today["done"]
+			entry["status"] = "done" if today["done"] else "playable"
 		"well":
 			var number := _well.next_floor(state)
 			entry["total"] = _well.floor_count()

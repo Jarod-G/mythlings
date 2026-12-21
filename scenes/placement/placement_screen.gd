@@ -590,7 +590,8 @@ func _refresh_chips() -> void:
 	for i in board.roster.size():
 		if board.is_placed(i):
 			var id: String = board.roster[i].get("monster_id", "")
-			units.append({"monster_id": id})
+			var cell := board.cell_of(i)
+			units.append({"monster_id": id, "row": cell.x, "col": cell.y})
 			power += int(_powers.get(id, 0))
 	if units.is_empty():
 		return

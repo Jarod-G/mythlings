@@ -48,6 +48,7 @@ const SLIDE_PIXELS := 48.0
 const SCORE_FLUSH_SECONDS := 30.0
 ## `_target` while a Well floor is placed or fought.
 const WELL_TARGET := "well"
+const CHALLENGE_TARGET := "challenge"
 const LEADERBOARD_SCENE := preload("res://scenes/leaderboard/leaderboard_screen.tscn")
 const NAME_SCENE := preload("res://scenes/profile/name_popup.tscn")
 const PROFILE_SCENE := preload("res://scenes/profile/profile_screen.tscn")
@@ -159,6 +160,7 @@ var _well: WellScreen
 var _mine: MineScreen
 var _garden: GardenScreen
 var _fishing: FishingScreen
+var _challenge: ChallengeScreen
 var _boss: BossScreen
 var _events: EventsScreen
 var _market: MarketScreen
@@ -401,7 +403,8 @@ func show_home() -> void:
 func show_tab(tab: String) -> void:
 	var changed := tab != _page
 	_page = tab
-	var nav_tab := "events" if tab in [WELL_TARGET, "mine", "garden", "fishing", BossScreen.ECHO, BossScreen.TITAN] else tab
+	var nav_tab := "events" if tab in [WELL_TARGET, "mine", "garden", "fishing", CHALLENGE_TARGET,
+			BossScreen.ECHO, BossScreen.TITAN] else tab
 	if tab in ["catch_up", "unique_relics"]:
 		nav_tab = "shop"
 	_close_fight()
@@ -455,6 +458,10 @@ func show_tab(tab: String) -> void:
 		_open_fishing()
 	elif _fishing:
 		_fishing.hide()
+	if tab == CHALLENGE_TARGET:
+		_open_challenge()
+	elif _challenge:
+		_challenge.hide()
 	if tab == "storyteller":
 		_open_storyteller()
 	elif _storyteller:
@@ -468,6 +475,7 @@ func show_tab(tab: String) -> void:
 	_refresh_badges()
 	if changed and not Motion.is_reduced():
 		_fade_in({"home": _home, "storyteller": _storyteller, "grimoire": _grimoire, "well": _well, "mine": _mine, "garden": _garden, "fishing": _fishing,
+				CHALLENGE_TARGET: _challenge,
 				"events": _events, "shop": _market, "catch_up": _catch_up, "unique_relics": _unique_shop, "echo": _boss,
 				"titan": _boss}[tab])
 	if tab == "home":
@@ -793,7 +801,8 @@ func go_back() -> void:
 	elif _unique_shop and _unique_shop.visible:
 		show_tab("shop")
 	elif (_boss and _boss.visible) or (_well and _well.visible) or (_mine and _mine.visible) \
-			or (_garden and _garden.visible) or (_fishing and _fishing.visible):
+			or (_garden and _garden.visible) or (_fishing and _fishing.visible) \
+			or (_challenge and _challenge.visible):
 		show_tab("events")
 	elif (_dailies and _dailies.visible) or (_storyteller and _storyteller.visible) \
 			or (_grimoire and _grimoire.visible) or (_events and _events.visible) \
@@ -1666,7 +1675,7 @@ func _help_chapter() -> String:
 	if _well and _well.visible:
 		return "well"
 	if (_mine and _mine.visible) or (_garden and _garden.visible) \
-			or (_fishing and _fishing.visible):
+			or (_fishing and _fishing.visible) or (_challenge and _challenge.visible):
 		return "events"
 	if _boss and _boss.visible:
 		return _boss.get_boss_shown()
@@ -1813,6 +1822,55 @@ func _open_fishing() -> void:
 		_audio.attach_buttons(_fishing)
 	_fishing.show()
 	_fishing.show_state(player)
+
+
+func get_challenge() -> ChallengeScreen:
+	return _challenge
+
+
+func _open_challenge() -> void:
+	if _challenge == null:
+		_challenge = ChallengeScreen.new()
+		add_child(_challenge)
+		move_child(_challenge, _soon.get_index())
+		_challenge.offset_bottom = _soon.offset_bottom
+		_challenge.clock = clock
+		_challenge.setup(DataLoader.new())
+		_challenge.back_requested.connect(show_tab.bind("events"))
+		_challenge.place_requested.connect(show_challenge_placement)
+		_audio.attach_buttons(_challenge)
+	_challenge.show()
+	_challenge.show_state(player)
+
+
+## Placement of the imposed team of today's challenge (E17-6), on the board as it was when `keep`.
+func show_challenge_placement(keep := false) -> void:
+	_saving_team = false
+	keep = keep and _placement != null and _target == CHALLENGE_TARGET
+	_target = CHALLENGE_TARGET
+	var rules := Challenge.load_from(DataLoader.new())
+	var day := GameDay.of(clock.call())
+	var roster: Array[Dictionary] = []
+	roster.assign(rules.default_placement(day))
+	for unit in roster:
+		unit["level"] = rules.of_day(day)["level"]
+	_open_placement(roster, keep)
+
+
+## Fights the challenge with `team`; a win pays through the core, retries are free.
+func _fight_challenge(team: Array[Dictionary]) -> void:
+	var before := PlayerState.from_dict(player.to_dict())
+	var rules := Challenge.load_from(DataLoader.new())
+	var result := {}
+	_save_together(func() -> void: result.merge(rules.fight(player, team, clock.call())))
+	if not result["errors"].is_empty():
+		push_warning("challenge: %s" % "; ".join(result["errors"]))
+		show_tab(CHALLENGE_TARGET)
+		return
+	_show_fight(result["input"])
+	_show_rewards(before, result)
+	_fight.get_result_screen().set_goal(tr("ui.challenge.result") % [result["turns"],
+			rules.of_day(result["day"])["target_turns"]] if result["won"] else tr("ui.challenge.failed"))
 
 
 func get_garden() -> GardenScreen:
@@ -2006,7 +2064,7 @@ func _set_placement_place() -> void:
 	if _is_boss_target():
 		var week := Echo.load_from(DataLoader.new()).of_day(GameDay.of(clock.call())) if _target == BossScreen.ECHO else {}
 		_placement.set_place(_target, week.get("element", ""))
-	elif _target == WELL_TARGET:
+	elif _target in [WELL_TARGET, CHALLENGE_TARGET]:
 		_placement.set_place(WELL_TARGET)
 	elif not _campaign.level(_target).is_empty():
 		_placement.set_place(_campaign.level(_target)["region"])
@@ -2034,7 +2092,8 @@ func _open_placement(roster: Array[Dictionary], keep: bool,
 		var others: Array[Dictionary] = []
 		var powers := {}
 		var stats := {}
-		for id in player.get_monster_ids():
+		# The challenge's team is imposed: none of the player's monsters.
+		for id in PackedStringArray() if _target == CHALLENGE_TARGET else player.get_monster_ids():
 			powers[id] = _insight.power(player, id)
 			var combat := _insight.stats(player, id)
 			stats[id] = {"hp": combat.hp, "atk": combat.atk, "def": combat.def, "spd": combat.spd}
@@ -2045,6 +2104,8 @@ func _open_placement(roster: Array[Dictionary], keep: bool,
 	_placement.set_save_mode(_saving_team)
 	_placement.set_team_title(tr("ui.placement.team_%s" % _target)
 			if _is_boss_target() and not _saving_team else "")
+	if _target == CHALLENGE_TARGET:
+		_placement.set_team_title(tr("ui.challenge.locked"))
 	_audio.attach_buttons(_placement)
 	_hide_tabs()
 	if _boss:
@@ -2063,6 +2124,9 @@ func _on_team_confirmed(team: Array[Dictionary]) -> void:
 		return
 	if _target == "":
 		start_fight(team)
+		return
+	if _target == CHALLENGE_TARGET:
+		_fight_challenge(team)
 		return
 	var before := PlayerState.from_dict(player.to_dict())
 	if _target == WELL_TARGET:
@@ -2140,7 +2204,7 @@ func _show_fight(input: Dictionary) -> void:
 ## The scenery of the fight: the region of the level, the Well, or the Echo or Titan tinted by the
 ## element of its boss.
 func _set_fight_place(input: Dictionary, elements: Dictionary) -> void:
-	if _target == "":
+	if _target in ["", CHALLENGE_TARGET]:
 		return
 	if _is_boss_target():
 		_fight.set_place(_target, elements.get(input["teams"]["enemy"][0]["monster_id"], ""))
@@ -2203,6 +2267,9 @@ func _leave_result() -> void:
 	if _is_boss_target():
 		show_tab("events")
 		return
+	if _target == CHALLENGE_TARGET:
+		show_tab(CHALLENGE_TARGET)
+		return
 	if _target == WELL_TARGET and _floor_cleared:
 		show_tab("well")
 		return
@@ -2232,6 +2299,8 @@ func _play_next() -> void:
 func _edit_team() -> void:
 	if _target == "":
 		show_placement()
+	elif _target == CHALLENGE_TARGET:
+		show_challenge_placement(true)
 	elif _is_boss_target():
 		show_tab(_target)
 	elif _target != WELL_TARGET:
@@ -2249,7 +2318,7 @@ func _leave_placement() -> void:
 		show_tab(_team_origin)
 	elif _target == WELL_TARGET:
 		show_tab("well")
-	elif _is_boss_target():
+	elif _is_boss_target() or _target == CHALLENGE_TARGET:
 		show_tab(_target)
 	elif _target != "":
 		_leave_level_placement()
@@ -2290,6 +2359,8 @@ func _hide_tabs() -> void:
 		_garden.hide()
 	if _fishing:
 		_fishing.hide()
+	if _challenge:
+		_challenge.hide()
 	if _dailies:
 		_dailies.hide()
 	_home.hide()
