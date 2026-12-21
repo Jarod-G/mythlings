@@ -210,6 +210,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | Path | Role |
 | --- | --- |
 | `tools/sprites/palette_quantizer.gd` | `PaletteQuantizer`: sprite strips to Endesga 32; `run_quantize.gd` is its command (`README.md`). |
+| `tools/art/build_item_icons.gd` | Builds the approved gear art from `tools/art/item_icons_32.json`: `assets/sprites/storyteller/icons/<model>.png` (32x32) and the worn layers `<slot>_<model>.png` (48x48, placed by `BOX`). Re-runnable. |
 | `tools/icons/build_icons.gd` | Draws the interface icons into `assets/sprites/ui/icons/`. |
 | `tools/icons/build_islets.gd` | Draws the six element islets into `assets/sprites/ui/islets/`. |
 | `tools/icons/build_app_icon.gd` | Draws the app icon into `assets/icon/` (Android adaptive, themed and legacy layers, 512 store icon, also the project icon). |
