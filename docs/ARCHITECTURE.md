@@ -152,7 +152,9 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/main` | Root screen: opens the save, offers expedition gains, navigation bar tabs, then home → campaign map → placement → fight → result, Android back / Esc. |
 | `scenes/expeditions/expedition_popup` | "Welcome back" panel: the expedition gains and the collect button. |
 | `scenes/grimoire/grimoire_screen` | Grimoire tab: every monster in a grid (silhouettes if not owned, the "!" of upgradable monsters from `TeamInsight`); `monster_sheet` is one monster: header (arrows, recap) and the tabs stats (with the upgrades), skills, story. |
-| `scenes/storyteller/storyteller_screen` | Conteur tab (E16-9): the Storyteller, the 5 gear slots, team bonus, item sheet with comparison, looks, "Équipe". |
+| `scenes/storyteller/storyteller_screen` | Conteur tab (E16-9, polish): `StorytellerIslet` stage with the 5 `GearTile`s, team bonus as stat chips, item sheet with comparison, looks, "Équipe", "Atelier". |
+| `ui/components/storyteller_islet` | `StorytellerIslet`: the Conteur at x4 on his islet of books (`assets/sprites/ui/islets/islet_storyteller.png`, `tools/icons/build_islets.gd`), floating, Mist wisps and pages, rarity aura from `StorytellerGear.aura_rarity()`. |
+| `ui/components/gear_tile` | `GearTile`: a gear slot as an item tile (rarity frame, "+N" forge badge, placeholder glyph, slot name). |
 | `scenes/placement/placement_screen` (save mode) | The main team is edited here too (E16-11): Home "Équipe" and the Conteur button call `Main.show_team_editor(origin)`; "Enregistrer" saves with `PlayerState.set_team`, "Retour" saves nothing. The Team tab and `scenes/team/` are gone. |
 | `scenes/storyteller/atelier_screen` | Atelier (E16-10), over the Conteur tab: craft, fusion, forge, recycle, collection; previews through `StorytellerGear.preview`. |
 | `scenes/monster/progression_show` | `ProgressionShow`: overlay of the forge (anvil, three hammer hits, result card) and star / max awakening shows; created by `ProgressionPanel.progression_show()`, tap to skip, instant under reduce motion. |

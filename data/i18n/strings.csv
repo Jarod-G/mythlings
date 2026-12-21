@@ -145,6 +145,22 @@ gear.stat.spd,VIT
 gear.stat.start_energy,Énergie de départ
 gear.stat.start_shield,Bouclier de départ
 gear.stat.status_resist,Résistance aux altérations
+gear.stat_short.area_reduction,ZONE
+gear.stat_short.armor_pierce,PERC.
+gear.stat_short.boss_damage,BOSS
+gear.stat_short.counter_chance,CONTRE
+gear.stat_short.crit_chance,CRIT.
+gear.stat_short.dodge,ESQ.
+gear.stat_short.effect_duration,DURÉE
+gear.stat_short.energy_per_hit,ÉNRG/COUP
+gear.stat_short.first_turn_speed,VIT 1
+gear.stat_short.heal_bonus,SOINS
+gear.stat_short.main_element_damage,ÉLÉM.
+gear.stat_short.regeneration,RÉGÉN.
+gear.stat_short.skill_power,COMP.
+gear.stat_short.start_energy,ÉNRG
+gear.stat_short.start_shield,BOUCL.
+gear.stat_short.status_resist,RÉSIST.
 gear.watcher_robe.name,Robe du Veilleur
 gear.moss_robe.name,Robe de Mousse
 gear.wind_cape.name,Cape du Vent
@@ -179,6 +195,7 @@ race.mist_marsh.name,Marais de Brume
 race.stone_pass.name,Col de Pierre
 race.storm_ridge.name,Crête des Orages
 race.tide_shore.name,Rivage des Marées
+notes.conteur_polish,"Onglet Conteur : plus grand, sur son îlot de livres, avec une aura quand tout son équipement dépasse Commun. Objets en tuiles, bonus en pastilles."
 notes.events_tabs,"Événements · trois onglets, Jour, Semaine et Mois, avec une carte par événement."
 rarity.common.name,Commun
 rarity.rare.name,Rare
