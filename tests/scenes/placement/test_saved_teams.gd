@@ -32,26 +32,30 @@ func _open(slots: Array) -> SavedTeamsSheet:
 	return _screen.get_saved_teams_sheet()
 
 
+func _option(sheet: SavedTeamsSheet, slot: int, action: String) -> void:
+	sheet.get_more_button(slot).pressed.emit()
+	sheet.get_option(action).pressed.emit()
+
+
 func test_save_in_a_free_slot_stores_the_grid() -> void:
 	var sheet := _open([null, null, null])
-	assert_true(sheet.get_action(0, "load").disabled)
-	sheet.get_action(0, "save").pressed.emit()
+	sheet.get_card(0).pressed.emit()
 	assert_eq(_changes.size(), 1)
 	assert_eq(_changes[0][1], "Équipe 1")
 	assert_eq(_changes[0][2].size(), 5)
 	assert_eq(_changes[0][2][0].keys(), ["monster_id", "row", "col"])
 
 
-func test_replacing_and_emptying_ask_first() -> void:
+func test_replacing_and_freeing_ask_first() -> void:
 	var sheet := _open([{"name": "Boss", "units": [_unit("ember_fox", 0, 0)]}, null, null])
-	sheet.get_action(0, "save").pressed.emit()
+	_option(sheet, 0, "save")
 	assert_eq(_changes, [])
 	sheet.get_popup().get_button(1).pressed.emit()
 	assert_eq(_changes, [], "cancelled")
-	sheet.get_action(0, "save").pressed.emit()
+	_option(sheet, 0, "save")
 	sheet.get_popup().get_button(0).pressed.emit()
 	assert_eq(_changes[0][1], "Boss", "keeps its name")
-	sheet.get_action(0, "empty").pressed.emit()
+	_option(sheet, 0, "empty")
 	sheet.get_popup().get_button(0).pressed.emit()
 	assert_eq(_changes[1], [0, "", []])
 
@@ -59,7 +63,7 @@ func test_replacing_and_emptying_ask_first() -> void:
 func test_rename_keeps_the_units() -> void:
 	var sheet := _open([{"name": "1", "units": [_unit("ember_fox", 0, 0)]}, null, null])
 	assert_eq(sheet.name_of(0), "Équipe 1", "a cloud copy only kept the slot number")
-	sheet.get_action(0, "rename").pressed.emit()
+	_option(sheet, 0, "rename")
 	sheet.get_name_entry().text = "  Titan "
 	sheet.get_popup().get_button(0).pressed.emit()
 	assert_eq(_changes, [[0, "Titan", [_unit("ember_fox", 0, 0)]]])
@@ -69,13 +73,35 @@ func test_load_places_cells_and_orders_only_on_screen() -> void:
 	var saved := _unit("sun_cobra", 1, 2)
 	saved["orders"] = {"target": PlayerState.TARGET_ORDERS[1]}
 	var sheet := _open([{"name": "A", "units": [saved, _unit("ember_fox", 0, 1)]}, null, null])
-	sheet.get_action(0, "load").pressed.emit()
+	sheet.get_card(0).pressed.emit()
 	assert_false(sheet.visible)
 	assert_eq(_screen.board.placed_count(), 2)
 	assert_eq(_screen.board.monster_at(1, 2), 5)
 	assert_eq(_screen.board.monster_at(0, 1), 0)
 	assert_eq(_screen.board.order_of(5, "target"), PlayerState.TARGET_ORDERS[1])
+	assert_eq(_screen.get_team_card_text(), "A")
 	assert_eq(_changes, [], "nothing saved")
+
+
+func test_the_team_on_the_grid_is_named_and_marked() -> void:
+	_screen.set_saved_teams([null, null, null])
+	assert_eq(_screen.get_team_card_text(), "Équipe libre")
+	var units := _screen.board.to_saved_units()
+	_screen.set_saved_teams([null, {"name": "Titan", "units": units}, null])
+	assert_eq(_screen.get_team_card_text(), "Titan")
+	_screen.open_saved_teams()
+	assert_true(_screen.get_saved_teams_sheet().is_in_place(1))
+
+
+func test_back_closes_the_options_then_the_sheet() -> void:
+	var sheet := _open([{"name": "A", "units": [_unit("ember_fox", 0, 0)]}, null, null])
+	sheet.get_more_button(0).pressed.emit()
+	assert_true(_screen.close_saved_teams())
+	assert_null(sheet.get_option("save"))
+	assert_true(sheet.visible)
+	assert_true(_screen.close_saved_teams())
+	assert_false(sheet.visible)
+	assert_false(_screen.close_saved_teams())
 
 
 func test_a_blocked_monster_stays_out_with_its_name() -> void:

@@ -814,7 +814,9 @@ func go_back() -> void:
 		if not _fight.back():
 			_edit_team()
 	elif _placement and _placement.visible:
-		if _placement.get_selected() >= 0 or _placement.is_picking():
+		if _placement.close_saved_teams():
+			pass
+		elif _placement.get_selected() >= 0 or _placement.is_picking():
 			_placement.deselect()
 		else:
 			_leave_placement()

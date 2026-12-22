@@ -11,7 +11,7 @@ extends Control
 signal team_confirmed(team: Array[Dictionary])
 ## The player tapped "Retour".
 signal back_requested
-## "Équipes" (#748): store `units` under `team_name` in saved slot `slot`; no unit frees it.
+## Saved teams (#748): store `units` under `team_name` in saved slot `slot`; no unit frees it.
 signal saved_team_changed(slot: int, team_name: String, units: Array)
 
 ## Touch targets (GDD §8: ≥ 48 × 48 dp, ≥ 8 dp apart).
@@ -58,11 +58,16 @@ var _picker_cell := Vector2i(-1, -1)
 ## The element chips of the "+" sheet; "" is every element.
 var _picker_filter: FilterChips
 var _picker_column: VBoxContainer
+## "Mes équipes": the standard and name of the team on the grid, opening the saved ones.
 var _teams_button := Button.new()
+var _team_standard := Control.new()
+var _team_name := Label.new()
+var _power_card := PanelContainer.new()
+var _power_value := Label.new()
 var _teams := SavedTeamsSheet.new()
 ## The saved teams as the player state holds them.
 var _saved_teams: Array = []
-## False where the team is imposed: no "Équipes".
+## False where the team is imposed: no "Mes équipes".
 var _teams_offered := true
 
 @onready var _front_row: HBoxContainer = %FrontRow
@@ -94,6 +99,7 @@ func _ready() -> void:
 	_team_title.add_theme_color_override(&"font_color", UiPalette.GOLD)
 	_team_title.hide()
 	$Margin/Layout.add_child(_team_title)
+	_build_team_bar()
 	$Margin/Layout.move_child(_team_title, 0)
 	for row_box: HBoxContainer in [_front_row, _back_row]:
 		row_box.add_theme_constant_override("separation", GAP)
@@ -153,7 +159,8 @@ func set_block_reasons(notice: String, reasons: Dictionary) -> void:
 func set_saved_teams(slots: Array, shown := true) -> void:
 	_saved_teams = slots
 	_teams_offered = shown
-	_teams_button.visible = shown and _selected < 0
+	_teams_button.visible = shown
+	_refresh_team_bar()
 	if _teams.visible:
 		open_saved_teams()
 
@@ -171,6 +178,19 @@ func get_saved_teams_sheet() -> SavedTeamsSheet:
 	return _teams
 
 
+## The team name shown on the "Mes équipes" card.
+func get_team_card_text() -> String:
+	return _team_name.text
+
+
+## True when "back" only had to close something of the saved teams.
+func close_saved_teams() -> bool:
+	if not _teams.visible:
+		return false
+	_teams.close()
+	return true
+
+
 ## Puts a saved team on the grid; the monsters that may not fight here stay out, and are named.
 func load_saved_team(units: Array) -> void:
 	_selected = -1
@@ -179,6 +199,10 @@ func load_saved_team(units: Array) -> void:
 			func(id: String) -> String: return tr("monster.%s.name" % id)))
 	set_notice("" if names.is_empty() else tr("ui.teams.left_out") % ", ".join(names))
 	_refresh()
+	# The team hops into its cells (nothing moves with "reduce motion").
+	for slot: PlacementSlot in _cells.values():
+		if slot.index >= 0:
+			slot.get_portrait().jump()
 
 
 ## The line telling why a monster or the team is refused, "" for none.
@@ -209,6 +233,11 @@ func set_place(place: String, element := "") -> void:
 
 func get_backdrop() -> FightBackdrop:
 	return _backdrop
+
+
+## The power of the grid, "" when nothing shows.
+func get_power_text() -> String:
+	return _power_value.text if _power_card.visible else ""
 
 
 ## The chips at the top: the texts, in order.
@@ -535,7 +564,6 @@ func _refresh() -> void:
 		var index := board.monster_at(cell.x, cell.y)
 		_show(_cells[cell], index)
 	_orders.visible = _selected >= 0
-	_teams_button.visible = _teams_offered and _selected < 0
 	_panel_name.visible = _selected >= 0
 	_stats_label.visible = _selected >= 0 and _stats_label.text != ""
 	_remove_button.visible = _selected >= 0
@@ -602,12 +630,70 @@ func _build_panel() -> void:
 	_remove_button.custom_minimum_size = Vector2(112, 48)
 	_remove_button.pressed.connect(remove_selected)
 	actions.add_child(_remove_button)
-	# Where the panel of a monster opens: "Équipes" while none is open.
-	_teams_button.text = tr("ui.teams.button")
-	_teams_button.custom_minimum_size = Vector2(160, 48)
-	_teams_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+
+
+## The top row: the "Mes équipes" card and the power of the grid; the bonus chips go under it.
+func _build_team_bar() -> void:
+	var bar := HBoxContainer.new()
+	bar.alignment = BoxContainer.ALIGNMENT_CENTER
+	bar.add_theme_constant_override(&"separation", GAP)
+	$Margin/Layout.add_child(bar)
+	$Margin/Layout.move_child(bar, 0)
+	_teams_button.custom_minimum_size = Vector2(0, 52)
+	_teams_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_teams_button.pressed.connect(open_saved_teams)
-	box.add_child(_teams_button)
+	bar.add_child(_teams_button)
+	var row := HBoxContainer.new()
+	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	row.offset_left = 10
+	row.offset_right = -10
+	row.add_theme_constant_override(&"separation", GAP)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_teams_button.add_child(row)
+	_team_standard.custom_minimum_size = SavedTeamsSheet.PENNANT_SIZE
+	_team_standard.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_team_standard.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(_team_standard)
+	var names := VBoxContainer.new()
+	names.alignment = BoxContainer.ALIGNMENT_CENTER
+	names.add_theme_constant_override(&"separation", 0)
+	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	names.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(names)
+	var heading := Label.new()
+	heading.text = tr("ui.teams.title")
+	heading.theme_type_variation = &"SmallLabel"
+	names.add_child(heading)
+	_team_name.clip_text = true
+	names.add_child(_team_name)
+	var arrow := Label.new()
+	arrow.text = "›"
+	row.add_child(arrow)
+	_power_card.theme_type_variation = &"Card"
+	_power_card.custom_minimum_size = Vector2(88, 52)
+	bar.add_child(_power_card)
+	var column := VBoxContainer.new()
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_theme_constant_override(&"separation", 0)
+	_power_card.add_child(column)
+	var label := Label.new()
+	label.text = tr("ui.teams.power")
+	label.theme_type_variation = &"SmallLabel"
+	column.add_child(label)
+	column.add_child(_power_value)
+
+
+func _refresh_team_bar() -> void:
+	var units := board.to_saved_units()
+	var slot := SavedTeamsSheet.slot_in_place(_saved_teams, units)
+	_team_name.text = tr("ui.teams.unsaved") if slot < 0 \
+			else SavedTeamsSheet.name_in(_saved_teams, slot)
+	for child in _team_standard.get_children():
+		_team_standard.remove_child(child)
+		child.queue_free()
+	var standard := SavedTeamsSheet.pennant(maxi(slot, 0), 1)
+	standard.modulate.a = 1.0 if slot >= 0 else 0.4
+	_team_standard.add_child(standard)
 
 
 ## The "+" sheet: a dim layer over the screen with the choices in a card.
@@ -668,10 +754,11 @@ func _refresh_chips() -> void:
 			var cell := board.cell_of(i)
 			units.append({"monster_id": id, "row": cell.x, "col": cell.y})
 			power += int(_powers.get(id, 0))
+	_power_card.visible = power > 0
+	_power_value.text = NumberFormat.compact(power)
+	_refresh_team_bar()
 	if units.is_empty():
 		return
-	if power > 0:
-		_add_chip(tr("ui.team.power") % NumberFormat.compact(power))
 	var synergies := _insight.synergies(units)
 	for entry: Dictionary in synergies["lineages"]:
 		_add_chip("%s ×%d" % [tr("lineage.%s.name" % entry["lineage"]), entry["count"]])
