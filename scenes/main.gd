@@ -1710,7 +1710,7 @@ func _refresh_badges() -> void:
 	var day := GameDay.of(now)
 	var claimable := _has_claimable_quest(day)
 	_nav.set_badge("home", claimable)
-	_home.set_quests_alert(claimable)
+	_home.set_quests_alert(claimable, _claimable_quests(day))
 	_home.set_letter_alert(not _unread_notes().is_empty())
 	_close_first_session()
 	_home.set_tutorial_skippable(tutorial != null and Array(tutorial.rules().ids()).any(
@@ -1733,10 +1733,16 @@ func _level_cap() -> int:
 
 
 func _has_claimable_quest(day: String) -> bool:
+	return _claimable_quests(day) > 0
+
+
+func _claimable_quests(day: String) -> int:
 	var dailies := player.get_dailies()
-	return dailies["day"] == day and dailies["quests"].any(func(entry: Dictionary) -> bool:
+	if dailies["day"] != day:
+		return 0
+	return dailies["quests"].filter(func(entry: Dictionary) -> bool:
 		var row := _quest_rules.quest(entry["id"])
-		return not entry["claimed"] and not row.is_empty() and entry["progress"] >= row["goal"])
+		return not entry["claimed"] and not row.is_empty() and entry["progress"] >= row["goal"]).size()
 
 
 func _fade_in(screen: Control) -> void:
