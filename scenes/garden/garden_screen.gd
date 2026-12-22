@@ -34,6 +34,7 @@ var _hint := Label.new()
 var _back := Button.new()
 var _world := Control.new()
 var _bubble := PanelContainer.new()
+var _reward := TextureRect.new()
 var _fx := Control.new()
 var _popup: GamePopup
 var _seed_buttons := {}  # seed id -> Button
@@ -43,19 +44,13 @@ var _timer := Timer.new()
 func _init() -> void:
 	set_anchors_preset(PRESET_FULL_RECT)
 	clip_contents = true
+	add_child(AmbiancePicture.new(BACKGROUND))
 	_world.set_anchors_preset(PRESET_CENTER_TOP)
 	_world.offset_left = -WORLD.x / 2.0
 	_world.offset_right = WORLD.x / 2.0
 	_world.offset_bottom = WORLD.y
 	_world.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(_world)
-	var picture := TextureRect.new()
-	picture.texture = BACKGROUND
-	picture.size = WORLD
-	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	picture.mouse_filter = MOUSE_FILTER_IGNORE
-	_world.add_child(picture)
 	var conteur := TextureRect.new()
 	conteur.texture = CONTEUR
 	conteur.position = CONTEUR_AT
@@ -80,13 +75,18 @@ func _init() -> void:
 	layout.add_child(_bubble)
 	_hint.theme_type_variation = &"SmallLabel"
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_hint.custom_minimum_size = Vector2(280, 0)
 	# Dark ink on parchment.
 	_hint.add_theme_color_override(&"font_color", UiPalette.EDGE)
 	_hint.add_theme_constant_override(&"outline_size", 0)
 	_hint.add_theme_color_override(&"font_shadow_color", Color.TRANSPARENT)
-	_bubble.add_child(_hint)
+	var said := HBoxContainer.new()
+	said.alignment = BoxContainer.ALIGNMENT_CENTER
+	said.add_theme_constant_override(&"separation", 4)
+	_bubble.add_child(said)
+	said.add_child(_hint)
+	_reward.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	_reward.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	said.add_child(_reward)
 	var room := Control.new()
 	room.size_flags_vertical = SIZE_EXPAND_FILL
 	room.mouse_filter = MOUSE_FILTER_IGNORE
@@ -135,6 +135,10 @@ func get_plot(index: int) -> GardenPlot:
 
 func get_plots() -> Array[GardenPlot]:
 	return _plots
+
+
+func get_reward_icon() -> Texture2D:
+	return _reward.texture
 
 
 func get_hint_text() -> String:
@@ -210,11 +214,16 @@ func _harvest(index: int) -> void:
 	if not result["errors"].is_empty():
 		_say(tr("ui.garden.refused"))
 		return
-	_say(tr("ui.garden.harvested"))
 	_refresh()
 	var plot := _plots[index]
 	_pop_away(plot, grown)
 	Motion.sparkle(plot)
+	var amounts := PackedStringArray()
+	var icon := ""
+	for currency: String in result["rewards"]:
+		amounts.append("+%d" % result["rewards"][currency])
+		icon = "currency_" + currency
+	_say("%s %s" % [tr("ui.garden.harvested"), " ".join(amounts)], icon)
 	for currency: String in result["rewards"]:
 		if _chips.has(currency):
 			Motion.fly(UiIcons.texture("currency_" + currency, 24),
@@ -289,8 +298,11 @@ func _pop_away(plot: GardenPlot, picture: Texture2D) -> void:
 	tween.chain().tween_callback(ghost.queue_free)
 
 
-func _say(text: String) -> void:
+## `icon_id` shows what was harvested beside the words.
+func _say(text: String, icon_id := "") -> void:
 	_hint.text = text
+	_reward.texture = UiIcons.texture(icon_id, 24) if icon_id != "" else null
+	_reward.visible = icon_id != ""
 	_bubble.visible = text != ""
 
 

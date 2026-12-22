@@ -93,7 +93,8 @@ func test_the_plant_grows_then_is_ripe_and_harvested() -> void:
 	_screen.get_plot(1).pressed.emit()
 	assert_eq(_state.get_currency("gold"), 950 + 120)
 	assert_eq(_screen.get_plot(1).get_stage(), GardenPlot.Stage.EMPTY)
-	assert_eq(_screen.get_hint_text(), "Récolte faite !")
+	assert_eq(_screen.get_hint_text(), "Récolte faite ! +120")
+	assert_not_null(_screen.get_reward_icon())
 
 
 func test_back_asks_for_the_events_tab() -> void:
