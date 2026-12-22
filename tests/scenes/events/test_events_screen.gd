@@ -117,10 +117,9 @@ func test_events_not_built_yet_are_soon_cards() -> void:
 	await _open()
 	assert_string_contains(_hub.get_card_text("limited"),
 			"Bientôt · %s" % tr("event.limited.teaser"))
-	assert_string_contains(_hub.get_card_text("arena"), tr("event.arena.teaser"))
 	assert_string_contains(_hub.get_card_text("balanced_titan"), "Après le chapitre 3 : 1/3")
 	assert_true(_hub.get_card("balanced_titan").is_marked_locked())
-	for id: String in ["balanced_titan", "seasonal_well", "limited", "arena"]:
+	for id: String in ["balanced_titan", "seasonal_well", "limited"]:
 		assert_true(_hub.get_card(id).disabled, id)
 		assert_false(_hub.has_badge(id), id)
 

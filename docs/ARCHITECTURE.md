@@ -95,6 +95,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `arena/arena.gd` | `Arena` | The Arena rules (E6-41): grades and season rewards, Elo preview, defense upload, the fight against an offered defense (C1 v6), reward credit. |
 | `net/titan_ranks.gd` | `TitanRanks` | Owner: quentin. Claims finished Titan weeks with the server rank (`my_rank`) through `Titan.claim_rank`. |
 | `net/arena_api.gd` | `ArenaApi` | Owner: quentin. The C5 calls: `me` and leaderboard cached 5 minutes, defense, opponents, start, submit (kept on disk 15 minutes), season ack. Errors `offline` and `unavailable` (server not deployed). |
+| `net/arena_session.gd` | `ArenaSession` | Owner: quentin. The Arena as played: ended seasons paid once, defense sent on change, offers kept 15 minutes with one refresh a day, a fight from start to sent result. |
 | `net/well_catch_up.gd` | `WellCatchUp` | Owner: quentin. Sends the best Well floor once at launch if the server does not have it. |
 | `net/update_gate.gd` | `UpdateGate` | Owner: quentin. Forced update rules (E9-30): content pack or APK, SHA-256, pack usable at boot, 24 h offline grace. |
 | `net/reach_watch.gd` | `ReachWatch` | Wraps a transport and signals a successful request, to hide the "offline" banner (#667). |
@@ -165,6 +166,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/expeditions/expedition_popup` | "Welcome back" panel: the expedition gains and the collect button. |
 | `scenes/grimoire/grimoire_screen` | Grimoire tab (#702): library banner, tabs with counts, discovery bar, element icon filter, sort button, every monster in a grid of 3 (silhouettes if not owned, the "!" of upgradable monsters from `TeamInsight`); `monster_sheet` is one monster: header (arrows, recap) and the tabs stats (with the upgrades), skills, story. |
 | `scenes/grimoire/region_rewards.gd` | Region view: progress bar, steps, "Récupérer" (#739). |
+| `scenes/arena/arena_screen` | `ArenaScreen`: standing, grade, fights left and defense; 3 opponents; leaderboard; closed and offline states. `main.gd` runs the placement and the fight (#558). |
 | `scenes/storyteller/storyteller_screen` | Conteur tab (E16-9, polish): `StorytellerIslet` stage with the 5 `GearTile`s, team bonus as stat chips, item sheet with comparison, looks, "Équipe", "Atelier". |
 | `ui/components/ambiance_picture` | `AmbiancePicture`: a 2x ambiance picture covering every screen size, mirrored past its edges. |
 | `ui/components/storyteller_islet` | `StorytellerIslet`: the Conteur at x4 on his islet of books (`assets/sprites/ui/islets/islet_storyteller.png`, `tools/icons/build_islets.gd`), floating, Mist wisps and pages, rarity aura from `StorytellerGear.aura_rarity()`. |

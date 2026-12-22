@@ -21,6 +21,8 @@ const GLOWS := [{"at": Vector2(90, 58), "radius": 30, "color": Color("f6757a")},
 ## Seconds between two redraws of the countdowns.
 const REFRESH_SECONDS := 20.0
 
+## What the Arena card says, from the server's answer; "" before one.
+var arena_line := ""
 ## Current Unix time in seconds, given by the owner.
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
 
@@ -221,6 +223,8 @@ func _info(entry: Dictionary, rank: int, chapters: int) -> Dictionary:
 						tr("ui.events.hunt_chance") % roundi(entry["rare_chance"] * 100.0),
 						tr("ui.events.hunt_left") % [minutes / 1440, minutes / 60 % 24],
 						tr("ui.events.hunt_go")]
+		"arena":
+			info["line"] = arena_line if arena_line != "" else tr("ui.events.arena")
 		"challenge":
 			info["line"] = tr("ui.challenge.done") % entry["best_turns"] if entry["status"] == "done" \
 					else tr("ui.challenge.not_tried")

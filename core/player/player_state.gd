@@ -11,7 +11,7 @@ extends RefCounted
 signal changed
 
 ## Current version of the state shape. Bump it, with a migration, in a contract PR (C3 §4).
-const VERSION := 17
+const VERSION := 18
 
 const CURRENCIES: Array[String] = ["gold", "scales", "mist_shards", "awakening_shards", "souls",
 		"cloth", "mist_thread"]
@@ -92,6 +92,7 @@ static func new_game(now: int) -> PlayerState:
 		"side_games": {},
 		"grimoire_rewards": {},
 		"region_chests": {},
+		"arena_seasons": {},
 		"saved_teams": _new_saved_teams(),
 	})
 
@@ -228,6 +229,7 @@ static func validate(data: Dictionary) -> PackedStringArray:
 	_check_side_games(errors, _section(errors, data, "side_games", TYPE_DICTIONARY))
 	_check_grimoire_rewards(errors, _section(errors, data, "grimoire_rewards", TYPE_DICTIONARY))
 	_check_region_chests(errors, _section(errors, data, "region_chests", TYPE_DICTIONARY))
+	_check_arena_seasons(errors, _section(errors, data, "arena_seasons", TYPE_DICTIONARY))
 	_check_saved_teams(errors, _section(errors, data, "saved_teams", TYPE_ARRAY), monsters)
 	var snapshot: Dictionary = _section(errors, data, "profile_snapshot", TYPE_DICTIONARY)
 	if data.get("profile_snapshot") is Dictionary:
@@ -404,6 +406,30 @@ func get_titan(balanced := false) -> Dictionary:
 ## any other week.
 func get_shop_bought(week: String) -> Dictionary:
 	return _data["shop"]["bought"].duplicate() if _data["shop"]["week"] == week else {}
+
+
+## Ended Arena seasons whose reward was paid: season ("YYYY-MM") -> final grade (C3 v18).
+func get_arena_seasons() -> Dictionary:
+	return _data["arena_seasons"].duplicate()
+
+
+## Records the ended Arena season and pays it, `title` added when not "". False, with no change,
+## when already recorded or a value is out of range.
+func record_arena_season(season: String, grade: String, shards: int, title: String,
+		now: int) -> bool:
+	var errors: PackedStringArray = []
+	_check_id(errors, "grade", grade)
+	if title != "":
+		_check_id(errors, "title", title)
+	if not errors.is_empty() or not _is_month(season) or shards < 0 \
+			or _data["arena_seasons"].has(season):
+		return false
+	_data["arena_seasons"][season] = grade
+	_data["currencies"]["mist_shards"] += shards
+	if title != "" and not owns_title(title):
+		_data["titles"]["owned"].append(title)
+	_commit(now)
+	return true
 
 
 ## Copy of the owned unique relic ids (E13-8).
@@ -1386,6 +1412,9 @@ static func _migrate_step(data: Dictionary) -> Dictionary:
 		16:
 			data["region_chests"] = {}
 			data["version"] = 17
+		17:
+			data["arena_seasons"] = {}
+			data["version"] = 18
 		_:
 			push_error("PlayerState: no migration from version %d" % data["version"])
 			data["version"] = VERSION
@@ -1764,6 +1793,19 @@ static func _check_grimoire_rewards(errors: PackedStringArray, rewards: Dictiona
 		if rewards[region] is Array:
 			for step: Variant in rewards[region]:
 				_check_range(errors, where, step, 1, 100)
+
+
+static func _is_month(text: String) -> bool:
+	return text.length() == 7 and text[4] == "-" and text.substr(0, 4).is_valid_int() \
+			and text.substr(5).is_valid_int() and int(text.substr(5)) >= 1 and int(text.substr(5)) <= 12
+
+
+## Season ids -> grade ids.
+static func _check_arena_seasons(errors: PackedStringArray, seasons: Dictionary) -> void:
+	for season: Variant in seasons:
+		if not season is String or not _is_month(season):
+			errors.append("arena_seasons: \"%s\" is not a month" % str(season))
+		_check_id(errors, "arena_seasons", seasons[season])
 
 
 ## Region ids -> star thresholds (>= 1), each once.
