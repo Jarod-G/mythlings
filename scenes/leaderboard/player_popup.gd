@@ -6,9 +6,9 @@ extends GamePopup
 signal edit_requested
 
 const PORTRAIT_SIZE := Vector2(52, 52)
-## The islet of the Conteur tab at half size.
-const ISLET_SCALE := 0.5
-const STAGE_HEIGHT := 160.0
+## The island at 2x: two thirds of its 3x.
+const ISLET_SCALE := 2.0 / 3.0
+const STAGE_HEIGHT := 188.0
 const ROW_ICON := 30.0
 ## The height of the strip of their camp (#780).
 const CAMP_HEIGHT := 130.0

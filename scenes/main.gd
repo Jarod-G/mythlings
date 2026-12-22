@@ -1939,7 +1939,6 @@ func _open_storyteller() -> void:
 		_storyteller.setup(DataLoader.new())
 		_storyteller.offset_bottom = _soon.offset_bottom
 		_storyteller.clock = clock
-		_storyteller.team_requested.connect(show_team_editor.bind("storyteller"))
 		# Mist Thread comes from the modes (Well, Echo, Titan), the rest from the campaign.
 		_storyteller.source_requested.connect(func(currency: String) -> void:
 			show_tab("events" if currency == "mist_thread" else "home"))

@@ -24,20 +24,22 @@ func _draw() -> void:
 
 
 ## Draws `texture` with its top left at `origin`, covering the whole of `area`.
-static func cover(canvas: CanvasItem, texture: Texture2D, origin: Vector2, area: Vector2) -> void:
-	for tile: Array in tiles(texture.get_size(), origin, area):
+static func cover(canvas: CanvasItem, texture: Texture2D, origin: Vector2, area: Vector2,
+		zoom := SCALE) -> void:
+	for tile: Array in tiles(texture.get_size(), origin, area, zoom):
 		canvas.draw_texture_rect_region(texture, tile[0], tile[1])
 
 
 ## [destination, source] pairs; a negative destination size mirrors that side.
-static func tiles(source: Vector2, origin: Vector2, area: Vector2) -> Array[Array]:
-	var full := source * SCALE
+static func tiles(source: Vector2, origin: Vector2, area: Vector2,
+		zoom := SCALE) -> Array[Array]:
+	var full := source * zoom
 	# Rows from the top: the picture, then its last strip back and forth.
 	var rows: Array[Array] = [[origin.y, full.y, Rect2(0, 0, source.x, source.y)]]
 	var y := origin.y + full.y
 	var mirrored := true
 	while y < area.y:
-		var height := STRIP * SCALE
+		var height := STRIP * zoom
 		rows.append([y, -height if mirrored else height,
 				Rect2(0, source.y - STRIP, source.x, STRIP)])
 		y += height

@@ -255,6 +255,7 @@ notes.book_tiles,Livre du Conteur · des chapitres en tuiles et des pages illust
 notes.card_spacing,"Profil et Quêtes du jour mieux alignés : titre, bouton « Récupérer » et dernière quête."
 notes.challenge_screen,"Défi du Conteur · un casse-tête de combat chaque jour, avec une équipe imposée."
 notes.arena_screen,L'Arène ouvre dans les événements du mois : préparez votre défense et affrontez celles des autres Conteurs. Elle s'ouvrira dès que le serveur sera prêt.
+notes.conteur_island,"Votre Conteur a une nouvelle île : un arbre à lanterne sous la pleine lune, et ses objets rangés juste en dessous."
 notes.conteur_polish,"Onglet Conteur : plus grand, sur son îlot de livres, avec une aura quand tout son équipement dépasse Commun. Objets en tuiles, bonus en pastilles."
 notes.defeat_tips,"Défaite · comparez votre puissance et suivez jusqu'à trois conseils pour gagner."
 notes.echo_tower,"Les Échos perdus sont désormais une tour dans la brume : les ennemis attendent sur leur balcon, le coffre tout en haut."
@@ -913,7 +914,6 @@ ui.conteur.look.gilded,Habit doré
 ui.conteur.look.starlit,Habit étoilé
 ui.conteur.no_bonus,Aucun bonus : équipez le Conteur.
 ui.conteur.no_item,Aucun objet pour cet emplacement.
-ui.conteur.team,Équipe
 ui.conteur.team_bonus,Bonus de l'équipe : %s
 ui.conteur.title,Conteur
 ui.conteur.unequip,Retirer
