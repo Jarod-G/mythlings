@@ -75,16 +75,28 @@ func test_a_defeat_gives_the_power_gap_and_no_rewards() -> void:
 	assert_true(result.get_retry_button().visible)
 
 
+## #794: the captures of a fight depend on its seed, so the worst one is set here: three owned
+## monsters captured again, on a win with every other row.
 func test_the_screen_fits_with_every_row() -> void:
 	var result := await _fight("dunes_10", 60)
+	var entries: Array = [{"kind": "stars", "value": 3},
+			{"kind": "currency", "id": "gold", "amount": 440},
+			{"kind": "currency", "id": "souls", "amount": 2800},
+			{"kind": "currency", "id": "cloth", "amount": 3},
+			{"kind": "storyteller", "amount": 280, "rank": 2, "rank_up": 1}]
+	for id: String in ["lantern_wisp", "granite_ram", "tide_sprite"]:
+		entries.append({"kind": "capture", "monster_id": id, "new": false, "fragments": 10})
+	result.set_rewards(entries)
+	result.get_rewards().play()
 	result.get_rewards().finish()
-	await wait_process_frames(2)
+	await wait_process_frames(6)
 	var screen := Rect2(_main.global_position, Vector2(360, 640))
 	for button: Button in [result.get_next_button(), result.get_replay_button(),
 			result.get_home_button(), result.get_leave_button(), result.get_edit_team_button()]:
 		assert_true(screen.encloses(button.get_global_rect()), button.text)
 	var scroll: ScrollContainer = result.get_rewards().get_parent().get_parent()
 	assert_lte(result.get_rewards().size.y, scroll.size.y, "no scrolling for a normal fight")
+	assert_lte(result.get_rewards().size.x, scroll.size.x)
 
 
 func test_gains_are_tiles_with_their_icons_and_numbers() -> void:
@@ -143,7 +155,7 @@ func test_a_capture_a_duplicate_and_a_miss_are_told_apart() -> void:
 	var texts := list.get_texts()
 	assert_string_contains(texts[0], "Capturé !")
 	assert_string_contains(texts[1], "+5")
-	assert_string_contains(texts[1], "Déjà capturé")
+	assert_false(texts[1].contains("Capturé !"), "side by side, the gain alone says it was owned")
 	assert_eq(texts[2], "Raté Fil 7/30")
 
 

@@ -32,3 +32,20 @@ func test_every_cue_file_exists() -> void:
 		assert_true(ResourceLoader.exists(AudioCues.SFX[cue]), String(cue))
 	for track: StringName in AudioCues.MUSIC:
 		assert_true(ResourceLoader.exists(AudioCues.MUSIC[track]), String(track))
+
+
+## #777: the ultimate sounds like its caster's element, and the shield has its own sounds.
+func test_a_sound_per_element() -> void:
+	for element: String in ["flame", "tide", "sylve", "rock", "storm", "frost", "light", "mist"]:
+		var cue: StringName = AudioCues.for_event({"type": "ultimate"}, element)["sfx"]
+		assert_eq(cue, StringName("ult_" + element))
+		assert_true(ResourceLoader.exists(AudioCues.SFX[cue]), element)
+	assert_eq(AudioCues.for_event({"type": "ultimate"}, "none")["sfx"], &"ultimate")
+	for cue: StringName in [&"shield_block", &"shield_break"]:
+		assert_true(ResourceLoader.exists(AudioCues.SFX[cue]), cue)
+
+
+func test_the_loudest_moment_falls_on_the_impact() -> void:
+	assert_almost_eq(AudioCues.lead_of(&"ult_flame", 0.5), 0.27, 0.001)
+	assert_eq(AudioCues.lead_of(&"ult_light", 0.5), 0.0, "a slow rise starts at once")
+	assert_eq(AudioCues.lead_of(&"shield_block", 0.0), 0.0)

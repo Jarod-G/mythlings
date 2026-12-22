@@ -12,3 +12,10 @@
 | The rare colours roll has its own seed (generator state, monster, fragments), so capture results and fight seeds are the same as before. A capture that unlocks them shows them; `set_rare_shown` switches back. | #735 |
 | #702: sort cycles on one button (Rareté by default, rarest first; Niveau; Nom), monsters never met always last; the discovery bar counts met or captured; element completion moved into the "Régions" panel since the filters are icons only. | #702 |
 | #702 review: the library is the header only (144 px); "Tri" and "Régions" sit under the grid so that the cards start where the mockup has them; the discovery count reads "5 / 36" at the end of the bar. | #702 |
+| Sort menu: Rareté, Niveau, Puissance, Nom, the current one with a dot; "Puiss. n" replaces the level only in the power order, where monsters not captured come last. | #785 |
+| Rare colours are dyed at runtime (cached) from the usual sprite. Enemies, bosses, other players and imposed lists keep the usual ones (`usual_colours`). | #736 |
+| A duplicate capture that unlocks them is revealed like a new one. The second sound is the level-up one; with reduced motion, no sparkles. | #736 |
+| The sheet switch and the "Chromatiques n / total" counter show on the Grimoire; the switch only once unlocked. | #736 |
+| A row may tint greys and whites (`tint_hue`, `tint_strength`) for a monster that is mostly white (Yuki-onna); outlines never change. | #736 |
+| Region steps pay écailles and awakening shards, 110 and 8 per region in all; one-time and not in the pacing simulation. | #739 |
+| "Régions" (both tabs) opens one card per region: a bar with a chest on each step (`mine_chest`), claimed by a tap, described otherwise; element completion under the cards. The 100 % title `keeper_<region>` is met once that step is claimed. | #739 |

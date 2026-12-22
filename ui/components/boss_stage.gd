@@ -39,6 +39,7 @@ static func affix_color(affix: String) -> Color:
 
 func show_boss(boss_id: String, element: String, stage_color: Color, locked: bool) -> void:
 	_color = stage_color
+	_portrait.usual_colours = true
 	_portrait.show_monster(boss_id, element, not locked)
 	_portrait.modulate = LOCKED_TINT if locked else Color.WHITE
 	queue_redraw()

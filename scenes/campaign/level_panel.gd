@@ -134,6 +134,7 @@ func _show_captures(ids: Array, state: PlayerState) -> void:
 		row.add_theme_constant_override("separation", 8)
 		_list.add_child(row)
 		var portrait := MonsterPortrait.new()
+		portrait.usual_colours = true
 		portrait.custom_minimum_size = PORTRAIT_SIZE
 		row.add_child(portrait)
 		portrait.show_monster(id, definition.element, state.owns(id))

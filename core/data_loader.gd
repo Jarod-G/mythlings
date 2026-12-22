@@ -235,6 +235,17 @@ const SCHEMAS := {
 		"value": TYPE_FLOAT,
 		"price": TYPE_INT,
 	},
+	"grimoire_rewards": {
+		"id": TYPE_STRING,
+		"region": TYPE_STRING,
+		"percent": TYPE_INT,
+		"scales": TYPE_INT,
+		"awakening_shards": TYPE_INT,
+	},
+	"camp_stages": {
+		"id": TYPE_STRING,
+		"rank": TYPE_INT,
+	},
 	"titles": {
 		"id": TYPE_STRING,
 		"kind": TYPE_STRING,
@@ -367,6 +378,14 @@ const SCHEMAS := {
 	"kit_values": {
 		"id": TYPE_STRING,
 		"kit_value": TYPE_FLOAT,
+	},
+	"rare_colours": {
+		"id": TYPE_STRING,
+		"hue": TYPE_FLOAT,
+		"saturation": TYPE_FLOAT,
+		"brightness": TYPE_FLOAT,
+		"tint_hue": TYPE_FLOAT,
+		"tint_strength": TYPE_FLOAT,
 	},
 	"capture": {
 		"id": TYPE_STRING,

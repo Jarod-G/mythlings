@@ -102,6 +102,15 @@ func play_sfx(cue: StringName, pitch := 1.0) -> void:
 	voice.play()
 
 
+## Plays `cue` so that its loudest moment falls `impact` seconds from now.
+func play_sfx_on(cue: StringName, impact: float) -> void:
+	var wait := AudioCues.lead_of(cue, impact)
+	if wait <= 0.0 or not is_inside_tree():
+		play_sfx(cue)
+		return
+	get_tree().create_timer(wait).timeout.connect(play_sfx.bind(cue))
+
+
 ## The volume `cue` plays at now, in decibels.
 func sfx_volume_db(cue: StringName) -> float:
 	return _db(settings.sound_volume, AudioCues.GAIN_DB.get(cue, 0.0))
@@ -148,9 +157,10 @@ func vibrate(ms: int) -> void:
 
 
 ## Plays the sound and vibration of a C1 log event.
-func play_event(event: Dictionary) -> void:
-	var cue := AudioCues.for_event(event)
-	play_sfx(cue["sfx"])
+## `element` is the caster's; an ultimate lands `impact` seconds from now.
+func play_event(event: Dictionary, element := "", impact := 0.0) -> void:
+	var cue := AudioCues.for_event(event, element)
+	play_sfx_on(cue["sfx"], impact)
 	vibrate(cue["vibrate_ms"])
 
 
