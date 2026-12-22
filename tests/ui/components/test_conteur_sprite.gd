@@ -32,7 +32,7 @@ func test_the_default_look_is_always_drawn() -> void:
 
 func test_gear_without_art_is_not_drawn() -> void:
 	var sprite := _sprite(false)
-	sprite.set_equipped({"hat": "no_art_hat:rare:3"})
+	sprite.set_equipped({"hat": "scholar_hat:rare:3"})
 	assert_false(sprite.get_layer("hat").visible)
 
 

@@ -21,8 +21,18 @@ func _check(path: String, size: int) -> void:
 	assert_eq(bad.keys(), [], "%s off palette" % path)
 
 
-func test_icons_and_layers_exist_and_fit_the_palette() -> void:
+func test_icons_fit_the_palette_and_no_item_is_drawn_worn() -> void:
 	var rules := StorytellerGear.load_from(DataLoader.new())
 	for model: String in rules.models():
 		_check("%s/icons/%s.png" % [DIR, model], 32)
-		_check("%s/%s_%s.png" % [DIR, rules.slot_of(model), model], 48)
+		assert_false(ResourceLoader.exists("%s/%s_%s.png" % [DIR, rules.slot_of(model), model]),
+				"%s has no worn layer" % model)
+
+
+func test_the_slot_tile_shows_the_item_art() -> void:
+	var tile := GearTile.new("hat")
+	add_child_autofree(tile)
+	tile.show_item("duelist_hat:rare:2")
+	assert_true(tile.has_art())
+	tile.show_item(null)
+	assert_false(tile.has_art())

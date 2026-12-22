@@ -39,12 +39,7 @@ func _init(p_slot := "", p_model := "", p_rarity := "common", p_plus := 0) -> vo
 	var palette: Array = ConteurSprite.PALETTES.get(rarity, ConteurSprite.PALETTES["common"])
 	var texture := art(model, p_slot)
 	if texture != null:
-		var material := ShaderMaterial.new()
-		material.shader = ConteurSprite.SHADER
-		material.set_shader_parameter("dark", palette[0])
-		material.set_shader_parameter("mid", palette[1])
-		material.set_shader_parameter("light", palette[2])
-		_art.material = material
+		_art.material = rarity_material(rarity)
 	else:
 		texture = GearTile.glyph_texture(p_slot, palette[2])
 	_art.texture = texture
@@ -59,6 +54,17 @@ func _init(p_slot := "", p_model := "", p_rarity := "common", p_plus := 0) -> vo
 	_badge.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_badge.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	add_child(_badge)
+
+
+## The shader that paints an item art in the ramp of `of_rarity`.
+static func rarity_material(of_rarity: String) -> ShaderMaterial:
+	var palette: Array = ConteurSprite.PALETTES.get(of_rarity, ConteurSprite.PALETTES["common"])
+	var material := ShaderMaterial.new()
+	material.shader = ConteurSprite.SHADER
+	material.set_shader_parameter("dark", palette[0])
+	material.set_shader_parameter("mid", palette[1])
+	material.set_shader_parameter("light", palette[2])
+	return material
 
 
 ## "model:rarity:plus" key, as `PlayerState.gear_key` writes it.
