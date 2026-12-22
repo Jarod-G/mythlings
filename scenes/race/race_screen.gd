@@ -1,7 +1,7 @@
 class_name RaceScreen
 extends Control
 ## "La Course des Mythlings" (E17-14): pick a monster, see the five rivals of the day and the
-## expected placing, bet gold, then watch the race (skippable). One race a day. All rules are the
+## chances of a placing, bet gold, then watch the race (skippable). One race a day. All rules are the
 ## core `Race`'s. Display only.
 
 ## "Back": to the Événements tab.
@@ -22,7 +22,7 @@ var _gold := CurrencyChip.new()
 var _course := Label.new()
 var _track := RaceTrack.new()
 var _monster := Button.new()
-var _expected := Label.new()
+var _chances := Label.new()
 var _bet_label := Label.new()
 var _bet := HSlider.new()
 var _launch := Button.new()
@@ -42,15 +42,16 @@ func _init() -> void:
 	title.add_theme_font_size_override("font_size", 22)
 	ScreenTemplate.apply(layout, title, _back)
 	_back.pressed.connect(func() -> void: back_requested.emit())
-	var chips := HBoxContainer.new()
-	chips.alignment = BoxContainer.ALIGNMENT_CENTER
-	chips.add_child(_gold)
-	layout.add_child(chips)
+	# Course and gold share a row, so that the launch button stays above the navigation bar.
+	var top := HBoxContainer.new()
 	_course.theme_type_variation = &"SmallLabel"
-	for label: Label in [_course, _expected, _bet_label]:
+	_course.size_flags_horizontal = SIZE_EXPAND_FILL
+	for label: Label in [_course, _chances, _bet_label]:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	layout.add_child(_course)
+	top.add_child(_course)
+	top.add_child(_gold)
+	layout.add_child(top)
 	layout.add_child(_track)
 	_track.finished.connect(_show_result)
 	var filler := Control.new()
@@ -58,7 +59,7 @@ func _init() -> void:
 	layout.add_child(filler)
 	_monster.pressed.connect(open_picker)
 	layout.add_child(_monster)
-	layout.add_child(_expected)
+	layout.add_child(_chances)
 	layout.add_child(_bet_label)
 	_bet.step = BET_STEP
 	_bet.custom_minimum_size = Vector2(0, 32)
@@ -104,7 +105,7 @@ func _refresh(state: PlayerState, racing: bool) -> void:
 	var waiting: bool = entry == null
 	if waiting or not racing:
 		_gold.show_amount(Race.CURRENCY, state.get_currency(Race.CURRENCY))
-	for control: Control in [_monster, _expected, _bet, _launch]:
+	for control: Control in [_monster, _chances, _bet, _launch]:
 		control.visible = waiting and _picked != ""
 	_bet_label.visible = _picked != ""
 	_skip.hide()
@@ -124,7 +125,9 @@ func _refresh(state: PlayerState, racing: bool) -> void:
 		return
 	_monster.text = tr("ui.race.runner") % [tr("monster.%s.name" % _picked),
 			_rules.score_of(_picked, _view["day"])]
-	_expected.text = tr("ui.race.expected") % _place_text(_rules.placing_of(_picked, _view["day"]))
+	var chances := _rules.chances_of(_picked, _view["day"])
+	_chances.text = tr("ui.race.chances") % [_percent(chances[0]), _percent(chances[1]),
+			_percent(chances[2])]
 	_bet.max_value = floori(mini(_rules.bet_cap(), state.get_currency(Race.CURRENCY))
 			/ float(BET_STEP)) * BET_STEP
 	_bet.editable = _bet.max_value > 0
@@ -185,6 +188,10 @@ func get_course_text() -> String:
 	return _course.text
 
 
+func get_chances_text() -> String:
+	return _chances.text
+
+
 func get_bet_text() -> String:
 	return _bet_label.text
 
@@ -201,8 +208,8 @@ func _show_bet() -> void:
 	if _view.get("entry") != null or _picked == "":
 		return
 	var bet := int(_bet.value)
-	var placing := _rules.placing_of(_picked, _view["day"])
-	_bet_label.text = tr("ui.race.bet") % [bet, _rules.bet_cap(), _rules.payout(bet, placing)]
+	_bet_label.text = tr("ui.race.bet") % [bet, _rules.payout(bet, 1), _rules.payout(bet, 2),
+			_rules.payout(bet, 3)]
 
 
 func _show_result() -> void:
@@ -220,23 +227,22 @@ func _show_result() -> void:
 	_bet_label.show()
 
 
-## The player's lane first; the rivals take the placings it leaves, best score first.
+## The player's lane first, then the rivals by speed. The arrival is only known once entered.
 func _show_runners() -> void:
 	var rivals: Array = _rules.of_day(_view["day"])["rivals"].duplicate()
 	rivals.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["score"] > b["score"])
-	var mine := 0
-	if _picked != "":
-		mine = _view["placing"] if _view["entry"] != null \
-				else _rules.placing_of(_picked, _view["day"])
 	var runners := []
-	var rank := 1
 	for rival: Dictionary in rivals:
-		if rank == mine:
-			rank += 1
-		runners.append(_runner(rival["monster_id"], rival["score"], rank, false))
-		rank += 1
+		runners.append(_runner(rival["monster_id"], rival["score"], runners.size() + 1, false))
 	if _picked != "":
-		runners.push_front(_runner(_picked, _rules.score_of(_picked, _view["day"]), mine, true))
+		runners.push_front(_runner(_picked, _rules.score_of(_picked, _view["day"]), 0, true))
+		if _view["entry"] != null:
+			var order := _rules.finishing_order(_picked, _view["day"], _view["placing"])
+			for runner: Dictionary in runners:
+				for at in order.size():
+					if order[at]["mine"] == runner["mine"] \
+							and order[at]["monster_id"] == runner["monster_id"]:
+						runner["rank"] = at + 1
 	_track.set_runners(runners)
 
 
@@ -254,6 +260,11 @@ func _by_score() -> Array:
 		var score_b := _rules.score_of(b, _view["day"])
 		return a < b if score_a == score_b else score_a > score_b)
 	return ids
+
+
+## A chance as a whole per cent; a real but tiny one never reads 0.
+func _percent(chance: float) -> String:
+	return "<1" if chance > 0.0 and chance < 0.005 else str(roundi(chance * 100.0))
 
 
 func _place_text(placing: int) -> String:

@@ -475,6 +475,7 @@ notes.mine_screen,"Galeries oubliées · creusez la mine de la semaine depuis le
 notes.pet_monsters,Caresses · touchez vos monstres sur l'Accueil : ils sautent de joie.
 notes.new_icons,"Icônes · monnaies, Équipe et Puits de l'Oubli redessinés, plus faciles à reconnaître."
 notes.profile_conteur,Profils du classement · découvrez le Conteur des autres joueurs et son équipement.
+notes.race_luck,La Grande Course · la chance s'en mêle : vos chances de podium s'affichent avant la mise.
 notes.readable_fights,"Combats plus lisibles · fini le texte « Attaque » : les dégâts s'additionnent et ne se chevauchent plus."
 notes.race_screen,"La Grande Course · une course par jour, avec une mise en or."
 notes.region_music,"Chaque région a sa musique de combat, les boss aussi, et vos créatures ont désormais leur cri."
@@ -1085,9 +1086,9 @@ ui.profile.title_row,Titre
 ui.profile.updated_hours,Mis à jour il y a %d h
 ui.profile.updated_now,Mis à jour à l'instant
 ui.profile.xp,XP %d / %d
-ui.race.bet,Mise : %d / %d · gain attendu : %d
+ui.race.bet,Mise %d · 1er %d · 2e %d · 3e %d
 ui.race.close,Fermer
-ui.race.expected,Place attendue : %s
+ui.race.chances,1er : %s %% · 2e : %s %% · 3e : %s %%
 ui.race.first,1er
 ui.race.lost,La mise est perdue.
 ui.race.nth,%de

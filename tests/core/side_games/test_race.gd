@@ -51,7 +51,7 @@ func test_a_day_has_one_course_and_five_rivals_for_everyone() -> void:
 		assert_ne(tr(course["name_key"]), course["name_key"])
 
 
-func test_placing_comes_from_speed_and_course_only() -> void:
+func test_the_score_comes_from_speed_and_course() -> void:
 	var today := _race.of_day(_day())
 	var course: Dictionary = today["course"]
 	for id: String in _catalog.ids():
@@ -60,14 +60,49 @@ func test_placing_comes_from_speed_and_course_only() -> void:
 		score += course["element_bonus"] if definition.element == course["element"] else 0
 		score += course["role_bonus"] if definition.role == course["role"] else 0
 		assert_eq(_race.score_of(id, _day()), score)
-		var ahead: int = today["rivals"].filter(
-				func(rival: Dictionary) -> bool: return rival["score"] > score).size()
-		assert_eq(_race.placing_of(id, _day()), ahead + 1)
+
+
+func test_the_finishing_order_is_the_same_each_time() -> void:
+	var order := _race.finishing_order("ember_fox", _day())
+	assert_eq(order.size(), 6)
+	assert_eq(order, _race.finishing_order("ember_fox", _day()))
+	var placing := _race.placing_of("ember_fox", _day())
+	assert_eq([order[placing - 1]["monster_id"], order[placing - 1]["mine"]], ["ember_fox", true])
+	assert_eq(_race.finishing_order("nobody", _day()), [])
+
+
+func test_a_race_already_run_keeps_its_placing() -> void:
+	for placing in range(1, 7):
+		var order := _race.finishing_order("ember_fox", _day(), placing)
+		assert_true(order[placing - 1]["mine"])
+
+
+func test_chances_match_the_results_over_many_days() -> void:
+	var expected := [0.0, 0.0, 0.0]
+	var seen := [0.0, 0.0, 0.0]
+	var days := 600
+	for i in days:
+		var day := _day(MONDAY + i * DAY)
+		var chances := _race.chances_of("ember_fox", day)
+		var placing := _race.placing_of("ember_fox", day)
+		for at in 3:
+			expected[at] += chances[at] / days
+			seen[at] += float(placing == at + 1) / days
+	for at in 3:
+		assert_almost_eq(seen[at], expected[at], 0.06, "place %d" % (at + 1))
+
+
+func test_no_monster_makes_the_bet_a_sure_gain() -> void:
+	for i in 60:
+		var day := _day(MONDAY + i * DAY)
+		for id: String in _catalog.ids():
+			var chances := _race.chances_of(id, day)
+			assert_lt(chances[0] + chances[1], 0.9999, "%s %s" % [id, day])
 
 
 func test_fixed_odds_by_placing() -> void:
 	assert_eq([1, 2, 3, 4, 6].map(func(at: int) -> int: return _race.payout(101, at)),
-			[303, 151, 101, 0, 0])
+			[505, 252, 101, 0, 0])
 
 
 func test_a_race_takes_the_bet_and_pays_the_placing() -> void:

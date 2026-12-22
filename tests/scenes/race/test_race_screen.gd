@@ -76,3 +76,23 @@ func test_the_winner_arrives_before_the_others() -> void:
 	var arrived := range(track.runner_count()).filter(
 			func(lane: int) -> bool: return track.progress_of(lane) == 1.0)
 	assert_eq(arrived.size(), 1)
+
+
+func test_chances_show_before_the_bet_and_the_arrival_follows_the_core() -> void:
+	assert_string_contains(_screen.get_chances_text(), "1er : ")
+	assert_string_contains(_screen.get_chances_text(), "%")
+	_screen.launch()
+	var rules := Race.load_from(DataLoader.new())
+	var placing: int = rules.view(_state, GameDay.of(NOW))["placing"]
+	var track := _screen.get_track()
+	track.finish()
+	var arrived := "1er" if placing == 1 else "%de" % placing
+	assert_string_contains(_screen.get_bet_text(), arrived)
+
+
+func test_the_whole_screen_fits_above_the_navigation_bar() -> void:
+	# 360x640 minus the bar: the height main.tscn gives to a screen.
+	_screen.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_screen.size = Vector2(360, 554)
+	await wait_process_frames(2)
+	assert_lte(_screen.get_launch_button().get_global_rect().end.y - _screen.global_position.y, 554.0)
