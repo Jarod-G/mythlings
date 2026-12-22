@@ -1445,6 +1445,9 @@ func _start_account() -> void:
 		return
 	_account_popup = AccountPopup.new()
 	add_child(_account_popup)
+	_home.save_state = func() -> String:
+		return tr("ui.account.linked") % link.masked_email() if link.is_linked() \
+				else tr("ui.account.unlinked")
 	_audio.attach_buttons(_account_popup)
 	_home.account_requested.connect(show_account)
 	_account_popup.visibility_changed.connect(func() -> void:

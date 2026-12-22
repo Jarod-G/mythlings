@@ -495,6 +495,7 @@ notes.race_luck,La Grande Course · la chance s'en mêle : vos chances de podium
 notes.readable_fights,"Combats plus lisibles · fini le texte « Attaque » : les dégâts s'additionnent et ne se chevauchent plus."
 notes.race_screen,"La Grande Course · une course par jour, avec une mise en or."
 notes.region_music,"Chaque région a sa musique de combat, les boss aussi, et vos créatures ont désormais leur cri."
+notes.settings_cards,"Réglages · plus clairs, rangés en cartes : Son, Jeu et Compte."
 notes.shop_rework,"Marché · deux boutiques refaites : un achat en une étape, plusieurs paquets à la fois, icônes des reliques."
 notes.snow_trim,"Accueil · la bordure de neige en haut de l'écran a disparu."
 notes.account_email,Compte · liez une adresse e-mail (Réglages) pour retrouver votre partie sur un autre téléphone.
@@ -1225,13 +1226,13 @@ Musique de combat : Juhani Junkala (CC0).
 Musique et voix : générées avec ElevenLabs.
 Sprites des monstres : PixelLab.
 Jeu créé par Mistling Studio."
-ui.settings.fight_speed,Vitesse des combats au départ
+ui.settings.fight_speed,Vitesse au départ
 ui.settings.no_update,sans mise à jour automatique
 ui.settings.player_id,Identifiant : %s
 ui.settings.prologue,Revoir le prologue
 ui.settings.reduce_motion,Réduire les animations
 ui.settings.section_account,Compte
-ui.settings.section_display,Affichage
+ui.settings.section_game,Jeu
 ui.settings.section_sound,Son
 ui.settings.skip_tutorial,Passer le tutoriel
 ui.settings.sound,Sons
