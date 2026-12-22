@@ -578,6 +578,7 @@ notes.team_lesson,"Conseil d'équipe · à cinq monstres, le Conteur explique li
 notes.progression_lessons,Leçons · le Conteur explique l'éveil et les reliques à la première occasion.
 notes.leaderboard_lesson,Classements · le Conteur les explique à votre première visite.
 notes.rare_colours,"Chromatiques · certaines captures dévoilent des couleurs rares, à afficher depuis le Grimoire."
+notes.region_rewards,"Grimoire · complétez une région pour des récompenses à 25, 50, 75 et 100 %, et un titre."
 notes.toasts,Confirmations · un petit message confirme votre nom enregistré ou l'identifiant copié.
 notes.transitions,"Écrans · ils apparaissent en douceur, et un message confirme les récompenses de quête."
 notes.team_editor,"Équipe · le bouton de l'Accueil ouvre la mise en place, pour enregistrer sans combattre."
@@ -928,6 +929,7 @@ ui.grimoire.unknown_name,???
 ui.grimoire.weak,Faible contre : %s
 ui.grimoire.discovered,%d / %d
 ui.grimoire.rare_count,Chromatiques %d / %d
+ui.grimoire.reward_claimed,Reçu
 ui.grimoire.sort,Tri : %s
 ui.grimoire.sort.level,Niveau
 ui.grimoire.sort.name,Nom
@@ -1306,6 +1308,7 @@ ui.title.cond.captured,Capturer %d monstres
 ui.title.cond.rank,Atteindre le rang %d
 ui.title.cond.well_floor,Atteindre l'étage %d du Puits
 ui.title.cond.max_awakening,Éveiller un monstre au maximum
+ui.title.cond.region_complete,Compléter le Grimoire : %s
 ui.title.cond.uniques,Posséder une relique unique
 ui.title.cond.titan_top100,Entrer dans le top 100 d'un Titan
 ui.toast.id_copied,Identifiant copié
@@ -1614,6 +1617,10 @@ talent.dodge_first_control.description,Résiste au premier étourdissement.
 title.first_week.name,Première semaine
 title.wanderer.name,Marcheur des Dunes
 title.collector.name,Collectionneur
+title.keeper_amber_dunes.name,Gardien des Dunes
+title.keeper_deep_archipelago.name,Gardien de l'Archipel
+title.keeper_forest_lanterns.name,Gardien des Lanternes
+title.keeper_granite_forges.name,Gardien des Forges
 title.storyteller.name,Conteur confirmé
 title.well_walker.name,Marcheur du Puits
 title.well_master.name,Maître du Puits

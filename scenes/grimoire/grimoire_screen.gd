@@ -9,6 +9,8 @@ extends Control
 signal book_requested(chapter: String)
 ## The sheet closed: what the player upgraded may change the badges of the bar.
 signal sheet_closed
+## A region step was paid: titles and badges may follow (#739).
+signal reward_claimed
 ## A monster's sheet was shown: its card no longer carries the "new" mark.
 signal sheet_shown(monster_id: String)
 
@@ -53,6 +55,9 @@ var _sequence: Array = []
 var _info: Grimoire
 var _insight: TeamInsight
 var _regions := Label.new()
+var _region_page := RegionRewards.new()
+var _rewards: GrimoireRewards
+var _regions_alert: Badge
 ## Shows the completion per region.
 var _regions_button := Button.new()
 var _element_filter := FilterChips.new()
@@ -90,14 +95,17 @@ func _ready() -> void:
 	_regions.theme_type_variation = &"SmallLabel"
 	_regions.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_regions.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_regions.hide()
 	_regions_button.text = tr("ui.grimoire.regions")
-	_regions_button.toggle_mode = true
 	_regions_button.custom_minimum_size = Vector2(0, 48)
 	_sort_button.custom_minimum_size = Vector2(0, 48)
 	_sort_button.pressed.connect(open_sort_menu)
 	_build_sort_menu()
-	_regions_button.toggled.connect(func(on: bool) -> void: _regions.visible = on)
+	_regions_button.pressed.connect(open_regions)
+	_regions_alert = Badge.attach_alert(_regions_button)
+	# On the corner, clear of the word.
+	_regions_alert.offset_left = -14.0
+	_regions_alert.offset_right = 10.0
+	_regions_alert.offset_top = -10.0
 	_count.get_parent().add_child(_tabs)
 	_count.get_parent().move_child(_tabs, _count.get_index())
 	var gap := Control.new()
@@ -132,7 +140,11 @@ func _ready() -> void:
 	# The two buttons sit under the grid: the cards come first.
 	var scroll := _grid.get_parent()
 	scroll.add_sibling(tools)
-	strip.add_sibling(_regions)
+	_region_page.hide()
+	add_child(_region_page)
+	_region_page.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_region_page.close_requested.connect(_region_page.hide)
+	_region_page.claim_requested.connect(_claim_reward)
 	for filter: FilterChips in [_element_filter, _tabs]:
 		filter.chosen.connect(func(_id: String) -> void: _apply_filters())
 	_tabs.add_chip(TAB_OWNED, tr("ui.grimoire.tab.owned"))
@@ -180,6 +192,7 @@ func setup(loader: DataLoader) -> void:
 	_upgrade.owner = self
 	_upgrade.embed(self)
 	_info = Grimoire.load_from(loader)
+	_rewards = GrimoireRewards.load_from(loader)
 	_insight = TeamInsight.load_from(loader)
 	for id in _catalog.ids():
 		var cell := _make_cell(id)
@@ -224,13 +237,12 @@ func show_state(state: PlayerState) -> void:
 	_tabs.set_chip_text(TAB_OWNED, tr("ui.grimoire.tab_count") % [tr("ui.grimoire.tab.owned"), owned])
 	_tabs.set_chip_text(TAB_ALL, tr("ui.grimoire.tab_count") % [tr("ui.team.filter_all"), _cells.size()])
 	var shares := PackedStringArray()
-	for region: String in _info.regions():
-		shares.append(tr("ui.grimoire.completion") % [
-				tr("region.%s.name" % region), _info.region_completion(state, region)])
 	for element in _elements:
 		shares.append(tr("ui.grimoire.completion") % [
 				tr("element.%s.name" % element), _info.element_completion(state, element)])
 	_regions.text = " · ".join(shares)
+	_regions_alert.visible = _rewards.has_ready(state)
+	_region_page.hide()
 	set_sort(_sort)
 	_apply_filters()
 	close_sheet()
@@ -319,7 +331,27 @@ func get_regions_button() -> Button:
 
 
 func is_completion_shown() -> bool:
-	return _regions.visible
+	return _region_page.visible
+
+
+func open_regions() -> void:
+	_region_page.show_regions(_rewards, _state, _regions)
+	_regions.show()
+	_region_page.move_to_front()
+	_region_page.show()
+
+
+func get_region_page() -> RegionRewards:
+	return _region_page
+
+
+func _claim_reward(region: String, percent: int) -> void:
+	if not _rewards.claim(_state, region, percent, clock.call()):
+		return
+	_region_page.show_regions(_rewards, _state, _regions)
+	_region_page.celebrate(region, percent)
+	_regions_alert.visible = _rewards.has_ready(_state)
+	reward_claimed.emit()
 
 
 
@@ -345,6 +377,9 @@ func open_upgrade(monster_id: String) -> void:
 func go_back() -> void:
 	if _sort_menu.visible:
 		_sort_menu.hide()
+		return
+	if _region_page.visible:
+		_region_page.hide()
 		return
 	if _sheet.close_recap():
 		return
@@ -396,8 +431,6 @@ func get_count_text() -> String:
 func _apply_filters() -> void:
 	var element := _element_filter.get_selected()
 	var all := _tabs.get_selected() == TAB_ALL
-	_regions_button.visible = all
-	_regions.visible = all and _regions_button.button_pressed
 	for id: String in _cells:
 		_cells[id].visible = element in ["", _catalog.get_def(id).element] \
 				and (all or _state.owns(id))

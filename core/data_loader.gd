@@ -235,6 +235,13 @@ const SCHEMAS := {
 		"value": TYPE_FLOAT,
 		"price": TYPE_INT,
 	},
+	"grimoire_rewards": {
+		"id": TYPE_STRING,
+		"region": TYPE_STRING,
+		"percent": TYPE_INT,
+		"scales": TYPE_INT,
+		"awakening_shards": TYPE_INT,
+	},
 	"titles": {
 		"id": TYPE_STRING,
 		"kind": TYPE_STRING,

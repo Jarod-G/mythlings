@@ -17,3 +17,5 @@
 | A duplicate capture that unlocks them is revealed like a new one. The second sound is the level-up one; with reduced motion, no sparkles. | #736 |
 | The sheet switch and the "Chromatiques n / total" counter show on the Grimoire; the switch only once unlocked. | #736 |
 | A row may tint greys and whites (`tint_hue`, `tint_strength`) for a monster that is mostly white (Yuki-onna); outlines never change. | #736 |
+| Region steps pay écailles and awakening shards, 110 and 8 per region in all; one-time and not in the pacing simulation. | #739 |
+| "Régions" (both tabs) opens one card per region: a bar with a chest on each step (`mine_chest`), claimed by a tap, described otherwise; element completion under the cards. The 100 % title `keeper_<region>` is met once that step is claimed. | #739 |
