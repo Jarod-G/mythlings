@@ -6,3 +6,6 @@
 | Only the first open level not yet won is amber; Guardians are bigger, in a gold frame. | #323 |
 | A locked node takes the tap and names the level to win, with its region when it is another one, for 2.5 s. | #323 |
 | The map opens centred on the level to play; another region opens at its start, or at its end once won. | #323 |
+| #805 replaces #323's drawn path: the region's picture twice (the upper one covers the lower one's sky, fading), levels on the points of the art README, round; the map still opens on the level to play. | #805 |
+| A tap on a level opens the panel as before and chooses it for the bottom bar; "Jouer" goes straight to placement, or opens the panel when the level cannot start. The Guardian shows its rarest capture (silhouette until owned). | #805 |
+| The Storyteller walks only one level forward inside a region (not across regions, not with reduced motion). No "?" of its own: the book's help button stays. | #805 |

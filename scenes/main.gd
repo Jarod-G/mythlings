@@ -847,7 +847,7 @@ func go_back() -> void:
 		else:
 			_leave_placement()
 	elif _campaign_screen and _campaign_screen.visible:
-		if _campaign_screen.get_level_panel().visible:
+		if _campaign_screen.get_level_panel().visible or _campaign_screen.is_choosing_region():
 			_campaign_screen.close_level()
 		else:
 			show_home()
