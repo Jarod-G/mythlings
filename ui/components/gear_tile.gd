@@ -1,8 +1,8 @@
 class_name GearTile
 extends VBoxContainer
-## A gear slot of the Conteur tab as an item tile (E16 polish): a square with the item's glyph, a
+## A gear slot of the Conteur tab as an item tile (E16 polish): a square with the item's art, a
 ## frame in its rarity colour, a "+N" forge badge, and the slot name under it. An empty slot is a
-## dimmed glyph with a small "+". Display only. Placeholder glyphs until the item art (#599).
+## dimmed glyph with a small "+". Display only. An item without art (#697) shows its slot glyph.
 
 const SIZE := 64.0
 const GLYPH_SCALE := 3
@@ -99,8 +99,15 @@ func show_item(key: Variant) -> void:
 	_badge.text = "+%d" % plus if worn else ""
 	_empty_mark.visible = not worn
 	var light: Color = ConteurSprite.PALETTES[rarity][2] if worn else EMPTY_COLOR
-	_glyph.texture = glyph_texture(slot, light)
+	var art: Texture2D = ItemIcon.art(parts[0], slot) if worn else null
+	_glyph.texture = art if art != null else glyph_texture(slot, light)
+	_glyph.material = ItemIcon.rarity_material(rarity) if art != null else null
 	button.tooltip_text = ""
+
+
+## True when the tile shows the item's own art, not the slot glyph.
+func has_art() -> bool:
+	return _glyph.material != null
 
 
 func get_badge_text() -> String:

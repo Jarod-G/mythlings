@@ -1,5 +1,7 @@
 # Art spec: the Conteur and its gear (E16-12)
 
+> Human decision 2026-12-22 (#697): items are **not** drawn on the Conteur. No item layer files are shipped; only base looks use this format. Item art is `icons/<model>.png`.
+
 For the art made by hand (PixelLab for the base, Pixelorama for the item layers). Drawn by
 `ui/components/conteur_sprite.gd`.
 
