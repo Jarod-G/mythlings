@@ -254,6 +254,16 @@ const SCHEMAS := {
 		"id": TYPE_STRING,
 		"rank": TYPE_INT,
 	},
+	"arena": {
+		"id": TYPE_STRING,
+		"value": TYPE_INT,
+	},
+	"arena_grades": {
+		"id": TYPE_STRING,
+		"min_rating": TYPE_INT,
+		"reset_rating": TYPE_INT,
+		"season_reward": TYPE_INT,
+	},
 	"titles": {
 		"id": TYPE_STRING,
 		"kind": TYPE_STRING,
