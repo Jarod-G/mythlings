@@ -28,6 +28,7 @@ book.echo.title,Écho
 book.echo.boss,Chaque jour un boss différent. Votre score est le total des dégâts.
 book.echo.attempts,"Vous avez %d essais par jour. Seul le meilleur compte au classement."
 book.events.cards,"Le Puits, l'Écho du jour et le Titan de la semaine sont ici. Touchez une carte pour l'ouvrir."
+book.events.hunt,"Chasse chromatique : chaque semaine, un monstre a %d fois plus de chances de montrer ses couleurs rares à la capture."
 book.events.reset,L'Écho change chaque jour et le Titan chaque semaine : le compte à rebours dit quand.
 book.events.title,Événements
 book.elements.title,Éléments
@@ -108,6 +109,7 @@ event.limited.teaser,Des défis à durée limitée.
 event.lost_echoes.name,Les Échos perdus
 event.mine.name,Galeries oubliées
 event.race.name,La Grande Course
+event.rare_hunt.name,Chasse chromatique
 event.seasonal_well.name,Puits saisonnier
 event.seasonal_well.teaser,Un Puits qui change à chaque saison.
 event.titan.name,Titan de la semaine
@@ -205,6 +207,7 @@ notes.challenge_screen,"Défi du Conteur · un casse-tête de combat chaque jour
 notes.conteur_polish,"Onglet Conteur : plus grand, sur son îlot de livres, avec une aura quand tout son équipement dépasse Commun. Objets en tuiles, bonus en pastilles."
 notes.defeat_tips,"Défaite · comparez votre puissance et suivez jusqu'à trois conseils pour gagner."
 notes.events_tabs,"Événements · trois onglets, Jour, Semaine et Mois, avec une carte par événement."
+notes.rare_hunt,"Chasse chromatique · chaque semaine, un monstre montre ses couleurs rares bien plus souvent. Voir Événements."
 notes.region_grounds,"Combats · chaque région a maintenant son propre terrain illustré."
 notes.saved_teams,"Mes équipes · gardez trois équipes sous leurs étendards et rechargez-les d'un toucher avant un combat."
 notes.reminders,"Rappels · à activer dans les réglages : coffre plein, jardin prêt, dernier soir du Titan."
@@ -858,6 +861,11 @@ ui.events.floor,Étage %d / %d
 ui.events.garden_empty,Rien de planté
 ui.events.garden_growing,Récolte dans %s
 ui.events.garden_ready,Prêt à récolter
+ui.events.hunt_chance,Chromatique : %d %%
+ui.events.hunt_done,Couleurs rares obtenues
+ui.events.hunt_go,Y aller
+ui.events.hunt_left,encore %d j %d h
+ui.events.hunt_region,"À capturer : %s"
 ui.events.mine_done,Coffre ouvert
 ui.events.mine_picks,Pioches %d / %d
 ui.events.mine_row,Rangée %d / %d

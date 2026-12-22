@@ -23,7 +23,7 @@ func _entry(id: String, rank := 10, chapters := 1) -> Dictionary:
 
 func test_the_data_lists_the_events_by_tab_and_order() -> void:
 	assert_eq(_loader.errors, PackedStringArray())
-	var expected := {"daily": ["echo", "challenge", "well", "garden", "fishing", "race"], "weekly": ["titan", "balanced_titan", "mine", "lost_echoes"],
+	var expected := {"daily": ["echo", "challenge", "well", "garden", "fishing", "race"], "weekly": ["rare_hunt", "titan", "balanced_titan", "mine", "lost_echoes"],
 			"monthly": ["arena", "limited", "seasonal_well"]}
 	for period: String in expected:
 		var ids: Array = _board.entries(1, 0, NOW).filter(func(e: Dictionary) -> bool:
