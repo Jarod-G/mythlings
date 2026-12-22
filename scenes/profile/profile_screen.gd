@@ -27,6 +27,8 @@ const CAMP_GAP := 90
 ## Fireflies over the camp: where each starts, in screen pixels.
 const FIREFLIES: Array[Vector2] = [Vector2(58, 92), Vector2(262, 118), Vector2(318, 76)]
 const BIG_AVATAR := IdentityCard.AVATAR
+## Top margin of the name inside its button.
+const NAME_DROP := 14
 const PENCIL_SIZE := Vector2(32, 32)
 const AVATAR_SIZE := Vector2(56, 56)
 const PORTRAIT_SIZE := Vector2(48, 48)
@@ -185,6 +187,9 @@ func _build_card(body: VBoxContainer) -> void:
 	_name_button.flat = true
 	# No inner margin: the name lines up with the title and the rank.
 	_bare(_name_button)
+	# The name sits low in its touch target, as far from the title as the title from the rank.
+	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"focus", &"disabled"]:
+		(_name_button.get_theme_stylebox(state) as StyleBoxEmpty).content_margin_top = NAME_DROP
 	_name_button.custom_minimum_size = Vector2(0, 44)
 	_name_button.size_flags_horizontal = SIZE_SHRINK_BEGIN
 	_name_button.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
@@ -195,9 +200,13 @@ func _build_card(body: VBoxContainer) -> void:
 	_name_button.pressed.connect(func() -> void: name_requested.emit())
 	column.add_child(_name_button)
 	_build_titles(column)
+	# The rank, its bar and the next camp stay together.
+	var rank_block := VBoxContainer.new()
+	rank_block.add_theme_constant_override("separation", 1)
+	column.add_child(rank_block)
 	var rank_line := HBoxContainer.new()
 	rank_line.add_theme_constant_override("separation", 6)
-	column.add_child(rank_line)
+	rank_block.add_child(rank_line)
 	_rank.theme_type_variation = &"SmallLabel"
 	_rank.size_flags_horizontal = SIZE_EXPAND_FILL
 	rank_line.add_child(_rank)
@@ -210,9 +219,9 @@ func _build_card(body: VBoxContainer) -> void:
 	_xp.show_percentage = false
 	_xp.custom_minimum_size = Vector2(0, 8)
 	_xp.theme_type_variation = &"EnergyBar"
-	column.add_child(_xp)
+	rank_block.add_child(_xp)
 	_next_camp.theme_type_variation = &"SmallLabel"
-	column.add_child(_next_camp)
+	rank_block.add_child(_next_camp)
 	_picker.hide()
 	_picker.add_theme_constant_override("separation", 6)
 	_identity.body.add_child(_picker)
