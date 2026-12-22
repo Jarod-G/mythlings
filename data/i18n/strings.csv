@@ -200,10 +200,13 @@ race.storm_ridge.name,Crête des Orages
 race.tide_shore.name,Rivage des Marées
 notes.atelier_layout,Atelier · nouvelle mise en page : filtre par emplacement et un seul bouton qui nomme l’objet.
 notes.big_fighters,Combats · les monstres sont dessinés deux fois plus grands.
+notes.card_spacing,"Profil et Quêtes du jour mieux alignés : titre, bouton « Récupérer » et dernière quête."
 notes.challenge_screen,"Défi du Conteur · un casse-tête de combat chaque jour, avec une équipe imposée."
 notes.conteur_polish,"Onglet Conteur : plus grand, sur son îlot de livres, avec une aura quand tout son équipement dépasse Commun. Objets en tuiles, bonus en pastilles."
 notes.defeat_tips,"Défaite · comparez votre puissance et suivez jusqu'à trois conseils pour gagner."
 notes.events_tabs,"Événements · trois onglets, Jour, Semaine et Mois, avec une carte par événement."
+notes.saved_teams,"Mes équipes · gardez trois équipes sous leurs étendards et rechargez-les d'un toucher avant un combat."
+notes.reminders,"Rappels · à activer dans les réglages : coffre plein, jardin prêt, dernier soir du Titan."
 rarity.common.name,Commun
 rarity.rare.name,Rare
 rarity.epic.name,Épique
@@ -502,6 +505,7 @@ notes.book,"Livre du Conteur · retrouvez les règles du jeu page par page, depu
 notes.boss_screens,"Écho et Titan · chacun a son écran, avec son boss bien en vue."
 notes.camp_stages,"Profil · votre camp grandit avec votre rang : cabane, puis tour."
 notes.campaign_map,Carte · elle serpente à travers chaque région et garde votre prochain niveau en vue.
+notes.campaign_maps,"Campagne · chaque région a sa carte illustrée, et votre Conteur avance sur le chemin."
 notes.capture_card,"Capture · le monstre apparaît sur sa carte, avec sa rareté et son élément."
 notes.capture_cards,"Résultat · plusieurs captures s'affichent côte à côte, sans défilement."
 notes.capture_clarity,"Chances de capture · vous les voyez avant chaque combat, avec votre Fil du Destin."
@@ -509,17 +513,17 @@ notes.capture_reveal,"Nouvelle capture · silhouette, éclat, cri et nom du mons
 notes.chapter3_dialogues,Histoire · la Jorōgumo et la Yuki-onna parlent de la Brume et d'un nom oublié.
 notes.christmas_home,"Hiver · l'Accueil se couvre de neige, avec sapin, bonnets et bonhomme à toucher, jusqu'au 1er janvier."
 notes.conteur_tab,"Onglet Conteur · son équipement, le bonus donné à votre équipe et le réglage de l'équipe."
-notes.forges_story,"Forges de Granit · de nouvelles scènes aux niveaux 5, 10 et 15."
+notes.forges_story,"Quatrième chapitre · de nouvelles scènes aux niveaux 5, 10 et 15."
 notes.composition,"Placement · glissez les monstres, touchez-en un pour ses ordres ; Auto range l'équipe."
 notes.currency_icons,Ressources · les coûts et les gains montrent leur icône.
 notes.cloud_save,Sauvegarde · votre partie est désormais gardée en ligne.
 notes.element_chart,"Éléments · deux triangles montrent qui bat qui, dans le Livre et sur la page des monstres."
 notes.element_style,Décors · chaque élément a le sien dans le Grimoire et sur la page des monstres.
 notes.forced_update,Mises à jour · le jeu s'actualise tout seul au lancement.
-notes.forges_home,"Accueil · dans les Forges de Granit, roche sombre, braises et ciel rouge."
+notes.forges_home,"Accueil · dans la quatrième région, roche sombre, braises et ciel rouge."
 notes.gear_materials,"Étoffe et Fil de Brume · gagnez-les en jouant, pour l'équipement du Conteur."
 notes.item_art,"Équipement du Conteur · quinze objets ont leur dessin dans les emplacements et les listes."
-notes.granite_forges,"Forges de Granit · nouvelle région, avec six créatures nordiques dont une légendaire."
+notes.granite_forges,"Nouvelle région · six créatures nordiques dont une légendaire."
 notes.grimoire_tabs,Grimoire · il s'ouvre sur vos monstres capturés ; « Tous » montre aussi les autres.
 notes.home_conteur,Accueil · le Conteur veille derrière votre équipe et salue chaque monstre d'un sort.
 notes.inline_relics,Fiche de monstre · reliques et talents y sont visibles directement.
@@ -559,7 +563,7 @@ notes.monster_cards,"Cartes de monstres · mêmes cadres, niveaux et étoiles da
 notes.near_miss,Fil du Destin · affiché après une capture ratée ; en or quand la capture assurée approche.
 notes.popups,Fenêtres · elles ont toutes la même allure.
 notes.profile_card,"Profil · grand avatar à changer, XP en chiffres et records en tuiles."
-notes.region_3,Forêt des Mille Lanternes · six nouveaux yōkai à capturer.
+notes.region_3,"Nouvelle région · six nouveaux yōkai à capturer."
 notes.result_buttons,Résultat · les boutons secondaires sont plus discrets.
 notes.settings_account,Réglages · choisissez la vitesse des combats et copiez votre identifiant d'un geste.
 notes.sheet_no_bar,"Fiche de monstre · seul le coût du niveau reste, en vert ou en rouge."
@@ -576,11 +580,13 @@ notes.empty_states,Listes vides · un bouton vous remet sur la bonne voie.
 notes.fight_end,"Fin de combat · votre équipe sur la colline, gains plus clairs, deux conseils après une défaite."
 notes.forge_show,Célébrations · forger une relique et éveiller un monstre ont leur animation.
 notes.grimoire_sort,"Grimoire · le tri s'ouvre en menu, avec la puissance pour composer votre équipe."
+notes.hidden_regions,Les régions encore dans la Brume gardent leur nom secret.
 notes.team_lesson,"Conseil d'équipe · à cinq monstres, le Conteur explique lignes, éléments et lignées."
 notes.progression_lessons,Leçons · le Conteur explique l'éveil et les reliques à la première occasion.
 notes.leaderboard_lesson,Classements · le Conteur les explique à votre première visite.
 notes.rare_colours,"Chromatiques · certaines captures dévoilent des couleurs rares, à afficher depuis le Grimoire."
 notes.region_rewards,"Grimoire · complétez une région pour des récompenses à 25, 50, 75 et 100 %, et un titre."
+notes.living_grounds,"Combat · sable, bulles, lucioles ou braises : chaque région a son air."
 notes.toasts,Confirmations · un petit message confirme votre nom enregistré ou l'identifiant copié.
 notes.transitions,"Écrans · ils apparaissent en douceur, et un message confirme les récompenses de quête."
 notes.team_editor,"Équipe · le bouton de l'Accueil ouvre la mise en place, pour enregistrer sans combattre."
@@ -768,8 +774,10 @@ ui.capture.chance,%s %% par victoire
 ui.capture.status.owned,Capturé
 ui.capture.status.seen,Rencontré
 ui.capture.status.unknown,Inconnu
+ui.campaign.all_captured,Tous capturés
 ui.campaign.back,Retour
 ui.campaign.captures,Captures
+ui.campaign.choose_region,Choisir la région
 ui.campaign.enemy_level,Ennemis niv. %d
 ui.campaign.fight,Combattre
 ui.campaign.fragments,%s : {fragments} +%d
@@ -780,10 +788,13 @@ ui.campaign.locked_level,Terminez le niveau %d pour ouvrir ce niveau.
 ui.campaign.locked_region,Terminez le niveau %d de %s pour ouvrir ce niveau.
 ui.campaign.need_team,Équipe de %d monstres requise
 ui.campaign.new_monster,%s capturé !
+ui.campaign.play,Jouer
 ui.campaign.region_title,%s · Étoiles %d / %d
 ui.campaign.rewards,{gold} %d · {souls} %d
+ui.campaign.stars,Étoiles %d / %d
 ui.campaign.sweep,Balayer (%d / %d)
 ui.campaign.thread,Fil du Destin %d / %d
+ui.campaign.to_capture,%d à capturer
 ui.challenge.done,Réussi en %d tours
 ui.challenge.enemies,Adversaires
 ui.challenge.failed,Pas cette fois : les essais sont libres.
@@ -1155,6 +1166,20 @@ ui.race.speed,Vitesse %d
 ui.race.start,Lancer la course
 ui.race.title,La Grande Course
 ui.race.won,Vous gagnez %d or.
+ui.region.hidden,? ? ?
+ui.region.hidden_place,Dans une région cachée par la Brume
+ui.reminder.section,Rappels
+ui.reminder.on,Activer les rappels
+ui.reminder.titan.switch,Dernier soir du Titan
+ui.reminder.titan.title,Titan
+ui.reminder.titan.text,"C'est son dernier soir : vous avez encore des essais."
+ui.reminder.chest.switch,Coffre d'expédition plein
+ui.reminder.chest.title,Expéditions
+ui.reminder.chest.text,Votre coffre est plein.
+ui.reminder.garden.switch,Jardin prêt
+ui.reminder.garden.title,Jardin
+ui.reminder.garden.text,Une plante est prête à récolter.
+ui.reminder.refused,"Autorisez les notifications du jeu dans les réglages du téléphone pour recevoir les rappels."
 ui.result.replay,Revoir
 ui.result.retry,Nouvel essai · %d restants
 ui.result.retry_one,Nouvel essai · 1 restant
@@ -1297,6 +1322,28 @@ ui.team.sort.element,Élément
 ui.team.sort.level,Niveau
 ui.team.sort.power,Puissance
 ui.team.sort.role,Rôle
+ui.teams.title,Mes équipes
+ui.teams.default,Équipe %d
+ui.teams.unsaved,Équipe libre
+ui.teams.power,Puissance
+ui.teams.in_place,En place · %s
+ui.teams.hint,Touchez une équipe pour la placer
+ui.teams.free,Étendard libre
+ui.teams.free_hint,Garder ici l'équipe en place
+ui.teams.more,Options
+ui.teams.replace,Remplacer
+ui.teams.replace_hint,Garder l'équipe en place sous ce nom
+ui.teams.rename,Renommer
+ui.teams.rename_hint,%d lettres au plus
+ui.teams.empty,Libérer l'étendard
+ui.teams.empty_hint,Vos monstres ne bougent pas
+ui.teams.empty_yes,Libérer
+ui.teams.cancel,Annuler
+ui.teams.ok,Valider
+ui.teams.rename_title,Nom de l'équipe
+ui.teams.replace_ask,Remplacer par l'équipe en place ?
+ui.teams.empty_ask,Libérer cet étendard ?
+ui.teams.left_out,Restés à l'écart : %s.
 ui.title.chip,Titre : %s
 ui.title.choose,Choisir un titre
 ui.title.count,%d / %d débloqués

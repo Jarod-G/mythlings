@@ -60,7 +60,9 @@ func _ready() -> void:
 
 
 ## `footer` goes under the regions; it is kept from one refresh to the next.
-func show_regions(rewards: GrimoireRewards, state: PlayerState, footer: Control) -> void:
+## A region out of `open` is in the Mist: no name, no chest, no title (#808).
+func show_regions(rewards: GrimoireRewards, state: PlayerState, footer: Control,
+		open: PackedStringArray) -> void:
 	if footer.get_parent() != _list:
 		_list.add_child(footer)
 	for child in _list.get_children():
@@ -70,7 +72,7 @@ func show_regions(rewards: GrimoireRewards, state: PlayerState, footer: Control)
 	_buttons.clear()
 	_shares.clear()
 	for region in rewards.regions():
-		var card := _card(rewards, state, region)
+		var card := _card(rewards, state, region, region in open)
 		_list.add_child(card)
 		_list.move_child(card, footer.get_index())
 
@@ -117,7 +119,7 @@ func holds(rewards: GrimoireRewards, region: String, percent: int, chest: Chest)
 	return "\n".join(lines)
 
 
-func _card(rewards: GrimoireRewards, state: PlayerState, region: String) -> Control:
+func _card(rewards: GrimoireRewards, state: PlayerState, region: String, open: bool) -> Control:
 	var card := PanelContainer.new()
 	var box_style := StyleBoxFlat.new()
 	box_style.bg_color = UiPalette.PANEL
@@ -125,7 +127,7 @@ func _card(rewards: GrimoireRewards, state: PlayerState, region: String) -> Cont
 	box_style.set_content_margin_all(6)
 	box_style.content_margin_left = 10
 	# The ground of the region, as a band on its card.
-	box_style.border_color = FightBackdrop.COLORS[region]["light"]
+	box_style.border_color = FightBackdrop.COLORS[region]["light"] if open else UiPalette.MUTED
 	box_style.border_width_left = BAND_WIDTH
 	card.add_theme_stylebox_override("panel", box_style)
 	var box := VBoxContainer.new()
@@ -133,11 +135,19 @@ func _card(rewards: GrimoireRewards, state: PlayerState, region: String) -> Cont
 	card.add_child(box)
 	var head := HBoxContainer.new()
 	box.add_child(head)
+	if not open:
+		var mist := Label.new()
+		mist.text = tr("ui.region.hidden_place")
+		mist.theme_type_variation = &"SmallLabel"
+		mist.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		box.add_child(mist)
 	var name_label := Label.new()
-	name_label.text = tr("region.%s.name" % region)
+	name_label.text = tr(Campaign.region_key(region, open))
 	name_label.theme_type_variation = &"SectionLabel"
 	name_label.size_flags_horizontal = SIZE_EXPAND_FILL
 	head.add_child(name_label)
+	if not open:
+		return card
 	var completion := rewards.completion(state, region)
 	var share := Label.new()
 	share.text = "%d %%" % completion
@@ -214,6 +224,6 @@ func _chest(rewards: GrimoireRewards, state: PlayerState, region: String, percen
 		if chest == Chest.READY:
 			claim_requested.emit(region, percent)
 		else:
-			InfoTooltip.show_text(self, tr("region.%s.name" % region),
+			InfoTooltip.show_text(self, tr(Campaign.region_key(region, true)),
 					"%d %%\n%s" % [percent, holds(rewards, region, percent, chest)]))
 	return button

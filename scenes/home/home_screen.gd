@@ -75,6 +75,7 @@ var _motion_toggle := CheckButton.new()
 var _veille_toggle := CheckButton.new()
 var _skip_tutorial := Button.new()
 var _display_box := VBoxContainer.new()
+var _account_header: Control
 var _speed_row := FightSpeedRow.new()
 var _id_row := PlayerIdRow.new()
 var _account_box := VBoxContainer.new()
@@ -156,14 +157,14 @@ func show_next_level(region: String, number: int, stars: int, max_stars: int) ->
 
 ## "Niv. n · region · stars", with the short region name when the full one would be cut.
 func _next_level_line(region: String, number: int) -> String:
-	var line := "%s · %s" % [tr("ui.home.next_level") % [number, tr("region.%s.name" % region)],
+	var line := "%s · %s" % [tr("ui.home.next_level") % [number, tr(Campaign.region_key(region, true))],
 			_stars]
 	var box := _play_button.get_theme_stylebox(&"normal")
 	var room := _play_button.size.x - box.get_margin(SIDE_LEFT) - box.get_margin(SIDE_RIGHT)
 	var width := _play_button.get_theme_font(&"font").get_string_size(line,
 			HORIZONTAL_ALIGNMENT_LEFT, -1, _play_button.get_theme_font_size(&"font_size")).x
 	return line if width <= room else "%s · %s" % [
-			tr("ui.home.next_level") % [number, tr("region.%s.short" % region)], _stars]
+			tr("ui.home.next_level") % [number, tr(Campaign.region_key(region, true, true))], _stars]
 
 
 ## A badge on the quests button: quests are waiting to be claimed, `count` of them ("!" when 0).
@@ -590,6 +591,13 @@ func _build_motion_toggle() -> void:
 
 
 
+## A section of the settings given by `main.gd` (the reminders), above the account one.
+func add_settings_section(section: Control) -> void:
+	var body := _account_header.get_parent()
+	body.add_child(section)
+	body.move_child(section, _account_header.get_index())
+
+
 ## The settings sheet: a banner, then Son (switches and volumes), Affichage and Compte, and the
 ## version at the bottom. Neutral rows; the switches carry the colour.
 func _build_settings() -> void:
@@ -613,7 +621,8 @@ func _build_settings() -> void:
 	%AudioToggles.reparent(body, false)
 	body.add_child(SectionHeader.new(tr("ui.settings.section_display")))
 	body.add_child(_display_box)
-	body.add_child(SectionHeader.new(tr("ui.settings.section_account")))
+	_account_header = SectionHeader.new(tr("ui.settings.section_account"))
+	body.add_child(_account_header)
 	body.add_child(_account_box)
 	_account_box.add_child(_id_row)
 	_account_button.text = tr("ui.account.title")

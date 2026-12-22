@@ -36,3 +36,10 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: sh .github/scripts/weekly_maintenance.sh maintain
+
+      - name: Warn of overused monsters
+        if: github.event.schedule != '15 3 * * 4'
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: sh .github/scripts/weekly_maintenance.sh alerts

@@ -194,6 +194,8 @@ var _book: BookScreen
 var _help := Button.new()
 ## The first screen is up: later visits may offer things.
 var _started := false
+## Local reminders (#749); set before `_ready` to stand in for the phone's.
+var reminders: ReminderService
 var _dialogue: DialoguePanel
 var _guide: TutorialGuide
 var _step_baseline := {}
@@ -324,6 +326,7 @@ func _ready() -> void:
 	_start_tutorial()
 	_start_intro()
 	show_home()
+	_start_reminders(loader)
 	_start_day()
 	_flush_scores()
 	_catch_up_well()
@@ -339,6 +342,28 @@ func _ready() -> void:
 	_offer_letter()
 
 
+func _start_reminders(loader: DataLoader) -> void:
+	if reminders == null:
+		reminders = ReminderService.new(loader)
+	if reminders.plugin.is_available():
+		_home.add_settings_section(RemindersBox.new(reminders.store, reminders.plugin))
+	_open_reminders()
+
+
+func _reminder_text(kind: String) -> Array:
+	return [tr("ui.reminder.%s.title" % kind), tr("ui.reminder.%s.text" % kind)]
+
+
+## Cancels the planned reminders; a tapped one opens its screen, unless a fight or a story is on.
+func _open_reminders() -> void:
+	if reminders == null:
+		return
+	var screen := reminders.open(clock.call(), ReminderService.phone_offset())
+	if screen == "" or _fight != null or (_dialogue and _dialogue.visible):
+		return
+	show_tab(BossScreen.TITAN if screen == "titan" else screen)
+
+
 func _exit_tree() -> void:
 	get_tree().quit_on_go_back = true
 
@@ -350,7 +375,10 @@ func _notification(what: int) -> void:
 		_stop_auto()
 		if what == NOTIFICATION_APPLICATION_PAUSED and cloud:
 			cloud.sync(true)
+		if what == NOTIFICATION_APPLICATION_PAUSED and reminders and player:
+			reminders.leave(player, clock.call(), ReminderService.phone_offset(), _reminder_text)
 	elif what == NOTIFICATION_APPLICATION_RESUMED and is_node_ready() and player:
+		_open_reminders()
 		_start_day()
 		_dress_home()
 		_flush_scores()
@@ -632,7 +660,7 @@ func enter_veille() -> void:
 		add_child(_veille)
 	move_child(_veille, -1)
 	var level := _campaign.level(_auto.get_level())
-	_veille.start("%s · %s" % [tr("region.%s.name" % level["region"]),
+	_veille.start("%s · %s" % [tr(Campaign.region_key(level["region"], true)),
 			tr("ui.campaign.level") % level["number"]], _auto.get_runs(), _auto.gains_text())
 	if _fight:
 		_fight.hide()
@@ -814,12 +842,14 @@ func go_back() -> void:
 		if not _fight.back():
 			_edit_team()
 	elif _placement and _placement.visible:
-		if _placement.get_selected() >= 0 or _placement.is_picking():
+		if _placement.close_saved_teams():
+			pass
+		elif _placement.get_selected() >= 0 or _placement.is_picking():
 			_placement.deselect()
 		else:
 			_leave_placement()
 	elif _campaign_screen and _campaign_screen.visible:
-		if _campaign_screen.get_level_panel().visible:
+		if _campaign_screen.get_level_panel().visible or _campaign_screen.is_choosing_region():
 			_campaign_screen.close_level()
 		else:
 			show_home()
@@ -1349,7 +1379,8 @@ func _go_online() -> void:
 			_game_version(), ScoreService.DEFAULT_PATH,
 			server.now)
 	cloud = CloudSave.new(config["url"], config["anon_key"], account, _send(),
-			func() -> Dictionary: return player.to_dict(), _game_version())
+			func() -> Dictionary: return CloudSave.without_team_names(player.to_dict()),
+			_game_version())
 	public_profiles = PublicProfiles.new(config["url"], config["anon_key"], account, _send(),
 			PublicProfiles.DEFAULT_PATH)
 	link = AccountLink.new(config["url"], config["anon_key"], account, _send())
@@ -2235,6 +2266,7 @@ func _open_placement(roster: Array[Dictionary], keep: bool,
 		add_child(_placement)
 		_placement.team_confirmed.connect(_on_team_confirmed)
 		_placement.back_requested.connect(_leave_placement)
+		_placement.saved_team_changed.connect(_on_saved_team_changed)
 		_fade_when_shown(_placement)
 	if not keep:
 		# Saved-team units carry no level (C3): show the one of the player state.
@@ -2258,6 +2290,7 @@ func _open_placement(roster: Array[Dictionary], keep: bool,
 		_placement.setup(roster, FightScreen.load_elements(), exhausted, others, powers, stats)
 		_set_placement_place()
 	_placement.set_save_mode(_saving_team)
+	_placement.set_saved_teams(player.get_saved_teams(), _target != CHALLENGE_TARGET)
 	_placement.set_team_title(tr("ui.placement.team_%s" % _target)
 			if _is_boss_target() and not _saving_team else "")
 	if _target == CHALLENGE_TARGET:
@@ -2270,6 +2303,11 @@ func _open_placement(roster: Array[Dictionary], keep: bool,
 		_campaign_screen.hide()
 	_placement.show()
 	_audio.play_music(&"menu")
+
+
+func _on_saved_team_changed(slot: int, team_name: String, units: Array) -> void:
+	_save_together(func() -> void: player.set_saved_team(slot, team_name, units, clock.call()))
+	_placement.set_saved_teams(player.get_saved_teams())
 
 
 func _on_team_confirmed(team: Array[Dictionary]) -> void:
@@ -2418,7 +2456,7 @@ func _show_defeat(level_id: String, team: Array, result: Dictionary) -> void:
 	var level: Dictionary = _campaign.level(level_id)
 	var info := _defeat_tips.power(player, result["input"])
 	info["line"] = tr("ui.defeat.level_line") % [level["number"],
-			tr("region.%s.name" % level["region"]), roundi(result["log"]["events"][-1]["t"])]
+			tr(Campaign.region_key(level["region"], true)), roundi(result["log"]["events"][-1]["t"])]
 	info["life"] = FightSummary.enemy_life_left(result["log"])
 	info["tips"] = _defeat_tips.tips(player, result["input"], _level_cap()).map(_tip_entry)
 	var screen := _fight.get_result_screen()

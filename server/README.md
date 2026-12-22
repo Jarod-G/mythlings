@@ -16,6 +16,8 @@ docker exec -i supabase_db_mythlings psql -U postgres < tests_pseudo.sql
 docker exec -i supabase_db_mythlings psql -U postgres < tests_weekly.sql
 docker exec -i supabase_db_mythlings psql -U postgres < tests_avatar.sql
 docker exec -i supabase_db_mythlings psql -U postgres < tests_perf.sql
+docker exec -i supabase_db_mythlings psql -U postgres < tests_usage.sql
+docker exec -i supabase_db_mythlings psql -U postgres < tests_arena.sql
 docker exec -i supabase_db_mythlings psql -U postgres < tests_saves.sql
 docker exec -i supabase_db_mythlings psql -U postgres < tests_player_public.sql
 docker exec -i supabase_db_mythlings psql -U postgres < tests_account.sql
@@ -37,6 +39,7 @@ Once, then after each change, from `server/` (project admin):
 npx -y supabase@3.4.0 link --project-ref <ref>
 npx -y supabase@3.4.0 db push
 npx -y supabase@3.4.0 functions deploy submit_score
+npx -y supabase@3.4.0 functions deploy arena_submit
 ```
 
 Enable anonymous sign-ins in the dashboard (Authentication).
@@ -67,6 +70,13 @@ job: the game derives them from the week. Once:
 GitHub disables scheduled workflows after 60 days without activity in the repository: re-enable it in the
 Actions tab if that happens.
 
+## Monster usage
+
+`monster_usage` (dashboard, SQL editor) gives, per mode and period, the share of the top 100 teams each
+monster plays in; `monster_usage_alerts` lists those over `config.usage_alert_share` in the Balanced Titan
+of the last closed week, which the weekly job turns into a warning. Aggregates only; players cannot read
+them.
+
 ## Player names
 
 Same rules in `core/net/pseudo_rules.gd` and the `pseudo` migration. A new blocked word goes in
@@ -86,3 +96,9 @@ Never put the `service_role` key in the repository or in the game.
 ## Performance audit
 
 `server/perf/` holds the scripts of `docs/PERF_DB.md` (seed of 10k players and 200k scores, the plans of every query, candidate rewrites). Run them on a scratch `perf` database, never on the dev one.
+
+## Arena
+
+Contract C5. Players have no write right: the `arena_*` functions and the `arena_submit` Edge Function
+write. A season is closed by the first arena call of the next month (no job). Settings: `config` rows
+`arena` and `arena_grades`. Suspicious results are only listed in `arena_fights.flags`.

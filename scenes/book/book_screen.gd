@@ -146,7 +146,7 @@ func set_stories(scenes: Array[Dictionary]) -> void:
 			chapter = scene["chapter"]
 			var header := SectionHeader.new()
 			header.set_title(tr("ui.book.story_chapter") % [chapter,
-					tr("region.%s.name" % scene["region"])])
+					tr(Campaign.region_key(scene["region"], true))])
 			_stories.add_child(header)
 		var button := Button.new()
 		button.text = story_title(scene)
