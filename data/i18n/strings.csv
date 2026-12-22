@@ -539,6 +539,7 @@ notes.region_3,Forêt des Mille Lanternes · six nouveaux yōkai à capturer.
 notes.result_buttons,Résultat · les boutons secondaires sont plus discrets.
 notes.settings_account,Réglages · choisissez la vitesse des combats et copiez votre identifiant d'un geste.
 notes.sheet_no_bar,"Fiche de monstre · seul le coût du niveau reste, en vert ou en rouge."
+notes.title_font,"Titres · les accents français s'affichent dans la même police que le reste."
 notes.titles,"Titres · réussissez des objectifs, puis affichez votre préféré sous votre nom."
 notes.sheet_scroll,Fiche de monstre · vous pouvez de nouveau défiler jusqu'aux reliques et aux talents.
 notes.chip_no_plus,Monnaies · leurs montants ne sont plus cachés par un « + » sur l'Accueil.
@@ -1083,7 +1084,8 @@ ui.save.newer_version,"Cette sauvegarde vient d'une version plus récente. Mette
 ui.score.outdated,Mettez le jeu à jour pour envoyer vos scores.
 ui.settings.copy_id,Copier
 ui.settings.credits,Crédits
-ui.settings.credits_text,"Polices : Alagard (Hewett Tsoi) ; Nunito et Pixelify Sans (licence OFL).
+ui.settings.credits_text,"Polices : Alagard (Hewett Tsoi, CC-BY 3.0), accents français ajoutés ;
+Nunito et Pixelify Sans (licence OFL).
 Interface et sons : Kenney (CC0).
 Musique de combat : Juhani Junkala (CC0).
 Musique et voix : générées avec ElevenLabs.
