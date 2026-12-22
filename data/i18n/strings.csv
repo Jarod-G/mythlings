@@ -911,7 +911,7 @@ ui.grimoire.source_well,Puits : étage %s
 ui.grimoire.strong,Fort contre : %s
 ui.grimoire.unknown_name,???
 ui.grimoire.weak,Faible contre : %s
-ui.grimoire.discovered,%d / %d découverts
+ui.grimoire.discovered,%d / %d
 ui.grimoire.sort,Tri : %s
 ui.grimoire.sort.level,Niveau
 ui.grimoire.sort.name,Nom

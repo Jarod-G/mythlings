@@ -47,7 +47,7 @@ func test_the_tab_shows_every_monster() -> void:
 	assert_eq(_grimoire.get_cell_ids().size(), catalog.ids().size())
 	for id in catalog.ids():
 		assert_not_null(_grimoire.get_cell(id), id)
-	assert_eq(_grimoire.get_count_text(), "2 / %d découverts" % catalog.ids().size())
+	assert_eq(_grimoire.get_count_text(), "2 / %d" % catalog.ids().size())
 	assert_eq(_grimoire.get_tab_chips().get_chip(GrimoireScreen.TAB_OWNED).text, "Capturés · 1")
 	assert_eq(_grimoire.get_tab_chips().get_chip(GrimoireScreen.TAB_ALL).text,
 			"Tous · %d" % catalog.ids().size())
@@ -323,3 +323,22 @@ func test_the_sort_button_reorders_the_grid() -> void:
 	assert_eq(flame.text, "")
 	assert_not_null(flame.icon)
 	assert_gte(flame.size.y, 44.0)
+
+
+## #702 review: everything on screen without scrolling sideways, cards early, name before level.
+func test_tabs_and_filters_show_whole_and_the_cards_start_high() -> void:
+	var area := Rect2(0, 0, 360, 640)
+	for chips: FilterChips in [_grimoire.get_tab_chips(), _grimoire.get_element_chips()]:
+		for id: String in chips.get_ids():
+			var rect := chips.get_chip(id).get_global_rect()
+			assert_true(area.encloses(rect), id)
+			assert_gte(rect.size.y, 44.0, id)
+	var tabs := _grimoire.get_tab_chips()
+	assert_almost_eq(tabs.get_chip(GrimoireScreen.TAB_OWNED).size.x,
+			tabs.get_chip(GrimoireScreen.TAB_ALL).size.x, 2.0, "equal halves")
+	assert_lte(_grimoire.get_cell(_grimoire.get_cell_ids()[0]).get_global_rect().position.y, 285.0)
+	var cell := _grimoire.get_cell("ember_fox") as MonsterCard
+	var name_label: Label = cell.get_meta(&"label")
+	var level := cell.find_children("*", "Label", true, false).filter(
+			func(label: Label) -> bool: return label.text.begins_with("Niv"))[0] as Label
+	assert_lt(name_label.get_global_rect().position.y, level.get_global_rect().position.y)

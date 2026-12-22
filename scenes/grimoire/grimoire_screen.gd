@@ -17,6 +17,14 @@ const COLUMNS := 3
 const BANNER := "res://assets/sprites/ambiance/library.png"
 ## The sprites at twice their size.
 const PORTRAIT := Vector2(64, 64)
+## The library is the header only.
+const BANNER_HEIGHT := 144.0
+const BANNER_CUT := 20.0
+## Room under the title, so that the tabs start below the library.
+const HEADER_GAP := 68
+const FAINT_MOTIF := 0.16
+## The dark strip around the tabs and the filters.
+const STRIP := Color("2b211c")
 ## The orders of the sort button, the first one by default.
 const SORTS: Array[String] = ["rarity", "level", "name"]
 ## The two tabs; "" shows every monster.
@@ -67,7 +75,9 @@ var _empty := EmptyState.new("nav_grimoire", "ui.grimoire.empty", "ui.grimoire.s
 func _ready() -> void:
 	_title.text = tr("ui.nav.grimoire")
 	ScreenTemplate.apply(_title.get_parent(), _title)
+	(_title.get_parent().get_parent() as VBoxContainer).add_theme_constant_override("separation", 6)
 	var banner := ScreenBanner.new(BANNER)
+	banner.crop(BANNER_HEIGHT, BANNER_CUT)
 	add_child(banner)
 	move_child(banner, 0)
 	_grid.columns = COLUMNS
@@ -84,24 +94,42 @@ func _ready() -> void:
 	_regions_button.toggled.connect(func(on: bool) -> void: _regions.visible = on)
 	_count.get_parent().add_child(_tabs)
 	_count.get_parent().move_child(_tabs, _count.get_index())
-	_discovery.custom_minimum_size = Vector2(0, 8)
+	var gap := Control.new()
+	gap.custom_minimum_size.y = HEADER_GAP
+	gap.mouse_filter = MOUSE_FILTER_IGNORE
+	_tabs.get_parent().add_child(gap)
+	_tabs.get_parent().move_child(gap, _tabs.get_index())
+	_tabs.reparent(_strip(_tabs.get_index()))
+	_discovery.custom_minimum_size = Vector2(0, 6)
 	_discovery.show_percentage = false
-	# Read over the shelves of the banner.
-	_count.add_theme_constant_override("outline_size", 6)
-	_count.add_theme_color_override("font_outline_color", ScreenBanner.BACKGROUND)
-	_count.add_sibling(_discovery)
+	_discovery.size_flags_horizontal = SIZE_EXPAND_FILL
+	_discovery.size_flags_vertical = SIZE_SHRINK_CENTER
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = UiPalette.PRIMARY
+	fill.set_corner_radius_all(3)
+	_discovery.add_theme_stylebox_override("fill", fill)
+	var bar := HBoxContainer.new()
+	bar.add_theme_constant_override("separation", 8)
+	_tabs.get_parent().add_sibling(bar)
+	bar.add_child(_discovery)
+	_count.reparent(bar)
+	_count.owner = self
 	var tools := HBoxContainer.new()
 	tools.alignment = BoxContainer.ALIGNMENT_CENTER
 	tools.add_theme_constant_override("separation", 8)
 	tools.add_child(_sort_button)
 	tools.add_child(_regions_button)
-	_discovery.add_sibling(_element_filter)
-	_element_filter.add_sibling(tools)
-	tools.add_sibling(_regions)
+	var strip := _strip(bar.get_index() + 1)
+	strip.add_child(_element_filter)
+	# The two buttons sit under the grid: the cards come first.
+	var scroll := _grid.get_parent()
+	scroll.add_sibling(tools)
+	strip.add_sibling(_regions)
 	for filter: FilterChips in [_element_filter, _tabs]:
 		filter.chosen.connect(func(_id: String) -> void: _apply_filters())
 	_tabs.add_chip(TAB_OWNED, tr("ui.grimoire.tab.owned"))
 	_tabs.add_chip(TAB_ALL, tr("ui.team.filter_all"))
+	_tabs.set_filled()
 	_empty.size_flags_vertical = SIZE_EXPAND_FILL
 	_empty.hide()
 	_empty.action_requested.connect(func() -> void:
@@ -118,6 +146,20 @@ func _ready() -> void:
 	_sheet.book_requested.connect(func(chapter: String) -> void: book_requested.emit(chapter))
 	# The sheet under the progression screen shows the new level and stats at once.
 	_upgrade.upgraded.connect(func() -> void: _show_sheet(_upgrade_id))
+
+
+## A dark panel at `index` of the layout, for one line of choices.
+func _strip(index: int) -> PanelContainer:
+	var panel := PanelContainer.new()
+	var box := StyleBoxFlat.new()
+	box.bg_color = STRIP
+	box.set_corner_radius_all(12)
+	box.set_content_margin_all(2)
+	panel.add_theme_stylebox_override("panel", box)
+	var layout: Node = _title.get_parent().get_parent()
+	layout.add_child(panel)
+	layout.move_child(panel, index)
+	return panel
 
 
 ## Builds the grid from `loader`'s data tables. Call once, in the tree.
@@ -144,6 +186,7 @@ func setup(loader: DataLoader) -> void:
 	for element: String in order:
 		_element_filter.add_icon_chip(element, ElementBadge.icon(element),
 				tr("element.%s.name" % element), UiPalette.element(element))
+	_element_filter.set_filled()
 
 
 ## Updates the grid for `state` and closes the sheet.
@@ -405,6 +448,7 @@ func _make_cell(id: String) -> Button:
 	cell.get_portrait().custom_minimum_size = PORTRAIT
 	# The element is the colour of the whole card.
 	cell.get_backdrop().top_only = false
+	cell.get_backdrop().motif_alpha = FAINT_MOTIF
 	var label := cell.add_line(tr("monster.%s.name" % id))
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	# Lines wrap a few px inside the frame; only a word longer than that gets the full width.
@@ -412,6 +456,9 @@ func _make_cell(id: String) -> Button:
 	label.custom_minimum_size.x = _name_width(label.text)
 	label.max_lines_visible = NAME_LINES
 	label.add_theme_constant_override("line_spacing", 0)
+	label.add_theme_color_override("font_color", UiPalette.TEXT)
+	# The name comes first, then the level.
+	label.get_parent().move_child(label, cell.get_portrait().get_index() + 1)
 	cell.set_meta(&"portrait", cell.get_portrait())
 	cell.set_meta(&"label", label)
 	var source := cell.add_line("", UiPalette.GOLD)
