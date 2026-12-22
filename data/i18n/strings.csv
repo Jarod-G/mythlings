@@ -483,6 +483,7 @@ notes.race_luck,La Grande Course · la chance s'en mêle : vos chances de podium
 notes.readable_fights,"Combats plus lisibles · fini le texte « Attaque » : les dégâts s'additionnent et ne se chevauchent plus."
 notes.race_screen,"La Grande Course · une course par jour, avec une mise en or."
 notes.region_music,"Chaque région a sa musique de combat, les boss aussi, et vos créatures ont désormais leur cri."
+notes.shop_rework,"Marché · deux boutiques refaites : un achat en une étape, plusieurs paquets à la fois, icônes des reliques."
 notes.snow_trim,"Accueil · la bordure de neige en haut de l'écran a disparu."
 notes.account_email,Compte · liez une adresse e-mail (Réglages) pour retrouver votre partie sur un autre téléphone.
 notes.account_erase,"Vos données · « Supprimer mes données » les efface en ligne, même sans adresse e-mail."
@@ -1159,21 +1160,30 @@ ui.settings.vibration,Vibrations
 ui.settings.veille,Veille automatique en mode auto
 ui.settings.version,Version %s (%d)
 ui.settings.version_local,Version de développement
+ui.shop.awakening_ready,éveil prêt !
+ui.shop.buy,Acheter · %s
 ui.shop.cancel,Annuler
-ui.shop.confirm,Confirmer
-ui.shop.confirm_body,Vous donnez {scales} %d et vous recevez %s.
-ui.shop.confirm_title,Confirmer l'achat
-ui.shop.done,Acheté !
+ui.shop.change,%s » %s
+ui.shop.change_of,"%s » %s sur %s"
 ui.shop.goods,+%d %s
+ui.shop.greeting,Tout est frais de la semaine !
 ui.shop.help,"Les Écailles se gagnent au classement du Titan. Chaque semaine, le comptoir propose des paquets en quantité limitée.
 Touchez un paquet pour l'acheter."
-ui.shop.ok,Super !
+ui.shop.left_after,Il vous restera %d %s
+ui.shop.missing,il manque %d
+ui.shop.one_per_monster,Une seule par monstre
 ui.shop.pick_element,Pour quel élément ?
 ui.shop.pick_monster,Pour quel monstre ?
 ui.shop.price,{scales} %d
 ui.shop.refused,Achat impossible.
+ui.shop.relic_greeting,Chaque relique n’existe qu’une fois…
+ui.shop.restock_days,Nouveau stock dans %d j
+ui.shop.restock_hours,Nouveau stock dans %d h
+ui.shop.scales,Écailles
+ui.shop.shards,Éclats
 ui.shop.stamp,Épuisé
-ui.shop.stock,%d/%d
+ui.shop.stock,%d sur %d
+ui.shop.thanks,"Merci, à bientôt !"
 ui.show.awaken_gain,"PV, ATQ et DÉF +%s %%"
 ui.show.awaken_max,Éveil maximal !
 ui.show.ok,Super !
@@ -1296,9 +1306,7 @@ ui.tutorial.team_lineages,"Réunis 2 ou 4 monstres d'une même lignée pour un b
 ui.tutorial.team_rows,"Devant, les monstres encaissent. Derrière, ils frappent de loin ou soignent. Les rôles se complètent."
 ui.tutorial.titan,"Titan de la semaine : un colosse à entamer, vos meilleurs dégâts comptent."
 ui.tutorial.well,Puits de l'Oubli : chaque étage est une énigme de placement.
-ui.unique.bought,%s est à vous. Équipez-la depuis la fiche d'un monstre.
-ui.unique.confirm_body,Échanger {mist_shards} %d contre %s ?
-ui.unique.owned,Possédée
+ui.unique.owned,À vous
 ui.unique.price,{mist_shards} %d
 ui.update.allow,Autoriser
 ui.update.banner,Hors ligne

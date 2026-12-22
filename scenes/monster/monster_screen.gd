@@ -217,8 +217,11 @@ func _build_inline() -> void:
 func _show_inline(owned: Dictionary) -> void:
 	for i in _relic_slots.size():
 		var relic: Variant = owned["relics"][i]
+		_relic_slots[i].icon = null
 		if relic != null and relic.has("unique"):
 			_relic_slots[i].text = tr("relic.%s.name" % relic["unique"])
+			_relic_slots[i].icon = load(UniqueShopScreen.ICON % relic["unique"])
+			_relic_slots[i].add_theme_constant_override(&"icon_max_width", 32)
 		else:
 			_relic_slots[i].text = "+" if relic == null else tr("ui.show.relic_bonus") % [
 					tr("ui.monster.stat_%s" % relic["stat"]),
