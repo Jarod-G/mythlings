@@ -31,7 +31,7 @@ class ReminderReceiver : BroadcastReceiver() {
 			Notification.Builder(context)
 		}
 		val notification = builder
-			.setSmallIcon(context.applicationInfo.icon)
+			.setSmallIcon(R.drawable.ic_reminder)
 			.setContentTitle(intent.getStringExtra(TITLE))
 			.setContentText(intent.getStringExtra(TEXT))
 			.setContentIntent(open)

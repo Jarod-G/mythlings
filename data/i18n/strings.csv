@@ -1154,7 +1154,7 @@ ui.race.start,Lancer la course
 ui.race.title,La Grande Course
 ui.race.won,Vous gagnez %d or.
 ui.reminder.section,Rappels
-ui.reminder.on,Rappels
+ui.reminder.on,Activer les rappels
 ui.reminder.titan.switch,Dernier soir du Titan
 ui.reminder.titan.title,Titan
 ui.reminder.titan.text,"C'est son dernier soir : vous avez encore des essais."
