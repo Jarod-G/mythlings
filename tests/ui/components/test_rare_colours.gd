@@ -32,6 +32,20 @@ func test_outlines_greys_and_whites_stay() -> void:
 				assert_eq(rare.get_pixel(x, y), pixel, "%d,%d" % [x, y])
 
 
+func test_a_tint_dyes_the_whites_but_not_the_outlines() -> void:
+	var usual := _picture("yuki_onna", false)
+	var rare := _picture("yuki_onna", true)
+	var tinted := 0
+	for y in usual.get_height():
+		for x in usual.get_width():
+			var pixel := usual.get_pixel(x, y)
+			if pixel.a > 0.0 and pixel.v <= MonsterSprites.DYED_VALUE:
+				assert_eq(rare.get_pixel(x, y), pixel, "%d,%d" % [x, y])
+			elif pixel.a > 0.0 and pixel.s <= MonsterSprites.DYED_SATURATION:
+				tinted += int(rare.get_pixel(x, y) != pixel)
+	assert_gt(tinted, 0)
+
+
 func test_only_the_players_monsters_wear_them() -> void:
 	MonsterSprites.rare_shown = _is_fox
 	var card := MonsterCard.new()

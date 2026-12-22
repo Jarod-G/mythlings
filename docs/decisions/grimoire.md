@@ -16,3 +16,4 @@
 | Rare colours are dyed at runtime (cached) from the usual sprite. Enemies, bosses, other players and imposed lists keep the usual ones (`usual_colours`). | #736 |
 | A duplicate capture that unlocks them is revealed like a new one. The second sound is the level-up one; with reduced motion, no sparkles. | #736 |
 | The sheet switch and the "Chromatiques n / total" counter show on the Grimoire; the switch only once unlocked. | #736 |
+| A row may tint greys and whites (`tint_hue`, `tint_strength`) for a monster that is mostly white (Yuki-onna); outlines never change. | #736 |

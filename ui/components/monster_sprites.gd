@@ -119,21 +119,39 @@ static func shows_rare(monster_id: String) -> bool:
 	return rare_shown.is_valid() and rare_shown.call(monster_id)
 
 
-## Turns `image` into the rare colours of `monster_id`, unchanged without a row for it.
+## Turns `image` into the rare colours of `monster_id`, unchanged without a row for it. A sprite
+## has few colours: each one is worked out once.
 static func _dye(image: Image, monster_id: String) -> void:
 	if _colours.is_empty():
 		_colours = DataLoader.new().load_table("rare_colours")
 	var row: Dictionary = _colours.get(monster_id, {})
 	if row.is_empty():
 		return
+	var dyed := {}  # colour -> its rare one
 	for y in image.get_height():
 		for x in image.get_width():
 			var pixel := image.get_pixel(x, y)
-			if pixel.a == 0.0 or pixel.v <= DYED_VALUE or pixel.s <= DYED_SATURATION:
+			if pixel.a == 0.0:
 				continue
-			image.set_pixel(x, y, Color.from_hsv(fposmod(pixel.h + row["hue"], 1.0),
-					clampf(pixel.s * row["saturation"], 0.0, 1.0),
-					clampf(pixel.v * row["brightness"], 0.0, 1.0), pixel.a))
+			if not dyed.has(pixel):
+				dyed[pixel] = _dyed(pixel, row)
+			var other: Color = dyed[pixel]
+			if other != pixel:
+				image.set_pixel(x, y, other)
+
+
+## Outlines never change; greys and whites only when the row tints them (`tint_strength`, the
+## saturation they take at `tint_hue`).
+static func _dyed(pixel: Color, row: Dictionary) -> Color:
+	if pixel.v <= DYED_VALUE:
+		return pixel
+	if pixel.s <= DYED_SATURATION:
+		if row["tint_strength"] <= 0.0:
+			return pixel
+		return Color.from_hsv(row["tint_hue"], row["tint_strength"], pixel.v, pixel.a)
+	return Color.from_hsv(fposmod(pixel.h + row["hue"], 1.0),
+			clampf(pixel.s * row["saturation"], 0.0, 1.0),
+			clampf(pixel.v * row["brightness"], 0.0, 1.0), pixel.a)
 
 
 static func _build(monster_id: String, sprites_dir: String, rare: bool) -> SpriteFrames:

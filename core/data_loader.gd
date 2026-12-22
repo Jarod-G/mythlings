@@ -373,6 +373,8 @@ const SCHEMAS := {
 		"hue": TYPE_FLOAT,
 		"saturation": TYPE_FLOAT,
 		"brightness": TYPE_FLOAT,
+		"tint_hue": TYPE_FLOAT,
+		"tint_strength": TYPE_FLOAT,
 	},
 	"capture": {
 		"id": TYPE_STRING,
