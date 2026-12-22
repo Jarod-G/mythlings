@@ -82,3 +82,14 @@ func test_partial_gear_has_no_aura_and_no_key_shows_nothing() -> void:
 	popup.show_profile(_profile())
 	assert_false(popup.is_storyteller_shown())
 	assert_eq(popup.get_gear_lines().size(), 0)
+
+
+## #780: the popup shows the camp of that player's rank.
+func test_the_camp_of_the_player() -> void:
+	var popup := _popup()
+	popup.show_profile(_profile())
+	assert_string_ends_with(popup.get_camp_art(), "camp.png")
+	var far := _profile()
+	far["rank"] = 40
+	popup.show_profile(far)
+	assert_string_ends_with(popup.get_camp_art(), "camp_tower.png")

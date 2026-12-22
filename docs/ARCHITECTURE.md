@@ -38,6 +38,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `progression/unique_relics.gd` | `UniqueRelics` | The unique relics of `unique_relics.csv`: items, effects in a fight, purchase with Mist Shards (E13-8). |
 | `progression/titles.gd` | `Titles` | The player titles of `titles.csv` (E6-42): goal kinds, which are met, unlock of the new ones in `PlayerState` (C3 v10). |
 | `progression/grimoire_rewards.gd` | `GrimoireRewards` | Region steps of the Grimoire: ready, claimed, pays once (#739). |
+| `progression/camp_stages.gd` | `CampStages` | The camp stage of a rank and the next one (#780). |
 | `progression/talents.gd` | `Talents` | Talent options per role, tier unlocks and costs, their stat and unit bonuses. |
 | `progression/unlock_rules.gd` | `UnlockRules` | Rank and chapter that open each game mode. |
 | `progression/team_power.gd` | `TeamPower` | Power of a team for the leaderboards. |
@@ -120,6 +121,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `capture.csv` | Capture rate, guarantee, duplicate fragments and rare colours chance per rarity. |
 | `rare_colours.csv` | Hue shift, saturation and brightness of each monster's rare colours (#736), applied at runtime by `MonsterSprites`. |
 | `grimoire_rewards.csv` | Reward of each completion step (25/50/75/100 %) of each region (#739). |
+| `camp_stages.csv` | Storyteller Rank of each stage of the profile camp (#780). |
 | `awakening.csv` | Cost, stat bonus and shard-replaceable fragments of each awakening star. |
 | `relic_stats.csv` | Stat bonus of a relic, per stat and plus level. |
 | `talents.csv`, `talent_tiers.csv` | Talent options per role and tier; unlock level and essence cost of each tier. |

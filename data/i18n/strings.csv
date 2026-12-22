@@ -500,6 +500,7 @@ notes.avatars,Avatars · choisissez n'importe quel monstre capturé.
 notes.awakening_stars,Éveil · de vraies étoiles remplacent les carrés.
 notes.book,"Livre du Conteur · retrouvez les règles du jeu page par page, depuis l'Accueil."
 notes.boss_screens,"Écho et Titan · chacun a son écran, avec son boss bien en vue."
+notes.camp_stages,"Profil · votre camp grandit avec votre rang : cabane, puis tour."
 notes.campaign_map,Carte · elle serpente à travers chaque région et garde votre prochain niveau en vue.
 notes.capture_card,"Capture · le monstre apparaît sur sa carte, avec sa rareté et son élément."
 notes.capture_cards,"Résultat · plusieurs captures s'affichent côte à côte, sans défilement."
@@ -760,6 +761,8 @@ ui.book.story_chapter_end,Fin du chapitre
 ui.book.story_chapter_intro,Ouverture du chapitre
 ui.book.story_titan_intro,Le Titan
 ui.book.title,Livre du Conteur
+ui.camp.next.camp_cabin,Cabane au rang %d
+ui.camp.next.camp_tower,Tour au rang %d
 ui.capture.chance,%s %% par victoire
 ui.capture.status.owned,Capturé
 ui.capture.status.seen,Rencontré

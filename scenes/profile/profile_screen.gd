@@ -17,9 +17,13 @@ signal account_requested
 signal team_requested
 
 const DIM := Color(0, 0, 0, 0.7)
-const BANNER := "res://assets/sprites/ambiance/camp.png"
+## The camp of each stage (#780), named like its id in `camp_stages.csv`.
+const BANNER := "res://assets/sprites/ambiance/%s.png"
+## Where the fire of every camp burns, in screen pixels, and how long the old camp takes to fade.
+const FIRE := Vector2(180, 130)
+const GROW_SECONDS := 1.4
 ## Room under the header for the camp.
-const CAMP_GAP := 102
+const CAMP_GAP := 90
 ## Fireflies over the camp: where each starts, in screen pixels.
 const FIREFLIES: Array[Vector2] = [Vector2(58, 92), Vector2(262, 118), Vector2(318, 76)]
 const BIG_AVATAR := IdentityCard.AVATAR
@@ -75,12 +79,18 @@ var _account_button := Button.new()
 var _close_button := Button.new()
 var _settings_button := Button.new()
 var _catalog: MonsterCatalog
+## Which camp stages were already shown growing; `Main` gives the device's.
+var seen := StorySeen.new()
+var _camps: CampStages
+var _next_camp := Label.new()
+var _banner := ScreenBanner.new(BANNER % "camp")
+var _old_camp: ScreenBanner
 
 
 func _ready() -> void:
 	color = UiPalette.BACKGROUND
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	add_child(ScreenBanner.new(BANNER))
+	add_child(_banner)
 	_build_fireflies()
 	var layout := VBoxContainer.new()
 	layout.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE,
@@ -201,6 +211,8 @@ func _build_card(body: VBoxContainer) -> void:
 	_xp.custom_minimum_size = Vector2(0, 8)
 	_xp.theme_type_variation = &"EnergyBar"
 	column.add_child(_xp)
+	_next_camp.theme_type_variation = &"SmallLabel"
+	column.add_child(_next_camp)
 	_picker.hide()
 	_picker.add_theme_constant_override("separation", 6)
 	_identity.body.add_child(_picker)
@@ -379,6 +391,7 @@ func _build_tiles(body: VBoxContainer) -> void:
 
 ## Call once, in the tree.
 func setup(loader: DataLoader) -> void:
+	_camps = CampStages.load_from(loader)
 	_catalog = MonsterCatalog.load_from(loader)
 
 
@@ -393,7 +406,12 @@ func show_profile(state: PlayerState, profile: PlayerProfile, progress: Dictiona
 	if profile:
 		show_identity(profile)
 	_show_titles(state, now)
-	_rank.text = tr("ui.home.rank") % state.get_storyteller_rank()
+	var rank := state.get_storyteller_rank()
+	_rank.text = tr("ui.home.rank") % rank
+	var next := _camps.next_after(rank)
+	_next_camp.visible = not next.is_empty()
+	if _next_camp.visible:
+		_next_camp.text = tr("ui.camp.next.%s" % next["id"]) % next["rank"]
 	_xp.max_value = maxi(xp_next, 1)
 	_xp.value = state.get_storyteller_xp()
 	_xp_text.text = tr("ui.profile.xp") % [state.get_storyteller_xp(), xp_next]
@@ -405,6 +423,38 @@ func show_profile(state: PlayerState, profile: PlayerProfile, progress: Dictiona
 	_show_team(state.get_profile_snapshot(), now)
 	show()
 	move_to_front()
+	_show_camp(rank)
+
+
+## The camp of `rank`; a stage never seen grows out of the one before, once.
+func _show_camp(rank: int) -> void:
+	var stage := _camps.stage_of(rank)
+	_banner.set_art(BANNER % stage)
+	var at := _camps.ids().find(stage)
+	if at <= 0 or seen.is_seen("camp", stage) or not is_visible_in_tree():
+		return
+	seen.mark_seen("camp", stage)
+	if Motion.is_reduced():
+		return
+	_old_camp = ScreenBanner.new(BANNER % _camps.ids()[at - 1])
+	_banner.add_sibling(_old_camp)
+	create_tween().tween_property(_old_camp, "modulate:a", 0.0, GROW_SECONDS).set_delay(0.4)
+	get_tree().create_timer(GROW_SECONDS + 0.4).timeout.connect(_old_camp.queue_free)
+	var fire := Control.new()
+	fire.position = FIRE
+	fire.mouse_filter = MOUSE_FILTER_IGNORE
+	_banner.add_child(fire)
+	Motion.sparkle(fire)
+	get_tree().create_timer(GROW_SECONDS).timeout.connect(fire.queue_free)
+
+
+func get_camp_art() -> String:
+	return _banner.get_art()
+
+
+## True while the old camp still fades away.
+func is_camp_growing() -> bool:
+	return is_instance_valid(_old_camp)
 
 
 ## Whether the progress is tied to an email; nothing without a server.

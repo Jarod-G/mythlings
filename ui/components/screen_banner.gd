@@ -46,6 +46,21 @@ func _notification(what: int) -> void:
 		queue_redraw()
 
 
+## Changes the picture of the banner.
+func set_art(path: String) -> void:
+	if path == _path:
+		return
+	_path = path
+	_texture = null
+	if is_visible_in_tree():
+		_texture = load(_path)
+	queue_redraw()
+
+
+func get_art() -> String:
+	return _path
+
+
 ## Keeps only `height` pixels of the picture, `cut` of them skipped at its top, fading at the end.
 func crop(height: float, cut: float) -> void:
 	_height = height
