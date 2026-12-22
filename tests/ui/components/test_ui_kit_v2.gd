@@ -89,7 +89,7 @@ func test_the_settings_hold_game_settings_only() -> void:
 	home.show_player_name("Lune")
 	home.get_settings_button().pressed.emit()
 	await wait_process_frames(2)
-	assert_eq(home.find_children("*", "HeaderBanner", true, false).size(), 1)
+	assert_eq(home.find_children("*", "ScreenBanner", true, false).size(), 1)
 	assert_eq(home.find_children("*", "LabelValueRow", true, false).size(), 0)
 
 

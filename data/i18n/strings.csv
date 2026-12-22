@@ -15,47 +15,87 @@ affix.veiled_mist.name,Brume voilée
 affix.veiled_mist.description,Le Titan commence avec un bouclier.
 affix.withering_mist.name,Brume flétrissante
 affix.withering_mist.description,Les soins de votre équipe sont réduits.
+book.captures.guardians_title,Les légendaires
+book.captures.rare,"Une capture peut dévoiler des couleurs rares, à afficher depuis le Grimoire."
+book.captures.rare_title,Couleurs rares
+book.captures.thread_title,Le Fil du Destin
 book.captures.title,Captures
 book.captures.win,Gagner un combat de campagne donne une chance de capturer les monstres du niveau.
 book.captures.thread,"Le Fil du Destin garantit la capture. Victoires au plus : commun %d, rare %d, épique %d, légendaire %d."
 book.captures.guardians,Les légendaires ne se capturent que chez les Gardiens. Un doublon donne des fragments.
+book.captures.win_title,Capturer
+book.campaign.levels_title,Les niveaux
+book.campaign.stars_title,Les étoiles
+book.campaign.sweep_title,Le balayage
 book.campaign.title,Campagne
 book.campaign.levels,"La campagne avance niveau après niveau. Chaque région compte %d niveaux."
 book.campaign.stars,"Jusqu'à 3 étoiles : 3 sans aucun KO, 2 avec au plus %d KO."
 book.campaign.sweep,"Un niveau à 3 étoiles se balaie sans combattre, %d fois par jour."
 book.currencies.title,Monnaies
+book.echo.attempts_title,Les essais
+book.echo.boss_title,Le boss du jour
 book.echo.title,Écho
 book.echo.boss,Chaque jour un boss différent. Votre score est le total des dégâts.
 book.echo.attempts,"Vous avez %d essais par jour. Seul le meilleur compte au classement."
-book.events.cards,"Le Puits, l'Écho du jour et le Titan de la semaine sont ici. Touchez une carte pour l'ouvrir."
+book.events.cards,"Tous les défis sont ici, en trois onglets : Jour, Semaine et Mois. Touchez une carte pour l'ouvrir."
+book.events.cards_title,Les défis
+book.events.hunt_title,La chasse chromatique
+book.events.reset,"Chaque onglet a son compte à rebours : le jour, la semaine dès le lundi, le mois."
+book.events.reset_title,Les comptes à rebours
 book.events.hunt,"Chasse chromatique : chaque semaine, un monstre a %d fois plus de chances de montrer ses couleurs rares à la capture."
-book.events.reset,L'Écho change chaque jour et le Titan chaque semaine : le compte à rebours dit quand.
 book.events.title,Événements
+book.elements.intro_title,Forts et faibles
+book.elements.light_mist_title,Lumière et Brume
 book.elements.title,Éléments
 book.elements.intro,"Un élément fort inflige %d %% de dégâts en plus, un élément faible %d %% en moins."
 book.elements.light_mist,Lumière et Brume sont fortes l'une contre l'autre et neutres contre le reste.
+book.expeditions.bench_title,Le départ
+book.expeditions.gains_title,Les gains
+book.expeditions.limit_title,La limite
 book.expeditions.title,Expéditions
 book.expeditions.bench,Les monstres hors de l'équipe partent en expédition. Ouvrez le coffre de l'accueil.
 book.expeditions.gains,"Chacun rapporte par heure %d XP et %d or, et une essence toutes les %d heures."
 book.expeditions.limit,"Les gains s'arrêtent après %d heures d'absence."
+book.fight.auto_title,Combat automatique
+book.fight.energy_title,L'énergie
+book.fight.orders_title,Les ordres
+book.fight.time_title,Le temps
 book.fight.title,Combat
 book.fight.auto,Les combats se jouent seuls. Votre rôle : choisir l'équipe et la placer.
 book.fight.energy,"Une attaque donne %d d'énergie, un coup reçu %d. L'ultime part à %d."
 book.fight.ultimate,"L'ultime est la compétence la plus forte. Après elle, l'énergie repart de zéro."
 book.fight.orders,"Avant le combat, un ordre choisit la cible d'un monstre et le moment de son ultime."
 book.fight.time,"Un combat dure au plus %d secondes."
+book.fight.ultimate_title,L'ultime
+book.goal.collect_title,Le Grimoire
+book.goal.grow_title,Grandir
+book.goal.story_title,Le Conteur
 book.goal.title,But du jeu
 book.goal.story,Vous êtes le Conteur. La Brume efface les mythes : ramenez-les.
 book.goal.collect,"Capturez des créatures mythiques et remplissez le Grimoire."
 book.goal.grow,"Renforcez votre équipe pour avancer dans la campagne et grimper les classements."
+book.lineages.intro_title,Les familles
 book.lineages.title,Lignées
 book.lineages.intro,"Réunir des monstres d'une même lignée active un bonus."
 book.market.shops,"Échangez vos écailles et vos éclats de Brume dans les boutiques. Les autres ouvriront bientôt."
+book.market.shops_title,Les boutiques
 book.market.title,Marché
+book.placement.back_title,À l'arrière
+book.placement.grid_title,La grille
+book.placement.rows_title,La ligne avant
+book.placement.teams,"Gardez jusqu'à %d équipes dans « Mes équipes » et reprenez-les au placement."
+book.placement.teams_title,Mes équipes
 book.placement.title,Placement
 book.placement.grid,"Placez %d monstres sur une grille de %d lignes et %d colonnes."
 book.placement.rows,La ligne avant reçoit les coups. Mettez-y les plus solides.
 book.placement.back,"Un monstre derrière est protégé tant qu'un allié se tient devant lui. Les Traqueurs le visent quand même."
+book.progression.cap_title,Le niveau maximum
+book.progression.gear,"Le Conteur a aussi un équipement, fait d'Étoffe et de Fil de Brume. Il donne un bonus à votre équipe."
+book.progression.gear_title,L'équipement du Conteur
+book.progression.level_title,Les niveaux
+book.progression.relics_title,Les reliques
+book.progression.stars_title,L'éveil
+book.progression.talents_title,Les talents
 book.progression.title,Progression
 book.progression.level,"Un niveau coûte de l'or et des âmes. Il ajoute %d %% de PV, d'ATQ et de DÉF."
 book.progression.cap,"Niveau maximum : %d au départ, +%d par semaine, et jamais plus que votre rang de Conteur +%d."
@@ -64,15 +104,22 @@ book.progression.relics,"%d emplacements de reliques par monstre. En forger une 
 book.progression.talents,"Les talents s'ouvrent aux niveaux %d, %d et %d : un choix sur trois à chaque fois."
 book.quests.chest,"Toutes les quêtes récupérées ? Le coffre du jour s'ouvre : %d écailles, %d éclats d'éveil et %d Étoffe. Oublié, il vous est remis le lendemain."
 book.quests.chest_title,Le coffre du jour
+book.quests.daily_title,Chaque jour
 book.quests.title,Quêtes
 book.quests.daily,"%d quêtes chaque jour. Récupérez leurs récompenses avant le lendemain."
+book.roles.intro_title,Six rôles
 book.roles.title,Rôles
 book.skills.title,Compétences
 book.roles.intro,Chaque monstre a un rôle qui dit comment il combat.
+book.titan.attempts_title,Les essais
+book.titan.boss_title,Le Titan
+book.titan.rewards_title,Les récompenses
 book.titan.title,Titan
 book.titan.boss,Chaque semaine un Titan à plusieurs phases. Infligez le plus de dégâts possible.
 book.titan.attempts,"%d essais gagnés par jour, %d en réserve au plus."
 book.titan.rewards,Les paliers de dégâts et le rang de la semaine donnent des récompenses.
+book.well.floors_title,Les étages
+book.well.guardians_title,Les Gardiens
 book.well.title,Puits de l'Oubli
 book.well.floors,"%d étages à descendre. Chacun est une énigme : le même placement donne le même combat."
 book.well.guardians,"Tous les %d étages, un Gardien : une récompense et une chance de capturer son légendaire."
@@ -204,6 +251,7 @@ race.storm_ridge.name,Crête des Orages
 race.tide_shore.name,Rivage des Marées
 notes.atelier_layout,Atelier · nouvelle mise en page : filtre par emplacement et un seul bouton qui nomme l’objet.
 notes.big_fighters,Combats · les monstres sont dessinés deux fois plus grands.
+notes.book_tiles,Livre du Conteur · des chapitres en tuiles et des pages illustrées.
 notes.card_spacing,"Profil et Quêtes du jour mieux alignés : titre, bouton « Récupérer » et dernière quête."
 notes.challenge_screen,"Défi du Conteur · un casse-tête de combat chaque jour, avec une équipe imposée."
 notes.conteur_polish,"Onglet Conteur : plus grand, sur son îlot de livres, avec une aura quand tout son équipement dépasse Commun. Objets en tuiles, bonus en pastilles."
@@ -498,6 +546,7 @@ notes.race_luck,La Grande Course · la chance s'en mêle : vos chances de podium
 notes.readable_fights,"Combats plus lisibles · fini le texte « Attaque » : les dégâts s'additionnent et ne se chevauchent plus."
 notes.race_screen,"La Grande Course · une course par jour, avec une mise en or."
 notes.region_music,"Chaque région a sa musique de combat, les boss aussi, et vos créatures ont désormais leur cri."
+notes.settings_cards,"Réglages · plus clairs, rangés en cartes : Son, Jeu et Compte."
 notes.shop_rework,"Marché · deux boutiques refaites : un achat en une étape, plusieurs paquets à la fois, icônes des reliques."
 notes.snow_trim,"Accueil · la bordure de neige en haut de l'écran a disparu."
 notes.account_email,Compte · liez une adresse e-mail (Réglages) pour retrouver votre partie sur un autre téléphone.
@@ -767,11 +816,20 @@ ui.boss.locked_chapter,Terminez le chapitre %d
 ui.boss.rank_reward,Récompense du Titan : rang %d / %d · {scales} +%d · {mist_shards} +%d
 ui.boss.weak,Faible
 ui.book.chapters,Chapitres
+ui.book.group_economy,L'économie
+ui.book.group_modes,Les modes
+ui.book.group_monsters,Vos monstres
+ui.book.group_start,Pour débuter
+ui.book.locked,Pas encore ouvert
+ui.book.page,Page %d sur %d
 ui.book.prologue,Prologue
+ui.book.prologue_hint,Revoir l'intro
 ui.book.story,Histoire
 ui.book.story_chapter,Chapitre %d · %s
 ui.book.story_chapter_end,Fin du chapitre
 ui.book.story_chapter_intro,Ouverture du chapitre
+ui.book.story_read,%d scène lue
+ui.book.story_read_many,%d scènes lues
 ui.book.story_titan_intro,Le Titan
 ui.book.title,Livre du Conteur
 ui.camp.next.camp_cabin,Cabane au rang %d
@@ -1235,13 +1293,13 @@ Musique de combat : Juhani Junkala (CC0).
 Musique et voix : générées avec ElevenLabs.
 Sprites des monstres : PixelLab.
 Jeu créé par Mistling Studio."
-ui.settings.fight_speed,Vitesse des combats au départ
+ui.settings.fight_speed,Vitesse au départ
 ui.settings.no_update,sans mise à jour automatique
 ui.settings.player_id,Identifiant : %s
 ui.settings.prologue,Revoir le prologue
 ui.settings.reduce_motion,Réduire les animations
 ui.settings.section_account,Compte
-ui.settings.section_display,Affichage
+ui.settings.section_game,Jeu
 ui.settings.section_sound,Son
 ui.settings.skip_tutorial,Passer le tutoriel
 ui.settings.sound,Sons

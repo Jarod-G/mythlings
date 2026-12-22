@@ -17,7 +17,7 @@ const ROLE_TERMS: Array[String] = ["guardian", "blade", "arcanist", "support", "
 const LINEAGE_TERMS: Array[String] = ["totem_beast", "colossus", "wandering_spirit", "sylph",
 		"drac", "hollow"]
 const CURRENCY_TERMS: Array[String] = ["gold", "essences", "fragments", "scales", "mist_shards",
-		"awakening_shards"]
+		"awakening_shards", "souls", "cloth", "mist_thread"]
 
 var _balance: Dictionary
 var _economy: Dictionary
@@ -78,7 +78,8 @@ func pages(chapter: String, state: PlayerState) -> Array[Dictionary]:
 		"placement":
 			result.append_array([_page(chapter, "grid", [PlayerState.TEAM_SIZE_MAX,
 					PlayerState.GRID_ROWS, PlayerState.GRID_COLS]), _page(chapter, "rows"),
-					_page(chapter, "back")])
+					_page(chapter, "back"),
+					_page(chapter, "teams", [PlayerState.SAVED_TEAM_SLOTS])])
 		"elements":
 			result.append(_page(chapter, "intro", [
 					_percent(_value_f("type_advantage_multiplier") - 1.0),
@@ -102,7 +103,8 @@ func pages(chapter: String, state: PlayerState) -> Array[Dictionary]:
 					_percent(_upgrades.awakening_bonus(PlayerState.STARS_MAX))]),
 					_page(chapter, "relics", [PlayerState.RELIC_SLOTS, _upgrades.forge_gold()]),
 					_page(chapter, "talents", range(1, PlayerState.TALENT_TIERS + 1).map(
-							func(tier: int) -> int: return _talents.tier_cost(tier)["min_level"]))])
+							func(tier: int) -> int: return _talents.tier_cost(tier)["min_level"])),
+					_page(chapter, "gear")])
 		"campaign":
 			var first: String = _campaign.level_ids()[0]
 			result.append_array([_page(chapter, "levels", [_campaign.region_level_ids(
@@ -140,7 +142,7 @@ func pages(chapter: String, state: PlayerState) -> Array[Dictionary]:
 			result.append_array([_page(chapter, "win"), _page(chapter, "thread",
 					MonsterDef.RARITIES.map(func(rarity: String) -> int:
 						return _capture.guaranteed_at(rarity))),
-					_page(chapter, "guardians")])
+					_page(chapter, "guardians"), _page(chapter, "rare")])
 	return result
 
 
