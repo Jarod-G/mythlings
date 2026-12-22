@@ -158,6 +158,9 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `ui/components/storyteller_islet` | `StorytellerIslet`: the Conteur at x4 on his islet of books (`assets/sprites/ui/islets/islet_storyteller.png`, `tools/icons/build_islets.gd`), floating, Mist wisps and pages, rarity aura from `StorytellerGear.aura_rarity()`. |
 | `ui/components/item_icon` | `ItemIcon`: a gear item's icon (art, cropped layer or slot glyph) in a rarity frame with the "+N" badge, left of the item name (Atelier, Conteur sheet). |
 | `ui/components/gear_tile` | `GearTile`: a gear slot as an item tile (rarity frame, "+N" forge badge, placeholder glyph, slot name). |
+| `core/offline/reminders` | Which local reminders to plan and when (quiet hours, one a day); `reminder_service` plans on leaving and cancels on opening (#749). |
+| `core/save/reminder_store`, `core/net/reminder_plugin` | The reminder switches on the device; the wrapper of the `plugins/android_reminders` notifications. |
+| `scenes/home/reminders_box` | The "Rappels" section of the settings. |
 | `scenes/placement/placement_screen` (save mode) | The main team is edited here too (E16-11): Home "Équipe" and the Conteur button call `Main.show_team_editor(origin)`; "Enregistrer" saves with `PlayerState.set_team`, "Retour" saves nothing. The Team tab and `scenes/team/` are gone. |
 | `scenes/storyteller/atelier_screen` | Atelier (E16-10, #701), over the Conteur tab: forge banner, craft, fusion, forge, recycle (one bottom button acts on the picked row), slot filter, collection from the header; previews through `StorytellerGear.preview`. |
 | `scenes/monster/progression_show` | `ProgressionShow`: overlay of the forge (anvil, three hammer hits, result card) and star / max awakening shows; created by `ProgressionPanel.progression_show()`, tap to skip, instant under reduce motion. |

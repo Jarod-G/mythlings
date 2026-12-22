@@ -204,6 +204,7 @@ notes.challenge_screen,"Défi du Conteur · un casse-tête de combat chaque jour
 notes.conteur_polish,"Onglet Conteur : plus grand, sur son îlot de livres, avec une aura quand tout son équipement dépasse Commun. Objets en tuiles, bonus en pastilles."
 notes.defeat_tips,"Défaite · comparez votre puissance et suivez jusqu'à trois conseils pour gagner."
 notes.events_tabs,"Événements · trois onglets, Jour, Semaine et Mois, avec une carte par événement."
+notes.reminders,"Rappels · à activer dans les réglages : coffre plein, jardin prêt, dernier soir du Titan."
 rarity.common.name,Commun
 rarity.rare.name,Rare
 rarity.epic.name,Épique
@@ -1129,6 +1130,18 @@ ui.race.speed,Vitesse %d
 ui.race.start,Lancer la course
 ui.race.title,La Grande Course
 ui.race.won,Vous gagnez %d or.
+ui.reminder.section,Rappels
+ui.reminder.on,Rappels
+ui.reminder.titan.switch,Dernier soir du Titan
+ui.reminder.titan.title,Titan
+ui.reminder.titan.text,"C'est son dernier soir : vous avez encore des tentatives."
+ui.reminder.chest.switch,Coffre d'expédition plein
+ui.reminder.chest.title,Expéditions
+ui.reminder.chest.text,Votre coffre est plein.
+ui.reminder.garden.switch,Jardin prêt
+ui.reminder.garden.title,Jardin
+ui.reminder.garden.text,Une plante est prête à récolter.
+ui.reminder.refused,"Autorisez les notifications du jeu dans les réglages du téléphone pour recevoir les rappels."
 ui.result.replay,Revoir
 ui.result.retry,Nouvel essai · %d restants
 ui.result.retry_one,Nouvel essai · 1 restant
