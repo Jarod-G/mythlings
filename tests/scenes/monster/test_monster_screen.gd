@@ -184,8 +184,8 @@ func test_targets_are_big_and_above_the_navigation_bar() -> void:
 		assert_gte(rect.position.x, screen.position.x, button.text)
 		assert_lte(rect.end.x, screen.end.x, button.text)
 	var first := _screen.get_level_button().get_global_rect()
-	assert_lte(first.end.y, _grimoire.get_sheet().get_scroll().get_global_rect().end.y,
-			"the whole level button without scrolling")
+	assert_gte(first.position.y, _grimoire.get_sheet().get_scroll().get_global_rect().end.y,
+			"pinned under the tabs (#797)")
 
 
 ## E10-67: the awakening card says what the next star gives.
@@ -212,8 +212,7 @@ func test_every_upgrade_action_is_reached_by_scrolling() -> void:
 	var scroll: ScrollContainer = _grimoire.get_sheet().get_scroll()
 	var nav: Rect2 = _main.get_nav_bar().get_global_rect()
 	assert_lte(scroll.get_global_rect().end.y, nav.position.y)
-	for button: Button in [_screen.get_relic_slot(0), _screen.get_talent_node(1),
-			_screen.get_level_button(), _screen.get_awaken_button()]:
+	for button: Button in [_screen.get_relic_slot(0), _screen.get_talent_node(1)]:
 		scroll.ensure_control_visible(button)
 		await wait_process_frames(2)
 		assert_true(scroll.get_global_rect().grow(1.0).encloses(button.get_global_rect()),

@@ -40,6 +40,16 @@ func stats(state: PlayerState, monster_id: String) -> MonsterDef:
 			_growth), owned["talents"])
 
 
+## The best of each stat any monster of the game has at `level`: {hp, atk, def, spd}.
+func best_stats(level: int) -> Dictionary:
+	var best := {"hp": 0.0, "atk": 0.0, "def": 0.0, "spd": 0.0}
+	for id in _catalog.ids():
+		var at := _catalog.get_def(id).at_level(level, _growth)
+		for stat: String in best:
+			best[stat] = maxf(best[stat], at.get(stat))
+	return best
+
+
 ## The power of an owned monster alone (C4 `team_power`).
 func power(state: PlayerState, monster_id: String) -> int:
 	return _power.of(state, [{"monster_id": monster_id}])

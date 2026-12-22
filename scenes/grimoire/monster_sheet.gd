@@ -1,10 +1,12 @@
 class_name MonsterSheet
 extends PanelContainer
-## One monster (E10-23), from the Grimoire or the team: a header that stays (the monster on the
-## islet of its element in its rarity frame (E10-71), element and role, level, stars, power, arrows or a swipe to the neighbours, an "i" recap
-## leading to the Book) over three tabs: stats with the upgrades under them (the progression
-## screen, put there by the owner, E10-31), skills and story. A monster not owned keeps its stats,
-## skills and lore hidden, one never met its name too. Every value comes from the core.
+## One monster (E10-23, #797), from the Grimoire or the team: a header that stays (the landscape of
+## its element behind, its name, the monster at three times its size on its islet with a glow of its
+## rarity, arrows or a swipe to the neighbours, chips, level, stars and power, a "?" recap leading to
+## the Book) over three tabs: stats with the upgrades under them (the progression screen, put there
+## by the owner, E10-31), skills and story. The level and awakening buttons of an owned monster are
+## pinned at the bottom. A monster not owned keeps its skills and lore hidden and says where to find
+## it, one never met its name too. Every value comes from the core.
 
 ## The stats tab shows an owned monster: the owner fills its upgrades.
 signal upgrade_requested(monster_id: String)
@@ -32,6 +34,19 @@ const RARITY_COLORS := MonsterCard.RARITY_COLORS
 const SWIPE_DISTANCE := 48.0
 const BUTTON := Vector2(48, 48)
 const FRAME_BORDER := 4
+const LANDSCAPE := "res://assets/sprites/ambiance/el_%s.png"
+## The islet and its monster, at three times their pixels.
+const STAGE_SCALE := 1.5
+const STAGE_HEIGHT := 162.0
+const STAGE_LIFT := -28.0
+## Small enough for the longest name to stay on one line.
+const NAME_SIZE := 20
+const GLOW_ALPHA := 0.2
+const GLOW_RADIUS := 86.0
+const STAT_COLORS := {"hp": Color("d9544d"), "atk": Color("ef8a3c"), "def": Color("4d8fd1"),
+		"spd": Color("e8c94a")}
+const BAR_SECONDS := 0.5
+const SIDE_MARGIN := 12
 var _capture: CaptureRules
 var _info: Grimoire
 var _insight: TeamInsight
@@ -54,8 +69,16 @@ var _texts := {}  # section -> Label
 var _headers := {}
 var _bodies := {}
 var _stat_cells := {}  # stat -> Button
+var _stat_values := {}  # stat -> Label
+var _stat_bars := {}  # stat -> ProgressBar
+var _stat_texts := {}  # stat -> String
+var _landscape := ScreenBanner.new(LANDSCAPE % "mist")
+var _pinned := HBoxContainer.new()
+var _glow_color := UiPalette.MUTED
+var _glow := Control.new()
+var _shown_level := 0
 var _header := HBoxContainer.new()
-var _frame := PanelContainer.new()
+var _frame := Control.new()
 var _stage := ElementIslet.new()
 var _max_awakened := false
 var _badge := ElementBadge.new()
@@ -77,6 +100,7 @@ var _next := Button.new()
 var _recap := ColorRect.new()
 var _recap_text := Label.new()
 var _chart := ElementChart.new()
+var _chapter_chip := Button.new()
 var _chapter_buttons := {}  # chapter -> Button
 var _thread := Label.new()
 var _thread_bar := ProgressBar.new()
@@ -86,15 +110,33 @@ var _scroll := ScrollContainer.new()
 
 
 func _ready() -> void:
+	var back := StyleBoxFlat.new()
+	back.bg_color = UiPalette.BACKGROUND
+	add_theme_stylebox_override(&"panel", back)
+	# The landscape runs from edge to edge, behind everything.
+	var art := Control.new()
+	art.mouse_filter = MOUSE_FILTER_IGNORE
+	art.add_child(_landscape)
+	add_child(art)
+	var margin := MarginContainer.new()
+	for side: String in ["left", "right"]:
+		margin.add_theme_constant_override("margin_%s" % side, SIDE_MARGIN)
+	for side: String in ["top", "bottom"]:
+		margin.add_theme_constant_override("margin_%s" % side, 8)
+	add_child(margin)
 	var layout := VBoxContainer.new()
-	layout.add_theme_constant_override(&"separation", 2)
-	add_child(layout)
+	layout.add_theme_constant_override(&"separation", 4)
+	margin.add_child(layout)
 	_build_title(layout)
 	_build_header(layout)
 	_build_tabs(layout)
 	_build_stats()
+	_pages["stats"].add_child(_colours)
 	_pages["stats"].add_child(_upgrades)
 	_build_story()
+	_pinned.add_theme_constant_override(&"separation", 8)
+	_pinned.hide()
+	layout.add_child(_pinned)
 	_build_recap()
 
 
@@ -118,18 +160,21 @@ func show_monster(definition: MonsterDef, state: PlayerState) -> void:
 	# A new monster or a new visit: the cards fold again.
 	if not visible or id != _monster_id:
 		_fold_all_but("lore" if owned else "sources")
+	# A level gained while looking: the bars grow and the monster hops.
+	var leveled: bool = visible and id == _monster_id and owned \
+			and int(state.get_monster(id)["level"]) > _shown_level
+	_shown_level = int(state.get_monster(id)["level"]) if owned else 0
 	_monster_id = id
 	_owned = owned
 	_recap.hide()
 	var known := Grimoire.status(state, id) != Grimoire.UNKNOWN
 	_name.text = tr("monster.%s.name" % id) if known else tr(UNKNOWN_NAME_KEY)
 	_stage.show_monster(id, definition.element, owned)
-	_frame.add_theme_stylebox_override(&"panel", _rarity_frame(definition.rarity))
+	_landscape.set_art(LANDSCAPE % definition.element)
 	_max_awakened = owned and int(state.get_monster(id)["stars"]) >= PlayerState.STARS_MAX
-	if _max_awakened:
-		var gold := _rarity_frame(definition.rarity)
-		gold.border_color = UiPalette.GLOW
-		_frame.add_theme_stylebox_override(&"panel", gold)
+	_glow_color = UiPalette.GLOW if _max_awakened \
+			else RARITY_COLORS.get(definition.rarity, UiPalette.MUTED)
+	_glow.queue_redraw()
 	_badge.element_id = definition.element
 	_stage.element_id = definition.element if known else ""
 	_role.texture = UiIcons.texture("role_%s" % definition.role, 24)
@@ -147,20 +192,30 @@ func show_monster(definition: MonsterDef, state: PlayerState) -> void:
 	for section in OWNED_ONLY:
 		_sections[section].visible = owned
 	_tab_buttons["skills"].visible = owned
+	_pinned.visible = owned
 	_stats_badge.visible = owned and not _insight.available_actions(state, id, cap_source.call()).is_empty()
 	_upgrades.visible = owned
 	for stat in STATS:
 		_stat_cells[stat].visible = owned
+		_stat_cells[stat].get_parent().visible = owned
 	_texts["stats"].visible = not owned
 	_texts["stats"].text = tr("ui.grimoire.seen_not_captured"
 			if Grimoire.status(state, definition.id) == Grimoire.SEEN else "ui.grimoire.not_captured")
 	if owned:
-		_show_owned(definition, state)
+		_show_owned(definition, state, leveled)
+	else:
+		_stat_texts.clear()
+		_texts["stats"].text += "\n\n" + _sources_text(id)
 	_show_story(definition, state)
 	_recap_text.text = _recap_of(definition)
 	_chart.highlight(definition.element)
 	show()
 	show_tab(_tab if owned or _tab != "skills" else TABS[0])
+	# The pinned buttons follow the monster on every tab.
+	if owned and _tab != "stats":
+		upgrade_requested.emit(_monster_id)
+	if leveled:
+		_stage.get_portrait().hop()
 
 
 func show_tab(tab: String) -> void:
@@ -176,6 +231,15 @@ func show_tab(tab: String) -> void:
 func set_neighbours(has_previous: bool, has_next: bool) -> void:
 	_previous.disabled = not has_previous
 	_next.disabled = not has_next
+
+
+## Where the owner pins the level and awakening buttons.
+func get_pinned_box() -> HBoxContainer:
+	return _pinned
+
+
+func get_landscape() -> String:
+	return _landscape.get_art()
 
 
 ## Where the owner puts the progression screen, under the stats.
@@ -216,8 +280,14 @@ func get_traits_text() -> String:
 ## The current stats, one per line, or that the monster is still to capture.
 func get_stats_text() -> String:
 	if _texts["stats"].visible:
-		return _texts["stats"].text
-	return "\n".join(STATS.map(func(stat: String) -> String: return _stat_cells[stat].text))
+		return _texts["stats"].text.get_slice("\n", 0)
+	return "\n".join(STATS.map(func(stat: String) -> String: return _stat_texts.get(stat, "")))
+
+
+## The fill of a stat's bar, from 0 to 1.
+func get_stat_share(stat: String) -> float:
+	var bar: ProgressBar = _stat_bars[stat]
+	return bar.value / bar.max_value
 
 
 ## Level, stars and power, as the header says them.
@@ -273,13 +343,14 @@ func get_element_badge() -> ElementBadge:
 	return _badge
 
 
-## True while the sheet shows a monster awakened to the last star: its frame is golden.
+## True while the sheet shows a monster awakened to the last star: its glow is golden.
 func is_max_awakened() -> bool:
 	return _max_awakened
 
 
+## The colour of the glow: the rarity, gold once fully awakened.
 func get_frame_color() -> Color:
-	return (_frame.get_theme_stylebox(&"panel") as StyleBoxFlat).border_color
+	return _glow_color
 
 
 func get_stat_button(stat: String) -> Button:
@@ -315,6 +386,10 @@ func get_header() -> Control:
 	return _header
 
 
+func get_lineage_chip() -> Button:
+	return _chapter_chip
+
+
 func is_recap_shown() -> bool:
 	return _recap.visible
 
@@ -341,37 +416,50 @@ func close_recap() -> bool:
 
 ## Back at the top left, the name, the recap at the top right.
 func _build_title(layout: VBoxContainer) -> void:
-	_name.theme_type_variation = &"SectionLabel"
-	_info_button.text = "i"
+	_name.theme_type_variation = &"TitleLabel"
+	_name.add_theme_font_size_override(&"font_size", NAME_SIZE)
+	_info_button.text = "?"
 	_info_button.theme_type_variation = &"RoundButton"
 	_info_button.custom_minimum_size = BUTTON
 	_info_button.pressed.connect(func() -> void: _recap.show())
 	ScreenTemplate.add_header(layout, _name, _close_button, _info_button)
 	# A sheet closes rather than goes back.
 	_close_button.pressed.connect(close_requested.emit)
-	_close_button.text = "×"
+	_close_button.text = "‹"
 	_close_button.tooltip_text = tr("ui.grimoire.close")
 
 
-## The arrows around the islet in its rarity frame, then the trait chips and the progress.
+## The arrows around the islet and its glow, then the trait chips and the progress.
 func _build_header(layout: VBoxContainer) -> void:
 	_header.alignment = BoxContainer.ALIGNMENT_CENTER
-	_header.add_theme_constant_override(&"separation", 16)
+	_header.add_theme_constant_override(&"separation", 8)
 	_header.mouse_filter = MOUSE_FILTER_STOP
 	_header.gui_input.connect(_on_header_input)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override(&"separation", 2)
+	column.add_theme_constant_override(&"separation", 4)
 	layout.add_child(column)
 	column.add_child(_header)
 	for entry: Array in [[_previous, "<", -1], [_next, ">", 1]]:
 		var button: Button = entry[0]
 		button.text = entry[1]
-		button.flat = true
+		button.theme_type_variation = &"RoundButton"
 		button.custom_minimum_size = BUTTON
 		button.size_flags_vertical = SIZE_SHRINK_CENTER
 		button.pressed.connect(func() -> void: step_requested.emit(entry[2]))
 	_header.add_child(_previous)
 	_stage.jumped.connect(_cry)
+	var stage_size := ElementIslet.SIZE * STAGE_SCALE
+	_frame.custom_minimum_size = Vector2(stage_size.x, STAGE_HEIGHT)
+	_frame.mouse_filter = MOUSE_FILTER_IGNORE
+	_glow.mouse_filter = MOUSE_FILTER_IGNORE
+	_glow.position = Vector2(stage_size.x / 2.0, STAGE_HEIGHT / 2.0)
+	_glow.draw.connect(func() -> void:
+		for i in 4:
+			_glow.draw_circle(Vector2.ZERO, GLOW_RADIUS - i * 16.0, Color(_glow_color.lightened(0.4), GLOW_ALPHA)))
+	_frame.add_child(_glow)
+	_stage.scale = Vector2.ONE * STAGE_SCALE
+	_stage.size = ElementIslet.SIZE
+	_stage.position.y = STAGE_LIFT
 	_frame.add_child(_stage)
 	_header.add_child(_frame)
 	_header.add_child(_next)
@@ -380,10 +468,8 @@ func _build_header(layout: VBoxContainer) -> void:
 	_colours.size_flags_horizontal = SIZE_SHRINK_CENTER
 	_colours.hide()
 	_colours.toggled.connect(func(on: bool) -> void: colours_chosen.emit(_monster_id, on))
-	column.add_child(_colours)
-	var traits := GridContainer.new()
-	traits.columns = 2
-	traits.size_flags_horizontal = SIZE_SHRINK_CENTER
+	var traits := HFlowContainer.new()
+	traits.alignment = FlowContainer.ALIGNMENT_CENTER
 	traits.add_theme_constant_override(&"h_separation", 4)
 	traits.add_theme_constant_override(&"v_separation", 2)
 	column.add_child(traits)
@@ -391,20 +477,22 @@ func _build_header(layout: VBoxContainer) -> void:
 	_badge.size_flags_vertical = SIZE_SHRINK_CENTER
 	_role.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	var icons := {"element": _badge, "role": _role}
-	for kind: String in ["element", "rarity", "lineage", "role"]:
+	for kind: String in ["element", "role", "lineage", "rarity"]:
 		var label := Label.new()
 		label.theme_type_variation = &"SmallLabel"
 		_trait_labels[kind] = label
+		if kind == "lineage":
+			traits.add_child(_lineage_chip(label))
+			continue
 		var chip := _chip([icons[kind], label] if icons.has(kind) else [label])
-		chip.custom_minimum_size = Vector2(132, 24)
-		(chip.get_child(0) as HBoxContainer).alignment = BoxContainer.ALIGNMENT_CENTER
+		chip.size_flags_vertical = SIZE_SHRINK_CENTER
 		traits.add_child(chip)
 	_progress.alignment = FlowContainer.ALIGNMENT_CENTER
 	_progress.add_theme_constant_override(&"h_separation", 8)
 	column.add_child(_progress)
-	_level.theme_type_variation = &"SmallLabel"
+	_level.theme_type_variation = &"SectionLabel"
 	_level.add_theme_color_override("font_color", UiPalette.GOLD)
-	_progress.add_child(_chip([_level]))
+	_progress.add_child(_level)
 	_stars.add_theme_constant_override(&"separation", 2)
 	for i in PlayerState.STARS_MAX:
 		var star := TextureRect.new()
@@ -414,6 +502,26 @@ func _build_header(layout: VBoxContainer) -> void:
 	_progress.add_child(_stars)
 	_power.theme_type_variation = &"SmallLabel"
 	_progress.add_child(_power)
+
+
+## The lineage is a chip that opens its page of the Book.
+func _lineage_chip(label: Label) -> Button:
+	var chip := _chapter_chip
+	chip.custom_minimum_size = Vector2(0, 44)
+	chip.size_flags_vertical = SIZE_SHRINK_CENTER
+	var box: StyleBox = (load("res://ui/themes/main_theme.tres") as Theme) \
+			.get_stylebox(&"panel", &"Chip")
+	for state: StringName in [&"normal", &"hover", &"pressed", &"focus"]:
+		chip.add_theme_stylebox_override(state, box)
+	label.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_color_override("font_color", UiPalette.GOLD)
+	chip.add_child(label)
+	label.minimum_size_changed.connect(func() -> void:
+		chip.custom_minimum_size.x = label.get_minimum_size().x + 20.0)
+	chip.pressed.connect(func() -> void: book_requested.emit("lineages"))
+	return chip
 
 
 func _cry() -> void:
@@ -435,9 +543,17 @@ static func _chip(parts: Array) -> PanelContainer:
 
 
 func _build_tabs(layout: VBoxContainer) -> void:
+	# One segmented control.
+	var segments := PanelContainer.new()
+	segments.theme_type_variation = &"Card"
+	var tight: StyleBox = (load("res://ui/themes/main_theme.tres") as Theme) \
+			.get_stylebox(&"panel", &"Card").duplicate()
+	tight.set_content_margin_all(2)
+	segments.add_theme_stylebox_override(&"panel", tight)
+	layout.add_child(segments)
 	var bar := HBoxContainer.new()
-	bar.add_theme_constant_override(&"separation", 2)
-	layout.add_child(bar)
+	bar.add_theme_constant_override(&"separation", 0)
+	segments.add_child(bar)
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.size_flags_vertical = SIZE_EXPAND_FILL
 	# A finger never holds perfectly still: a held button survives that much.
@@ -454,6 +570,7 @@ func _build_tabs(layout: VBoxContainer) -> void:
 		button.size_flags_horizontal = SIZE_EXPAND_FILL
 		button.add_theme_font_size_override(&"font_size", 13)
 		_narrow(button)
+		button.add_theme_stylebox_override(&"normal", StyleBoxEmpty.new())
 		button.pressed.connect(func() -> void:
 			_scroll.scroll_vertical = 0
 			show_tab(tab))
@@ -545,7 +662,8 @@ func _label(variation: StringName) -> Label:
 	return label
 
 
-## Two columns of stats, each its icon and value; a tap tells what it means.
+## Two columns of stats, each its icon, name, value and a bar against the best of the game at this
+## level; a tap tells what it means.
 func _build_stats() -> void:
 	var grid := GridContainer.new()
 	grid.columns = 2
@@ -555,13 +673,55 @@ func _build_stats() -> void:
 	for stat in STATS:
 		var cell := Button.new()
 		cell.theme_type_variation = &"CardButton"
-		cell.icon = UiIcons.texture("stat_%s" % stat, 24)
+		cell.tooltip_text = tr("ui.monster.stat_%s" % stat)
 		cell.custom_minimum_size = Vector2(0, 48)
 		cell.size_flags_horizontal = SIZE_EXPAND_FILL
 		cell.mouse_filter = Control.MOUSE_FILTER_PASS
 		cell.pressed.connect(func() -> void: InfoTooltip.show_term(cell, stat))
 		grid.add_child(cell)
 		_stat_cells[stat] = cell
+		_fill_stat(cell, stat)
+
+
+func _fill_stat(cell: Button, stat: String) -> void:
+	var row := HBoxContainer.new()
+	row.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, 6)
+	row.add_theme_constant_override(&"separation", 4)
+	row.mouse_filter = MOUSE_FILTER_IGNORE
+	cell.add_child(row)
+	var icon := TextureRect.new()
+	icon.texture = UiIcons.texture("stat_%s" % stat, 24)
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	row.add_child(icon)
+	var column := VBoxContainer.new()
+	column.size_flags_horizontal = SIZE_EXPAND_FILL
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_theme_constant_override(&"separation", 2)
+	column.mouse_filter = MOUSE_FILTER_IGNORE
+	row.add_child(column)
+	var line := HBoxContainer.new()
+	line.mouse_filter = MOUSE_FILTER_IGNORE
+	column.add_child(line)
+	var name_label := _label(&"SmallLabel")
+	name_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	name_label.size_flags_horizontal = SIZE_EXPAND_FILL
+	name_label.text = tr("ui.monster.stat_%s" % stat)
+	line.add_child(name_label)
+	var value := _label(&"SmallLabel")
+	value.autowrap_mode = TextServer.AUTOWRAP_OFF
+	line.add_child(value)
+	_stat_values[stat] = value
+	var bar := ProgressBar.new()
+	bar.show_percentage = false
+	bar.custom_minimum_size.y = 6
+	bar.mouse_filter = MOUSE_FILTER_IGNORE
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = STAT_COLORS[stat]
+	fill.set_corner_radius_all(3)
+	bar.add_theme_stylebox_override(&"fill", fill)
+	column.add_child(bar)
+	_stat_bars[stat] = bar
 
 
 ## The subtitle over the lore, and the Thread of Fate with its bar.
@@ -633,27 +793,26 @@ func _recap_of(definition: MonsterDef) -> String:
 			"", tr(Glossary.title_key(definition.role)),
 			tr(Glossary.text_key(definition.role)),
 			"", tr(Glossary.title_key(definition.lineage)),
-			tr(Glossary.text_key(definition.lineage))]))
+			tr(Glossary.text_key(definition.lineage)),
+			"", tr("ui.grimoire.bars_hint")]))
 
 
-static func _rarity_frame(rarity: String) -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	# Only the border: nothing behind the islet.
-	box.draw_center = false
-	box.border_color = RARITY_COLORS.get(rarity, UiPalette.MUTED)
-	box.set_border_width_all(FRAME_BORDER)
-	box.set_corner_radius_all(8)
-	box.set_content_margin_all(FRAME_BORDER)
-	return box
-
-
-func _show_owned(definition: MonsterDef, state: PlayerState) -> void:
+func _show_owned(definition: MonsterDef, state: PlayerState, grow: bool) -> void:
 	var id := definition.id
 	var owned := state.get_monster(id)
 	var current := _insight.stats(state, id)
+	var best := _insight.best_stats(int(owned["level"]))
 	for stat in STATS:
-		_stat_cells[stat].text = tr("ui.grimoire.%s" % stat) \
-				% NumberFormat.compact(current.get(stat))
+		var value := NumberFormat.compact(current.get(stat))
+		_stat_texts[stat] = tr("ui.grimoire.%s" % stat) % value
+		_stat_values[stat].text = value
+		var bar: ProgressBar = _stat_bars[stat]
+		bar.max_value = maxf(best[stat], 1.0)
+		bar.step = 0.0
+		if grow and not Motion.is_reduced() and is_inside_tree():
+			create_tween().tween_property(bar, "value", float(current.get(stat)), BAR_SECONDS)
+		else:
+			bar.value = current.get(stat)
 	_level.text = tr("ui.grimoire.level") % owned["level"]
 	_awakening = int(owned["stars"])
 	for i in PlayerState.STARS_MAX:

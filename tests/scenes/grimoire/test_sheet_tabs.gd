@@ -48,16 +48,21 @@ func test_each_tab_shows_its_content_only() -> void:
 func test_the_upgrades_are_under_the_stats() -> void:
 	assert_eq(MonsterSheet.TABS, ["stats", "skills", "story"] as Array[String])
 	var screen := _grimoire.get_upgrade_screen()
-	for control: Control in [screen.get_level_button(), screen.get_awaken_button(),
-			screen.get_relic_slot(0), screen.get_talent_node(1)]:
+	for control: Control in [screen.get_relic_slot(0), screen.get_talent_node(1)]:
 		assert_true(control.is_visible_in_tree(), control.name)
 		assert_true(_sheet.get_scroll().is_ancestor_of(control), control.name)
 	var stats := _sheet.get_stat_button("hp").get_global_rect().position.y
-	var level := screen.get_level_button().get_global_rect().position.y
-	assert_gt(level, stats, "stats on top")
-	assert_gt(screen.get_awaken_button().get_global_rect().position.y, level)
-	assert_gt(screen.get_relic_slot(0).get_global_rect().position.y,
-			screen.get_awaken_button().get_global_rect().position.y)
+	assert_gt(screen.get_relic_slot(0).get_global_rect().position.y, stats, "stats on top")
+	# #797: the two buttons are pinned under the tabs.
+	var view := _sheet.get_scroll().get_global_rect()
+	var frame := Rect2(_main.global_position, Vector2(360, 640))
+	for button: Button in [screen.get_level_button(), screen.get_awaken_button()]:
+		assert_true(button.is_visible_in_tree(), button.name)
+		assert_gte(button.get_global_rect().position.y, view.end.y, button.name)
+		assert_true(frame.encloses(button.get_global_rect()), button.name)
+		assert_gte(button.size.y, 48.0)
+	assert_eq(screen.get_level_button().text, "Niveau 6")
+	assert_string_contains(screen.get_awaken_short_text(), "/")
 	screen.get_talent_node(1).pressed.emit()
 	assert_true(screen.get_talent_panel().is_visible_in_tree())
 
@@ -142,3 +147,22 @@ func test_header_and_tabs_fit_the_screen() -> void:
 			_sheet.get_tab_button("stats"), _sheet.get_tab_button("story")]:
 		assert_true(screen.encloses(control.get_global_rect()))
 		assert_gte(control.get_global_rect().size.y, 48.0)
+
+
+## #797: the landscape of the element, the bars against the best of the game, the lineage chip.
+func test_the_sheet_shows_its_element_and_how_it_compares() -> void:
+	assert_string_ends_with(_sheet.get_landscape(), "el_flame.png")
+	for stat: String in MonsterSheet.STATS:
+		assert_between(_sheet.get_stat_share(stat), 0.1, 1.0, stat)
+	_sheet.get_lineage_chip().pressed.emit()
+	assert_eq(_main.get_book().get_chapter(), "lineages")
+
+
+func test_an_unowned_monster_says_where_to_find_it() -> void:
+	_grimoire.open_sheet("storm_hare")
+	var shown := _sheet.find_children("*", "Label", true, false).filter(
+			func(label: Label) -> bool: return label.is_visible_in_tree()).map(
+			func(label: Label) -> String: return label.text)
+	assert_string_contains("|".join(PackedStringArray(shown)), tr("region.deep_archipelago.name"))
+	assert_false(_sheet.get_pinned_box().visible)
+	assert_string_ends_with(_sheet.get_landscape(), "el_storm.png")
