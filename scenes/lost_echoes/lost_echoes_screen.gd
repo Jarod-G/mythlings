@@ -148,6 +148,7 @@ func _floor_row(data: Dictionary, current: int) -> Button:
 	for enemy: Dictionary in data["enemies"]:
 		var id: String = enemy["monster_id"]
 		var portrait := MonsterPortrait.new()
+		portrait.usual_colours = true
 		portrait.custom_minimum_size = PORTRAIT_SIZE
 		portrait.size_flags_vertical = SIZE_SHRINK_CENTER
 		line.add_child(portrait)

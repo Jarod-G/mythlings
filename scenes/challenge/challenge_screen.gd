@@ -192,6 +192,7 @@ func get_shown_enemy() -> String:
 
 func _add_portrait(parent: Control, monster_id: String) -> void:
 	var portrait := MonsterPortrait.new()
+	portrait.usual_colours = true
 	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	portrait.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	parent.add_child(portrait)

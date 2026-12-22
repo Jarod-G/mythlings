@@ -133,7 +133,7 @@ func test_a_monster_never_met_has_no_name() -> void:
 func test_it_opens_on_the_captured_monsters() -> void:
 	_grimoire.get_tab_chips().get_chip(GrimoireScreen.TAB_OWNED).pressed.emit()
 	assert_eq(_grimoire.get_shown_ids(), ["ember_fox"])
-	assert_false(_grimoire.get_regions_button().visible)
+	assert_true(_grimoire.get_regions_button().visible, "in both tabs")
 	_grimoire.get_tab_chips().get_chip(GrimoireScreen.TAB_ALL).pressed.emit()
 	assert_gt(_grimoire.get_shown_ids().size(), 1)
 	assert_true(_grimoire.get_regions_button().visible)
@@ -146,7 +146,7 @@ func test_filters_by_element_and_tab() -> void:
 		assert_eq(catalog.get_def(id).element, "flame", id)
 	_grimoire.filter_by("flame", GrimoireScreen.TAB_OWNED)
 	assert_eq(_grimoire.get_shown_ids(), ["ember_fox"])
-	assert_string_contains(_grimoire.get_regions_text(), "Archipel Profond 0 %")
+	assert_string_contains(_grimoire.get_regions_text(), "Flamme")
 
 
 ## E11-4: filters that match nothing say so and offer to show everything again.
@@ -232,7 +232,7 @@ func test_no_monster_name_is_split_inside_a_word() -> void:
 
 func test_region_completion_waits_behind_its_button() -> void:
 	assert_false(_grimoire.is_completion_shown())
-	_grimoire.get_regions_button().button_pressed = true
+	_grimoire.get_regions_button().pressed.emit()
 	assert_true(_grimoire.is_completion_shown())
 
 
@@ -311,9 +311,25 @@ func test_the_sort_button_reorders_the_grid() -> void:
 	var catalog := MonsterCatalog.load_from(DataLoader.new())
 	assert_eq(_grimoire.get_cell_ids().slice(0, 2), ["tide_sprite", "ember_fox"], "met first, rarest first")
 	button.pressed.emit()
+	assert_true(_grimoire.is_sort_menu_open())
+	for order in GrimoireScreen.SORTS:
+		assert_gte(_grimoire.get_sort_row(order).custom_minimum_size.y, 44.0, order)
+	assert_eq(_grimoire.get_sort_row("rarity").text, "• Rareté", "the current one is marked")
+	_grimoire.go_back()
+	assert_false(_grimoire.is_sort_menu_open(), "back closes")
+	button.pressed.emit()
+	_grimoire.get_sort_row("level").pressed.emit()
+	assert_false(_grimoire.is_sort_menu_open(), "one tap picks and closes")
 	assert_eq(button.text, "Tri : Niveau")
 	assert_eq(_grimoire.get_cell_ids()[0], "ember_fox")
-	button.pressed.emit()
+	_grimoire.set_sort("power")
+	var insight := TeamInsight.load_from(DataLoader.new())
+	var ids := _grimoire.get_cell_ids()
+	assert_eq(ids[0], "ember_fox", "owned first, the others last")
+	var card := _grimoire.get_cell(ids[0]) as MonsterCard
+	assert_eq(card.get_level_text(), "Puiss. %d" % insight.power(_main.player, ids[0]))
+	_grimoire.set_sort("name")
+	assert_string_starts_with(card.get_level_text(), "Niv.")
 	assert_eq(button.text, "Tri : Nom")
 	var names := _grimoire.get_shown_ids().filter(func(id: String) -> bool:
 		return Grimoire.status(_main.player, id) != Grimoire.UNKNOWN).map(

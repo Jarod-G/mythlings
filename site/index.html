@@ -102,6 +102,17 @@ nav .cta { padding: 8px 16px; border-radius: 10px; background: var(--primary); c
 .steps b { color: var(--text); }
 .note { color: var(--sub); font-size: 15px; }
 
+/* news, written at deploy time */
+.news { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.news article { background: var(--panel); border: 2px solid var(--inset); border-radius: 18px; padding: 18px 20px; }
+.news h3 { font-size: 23px; margin-bottom: 8px; }
+.news ul { list-style: none; margin: 0; padding: 0; max-height: 340px; overflow-y: auto; }
+.news li { color: var(--sub); font-size: 15px; margin-bottom: 8px; overflow-wrap: anywhere; }
+.news .kind { display: inline-block; font-size: 12px; font-weight: 800; padding: 0 8px; border-radius: 8px; background: var(--inset); color: var(--title); }
+.news .kind.new { background: var(--primary); color: var(--on-primary); }
+.hero .build, .download .build { display: block; margin-top: 12px; color: var(--sub); font-weight: 700; }
+.count { text-align: center; color: var(--title); margin: 28px 0 0; }
+
 footer { border-top: 1px solid var(--inset); padding: 30px 20px; text-align: center; color: var(--sub); font-size: 15px; }
 footer img { height: 70px; image-rendering: pixelated; display: block; margin: 0 auto 10px; }
 </style>
@@ -130,6 +141,7 @@ footer img { height: 70px; image-rendering: pixelated; display: block; margin: 0
     <a class="btn ghost" href="#histoire">▶ Voir l'intro</a>
   </div>
   <small>Gratuit · Version de test (APK) · Android</small>
+  <!--build--><!--/build-->
   <div class="parade">
     <img class="px" src="img/mythlings/ember_fox.png" alt="Renard de Braise" style="animation-delay:0s">
     <img class="px" src="img/mythlings/tide_sprite.png" alt="Ondine des Marées" style="animation-delay:.2s">
@@ -161,6 +173,7 @@ footer img { height: 70px; image-rendering: pixelated; display: block; margin: 0
         <p>Les combats se jouent tout seuls. Place bien ton équipe, puis profite du spectacle : attaques, ultimes et coups critiques.</p>
       </div>
     </div>
+    <!--count--><!--/count-->
   </div>
 </section>
 
@@ -211,6 +224,8 @@ footer img { height: 70px; image-rendering: pixelated; display: block; margin: 0
     <div class="bestiary" id="bestiary"></div>
   </div>
 </section>
+
+<!--news--><!--/news-->
 
 <section class="download" id="telecharger">
   <div class="wrap">

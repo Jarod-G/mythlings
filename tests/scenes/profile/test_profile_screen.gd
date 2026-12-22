@@ -52,7 +52,7 @@ func test_it_shows_the_progress_and_the_team_snapshot() -> void:
 	assert_true(screen.visible)
 	var text := screen.get_summary_text()
 	for part: String in ["Rang", "XP 0 / ", "Monstres : 2 / 36", "Puits : 7", "0 / 240",
-			"Jours de jeu : ", "Titan, record de la semaine : 0", "à l'instant"]:
+			"Jours de jeu : ", "Titan, record : 0", "à l'instant"]:
 		assert_string_contains(text, part)
 	assert_eq(screen.get_team_size(), 2)
 	assert_eq(_state.get_profile_snapshot()["taken_at"], NOW)
@@ -155,3 +155,61 @@ func test_the_gear_opens_the_settings() -> void:
 	screen.get_settings_button().pressed.emit()
 	assert_false(screen.visible)
 	assert_true(_main.get_home().is_settings_open())
+
+
+## #772: the camp, the identity card, levels under the team, the bar left in sight.
+func test_the_team_shows_its_levels_and_the_navigation_bar_stays() -> void:
+	var screen: ProfileScreen = await _open()
+	var levels := screen.find_children("*", "Label", true, false).filter(
+			func(label: Label) -> bool: return label.text == tr("ui.team.level") % 5)
+	assert_eq(levels.size(), TEAM.size())
+	assert_false(screen.get_make_team_button().visible)
+	var fresh := screen.find_children("*", "Label", true, false).filter(
+			func(label: Label) -> bool: return label.text == tr("ui.profile.updated_now"))
+	assert_false(fresh[0].visible, "a fresh team says nothing of its age")
+	assert_lte(screen.get_global_rect().end.y, _main.get_nav_bar().get_global_rect().position.y + 1.0)
+	_main.show_tab("home")
+	assert_false(screen.visible, "a tab of the bar leaves it")
+
+
+func test_the_card_and_the_tiles_fit_without_scrolling_sideways() -> void:
+	var screen: ProfileScreen = await _open()
+	var area := Rect2(_main.global_position, Vector2(360, 640))
+	for button: Button in [screen.get_name_button(), screen.get_title_button()]:
+		assert_true(area.encloses(button.get_global_rect()), button.text)
+		assert_gte(button.size.y, 44.0)
+
+
+func test_without_a_team_a_button_leads_to_make_one() -> void:
+	var data := _state.to_dict()
+	data["team"] = []
+	data["profile_snapshot"] = {"taken_at": 0, "team": [], "power": 0}
+	_main.player = PlayerState.from_dict(data)
+	var screen: ProfileScreen = await _open()
+	var button := screen.get_make_team_button()
+	assert_true(button.visible)
+	button.pressed.emit()
+	assert_false(screen.visible)
+
+
+## #780: the camp of the rank, with the next stage named; a new one grows once.
+func test_the_camp_grows_with_the_rank() -> void:
+	var screen: ProfileScreen = await _open()
+	assert_string_ends_with(screen.get_camp_art(), "camp.png")
+	var labels := func(text: String) -> bool:
+		return screen.find_children("*", "Label", true, false).any(
+				func(label: Label) -> bool: return label.visible and label.text.contains(text))
+	assert_true(labels.call(tr("ui.camp.next.camp_cabin") % 15))
+	screen.hide()
+	var data: Dictionary = _main.player.to_dict()
+	data["storyteller"]["rank"] = 40
+	_main.player = PlayerState.from_dict(data)
+	_main.show_profile()
+	assert_string_ends_with(screen.get_camp_art(), "camp_tower.png")
+	assert_true(screen.is_camp_growing())
+	assert_false(labels.call("au rang"), "nothing after the last stage")
+	await wait_seconds(2.1)
+	assert_false(screen.is_camp_growing())
+	screen.hide()
+	_main.show_profile()
+	assert_false(screen.is_camp_growing(), "once")

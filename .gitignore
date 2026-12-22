@@ -33,3 +33,4 @@ config/env.cfg
 Thumbs.db
 .vscode/
 .idea/
+__pycache__/

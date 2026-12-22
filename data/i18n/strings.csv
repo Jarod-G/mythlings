@@ -481,7 +481,9 @@ notes.market_events_art,"Marché et Événements · de nouveaux décors, des mar
 notes.mine_screen,"Galeries oubliées · creusez la mine de la semaine depuis les Événements, avec pioches, dynamite, foreuse et lanterne."
 notes.pet_monsters,Caresses · touchez vos monstres sur l'Accueil : ils sautent de joie.
 notes.new_icons,"Icônes · monnaies, Équipe et Puits de l'Oubli redessinés, plus faciles à reconnaître."
+notes.profile_camp,"Profil · un camp en bannière, une carte d’identité et l’équipe avec ses niveaux."
 notes.profile_conteur,Profils du classement · découvrez le Conteur des autres joueurs et son équipement.
+notes.quest_board,"Quêtes du jour · un tableau d’affichage, une carte par quête et le temps avant les suivantes."
 notes.race_luck,La Grande Course · la chance s'en mêle : vos chances de podium s'affichent avant la mise.
 notes.readable_fights,"Combats plus lisibles · fini le texte « Attaque » : les dégâts s'additionnent et ne se chevauchent plus."
 notes.race_screen,"La Grande Course · une course par jour, avec une mise en or."
@@ -498,8 +500,10 @@ notes.avatars,Avatars · choisissez n'importe quel monstre capturé.
 notes.awakening_stars,Éveil · de vraies étoiles remplacent les carrés.
 notes.book,"Livre du Conteur · retrouvez les règles du jeu page par page, depuis l'Accueil."
 notes.boss_screens,"Écho et Titan · chacun a son écran, avec son boss bien en vue."
+notes.camp_stages,"Profil · votre camp grandit avec votre rang : cabane, puis tour."
 notes.campaign_map,Carte · elle serpente à travers chaque région et garde votre prochain niveau en vue.
 notes.capture_card,"Capture · le monstre apparaît sur sa carte, avec sa rareté et son élément."
+notes.capture_cards,"Résultat · plusieurs captures s'affichent côte à côte, sans défilement."
 notes.capture_clarity,"Chances de capture · vous les voyez avant chaque combat, avec votre Fil du Destin."
 notes.capture_reveal,"Nouvelle capture · silhouette, éclat, cri et nom du monstre."
 notes.chapter3_dialogues,Histoire · la Jorōgumo et la Yuki-onna parlent de la Brume et d'un nom oublié.
@@ -563,15 +567,20 @@ notes.title_font,"Titres · les accents français s'affichent dans la même poli
 notes.titles,"Titres · réussissez des objectifs, puis affichez votre préféré sous votre nom."
 notes.sheet_scroll,Fiche de monstre · vous pouvez de nouveau défiler jusqu'aux reliques et aux talents.
 notes.chip_no_plus,Monnaies · leurs montants ne sont plus cachés par un « + » sur l'Accueil.
+notes.element_sounds,"Sons · chaque élément a son ultime, et le bouclier bloque et se brise avec ses propres bruits."
 notes.souls_level_up,Âmes · elles servent maintenant à monter vos monstres de niveau.
 notes.story_chapters,"Chapitres · le Conteur les ouvre, présente leur Titan et les referme après votre victoire."
 notes.story_reread,Histoire · relisez chaque scène déjà vue dans le Livre du Conteur.
 notes.swipe_tabs,Navigation · glissez le doigt à gauche ou à droite pour changer d'écran.
 notes.empty_states,Listes vides · un bouton vous remet sur la bonne voie.
 notes.forge_show,Célébrations · forger une relique et éveiller un monstre ont leur animation.
+notes.grimoire_sort,"Grimoire · le tri s'ouvre en menu, avec la puissance pour composer votre équipe."
 notes.team_lesson,"Conseil d'équipe · à cinq monstres, le Conteur explique lignes, éléments et lignées."
 notes.progression_lessons,Leçons · le Conteur explique l'éveil et les reliques à la première occasion.
 notes.leaderboard_lesson,Classements · le Conteur les explique à votre première visite.
+notes.rare_colours,"Chromatiques · certaines captures dévoilent des couleurs rares, à afficher depuis le Grimoire."
+notes.region_rewards,"Grimoire · complétez une région pour des récompenses à 25, 50, 75 et 100 %, et un titre."
+notes.living_grounds,"Combat · sable, bulles, lucioles ou braises : chaque région a son air."
 notes.toasts,Confirmations · un petit message confirme votre nom enregistré ou l'identifiant copié.
 notes.transitions,"Écrans · ils apparaissent en douceur, et un message confirme les récompenses de quête."
 notes.team_editor,"Équipe · le bouton de l'Accueil ouvre la mise en place, pour enregistrer sans combattre."
@@ -753,6 +762,8 @@ ui.book.story_chapter_end,Fin du chapitre
 ui.book.story_chapter_intro,Ouverture du chapitre
 ui.book.story_titan_intro,Le Titan
 ui.book.title,Livre du Conteur
+ui.camp.next.camp_cabin,Cabane au rang %d
+ui.camp.next.camp_tower,Tour au rang %d
 ui.capture.chance,%s %% par victoire
 ui.capture.status.owned,Capturé
 ui.capture.status.seen,Rencontré
@@ -811,10 +822,15 @@ ui.conteur.team,Équipe
 ui.conteur.team_bonus,Bonus de l'équipe : %s
 ui.conteur.title,Conteur
 ui.conteur.unequip,Retirer
+ui.dailies.all_done,"Toutes les quêtes sont faites. Beau travail, Conteur !"
 ui.dailies.claim,Récupérer
 ui.dailies.claimed,Récupéré
-ui.dailies.claim_all,Tout récupérer
+ui.dailies.claim_all,Tout récupérer (%d)
 ui.dailies.claimed_all,Récupéré : {scales} %d · {awakening_shards} %d · {cloth} %d · {xp} %d
+ui.dailies.help,"De nouvelles quêtes chaque jour. Réussissez-les en combattant, puis récupérez la récompense."
+ui.dailies.next_hours,Dans %d h
+ui.dailies.next_minutes,Dans %d min
+ui.dailies.per_quest,Par quête  %s
 ui.dailies.progress,%d / %d
 ui.dailies.xp,{xp} %d
 ui.defeat.go,Voir
@@ -889,12 +905,15 @@ ui.grimoire.seen_not_captured,"Rencontré, pas encore capturé."
 ui.grimoire.cell_source,%s %d
 ui.grimoire.cell_source_well,Puits %d
 ui.grimoire.blank_page,Cette page est encore vierge.
+ui.grimoire.card_power,Puiss. %d
 ui.grimoire.tab.skills,Compétences
 ui.grimoire.tab.stats,Stats
 ui.grimoire.tab.story,Histoire
 ui.grimoire.thread,Fil du Destin : %d / %d
 ui.grimoire.guardian_only,Seulement chez les Gardiens.
 ui.grimoire.close,Fermer
+ui.grimoire.colours_rare,Couleurs : Chromatique
+ui.grimoire.colours_usual,Couleurs : Normal
 ui.grimoire.completion,%s %d %%
 ui.grimoire.link_with,%s (avec %s)
 ui.grimoire.empty,"Aucun monstre capturé ici. Battez-en un en campagne ou au Puits pour le capturer."
@@ -913,9 +932,12 @@ ui.grimoire.strong,Fort contre : %s
 ui.grimoire.unknown_name,???
 ui.grimoire.weak,Faible contre : %s
 ui.grimoire.discovered,%d / %d
+ui.grimoire.rare_count,Chromatiques %d / %d
+ui.grimoire.reward_claimed,Reçu
 ui.grimoire.sort,Tri : %s
 ui.grimoire.sort.level,Niveau
 ui.grimoire.sort.name,Nom
+ui.grimoire.sort.power,Puissance
 ui.grimoire.sort.rarity,Rareté
 ui.grimoire.tab_count,%s · %d
 ui.home.book,Livre
@@ -1095,7 +1117,7 @@ ui.order.support.detail,"Cible : le Soutien ennemi."
 ui.order.asap.detail,"Ultime : dès que possible."
 ui.order.boss_below_50.detail,"Ultime : quand le boss passe sous %d %% de PV."
 ui.order.ally_below_30.detail,"Ultime : quand un allié passe sous %d %% de PV."
-ui.player.captured,Monstres capturés : %d / %d
+ui.player.captured,%d / %d monstres
 ui.player.close,Fermer
 ui.player.edit,Modifier
 ui.player.level,Niv. %d
@@ -1103,14 +1125,15 @@ ui.player.unavailable,Profil indisponible
 ui.profile.account,Compte
 ui.profile.avatar_locked,Capturez %s pour l'obtenir.
 ui.profile.change_avatar,Choisir un avatar
+ui.profile.make_team,Composer une équipe
 ui.profile.no_team,Aucune équipe enregistrée.
 ui.profile.stats,Statistiques
 ui.profile.team,Équipe
 ui.profile.tile_days,Jours de jeu
 ui.profile.tile_monsters,Monstres
-ui.profile.tile_stars,Étoiles de campagne
-ui.profile.tile_titan,"Titan, record de la semaine"
-ui.profile.tile_well,Meilleur étage du Puits
+ui.profile.tile_stars,Étoiles
+ui.profile.tile_titan,"Titan, record"
+ui.profile.tile_well,Étage du Puits
 ui.profile.title,Profil
 ui.profile.title_row,Titre
 ui.profile.updated_hours,Mis à jour il y a %d h
@@ -1144,6 +1167,7 @@ ui.result.edit_team,Équipe
 ui.result.goal,Encore %d niveaux pour terminer le chapitre %d
 ui.result.goal_one,Plus qu'un niveau pour terminer le chapitre %d !
 ui.reveal.next,Suivant
+ui.reveal.rare,Chromatique !
 ui.reward.best,Record %s
 ui.reward.defeat_hint,"Montez le niveau de votre équipe, puis réessayez."
 ui.reward.duplicate,{fragments} +%d
@@ -1288,6 +1312,7 @@ ui.title.cond.captured,Capturer %d monstres
 ui.title.cond.rank,Atteindre le rang %d
 ui.title.cond.well_floor,Atteindre l'étage %d du Puits
 ui.title.cond.max_awakening,Éveiller un monstre au maximum
+ui.title.cond.region_complete,Compléter le Grimoire : %s
 ui.title.cond.uniques,Posséder une relique unique
 ui.title.cond.titan_top100,Entrer dans le top 100 d'un Titan
 ui.toast.id_copied,Identifiant copié
@@ -1596,6 +1621,10 @@ talent.dodge_first_control.description,Résiste au premier étourdissement.
 title.first_week.name,Première semaine
 title.wanderer.name,Marcheur des Dunes
 title.collector.name,Collectionneur
+title.keeper_amber_dunes.name,Gardien des Dunes
+title.keeper_deep_archipelago.name,Gardien de l'Archipel
+title.keeper_forest_lanterns.name,Gardien des Lanternes
+title.keeper_granite_forges.name,Gardien des Forges
 title.storyteller.name,Conteur confirmé
 title.well_walker.name,Marcheur du Puits
 title.well_master.name,Maître du Puits
