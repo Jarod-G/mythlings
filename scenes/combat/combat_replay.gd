@@ -19,8 +19,6 @@ const CELL_SIZE := Vector2(104, 118)
 const BOSS_CELL_TRIM := 16.0
 const BOSS_SHAKE_PIXELS := 7.0
 ## The pitch of the shield sound for a blocked hit and for a broken shield.
-const BLOCK_PITCH := 0.75
-const BREAK_PITCH := 1.4
 ## The absorbed amount sits this far right of the middle of the monster.
 const BLOCKED_OFFSET := 20.0
 ## The stagger of the boss is this much slower than a hit.
@@ -303,12 +301,6 @@ func _play_live(event: Dictionary, casting: Dictionary = {}) -> void:
 		return  # played by _check_finished, also when skipped
 	var absorbed := int(event.get("absorbed", 0)) if event["type"] == "damage" else 0
 	var blocked_all := absorbed > 0 and absorbed >= int(event.get("amount", 0))
-	if audio:
-		# A block and a break are the shield sound at another pitch, until they have their own.
-		if absorbed > 0:
-			audio.play_sfx(&"shield", BREAK_PITCH if int(event["shield"]) == 0 else BLOCK_PITCH)
-		if not blocked_all:
-			audio.play_event(event)
 	var actor: CombatUnitView = null
 	if event.get("actor") != null:
 		actor = _views.get(event["actor"]["uid"])
@@ -318,6 +310,15 @@ func _play_live(event: Dictionary, casting: Dictionary = {}) -> void:
 	if event.get("cause", "") == "ultimate" and event.get("actor") != null \
 			and casting.has(event["actor"]["uid"]):
 		delay = UltimateMoment.LANDS
+	if audio:
+		var impact := delay / speed
+		if absorbed > 0:
+			audio.play_sfx_on(&"shield_break" if int(event["shield"]) == 0 else &"shield_block", impact)
+		if not blocked_all:
+			if event["type"] == "ultimate" and actor:
+				audio.play_event(event, _element_of(actor), UltimateMoment.LANDS / speed)
+			else:
+				audio.play_event(event)
 	match event["type"]:
 		"death":
 			if actor:

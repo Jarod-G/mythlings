@@ -247,3 +247,13 @@ func test_gold_and_rank_gained_outside_a_fight_are_heard() -> void:
 	await wait_process_frames(2)
 	assert_eq(heard.size(), 1, "spending is silent")
 	audio.sfx_played.disconnect(listen)
+
+
+## #777: in a fight the ultimate takes its caster's element, and waits for the impact.
+func test_a_replay_plays_the_element_of_the_caster() -> void:
+	_audio.play_event({"type": "ultimate"}, "flame", 0.5)
+	assert_does_not_have(_cues, &"ult_flame", "not before its time")
+	await wait_seconds(0.4)
+	assert_has(_cues, &"ult_flame")
+	_audio.play_event({"type": "ultimate"}, "light", 0.5)
+	assert_has(_cues, &"ult_light", "a slow rise starts at the charge")
