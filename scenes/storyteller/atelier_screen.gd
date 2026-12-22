@@ -1,7 +1,9 @@
 class_name AtelierScreen
 extends Control
-## The Atelier (E16-10): craft, fusion, forge, recycle and the collection book. Display only: every
-## rule and number comes from StorytellerGear; an action is previewed before it is confirmed.
+## The Atelier (E16-10, #701): the forge banner, the materials, four tabs, a slot filter and the
+## rows; a tap picks a row and the one button at the bottom names what it does. The collection book
+## opens from the header. Display only: every rule and number comes from StorytellerGear; an action
+## is previewed before it is confirmed.
 
 signal closed
 ## The player wants to farm `currency`.
@@ -11,6 +13,12 @@ signal gear_changed
 
 const TABS: Array[String] = ["craft", "fuse", "forge", "recycle", "collection"]
 const BUTTON_SIZE := Vector2(96, 48)
+const ALL := "all"
+const BANNER := "res://assets/sprites/ambiance/forge.png"
+## Room left under the header for the hearth.
+const HEARTH_GAP := 32
+const ROW_HEIGHT := 72
+const TITLE_SIZE := 28
 
 ## Current Unix time in seconds, given by the owner.
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
@@ -21,6 +29,13 @@ var _power: TeamPower
 var _tabs := FilterChips.new()
 var _chips := {}  # currency -> CurrencyChip
 var _list := VBoxContainer.new()
+var _slots := FilterChips.new()
+var _action := Button.new()
+var _reason_line := Label.new()
+var _scroll := ScrollContainer.new()
+var _picked := ""  # key of the picked row
+var _actions := {}  # key -> {action, why, cost, verb}
+var _frames := {}  # key -> StyleBoxFlat of the row
 var _popup: GamePopup
 
 
@@ -36,6 +51,8 @@ func setup(loader: DataLoader) -> void:
 	background.color = UiPalette.BACKGROUND
 	background.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	add_child(background)
+	add_child(ScreenBanner.new(BANNER, -34.0,
+			[{"at": Vector2(90, 62), "radius": 32, "color": Color("f77622")}]))
 	var column := VBoxContainer.new()
 	column.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, int(ScreenTemplate.MARGIN))
 	column.add_theme_constant_override(&"separation", 8)
@@ -43,6 +60,11 @@ func setup(loader: DataLoader) -> void:
 	var title := Label.new()
 	title.text = tr("ui.atelier.title")
 	title.theme_type_variation = &"TitleLabel"
+	title.add_theme_font_size_override(&"font_size", TITLE_SIZE)
+	var gap := Control.new()
+	gap.custom_minimum_size.y = HEARTH_GAP
+	gap.mouse_filter = MOUSE_FILTER_IGNORE
+	column.add_child(gap)
 	var owned := HBoxContainer.new()
 	owned.alignment = BoxContainer.ALIGNMENT_CENTER
 	owned.add_theme_constant_override(&"separation", 8)
@@ -50,24 +72,54 @@ func setup(loader: DataLoader) -> void:
 	for currency: String in ["gold", "cloth", "mist_thread"]:
 		var chip := CurrencyChip.new()
 		chip.set_named(true)
+		chip.size_flags_horizontal = SIZE_EXPAND_FILL
 		owned.add_child(chip)
 		_chips[currency] = chip
 	column.add_child(_tabs)
 	for tab in TABS:
 		_tabs.add_chip(tab, tr("ui.atelier.tab.%s" % tab))
+	# Four tabs share the width.
+	for tab in TABS:
+		var chip := _tabs.get_chip(tab)
+		chip.add_theme_font_size_override(&"font_size", 13)
+	# The collection is not a fifth tab: the header button opens it.
+	_tabs.get_chip("collection").hide()
 	_tabs.chosen.connect(func(_id: String) -> void: _refresh())
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	column.add_child(scroll)
+	column.add_child(_slots)
+	_slots.add_chip(ALL, tr("ui.atelier.all"))
+	for slot: String in PlayerState.GEAR_SLOTS:
+		_slots.add_chip(slot, tr("ui.atelier.slot.%s" % slot))
+	_slots.chosen.connect(func(_id: String) -> void: _refresh())
+	_scroll.size_flags_vertical = SIZE_EXPAND_FILL
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	column.add_child(_scroll)
 	_list.size_flags_horizontal = SIZE_EXPAND_FILL
 	_list.add_theme_constant_override(&"separation", 6)
-	scroll.add_child(_list)
+	_scroll.add_child(_list)
+	_reason_line.theme_type_variation = &"SmallLabel"
+	_reason_line.name = "Reason"
+	_reason_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_reason_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_reason_line.add_theme_color_override(&"font_color", UiPalette.DANGER.lightened(0.3))
+	column.add_child(_reason_line)
+	_action.custom_minimum_size = BUTTON_SIZE
+	_action.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_action.pressed.connect(_act)
+	column.add_child(_action)
 	var back := Button.new()
 	back.pressed.connect(func() -> void:
 		hide()
 		closed.emit())
-	ScreenTemplate.add_header(column, title, back)
+	var book := Button.new()
+	book.name = "Book"
+	book.custom_minimum_size = Vector2(48, 48)
+	book.icon = UiIcons.texture("nav_grimoire", 24)
+	book.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	book.tooltip_text = tr("ui.atelier.tab.collection")
+	book.accessibility_name = tr("ui.atelier.tab.collection")
+	book.pressed.connect(func() -> void:
+		open_tab("craft" if _tabs.get_selected() == "collection" else "collection"))
+	ScreenTemplate.add_header(column, title, back, book)
 
 
 func open(state: PlayerState, tab := "craft") -> void:
@@ -80,6 +132,31 @@ func open(state: PlayerState, tab := "craft") -> void:
 func open_tab(tab: String) -> void:
 	_tabs.select(tab)
 	_refresh()
+
+
+## The row of `key` becomes the one the bottom button acts on.
+func pick(key: String) -> void:
+	if not _actions.has(key):
+		return
+	_picked = key
+	_paint_picked()
+
+
+func get_picked() -> String:
+	return _picked
+
+
+func get_slot_filter() -> FilterChips:
+	return _slots
+
+
+func get_action_button() -> Button:
+	return _action
+
+
+## Why the bottom button cannot act on the picked row, "" when it can.
+func get_reason_text() -> String:
+	return _reason_line.text if _reason_line.visible else ""
 
 
 func get_tabs() -> FilterChips:
@@ -129,6 +206,9 @@ func _refresh() -> void:
 	for child in _list.get_children():
 		_list.remove_child(child)
 		child.queue_free()
+	_actions.clear()
+	_frames.clear()
+	_slots.visible = _tabs.get_selected() != "collection"
 	match _tabs.get_selected():
 		"craft":
 			_show_craft()
@@ -140,43 +220,45 @@ func _refresh() -> void:
 			_show_recycle()
 		"collection":
 			_show_collection()
+	if not _actions.has(_picked):
+		_picked = "" if _actions.is_empty() else str(_actions.keys()[0])
+	_paint_picked()
 	AudioDirector.of(self).attach_buttons.call_deferred(self)
 
 
 func _show_craft() -> void:
 	for slot: String in PlayerState.GEAR_SLOTS:
-		_list.add_child(_note(tr("gear.slot.%s" % slot)))
 		for model: String in _rules.models():
-			if _rules.slot_of(model) != slot:
+			if _rules.slot_of(model) != slot or not _wanted(model):
 				continue
+			var recipe := _rules.recipe(model)
 			var card := _card(model, tr("gear.%s.name" % model), "common")
-			_add_cost(card, _rules.recipe(model))
-			_add_action(card, "ui.atelier.craft", _rules.recipe(model),
-					{"action": "craft", "model": model})
+			card.add_child(_note(_stats_text(_rules.item_stats(
+					PlayerState.gear_key(model, "common", 0)))))
+			_add_cost(card, recipe)
+			_offer(model, "craft", model, {"action": "craft", "model": model}, recipe)
 
 
 func _show_fuse() -> void:
 	var stacks := {}  # "model:rarity" -> {model, rarity}
+	var possible := 0
 	for item: Dictionary in _state.get_gear():
 		if _rules.next_rarity(item["rarity"]) != "":
 			stacks["%s:%s" % [item["model"], item["rarity"]]] = item
-	var possible := 0
 	for key: String in stacks:
 		var model: String = stacks[key]["model"]
 		var rarity: String = stacks[key]["rarity"]
 		var owned := _available(_state, model, rarity)
 		var needed := _rules.fusion_count(rarity)
+		if owned >= needed:
+			possible += 1
+		if not _wanted(model):
+			continue
 		var card := _card(key, tr("gear.%s.name" % model), rarity)
 		var into := tr("gear.rarity.%s" % _rules.next_rarity(rarity))
 		card.add_child(_note(tr("ui.atelier.fusion_line") % [owned, needed, into]))
-		var button := _button("ui.atelier.fuse")
-		button.disabled = owned < needed
-		if button.disabled:
-			card.add_child(_reason(tr("ui.atelier.need_copies") % (needed - owned)))
-		else:
-			possible += 1
-		button.pressed.connect(_confirm.bind({"action": "fuse", "model": model, "rarity": rarity}))
-		card.add_child(button)
+		_offer(key, "fuse", model, {"action": "fuse", "model": model, "rarity": rarity}, {},
+				tr("ui.atelier.need_copies") % (needed - owned) if owned < needed else "")
 	if stacks.is_empty():
 		_list.add_child(_note(tr("ui.atelier.empty_fuse")))
 		return
@@ -191,43 +273,81 @@ func _show_fuse() -> void:
 func _show_forge() -> void:
 	var milestones := _rules.milestone_levels()
 	for item: Dictionary in _state.get_gear():
+		if not _wanted(item["model"]):
+			continue
 		var key := PlayerState.gear_key(item["model"], item["rarity"], item["plus"])
 		var next: int = item["plus"] + 1
 		var card := _card(key, _item_name(item), item["rarity"])
 		card.add_child(_note(_stats_text(_rules.item_stats(key))))
-		var button := _button("ui.atelier.forge")
 		var cost := _rules.forge_cost(next)
-		if cost.is_empty():
-			button.disabled = true
-			card.add_child(_reason(tr("ui.atelier.forge_max")))
-			card.add_child(button)
-			continue
 		var ahead := milestones.filter(func(level: int) -> bool: return level >= next)
-		if not ahead.is_empty():
+		if not cost.is_empty() and not ahead.is_empty():
 			var names := ahead.map(func(level: int) -> String: return "+%d" % level)
 			card.add_child(_note(tr("ui.atelier.milestones") % ", ".join(names)))
 		_add_cost(card, cost)
-		_add_action(card, "ui.atelier.forge", cost, {"action": "forge", "model": item["model"],
-				"rarity": item["rarity"], "plus": item["plus"]}, button)
+		_offer(key, "forge", item["model"], {"action": "forge", "model": item["model"],
+				"rarity": item["rarity"], "plus": item["plus"]}, cost,
+				tr("ui.atelier.forge_max") if cost.is_empty() else "")
 	if _list.get_child_count() == 0:
 		_list.add_child(_note(tr("ui.atelier.empty")))
 
 
 func _show_recycle() -> void:
 	for item: Dictionary in _state.get_gear():
+		if not _wanted(item["model"]):
+			continue
 		var key := PlayerState.gear_key(item["model"], item["rarity"], item["plus"])
 		var card := _card(key, "%s ×%d" % [_item_name(item), item["count"]], item["rarity"])
 		card.add_child(_note(tr("ui.atelier.gives") % _amounts(
 				_rules.recycle_value(item["rarity"], item["plus"]))))
-		var button := _button("ui.atelier.recycle")
-		button.disabled = _state.get_gear_available(item["model"], item["rarity"], item["plus"]) == 0
-		if button.disabled:
-			card.add_child(_reason(tr("ui.atelier.worn")))
-		button.pressed.connect(_confirm.bind({"action": "recycle", "model": item["model"],
-				"rarity": item["rarity"], "plus": item["plus"]}))
-		card.add_child(button)
+		var worn := _state.get_gear_available(item["model"], item["rarity"], item["plus"]) == 0
+		_offer(key, "recycle", item["model"], {"action": "recycle", "model": item["model"],
+				"rarity": item["rarity"], "plus": item["plus"]}, {},
+				tr("ui.atelier.worn") if worn else "")
 	if _list.get_child_count() == 0:
 		_list.add_child(_note(tr("ui.atelier.empty")))
+
+
+func _wanted(model: String) -> bool:
+	return _slots.get_selected() in [ALL, _rules.slot_of(model)]
+
+
+## What the bottom button does once the row `key` is picked. `why` forbids it; a `cost` not held
+## turns the button into the way to what is missing.
+func _offer(key: String, verb: String, model: String, action: Dictionary, cost: Dictionary,
+		why := "") -> void:
+	var missing := ""
+	for currency: String in cost:
+		if why == "" and _state.get_currency(currency) < cost[currency]:
+			missing = currency
+			why = tr("ui.atelier.missing") % _currency_name(currency)
+			break
+	var named := tr("ui.atelier.the.%s" % _rules.slot_of(model)) % tr("gear.%s.name" % model)
+	_actions[key] = {"action": action, "why": why, "source": missing,
+			"text": tr("ui.atelier.do.%s" % verb) % named}
+
+
+func _paint_picked() -> void:
+	for key: String in _frames:
+		_frames[key].border_color = UiPalette.PRIMARY if key == _picked else UiPalette.PANEL_LIGHT
+	var offered: Dictionary = _actions.get(_picked, {})
+	_action.visible = not offered.is_empty()
+	_reason_line.visible = offered.get("why", "") != ""
+	if offered.is_empty():
+		return
+	_reason_line.text = offered["why"]
+	var source: String = offered["source"]
+	_action.theme_type_variation = &"PrimaryButton" if source == "" else &""
+	_action.text = offered["text"] if source == "" else tr("ui.atelier.source.%s" % source)
+	_action.disabled = source == "" and offered["why"] != ""
+
+
+func _act() -> void:
+	var offered: Dictionary = _actions[_picked]
+	if offered["source"] != "":
+		source_requested.emit(offered["source"])
+	else:
+		_confirm(offered["action"])
 
 
 func _show_collection() -> void:
@@ -380,12 +500,28 @@ func _close_popup() -> void:
 		_popup = null
 
 
-## A card in the list; returns the column to fill.
+## A row of the list, picked by a tap; returns the column to fill.
 func _card(key: String, heading: String, rarity: String) -> VBoxContainer:
 	var card := PanelContainer.new()
-	card.theme_type_variation = &"Card"
+	var frame := StyleBoxFlat.new()
+	frame.bg_color = UiPalette.PANEL
+	frame.border_color = UiPalette.PANEL_LIGHT
+	frame.set_border_width_all(3)
+	frame.set_corner_radius_all(12)
+	frame.set_content_margin_all(8)
+	card.add_theme_stylebox_override(&"panel", frame)
+	card.custom_minimum_size.y = ROW_HEIGHT
+	card.mouse_filter = MOUSE_FILTER_PASS
 	card.set_meta(&"key", key)
+	if _tabs.get_selected() != "collection":
+		_frames[key] = frame
+		var tap := IconTap.guard(card)
+		card.gui_input.connect(func(event: InputEvent) -> void:
+			var click := event as InputEventMouseButton
+			if click and not click.pressed and click.button_index == MOUSE_BUTTON_LEFT and tap.call():
+				pick(key))
 	var row := HBoxContainer.new()
+	row.mouse_filter = MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override(&"separation", 8)
 	card.add_child(row)
 	var model := key.get_slice(":", 0)
@@ -393,10 +529,12 @@ func _card(key: String, heading: String, rarity: String) -> VBoxContainer:
 		var icon := ItemIcon.from_key(_rules.slot_of(model), key if key.contains(":") \
 				else "%s:%s:0" % [model, rarity])
 		icon.name = "Icon"
+		icon.custom_minimum_size = Vector2(56, 56)
 		row.add_child(icon)
 	var column := VBoxContainer.new()
+	column.mouse_filter = MOUSE_FILTER_IGNORE
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	column.add_theme_constant_override(&"separation", 4)
+	column.add_theme_constant_override(&"separation", 2)
 	row.add_child(column)
 	var label := _note(heading)
 	label.name = "Name"
@@ -404,44 +542,31 @@ func _card(key: String, heading: String, rarity: String) -> VBoxContainer:
 	if rarity != "common":
 		label.text = "%s · %s" % [heading, tr("gear.rarity.%s" % rarity)]
 		label.add_theme_color_override(&"font_color", StorytellerScreen.RARITY_COLORS[rarity])
+	# Every line of a row reads from the left.
+	column.child_entered_tree.connect(func(child: Node) -> void:
+		if child is Label:
+			(child as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT)
 	column.add_child(label)
 	_list.add_child(card)
 	return column
 
 
-## "Étoffe 12 / 18", red when short.
+## The amounts of a recipe on one line, those not held in red.
 func _add_cost(card: VBoxContainer, cost: Dictionary) -> void:
+	var parts := PackedStringArray()
 	for currency: String in cost:
 		if cost[currency] <= 0:
 			continue
-		var line := CostLabel.new()
-		line.centered = false
-		line.add_theme_font_size_override(&"normal_font_size", 12)
-		line.name = "Cost_" + currency
-		line.show_cost("{%s} %s / %s" % [currency, NumberFormat.compact(_state.get_currency(currency)),
-				NumberFormat.compact(cost[currency])], _state.get_currency(currency) < cost[currency])
-		card.add_child(line)
-
-
-## The action button, or the reason it is off and where to farm what is missing.
-func _add_action(card: VBoxContainer, text: String, cost: Dictionary, action: Dictionary,
-		button: Button = null) -> void:
-	if button == null:
-		button = _button(text)
-	button.pressed.connect(_confirm.bind(action))
-	card.add_child(button)
-	for currency: String in cost:
-		if _state.get_currency(currency) >= cost[currency]:
-			continue
-		button.disabled = true
-		card.add_child(_reason(tr("ui.atelier.missing") % _currency_name(currency)))
-		var source := Button.new()
-		source.name = "Source"
-		source.text = tr("ui.atelier.source.%s" % currency)
-		source.custom_minimum_size = BUTTON_SIZE
-		source.pressed.connect(func() -> void: source_requested.emit(currency))
-		card.add_child(source)
+		var part := "{%s} %s" % [currency, NumberFormat.compact(cost[currency])]
+		parts.append(CostLabel.danger(part, _state.get_currency(currency) < cost[currency]))
+	if parts.is_empty():
 		return
+	var line := CostLabel.new()
+	line.centered = false
+	line.name = "Cost"
+	line.add_theme_font_size_override(&"normal_font_size", 13)
+	line.show_cost("   ".join(parts))
+	card.add_child(line)
 
 
 func _currency_name(currency: String) -> String:
@@ -476,17 +601,11 @@ func _button(key: String) -> Button:
 	return button
 
 
-func _reason(text: String) -> Label:
-	var label := _note(text)
-	label.name = "Reason"
-	label.add_theme_color_override(&"font_color", UiPalette.DANGER)
-	return label
-
-
 func _note(text: String) -> Label:
 	var label := Label.new()
 	label.text = text
 	label.theme_type_variation = &"SmallLabel"
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.mouse_filter = MOUSE_FILTER_IGNORE
 	return label
