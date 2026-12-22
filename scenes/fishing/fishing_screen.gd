@@ -8,8 +8,8 @@ extends Control
 signal back_requested
 
 const CURRENCIES: Array[String] = ["gold", "cloth", "mist_thread", "awakening_shards"]
-const SPRITE := "res://assets/sprites/storyteller/base_default_south.png"
-const POND := Color("1d2c3f")
+const FISH_SIDE := Vector2(24, 24)
+const HINT_HEIGHT := 22.0
 const RISE_PIXELS := 40.0
 const RISE_SECONDS := 0.7
 const HAPTIC_MS := 30
@@ -31,7 +31,9 @@ var _hint := Label.new()
 var _back := Button.new()
 var _gauge := FishingGauge.new()
 var _hold := Button.new()
-var _conteur := TextureRect.new()
+var _pond := PondScene.new()
+var _bubble := PanelContainer.new()
+var _fish := HBoxContainer.new()
 var _reveal := VBoxContainer.new()
 var _reveal_icon := TextureRect.new()
 var _reveal_title := Label.new()
@@ -42,6 +44,8 @@ var _rise: Tween
 
 func _init() -> void:
 	set_anchors_preset(PRESET_FULL_RECT)
+	_pond.set_anchors_preset(PRESET_FULL_RECT)
+	add_child(_pond)
 	var layout := VBoxContainer.new()
 	add_child(layout)
 	var title := Label.new()
@@ -58,23 +62,22 @@ func _init() -> void:
 		var chip := CurrencyChip.new()
 		chips.add_child(chip)
 		_chips[currency] = chip
-	_casts.theme_type_variation = &"SectionLabel"
-	_casts.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	layout.add_child(_casts)
-	var pond := PanelContainer.new()
-	pond.size_flags_vertical = SIZE_EXPAND_FILL
-	var style := StyleBoxFlat.new()
-	style.bg_color = POND
-	style.set_corner_radius_all(8)
-	pond.add_theme_stylebox_override(&"panel", style)
-	layout.add_child(pond)
-	var scene := VBoxContainer.new()
-	scene.alignment = BoxContainer.ALIGNMENT_CENTER
-	scene.add_theme_constant_override(&"separation", 8)
-	pond.add_child(scene)
+	# The pond shows between the chips and the panel; the catch bubble floats in it.
+	# At the top of the water, above the Conteur's head.
+	var water := VBoxContainer.new()
+	water.size_flags_vertical = SIZE_EXPAND_FILL
+	water.mouse_filter = MOUSE_FILTER_IGNORE
+	layout.add_child(water)
+	_bubble.add_theme_stylebox_override(&"panel", _parchment())
+	_bubble.mouse_filter = MOUSE_FILTER_IGNORE
+	_bubble.custom_minimum_size.x = 240
+	_bubble.size_flags_horizontal = SIZE_SHRINK_CENTER
+	water.add_child(_bubble)
 	_reveal.alignment = BoxContainer.ALIGNMENT_CENTER
+	_reveal.add_theme_constant_override(&"separation", 0)
 	_reveal.mouse_filter = MOUSE_FILTER_IGNORE
-	_reveal_icon.custom_minimum_size = Vector2(56, 56)
+	_bubble.add_child(_reveal)
+	_reveal_icon.custom_minimum_size = Vector2(32, 32)
 	_reveal_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_reveal_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_reveal_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -82,34 +85,40 @@ func _init() -> void:
 	for label: Label in [_reveal_title, _reveal_name, _reveal_page]:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.add_theme_color_override(&"font_color", UiPalette.EDGE)
+		# Dark ink on parchment: the theme's dark outline and shadow would smear it.
+		label.add_theme_constant_override(&"outline_size", 0)
+		label.add_theme_color_override(&"font_shadow_color", Color.TRANSPARENT)
 		_reveal.add_child(label)
 	_reveal_title.theme_type_variation = &"SectionLabel"
 	_reveal_page.theme_type_variation = &"SmallLabel"
-	_reveal.custom_minimum_size = Vector2(0, 112)
-	scene.add_child(_reveal)
-	_conteur.texture = load(SPRITE)
-	_conteur.custom_minimum_size = Vector2(96, 96)
-	_conteur.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_conteur.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_conteur.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_conteur.size_flags_horizontal = SIZE_SHRINK_CENTER
-	scene.add_child(_conteur)
-	var padded := MarginContainer.new()
-	for side in ["left", "right"]:
-		padded.add_theme_constant_override("margin_" + side, 12)
-	padded.add_child(_gauge)
-	scene.add_child(padded)
+	var panel := PanelContainer.new()
+	panel.theme_type_variation = &"Card"
+	layout.add_child(panel)
+	var controls := VBoxContainer.new()
+	controls.add_theme_constant_override(&"separation", 8)
+	panel.add_child(controls)
+	var casts_line := HBoxContainer.new()
+	casts_line.add_theme_constant_override(&"separation", 4)
+	controls.add_child(casts_line)
+	_casts.theme_type_variation = &"SectionLabel"
+	_casts.size_flags_horizontal = SIZE_EXPAND_FILL
+	casts_line.add_child(_casts)
+	_fish.add_theme_constant_override(&"separation", 4)
+	casts_line.add_child(_fish)
+	controls.add_child(_gauge)
 	_hint.theme_type_variation = &"SmallLabel"
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_hint.custom_minimum_size = Vector2(0, 32)
-	layout.add_child(_hint)
+	# Its room is kept even when it says nothing, so the gauge never moves.
+	_hint.custom_minimum_size = Vector2(0, HINT_HEIGHT)
+	controls.add_child(_hint)
 	_hold.custom_minimum_size = Vector2(0, 56)
 	_hold.theme_type_variation = &"PrimaryButton"
 	_hold.focus_mode = FOCUS_NONE
 	_hold.button_down.connect(_on_down)
 	_hold.button_up.connect(_on_up)
-	layout.add_child(_hold)
+	controls.add_child(_hold)
 	set_process(false)
 
 
@@ -121,9 +130,9 @@ func setup(loader: DataLoader) -> void:
 func show_state(state: PlayerState) -> void:
 	_state = state
 	_end_hold()
-	_reveal.modulate.a = 0.0
+	_hide_catch()
 	_refresh()
-	_hint.text = tr("ui.fishing.hold") if _view["casts_left"] > 0 else tr("ui.fishing.no_casts")
+	_say(tr("ui.fishing.hold") if _view["casts_left"] > 0 else tr("ui.fishing.no_casts"))
 
 
 func get_hold_button() -> Button:
@@ -148,6 +157,16 @@ func get_chip(currency: String) -> CurrencyChip:
 
 func get_back_button() -> Button:
 	return _back
+
+
+func get_pond() -> PondScene:
+	return _pond
+
+
+## The casts still to make, one lit fish each.
+func get_lit_fish() -> int:
+	return _fish.get_children().filter(
+			func(fish: Control) -> bool: return fish.modulate == Color.WHITE).size()
 
 
 func get_reveal_title() -> String:
@@ -183,15 +202,33 @@ func release(hold_ms: int) -> void:
 	Input.vibrate_handheld(HAPTIC_MS)
 	var result := _fishing.cast(_state, position, clock.call())
 	if not result["errors"].is_empty():
-		_hint.text = tr("ui.fishing.refused")
+		_say(tr("ui.fishing.refused"))
 		return
 	_refresh()
 	_show_catch(result)
 
 
+## The hint is not shown while it only repeats the button.
+func _say(text: String) -> void:
+	_hint.text = text
+	_hint.modulate.a = 0.0 if text == _hold.text else 1.0
+
+
+static func _parchment() -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = UiPalette.PARCHMENT
+	box.border_color = UiPalette.FRAME
+	box.set_border_width_all(3)
+	box.set_corner_radius_all(12)
+	box.set_content_margin_all(6)
+	return box
+
+
 func _process(_delta: float) -> void:
 	if _holding:
-		_gauge.set_marker(_fishing.position_at(int(ticks.call()) - _started))
+		var at := _fishing.position_at(int(ticks.call()) - _started)
+		_gauge.set_marker(at)
+		_pond.set_tension(at)
 
 
 func _on_down() -> void:
@@ -199,8 +236,8 @@ func _on_down() -> void:
 		return
 	_holding = true
 	_started = ticks.call()
-	_reveal.modulate.a = 0.0
-	_hint.text = tr("ui.fishing.holding")
+	_hide_catch()
+	_say(tr("ui.fishing.holding"))
 	set_process(true)
 
 
@@ -215,6 +252,12 @@ func _on_up() -> void:
 func _end_hold() -> void:
 	_holding = false
 	set_process(false)
+	_pond.set_tension(0)
+
+
+func _hide_catch() -> void:
+	_reveal.modulate.a = 0.0
+	_bubble.modulate.a = 0.0
 
 
 func _refresh() -> void:
@@ -222,6 +265,15 @@ func _refresh() -> void:
 	_view = _fishing.view(_state, GameDay.of(now))
 	var left: int = _view["casts_left"]
 	_casts.text = tr("ui.fishing.casts") % [left, _fishing.casts_per_day()]
+	while _fish.get_child_count() < _fishing.casts_per_day():
+		var fish := TextureRect.new()
+		fish.texture = UiIcons.texture("mode_fishing", 24)
+		fish.custom_minimum_size = FISH_SIDE
+		fish.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		fish.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_fish.add_child(fish)
+	for i in _fish.get_child_count():
+		_fish.get_child(i).modulate = Color.WHITE if i < left else Color(1, 1, 1, 0.25)
 	_hold.disabled = left <= 0
 	_hold.text = tr("ui.fishing.hold") if left > 0 else tr("ui.fishing.no_casts")
 	if left > 0:
@@ -241,23 +293,30 @@ func _show_catch(result: Dictionary) -> void:
 		_reveal_title.text = tr("ui.fishing.miss")
 		_reveal_name.text = ""
 		_reveal_page.text = ""
-		_hint.text = ""
+		_say("")
+		_pond.splash()
 	else:
 		_reveal_icon.texture = UiIcons.texture("currency_" + caught["currency"], 24)
 		_reveal_title.text = tr("ui.fishing.tier_" + result["tier"])
 		_reveal_name.text = "%s +%d" % [tr("fishing.%s.name" % caught["id"]), caught["amount"]]
 		_reveal_page.text = tr("ui.fishing.page") if result["page"] != "" else ""
-		Motion.sparkle(_reveal_icon)
-	_hint.text = tr("ui.fishing.hold") if _view["casts_left"] > 0 else tr("ui.fishing.no_casts")
+		# Once the bubble has its place.
+		Motion.sparkle.call_deferred(_reveal_icon)
+	_say(tr("ui.fishing.hold") if _view["casts_left"] > 0 else tr("ui.fishing.no_casts"))
+	_reveal_icon.visible = _reveal_icon.texture != null
+	_reveal_name.visible = _reveal_name.text != ""
+	_reveal_page.visible = _reveal_page.text != ""
 	_reveal.modulate.a = 1.0
+	_bubble.modulate.a = 1.0
 	if _rise:
 		_rise.kill()
 	if Motion.is_reduced():
 		return
 	# The catch comes up from the Mist.
-	_reveal.modulate.a = 0.0
-	_reveal.offset_transform_position = Vector2(0, RISE_PIXELS)
+	_bubble.modulate.a = 0.0
+	_bubble.offset_transform_enabled = true
+	_bubble.offset_transform_position = Vector2(0, RISE_PIXELS)
 	_rise = create_tween().set_parallel()
-	_rise.tween_property(_reveal, "modulate:a", 1.0, RISE_SECONDS)
-	_rise.tween_property(_reveal, "offset_transform_position", Vector2.ZERO, RISE_SECONDS) \
+	_rise.tween_property(_bubble, "modulate:a", 1.0, RISE_SECONDS)
+	_rise.tween_property(_bubble, "offset_transform_position", Vector2.ZERO, RISE_SECONDS) \
 			.set_ease(Tween.EASE_OUT)

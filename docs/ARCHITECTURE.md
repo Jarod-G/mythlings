@@ -205,6 +205,8 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/garden/garden_plot` | `GardenPlot`: one plot, locked with its rank, empty, sprout, leafy plant or the ripe reward with a "!". |
 | `ui/components/fireflies` | `Fireflies`: drifting lights over an ambiance picture, still with reduced motion (#718). |
 | `scenes/fishing/fishing_screen` | Pêche dans la Brume (E17-8), opened from its Jour card: pond, the Conteur, hold-and-release button, catch reveal rising from the Mist; the core `Fishing` decides the tier. `fishing_gauge` draws the zones and the marker. |
+| `ui/components/ambiance_picture` | `AmbiancePicture`: a 2x ambiance picture covering every screen size, mirrored past its edges. |
+| `scenes/fishing/pond_scene` | `PondScene`: the moonlit pond of La Pêche (#717): Conteur, rod and line with the gauge, float, splash. |
 | `scenes/challenge/challenge_screen` | `ChallengeScreen`: the daily puzzle (E17-6): hint, enemies and skills, imposed team, "Placer"; `main.gd` runs the locked placement and the fight. |
 | `scenes/lost_echoes/lost_echoes_screen` | `LostEchoesScreen`: the weekly tower (E17-12): modifier, summit chest, 10 floors, placement button; `main.gd` greys the forbidden monsters and runs the fight. |
 | `scenes/race/race_screen`, `race_track` | `RaceScreen`, `RaceTrack`: the daily race (E17-14): pick, rivals, chances of a placing, bet, skippable side-view race. |
