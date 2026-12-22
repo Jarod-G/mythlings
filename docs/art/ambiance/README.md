@@ -1,0 +1,19 @@
+# Ambiance art (approved by Jarod, 2026-12-22)
+
+Source pictures for the stories of the Design canvas "Mythlings — ambiance et lisibilité"
+(https://claude.ai/artifact/HgViouqWgM3YQKBdjeBd6i). Not loaded by the game: each story copies what it needs into
+`assets/`. Use the files as they are, nearest filter, whole scale only.
+
+| File | Size | Scale | Use |
+| --- | --- | --- | --- |
+| `pond.png` | 180x320 | 2x | La Pêche, full screen |
+| `garden_bg.png` | 180x320 | 2x | Le Jardin, five empty beds at (8,128) (64,128) (120,128) (8,206) (66,206), 51x35 each |
+| `plant_<seed>_<1..3>.png` | 54x52 | 2x | sprout, growing, ripe; drawn at the bed's place minus (2,14) |
+| `plot_brambles.png` | 54x52 | 2x | locked bed, same place |
+| `library` `forge` `market` `gate` | 180x120 | 2x | top banner of Grimoire, Atelier, Marché, Événements; they fade into `1c1714` |
+| `sky.png`, `island.png` | 120x150, 120x114 | 3x | Conteur tab; island at (0,36) in the sky, feet at (60,67) of the island |
+| `*_24.png` | 24x24 | 1x | eight redrawn icons |
+| `AlagardFR.ttf` | | | Alagard plus 39 French glyphs (accents, ç, œ, ’, «», …) |
+
+Alagard is by Hewett Tsoi (Pix3M), listed as CC-BY 3.0 on OpenGameArt: keep the credit, and say that the French
+glyphs were added.
