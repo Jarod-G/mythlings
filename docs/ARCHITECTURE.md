@@ -57,6 +57,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `guide/patch_notes.gd` | `PatchNotes` | Owner: any. Unread player-facing update notes of `patch_notes/`, grouped by date, from the last read date and the build date. |
 | `titan/titan.gd` | `Titan` | Titan of the week, Free and Balanced: rotation, affix, attempts, scores, reward tiers and rank rewards, C4 submission. |
 | `titan/ranking.gd` | `Ranking` | The leaderboard order of contract C4. |
+| `events/rare_hunt.gd` | `RareHunt` | The monster of the week from the date (#793), its `rare_hunt_multiplier` (`economy.csv`) and the level to hunt it; `CaptureRules.rare_chance_of` applies it. |
 | `events/event_board.gd` | `EventBoard` | The events of `events.csv` by tab: locked, open, renewal; `states` gives what each card shows, sorted, and `period_reset_in` the reset of a tab. |
 | `shop/shop_list.gd` | `ShopList` | The shops of `shops.csv`: screen (empty while not built), currency, order. |
 | `shop/shop.gd` | `Shop` | The catch-up shop: packs of `shop.csv` bought with Scales, weekly limits (Titan week), one change of the state. |

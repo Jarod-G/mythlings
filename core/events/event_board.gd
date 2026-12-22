@@ -24,6 +24,9 @@ var _fishing: Fishing
 var _challenge: Challenge
 var _race: Race
 var _lost: LostEchoes
+var _hunt: RareHunt
+var _capture: CaptureRules
+var _catalog: MonsterCatalog
 
 
 ## `table` is the DataLoader "events" table. Invalid rows go to `loader.errors`. The other rules
@@ -31,7 +34,8 @@ var _lost: LostEchoes
 func _init(loader: DataLoader, table: Dictionary, unlocks: UnlockRules, echo: Echo = null,
 		titan: Titan = null, well: Well = null, campaign: Campaign = null, mine: Mine = null,
 		garden: Garden = null, fishing: Fishing = null, challenge: Challenge = null,
-		race: Race = null, lost: LostEchoes = null) -> void:
+		race: Race = null, lost: LostEchoes = null, hunt: RareHunt = null,
+		capture: CaptureRules = null, catalog: MonsterCatalog = null) -> void:
 	_unlocks = unlocks
 	_echo = echo
 	_titan = titan
@@ -43,6 +47,9 @@ func _init(loader: DataLoader, table: Dictionary, unlocks: UnlockRules, echo: Ec
 	_challenge = challenge
 	_race = race
 	_lost = lost
+	_hunt = hunt
+	_capture = capture
+	_catalog = catalog
 	for id: String in table:
 		var row: Dictionary = table[id]
 		if not row["reset"] in RESETS:
@@ -63,7 +70,8 @@ static func load_from(loader: DataLoader, data_dir: String = DataLoader.DATA_DIR
 			Campaign.load_from(loader, data_dir), Mine.load_from(loader, data_dir),
 			Garden.load_from(loader, data_dir), Fishing.load_from(loader, data_dir),
 			Challenge.load_from(loader, data_dir), Race.load_from(loader, data_dir),
-			LostEchoes.load_from(loader, data_dir))
+			LostEchoes.load_from(loader, data_dir), RareHunt.load_from(loader, data_dir),
+			CaptureRules.load_from(loader, data_dir), MonsterCatalog.load_from(loader, data_dir))
 
 
 ## Every event at the Unix time `now`, by `order`: {id, screen, unlock, period, art, locked, open
@@ -88,7 +96,8 @@ func entries(rank: int, chapters_done: int, now: int) -> Array[Dictionary]:
 ## {status, alert (an attempt waits), attempts_left, attempts_max (0 without attempts), progress,
 ## total (0 without progress), boss_id, element, affix ("" without), picks, picks_max, row, rows
 ## (the mine, 0 elsewhere), plots_ready, plots_growing, plots_empty (open ones), ready_in (seconds to
-## the next harvest, 0 when none grows) (the garden), best_turns (the challenge, 0 until won), placing (the race, 0 until run)}.
+## the next harvest, 0 when none grows) (the garden), best_turns (the challenge, 0 until won), placing
+## (the race, 0 until run), level_id, region (the key of its name), rare_chance (the rare hunt: `boss_id` is its monster)}.
 func states(state: PlayerState, now: int) -> Array[Dictionary]:
 	var rank := state.get_storyteller_rank()
 	var day := GameDay.of(now)
@@ -98,7 +107,8 @@ func states(state: PlayerState, now: int) -> Array[Dictionary]:
 		entry.merge({"status": "soon", "alert": false, "attempts_left": 0, "attempts_max": 0,
 				"progress": 0, "total": 0, "boss_id": "", "element": "", "affix": "", "picks": 0,
 				"picks_max": 0, "row": 0, "rows": 0, "plots_ready": 0, "plots_growing": 0,
-				"plots_empty": 0, "ready_in": 0, "best_turns": 0, "placing": 0})
+				"plots_empty": 0, "ready_in": 0, "best_turns": 0, "placing": 0,
+				"level_id": "", "region": "", "rare_chance": 0.0})
 		_fill(entry, state, day, now)
 		if entry["locked"]:
 			entry["status"] = "locked"
@@ -135,6 +145,23 @@ func period_reset_in(period: String, now: int) -> int:
 ## What the built screens say about an open or locked event; a locked one still shows its boss.
 func _fill(entry: Dictionary, state: PlayerState, day: String, now: int) -> void:
 	match entry["screen"]:
+		"rare_hunt":
+			if _hunt == null or _hunt.monster_of(now) == "":
+				return
+			var monster: MonsterDef = _catalog.get_def(_hunt.monster_of(now))
+			var place := RareHunt.place_of(monster.id, _campaign, state)
+			entry["boss_id"] = monster.id
+			entry["element"] = monster.element
+			entry["level_id"] = place["level_id"]
+			# A region still in the Mist keeps its name (#808).
+			entry["region"] = Campaign.region_key(place["region"],
+					_campaign.is_region_open(place["region"], state))
+			entry["rare_chance"] = _capture.rare_chance_of(monster.id, monster.rarity, now)
+			var owned := state.get_monster(monster.id)
+			if not owned.is_empty() and owned["rare_colours"]:
+				entry["status"] = "done"
+			else:
+				entry["status"] = "waiting" if place["level_id"] == "" else "playable"
 		"challenge":
 			if _challenge == null:
 				return
