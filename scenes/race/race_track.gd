@@ -5,7 +5,7 @@ extends Control
 
 signal finished
 
-const LANE_HEIGHT := 30
+const LANE_HEIGHT := 44
 const RUNNER_SIZE := Vector2(40, 40)
 const SCORE_WIDTH := 40.0
 ## Animation time of the winner, then the gap between two placings (display choice).
@@ -35,8 +35,10 @@ func set_runners(runners: Array) -> void:
 	set_process(false)
 	for data: Dictionary in runners:
 		var portrait := MonsterPortrait.new()
-		portrait.custom_minimum_size = RUNNER_SIZE
-		portrait.size = RUNNER_SIZE
+		# A monster drawn bigger than the others gets a smaller box, so that it stays in its lane.
+		var box := RUNNER_SIZE / maxf(MonsterDisplay.scale_of(data["monster_id"]), 1.0)
+		portrait.custom_minimum_size = box
+		portrait.size = box
 		add_child(portrait)
 		portrait.show_monster(data["monster_id"], data["element"], true)
 		var score := Label.new()
@@ -102,8 +104,12 @@ func _place() -> void:
 		if _running and share < 1.0:
 			bob = -absf(sin(_elapsed * BOB_SPEED + lane)) * BOB_PIXELS
 		var top := lane * LANE_HEIGHT
-		runner["portrait"].position = Vector2(stop * share, top - 7 + bob)
-		runner["score"].position = Vector2(size.x - SCORE_WIDTH, top + 5)
+		# The scale grows from the ground line: the shrunk box sits so the sprite fills the lane.
+		var spare: Vector2 = RUNNER_SIZE - runner["portrait"].size
+		var ground := float(MonsterSprites.GROUND) / MonsterSprites.FRAME_SIZE
+		runner["portrait"].position = Vector2(stop * share + spare.x / 2.0,
+				top + 2 + spare.y * ground + bob)
+		runner["score"].position = Vector2(size.x - SCORE_WIDTH, top + 12)
 	queue_redraw()
 
 

@@ -55,6 +55,17 @@ func test_the_race_is_run_once_and_can_be_skipped() -> void:
 	assert_eq(_state.get_currency("gold"), _start - 100 + rules.payout(100, placing))
 
 
+func test_the_winnings_stay_hidden_until_the_arrival() -> void:
+	_screen.get_bet_slider().value = 100
+	_screen.launch()
+	if not _screen.get_track().is_running():
+		pass_test("reduced motion")
+		return
+	assert_eq(_screen.get_gold_text(), NumberFormat.compact(_start - 100))
+	_screen.get_skip_button().pressed.emit()
+	assert_eq(_screen.get_gold_text(), NumberFormat.compact(_state.get_currency("gold")))
+
+
 func test_the_winner_arrives_before_the_others() -> void:
 	var track := _screen.get_track()
 	_screen.launch()

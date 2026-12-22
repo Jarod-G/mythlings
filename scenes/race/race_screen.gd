@@ -83,6 +83,11 @@ func setup(loader: DataLoader) -> void:
 
 
 func show_state(state: PlayerState) -> void:
+	_refresh(state, false)
+
+
+## `racing`: the race is about to be watched, so neither the result nor the winnings show yet.
+func _refresh(state: PlayerState, racing: bool) -> void:
 	_state = state
 	_picker.hide()
 	_view = _rules.view(state, GameDay.of(clock.call()))
@@ -96,16 +101,24 @@ func show_state(state: PlayerState) -> void:
 	_course.text = "%s · %s +%d · %s +%d" % [tr(course["name_key"]),
 			tr("element.%s.name" % course["element"]), course["element_bonus"],
 			tr("role.%s.name" % course["role"]), course["role_bonus"]]
-	_gold.show_amount(Race.CURRENCY, state.get_currency(Race.CURRENCY))
 	var waiting: bool = entry == null
+	if waiting or not racing:
+		_gold.show_amount(Race.CURRENCY, state.get_currency(Race.CURRENCY))
 	for control: Control in [_monster, _expected, _bet, _launch]:
 		control.visible = waiting and _picked != ""
 	_bet_label.visible = _picked != ""
 	_skip.hide()
 	_show_runners()
 	if not waiting:
-		_track.finish()
-		_show_result()
+		if not racing:
+			_track.finish()
+			_show_result()
+			return
+		var won := _rules.payout(entry["bet"], _view["placing"])
+		_gold.show_amount(Race.CURRENCY, state.get_currency(Race.CURRENCY) - won)
+		_bet_label.hide()
+		_skip.show()
+		_track.start()
 		return
 	if _picked == "":
 		return
@@ -127,12 +140,7 @@ func launch() -> void:
 		push_warning("race: %s" % "; ".join(result["errors"]))
 		show_state(_state)
 		return
-	show_state(_state)
-	_bet_label.hide()
-	if Motion.is_reduced():
-		return
-	_skip.show()
-	_track.start()
+	_refresh(_state, not Motion.is_reduced())
 
 
 func open_picker() -> void:
@@ -181,6 +189,10 @@ func get_bet_text() -> String:
 	return _bet_label.text
 
 
+func get_gold_text() -> String:
+	return _gold.get_amount_text()
+
+
 func get_picker_rows() -> Array:
 	return _picker_list.get_children()
 
@@ -198,6 +210,7 @@ func _show_result() -> void:
 	if entry == null:
 		return
 	_skip.hide()
+	_gold.show_amount(Race.CURRENCY, _state.get_currency(Race.CURRENCY))  # coins fly in
 	var won := _rules.payout(entry["bet"], _view["placing"])
 	_bet_label.text = tr("ui.race.result") % _place_text(_view["placing"])
 	if won > 0:
