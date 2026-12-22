@@ -15,6 +15,13 @@ const MAX_VALUE := 0.5
 ## How far the Echo ground takes the color of the day's element.
 const ECHO_TINT := 0.3
 const MOTES := 18
+## What moves in the air (#751).
+const MAX_PARTICLES := 24
+const BUBBLES := 12
+const FIREFLIES := 14
+const EMBERS := 20
+## Where the stone lanterns of the forest stand (`FightProps`), as shares of the screen.
+const LANTERNS: Array[Vector2] = [Vector2(0.06, 0.5), Vector2(0.94, 0.6), Vector2(0.07, 0.88)]
 const SPOTS := 64
 ## The floor tile of each stone place, wider than tall (the 3/4 view): cobbles, slabs, blocks.
 const TILES := {"well": Vector2(36, 28), "echo": Vector2(72, 54), "titan": Vector2(60, 44),
@@ -61,7 +68,7 @@ func _init() -> void:
 	var rng := Rng.new(SCENE_SEED)
 	for i in SPOTS:
 		_spots.append(Vector3(rng.next_float(), rng.next_float(), rng.next_float()))
-	for i in MOTES:
+	for i in MAX_PARTICLES:
 		_motes.append(Vector3(rng.next_float(), rng.next_float(), rng.float_range(0.4, 1.0)))
 
 
@@ -126,7 +133,7 @@ func _draw() -> void:
 	FightProps.draw(self, _place, size, tint, glow_color(), _time)
 	if _place in TILES:
 		_draw_mist(tint["mist"])
-	_draw_motes(tint["mote"])
+	_draw_particles()
 	_draw_vignette()
 
 
@@ -269,16 +276,92 @@ func _draw_mist(color: Color) -> void:
 			_ellipse(Vector2(x, y), 80.0 - ring * 18.0 + spot.z * 20.0, 0.6, Color(color, 0.14))
 
 
-## Sand blows sideways; elsewhere the motes (spray, dust, spirits, embers) drift.
-func _draw_motes(color: Color) -> void:
-	for mote in _motes:
-		var at := Vector2(mote.x, mote.y) * size
-		if _place == "amber_dunes":
-			at.x = fposmod(at.x + _time * 14.0 * mote.z, size.x)
-		else:
-			at.y = fposmod(at.y - _time * 6.0 * mote.z, size.y)
-			at.x += sin(_time * mote.z + mote.y * TAU) * 6.0
-		draw_rect(Rect2(at, Vector2(2, 2)), Color(color, 0.15 + 0.2 * mote.z))
+## What moves in the air of the place at the current time, each {at, size, color, kind} (kind:
+## "speck", "streak", "bubble" or "glow"), `MAX_PARTICLES` at most. The Titan and the Echo keep
+## their aura: their mist only.
+func particles() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	var color: Color = colors()["mote"]
+	match _place:
+		"titan", "echo":
+			pass
+		"amber_dunes":
+			# Thin sand, blown sideways.
+			for i in MAX_PARTICLES:
+				var mote := _mote(i)
+				var x := fposmod(mote.x * size.x + _time * 14.0 * mote.z, size.x)
+				result.append(_particle("streak", Vector2(x, mote.y * size.y), 3.0 + 3.0 * mote.z,
+						Color(color, 0.15 + 0.15 * mote.z)))
+		"deep_archipelago":
+			# A few bubbles rising.
+			for i in BUBBLES:
+				var mote := _mote(i)
+				result.append(_particle("bubble", _rising(mote, 9.0, 4.0), 1.5 + 2.0 * mote.z,
+						Color(color, 0.2 + 0.15 * mote.z)))
+		"forest_lanterns":
+			# The lanterns flicker, and fireflies blink as they wander.
+			for i in LANTERNS.size():
+				var flicker := 0.5 + 0.3 * sin(_time * 2.3 + i * 1.7) + 0.2 * sin(_time * 5.1 + i)
+				result.append(_particle("glow", LANTERNS[i] * size, 18.0,
+						Color(color, 0.03 + 0.04 * flicker)))
+			for i in FIREFLIES:
+				var mote := _mote(i)
+				var at := mote_at(mote) + Vector2(sin(_time * 0.4 * mote.z + i) * 14.0,
+						cos(_time * 0.3 + i * 2.0) * 10.0)
+				result.append(_particle("speck", at, 2.0,
+						Color(color, 0.12 + 0.28 * absf(sin(_time * 0.7 * mote.z + i)))))
+		"granite_forges":
+			# Embers going up from the forges.
+			for i in EMBERS:
+				var mote := _mote(i)
+				result.append(_particle("speck", _rising(mote, 16.0, 7.0), 2.0,
+						Color(color, 0.2 + 0.2 * absf(sin(_time * 3.0 * mote.z + i)))))
+		_:
+			for i in MOTES:
+				var mote := _mote(i)
+				result.append(_particle("speck", _rising(mote, 6.0, 6.0), 2.0,
+						Color(color, 0.15 + 0.2 * mote.z)))
+	return result
+
+
+func _mote(index: int) -> Vector3:
+	return _motes[index]
+
+
+func mote_at(mote: Vector3) -> Vector2:
+	return Vector2(mote.x, mote.y) * size
+
+
+## `mote` going up at `speed`, swaying `sway` pixels.
+func _rising(mote: Vector3, speed: float, sway: float) -> Vector2:
+	var at := mote_at(mote)
+	at.y = fposmod(at.y - _time * speed * mote.z, size.y)
+	at.x += sin(_time * mote.z + mote.y * TAU) * sway
+	return at
+
+
+static func _particle(kind: String, at: Vector2, reach: float, color: Color) -> Dictionary:
+	return {"kind": kind, "at": at, "size": reach, "color": color}
+
+
+func _draw_particles() -> void:
+	# Nothing in the air under the night watch screen.
+	if is_inside_tree() and not get_tree().get_nodes_in_group(VeilleScreen.DIMMED_GROUP).is_empty():
+		return
+	for particle in particles():
+		var at: Vector2 = particle["at"]
+		var reach: float = particle["size"]
+		var color: Color = particle["color"]
+		match particle["kind"]:
+			"streak":
+				draw_rect(Rect2(at, Vector2(reach, 1)), color)
+			"bubble":
+				draw_arc(at, reach, 0.0, TAU, 10, color, 1.0)
+			"glow":
+				for ring in 3:
+					draw_circle(at, reach * (1.0 - 0.28 * ring), color)
+			_:
+				draw_rect(Rect2(at, Vector2(reach, reach)), color)
 
 
 ## A light darkening along the four sides.

@@ -10,6 +10,8 @@ const IDLE_SECONDS := 20.0
 const MAX_FPS := 5
 const TEXT_COLOR := Color(0.42, 0.37, 0.3)
 const SECTION := "veille"
+## The active screen is in this group: decors stop what they draw in the air (#751).
+const DIMMED_GROUP := "veille_dimmed"
 const KEY := "auto"
 const SPRITE := "res://assets/sprites/storyteller/base_default_south.png"
 
@@ -81,6 +83,7 @@ func start(level: String, runs: int, gains: String) -> void:
 	_show_time()
 	_going = true
 	_active = true
+	add_to_group(DIMMED_GROUP)
 	_previous_fps = Engine.max_fps
 	_previous_low = OS.low_processor_usage_mode
 	Engine.max_fps = MAX_FPS
@@ -107,6 +110,8 @@ func wake() -> void:
 	if not _active:
 		return
 	_active = false
+	if is_in_group(DIMMED_GROUP):
+		remove_from_group(DIMMED_GROUP)
 	Engine.max_fps = _previous_fps
 	OS.low_processor_usage_mode = _previous_low
 	hide()
