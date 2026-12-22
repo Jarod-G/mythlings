@@ -21,6 +21,8 @@ const WELL_MILESTONES: Array[int] = [10, 20, 50]
 
 ## Seeds used for the win rate of a level, at its first attempt.
 var win_rate_runs := 20
+## True to also try every placement of the team on each Guardian level, at its first attempt.
+var placement_test := false
 
 var _starter: StarterTeam
 var _talents: Talents
@@ -68,7 +70,8 @@ static func load_audit(loader: DataLoader, data_dir: String = DataLoader.DATA_DI
 ## {profile, milestones (name -> first day, 0 if never), earned, spent and held (currency -> total; "essences"
 ## and "fragments" summed), captures {new, duplicate}, fights, sweeps, idle_minutes,
 ## levels (level id -> {tried_day, won_day (0 if never), losses, team_level, win_rate}),
-## well (floor -> days lost on it), team_level, stars, well_floor, rank}.
+## well (floor -> days lost on it), placement (Guardian level id -> share of the placements that
+## win, only with `placement_test`), team_level, stars, well_floor, rank}.
 func audit(profile: Dictionary, days: int) -> Dictionary:
 	_rng = Rng.new(SEED)
 	_state = PlayerState.new_game(START)
@@ -77,7 +80,7 @@ func audit(profile: Dictionary, days: int) -> Dictionary:
 	_fragments = {}
 	_report = {"profile": profile["id"], "milestones": {}, "earned": {}, "spent": {},
 			"captures": {"new": 0, "duplicate": 0}, "fights": 0, "sweeps": 0,
-			"idle_minutes": 0.0, "levels": {}, "well": {}}
+			"idle_minutes": 0.0, "levels": {}, "well": {}, "placement": {}}
 	for day in range(1, days + 1):
 		_day = day
 		_play_day(profile)
@@ -132,6 +135,8 @@ func _push_campaign(now: int) -> void:
 			_report["levels"][level_id] = {"tried_day": _day, "won_day": 0, "losses": 0,
 					"team_level": _snapshot(_state, _ids, 0.0)["level"],
 					"win_rate": _win_rate(level_id)}
+			if placement_test and _campaign.level(level_id)["guardian"]:
+				_report["placement"][level_id] = placement_share(level_id, _state)
 			if not _tune_targets.is_empty():
 				_tuned[level_id] = _tuned_level(level_id,
 						_tune_targets[1] if _campaign.level(level_id)["guardian"] else _tune_targets[0])
@@ -281,6 +286,40 @@ func _note_milestones() -> void:
 func _note(milestone: String, reached: bool) -> void:
 	if _report["milestones"].get(milestone, 0) == 0:
 		_report["milestones"][milestone] = _day if reached else 0
+
+
+# --- Placement test (#737) -----------------------------------------------------------
+
+## The share of the ways to place the team of `state` on the grid that win `level_id`: same
+## monsters, levels and fight seed, only the cells change.
+func placement_share(level_id: String, state: PlayerState) -> float:
+	var input := _campaign.combat_input(level_id, state, 0)
+	var team: Array = input["teams"]["player"]
+	var placements := placements_of(team.size())
+	var wins := 0
+	for cells: Array in placements:
+		for i in team.size():
+			team[i]["row"] = cells[i].y
+			team[i]["col"] = cells[i].x
+		wins += int(_campaign.stars_for(_engine.simulate(input)) > 0)
+	return float(wins) / placements.size()
+
+
+## Every way to give `count` monsters distinct cells of the grid, as arrays of Vector2i.
+static func placements_of(count: int) -> Array:
+	var cells: Array = []
+	for row in PlayerState.GRID_ROWS:
+		for col in PlayerState.GRID_COLS:
+			cells.append(Vector2i(col, row))
+	var result: Array = [[]]
+	for i in count:
+		var longer: Array = []
+		for chosen: Array in result:
+			for cell: Vector2i in cells:
+				if not cell in chosen:
+					longer.append(chosen + [cell])
+		result = longer
+	return result
 
 
 # --- Difficulty tuning (E13-4) ---------------------------------------------------------

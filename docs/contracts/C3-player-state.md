@@ -4,8 +4,8 @@
 | --- | --- |
 | Owner | `jarod` (core) |
 | Consumers | `quentin` (local save E4-1, expeditions E4-6, monster screen E7-4, Grimoire E7-3, dailies screen E5-6, home E7-2) |
-| Version | 16 (adds `dailies.chest`, §10; 15 `saved_teams`, §9; 14 the rare colours of a monster and `grimoire_rewards`, §8; 13 added `side_games`, §7; 12 added `mode_teams`, the saved team of the Titan and of the daily Echo; 11 added the Storyteller gear: `storyteller.appearance`, `.equipped`, `gear`, `gear_collection`, `arena_defense`, the materials `cloth` and `mist_thread`; 10 added `titles`; 9 added `uniques` and unique relic slot entries; 8 added `shop`; 7 added `currencies.souls`, removes per-monster `xp`; 6 added `profile_snapshot`; 5 added `legends`; 4 `titan_balanced` and the paid Titan rewards; 3 added `echo` and `titan`; 2 `campaign` and `well`) |
-| Status | Version 16 frozen once this contract PR is approved (see `docs/AGENTS.md`) |
+| Version | 17 (adds `region_chests`, §11; 16 `dailies.chest`, §10; 15 `saved_teams`, §9; 14 the rare colours of a monster and `grimoire_rewards`, §8; 13 added `side_games`, §7; 12 added `mode_teams`, the saved team of the Titan and of the daily Echo; 11 added the Storyteller gear: `storyteller.appearance`, `.equipped`, `gear`, `gear_collection`, `arena_defense`, the materials `cloth` and `mist_thread`; 10 added `titles`; 9 added `uniques` and unique relic slot entries; 8 added `shop`; 7 added `currencies.souls`, removes per-monster `xp`; 6 added `profile_snapshot`; 5 added `legends`; 4 `titan_balanced` and the paid Titan rewards; 3 added `echo` and `titan`; 2 `campaign` and `well`) |
+| Status | Version 17 frozen once this contract PR is approved (see `docs/AGENTS.md`) |
 
 `PlayerState` (`core/player/player_state.gd`) holds the player's whole progress. The core changes it; the
 screens and the save read it. This contract fixes its shape, its read API, its versioning and the format the
@@ -394,3 +394,19 @@ state.
 
 **API.** `get_dailies()` always returns `chest`. One mutation pays the contents and sets `chest` in one change; it is
 refused while a quest of the day is unclaimed, or once `chest` is `true`.
+
+## 11. Version 17: region star chests (#806)
+
+Additive. Migration 16 to 17 adds `"region_chests": {}`.
+
+| Key | Where | Type | Meaning |
+| --- | --- | --- | --- |
+| `region_chests` | top level | `{"<region id>": [<stars>, ...]}` | Star chests already opened, per region, by their star threshold. Thresholds are ints ≥ 1, each once. A missing region means nothing opened. |
+
+**Rules (core).** A chest is ready when the stars won in its region reach its threshold and it is not opened yet, so
+stars won before this version count. Thresholds and contents are data, never in the state.
+
+**Validation.** An unknown region id or threshold is kept and ignored.
+
+**API.** `get_region_chests()` returns a copy. One mutation pays the contents and records the threshold in one
+change; it is refused once the threshold is recorded.
