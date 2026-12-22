@@ -69,5 +69,5 @@ func test_an_older_save_has_a_closed_chest() -> void:
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(V15_PATH))
 	var migrated := PlayerState.migrate(data)
 	assert_eq(PlayerState.validate(migrated), PackedStringArray())
-	assert_eq(migrated["version"], 16)
+	assert_eq(migrated["version"], PlayerState.VERSION)
 	assert_false(migrated["dailies"]["chest"])

@@ -209,3 +209,26 @@ func test_the_storyteller_walks_on_after_a_win() -> void:
 	assert_false(_screen.is_walking())
 	assert_ne(conteur.position, before)
 
+
+
+## #806: stars won before count; a chest is opened once, by hand, and Aventure alerts meanwhile.
+func test_a_ready_chest_alerts_and_opens_once() -> void:
+	await _open(10, 2)
+	var bar := _screen.get_chest_bar()
+	var ready := bar.get_chest_button(20)
+	assert_gte(ready.size.y, 44.0)
+	bar.get_chest_button(40).pressed.emit()
+	assert_true(InfoTooltip.is_open(), "says what it holds")
+	InfoTooltip.close_open()
+	assert_false(bar.is_checked(20))
+	assert_true(_screen.has_name_dot())
+	assert_true(_screen.get_region_chooser().has_chest_dot("amber_dunes"))
+	var scales: int = _main.player.get_currency("scales")
+	ready.pressed.emit()
+	assert_eq(_main.player.get_currency("scales"), scales + 20)
+	assert_true(bar.is_checked(20))
+	assert_false(_screen.has_name_dot())
+	assert_false(_screen.get_region_chooser().has_chest_dot("amber_dunes"))
+	ready.pressed.emit()
+	assert_eq(_main.player.get_currency("scales"), scales + 20)
+	InfoTooltip.close_open()

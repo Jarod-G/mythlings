@@ -150,6 +150,7 @@ var _auto_restarting := false
 var _summary: ProfileSummary
 var _titles: Titles
 var _region_rewards: GrimoireRewards
+var _region_chests: RegionChests
 ## The monsters owned at the last visit of the Grimoire (or at launch): a new one gets a dot.
 var _seen_monsters := PackedStringArray()
 var _catalog: MonsterCatalog
@@ -306,6 +307,7 @@ func _ready() -> void:
 	_summary = ProfileSummary.load_from(loader)
 	_titles = Titles.load_from(loader)
 	_region_rewards = GrimoireRewards.load_from(loader)
+	_region_chests = RegionChests.load_from(loader)
 	_seen_monsters = player.get_monster_ids()
 	_dialogue = DIALOGUE_SCENE.instantiate()
 	add_child(_dialogue)
@@ -588,6 +590,7 @@ func show_campaign() -> void:
 		_campaign_screen.dialogues = _dialogues
 		_campaign_screen.story_seen = story_seen
 		_campaign_screen.reveals = reveals
+		_campaign_screen.chest_opened.connect(_refresh_badges)
 		_campaign_screen.setup(DataLoader.new())
 		if server:
 			_campaign_screen.rank_source = server.reference_rank
@@ -1840,7 +1843,7 @@ func _refresh_badges() -> void:
 	var day := GameDay.of(now)
 	var claimable := _has_claimable_quest(day)
 	var chest: bool = player.get_dailies()["day"] == day and _quest_rules.chest_ready(player)
-	_nav.set_badge("home", claimable or chest)
+	_nav.set_badge("home", claimable or chest or _region_chests.has_ready(player))
 	_home.set_quests_alert(claimable or chest, _claimable_quests(day) + (1 if chest else 0))
 	_home.set_letter_alert(not _unread_notes().is_empty())
 	_close_first_session()

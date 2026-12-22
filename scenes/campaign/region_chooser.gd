@@ -11,7 +11,7 @@ const FOG := preload("res://assets/sprites/ambiance/fog.png")
 ## The band of a map picture shown on its card, in picture pixels.
 const BAND := Rect2(0, 24, 180, 60)
 
-var _cards := {}  # region -> {button, art, name, detail, bar, stars, lock}
+var _cards := {}  # region -> {button, art, name, detail, bar, stars, lock, chest}
 var _column := VBoxContainer.new()
 var _back := Button.new()
 
@@ -70,7 +70,17 @@ func show_hidden(region: String, condition: String) -> void:
 	card["detail"].text = condition
 	card["line"].hide()
 	card["lock"].show()
+	card["chest"].hide()
 	_frame(card["button"], UiPalette.PANEL_LIGHT)
+
+
+## A dot on the card of a region whose star chest waits.
+func set_chest_ready(region: String, ready: bool) -> void:
+	_cards[region]["chest"].visible = ready
+
+
+func has_chest_dot(region: String) -> bool:
+	return _cards[region]["chest"].visible
 
 
 func get_button(region: String) -> Button:
@@ -144,7 +154,8 @@ func _card(region: String) -> Button:
 	for node: Control in [art, shadow, column, title, detail, line, bar, stars]:
 		node.mouse_filter = MOUSE_FILTER_IGNORE
 	_cards[region] = {"button": button, "art": art, "name": title, "detail": detail,
-			"line": line, "bar": bar, "stars": stars, "lock": lock}
+			"line": line, "bar": bar, "stars": stars, "lock": lock,
+			"chest": Badge.attach_alert(button)}
 	return button
 
 
