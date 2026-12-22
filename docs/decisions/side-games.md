@@ -10,7 +10,7 @@
 | Lost Echoes: modifiers in turn are commons and rares only, no guardian, five different elements, no support. No team of 3 (C1 needs 5 units), no single element (too few monsters). | #663 |
 | Lost Echoes: floor levels 5 to 60; even floors up to 8 pay gold, odd ones cloth, floor 10 is the chest (500 gold, 1 mist thread, 1 awakening shard). The fight seed is the week and floor. | #663 |
 | Mine: the hidden page is `mine_01`..`mine_08` (`page_count`), by week number. | #655 |
-| Race: score = base speed (level and stars change nothing) + course bonus (element +15, role +5, +10 for guardians); a tie goes to the player; the result is known at entry. | #665 |
+| Race: score = base speed (level and stars change nothing) + course bonus (element +15, role +5, +10 for guardians); a tie goes to the player; replaced by #733. | #665 |
 | Race: bet 0 to 200 gold, payout rounded down; rivals and course are seeded by the game day, the course is drawn among 7. | #665 |
 | Challenge: a turn is a started second of the fight; the bonus needs fewer turns than `target_turns` and can be earned after the reward. | #657 |
 | Challenge: the day picks the row in turn (14-day cycle) and the fight seed is the row, so a solution stays valid. Level 20, 2 stars, no unlock rank in the core. | #657 |
@@ -23,3 +23,6 @@
 
 - Lost echoes screen (#664): the placement starts from the saved team; forbidden monsters are greyed with "Trop rare" or "Rôle interdit". The "distinct elements" rule is checked at "Combattre", with a notice on the placement.
 - Lost echoes screen (#664): the card is open to every player, like the Défi du Conteur; the "+" sheet and Auto follow the same greying.
+- Race luck (#733): each runner adds 0 to 90 (`luck_cap`), seeded by day, runner side and monster; a tie still goes to the player. 90 is above the widest score gap, so no bet is a sure gain.
+- Race odds (#733): 500 / 250 / 100 %; simulated average return of the best owned monster stays 2.5 to 3 times the bet, as before.
+- Race chances (#733): computed over every possible luck instead of a separate seed, so they cannot reveal the result. A race run before the update keeps its placing.

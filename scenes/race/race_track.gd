@@ -5,7 +5,7 @@ extends Control
 
 signal finished
 
-const LANE_HEIGHT := 44
+const LANE_HEIGHT := 36
 const RUNNER_SIZE := Vector2(40, 40)
 const SCORE_WIDTH := 40.0
 ## Animation time of the winner, then the gap between two placings (display choice).

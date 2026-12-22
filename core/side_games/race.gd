@@ -2,8 +2,9 @@ class_name Race
 extends RefCounted
 ## "La Course des Mythlings" (E17-13, #665): once a game day, one owned monster races five rivals,
 ## the same for everyone. A runner's score is its base speed plus the bonus of the day's course for
-## its element and role, so the outcome can be computed before entering. The gold bet pays at fixed
-## odds by placing. Values come from `side_race.csv`, courses from `side_race_courses.csv`, progress
+## its element and role. At the race each runner adds a random luck bonus, fixed by the day and the
+## monster: only the chances of a placing show before entering. The gold bet pays at fixed odds by
+## placing. Values come from `side_race.csv`, courses from `side_race_courses.csv`, progress
 ## lives in PlayerState (C3 §7).
 
 # Day numbers and payouts are whole: integer divisions are meant.
@@ -12,7 +13,7 @@ extends RefCounted
 const GAME_ID := "race"
 const DAY_SECONDS := 86400
 const CURRENCY := "gold"
-const PARAMETERS: Array[String] = ["bet_cap", "rivals", "odds_first", "odds_second", "odds_third"]
+const PARAMETERS: Array[String] = ["bet_cap", "rivals", "luck_cap", "odds_first", "odds_second", "odds_third"]
 ## Payout parameters by placing, first first; a later placing pays nothing.
 const ODDS: Array[String] = ["odds_first", "odds_second", "odds_third"]
 
@@ -73,13 +74,61 @@ func score_of(monster_id: String, day: String) -> int:
 	return _score(monster_id, today["course"])
 
 
-## Where `monster_id` would finish on `day`, 1 first; a tie goes to the player. 0 if it cannot run.
+## Where `monster_id` finishes on `day`, luck included, 1 first. 0 if it cannot run. Never shown
+## before the entry: `chances_of` is.
 func placing_of(monster_id: String, day: String) -> int:
+	var order := finishing_order(monster_id, day)
+	for at in order.size():
+		if order[at]["mine"]:
+			return at + 1
+	return 0
+
+
+## The arrival of the race of `monster_id` on `day`: the six runners, first first, as {monster_id,
+## score, mine}; [] if it cannot run. A tie goes to the player. `placing` (a race already run) puts
+## the player there, the rivals keeping their order.
+func finishing_order(monster_id: String, day: String, placing := 0) -> Array:
 	var score := score_of(monster_id, day)
 	if score == 0:
-		return 0
-	return 1 + of_day(day)["rivals"].filter(
-			func(rival: Dictionary) -> bool: return rival["score"] > score).size()
+		return []
+	var order := []
+	var finals := []
+	for rival: Dictionary in of_day(day)["rivals"]:
+		var final: int = rival["score"] + _luck(day, "rival", rival["monster_id"])
+		var at := 0
+		while at < finals.size() and finals[at] >= final:
+			at += 1
+		finals.insert(at, final)
+		order.insert(at, {"monster_id": rival["monster_id"], "score": rival["score"], "mine": false})
+	if placing < 1:
+		var mine := score + _luck(day, "entry", monster_id)
+		placing = 1 + finals.filter(func(final: int) -> bool: return final > mine).size()
+	order.insert(placing - 1, {"monster_id": monster_id, "score": score, "mine": true})
+	return order
+
+
+## The chances of `monster_id` to finish 1st, 2nd and 3rd on `day`, from 0 to 1, [] if it cannot
+## run. Computed over every possible luck, so they say nothing of the race's own draw.
+func chances_of(monster_id: String, day: String) -> Array[float]:
+	var score := score_of(monster_id, day)
+	var chances: Array[float] = []
+	if score == 0:
+		return chances
+	var cap: int = _values["luck_cap"]
+	var rivals: Array = of_day(day)["rivals"]
+	chances.resize(ODDS.size())
+	chances.fill(0.0)
+	for luck in cap + 1:
+		var ahead: Array[float] = [1.0]  # ahead[n]: chance that n rivals beat this luck
+		for rival: Dictionary in rivals:
+			var beats := clampi(rival["score"] + cap - score - luck, 0, cap + 1) / float(cap + 1)
+			ahead.append(0.0)
+			for n in range(ahead.size() - 1, 0, -1):
+				ahead[n] = ahead[n] * (1.0 - beats) + ahead[n - 1] * beats
+			ahead[0] *= 1.0 - beats
+		for n in mini(ODDS.size(), ahead.size()):
+			chances[n] += ahead[n] / (cap + 1)
+	return chances
 
 
 ## Gold paid back for `bet` at `placing`, rounded down.
@@ -126,6 +175,10 @@ func enter(state: PlayerState, monster_id: String, bet: int, now: int) -> Dictio
 		result["placing"] = placing
 		result["payout"] = won
 	return result
+
+
+func _luck(day: String, salt: String, monster_id: String) -> int:
+	return Rng.new(hash("race|%s|%s|%s" % [day, salt, monster_id])).int_range(0, _values["luck_cap"])
 
 
 func _score(monster_id: String, course: Dictionary) -> int:
