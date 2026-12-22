@@ -3,7 +3,13 @@ name: Site
 on:
   push:
     branches: [main]
-    paths: ["site/**", ".github/workflows/pages.yml"]
+    paths: ["site/**", ".github/workflows/pages.yml", ".github/scripts/build_site.py"]
+  # After each test build of main, so that the page follows the releases (#756). A separate
+  # workflow: a failure here never touches the APK.
+  workflow_run:
+    workflows: ["Android APK (debug)"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -17,15 +23,27 @@ concurrency:
 
 jobs:
   deploy:
+    # A test build of a pull request, or a failed one, published nothing.
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Write the page
+        # What cannot be read is left out of the page; the download link never depends on it.
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: test-latest
+        run: |
+          gh release download "$RELEASE_TAG" --pattern version.json --dir "$RUNNER_TEMP" || true
+          gh release view "$RELEASE_TAG" --json assets > "$RUNNER_TEMP/release.json" || true
+          python3 .github/scripts/build_site.py . "$RUNNER_TEMP/site" \
+            "$RUNNER_TEMP/version.json" "$RUNNER_TEMP/release.json"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: ${{ runner.temp }}/site
       - id: deployment
         uses: actions/deploy-pages@v4
