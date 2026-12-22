@@ -7,3 +7,4 @@
 | Ligatures are off on the pixel font (its import settings): its ligature glyphs render wrong. | #136 |
 | The result screen appears 1 s after the last event, so the final KO stays visible; outcome texts reuse the `ui.combat.result.*` keys. | #17 |
 | "Skip to result" shows on a replay only after that fight was won on the same screen; a new input resets it. Keeping it across sessions belongs to the save (M2). | #17 |
+| #772: the profile stops above the navigation bar and a tab leaves it; days played is the subtitle; tile captions shortened so that the screen needs no scrolling; "à quoi sert un titre" moved into the title sheet; only camp.png (the shelter stages are #780). | #772 |

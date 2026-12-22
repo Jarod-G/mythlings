@@ -5,15 +5,15 @@ extends GamePopup
 
 signal edit_requested
 
-const AVATAR_SIZE := Vector2(96, 96)
 const PORTRAIT_SIZE := Vector2(52, 52)
 ## The islet of the Conteur tab at half size.
 const ISLET_SCALE := 0.5
 const STAGE_HEIGHT := 160.0
 const ROW_ICON := 30.0
 
+var _identity := IdentityCard.new()
 var _avatar := TextureRect.new()
-var _name := GamePopup.make_line(&"TitleLabel")
+var _name := GamePopup.make_line(&"SectionLabel")
 ## The worn title (E6-42), hidden without one.
 var _title_line := GamePopup.make_line(&"SmallLabel")
 var _info := GamePopup.make_line()
@@ -31,16 +31,20 @@ func _init() -> void:
 	super()
 	# The name under the avatar is the heading.
 	_title.hide()
-	_avatar.custom_minimum_size = AVATAR_SIZE
-	_avatar.size_flags_horizontal = SIZE_SHRINK_CENTER
+	_avatar.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_avatar.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_avatar.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_avatar.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_identity.avatar.add_child(_avatar)
 	_team.alignment = BoxContainer.ALIGNMENT_CENTER
 	_team.add_theme_constant_override("separation", 4)
 	# A name is the player's own text: never translated.
 	_name.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_build_stage()
-	for control: Control in [_avatar, _name, _title_line, _info, _stage, _team]:
+	for line: Label in [_name, _title_line, _info]:
+		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		_identity.column.add_child(line)
+	for control: Control in [_identity, _stage, _team]:
 		add_content(control)
 	_edit = add_button("", true)
 	_edit.pressed.connect(func() -> void:
