@@ -12,3 +12,4 @@
 | A player who owns no monster gets the starter team of `starter_team.csv` at level 1 as the saved team. | #140, #145 |
 | A sweep gives exactly what a win gives, to the saved team. A defeat gives nothing. | #27 |
 | The outcome of a fight is applied as soon as it is simulated, before the replay, as one change (`PlayerState.batch`), so leaving the replay changes nothing. The game day of a sweep is an input of the core. | #27 |
+| Star chests (#806): `region_chests.csv`, three per region at 20, 40 and 60 stars; the audit opens them; the economy simulator does not play stars (their 40 Cloth in all moves the casual profile by one day at most). | #806 |

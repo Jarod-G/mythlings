@@ -242,6 +242,14 @@ const SCHEMAS := {
 		"scales": TYPE_INT,
 		"awakening_shards": TYPE_INT,
 	},
+	"region_chests": {
+		"id": TYPE_STRING,
+		"region": TYPE_STRING,
+		"stars": TYPE_INT,
+		"scales": TYPE_INT,
+		"awakening_shards": TYPE_INT,
+		"cloth": TYPE_INT,
+	},
 	"camp_stages": {
 		"id": TYPE_STRING,
 		"rank": TYPE_INT,

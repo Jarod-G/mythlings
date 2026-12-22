@@ -38,6 +38,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `progression/unique_relics.gd` | `UniqueRelics` | The unique relics of `unique_relics.csv`: items, effects in a fight, purchase with Mist Shards (E13-8). |
 | `progression/titles.gd` | `Titles` | The player titles of `titles.csv` (E6-42): goal kinds, which are met, unlock of the new ones in `PlayerState` (C3 v10). |
 | `progression/grimoire_rewards.gd` | `GrimoireRewards` | Region steps of the Grimoire: ready, claimed, pays once (#739). |
+| `progression/region_chests.gd` | `RegionChests` | Star chests of each region (`region_chests.csv`): ready, opened once, `has_ready` (#806). |
 | `progression/camp_stages.gd` | `CampStages` | The camp stage of a rank and the next one (#780). |
 | `progression/talents.gd` | `Talents` | Talent options per role, tier unlocks and costs, their stat and unit bonuses. |
 | `progression/unlock_rules.gd` | `UnlockRules` | Rank and chapter that open each game mode. |
@@ -175,6 +176,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/monster/monster_screen` | Progression of an owned monster (level, awakening), embedded in the sheet's stats tab; `relic_panel` and `talent_panel` open over it. All three extend `progression_panel`; every action is a `PlayerState` call. |
 | `scenes/campaign/campaign_screen` | Campaign map, opened by "Play": one illustrated map per region (#805): `level_path` draws it and places the round `level_cell` points, the Storyteller by the level to play; region chooser, stars, bottom bar with Jouer, `level_panel` (captures, sweep, auto, fight), `auto_farm` (the auto mode: runs, summed gains, stop reasons; `main.gd` loops). Fights go through `Campaign`. |
 | `scenes/campaign/veille_screen` | Battery saver over the auto mode (#639): black screen, 5 fps, screen kept on; the fight runs hidden. |
+| `scenes/campaign/region_chest_bar` | `RegionChestBar`: the region stars with its chests along them (#806). |
 | `scenes/well/well_screen` | Well screen, opened from Événements: the 50 floors on one vertical path (`well_step`), Guardian rewards; the current floor goes to placement and `Well.fight`. |
 | `scenes/dailies` | `dailies_screen`: the quest board (#773): banner, reward and time line, one card per quest (ready first, claimed last), claim and claim all with flying rewards. |
 | `scenes/dailies/quest_chest_row` | `QuestChestRow`: the chest of the day on the Quêtes screen (#779), its count and bar, shake when ready, opening. |
@@ -200,6 +202,8 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/mine/mine_cell` | `MineCell`: one cell, rock (hard darker) or hollow with its loot, amber edge when it can be dug. |
 | `scenes/garden/garden_screen` | The Jardin de Brume (E17-10), opened from its Jour card: 5 `GardenPlot`s, a seed sheet (cost, time, yield), tap a ripe plot to harvest (float-up reward, chips tick). Rules are `Garden`'s. |
 | `scenes/garden/garden_plot` | `GardenPlot`: one plot, locked with its rank, empty, sprout, leafy plant or the ripe reward with a "!". |
+| `ui/components/ambiance_picture` | `AmbiancePicture`: a 2x ambiance picture covering every screen size, mirrored past its edges. |
+| `ui/components/fireflies` | `Fireflies`: drifting lights over an ambiance picture, still with reduced motion (#718). |
 | `scenes/fishing/fishing_screen` | Pêche dans la Brume (E17-8), opened from its Jour card: pond, the Conteur, hold-and-release button, catch reveal rising from the Mist; the core `Fishing` decides the tier. `fishing_gauge` draws the zones and the marker. |
 | `ui/components/ambiance_picture` | `AmbiancePicture`: a 2x ambiance picture covering every screen size, mirrored past its edges. |
 | `scenes/fishing/pond_scene` | `PondScene`: the moonlit pond of La Pêche (#717): Conteur, rod and line with the gauge, float, splash. |

@@ -27,3 +27,4 @@
 - Race odds (#733): 500 / 250 / 100 %; simulated average return of the best owned monster stays 2.5 to 3 times the bet, as before.
 - Race chances (#733): computed over every possible luck instead of a separate seed, so they cannot reveal the result. A race run before the update keeps its placing.
 | La Pêche scene (#717): the picture is drawn 64 px up so the pier and float clear the panel; the hint hides while it repeats the button. | #717 |
+| Le Jardin scene (#718): beds sit on the picture, anchored top and centred; the message bubble is hidden until there is something to say and cleared on reopening. | #718 |
