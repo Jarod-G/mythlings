@@ -10,8 +10,12 @@ const PORTRAIT_SIZE := Vector2(52, 52)
 const ISLET_SCALE := 0.5
 const STAGE_HEIGHT := 160.0
 const ROW_ICON := 30.0
+## The height of the strip of their camp (#780).
+const CAMP_HEIGHT := 96.0
 
 var _identity := IdentityCard.new()
+var _camp := TextureRect.new()
+var _camps: CampStages
 var _avatar := TextureRect.new()
 var _name := GamePopup.make_line(&"SectionLabel")
 ## The worn title (E6-42), hidden without one.
@@ -44,7 +48,11 @@ func _init() -> void:
 	for line: Label in [_name, _title_line, _info]:
 		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		_identity.column.add_child(line)
-	for control: Control in [_identity, _stage, _team]:
+	_camp.custom_minimum_size.y = CAMP_HEIGHT
+	_camp.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_camp.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_camp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	for control: Control in [_camp, _identity, _stage, _team]:
 		add_content(control)
 	_edit = add_button("", true)
 	_edit.pressed.connect(func() -> void:
@@ -57,6 +65,7 @@ func _init() -> void:
 func _ready() -> void:
 	_catalog = MonsterCatalog.load_from(DataLoader.new())
 	_gear = StorytellerGear.load_from(DataLoader.new())
+	_camps = CampStages.load_from(DataLoader.new())
 	_edit.text = tr("ui.player.edit")
 	get_button(1).text = tr("ui.player.close")
 
@@ -84,6 +93,8 @@ func show_profile(profile: Dictionary) -> void:
 	TitleTag.apply(_title_line, profile.get("title_id", ""))
 	_avatar.texture = Avatars.texture(profile["avatar"])
 	_avatar.show()
+	_camp.texture = load(ProfileScreen.BANNER % _camps.stage_of(int(profile["rank"])))
+	_camp.show()
 	_info.text = "%s\n%s" % [tr("ui.home.rank") % profile["rank"],
 			tr("ui.player.captured") % [profile["captured"], Avatars.monsters().size()]]
 	for unit: Dictionary in profile["team"]:
@@ -178,6 +189,11 @@ func get_gear_lines() -> PackedStringArray:
 	return lines
 
 
+## The picture of their camp, "" while none shows.
+func get_camp_art() -> String:
+	return _camp.texture.resource_path if _camp.visible and _camp.texture else ""
+
+
 func get_title_text() -> String:
 	return _title_line.text if _title_line.visible else ""
 
@@ -202,6 +218,7 @@ func _clear(pseudo: String, own: bool) -> void:
 	_name.text = pseudo
 	_title_line.visible = false
 	_avatar.hide()
+	_camp.hide()
 	_edit.visible = own
 	_stage.hide()
 	_islet.show()

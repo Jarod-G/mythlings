@@ -873,6 +873,7 @@ func show_profile() -> void:
 		_profile_screen.hide()
 		add_child(_profile_screen)
 		_profile_screen.setup(DataLoader.new())
+		_profile_screen.seen = story_seen
 		_profile_screen.name_requested.connect(func() -> void: _name_popup.open(profile))
 		_profile_screen.avatar_chosen.connect(_on_avatar_chosen)
 		_profile_screen.title_chosen.connect(_wear_title)
