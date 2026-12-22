@@ -12,3 +12,4 @@
 | The rare colours roll has its own seed (generator state, monster, fragments), so capture results and fight seeds are the same as before. A capture that unlocks them shows them; `set_rare_shown` switches back. | #735 |
 | #702: sort cycles on one button (Rareté by default, rarest first; Niveau; Nom), monsters never met always last; the discovery bar counts met or captured; element completion moved into the "Régions" panel since the filters are icons only. | #702 |
 | #702 review: the library is the header only (144 px); "Tri" and "Régions" sit under the grid so that the cards start where the mockup has them; the discovery count reads "5 / 36" at the end of the bar. | #702 |
+| Sort menu: Rareté, Niveau, Puissance, Nom, the current one with a dot; "Puiss. n" replaces the level only in the power order, where monsters not captured come last. | #785 |

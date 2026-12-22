@@ -134,6 +134,11 @@ func get_backdrop() -> ElementBackdrop:
 	return _backdrop
 
 
+## What the level line of an owned monster says, in place of its level (#785).
+func set_level_line(text: String) -> void:
+	_level_label.text = text
+
+
 func get_level_text() -> String:
 	return _level_label.text if _level.visible else ""
 
