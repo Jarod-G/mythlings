@@ -29,3 +29,4 @@
 | La Grande Course scene (#731): the picture is 24 px up; overtakes are drawn from the day and the runner picked (anyone may lead halfway), gaps opening near the line; odd lanes start a little further and tall sprites are shrunk, the player's runner drawn over the others; 4 s for the winner, 0.25 s a placing; runner and start share a row. | #731 |
 | La Pêche scene (#717): the picture is drawn 64 px up so the pier and float clear the panel; the hint hides while it repeats the button. | #717 |
 | Le Jardin scene (#718): beds sit on the picture, anchored top and centred; the message bubble is hidden until there is something to say and cleared on reopening. | #718 |
+| Échos perdus scene (#732): the tower takes the whole width; enemies taller than 70 px are shrunk so they stay on their floor; the plate sits on the balcony edge. | #732 |
