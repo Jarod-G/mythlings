@@ -11,7 +11,7 @@ extends RefCounted
 signal changed
 
 ## Current version of the state shape. Bump it, with a migration, in a contract PR (C3 §4).
-const VERSION := 14
+const VERSION := 15
 
 const CURRENCIES: Array[String] = ["gold", "scales", "mist_shards", "awakening_shards", "souls",
 		"cloth", "mist_thread"]
@@ -33,6 +33,9 @@ const TEAM_SIZE_MAX := 5
 const GRID_ROWS := 2
 ## The modes that keep their own saved team (C3 v12).
 const TEAM_MODES: Array[String] = ["titan", "echo"]
+## The teams the player keeps to load from the placement (#747), and the length of their name.
+const SAVED_TEAM_SLOTS := 3
+const SAVED_TEAM_NAME_MAX := 16
 ## The side games of `side_games` (C3 §7).
 const SIDE_GAMES: Array[String] = ["mine", "challenge", "fishing", "garden", "lost_echoes", "race"]
 const GRID_COLS := 3
@@ -88,6 +91,7 @@ static func new_game(now: int) -> PlayerState:
 		"mode_teams": {},
 		"side_games": {},
 		"grimoire_rewards": {},
+		"saved_teams": _new_saved_teams(),
 	})
 
 
@@ -110,6 +114,7 @@ static func migrate(data: Dictionary) -> Dictionary:
 	while migrated["version"] < VERSION:
 		migrated = _migrate_step(migrated)
 	_drop_stale_mode_teams(migrated)
+	_drop_stale_saved_teams(migrated)
 	return migrated
 
 
@@ -218,6 +223,7 @@ static func validate(data: Dictionary) -> PackedStringArray:
 	_check_mode_teams(errors, _section(errors, data, "mode_teams", TYPE_DICTIONARY), monsters)
 	_check_side_games(errors, _section(errors, data, "side_games", TYPE_DICTIONARY))
 	_check_grimoire_rewards(errors, _section(errors, data, "grimoire_rewards", TYPE_DICTIONARY))
+	_check_saved_teams(errors, _section(errors, data, "saved_teams", TYPE_ARRAY), monsters)
 	var snapshot: Dictionary = _section(errors, data, "profile_snapshot", TYPE_DICTIONARY)
 	if data.get("profile_snapshot") is Dictionary:
 		_check_snapshot(errors, snapshot)
@@ -544,6 +550,28 @@ func set_mode_team(mode: String, team: Array, now: int) -> PackedStringArray:
 			_data["mode_teams"].erase(mode)
 		else:
 			_data["mode_teams"][mode] = candidate
+		_commit(now)
+	return errors
+
+
+## The SAVED_TEAM_SLOTS slots, each null or {name, units} (a copy).
+func get_saved_teams() -> Array:
+	return _data["saved_teams"].duplicate(true)
+
+
+## Saves `team` under `team_name` (trimmed) in `slot`, from 0; an empty team frees the slot. Returns
+## the violations; nothing changes unless the list is empty.
+func set_saved_team(slot: int, team_name: String, team: Array, now: int) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	if slot < 0 or slot >= SAVED_TEAM_SLOTS:
+		errors.append("no saved team slot %d" % slot)
+		return errors
+	var candidate: Variant = null
+	if not team.is_empty():
+		candidate = {"name": team_name.strip_edges(), "units": _normalize(team.duplicate(true))}
+		_check_saved_team(errors, candidate, _data["monsters"])
+	if errors.is_empty():
+		_data["saved_teams"][slot] = candidate
 		_commit(now)
 	return errors
 
@@ -1283,6 +1311,9 @@ static func _migrate_step(data: Dictionary) -> Dictionary:
 						monster.merge({"rare_colours": false, "rare_shown": false})
 			data["grimoire_rewards"] = {}
 			data["version"] = 14
+		14:
+			data["saved_teams"] = _new_saved_teams()
+			data["version"] = 15
 		_:
 			push_error("PlayerState: no migration from version %d" % data["version"])
 			data["version"] = VERSION
@@ -1304,6 +1335,57 @@ static func _drop_stale_mode_teams(data: Dictionary) -> void:
 				return not unit is Dictionary or monsters.has(unit.get("monster_id")))
 			if teams[mode].is_empty():
 				teams.erase(mode)
+
+
+static func _new_saved_teams() -> Array:
+	var slots := []
+	slots.resize(SAVED_TEAM_SLOTS)
+	return slots
+
+
+## Like the mode teams: unowned units are left out on load, and a slot left with none is freed.
+static func _drop_stale_saved_teams(data: Dictionary) -> void:
+	var slots: Variant = data.get("saved_teams")
+	var monsters: Variant = data.get("monsters")
+	if not slots is Array or not monsters is Dictionary:
+		return
+	for i in slots.size():
+		if not slots[i] is Dictionary or not slots[i].get("units") is Array:
+			continue
+		var units: Array = slots[i]["units"]
+		var kept := units.filter(func(unit: Variant) -> bool:
+			return not unit is Dictionary or monsters.has(unit.get("monster_id")))
+		if kept.is_empty() and not units.is_empty():
+			slots[i] = null
+		else:
+			slots[i]["units"] = kept
+
+
+static func _check_saved_teams(errors: PackedStringArray, slots: Array,
+		monsters: Dictionary) -> void:
+	if slots.size() != SAVED_TEAM_SLOTS:
+		errors.append("saved_teams must have %d slots" % SAVED_TEAM_SLOTS)
+	for i in slots.size():
+		if slots[i] == null:
+			continue
+		var found := PackedStringArray()
+		_check_saved_team(found, slots[i], monsters)
+		for error in found:
+			errors.append("saved_teams[%d]: %s" % [i, error])
+
+
+static func _check_saved_team(errors: PackedStringArray, slot: Variant,
+		monsters: Dictionary) -> void:
+	if not slot is Dictionary or not slot.get("name") is String or not slot.get("units") is Array:
+		errors.append("a slot is null or {name, units}")
+		return
+	_check_keys(errors, "slot", slot, ["name", "units"])
+	var length: int = slot["name"].strip_edges().length()
+	if length < 1 or length > SAVED_TEAM_NAME_MAX:
+		errors.append("name must be 1 to %d characters" % SAVED_TEAM_NAME_MAX)
+	if slot["units"].is_empty():
+		errors.append("a saved team has at least one unit")
+	_check_team(errors, slot["units"], monsters)
 
 
 static func _check_mode_teams(errors: PackedStringArray, teams: Dictionary,
