@@ -1,6 +1,6 @@
 class_name GrimoireScreen
 extends Control
-## The Grimoire (E7-3): every monster in a grid, grey silhouettes for those not owned, and a sheet
+## The Grimoire (E7-3, #702): every monster in a grid under the library banner, grey silhouettes for those not owned, and a sheet
 ## on tap; the sheet of an owned monster holds its progression screen (E7-4, E10-23). The grid shows the
 ## completion per region and element and filters by element (E10-5). It opens on the captured
 ## monsters; the "Tous" tab shows them all.
@@ -13,15 +13,18 @@ signal sheet_closed
 signal sheet_shown(monster_id: String)
 
 
-const COLUMNS := 4
+const COLUMNS := 3
+const BANNER := "res://assets/sprites/ambiance/library.png"
+## The sprites at twice their size.
+const PORTRAIT := Vector2(64, 64)
+## The orders of the sort button, the first one by default.
+const SORTS: Array[String] = ["rarity", "level", "name"]
 ## The two tabs; "" shows every monster.
 const TAB_OWNED := Grimoire.OWNED
 const TAB_ALL := ""
-## Room for a name on three lines and the capture place of a met monster; four columns and the
-## scroll bar fit between the screen margins.
-const CELL_SIZE := Vector2(84, 136)
-const NAME_LINES := 3
-## Narrow, so that the longest names fit without splitting a word.
+## Room for the sprite, a name on two lines, the level and the capture place of a met monster.
+const CELL_SIZE := Vector2(108, 148)
+const NAME_LINES := 2
 const CELL_MARGIN := MonsterCard.MARGIN
 ## Where names wrap, clear of the frame.
 const NAME_ROOM := CELL_SIZE.x - 2.0 * CELL_MARGIN - 8.0
@@ -45,6 +48,9 @@ var _regions := Label.new()
 ## Shows the completion per region.
 var _regions_button := Button.new()
 var _element_filter := FilterChips.new()
+var _sort_button := Button.new()
+var _sort := SORTS[0]
+var _discovery := ProgressBar.new()
 var _tabs := FilterChips.new()
 ## The elements offered, in filter order after "all".
 var _elements := PackedStringArray()
@@ -61,26 +67,38 @@ var _empty := EmptyState.new("nav_grimoire", "ui.grimoire.empty", "ui.grimoire.s
 func _ready() -> void:
 	_title.text = tr("ui.nav.grimoire")
 	ScreenTemplate.apply(_title.get_parent(), _title)
+	var banner := ScreenBanner.new(BANNER, -40.0)
+	add_child(banner)
+	move_child(banner, 0)
 	_grid.columns = COLUMNS
 	_regions.theme_type_variation = &"SmallLabel"
 	_regions.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_regions.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_regions.hide()
-	_count.add_sibling(_regions)
 	_regions_button.text = tr("ui.grimoire.regions")
 	_regions_button.toggle_mode = true
-	_regions_button.size_flags_horizontal = SIZE_SHRINK_CENTER
-	_count.add_sibling(_regions_button)
 	_regions_button.custom_minimum_size = Vector2(0, 48)
+	_sort_button.custom_minimum_size = Vector2(0, 48)
+	_sort_button.pressed.connect(func() -> void:
+		set_sort(SORTS[(SORTS.find(_sort) + 1) % SORTS.size()]))
 	_regions_button.toggled.connect(func(on: bool) -> void: _regions.visible = on)
 	_count.get_parent().add_child(_tabs)
 	_count.get_parent().move_child(_tabs, _count.get_index())
-	_regions.add_sibling(_element_filter)
+	_discovery.custom_minimum_size = Vector2(0, 8)
+	_discovery.show_percentage = false
+	_count.add_sibling(_discovery)
+	var tools := HBoxContainer.new()
+	tools.alignment = BoxContainer.ALIGNMENT_CENTER
+	tools.add_theme_constant_override("separation", 8)
+	tools.add_child(_sort_button)
+	tools.add_child(_regions_button)
+	_discovery.add_sibling(_element_filter)
+	_element_filter.add_sibling(tools)
+	tools.add_sibling(_regions)
 	for filter: FilterChips in [_element_filter, _tabs]:
 		filter.chosen.connect(func(_id: String) -> void: _apply_filters())
 	_tabs.add_chip(TAB_OWNED, tr("ui.grimoire.tab.owned"))
 	_tabs.add_chip(TAB_ALL, tr("ui.team.filter_all"))
-	_element_filter.set_caption(tr("ui.grimoire.filter.element"))
 	_empty.size_flags_vertical = SIZE_EXPAND_FILL
 	_empty.hide()
 	_empty.action_requested.connect(func() -> void:
@@ -109,7 +127,7 @@ func setup(loader: DataLoader) -> void:
 	_upgrade.embed(self)
 	_info = Grimoire.load_from(loader)
 	_insight = TeamInsight.load_from(loader)
-	for id in _sorted_ids():
+	for id in _catalog.ids():
 		var cell := _make_cell(id)
 		_grid.add_child(cell)
 		_cells[id] = cell
@@ -117,8 +135,12 @@ func setup(loader: DataLoader) -> void:
 		if not element in _elements:
 			_elements.append(element)
 	_element_filter.add_chip("", tr("ui.team.filter_all"))
-	for element in _elements:
-		_element_filter.add_chip(element, tr("element.%s.name" % element))
+	var order := Array(_elements)
+	order.sort_custom(func(a: String, b: String) -> bool:
+		return MonsterDef.ELEMENTS.find(a) < MonsterDef.ELEMENTS.find(b))
+	for element: String in order:
+		_element_filter.add_icon_chip(element, ElementBadge.icon(element),
+				tr("element.%s.name" % element), UiPalette.element(element))
 
 
 ## Updates the grid for `state` and closes the sheet.
@@ -136,14 +158,22 @@ func show_state(state: PlayerState) -> void:
 				Grimoire.status(state, id) != Grimoire.UNKNOWN)
 		_show_cell_texts(id, Grimoire.status(state, id))
 	_refresh_badges()
-	_count.text = tr("ui.grimoire.count") % [owned, _cells.size()]
-	_regions.text = " · ".join(PackedStringArray(Array(_info.regions()).map(
-			func(region: String) -> String: return tr("ui.grimoire.completion") % [
-					tr("region.%s.name" % region), _info.region_completion(state, region)])))
-	for i in _elements.size():
-		_element_filter.set_chip_text(_elements[i], tr("ui.grimoire.completion") % [
-				tr("element.%s.name" % _elements[i]),
-				_info.element_completion(state, _elements[i])])
+	var discovered := _cells.keys().filter(func(id: String) -> bool:
+		return Grimoire.status(state, id) != Grimoire.UNKNOWN).size()
+	_count.text = tr("ui.grimoire.discovered") % [discovered, _cells.size()]
+	_discovery.max_value = _cells.size()
+	_discovery.value = discovered
+	_tabs.set_chip_text(TAB_OWNED, tr("ui.grimoire.tab_count") % [tr("ui.grimoire.tab.owned"), owned])
+	_tabs.set_chip_text(TAB_ALL, tr("ui.grimoire.tab_count") % [tr("ui.team.filter_all"), _cells.size()])
+	var shares := PackedStringArray()
+	for region: String in _info.regions():
+		shares.append(tr("ui.grimoire.completion") % [
+				tr("region.%s.name" % region), _info.region_completion(state, region)])
+	for element in _elements:
+		shares.append(tr("ui.grimoire.completion") % [
+				tr("element.%s.name" % element), _info.element_completion(state, element)])
+	_regions.text = " · ".join(shares)
+	set_sort(_sort)
 	_apply_filters()
 	close_sheet()
 
@@ -210,7 +240,7 @@ func filter_by(element: String, tab: String) -> void:
 
 
 func get_shown_ids() -> Array:
-	return _cells.keys().filter(func(id: String) -> bool: return _cells[id].visible)
+	return get_cell_ids().filter(func(id: String) -> bool: return _cells[id].visible)
 
 
 func get_regions_button() -> Button:
@@ -282,7 +312,7 @@ func get_cell(monster_id: String) -> Button:
 
 ## Monster ids in grid order.
 func get_cell_ids() -> Array:
-	return _cells.keys()
+	return _grid.get_children().map(func(cell: MonsterCard) -> String: return cell.monster_id)
 
 
 func get_count_text() -> String:
@@ -314,18 +344,40 @@ func get_empty_state() -> EmptyState:
 	return _empty
 
 
-## By element, then from common to legendary.
-func _sorted_ids() -> Array:
-	var ids := Array(_catalog.ids())
-	ids.sort_custom(func(a: String, b: String) -> bool:
-		return _sort_key(a) < _sort_key(b))
-	return ids
+## Reorders the grid: "rarity" (rarest first, then element), "level" (highest first) or "name"; the
+## monsters never met always come last.
+func set_sort(order: String) -> void:
+	_sort = order
+	_sort_button.text = tr("ui.grimoire.sort") % tr("ui.grimoire.sort.%s" % order)
+	var keys := {}
+	for id: String in _cells:
+		keys[id] = _sort_key(id)
+	var ids := _cells.keys()
+	ids.sort_custom(func(a: String, b: String) -> bool: return keys[a] < keys[b])
+	for i in ids.size():
+		_grid.move_child(_cells[ids[i]], i)
+
+
+func get_sort() -> String:
+	return _sort
+
+
+func get_sort_button() -> Button:
+	return _sort_button
 
 
 func _sort_key(id: String) -> Array:
 	var definition := _catalog.get_def(id)
-	return [MonsterDef.ELEMENTS.find(definition.element),
-			MonsterDef.RARITIES.find(definition.rarity), id]
+	var rarity := -MonsterDef.RARITIES.find(definition.rarity)
+	var element := MonsterDef.ELEMENTS.find(definition.element)
+	var unknown := int(Grimoire.status(_state, id) == Grimoire.UNKNOWN)
+	match _sort:
+		"level":
+			var level: int = _state.get_monster(id)["level"] if _state.owns(id) else 0
+			return [unknown, -level, rarity, element, id]
+		"name":
+			return [unknown, "" if unknown else tr("monster.%s.name" % id), id]
+	return [unknown, rarity, element, id]
 
 
 ## True when the card of `monster_id` shows the golden outline of a max awakening.
@@ -346,6 +398,10 @@ func _name_width(text: String) -> float:
 func _make_cell(id: String) -> Button:
 	var cell := MonsterCard.new()
 	cell.custom_minimum_size = CELL_SIZE
+	cell.monster_id = id
+	cell.get_portrait().custom_minimum_size = PORTRAIT
+	# The element is the colour of the whole card.
+	cell.get_backdrop().top_only = false
 	var label := cell.add_line(tr("monster.%s.name" % id))
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	# Lines wrap a few px inside the frame; only a word longer than that gets the full width.
