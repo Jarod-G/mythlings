@@ -198,6 +198,7 @@ race.mist_marsh.name,Marais de Brume
 race.stone_pass.name,Col de Pierre
 race.storm_ridge.name,Crête des Orages
 race.tide_shore.name,Rivage des Marées
+notes.atelier_layout,Atelier · nouvelle mise en page : filtre par emplacement et un seul bouton qui nomme l’objet.
 notes.big_fighters,Combats · les monstres sont dessinés deux fois plus grands.
 notes.challenge_screen,"Défi du Conteur · un casse-tête de combat chaque jour, avec une équipe imposée."
 notes.conteur_polish,"Onglet Conteur : plus grand, sur son îlot de livres, avec une aura quand tout son équipement dépasse Commun. Objets en tuiles, bonus en pastilles."
@@ -672,6 +673,7 @@ ui.account.sign_in_info,Retrouvez votre partie avec votre adresse et votre mot d
 ui.account.sign_out,Se déconnecter
 ui.account.title,Compte et sauvegarde
 ui.account.unlinked,Votre progression n'est sauvegardée que sur ce téléphone.
+ui.atelier.all,Tous
 ui.atelier.cancel,Annuler
 ui.atelier.collection_count,Collection : %d / %d. La récompense tombe au premier exemplaire.
 ui.atelier.confirm,Valider
@@ -680,6 +682,10 @@ ui.atelier.confirm.forge,Forger ?
 ui.atelier.confirm.fuse,Fusionner ?
 ui.atelier.confirm.recycle,Recycler ?
 ui.atelier.craft,Fabriquer
+ui.atelier.do.craft,Fabriquer %s
+ui.atelier.do.forge,Forger %s
+ui.atelier.do.fuse,Fusionner %s
+ui.atelier.do.recycle,Recycler %s
 ui.atelier.done.craft,Objet fabriqué !
 ui.atelier.done.forge,Objet forgé !
 ui.atelier.done.fuse,Fusion réussie !
@@ -698,6 +704,11 @@ ui.atelier.missing,Pas assez de : %s
 ui.atelier.need_copies,Il manque des exemplaires libres : %d
 ui.atelier.power,Puissance de l'équipe : %s
 ui.atelier.recycle,Recycler
+ui.atelier.slot.boots,Bottes
+ui.atelier.slot.cape,Capes
+ui.atelier.slot.grimoire,Grimoires
+ui.atelier.slot.hat,Chapeaux
+ui.atelier.slot.robe,Robes
 ui.atelier.source.cloth,Aller en campagne
 ui.atelier.source.gold,Aller en campagne
 ui.atelier.source.mist_thread,Aller aux modes
@@ -706,6 +717,11 @@ ui.atelier.tab.craft,Fabriquer
 ui.atelier.tab.forge,Forger
 ui.atelier.tab.fuse,Fusionner
 ui.atelier.tab.recycle,Recycler
+ui.atelier.the.boots,les %s
+ui.atelier.the.cape,la %s
+ui.atelier.the.grimoire,le %s
+ui.atelier.the.hat,le %s
+ui.atelier.the.robe,la %s
 ui.atelier.worn,Porté : retirez-le d'abord.
 ui.atelier.title,Atelier
 ui.auto.count,Combat %d
