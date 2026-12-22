@@ -27,6 +27,7 @@ func _init(icon_id: String, text: String, action: String) -> void:
 	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(_label)
 	_button.text = action
+	_button.visible = action != ""
 	_button.custom_minimum_size = BUTTON_SIZE
 	_button.size_flags_horizontal = SIZE_SHRINK_CENTER
 	_button.pressed.connect(func() -> void: action_requested.emit())

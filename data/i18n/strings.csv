@@ -254,6 +254,7 @@ notes.big_fighters,Combats · les monstres sont dessinés deux fois plus grands.
 notes.book_tiles,Livre du Conteur · des chapitres en tuiles et des pages illustrées.
 notes.card_spacing,"Profil et Quêtes du jour mieux alignés : titre, bouton « Récupérer » et dernière quête."
 notes.challenge_screen,"Défi du Conteur · un casse-tête de combat chaque jour, avec une équipe imposée."
+notes.arena_screen,L'Arène ouvre dans les événements du mois : préparez votre défense et affrontez celles des autres Conteurs. Ouverture très bientôt.
 notes.conteur_island,"Votre Conteur a une nouvelle île : un arbre à lanterne sous la pleine lune, et ses objets rangés juste en dessous."
 notes.conteur_polish,"Onglet Conteur : plus grand, sur son îlot de livres, avec une aura quand tout son équipement dépasse Commun. Objets en tuiles, bonus en pastilles."
 notes.defeat_tips,"Défaite · comparez votre puissance et suivez jusqu'à trois conseils pour gagner."
@@ -333,6 +334,8 @@ glossary.talents.text,"Un choix parmi trois à chaque palier, payé en essences.
 glossary.talents.title,Talents
 glossary.gold.text,Sert à monter de niveau et à forger des reliques.
 glossary.gold.title,Or
+glossary.arena.text,"5 combats par jour contre d'autres défenses. Le grade du mois rapporte des Éclats."
+glossary.arena.title,Arène
 glossary.cloth.text,"Gagnée en campagne, en expédition et par les quêtes. Pour l'équipement du Conteur."
 glossary.cloth.title,Étoffe
 glossary.essences.text,Une par élément. Elles servent à l'éveil et aux talents.
@@ -960,6 +963,55 @@ ui.events.reset_daily,Réinitialisation dans %d h %02d
 ui.events.reset_monthly,%d jours
 ui.events.reset_monthly_one,%d jour
 ui.events.reset_weekly,Lundi · %d j %d h
+ui.events.arena,Affrontez les équipes des autres Conteurs.
+ui.events.arena_standing,Cote %d · Combats : %d / %d
+ui.events.arena_closed,Pas encore ouverte
+ui.events.arena_offline,Hors connexion
+ui.arena.title,Arène
+ui.arena.tab_fight,Combat
+ui.arena.tab_ranking,Classement
+ui.arena.loading,Un instant…
+ui.arena.closed,L'Arène n'est pas encore ouverte. Revenez bientôt.
+ui.arena.offline,Vous n'êtes pas connecté. L'Arène a besoin du réseau.
+ui.arena.outdated,Mettez le jeu à jour pour entrer dans l'Arène.
+ui.arena.error,L'Arène ne répond pas. Réessayez dans un moment.
+ui.arena.retry,Réessayer
+ui.arena.grade_line,Grade %s
+ui.arena.grade.bronze,Bronze
+ui.arena.grade.silver,Argent
+ui.arena.grade.gold,Or
+ui.arena.grade.platinum,Platine
+ui.arena.grade.diamond,Diamant
+ui.arena.grade.mythic,Mythique
+ui.arena.rating,Cote %d
+ui.arena.rank,%de ce mois
+ui.arena.rank_first,1er ce mois
+ui.arena.record,Victoires : %d · Défaites : %d
+ui.arena.fights_left,Vos combats du jour : %d / %d
+ui.arena.defense,Votre défense
+ui.arena.defense_proposed,Défense proposée : votre équipe
+ui.arena.confirm_defense,Valider ma défense
+ui.arena.edit_defense,Modifier ma défense
+ui.arena.fight,Combattre
+ui.arena.no_fight_left,Revenez demain
+ui.arena.team_title,Votre équipe d'Arène
+ui.arena.challenge,Affronter
+ui.arena.power,Puissance %s
+ui.arena.preview,Victoire : +%d · Défaite : -%d
+ui.arena.refresh,Changer d'adversaires
+ui.arena.refresh_used,Revenez demain pour changer
+ui.arena.no_opponent,Aucun adversaire pour le moment. Revenez bientôt.
+ui.arena.ranking_empty,Le classement du mois est encore vide.
+ui.arena.unnamed,Conteur anonyme
+ui.arena.team_needed,Il vous faut 5 créatures pour combattre.
+ui.arena.start_failed,Le combat n'a pas pu commencer. Réessayez.
+ui.arena.another,Autre adversaire
+ui.arena.result_rating,Cote %d (%s)
+ui.arena.pending,Résultat envoyé dès le retour du réseau.
+ui.arena.late_reward,Résultat reçu : +%d Éclats de Brume.
+ui.arena.season_ended,Saison terminée (%s) : grade %s
+ui.arena.season_reward,Vous gagnez %d Éclats de Brume.
+ui.arena.season_title,Vous obtenez le titre « Champion de l'Arène ».
 ui.events.soon,Bientôt
 ui.events.tab_daily,Jour
 ui.events.tab_monthly,Mois
@@ -1447,6 +1499,7 @@ ui.title.worn,Porté
 ui.veille.enter,Mode veille
 ui.veille.time,Depuis %s
 ui.veille.wake,Touchez pour réveiller
+ui.title.cond.arena_rank,Finir une saison dans les %d premiers de l'Arène
 ui.title.cond.days_played,Jouer %d jours
 ui.title.cond.levels_cleared,Réussir %d niveaux de la campagne
 ui.title.cond.captured,Capturer %d monstres
@@ -1766,6 +1819,7 @@ title.keeper_amber_dunes.name,Gardien des Dunes
 title.keeper_deep_archipelago.name,Gardien de l'Archipel
 title.keeper_forest_lanterns.name,Gardien des Lanternes
 title.keeper_granite_forges.name,Gardien des Forges
+title.arena_champion.name,Champion de l'Arène
 title.storyteller.name,Conteur confirmé
 title.well_walker.name,Marcheur du Puits
 title.well_master.name,Maître du Puits

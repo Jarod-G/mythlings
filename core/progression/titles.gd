@@ -8,7 +8,8 @@ const DAY_SECONDS := 86400
 const RARITIES: Array[String] = ["common", "rare", "epic", "legendary"]
 ## The goal kinds: what `value` counts.
 const KINDS: Array[String] = ["days_played", "levels_cleared", "captured", "rank", "well_floor",
-		"max_awakening", "uniques", "titan_top100", "region_complete"]
+		"max_awakening", "uniques", "titan_top100", "region_complete",
+		"arena_rank"]
 ## A `region_complete` title is named after its region: `keeper_<region>`.
 const REGION_PREFIX := "keeper_"
 

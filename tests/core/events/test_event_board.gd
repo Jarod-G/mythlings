@@ -94,7 +94,7 @@ func test_states_tell_what_waits_in_each_tab() -> void:
 	assert_eq([by_id["echo"]["attempts_left"], by_id["echo"]["attempts_max"]], [3, 3])
 	assert_eq([by_id["well"]["status"], by_id["well"]["alert"]], ["playable", false])
 	assert_eq([by_id["well"]["progress"], by_id["well"]["total"] > 0], [0, true])
-	assert_eq(by_id["arena"]["status"], "soon")
+	assert_eq(by_id["arena"]["status"], "playable")
 	assert_eq([EventBoard.alerts(states, "daily"), EventBoard.alerts(states, "weekly"),
 			EventBoard.alerts(states, "monthly")], [4, 3, 0])
 

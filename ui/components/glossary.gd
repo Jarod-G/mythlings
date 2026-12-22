@@ -44,6 +44,7 @@ const TERMS: Array[String] = [
 	"thread_of_fate",
 	"hidden_links",
 	"rarity",
+	"arena",
 ]
 
 

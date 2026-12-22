@@ -51,6 +51,7 @@ const WELL_TARGET := "well"
 const CHALLENGE_TARGET := "challenge"
 const RACE_TAB := "race"
 const LOST_TARGET := "lost_echoes"
+const ARENA_TARGET := "arena"
 const LEADERBOARD_SCENE := preload("res://scenes/leaderboard/leaderboard_screen.tscn")
 const NAME_SCENE := preload("res://scenes/profile/name_popup.tscn")
 const PROFILE_SCENE := preload("res://scenes/profile/profile_screen.tscn")
@@ -172,6 +173,12 @@ var _fishing: FishingScreen
 var _challenge: ChallengeScreen
 var _race: RaceScreen
 var _lost: LostEchoesScreen
+## The Arena (C5); a test may give its own before the first opening.
+var arena_session: ArenaSession
+var _arena_screen: ArenaScreen
+var _arena_offer := {}
+## A fight is being started on the server: the placement is not confirmed twice.
+var _arena_busy := false
 var _lost_won := false
 var _boss: BossScreen
 var _events: EventsScreen
@@ -462,7 +469,7 @@ func show_tab(tab: String) -> void:
 	_page = tab
 	var nav_tab := "events" if tab in [WELL_TARGET, "mine", "garden", "fishing", CHALLENGE_TARGET,
 			BossScreen.ECHO, BossScreen.TITAN,
-			RACE_TAB, LOST_TARGET] else tab
+			RACE_TAB, LOST_TARGET, ARENA_TARGET] else tab
 	if tab in ["catch_up", "unique_relics"]:
 		nav_tab = "shop"
 	_close_fight()
@@ -530,6 +537,10 @@ func show_tab(tab: String) -> void:
 		_open_lost_echoes()
 	elif _lost:
 		_lost.hide()
+	if tab == ARENA_TARGET:
+		_open_arena()
+	elif _arena_screen:
+		_arena_screen.hide()
 	if tab == "storyteller":
 		_open_storyteller()
 	elif _storyteller:
@@ -547,6 +558,7 @@ func show_tab(tab: String) -> void:
 	if changed and not Motion.is_reduced():
 		_fade_in({"home": _home, "storyteller": _storyteller, "grimoire": _grimoire, "well": _well, "mine": _mine, "garden": _garden, "fishing": _fishing,
 				CHALLENGE_TARGET: _challenge, RACE_TAB: _race, LOST_TARGET: _lost,
+				ARENA_TARGET: _arena_screen,
 				"events": _events, "shop": _market, "catch_up": _catch_up, "unique_relics": _unique_shop, "echo": _boss,
 				"titan": _boss}[tab])
 	if tab == "home":
@@ -894,6 +906,8 @@ func go_back() -> void:
 			or (_challenge and _challenge.visible) or (_race and _race.visible) \
 			or (_lost and _lost.visible):
 		show_tab("events")
+	elif _arena_screen and _arena_screen.visible:
+		_arena_screen.get_back_button().pressed.emit()
 	elif (_dailies and _dailies.visible) or (_storyteller and _storyteller.visible) \
 			or (_grimoire and _grimoire.visible) or (_events and _events.visible) \
 			or (_market and _market.visible):
@@ -1228,7 +1242,8 @@ func _guided_screen() -> String:
 		return "team"
 	if _placement and _placement.visible:
 		# The guide follows the campaign: other modes explain themselves on their tab.
-		return "" if _target in ["", WELL_TARGET, LOST_TARGET] or _is_boss_target() else "placement"
+		return "" if _target in ["", WELL_TARGET, LOST_TARGET, ARENA_TARGET] \
+				or _is_boss_target() else "placement"
 	if _campaign_screen and _campaign_screen.visible:
 		return "level"
 	if _home.visible:
@@ -1799,7 +1814,8 @@ func _help_chapter() -> String:
 		return "well"
 	if (_mine and _mine.visible) or (_garden and _garden.visible) \
 			or (_fishing and _fishing.visible) or (_challenge and _challenge.visible) \
-			or (_race and _race.visible) or (_lost and _lost.visible):
+			or (_race and _race.visible) or (_lost and _lost.visible) \
+			or (_arena_screen and _arena_screen.visible):
 		return "events"
 	if _boss and _boss.visible:
 		return _boss.get_boss_shown()
@@ -1992,6 +2008,97 @@ func _open_challenge() -> void:
 		_audio.attach_buttons(_challenge)
 	_challenge.show()
 	_challenge.show_state(player)
+
+
+func get_arena() -> ArenaScreen:
+	return _arena_screen
+
+
+## The Arena of the configured server; without one, every call says there is no network.
+func _arena_session() -> ArenaSession:
+	if arena_session == null:
+		var config := SupabaseConfig.load_from() if account else {}
+		var send := _send() if account else func(_method: int, _url: String,
+				_headers: PackedStringArray, _body: String) -> Dictionary:
+			return {"status": 0, "body": ""}
+		var who := account if account \
+				else PlayerAccount.new("", "", send, "user://net/offline_session.json")
+		var api := ArenaApi.new(config.get("url", ""), config.get("anon_key", ""), who, send,
+				_game_version(), ArenaApi.DEFAULT_PATH if account else "",
+				server.now if server else clock)
+		arena_session = ArenaSession.new(Arena.load_from(DataLoader.new()), api,
+				ArenaSession.DEFAULT_PATH if account else "", server.now if server else clock)
+	return arena_session
+
+
+func _open_arena() -> void:
+	if _arena_screen == null:
+		_arena_screen = ArenaScreen.new()
+		_arena_screen.setup(_arena_session(), DataLoader.new())
+		add_child(_arena_screen)
+		move_child(_arena_screen, _soon.get_index())
+		_arena_screen.offset_bottom = _soon.offset_bottom
+		_arena_screen.clock = clock
+		_arena_screen.back_requested.connect(show_tab.bind("events"))
+		_arena_screen.fight_requested.connect(show_arena_placement)
+		_arena_screen.defense_requested.connect(show_arena_defense)
+		_audio.attach_buttons(_arena_screen)
+	_arena_screen.show()
+	_arena_screen.show_state(player)
+
+
+## Placement of the saved team against the offered defense.
+func show_arena_placement(offer: Dictionary) -> void:
+	_saving_team = false
+	_target = ARENA_TARGET
+	_arena_offer = offer
+	var roster: Array[Dictionary] = []
+	roster.assign(player.get_team())
+	_open_placement(roster, false)
+
+
+## Placement in save mode for the Arena defense.
+func show_arena_defense() -> void:
+	_saving_team = true
+	_team_origin = ARENA_TARGET
+	_target = ARENA_TARGET
+	var roster: Array[Dictionary] = []
+	var saved := player.get_arena_defense()
+	roster.assign(saved if saved.size() == Arena.TEAM_SIZE else player.get_team())
+	_open_placement(roster, false)
+
+
+## Starts the fight on the server, fights it and shows it; nothing is counted when it cannot start.
+func _fight_arena(team: Array[Dictionary]) -> void:
+	if _arena_busy:
+		return
+	_arena_busy = true
+	_placement.set_notice(tr("ui.arena.loading"))
+	var before := PlayerState.from_dict(player.to_dict())
+	var result := await _arena_session().fight(player, team, _arena_offer)
+	_arena_busy = false
+	# The player may have left while the server answered.
+	if _target != ARENA_TARGET or not _placement.visible:
+		return
+	_placement.set_notice("")
+	if not result["ok"]:
+		match result["error"]:
+			"team":
+				_placement.set_notice(tr("ui.arena.team_needed"))
+			"offline":
+				_placement.set_notice(tr("ui.arena.offline"))
+			"limit_reached", "fight_expired", "unknown_fight", "no_fight":
+				show_tab(ARENA_TARGET)
+			_:
+				_placement.set_notice(tr("ui.arena.start_failed"))
+		return
+	var fought: Dictionary = result["fight"]
+	_show_fight(fought["input"])
+	_show_rewards(before, {"won": fought["won"]})
+	var screen := _fight.get_result_screen()
+	screen.offer_boss(tr("ui.arena.another"))
+	screen.set_goal(tr("ui.arena.pending") if result["pending"] else tr("ui.arena.result_rating")
+			% [result["rating"], "%+d" % result["delta"]])
 
 
 func get_lost_echoes() -> LostEchoesScreen:
@@ -2251,6 +2358,21 @@ func _open_events() -> void:
 		_audio.attach_buttons(_events)
 	_events.show_state(player)
 	_events.show()
+	_tell_arena()
+
+
+## The Arena card, once the server has answered.
+func _tell_arena() -> void:
+	var session := _arena_session()
+	var answer := await session.sync(player)
+	if answer["ok"]:
+		var rating := int(answer["me"].get("rating", session.rules().start_rating()))
+		_events.arena_line = tr("ui.events.arena_standing") % [rating,
+				int(answer["me"].get("fights_left", 0)), session.rules().fights_per_day()]
+	else:
+		_events.arena_line = tr("ui.events.arena_offline" if answer["error"] == "offline"
+				else "ui.events.arena_closed")
+	_events.show_state(player)
 
 
 ## The campaign map on the level of the weekly hunt, its panel open.
@@ -2326,7 +2448,7 @@ func _set_placement_place() -> void:
 	if _is_boss_target():
 		var week := Echo.load_from(DataLoader.new()).of_day(GameDay.of(clock.call())) if _target == BossScreen.ECHO else {}
 		_placement.set_place(_target, week.get("element", ""))
-	elif _target in [WELL_TARGET, CHALLENGE_TARGET, LOST_TARGET]:
+	elif _target in [WELL_TARGET, CHALLENGE_TARGET, LOST_TARGET, ARENA_TARGET]:
 		_placement.set_place(WELL_TARGET)
 	elif not _campaign.level(_target).is_empty():
 		_placement.set_place(_campaign.level(_target)["region"])
@@ -2370,6 +2492,9 @@ func _open_placement(roster: Array[Dictionary], keep: bool,
 			if _is_boss_target() and not _saving_team else "")
 	if _target == CHALLENGE_TARGET:
 		_placement.set_team_title(tr("ui.challenge.locked"))
+	if _target == ARENA_TARGET:
+		_placement.set_team_title(tr("ui.arena.defense" if _saving_team
+				else "ui.arena.team_title"))
 	_audio.attach_buttons(_placement)
 	_hide_tabs()
 	if _boss:
@@ -2386,6 +2511,15 @@ func _on_saved_team_changed(slot: int, team_name: String, units: Array) -> void:
 
 
 func _on_team_confirmed(team: Array[Dictionary]) -> void:
+	if _saving_team and _target == ARENA_TARGET:
+		_save_together(func() -> void: player.set_arena_defense(team, clock.call()))
+		_saving_team = false
+		# The screen sends it as it opens.
+		show_tab(ARENA_TARGET)
+		return
+	if _target == ARENA_TARGET:
+		_fight_arena(team)
+		return
 	if _saving_team:
 		_save_together(func() -> void: player.set_team(team, clock.call()))
 		_saving_team = false
@@ -2480,7 +2614,7 @@ func _show_fight(input: Dictionary) -> void:
 ## element of its boss.
 func _set_fight_place(input: Dictionary, elements: Dictionary) -> void:
 	_audio.play_music(_fight_track())
-	if _target in ["", CHALLENGE_TARGET, LOST_TARGET]:
+	if _target in ["", CHALLENGE_TARGET, LOST_TARGET, ARENA_TARGET]:
 		return
 	if _is_boss_target():
 		_fight.set_place(_target, elements.get(input["teams"]["enemy"][0]["monster_id"], ""))
@@ -2597,7 +2731,7 @@ func _leave_result() -> void:
 	if _is_boss_target():
 		show_tab("events")
 		return
-	if _target in [CHALLENGE_TARGET, LOST_TARGET]:
+	if _target in [CHALLENGE_TARGET, LOST_TARGET, ARENA_TARGET]:
 		show_tab(_target)
 		return
 	if _target == WELL_TARGET and _floor_cleared:
@@ -2623,6 +2757,10 @@ func _play_next() -> void:
 	if _target == LOST_TARGET:
 		show_lost_echoes_placement(true)
 		return
+	if _target == ARENA_TARGET:
+		show_tab(ARENA_TARGET)
+		await _arena_screen.show_opponents()
+		return
 	var next := _campaign.next_level(_target, player)
 	if next != "":
 		show_level_placement(next)
@@ -2630,7 +2768,10 @@ func _play_next() -> void:
 
 ## From a fight back to its placement.
 func _edit_team() -> void:
-	if _target == "":
+	if _target == ARENA_TARGET:
+		# The fight is counted: there is no other placement of it.
+		show_tab(ARENA_TARGET)
+	elif _target == "":
 		show_placement()
 	elif _target == CHALLENGE_TARGET:
 		show_challenge_placement(true)
@@ -2658,7 +2799,7 @@ func _leave_placement() -> void:
 		show_tab(_team_origin)
 	elif _target == WELL_TARGET:
 		show_tab("well")
-	elif _is_boss_target() or _target in [CHALLENGE_TARGET, LOST_TARGET]:
+	elif _is_boss_target() or _target in [CHALLENGE_TARGET, LOST_TARGET, ARENA_TARGET]:
 		show_tab(_target)
 	elif _target != "":
 		_leave_level_placement()
@@ -2705,6 +2846,8 @@ func _hide_tabs() -> void:
 		_race.hide()
 	if _lost:
 		_lost.hide()
+	if _arena_screen:
+		_arena_screen.hide()
 	if _dailies:
 		_dailies.hide()
 	_home.hide()

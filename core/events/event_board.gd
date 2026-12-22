@@ -162,6 +162,9 @@ func _fill(entry: Dictionary, state: PlayerState, day: String, now: int) -> void
 				entry["status"] = "done"
 			else:
 				entry["status"] = "waiting" if place["level_id"] == "" else "playable"
+		"arena":
+			# The fights left are the server's: the card asks for them (#558).
+			entry["status"] = "playable"
 		"challenge":
 			if _challenge == null:
 				return

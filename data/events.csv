@@ -6,7 +6,7 @@ titan,titan,titan,weekly,weekly,1,mode_titan
 balanced_titan,,balanced,,weekly,2,mode_titan
 limited,,,,monthly,2,lock
 seasonal_well,,seasonal_well,,monthly,3,mode_well
-arena,,,,monthly,1,menu_ranking
+arena,arena,,,monthly,1,menu_ranking
 mine,mine,,weekly,weekly,3,mode_mine
 garden,garden,,,daily,4,mode_garden
 fishing,fishing,,,daily,5,mode_fishing
