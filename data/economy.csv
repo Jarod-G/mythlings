@@ -17,3 +17,7 @@ expedition_hours_per_cloth,2,Hours of expedition for one Cloth.
 mist_thread_well_floor,1,Mist Thread for a Well floor cleared.
 mist_thread_well_guardian,5,Extra Mist Thread for a Guardian floor.
 mist_thread_echo_attempt,2,Mist Thread for each Echo attempt.
+rare_hunt_multiplier,5,Rare colours chance of the monster of the week (#793): times its usual chance.
+quest_chest_scales,20,"Scales in the chest of the day, once all its quests are claimed (#779)."
+quest_chest_awakening_shards,2,Awakening shards in the chest of the day (#779).
+quest_chest_cloth,2,Cloth in the chest of the day (#779).

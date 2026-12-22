@@ -8,6 +8,7 @@ var _plugin: ReminderPlugin
 var _master := CheckButton.new()
 var _kinds := VBoxContainer.new()
 var _refused := Label.new()
+var _card := SettingsCard.new()
 
 
 func _init(store: ReminderStore, plugin: ReminderPlugin) -> void:
@@ -17,11 +18,15 @@ func _init(store: ReminderStore, plugin: ReminderPlugin) -> void:
 
 
 func _ready() -> void:
-	add_child(SectionHeader.new(tr("ui.reminder.section")))
-	_add_switch(self, _master, "ui.reminder.on",
+	add_child(SettingsCard.title(tr("ui.reminder.section")))
+	add_child(_card)
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override("separation", SettingsCard.GAP)
+	_card.add_row(rows)
+	_add_switch(rows, _master, "ui.reminder.on",
 			_store.is_on() and _plugin.has_permission(), _on_master)
-	add_child(_kinds)
-	_kinds.add_theme_constant_override("separation", 8)
+	rows.add_child(_kinds)
+	_kinds.add_theme_constant_override("separation", SettingsCard.GAP)
 	for kind in Reminders.KINDS:
 		_add_switch(_kinds, CheckButton.new(), "ui.reminder.%s.switch" % kind,
 				_store.is_kind_on(kind),
@@ -54,9 +59,8 @@ func is_refusal_shown() -> bool:
 func _add_switch(parent: Control, button: CheckButton, key: String, on: bool,
 		toggled_to: Callable) -> void:
 	button.text = tr(key)
-	button.custom_minimum_size = Vector2(0, 48)
 	button.button_pressed = on
-	AudioToggles.neutral(button)
+	SettingsCard.dress_switch(button)
 	button.toggled.connect(toggled_to)
 	parent.add_child(button)
 

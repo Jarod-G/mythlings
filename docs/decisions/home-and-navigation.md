@@ -9,3 +9,4 @@
 | The sound, music and vibration switches sit behind a "Réglages" button on Home. | #36 |
 | Unlock thresholds are in `mode_unlocks.csv` (`UnlockRules`); an unlisted mode stays locked. Completed chapters are not stored on their own: `Campaign.chapters_done` derives them from the level stars of C3 v2. | #122; #27 |
 | Patch notes are `Name · sentence.`, 120 characters at most; the letter shows the name in bold, text 15 px, bullets, a count per section; all older notes were rewritten that way. | #677 |
+| Settings (#775): group "Affichage" becomes "Jeu"; reminders keep their own card; news, prologue, credits and version sit at the bottom; sign out keeps no confirmation (nothing is lost). | #775 |

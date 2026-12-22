@@ -53,6 +53,11 @@ const TILES := {
 
 var _identity := IdentityCard.new()
 var _body: VBoxContainer
+## The Arena: this season's grade and the last one, hidden with neither.
+var _arena_box := VBoxContainer.new()
+var _arena_emblem := GradeEmblem.new("", 32.0)
+var _arena_now := Label.new()
+var _arena_past := Label.new()
 var _avatar_button := Button.new()
 var _pencil := Button.new()
 var _picker := VBoxContainer.new()
@@ -119,6 +124,7 @@ func _ready() -> void:
 	_body = body
 	_build_card(body)
 	_build_tiles(body)
+	_build_arena(body)
 	_build_team(body)
 	_account_box.add_theme_constant_override("separation", 6)
 	_account_box.hide()
@@ -309,6 +315,50 @@ func _build_team(body: VBoxContainer) -> void:
 		hide()
 		team_requested.emit())
 	box.add_child(_make_team)
+
+
+func _build_arena(body: VBoxContainer) -> void:
+	_arena_box.add_theme_constant_override("separation", 4)
+	_arena_box.hide()
+	body.add_child(_arena_box)
+	_arena_box.add_child(SectionHeader.new("ui.arena.title"))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	_arena_box.add_child(row)
+	row.add_child(_arena_emblem)
+	var words := VBoxContainer.new()
+	words.add_theme_constant_override("separation", 0)
+	row.add_child(words)
+	words.add_child(_arena_now)
+	_arena_past.theme_type_variation = &"SmallLabel"
+	words.add_child(_arena_past)
+
+
+## `standing` is `ArenaSession.standing` ({} when unknown); `seasons` the paid ones (C3 v18).
+func show_arena(standing: Dictionary, seasons: Dictionary) -> void:
+	var months := seasons.keys()
+	months.sort()
+	_arena_box.visible = not standing.is_empty() or not months.is_empty()
+	_arena_now.visible = not standing.is_empty()
+	_arena_past.visible = not months.is_empty()
+	if not standing.is_empty():
+		_arena_now.text = tr("ui.arena.profile_line") % [
+				tr("ui.arena.grade.%s" % standing["grade"]), standing["rating"]]
+		_arena_emblem.show_grade(standing["grade"])
+	if not months.is_empty():
+		var last: String = months[-1]
+		_arena_past.text = tr("ui.arena.past_grade") % [tr("ui.letter.month.%s" % last.right(2)),
+				tr("ui.arena.grade.%s" % seasons[last])]
+		if standing.is_empty():
+			_arena_emblem.show_grade(seasons[last])
+
+
+func get_arena_texts() -> PackedStringArray:
+	var texts := PackedStringArray()
+	for label: Label in [_arena_now, _arena_past]:
+		if _arena_box.visible and label.visible:
+			texts.append(label.text)
+	return texts
 
 
 ## The worn title as a chip framed in its colour; a tap opens the title sheet.

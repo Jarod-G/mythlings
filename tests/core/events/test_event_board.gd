@@ -23,7 +23,7 @@ func _entry(id: String, rank := 10, chapters := 1) -> Dictionary:
 
 func test_the_data_lists_the_events_by_tab_and_order() -> void:
 	assert_eq(_loader.errors, PackedStringArray())
-	var expected := {"daily": ["echo", "challenge", "well", "garden", "fishing", "race"], "weekly": ["titan", "balanced_titan", "mine", "lost_echoes"],
+	var expected := {"daily": ["echo", "challenge", "well", "garden", "fishing", "race"], "weekly": ["rare_hunt", "titan", "balanced_titan", "mine", "lost_echoes"],
 			"monthly": ["arena", "limited", "seasonal_well"]}
 	for period: String in expected:
 		var ids: Array = _board.entries(1, 0, NOW).filter(func(e: Dictionary) -> bool:
@@ -94,7 +94,7 @@ func test_states_tell_what_waits_in_each_tab() -> void:
 	assert_eq([by_id["echo"]["attempts_left"], by_id["echo"]["attempts_max"]], [3, 3])
 	assert_eq([by_id["well"]["status"], by_id["well"]["alert"]], ["playable", false])
 	assert_eq([by_id["well"]["progress"], by_id["well"]["total"] > 0], [0, true])
-	assert_eq(by_id["arena"]["status"], "soon")
+	assert_eq(by_id["arena"]["status"], "playable")
 	assert_eq([EventBoard.alerts(states, "daily"), EventBoard.alerts(states, "weekly"),
 			EventBoard.alerts(states, "monthly")], [4, 3, 0])
 

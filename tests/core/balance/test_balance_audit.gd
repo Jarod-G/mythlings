@@ -45,3 +45,12 @@ func test_tuning_finds_an_enemy_level_for_each_level_tried() -> void:
 	for level_id: String in easy:
 		assert_between(easy[level_id], 1, PlayerState.LEVEL_MAX, level_id)
 		assert_gte(hard[level_id], easy[level_id], level_id)
+
+
+## #737: every placement of five monsters on the six cells, and the share that wins.
+func test_the_placement_test_tries_every_cell_and_gives_a_share() -> void:
+	var placements := BalanceAudit.placements_of(5)
+	assert_eq(placements.size(), 720)
+	var state := PlayerState.new_game(BalanceAudit.START)
+	StarterTeam.load_from(DataLoader.new()).grant(state, BalanceAudit.START)
+	assert_between(_audit.placement_share("dunes_01", state), 0.9, 1.0, "the first level")

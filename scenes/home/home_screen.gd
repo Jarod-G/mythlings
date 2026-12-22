@@ -32,6 +32,9 @@ signal collect_requested
 
 ## The smallest touch target, in px.
 const MIN_TOUCH := 48.0
+const BANNER := "res://assets/sprites/ambiance/tune.png"
+## The room left under the header of the settings for their picture.
+const BANNER_GAP := 122.0
 ## The currencies of the top bar, each with its glossary term.
 const CURRENCIES: Array[String] = ["gold", "scales", "mist_shards"]
 ## Where each top-bar currency is earned: the campaign, the daily quests, the Événements tab.
@@ -74,12 +77,16 @@ var _name_tap := Button.new()
 var _motion_toggle := CheckButton.new()
 var _veille_toggle := CheckButton.new()
 var _skip_tutorial := Button.new()
-var _display_box := VBoxContainer.new()
+var _game_card := SettingsCard.new()
 var _account_header: Control
 var _speed_row := FightSpeedRow.new()
 var _id_row := PlayerIdRow.new()
-var _account_box := VBoxContainer.new()
+var _account_card := SettingsCard.new()
+var _more_card := SettingsCard.new()
+var _save_label := Label.new()
 var _version := Label.new()
+## Where the progress is kept, in one line; set by the owner when there is an account.
+var save_state: Callable = func() -> String: return tr("ui.account.unlinked")
 var _credits_button := Button.new()
 var _account_button := Button.new()
 var _news_button := Button.new()
@@ -567,28 +574,25 @@ func _aim_coins() -> void:
 ## The "reduce motion" switch, under the audio ones.
 func _build_motion_toggle() -> void:
 	_motion_toggle.text = tr("ui.settings.reduce_motion")
-	_motion_toggle.custom_minimum_size = Vector2(0, 48)
 	_motion_toggle.button_pressed = Motion.is_reduced()
-	AudioToggles.neutral(_motion_toggle)
+	SettingsCard.dress_switch(_motion_toggle)
 	_motion_toggle.toggled.connect(func(on: bool) -> void:
 		Motion.set_reduced(on, get_tree())
 		_backdrop.set_reduce_motion(on)
 		if _winter:
 			_winter.set_still(on))
-	_display_box.add_child(_motion_toggle)
+	_game_card.add_row(_speed_row)
 	_veille_toggle.text = tr("ui.settings.veille")
-	_veille_toggle.custom_minimum_size = Vector2(0, 48)
 	_veille_toggle.button_pressed = VeilleScreen.is_automatic()
-	AudioToggles.neutral(_veille_toggle)
+	SettingsCard.dress_switch(_veille_toggle)
 	_veille_toggle.toggled.connect(VeilleScreen.set_automatic)
-	_display_box.add_child(_veille_toggle)
-	_display_box.add_child(_speed_row)
+	_game_card.add_row(_veille_toggle)
+	_game_card.add_row(_motion_toggle)
 	_skip_tutorial.text = tr("ui.settings.skip_tutorial")
 	_skip_tutorial.custom_minimum_size = Vector2(0, 48)
 	_skip_tutorial.pressed.connect(func() -> void: tutorial_skip_requested.emit())
 	_skip_tutorial.hide()
-	_account_box.add_child(_skip_tutorial)
-
+	_more_card.add_row(_skip_tutorial)
 
 
 ## A section of the settings given by `main.gd` (the reminders), above the account one.
@@ -598,43 +602,62 @@ func add_settings_section(section: Control) -> void:
 	body.move_child(section, _account_header.get_index())
 
 
-## The settings sheet: a banner, then Son (switches and volumes), Affichage and Compte, and the
-## version at the bottom. Neutral rows; the switches carry the colour.
+## The settings sheet (#775): the gramophone banner, then the cards Son, Jeu and Compte, and at
+## the bottom the news, the prologue, the credits and the version.
 func _build_settings() -> void:
+	var sheet: ColorRect = %Settings
+	sheet.color = ScreenBanner.BACKGROUND
+	var banner := ScreenBanner.new(BANNER)
+	sheet.add_child(banner)
+	sheet.move_child(banner, 0)
 	var panel: PanelContainer = _close_button.get_parent().get_parent()
 	panel.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, int(ScreenTemplate.MARGIN))
+	panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	var box: Container = _close_button.get_parent()
-	var banner := HeaderBanner.new()
-	banner.set_title(tr("ui.home.settings"))
-	box.add_child(banner)
-	box.move_child(banner, 0)
-	ScreenTemplate.add_header(box, banner, _close_button)
+	box.add_theme_constant_override("separation", 8)
+	var heading := Label.new()
+	heading.theme_type_variation = &"TitleLabel"
+	heading.text = tr("ui.home.settings")
+	ScreenTemplate.add_header(box, heading, _close_button)
+	# The first title sits under the gramophone.
+	var gap := Control.new()
+	gap.custom_minimum_size.y = BANNER_GAP
+	gap.mouse_filter = MOUSE_FILTER_IGNORE
+	box.add_child(gap)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = SIZE_EXPAND_FILL
+	ScrollFade.attach(scroll)
 	box.add_child(scroll)
 	var body := VBoxContainer.new()
 	body.size_flags_horizontal = SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 8)
 	scroll.add_child(body)
-	body.add_child(SectionHeader.new(tr("ui.settings.section_sound")))
+	body.add_child(SettingsCard.title(tr("ui.settings.section_sound")))
 	%AudioToggles.reparent(body, false)
-	body.add_child(SectionHeader.new(tr("ui.settings.section_display")))
-	body.add_child(_display_box)
-	_account_header = SectionHeader.new(tr("ui.settings.section_account"))
+	body.add_child(SettingsCard.title(tr("ui.settings.section_game")))
+	body.add_child(_game_card)
+	_account_header = SettingsCard.title(tr("ui.settings.section_account"))
 	body.add_child(_account_header)
-	body.add_child(_account_box)
-	_account_box.add_child(_id_row)
+	body.add_child(_account_card)
+	body.add_child(_more_card)
+	_save_label.theme_type_variation = &"SmallLabel"
+	_save_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_save_label.custom_minimum_size.y = SettingsCard.ROW_HEIGHT
+	_save_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_account_card.add_row(_save_label)
+	_account_card.add_row(_id_row)
 	_account_button.text = tr("ui.account.title")
 	_account_button.custom_minimum_size = Vector2(0, 48)
 	_account_button.hide()
 	_account_button.pressed.connect(func() -> void:
 		close_settings()
 		account_requested.emit())
-	_account_box.add_child(_account_button)
+	_account_card.add_row(_account_button)
 	_settings.visibility_changed.connect(func() -> void:
 		if _settings.visible:
 			_speed_row.refresh()
+			_save_label.text = save_state.call()
 			_id_row.refresh())
 	for entry: Array in [[_news_button, "ui.home.letter", letter_requested],
 			[_prologue_button, "ui.settings.prologue", prologue_requested]]:
@@ -645,12 +668,12 @@ func _build_settings() -> void:
 		button.pressed.connect(func() -> void:
 			close_settings()
 			wanted.emit())
-		_account_box.add_child(button)
+		_more_card.add_row(button)
 	_credits_button.text = tr("ui.settings.credits")
 	_credits_button.custom_minimum_size = Vector2(0, 48)
 	_credits_button.pressed.connect(func() -> void:
 		InfoTooltip.show_text(_credits_button, tr("ui.settings.credits"), tr("ui.settings.credits_text")))
-	_account_box.add_child(_credits_button)
+	_more_card.add_row(_credits_button)
 	_version.theme_type_variation = &"SmallLabel"
 	_version.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_version.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -674,6 +697,10 @@ func set_build_info(build: Dictionary, date: String) -> void:
 
 func get_version_text() -> String:
 	return _version.text
+
+
+func get_save_text() -> String:
+	return _save_label.text
 
 
 func get_news_button() -> Button:

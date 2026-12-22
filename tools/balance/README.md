@@ -42,6 +42,8 @@ godot --headless -s res://tools/balance/run_audit.gd -- --out=audit.md
 
 60 days of the 5, 20 and 45 minute profiles through the real rules (`core/balance/balance_audit.gd`,
 whose header lists the play assumptions). The tables of [`docs/BALANCE.md`](../../docs/BALANCE.md).
+It also tries every placement of the team on each Guardian level (#737), so it takes about 20
+minutes.
 
 ## Difficulty tuning (E13-4)
 

@@ -51,6 +51,7 @@ const WELL_TARGET := "well"
 const CHALLENGE_TARGET := "challenge"
 const RACE_TAB := "race"
 const LOST_TARGET := "lost_echoes"
+const ARENA_TARGET := "arena"
 const LEADERBOARD_SCENE := preload("res://scenes/leaderboard/leaderboard_screen.tscn")
 const NAME_SCENE := preload("res://scenes/profile/name_popup.tscn")
 const PROFILE_SCENE := preload("res://scenes/profile/profile_screen.tscn")
@@ -103,6 +104,8 @@ var intro_seen: IntroSeen
 var story_seen := StorySeen.new()
 ## What the player read of the "Nouveautés" letter; none (no letter) in a game given a state.
 var notes_read: PatchNotesRead
+## The regions whose Mist was seen lifting; none (no reveal) in a game given a state.
+var reveals: RegionReveals
 ## This build's day, "" when unknown (see `PatchNotesRead.build_date`).
 var build_date := ""
 ## This build's `build_info.json`, {} when it was not made by the CI.
@@ -148,6 +151,7 @@ var _auto_restarting := false
 var _summary: ProfileSummary
 var _titles: Titles
 var _region_rewards: GrimoireRewards
+var _region_chests: RegionChests
 ## The monsters owned at the last visit of the Grimoire (or at launch): a new one gets a dot.
 var _seen_monsters := PackedStringArray()
 var _catalog: MonsterCatalog
@@ -171,6 +175,12 @@ var _fishing: FishingScreen
 var _challenge: ChallengeScreen
 var _race: RaceScreen
 var _lost: LostEchoesScreen
+## The Arena (C5); a test may give its own before the first opening.
+var arena_session: ArenaSession
+var _arena_screen: ArenaScreen
+var _arena_offer := {}
+## A fight is being started on the server: the placement is not confirmed twice.
+var _arena_busy := false
 var _lost_won := false
 var _boss: BossScreen
 var _events: EventsScreen
@@ -210,6 +220,9 @@ var _to_map := false
 ## Built at the first defeat.
 var _defeat_tips: DefeatTips
 var _reward_summary: RewardSummary
+var _chest_popup: GamePopup
+## What a chest left closed gave, not told yet; {} when nothing waits.
+var _chest_given := {}
 var _dailies: DailiesScreen
 ## The Well floor just fought was cleared.
 var _floor_cleared := false
@@ -262,6 +275,8 @@ func _ready() -> void:
 		if notes_read == null:
 			notes_read = PatchNotesRead.new()
 			build_date = PatchNotesRead.build_date()
+		if reveals == null:
+			reveals = RegionReveals.new()
 	if server:
 		clock = server.now
 	if player == null:
@@ -281,6 +296,13 @@ func _ready() -> void:
 	_catalog = MonsterCatalog.load_from(loader)
 	_unlocks = UnlockRules.load_from(loader)
 	_campaign = Campaign.load_from(loader)
+	if reveals:
+		# A player already further sees no reveal for the regions already open (#807).
+		var open := PackedStringArray()
+		for region in _campaign.regions():
+			if _campaign.is_region_open(region, player):
+				open.append(region)
+		reveals.start(open)
 	_reward_summary = RewardSummary.load_from(loader)
 	_dialogues = Dialogues.load_from(loader)
 	_echo = Echo.load_from(loader)
@@ -292,6 +314,7 @@ func _ready() -> void:
 	_summary = ProfileSummary.load_from(loader)
 	_titles = Titles.load_from(loader)
 	_region_rewards = GrimoireRewards.load_from(loader)
+	_region_chests = RegionChests.load_from(loader)
 	_seen_monsters = player.get_monster_ids()
 	_dialogue = DIALOGUE_SCENE.instantiate()
 	add_child(_dialogue)
@@ -339,6 +362,7 @@ func _ready() -> void:
 	_start_gate()
 	# The game is up: a downloaded content pack that was loaded is good (E9-30).
 	PackStore.new().confirm()
+	_offer_chest()
 	_offer_letter()
 
 
@@ -414,7 +438,7 @@ func _input(event: InputEvent) -> void:
 ## True when a press at `at` may start a swipe: on a tab screen of the bar, nothing over it, and not
 ## on a control that already moves sideways.
 func _can_swipe(at: Vector2) -> bool:
-	if player == null or not _started or not (_page in NavBar.TABS) or _fight != null 			or _dialogue.visible or _expedition_popup.visible or %UpdatePopup.visible 			or (_name_popup and _name_popup.visible) or InfoTooltip.is_open() 			or (_profile_screen and _profile_screen.visible) or (_book and _book.visible) 			or (_letter and _letter.visible) or _is_cloud_prompt_shown() or _is_account_popup_shown() or (_grimoire and _grimoire.visible and _grimoire.is_sheet_open()) 			or _home.is_settings_open() or at.y >= _nav.get_global_rect().position.y:
+	if player == null or not _started or not (_page in NavBar.TABS) or _fight != null 			or _dialogue.visible or _expedition_popup.visible or %UpdatePopup.visible 			or (_name_popup and _name_popup.visible) or InfoTooltip.is_open() 			or (_profile_screen and _profile_screen.visible) or (_book and _book.visible) 			or (_letter and _letter.visible) or _is_cloud_prompt_shown() or _is_account_popup_shown() or (_grimoire and _grimoire.visible and _grimoire.is_sheet_open()) 			or _home.is_settings_open() or get_chest_popup() != null or at.y >= _nav.get_global_rect().position.y:
 		return false
 	var node: Node = get_viewport().gui_get_hovered_control()
 	while node and node != self:
@@ -456,7 +480,7 @@ func show_tab(tab: String) -> void:
 	_page = tab
 	var nav_tab := "events" if tab in [WELL_TARGET, "mine", "garden", "fishing", CHALLENGE_TARGET,
 			BossScreen.ECHO, BossScreen.TITAN,
-			RACE_TAB, LOST_TARGET] else tab
+			RACE_TAB, LOST_TARGET, ARENA_TARGET] else tab
 	if tab in ["catch_up", "unique_relics"]:
 		nav_tab = "shop"
 	_close_fight()
@@ -524,6 +548,10 @@ func show_tab(tab: String) -> void:
 		_open_lost_echoes()
 	elif _lost:
 		_lost.hide()
+	if tab == ARENA_TARGET:
+		_open_arena()
+	elif _arena_screen:
+		_arena_screen.hide()
 	if tab == "storyteller":
 		_open_storyteller()
 	elif _storyteller:
@@ -541,9 +569,11 @@ func show_tab(tab: String) -> void:
 	if changed and not Motion.is_reduced():
 		_fade_in({"home": _home, "storyteller": _storyteller, "grimoire": _grimoire, "well": _well, "mine": _mine, "garden": _garden, "fishing": _fishing,
 				CHALLENGE_TARGET: _challenge, RACE_TAB: _race, LOST_TARGET: _lost,
+				ARENA_TARGET: _arena_screen,
 				"events": _events, "shop": _market, "catch_up": _catch_up, "unique_relics": _unique_shop, "echo": _boss,
 				"titan": _boss}[tab])
 	if tab == "home":
+		_offer_chest()
 		_offer_cloud()
 		_offer_account_reminder()
 		_offer_name()
@@ -571,6 +601,8 @@ func show_campaign() -> void:
 		_campaign_screen.clock = clock
 		_campaign_screen.dialogues = _dialogues
 		_campaign_screen.story_seen = story_seen
+		_campaign_screen.reveals = reveals
+		_campaign_screen.chest_opened.connect(_refresh_badges)
 		_campaign_screen.setup(DataLoader.new())
 		if server:
 			_campaign_screen.rank_source = server.reference_rank
@@ -594,6 +626,7 @@ func show_dailies() -> void:
 	_home.hide()
 	_open_day()
 	_dailies.show()
+	_offer_chest()
 
 
 ## The leaderboard of `mode`, over the tab `from`, under the navigation bar.
@@ -612,6 +645,8 @@ func show_leaderboard(mode: String, from: String) -> void:
 		_leaderboard.clock = clock
 		_leaderboard.service = scores
 		_leaderboard.profiles = public_profiles
+		_leaderboard.grades = func(player_id: String) -> Dictionary:
+			return await _arena_session().standing_of(player_id)
 		_leaderboard.edit_requested.connect(show_profile)
 		_leaderboard.back_requested.connect(func() -> void: show_tab(_leaderboard_tab))
 		_fade_when_shown(_leaderboard)
@@ -754,6 +789,7 @@ func _start_day() -> void:
 	_open_day()
 	if _home.visible:
 		offer_expeditions()
+	_offer_chest()
 	_refresh_badges()
 	_claim_ranks()
 
@@ -789,6 +825,10 @@ func offer_expeditions() -> void:
 		_save_together(func() -> void: _expeditions.collect(player, _catalog, now))
 		return
 	_gains_time = now
+	# The gains come first; the chest is told again once they are collected.
+	if get_chest_popup():
+		_chest_popup.queue_free()
+		_chest_popup = null
 	_expedition_popup.show_gains(gains)
 
 
@@ -800,6 +840,7 @@ func collect_expeditions() -> void:
 	_refresh_progress()
 	_refresh_badges()
 	if _home.visible:
+		_offer_chest()
 		_offer_letter()
 
 
@@ -820,6 +861,8 @@ func go_back() -> void:
 		_cloud_popup.hide()
 	elif InfoTooltip.close_open():
 		pass
+	elif get_chest_popup():
+		_close_chest_popup()
 	elif _is_account_popup_shown():
 		_account_popup.close()
 	elif _book and _book.visible and not _dialogue.visible:
@@ -849,12 +892,13 @@ func go_back() -> void:
 		else:
 			_leave_placement()
 	elif _campaign_screen and _campaign_screen.visible:
-		if _campaign_screen.get_level_panel().visible or _campaign_screen.is_choosing_region():
-			_campaign_screen.close_level()
-		else:
+		if not _campaign_screen.back():
 			show_home()
 	elif _leaderboard and _leaderboard.visible:
 		show_tab(_leaderboard_tab)
+	elif _storyteller and _storyteller.visible and _storyteller.get_atelier() \
+			and _storyteller.get_atelier().visible:
+		_storyteller.get_atelier().go_back()
 	elif _storyteller and _storyteller.visible and _storyteller.is_sheet_open():
 		_storyteller.close_sheet()
 	elif _grimoire and _grimoire.visible \
@@ -874,6 +918,8 @@ func go_back() -> void:
 			or (_challenge and _challenge.visible) or (_race and _race.visible) \
 			or (_lost and _lost.visible):
 		show_tab("events")
+	elif _arena_screen and _arena_screen.visible:
+		_arena_screen.get_back_button().pressed.emit()
 	elif (_dailies and _dailies.visible) or (_storyteller and _storyteller.visible) \
 			or (_grimoire and _grimoire.visible) or (_events and _events.visible) \
 			or (_market and _market.visible):
@@ -917,6 +963,14 @@ func show_profile() -> void:
 	_profile_screen.show_account(link)
 	_profile_screen.show_profile(player, profile, _summary.progress(player),
 			_leveling.rank_xp_to_next(player.get_storyteller_rank()), clock.call())
+	_tell_profile_grade()
+
+
+## What the save knows at once, then this season once the server has answered.
+func _tell_profile_grade() -> void:
+	_profile_screen.show_arena({}, player.get_arena_seasons())
+	var standing := await _arena_session().standing()
+	_profile_screen.show_arena(standing, player.get_arena_seasons())
 
 
 ## The profile screen, or null before the first visit.
@@ -1208,7 +1262,8 @@ func _guided_screen() -> String:
 		return "team"
 	if _placement and _placement.visible:
 		# The guide follows the campaign: other modes explain themselves on their tab.
-		return "" if _target in ["", WELL_TARGET, LOST_TARGET] or _is_boss_target() else "placement"
+		return "" if _target in ["", WELL_TARGET, LOST_TARGET, ARENA_TARGET] \
+				or _is_boss_target() else "placement"
 	if _campaign_screen and _campaign_screen.visible:
 		return "level"
 	if _home.visible:
@@ -1311,7 +1366,7 @@ func get_letter() -> LetterPopup:
 ## Once after an update: the first visit of Home on a build newer than the last one read. A player
 ## who never read any (a new one) only gets the badge.
 func _offer_letter() -> void:
-	if notes_read == null or not _started or notes_read.last_read() == "" 			or _unread_notes().is_empty() or _unread_notes()[0] <= notes_read.offered() or _expedition_popup.visible or _dialogue.visible 			or (_name_popup and _name_popup.visible) or _is_account_popup_shown() or (tutorial and not tutorial.is_done()) 			or (_intro and _intro.is_playing()):
+	if notes_read == null or not _started or get_chest_popup() != null or notes_read.last_read() == "" 			or _unread_notes().is_empty() or _unread_notes()[0] <= notes_read.offered() or _expedition_popup.visible or _dialogue.visible 			or (_name_popup and _name_popup.visible) or _is_account_popup_shown() or (tutorial and not tutorial.is_done()) 			or (_intro and _intro.is_playing()):
 		return
 	notes_read.mark_offered(_unread_notes()[0])
 	show_letter()
@@ -1321,6 +1376,7 @@ func _offer_letter() -> void:
 ## the expedition gains come first, and after the tutorial. A story scene stays above it.
 func _offer_name() -> void:
 	if _name_popup == null or not _started or profile.was_offered() or _is_account_popup_shown() \
+			or get_chest_popup() != null \
 			or _expedition_popup.visible or (tutorial and not tutorial.is_done()) \
 			or player.get_level_stars(_campaign.level_ids()[0]) == 0:
 		return
@@ -1432,6 +1488,7 @@ func _sync_cloud() -> void:
 ## Only over Home, and not on top of a panel that is already asking something.
 func _offer_cloud() -> void:
 	if _cloud_popup == null or cloud.conflict().is_empty() or _cloud_dismissed or not _started \
+			or get_chest_popup() != null \
 			or not _home.visible or _dialogue.visible or _expedition_popup.visible or _is_account_popup_shown() \
 			or (_intro and _intro.is_playing()):
 		return
@@ -1445,6 +1502,9 @@ func _start_account() -> void:
 		return
 	_account_popup = AccountPopup.new()
 	add_child(_account_popup)
+	_home.save_state = func() -> String:
+		return tr("ui.account.linked") % link.masked_email() if link.is_linked() \
+				else tr("ui.account.unlinked")
 	_audio.attach_buttons(_account_popup)
 	_home.account_requested.connect(show_account)
 	_account_popup.visibility_changed.connect(func() -> void:
@@ -1498,6 +1558,7 @@ func _refresh_account() -> void:
 ## Once, from rank 10, over a quiet Home.
 func _offer_account_reminder() -> void:
 	if _account_popup == null or not _started or not _home.visible or _dialogue.visible \
+			or get_chest_popup() != null \
 			or _expedition_popup.visible or _is_cloud_prompt_shown() or _guided_screen() != "home" \
 			or not link.should_remind(player.get_storyteller_rank()):
 		return
@@ -1518,6 +1579,8 @@ func _load_cloud_save() -> void:
 	_stop_auto()
 	if save and save.restore(cloud.conflict()["state"]):
 		cloud.accept_cloud()
+		if reveals:
+			reveals.clear()
 	reload_game.call()
 
 
@@ -1598,6 +1661,7 @@ func _check_update(first_delay := 0.0) -> void:
 			popup.release()
 			# What waited behind the update screen.
 			if was_shown and _started and _home.visible:
+				_offer_chest()
 				_offer_letter()
 		UpdateGate.BLOCKED:
 			popup.block_offline()
@@ -1772,7 +1836,8 @@ func _help_chapter() -> String:
 		return "well"
 	if (_mine and _mine.visible) or (_garden and _garden.visible) \
 			or (_fishing and _fishing.visible) or (_challenge and _challenge.visible) \
-			or (_race and _race.visible) or (_lost and _lost.visible):
+			or (_race and _race.visible) or (_lost and _lost.visible) \
+			or (_arena_screen and _arena_screen.visible):
 		return "events"
 	if _boss and _boss.visible:
 		return _boss.get_boss_shown()
@@ -1803,8 +1868,9 @@ func _refresh_badges() -> void:
 	var now: int = clock.call()
 	var day := GameDay.of(now)
 	var claimable := _has_claimable_quest(day)
-	_nav.set_badge("home", claimable)
-	_home.set_quests_alert(claimable, _claimable_quests(day))
+	var chest: bool = player.get_dailies()["day"] == day and _quest_rules.chest_ready(player)
+	_nav.set_badge("home", claimable or chest or _region_chests.has_ready(player))
+	_home.set_quests_alert(claimable or chest, _claimable_quests(day) + (1 if chest else 0))
 	_home.set_letter_alert(not _unread_notes().is_empty())
 	_close_first_session()
 	_home.set_tutorial_skippable(tutorial != null and Array(tutorial.rules().ids()).any(
@@ -1895,7 +1961,6 @@ func _open_storyteller() -> void:
 		_storyteller.setup(DataLoader.new())
 		_storyteller.offset_bottom = _soon.offset_bottom
 		_storyteller.clock = clock
-		_storyteller.team_requested.connect(show_team_editor.bind("storyteller"))
 		# Mist Thread comes from the modes (Well, Echo, Titan), the rest from the campaign.
 		_storyteller.source_requested.connect(func(currency: String) -> void:
 			show_tab("events" if currency == "mist_thread" else "home"))
@@ -1965,6 +2030,97 @@ func _open_challenge() -> void:
 		_audio.attach_buttons(_challenge)
 	_challenge.show()
 	_challenge.show_state(player)
+
+
+func get_arena() -> ArenaScreen:
+	return _arena_screen
+
+
+## The Arena of the configured server; without one, every call says there is no network.
+func _arena_session() -> ArenaSession:
+	if arena_session == null:
+		var config := SupabaseConfig.load_from() if account else {}
+		var send := _send() if account else func(_method: int, _url: String,
+				_headers: PackedStringArray, _body: String) -> Dictionary:
+			return {"status": 0, "body": ""}
+		var who := account if account \
+				else PlayerAccount.new("", "", send, "user://net/offline_session.json")
+		var api := ArenaApi.new(config.get("url", ""), config.get("anon_key", ""), who, send,
+				_game_version(), ArenaApi.DEFAULT_PATH if account else "",
+				server.now if server else clock)
+		arena_session = ArenaSession.new(Arena.load_from(DataLoader.new()), api,
+				ArenaSession.DEFAULT_PATH if account else "", server.now if server else clock)
+	return arena_session
+
+
+func _open_arena() -> void:
+	if _arena_screen == null:
+		_arena_screen = ArenaScreen.new()
+		_arena_screen.setup(_arena_session(), DataLoader.new())
+		add_child(_arena_screen)
+		move_child(_arena_screen, _soon.get_index())
+		_arena_screen.offset_bottom = _soon.offset_bottom
+		_arena_screen.clock = clock
+		_arena_screen.back_requested.connect(show_tab.bind("events"))
+		_arena_screen.fight_requested.connect(show_arena_placement)
+		_arena_screen.defense_requested.connect(show_arena_defense)
+		_audio.attach_buttons(_arena_screen)
+	_arena_screen.show()
+	_arena_screen.show_state(player)
+
+
+## Placement of the saved team against the offered defense.
+func show_arena_placement(offer: Dictionary) -> void:
+	_saving_team = false
+	_target = ARENA_TARGET
+	_arena_offer = offer
+	var roster: Array[Dictionary] = []
+	roster.assign(player.get_team())
+	_open_placement(roster, false)
+
+
+## Placement in save mode for the Arena defense.
+func show_arena_defense() -> void:
+	_saving_team = true
+	_team_origin = ARENA_TARGET
+	_target = ARENA_TARGET
+	var roster: Array[Dictionary] = []
+	var saved := player.get_arena_defense()
+	roster.assign(saved if saved.size() == Arena.TEAM_SIZE else player.get_team())
+	_open_placement(roster, false)
+
+
+## Starts the fight on the server, fights it and shows it; nothing is counted when it cannot start.
+func _fight_arena(team: Array[Dictionary]) -> void:
+	if _arena_busy:
+		return
+	_arena_busy = true
+	_placement.set_notice(tr("ui.arena.loading"))
+	var before := PlayerState.from_dict(player.to_dict())
+	var result := await _arena_session().fight(player, team, _arena_offer)
+	_arena_busy = false
+	# The player may have left while the server answered.
+	if _target != ARENA_TARGET or not _placement.visible:
+		return
+	_placement.set_notice("")
+	if not result["ok"]:
+		match result["error"]:
+			"team":
+				_placement.set_notice(tr("ui.arena.team_needed"))
+			"offline":
+				_placement.set_notice(tr("ui.arena.offline"))
+			"limit_reached", "fight_expired", "unknown_fight", "no_fight":
+				show_tab(ARENA_TARGET)
+			_:
+				_placement.set_notice(tr("ui.arena.start_failed"))
+		return
+	var fought: Dictionary = result["fight"]
+	_show_fight(fought["input"])
+	_show_rewards(before, {"won": fought["won"]})
+	var screen := _fight.get_result_screen()
+	screen.offer_boss(tr("ui.arena.another"))
+	screen.set_goal(tr("ui.arena.pending") if result["pending"] else tr("ui.arena.result_rating")
+			% [result["rating"], "%+d" % result["delta"]])
 
 
 func get_lost_echoes() -> LostEchoesScreen:
@@ -2224,9 +2380,73 @@ func _open_events() -> void:
 		_events.clock = clock
 		_events.setup(DataLoader.new())
 		_events.screen_requested.connect(show_tab)
+		_events.level_requested.connect(_open_hunt_level)
 		_audio.attach_buttons(_events)
 	_events.show_state(player)
 	_events.show()
+	_tell_arena()
+
+
+## The Arena card, once the server has answered.
+func _tell_arena() -> void:
+	var session := _arena_session()
+	var answer := await session.sync(player)
+	if answer["ok"]:
+		var rating := int(answer["me"].get("rating", session.rules().start_rating()))
+		_events.arena_line = tr("ui.events.arena_standing") % [rating,
+				int(answer["me"].get("fights_left", 0)), session.rules().fights_per_day()]
+	else:
+		_events.arena_line = tr("ui.events.arena_offline" if answer["error"] == "offline"
+				else "ui.events.arena_closed")
+	_events.show_state(player)
+
+
+## The campaign map on the level of the weekly hunt, its panel open.
+func _open_hunt_level(level_id: String) -> void:
+	show_campaign()
+	_campaign_screen.show_region(Campaign.load_from(DataLoader.new()).level(level_id)["region"])
+	_campaign_screen.open_level(level_id)
+
+
+## Says what the chest of a day before gave, left closed (#779): on Home or the quests only, once
+## nothing else is up.
+func _offer_chest() -> void:
+	if _chest_given.is_empty() or not _started or get_chest_popup() != null \
+			or not (_home.visible or (_dailies and _dailies.visible)) or _fight != null \
+			or _dialogue.visible or _expedition_popup.visible or %UpdatePopup.visible \
+			or (_name_popup and _name_popup.visible) or _is_account_popup_shown() \
+			or _is_cloud_prompt_shown() or (_letter and _letter.visible) \
+			or (_book and _book.visible) or (_profile_screen and _profile_screen.visible) \
+			or (tutorial and not tutorial.is_done()) or (_intro and _intro.is_playing()):
+		return
+	var given := _chest_given
+	var popup := GamePopup.new()
+	popup.set_title(tr("ui.dailies.chest_given"))
+	var rewards := CostLabel.new()
+	rewards.show_cost(tr("ui.dailies.chest_rewards")
+			% [given["scales"], given["awakening_shards"], given["cloth"]])
+	popup.add_content(rewards)
+	popup.add_button(tr("ui.dailies.chest_ok"), true).pressed.connect(_close_chest_popup)
+	_chest_popup = popup
+	add_child(popup)
+	_audio.attach_buttons(popup)
+
+
+## Read: what waited behind it comes next.
+func _close_chest_popup() -> void:
+	_chest_popup.queue_free()
+	_chest_popup = null
+	_chest_given = {}
+	if _home.visible:
+		_offer_cloud()
+		_offer_account_reminder()
+		_offer_name()
+		_offer_letter()
+
+
+## The "chest of yesterday" popup, null when none shows.
+func get_chest_popup() -> GamePopup:
+	return _chest_popup if is_instance_valid(_chest_popup) else null
 
 
 ## Draws the day's quests; the screen is built here, hidden.
@@ -2242,8 +2462,11 @@ func _open_day() -> void:
 		_dailies.back_requested.connect(show_home)
 		_fade_when_shown(_dailies)
 		_audio.attach_buttons(_dailies)
-	_save_together(func() -> void: _dailies.open_day(player))
+	var given := {}
+	_save_together(func() -> void: given.merge(_dailies.open_day(player)))
 	_dailies.show_state(player)
+	if not given.is_empty():
+		_chest_given = given
 
 
 ## The ground of the placement is the one of the fight to come.
@@ -2251,7 +2474,7 @@ func _set_placement_place() -> void:
 	if _is_boss_target():
 		var week := Echo.load_from(DataLoader.new()).of_day(GameDay.of(clock.call())) if _target == BossScreen.ECHO else {}
 		_placement.set_place(_target, week.get("element", ""))
-	elif _target in [WELL_TARGET, CHALLENGE_TARGET, LOST_TARGET]:
+	elif _target in [WELL_TARGET, CHALLENGE_TARGET, LOST_TARGET, ARENA_TARGET]:
 		_placement.set_place(WELL_TARGET)
 	elif not _campaign.level(_target).is_empty():
 		_placement.set_place(_campaign.level(_target)["region"])
@@ -2295,6 +2518,9 @@ func _open_placement(roster: Array[Dictionary], keep: bool,
 			if _is_boss_target() and not _saving_team else "")
 	if _target == CHALLENGE_TARGET:
 		_placement.set_team_title(tr("ui.challenge.locked"))
+	if _target == ARENA_TARGET:
+		_placement.set_team_title(tr("ui.arena.defense" if _saving_team
+				else "ui.arena.team_title"))
 	_audio.attach_buttons(_placement)
 	_hide_tabs()
 	if _boss:
@@ -2311,6 +2537,15 @@ func _on_saved_team_changed(slot: int, team_name: String, units: Array) -> void:
 
 
 func _on_team_confirmed(team: Array[Dictionary]) -> void:
+	if _saving_team and _target == ARENA_TARGET:
+		_save_together(func() -> void: player.set_arena_defense(team, clock.call()))
+		_saving_team = false
+		# The screen sends it as it opens.
+		show_tab(ARENA_TARGET)
+		return
+	if _target == ARENA_TARGET:
+		_fight_arena(team)
+		return
 	if _saving_team:
 		_save_together(func() -> void: player.set_team(team, clock.call()))
 		_saving_team = false
@@ -2408,7 +2643,7 @@ func _show_fight(input: Dictionary) -> void:
 ## element of its boss.
 func _set_fight_place(input: Dictionary, elements: Dictionary) -> void:
 	_audio.play_music(_fight_track())
-	if _target in ["", CHALLENGE_TARGET, LOST_TARGET]:
+	if _target in ["", CHALLENGE_TARGET, LOST_TARGET, ARENA_TARGET]:
 		return
 	if _is_boss_target():
 		_fight.set_place(_target, elements.get(input["teams"]["enemy"][0]["monster_id"], ""))
@@ -2537,7 +2772,7 @@ func _leave_result() -> void:
 	if _is_boss_target():
 		show_tab("events")
 		return
-	if _target in [CHALLENGE_TARGET, LOST_TARGET]:
+	if _target in [CHALLENGE_TARGET, LOST_TARGET, ARENA_TARGET]:
 		show_tab(_target)
 		return
 	if _target == WELL_TARGET and _floor_cleared:
@@ -2563,6 +2798,10 @@ func _play_next() -> void:
 	if _target == LOST_TARGET:
 		show_lost_echoes_placement(true)
 		return
+	if _target == ARENA_TARGET:
+		show_tab(ARENA_TARGET)
+		await _arena_screen.show_opponents()
+		return
 	var next := _campaign.next_level(_target, player)
 	if next != "":
 		show_level_placement(next)
@@ -2570,7 +2809,10 @@ func _play_next() -> void:
 
 ## From a fight back to its placement.
 func _edit_team() -> void:
-	if _target == "":
+	if _target == ARENA_TARGET:
+		# The fight is counted: there is no other placement of it.
+		show_tab(ARENA_TARGET)
+	elif _target == "":
 		show_placement()
 	elif _target == CHALLENGE_TARGET:
 		show_challenge_placement(true)
@@ -2598,7 +2840,7 @@ func _leave_placement() -> void:
 		show_tab(_team_origin)
 	elif _target == WELL_TARGET:
 		show_tab("well")
-	elif _is_boss_target() or _target in [CHALLENGE_TARGET, LOST_TARGET]:
+	elif _is_boss_target() or _target in [CHALLENGE_TARGET, LOST_TARGET, ARENA_TARGET]:
 		show_tab(_target)
 	elif _target != "":
 		_leave_level_placement()
@@ -2645,6 +2887,8 @@ func _hide_tabs() -> void:
 		_race.hide()
 	if _lost:
 		_lost.hide()
+	if _arena_screen:
+		_arena_screen.hide()
 	if _dailies:
 		_dailies.hide()
 	_home.hide()

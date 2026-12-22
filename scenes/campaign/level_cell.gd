@@ -18,6 +18,8 @@ var stars := 0
 var locked := false
 ## A story scene of this level is still to be read: a small scroll in the corner.
 var story := false
+## The monster of the weekly hunt can be captured here: a small star on the point.
+var hunted := false
 var _guardian := false
 var _monster: MonsterPortrait
 var _back := RID()
@@ -95,6 +97,10 @@ func _draw() -> void:
 			UiPalette.GOLD if _guardian or not locked else UiPalette.MUTED)
 	RenderingServer.canvas_item_add_circle(back, middle, radius - 3.0,
 			UiPalette.PRIMARY if is_current() else UiPalette.BACKGROUND)
+	if hunted:
+		var at := Vector2(10.0, 8.0)
+		draw_colored_polygon(_star(at, STAR_RADIUS + 4.0), UiPalette.OUTLINE)
+		draw_colored_polygon(_star(at, STAR_RADIUS + 1.5), UiPalette.GOLD)
 	if story:
 		_draw_scroll(Vector2(size.x - 16.0, 0.0))
 	if locked:
@@ -135,9 +141,9 @@ func _draw_scroll(top_left: Vector2) -> void:
 		draw_rect(Rect2(top_left + Vector2(0, y), Vector2(18, 3)), UiPalette.GOLD)
 
 
-static func _star(center: Vector2) -> PackedVector2Array:
+static func _star(center: Vector2, reach := STAR_RADIUS) -> PackedVector2Array:
 	var points := PackedVector2Array()
 	for i in 10:
-		var radius := STAR_RADIUS if i % 2 == 0 else STAR_RADIUS * 0.45
+		var radius := reach if i % 2 == 0 else reach * 0.45
 		points.append(center + Vector2.from_angle(-PI / 2.0 + i * PI / 5.0) * radius)
 	return points

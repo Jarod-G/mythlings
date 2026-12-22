@@ -8,6 +8,10 @@ extends Control
 signal back_requested
 
 const BET_STEP := 10
+## The lanes in the 360x640 picture.
+const TRACK_AT := Vector2(0, 156)
+## The crowd still hops a moment after the arrival.
+const ARRIVAL_CHEER := 1.5
 
 ## Current Unix time in seconds, given by the owner.
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
@@ -22,6 +26,7 @@ var _picked := ""
 var _back := Button.new()
 var _gold := CurrencyChip.new()
 var _course := Label.new()
+var _scenery := RaceScenery.new()
 var _track := RaceTrack.new()
 var _monster := Button.new()
 var _chances := Label.new()
@@ -35,8 +40,15 @@ var _picker_list := VBoxContainer.new()
 
 func _init() -> void:
 	set_anchors_preset(PRESET_FULL_RECT)
+	clip_contents = true
+	add_child(_scenery)
+	_scenery.add_child(_track)
+	_track.finished.connect(_show_result)
+	_track.moved.connect(_show_place)
+	_scenery.resized.connect(_place_track)
 	var layout := VBoxContainer.new()
 	layout.add_theme_constant_override(&"separation", 4)
+	layout.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(layout)
 	var title := Label.new()
 	title.theme_type_variation = &"TitleLabel"
@@ -44,38 +56,60 @@ func _init() -> void:
 	title.add_theme_font_size_override("font_size", 22)
 	ScreenTemplate.apply(layout, title, _back)
 	_back.pressed.connect(func() -> void: back_requested.emit())
-	# Course and gold share a row, so that the launch button stays above the navigation bar.
+	# Course and gold share a row over the crowd, clear of the top lane's runner.
 	var top := HBoxContainer.new()
+	layout.add_child(top)
 	_course.theme_type_variation = &"SmallLabel"
 	_course.size_flags_horizontal = SIZE_EXPAND_FILL
 	for label: Label in [_course, _chances, _bet_label]:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	top.add_child(_course)
+	_chances.theme_type_variation = &"SmallLabel"
+	_bet_label.theme_type_variation = &"SmallLabel"
+	var backing := PanelContainer.new()
+	backing.size_flags_horizontal = SIZE_EXPAND_FILL
+	var dim := StyleBoxFlat.new()
+	dim.bg_color = Color(UiPalette.PANEL, 0.9)
+	dim.set_corner_radius_all(8)
+	dim.set_content_margin_all(4)
+	backing.add_theme_stylebox_override(&"panel", dim)
+	backing.add_child(_course)
+	top.add_child(backing)
 	top.add_child(_gold)
-	layout.add_child(top)
-	layout.add_child(_track)
-	_track.finished.connect(_show_result)
 	var filler := Control.new()
 	filler.size_flags_vertical = SIZE_EXPAND_FILL
+	filler.mouse_filter = MOUSE_FILTER_IGNORE
 	layout.add_child(filler)
-	_monster.pressed.connect(open_picker)
-	layout.add_child(_monster)
-	layout.add_child(_chances)
-	layout.add_child(_bet_label)
+	var panel := PanelContainer.new()
+	panel.theme_type_variation = &"Card"
+	layout.add_child(panel)
+	var controls := VBoxContainer.new()
+	controls.add_theme_constant_override(&"separation", 2)
+	panel.add_child(controls)
+	controls.add_child(_chances)
+	controls.add_child(_bet_label)
 	_bet.step = BET_STEP
 	_bet.custom_minimum_size = Vector2(0, 32)
 	_bet.value_changed.connect(func(_value: float) -> void: _show_bet())
-	layout.add_child(_bet)
+	controls.add_child(_bet)
+	# The runner and the start share a row: the bottom lane stays clear of the panel.
+	var actions := HBoxContainer.new()
+	controls.add_child(actions)
+	_monster.custom_minimum_size = Vector2(0, 48)
+	_monster.size_flags_horizontal = SIZE_EXPAND_FILL
+	_monster.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_monster.add_theme_font_size_override(&"font_size", 13)
+	_monster.pressed.connect(open_picker)
+	actions.add_child(_monster)
 	_launch.text = "ui.race.start"
-	_launch.custom_minimum_size = Vector2(0, 56)
+	_launch.theme_type_variation = &"PrimaryButton"
+	_launch.custom_minimum_size = Vector2(160, 48)
 	_launch.pressed.connect(launch)
-	layout.add_child(_launch)
+	actions.add_child(_launch)
 	_skip.text = "ui.race.skip"
-	_skip.custom_minimum_size = Vector2(0, 56)
+	_skip.custom_minimum_size = Vector2(0, 48)
 	_skip.pressed.connect(_track.finish)
-	layout.add_child(_skip)
-	ScreenTemplate.pin_primary(layout, [_launch])
+	controls.add_child(_skip)
 	_build_picker()
 
 
@@ -111,6 +145,8 @@ func _refresh(state: PlayerState, racing: bool) -> void:
 		control.visible = waiting and _picked != ""
 	_bet_label.visible = _picked != ""
 	_skip.hide()
+	_scenery.show_element(course["element"])
+	_scenery.cheer(0.0)
 	_show_runners()
 	if not waiting:
 		if not racing:
@@ -122,6 +158,8 @@ func _refresh(state: PlayerState, racing: bool) -> void:
 		_bet_label.hide()
 		_skip.show()
 		_watched = true
+		_bet_label.show()
+		_scenery.cheer(INF)
 		_track.start()
 		return
 	if _picked == "":
@@ -165,6 +203,14 @@ func pick(monster_id: String) -> void:
 
 func get_picked() -> String:
 	return _picked
+
+
+func get_place_text() -> String:
+	return _bet_label.text
+
+
+func get_scenery() -> RaceScenery:
+	return _scenery
 
 
 func get_track() -> RaceTrack:
@@ -215,11 +261,22 @@ func _show_bet() -> void:
 			_rules.payout(bet, 3)]
 
 
+## While the runners move: only the place of the player's monster.
+func _show_place() -> void:
+	if _track.is_running():
+		_bet_label.text = tr("ui.race.place") % _place_text(_track.current_place())
+
+
+func _place_track() -> void:
+	_track.position = _scenery.origin() + TRACK_AT
+
+
 func _show_result() -> void:
 	var entry: Variant = _view.get("entry")
 	if entry == null:
 		return
 	_skip.hide()
+	_scenery.cheer(ARRIVAL_CHEER if _watched else 0.0)
 	_gold.show_amount(Race.CURRENCY, _state.get_currency(Race.CURRENCY))  # coins fly in
 	var won := _rules.payout(entry["bet"], _view["placing"])
 	if _watched and won > 0:
@@ -249,7 +306,7 @@ func _show_runners() -> void:
 					if order[at]["mine"] == runner["mine"] \
 							and order[at]["monster_id"] == runner["monster_id"]:
 						runner["rank"] = at + 1
-	_track.set_runners(runners)
+	_track.set_runners(runners, hash("%s|%s" % [_view["day"], _picked]))
 
 
 func _runner(id: String, score: int, rank: int, mine: bool) -> Dictionary:

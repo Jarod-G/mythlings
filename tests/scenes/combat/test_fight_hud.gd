@@ -57,21 +57,33 @@ func test_the_echo_takes_the_color_of_the_element() -> void:
 
 func test_each_place_has_its_own_props() -> void:
 	var expected := {
-		"amber_dunes": ["ruin", "skull", "cracked_earth", "cactus", "palm"],
-		"deep_archipelago": ["sandbank", "rock", "coral", "driftwood", "wreck"],
-		"forest_lanterns": ["torii", "stone_lantern", "bamboo", "paper_lanterns"],
-		"granite_forges": ["lava_vein", "anvil", "brazier", "runestone"],
 		"well": ["well_rim", "chain", "rubble", "candles"],
 		"echo": ["crystal", "runic_circle"],
 		"titan": ["ash_crack", "pillar", "fallen_pillar", "glyph"],
 	}
-	for place: String in FightBackdrop.PLACES:
+	for place: String in expected:
 		for id: String in expected[place]:
 			assert_has(FightProps.ids(place), id, place)
 		for id in FightProps.ids(place):
 			for other: String in FightBackdrop.PLACES:
 				if other != place:
 					assert_does_not_have(FightProps.ids(other), id, "%s only in %s" % [id, place])
+
+
+func test_each_region_stands_on_its_own_picture() -> void:
+	var seen := []
+	for place: String in FightBackdrop.GROUNDS:
+		var picture: Texture2D = load(FightBackdrop.GROUNDS[place])
+		assert_eq(picture.get_size(), FightBackdrop.ART_SIZE, place)
+		assert_does_not_have(seen, picture, place)
+		seen.append(picture)
+		assert_eq(FightProps.ids(place), [] as Array[String], "nothing drawn over: %s" % place)
+	assert_eq(seen.size(), 4)
+	var backdrop := _replay.get_backdrop()
+	backdrop.set_place("amber_dunes")
+	assert_eq(backdrop.get_picture(), load(FightBackdrop.GROUNDS["amber_dunes"]))
+	backdrop.set_place("well")
+	assert_null(backdrop.get_picture(), "the modes keep their drawn ground")
 
 
 ## Props keep to the sides and the band between the two grids.
