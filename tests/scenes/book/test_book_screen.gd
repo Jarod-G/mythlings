@@ -59,10 +59,10 @@ func test_arrows_and_swipes_turn_the_pages() -> void:
 	_main.show_book("fight")
 	var book: BookScreen = _main.get_book()
 	await wait_process_frames(2)
-	assert_string_starts_with(book.get_indicator_text(), "1 / ")
+	assert_string_starts_with(book.get_indicator_text(), "Page 1 sur")
 	assert_true(book.get_previous_button().disabled)
 	book.get_next_button().pressed.emit()
-	assert_string_starts_with(book.get_indicator_text(), "2 / ")
+	assert_string_starts_with(book.get_indicator_text(), "Page 2 sur")
 	assert_string_contains(book.get_page_text(), "100")
 	for entry: Array in [[true, 200.0], [false, 60.0]]:
 		var event := InputEventMouseButton.new()
@@ -70,7 +70,7 @@ func test_arrows_and_swipes_turn_the_pages() -> void:
 		event.pressed = entry[0]
 		event.position = Vector2(entry[1], 100)
 		book.get_page_area().gui_input.emit(event)
-	assert_string_starts_with(book.get_indicator_text(), "3 / ")
+	assert_string_starts_with(book.get_indicator_text(), "Page 3 sur")
 
 
 func test_the_question_mark_of_each_screen_opens_its_chapter() -> void:
@@ -106,7 +106,7 @@ func test_a_locked_chapter_tells_its_condition() -> void:
 	_main.show_book("echo")
 	assert_false(_main.get_book().get_page_text().begins_with("book."))
 	_main.player.add_currency("gold", 1, NOW)
-	assert_eq(_main.get_book().get_indicator_text().get_slice(" / ", 1), "2")
+	assert_string_ends_with(_main.get_book().get_indicator_text(), "sur 2")
 
 
 func test_it_fits_the_screen() -> void:
@@ -162,3 +162,42 @@ func test_the_story_scenes_read_can_be_read_again() -> void:
 	_back()
 	assert_eq(book.get_chapter(), "")
 	assert_false(book.is_showing_stories())
+
+
+## #774: the 18 chapters sit in four groups of tiles, each large enough to touch.
+func test_every_chapter_has_one_tile_in_a_group() -> void:
+	var grouped: Array = []
+	for group: Array in BookScreen.GROUPS.values():
+		grouped.append_array(group)
+	grouped.sort()
+	var chapters := StorytellerBook.CHAPTERS.duplicate()
+	chapters.sort()
+	assert_eq(grouped, Array(chapters))
+	_main.show_book()
+	await wait_process_frames(2)
+	for chapter in StorytellerBook.CHAPTERS:
+		var size: Vector2 = _main.get_book().get_chapter_button(chapter).size
+		assert_gte(size.x, 44.0, chapter)
+		assert_gte(size.y, 44.0, chapter)
+
+
+func test_every_page_fits_and_has_its_picture() -> void:
+	_main.show_book("placement")
+	var book: BookScreen = _main.get_book()
+	var area := Rect2(_main.global_position, Vector2(360, 640))
+	for chapter in StorytellerBook.CHAPTERS:
+		_main.show_book(chapter)
+		await wait_process_frames(2)
+		assert_true(area.encloses(book.get_page_area().get_global_rect()), chapter)
+		assert_true(area.encloses(book.get_next_button().get_global_rect()), chapter)
+	_main.show_book("placement")
+	assert_eq(book.get_picture().get_monster_count(), 3)
+
+
+func test_every_page_of_text_has_a_title() -> void:
+	var rules := StorytellerBook.load_from(DataLoader.new())
+	for chapter in StorytellerBook.CHAPTERS:
+		for page: Dictionary in rules.pages(chapter, _main.player):
+			if page.has("key"):
+				var key := BookScreen.title_key(page["key"])
+				assert_ne(tr(key), key, "missing %s" % key)
