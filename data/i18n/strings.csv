@@ -42,9 +42,7 @@ book.events.cards_title,Les défis
 book.events.hunt_title,La chasse chromatique
 book.events.reset,"Chaque onglet a son compte à rebours : le jour, la semaine dès le lundi, le mois."
 book.events.reset_title,Les comptes à rebours
-book.events.cards,"Le Puits, l'Écho du jour et le Titan de la semaine sont ici. Touchez une carte pour l'ouvrir."
 book.events.hunt,"Chasse chromatique : chaque semaine, un monstre a %d fois plus de chances de montrer ses couleurs rares à la capture."
-book.events.reset,L'Écho change chaque jour et le Titan chaque semaine : le compte à rebours dit quand.
 book.events.title,Événements
 book.elements.intro_title,Forts et faibles
 book.elements.light_mist_title,Lumière et Brume
