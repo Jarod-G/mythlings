@@ -5,7 +5,7 @@ extends Control
 ## on one unit are stacked so they never overlap, and only a few stay alive per unit. A layer of
 ## its own, so the units never change size. Durations are real seconds at x1. Display only.
 
-enum Style { ULTIMATE, DAMAGE, HARD_HIT, HEAL, SHIELD }
+enum Style { ULTIMATE, DAMAGE, HARD_HIT, HEAL, SHIELD, BLOCKED }
 
 const SECONDS := 1.0
 const RISE_PIXELS := 20.0
@@ -20,7 +20,8 @@ const PUNCH_SCALE := 1.3
 const PUNCH_SECONDS := 0.15
 const WIDTH := 64.0
 const FONT_SIZE := {Style.ULTIMATE: 16, Style.DAMAGE: UiThemeBuilder.FONT_SIZE_SMALL,
-		Style.HARD_HIT: 20, Style.HEAL: 16, Style.SHIELD: 16}
+		Style.HARD_HIT: 20, Style.HEAL: 16, Style.SHIELD: 16,
+		Style.BLOCKED: UiThemeBuilder.FONT_SIZE_SMALL}
 const PUNCHED: Array[Style] = [Style.ULTIMATE, Style.HARD_HIT]
 const OUTLINE := 4
 const SHIELD_ICON := "stat_def"
@@ -99,7 +100,7 @@ func pop_amount(uid: String, amount: int, at: Vector2, style: Style, speed: floa
 	popup.is_amount = true
 	popup.amount = amount
 	popup.label.text = _amount_text(style, amount)
-	if style == Style.SHIELD:
+	if style in [Style.SHIELD, Style.BLOCKED]:
 		_add_shield_icon(popup.label)
 	popup.drift = side * DRIFT_PIXELS
 	_place(popup, at, side * BOSS_SIDE_PIXELS)
@@ -229,7 +230,7 @@ static func _amount_text(style: Style, amount: int) -> String:
 	match style:
 		Style.HEAL:
 			return "+%d" % amount
-		Style.SHIELD:
+		Style.SHIELD, Style.BLOCKED:
 			return "%d" % amount
 	return "-%d" % amount
 
@@ -252,4 +253,6 @@ static func _color(style: Style) -> Color:
 			return UiPalette.HP
 		Style.SHIELD:
 			return UiPalette.POPUP_SHIELD
+		Style.BLOCKED:
+			return UiPalette.TEXT_DIM
 	return UiPalette.TEXT

@@ -18,6 +18,9 @@ const BOSS_PLACES: Array[String] = ["echo", "titan"]
 const CELL_SIZE := Vector2(104, 118)
 const BOSS_CELL_TRIM := 16.0
 const BOSS_SHAKE_PIXELS := 7.0
+## The pitch of the shield sound for a blocked hit and for a broken shield.
+const BLOCK_PITCH := 0.75
+const BREAK_PITCH := 1.4
 ## The stagger of the boss is this much slower than a hit.
 const STAGGER_SPEED := 0.3
 ## A hit taking this share of the target's health shakes the screen.
@@ -42,6 +45,7 @@ var _effects := FightEffects.new()
 var _moment := UltimateMoment.new()
 ## uid -> the still of the monster, taken at its spawn so that the fight loads nothing.
 var _stills := {}
+var _shields := FightShields.new()
 var _flashes := FlashBudget.new()
 var _backdrop := FightBackdrop.new()
 var _boss_bar := BossBar.new()
@@ -80,6 +84,8 @@ func _ready() -> void:
 	_boss_show.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_clock()
 	_build_pause()
+	add_child(_shields)
+	_shields.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_effects)
 	_effects.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_effects.shaken = [_enemy_grid, _player_grid]
@@ -123,6 +129,7 @@ func setup(combat_log: Dictionary, elements: Dictionary = {}, allow_skip: bool =
 	_update_speed_text()
 	_show_events(_timeline.advance(0.0), false)
 	_show_boss()
+	_raise_start_shields()
 	_update_clock()
 	set_paused(false)
 	_pause_button.show()
@@ -152,6 +159,10 @@ func skip_to_result() -> void:
 	_show_events(_timeline.skip_to_end(), false)
 	for view: CombatUnitView in _views.values():
 		view.settle()
+	_shields.clear()
+	for uid: String in _views:
+		if _is_shielded(uid):
+			_shields.hold(_views[uid], _facing(uid))
 	_effects.clear()
 	_popups.clear()
 	_moment.clear()
@@ -236,6 +247,10 @@ func get_ultimate_moment() -> UltimateMoment:
 	return _moment
 
 
+func get_shields() -> FightShields:
+	return _shields
+
+
 func get_flash_budget() -> FlashBudget:
 	return _flashes
 
@@ -274,6 +289,9 @@ func _show_events(events: Array[Dictionary], animate: bool) -> void:
 	for uid: String in touched:
 		if _views.has(uid) and _timeline.units.has(uid):
 			_views[uid].refresh(_timeline.units[uid], animate, speed)
+			# A shield gone without a hit to break it, or with its monster.
+			if animate and not _is_shielded(uid):
+				_shields.end(uid, speed)
 	_update_boss_hp()
 
 
@@ -281,8 +299,14 @@ func _show_events(events: Array[Dictionary], animate: bool) -> void:
 func _play_live(event: Dictionary, casting: Dictionary = {}) -> void:
 	if event["type"] == "end":
 		return  # played by _check_finished, also when skipped
+	var absorbed := int(event.get("absorbed", 0)) if event["type"] == "damage" else 0
+	var blocked_all := absorbed > 0 and absorbed >= int(event.get("amount", 0))
 	if audio:
-		audio.play_event(event)
+		# A block and a break are the shield sound at another pitch, until they have their own.
+		if absorbed > 0:
+			audio.play_sfx(&"shield", BREAK_PITCH if int(event["shield"]) == 0 else BLOCK_PITCH)
+		if not blocked_all:
+			audio.play_event(event)
 	var actor: CombatUnitView = null
 	if event.get("actor") != null:
 		actor = _views.get(event["actor"]["uid"])
@@ -301,18 +325,27 @@ func _play_live(event: Dictionary, casting: Dictionary = {}) -> void:
 			if int(event.get("amount", 0)) > 0 and target:
 				if target.uid == _boss_uid and event.get("cause", "") == "ultimate":
 					_effects.shake(speed, delay, BOSS_SHAKE_PIXELS)
-				target.flash(speed, delay, _flashes.allow(delay / speed))
-				_show_hit(event, actor, target, delay)
-				var hard: bool = event.get("cause", "") == "ultimate" \
-						or event.get("effectiveness", "") == "advantage"
-				_pop_over(target, int(event["amount"]),
-						CombatPopups.Style.HARD_HIT if hard else CombatPopups.Style.DAMAGE, delay)
+				if absorbed > 0:
+					if int(event["shield"]) == 0:
+						_shields.shatter(target, _facing(target.uid), speed, delay)
+					else:
+						_shields.block(target, _facing(target.uid), speed, delay)
+					_pop_blocked(target, absorbed, delay)
+				# A hit the shield takes whole leaves the monster unmoved.
+				if not blocked_all:
+					target.flash(speed, delay, _flashes.allow(delay / speed))
+					_show_hit(event, actor, target, delay)
+					var hard: bool = event.get("cause", "") == "ultimate" \
+							or event.get("effectiveness", "") == "advantage"
+					_pop_over(target, int(event["amount"]) - absorbed,
+							CombatPopups.Style.HARD_HIT if hard else CombatPopups.Style.DAMAGE, delay)
 		"heal", "shield":
 			if int(event.get("amount", 0)) > 0 and target:
 				target.react(event["type"], speed, delay, _flashes.allow(delay / speed))
 				if event["type"] == "heal":
 					_pop_over(target, int(event["amount"]), CombatPopups.Style.HEAL, delay)
 				else:
+					_shields.gain(target, _facing(target.uid), speed, delay)
 					_pop_over(target, int(event["amount"]), CombatPopups.Style.SHIELD, delay)
 		"action", "ultimate":
 			if actor:
@@ -325,6 +358,35 @@ func _play_live(event: Dictionary, casting: Dictionary = {}) -> void:
 					actor.lunge(target.get_picture().global_position
 							- actor.get_picture().global_position, speed)
 					_effects.trail(_center(actor), _center(target), _element_of(actor), speed)
+
+
+## The shields already there when the fight starts spring up one after the other, with one sound.
+func _raise_start_shields() -> void:
+	var raised := 0
+	for uid: String in _views:
+		if _is_shielded(uid):
+			_shields.gain(_views[uid], _facing(uid), speed, raised * FightShields.STAGGER)
+			raised += 1
+	if raised > 0 and audio:
+		audio.play_sfx(&"shield")
+
+
+func _is_shielded(uid: String) -> bool:
+	var unit: Dictionary = _timeline.units.get(uid, {})
+	return unit.get("alive", false) and int(unit.get("shield", 0)) > 0
+
+
+## Toward the other side of the field.
+func _facing(uid: String) -> int:
+	return -1 if _timeline.units[uid]["side"] == "player" else 1
+
+
+## The amount a shield took, with its icon, beside the HP lost.
+func _pop_blocked(view: CombatUnitView, amount: int, delay: float) -> void:
+	var picture := view.get_picture().get_global_rect()
+	var at := Vector2(picture.end.x, picture.get_center().y)
+	_popups.pop_amount(view.uid, amount, at, CombatPopups.Style.BLOCKED, speed, delay,
+			view.is_boss())
 
 
 ## The impact in the attacker's element (the target's own when nobody attacks), and the shake of a
@@ -532,6 +594,7 @@ func _check_finished() -> void:
 
 
 func _clear() -> void:
+	_shields.clear()
 	_effects.clear()
 	_popups.clear()
 	_moment.clear()
