@@ -46,6 +46,15 @@ func test_one_full_cast_per_three_seconds_the_players_first() -> void:
 	assert_true(_moment.claim_full(3.1))
 
 
+func test_every_element_has_its_strips_before_the_fight() -> void:
+	for element: String in FightEffects.STYLES:
+		assert_eq(_moment.strip(element, "cast").get_size(),
+				Vector2(4 * UltimateMoment.CAST_FRAME, UltimateMoment.CAST_FRAME), element)
+		assert_eq(_moment.strip(element, "impact").get_size(),
+				Vector2(6 * UltimateMoment.IMPACT_FRAME, UltimateMoment.IMPACT_FRAME), element)
+	assert_almost_eq(UltimateMoment.LANDS + UltimateMoment.IMPACT_SECONDS, UltimateMoment.LENGTH, 0.001)
+
+
 func test_x3_and_the_auto_mode_keep_the_effect_without_slowdown() -> void:
 	for quiet: bool in [false, true]:
 		_moment.clear()

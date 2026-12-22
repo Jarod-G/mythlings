@@ -1,10 +1,10 @@
 class_name UltimateMoment
 extends Control
-## The short big moment of an ultimate (#750): the caster's aura in its element's colour, a large
-## element effect that reaches the targets, a heavy impact on each and the name on a dark ribbon. A
-## `full` cast also darkens the ground, draws the caster in close-up and slows the fight. `ground`
-## goes under the units, this node over them; the effects pass in front of the ribbons. Durations are real seconds at x1, divided by the
-## replay speed. Display only: the log is untouched.
+## The short big moment of an ultimate (#750): the caster's aura in its element's colour, its
+## element's pixel art strip flying or falling to the targets, an impact strip on each and the name on
+## a dark ribbon. A `full` cast also darkens the ground, draws the caster in close-up and slows the
+## fight. `ground` goes under the units, this node over them; the effects pass behind the ribbons.
+## Durations are real seconds at x1, divided by the replay speed. Display only: the log is untouched.
 
 const LENGTH := 0.9
 ## When the effect reaches its targets: the hits of the ultimate show then.
@@ -20,7 +20,23 @@ const DIM_ALPHA := 0.45
 const CLOSE_UP := 3
 const BOSS_CLOSE_UP := 4
 const AURA_RADIUS := 44.0
-const IMPACT_RADIUS := 58.0
+## Side of one block of the aura: no smooth line beside the pixel art.
+const AURA_PIXEL := 4.0
+const STRIPS := "res://assets/sprites/fx/fx_%s_%s.png"
+const CAST_FRAME := 48
+const CAST_FPS := 12.0
+const IMPACT_FRAME := 64
+const IMPACT_SECONDS := 0.4
+## Whole scales of a strip: the units' own, and a boss's.
+const FX_SCALE := 2
+const BOSS_FX_SCALE := 3
+## The frame of an impact shown still with reduced motion.
+const STILL_FRAME := 2
+## These come from above; these stand on the ground.
+const FALLING: PackedStringArray = ["rock", "storm", "frost"]
+const GROUNDED: PackedStringArray = ["tide", "rock"]
+## How far above its target a falling effect starts.
+const FALL_PIXELS := 220.0
 const RIBBON_HEIGHT := 52.0
 const PORTRAIT := 44
 ## Height of each side's ribbon, as a share of the screen: never over its own caster.
@@ -30,8 +46,8 @@ const SEED := 750
 ## Under the units: the darkened ground and the auras.
 var ground := Control.new()
 
-## Over the ribbons: the close-up, the flight and the impacts.
-var _front := Control.new()
+## element -> {cast, impact}: loaded with the replay, so that the fight loads nothing.
+var _strips := {}
 var _casts: Array[Dictionary] = []  # {caster, targets, element, side, age, speed, full, still, seeds}
 var _ribbons := {}  # side -> {panel, portrait, name}
 var _last_full := -INF
@@ -45,10 +61,9 @@ func _init() -> void:
 	ground.draw.connect(_draw_ground)
 	for side: String in RIBBON_AT:
 		_ribbons[side] = _build_ribbon(side)
-	_front.mouse_filter = MOUSE_FILTER_IGNORE
-	_front.set_anchors_preset(PRESET_FULL_RECT)
-	_front.draw.connect(_draw_front)
-	add_child(_front)
+	for element: String in FightEffects.STYLES:
+		_strips[element] = {"cast": load(STRIPS % [element, "cast"]),
+				"impact": load(STRIPS % [element, "impact"])}
 	set_process(false)
 
 
@@ -60,14 +75,15 @@ func claim_full(fight_time: float) -> bool:
 	return true
 
 
-## `cast`: {caster (global point of its picture's centre), targets (global points), element, side,
-## speed, full, still (reduced motion), name, texture (may be null), boss}.
+## `cast`: {caster (global point of its picture's centre), targets ({center, feet (global points),
+## boss}), element, side, speed, full, still (reduced motion), name, texture (may be null), boss}.
 func play(cast: Dictionary) -> void:
 	var entry := cast.duplicate()
 	entry["caster"] = cast["caster"] - global_position
-	var targets: Array[Vector2] = []
-	for point: Vector2 in cast["targets"]:
-		targets.append(point - global_position)
+	var targets: Array[Dictionary] = []
+	for target: Dictionary in cast["targets"]:
+		targets.append({"center": target["center"] - global_position,
+				"feet": target["feet"] - global_position, "boss": target["boss"]})
 	entry["targets"] = targets
 	entry["age"] = 0.0
 	var seeds: Array[Vector2] = []
@@ -133,7 +149,7 @@ func _process(delta: float) -> void:
 
 
 func _redraw() -> void:
-	_front.queue_redraw()
+	queue_redraw()
 	ground.queue_redraw()
 
 
@@ -197,36 +213,51 @@ static func _presence(age: float) -> float:
 	return clampf(minf(age / 0.12, (LENGTH - age) / 0.2), 0.0, 1.0)
 
 
+## The strip of `kind` of `element`, the mist's for an unknown one.
+func strip(element: String, kind: String) -> Texture2D:
+	return _strips.get(element, _strips["mist"])[kind]
+
+
 func _draw_ground() -> void:
 	for cast in _casts:
-		var alpha := _presence(cast["age"])
 		if cast["full"]:
-			ground.draw_rect(Rect2(Vector2.ZERO, ground.size), Color(0, 0, 0, DIM_ALPHA * alpha))
+			ground.draw_rect(Rect2(Vector2.ZERO, ground.size),
+					Color(0, 0, 0, DIM_ALPHA * _presence(cast["age"])))
 	for cast in _casts:
-		var alpha := _presence(cast["age"])
-		var color := _color(cast["element"])
-		# Under the feet, flat on the ground.
-		var pulse: float = 1.0 if cast["still"] else 1.0 + 0.12 * sin(cast["age"] * 24.0)
-		ground.draw_set_transform(cast["caster"] + Vector2(0, 28), 0.0, Vector2(1.0, 0.4) * pulse)
-		ground.draw_circle(Vector2.ZERO, AURA_RADIUS, Color(color, 0.35 * alpha))
-		ground.draw_arc(Vector2.ZERO, AURA_RADIUS, 0.0, TAU, 40, Color(color, 0.9 * alpha), 4.0)
-		ground.draw_set_transform(Vector2.ZERO)
+		_draw_aura(cast)
 
 
-func _draw_front() -> void:
+## A flat ring of blocks under the caster's feet.
+func _draw_aura(cast: Dictionary) -> void:
+	var alpha := _presence(cast["age"])
+	var color := _color(cast["element"])
+	var pulse: float = 1.0 if cast["still"] else 1.0 + 0.12 * sin(cast["age"] * 24.0)
+	var middle: Vector2 = cast["caster"] + Vector2(0, 28)
+	var radius := Vector2(1.0, 0.4) * AURA_RADIUS * pulse
+	var cells := (radius / AURA_PIXEL).ceil()
+	for y in range(-int(cells.y), int(cells.y)):
+		for x in range(-int(cells.x), int(cells.x)):
+			var far := ((Vector2(x, y) + Vector2(0.5, 0.5)) * AURA_PIXEL / radius).length()
+			if far <= 1.0:
+				ground.draw_rect(Rect2(middle + Vector2(x, y) * AURA_PIXEL,
+						Vector2.ONE * AURA_PIXEL), Color(color, alpha * (0.9 if far > 0.72 else 0.35)))
+
+
+func _draw() -> void:
 	for cast in _casts:
 		if cast["full"] and cast["texture"] != null:
 			_draw_close_up(cast)
 		var age: float = cast["age"]
-		var color := _color(cast["element"])
-		for target: Vector2 in cast["targets"]:
+		for target: Dictionary in cast["targets"]:
 			if cast["still"]:
-				_front.draw_arc(target, IMPACT_RADIUS * 0.6, 0.0, TAU, 40,
-						Color(color, _presence(age)), 4.0)
+				_draw_impact(cast, target, STILL_FRAME, _presence(age))
 			elif age >= LANDS:
-				_draw_impact(cast, target, color, (age - LANDS) / (LENGTH - LANDS))
+				var frames := strip(cast["element"], "impact").get_width() / IMPACT_FRAME
+				var frame := int((age - LANDS) / IMPACT_SECONDS * frames)
+				if frame < frames:
+					_draw_impact(cast, target, frame, 1.0)
 			elif age >= GATHER:
-				_draw_flight(cast, target, color, (age - GATHER) / (LANDS - GATHER))
+				_draw_flight(cast, target, (age - GATHER) / (LANDS - GATHER))
 
 
 func _draw_close_up(cast: Dictionary) -> void:
@@ -238,70 +269,29 @@ func _draw_close_up(cast: Dictionary) -> void:
 		return
 	var at: Vector2 = (cast["caster"] - Vector2(drawn.x / 2.0, drawn.y * 0.6)).round()
 	at.x = clampf(at.x, 0.0, maxf(size.x - drawn.x, 0.0))
-	_front.draw_texture_rect(texture, Rect2(at, drawn), false)
+	draw_texture_rect(texture, Rect2(at, drawn), false)
 
 
-## The element on its way: thrown from the caster or falling from above.
-func _draw_flight(cast: Dictionary, target: Vector2, color: Color, share: float) -> void:
+## The element on its way: thrown from the caster or falling from above. The strip points up.
+func _draw_flight(cast: Dictionary, target: Dictionary, share: float) -> void:
+	var to: Vector2 = target["center"]
 	var from: Vector2 = cast["caster"]
-	var at := from.lerp(target, share)
-	var fall := Vector2(target.x, lerpf(target.y - 220.0, target.y, share * share))
-	var heading := (target - from).normalized()
-	var across := heading.orthogonal()
-	var seeds: Array = cast["seeds"]
-	match cast["element"]:
-		"flame", "mist":
-			for i in 6:
-				var back: Vector2 = at - heading * (i * 13.0) + across * (seeds[i].x - 0.5) * 16.0
-				_front.draw_circle(back, 22.0 - i * 3.0, Color(color, 0.85 - i * 0.12))
-			_front.draw_circle(at, 10.0, Color(color.lightened(0.5), 0.9))
-		"tide":
-			for i in 3:
-				var back := at - heading * (i * 16.0)
-				_front.draw_arc(back, 34.0 - i * 6.0, heading.angle() - 1.2, heading.angle() + 1.2, 20,
-						Color(color.lightened(0.3 - i * 0.15), 0.95 - i * 0.25), 9.0 - i * 2.0)
-		"sylve":
-			for i in 12:
-				var lag: float = clampf(share * 1.35 - seeds[i].y * 0.35, 0.0, 1.0)
-				var leaf: Vector2 = from.lerp(target, lag) + across * sin(lag * TAU + i) * 30.0
-				var long: Vector2 = Vector2.from_angle(i + lag * 9.0) * 10.0
-				_front.draw_colored_polygon(PackedVector2Array([leaf + long, leaf + long.orthogonal() * 0.45,
-						leaf - long, leaf - long.orthogonal() * 0.45]), color)
-		"rock":
-			for i in 3:
-				var rock := fall + Vector2((i - 1) * 26.0, -absf(i - 1) * 36.0)
-				var side := 30.0 - absf(i - 1) * 8.0
-				_front.draw_rect(Rect2(rock - Vector2.ONE * side / 2.0, Vector2.ONE * side), color)
-				_front.draw_rect(Rect2(rock - Vector2.ONE * side / 2.0, Vector2.ONE * side),
-						color.darkened(0.55), false, 3.0)
-		"storm":
-			var top := Vector2(target.x, maxf(target.y - 260.0, 0.0))
-			var bolt := PackedVector2Array([top])
-			for i in range(1, 6):
-				bolt.append(top.lerp(target, i / 6.0 * share) + Vector2((seeds[i].x - 0.5) * 44.0, 0))
-			bolt.append(top.lerp(target, share))
-			_front.draw_polyline(bolt, color, 8.0)
-			_front.draw_polyline(bolt, color.lightened(0.7), 3.0)
-		"frost":
-			for i in 5:
-				var tip := fall + Vector2((i - 2) * 18.0, -seeds[i].y * 50.0)
-				_front.draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-7, -30),
-						tip + Vector2(0, -40), tip + Vector2(7, -30)]), color)
-		_:
-			var width := 44.0 * share
-			_front.draw_rect(Rect2(target.x - width / 2.0, 0.0, width, target.y), Color(color, 0.55))
-			_front.draw_rect(Rect2(target.x - width / 6.0, 0.0, width / 3.0, target.y),
-					Color(color.lightened(0.6), 0.8))
+	if cast["element"] in FALLING:
+		from = to - Vector2(0, FALL_PIXELS)
+		share *= share
+	var texture := strip(cast["element"], "cast")
+	var frames := texture.get_width() / CAST_FRAME
+	var side := CAST_FRAME * (BOSS_FX_SCALE if cast["boss"] else FX_SCALE)
+	var at := (from.lerp(to, share) - Vector2.ONE * side / 2.0).round()
+	# A negative height flips the frame: it goes down.
+	var height := -side if to.y > from.y else side
+	draw_texture_rect_region(texture, Rect2(at, Vector2(side, height)),
+			Rect2(int(cast["age"] * CAST_FPS) % frames * CAST_FRAME, 0, CAST_FRAME, CAST_FRAME))
 
 
-func _draw_impact(cast: Dictionary, target: Vector2, color: Color, share: float) -> void:
-	var fade := 1.0 - share
-	var reach := IMPACT_RADIUS * (0.35 + share * 0.65)
-	_front.draw_circle(target, reach * 0.7, Color(color, 0.45 * fade))
-	_front.draw_arc(target, reach, 0.0, TAU, 40, Color(color, fade), 3.0 + 6.0 * fade)
-	for seed_point: Vector2 in cast["seeds"]:
-		var out := Vector2.from_angle(seed_point.x * TAU)
-		var at := target + out * reach * (0.6 + seed_point.y * 0.8)
-		var side := 9.0 * fade + 2.0
-		_front.draw_rect(Rect2(at - Vector2.ONE * side / 2.0, Vector2.ONE * side),
-				Color(color.lightened(0.25), fade))
+func _draw_impact(cast: Dictionary, target: Dictionary, frame: int, alpha: float) -> void:
+	var side := IMPACT_FRAME * (BOSS_FX_SCALE if target["boss"] else FX_SCALE)
+	var middle: Vector2 = target["feet"] if cast["element"] in GROUNDED else target["center"]
+	draw_texture_rect_region(strip(cast["element"], "impact"),
+			Rect2((middle - Vector2.ONE * side / 2.0).round(), Vector2.ONE * side),
+			Rect2(frame * IMPACT_FRAME, 0, IMPACT_FRAME, IMPACT_FRAME), Color(1, 1, 1, alpha))

@@ -385,7 +385,7 @@ func _rank(uid: String) -> int:
 
 
 ## Where the ultimate of `event` lands: the units its events reach, else the ones it names.
-func _ultimate_targets(event: Dictionary, events: Array[Dictionary]) -> Array[Vector2]:
+func _ultimate_targets(event: Dictionary, events: Array[Dictionary]) -> Array[Dictionary]:
 	var uids := {}
 	for other in events:
 		if other.get("cause", "") == "ultimate" and other.get("actor") != null \
@@ -395,11 +395,14 @@ func _ultimate_targets(event: Dictionary, events: Array[Dictionary]) -> Array[Ve
 	if uids.is_empty():
 		for ref: Dictionary in event.get("targets", []):
 			uids[ref["uid"]] = true
-	var points: Array[Vector2] = []
+	var targets: Array[Dictionary] = []
 	for uid: String in uids:
 		if _views.has(uid):
-			points.append(_center(_views[uid]))
-	return points
+			var view: CombatUnitView = _views[uid]
+			var picture := view.get_picture().get_global_rect()
+			targets.append({"center": picture.get_center(),
+					"feet": Vector2(picture.get_center().x, picture.end.y), "boss": view.is_boss()})
+	return targets
 
 
 func _spawn_view(uid: String) -> void:
