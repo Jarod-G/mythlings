@@ -1,48 +1,66 @@
 class_name GardenPlot
 extends Button
-## One plot of the Jardin de Brume (E17-10): empty soil, a growing plant (sprout, then leafy), the
-## ripe reward bouncing, or a lock with the rank that opens it. Display only.
+## One bed of Le Jardin (E17-10, #718): the plant of its seed at three stages (sprout under half of
+## the time, growing, ripe and swaying), brambles when locked, and a plate under it. The bed itself
+## is part of the background picture. Display only.
 
 enum Stage {LOCKED, EMPTY, SPROUT, PLANT, RIPE}
 
-const SIZE := Vector2(104, 136)
-const SOIL := Color("3a2c24")
-const SOIL_LOCKED := Color("241b17")
-const SOIL_RIPE := Color("4a3a24")
+## The bed of the picture at 2x, plus the plate.
+const SIZE := Vector2(102, 100)
+## Where the plant picture goes, from the bed.
+const PLANT_AT := Vector2(-4, -28)
+const PLANT_SIZE := Vector2(108, 104)
+const PLATE_TOP := 70.0
+const PLATE_HEIGHT := 30.0
+const SWAY_RADIANS := 0.07
+const ART := "res://assets/sprites/ambiance/%s.png"
 
 var index := 0
 var _stage := Stage.EMPTY
 var _picture := TextureRect.new()
+var _plate := PanelContainer.new()
+var _icon := TextureRect.new()
 var _label := Label.new()
 var _alert: Badge
+var _time := 0.0
 
 
 func _init() -> void:
 	custom_minimum_size = SIZE
+	size = SIZE
 	focus_mode = FOCUS_NONE
-	var box := VBoxContainer.new()
-	box.set_anchors_preset(PRESET_FULL_RECT)
-	box.mouse_filter = MOUSE_FILTER_IGNORE
-	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.add_theme_constant_override(&"separation", 4)
-	add_child(box)
-	_picture.custom_minimum_size = Vector2(72, 72)
-	_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	for state: StringName in [&"normal", &"hover", &"pressed", &"disabled", &"focus"]:
+		add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	_picture.position = PLANT_AT
+	_picture.size = PLANT_SIZE
+	_picture.pivot_offset = Vector2(PLANT_SIZE.x / 2.0, PLANT_SIZE.y - 16.0)
 	_picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_picture.mouse_filter = MOUSE_FILTER_IGNORE
-	box.add_child(_picture)
+	add_child(_picture)
+	_plate.position = Vector2(8, PLATE_TOP)
+	_plate.size = Vector2(SIZE.x - 16, PLATE_HEIGHT)
+	_plate.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(_plate)
+	var line := HBoxContainer.new()
+	line.alignment = BoxContainer.ALIGNMENT_CENTER
+	line.add_theme_constant_override(&"separation", 4)
+	line.mouse_filter = MOUSE_FILTER_IGNORE
+	_plate.add_child(line)
+	_icon.texture = UiIcons.texture("lock", 16)
+	_icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_icon.mouse_filter = MOUSE_FILTER_IGNORE
+	line.add_child(_icon)
 	_label.theme_type_variation = &"SmallLabel"
-	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_label.mouse_filter = MOUSE_FILTER_IGNORE
-	box.add_child(_label)
+	line.add_child(_label)
 	_alert = Badge.attach_alert(self)
 
 
-## `plot` is a `Garden.view` entry; `growth` is 0..1 of the time grown; `reward_icon` the UiIcons id
-## of what it pays; `text` the line under the picture.
-func show_plot(plot: Dictionary, growth: float, reward_icon: String, text: String) -> void:
+## `plot` is a `Garden.view` entry; `growth` is 0..1 of the time grown; `text` the plate's words.
+func show_plot(plot: Dictionary, growth: float, text: String) -> void:
 	if not plot["unlocked"]:
 		_stage = Stage.LOCKED
 	elif plot["seed"] == "":
@@ -51,19 +69,35 @@ func show_plot(plot: Dictionary, growth: float, reward_icon: String, text: Strin
 		_stage = Stage.RIPE
 	else:
 		_stage = Stage.SPROUT if growth < 0.5 else Stage.PLANT
-	var icon: String = {Stage.LOCKED: "lock", Stage.EMPTY: "", Stage.SPROUT: "garden_sprout",
-			Stage.PLANT: "garden_plant", Stage.RIPE: reward_icon}[_stage]
-	_picture.texture = UiIcons.texture(icon, 24) if icon != "" else null
-	_picture.custom_minimum_size = Vector2.ONE * (48 if _stage in [Stage.SPROUT, Stage.LOCKED] else 72)
+	match _stage:
+		Stage.LOCKED:
+			_picture.texture = load(ART % "plot_brambles")
+		Stage.EMPTY:
+			_picture.texture = null
+		_:
+			var step: int = {Stage.SPROUT: 1, Stage.PLANT: 2, Stage.RIPE: 3}[_stage]
+			_picture.texture = load(ART % ("plant_%s_%d" % [plot["seed"], step]))
+	if _stage != Stage.RIPE:
+		_picture.rotation = 0.0
 	_label.text = text
+	_icon.visible = _stage == Stage.LOCKED
 	_alert.visible = _stage == Stage.RIPE
-	var style := StyleBoxFlat.new()
-	style.bg_color = {Stage.LOCKED: SOIL_LOCKED, Stage.RIPE: SOIL_RIPE}.get(_stage, SOIL)
-	style.border_color = UiPalette.PRIMARY if _stage == Stage.RIPE else UiPalette.OUTLINE
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(8)
-	for state: StringName in [&"normal", &"hover", &"pressed", &"disabled", &"focus"]:
-		add_theme_stylebox_override(state, style)
+	var ripe := _stage == Stage.RIPE
+	var box := StyleBoxFlat.new()
+	box.bg_color = UiPalette.PRIMARY if ripe else Color(UiPalette.PANEL, 0.92)
+	box.border_color = UiPalette.PRIMARY_EDGE if ripe else UiPalette.OUTLINE
+	box.set_border_width_all(2)
+	box.set_corner_radius_all(8)
+	_plate.add_theme_stylebox_override(&"panel", box)
+	# Dark ink on amber: the theme's outline and shadow would smear it.
+	if ripe:
+		_label.add_theme_color_override(&"font_color", UiPalette.PRIMARY_TEXT)
+		_label.add_theme_constant_override(&"outline_size", 0)
+		_label.add_theme_color_override(&"font_shadow_color", Color.TRANSPARENT)
+	else:
+		_label.remove_theme_color_override(&"font_color")
+		_label.remove_theme_constant_override(&"outline_size")
+		_label.remove_theme_color_override(&"font_shadow_color")
 
 
 func get_stage() -> Stage:
@@ -76,3 +110,10 @@ func get_label_text() -> String:
 
 func get_picture() -> TextureRect:
 	return _picture
+
+
+func _process(delta: float) -> void:
+	if _stage != Stage.RIPE or not is_visible_in_tree() or Motion.is_reduced():
+		return
+	_time += delta
+	_picture.rotation = sin(_time * 2.4 + index) * SWAY_RADIANS
