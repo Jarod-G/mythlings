@@ -194,6 +194,8 @@ var _book: BookScreen
 var _help := Button.new()
 ## The first screen is up: later visits may offer things.
 var _started := false
+## Local reminders (#749); set before `_ready` to stand in for the phone's.
+var reminders: ReminderService
 var _dialogue: DialoguePanel
 var _guide: TutorialGuide
 var _step_baseline := {}
@@ -324,6 +326,7 @@ func _ready() -> void:
 	_start_tutorial()
 	_start_intro()
 	show_home()
+	_start_reminders(loader)
 	_start_day()
 	_flush_scores()
 	_catch_up_well()
@@ -339,6 +342,28 @@ func _ready() -> void:
 	_offer_letter()
 
 
+func _start_reminders(loader: DataLoader) -> void:
+	if reminders == null:
+		reminders = ReminderService.new(loader)
+	if reminders.plugin.is_available():
+		_home.add_settings_section(RemindersBox.new(reminders.store, reminders.plugin))
+	_open_reminders()
+
+
+func _reminder_text(kind: String) -> Array:
+	return [tr("ui.reminder.%s.title" % kind), tr("ui.reminder.%s.text" % kind)]
+
+
+## Cancels the planned reminders; a tapped one opens its screen, unless a fight or a story is on.
+func _open_reminders() -> void:
+	if reminders == null:
+		return
+	var screen := reminders.open(clock.call(), ReminderService.phone_offset())
+	if screen == "" or _fight != null or (_dialogue and _dialogue.visible):
+		return
+	show_tab(BossScreen.TITAN if screen == "titan" else screen)
+
+
 func _exit_tree() -> void:
 	get_tree().quit_on_go_back = true
 
@@ -350,7 +375,10 @@ func _notification(what: int) -> void:
 		_stop_auto()
 		if what == NOTIFICATION_APPLICATION_PAUSED and cloud:
 			cloud.sync(true)
+		if what == NOTIFICATION_APPLICATION_PAUSED and reminders and player:
+			reminders.leave(player, clock.call(), ReminderService.phone_offset(), _reminder_text)
 	elif what == NOTIFICATION_APPLICATION_RESUMED and is_node_ready() and player:
+		_open_reminders()
 		_start_day()
 		_dress_home()
 		_flush_scores()

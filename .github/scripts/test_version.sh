@@ -61,6 +61,9 @@ expect 1.0.0
 
 # The engine id ignores the stamped version: a new version stays a content pack.
 mkdir -p plugins/android_installer/src addons/mythlings_installer
+mkdir -p plugins/android_reminders/src addons/mythlings_reminders
+touch plugins/android_reminders/build.gradle.kts plugins/android_reminders/settings.gradle.kts \
+  plugins/android_reminders/gradle.properties
 for file in plugins/android_installer/build.gradle.kts plugins/android_installer/settings.gradle.kts \
   plugins/android_installer/gradle.properties plugins/android_installer/src/a.java \
   addons/mythlings_installer/a.gd project.godot; do

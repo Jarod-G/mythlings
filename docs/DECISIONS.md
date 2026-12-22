@@ -78,6 +78,7 @@ Every design decision that `docs/GDD.md` does not state, so agents don't have to
 - [Team screen](decisions/team-screen.md)
 - [Team screen redesign](decisions/team-screen-redesign.md)
 - [Monster screen](decisions/monster-screen.md)
+- [Reminders](decisions/reminders.md)
 - [Relics and talents screens](decisions/relics-and-talents-screens.md)
 - [Screen template](decisions/screen-template.md)
 - [Titles](decisions/titles.md)
