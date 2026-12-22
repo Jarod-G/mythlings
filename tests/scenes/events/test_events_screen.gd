@@ -54,7 +54,7 @@ func test_three_tabs_with_the_count_of_what_waits() -> void:
 	assert_eq(_hub.get_tab_button("monthly").text, "Mois")
 	assert_eq(_hub.get_shown_ids(), ["echo", "challenge", "well", "garden", "fishing", "race"])
 	_hub.get_tab_button("weekly").pressed.emit()
-	assert_eq(_hub.get_shown_ids(), ["rare_hunt", "titan", "mine", "lost_echoes", "balanced_titan"])
+	assert_eq(_hub.get_shown_ids(), ["titan", "mine", "lost_echoes", "rare_hunt", "balanced_titan"])
 	_hub.get_tab_button("monthly").pressed.emit()
 	assert_eq(_hub.get_shown_ids(), ["arena", "limited", "seasonal_well"])
 	assert_eq(EventBoard.PERIODS.filter(func(period: String) -> bool:
@@ -237,3 +237,23 @@ func test_the_tab_has_no_badge_without_a_complete_team() -> void:
 	_main.player = PlayerState.from_dict(data)
 	_main.show_home()
 	assert_false(_main.get_nav_bar().has_badge("events"), "same condition as the fight buttons")
+
+
+func test_the_hunt_card_leads_to_its_level() -> void:
+	await _open()
+	_hub.get_tab_button("weekly").pressed.emit()
+	var card := _hub.get_card("rare_hunt")
+	assert_string_contains(_hub.get_card_text("rare_hunt"), "Chasse chromatique")
+	var hunted := RareHunt.load_from(DataLoader.new()).monster_of(NOW)
+	var campaign := Campaign.load_from(DataLoader.new())
+	var place := RareHunt.place_of(hunted, campaign, _main.player)
+	assert_eq(card.disabled, place["level_id"] == "")
+	if place["level_id"] == "":
+		assert_string_contains(_hub.get_card_text("rare_hunt"),
+				tr("region.%s.name" % place["region"]))
+	# With the level open, a tap goes there.
+	_hub.level_requested.emit(campaign.level_ids()[0])
+	await wait_process_frames(2)
+	var map: CampaignScreen = _main.get_campaign()
+	assert_true(map.visible)
+	assert_true(map.get_level_panel().visible)

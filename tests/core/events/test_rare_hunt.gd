@@ -56,3 +56,17 @@ func test_the_furthest_open_level_is_the_place() -> void:
 	var place := RareHunt.place_of(last, campaign, state)
 	if place["level_id"] == "":
 		assert_ne(place["region"], "", "says which region")
+
+
+func test_the_card_is_done_once_the_colours_are_owned() -> void:
+	var board := EventBoard.load_from(DataLoader.new())
+	var state := PlayerState.new_game(MONDAY)
+	var hunted := _hunt.monster_of(MONDAY)
+	var data := state.to_dict()
+	data["monsters"][hunted] = {"level": 1, "stars": 0, "relics": [null, null],
+			"talents": [null, null, null], "obtained_at": MONDAY, "rare_colours": true}
+	var cards := board.states(PlayerState.from_dict(data), MONDAY).filter(
+			func(card: Dictionary) -> bool: return card["screen"] == "rare_hunt")
+	assert_eq(cards[0]["boss_id"], hunted)
+	assert_eq(cards[0]["status"], "done")
+	assert_almost_eq(cards[0]["rare_chance"] as float, 0.05, 0.0001)
