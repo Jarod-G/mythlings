@@ -59,8 +59,13 @@ func is_ready(state: PlayerState, region: String, stars: int) -> bool:
 ## True when a chest of any region waits to be opened.
 func has_ready(state: PlayerState) -> bool:
 	return Array(_campaign.regions()).any(func(region: String) -> bool:
-		return thresholds(region).any(func(stars: int) -> bool:
-			return is_ready(state, region, stars)))
+		return has_ready_in(state, region))
+
+
+## True when a chest of `region` waits to be opened.
+func has_ready_in(state: PlayerState, region: String) -> bool:
+	return thresholds(region).any(func(stars: int) -> bool:
+		return is_ready(state, region, stars))
 
 
 ## Pays a ready chest. Returns its reward, {} with no change otherwise.

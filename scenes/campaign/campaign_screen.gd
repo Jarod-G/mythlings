@@ -31,19 +31,27 @@ var rank_source: Callable = func() -> int: return 0
 ## The story lines and which of them were read, for the scroll on a level with one still to read.
 var dialogues: Dialogues
 var story_seen := StorySeen.new()
+## The regions whose Mist already lifted; null (no reveal) in a game given a state.
+var reveals: RegionReveals
 
 var _campaign: Campaign
 var _state: PlayerState
-var _region_buttons := {}  # region -> Button
 var _cells := {}  # level id -> LevelCell, of the shown region
 var _wind := Label.new()
 var _region := ""
 var _catalog: MonsterCatalog
 var _region_name := Button.new()
-var _chooser := PanelContainer.new()
-var _choices := VBoxContainer.new()
+var _chooser := RegionChooser.new()
+var _mist := MistView.new()
+var _reveal := MistReveal.new()
+## The region being revealed, "" when none.
+var _revealing := ""
+## The header lines and the bar, out of the way while a region is revealed.
+var _around_map: Array[Control] = []
+var _shown_before: Array[bool] = []
 var _chest_bar := RegionChestBar.new()
 var _region_chests: RegionChests
+var _name_dot: Badge
 var _stars_text := Label.new()
 var _title_text := ""
 var _conteur := ConteurSprite.new()
@@ -77,9 +85,10 @@ func _ready() -> void:
 	_panel.closed.connect(close_level)
 	_build_map()
 	_build_bar()
-	_build_chooser()
+	_build_mist()
 	visibility_changed.connect(_centre_later)
 	visibility_changed.connect(_stand)
+	visibility_changed.connect(_offer_reveal)
 
 
 ## Call once, in the tree.
@@ -89,17 +98,7 @@ func setup(loader: DataLoader) -> void:
 	_panel.setup(loader, _campaign)
 	_catalog = MonsterCatalog.load_from(loader)
 	_hunt = RareHunt.load_from(loader)
-	var group := ButtonGroup.new()
-	for region in _campaign.regions():
-		var button := Button.new()
-		button.toggle_mode = true
-		button.button_group = group
-		button.custom_minimum_size = Vector2(240, 48)
-		button.pressed.connect(func() -> void:
-			_chooser.hide()
-			show_region(region))
-		_choices.add_child(button)
-		_region_buttons[region] = button
+	_chooser.setup(_campaign.regions())
 
 
 ## Opens the map on the region of the furthest open level.
@@ -115,20 +114,28 @@ func show_state(state: PlayerState) -> void:
 	for id in _campaign.level_ids():
 		if _campaign.is_unlocked(id, state):
 			current = _campaign.level(id)["region"]
+	_reveal.hide()
+	_show_around_map()
+	_revealing = ""
 	show_region(current)
+	_offer_reveal()
 
 
+## A region still in the Mist shows the fog, never its picture.
 func show_region(region: String) -> void:
 	_region = region
 	_notice.hide()
-	for other: String in _region_buttons:
-		_region_buttons[other].set_pressed_no_signal(other == region)
-		_region_buttons[other].theme_type_variation = &"PrimaryButton" if other == region else &""
-	_path.set_region(region)
 	_region_name.text = _region_name_of(region)
 	_cells.clear()
+	var open := _campaign.is_region_open(region, _state)
+	if open:
+		_path.set_region(region)
+		_mist.hide()
+	else:
+		_path.clear()
+		_show_mist(region)
 	var cells: Array[LevelCell] = []
-	for id in _campaign.region_level_ids(region):
+	for id in _campaign.region_level_ids(region) if open else PackedStringArray():
 		var cell := LevelCell.new()
 		cells.append(cell)
 		_cells[id] = cell
@@ -170,11 +177,40 @@ func get_region_title_button() -> Button:
 
 
 func get_region_button(region: String) -> Button:
-	return _region_buttons[region]
+	return _chooser.get_button(region)
 
 
 func is_choosing_region() -> bool:
 	return _chooser.visible
+
+
+func get_region_chooser() -> RegionChooser:
+	return _chooser
+
+
+func get_mist() -> MistView:
+	return _mist
+
+
+func get_reveal() -> MistReveal:
+	return _reveal
+
+
+## One step back inside the map: the reveal, the choice of a region, the level panel, the Mist.
+## False when there is nothing left to close.
+func back() -> bool:
+	if _reveal.visible:
+		if _reveal.is_opening():
+			_reveal.skip()
+		else:
+			_reveal.close()
+	elif _chooser.visible or _panel.visible:
+		close_level()
+	elif _mist.visible:
+		show_region(_frontier())
+	else:
+		return false
+	return true
 
 
 func get_conteur() -> ConteurSprite:
@@ -241,7 +277,7 @@ func get_campaign() -> Campaign:
 
 
 func get_region_ids() -> Array:
-	return _region_buttons.keys()
+	return Array(_campaign.regions())
 
 
 func get_shown_level_ids() -> Array:
@@ -277,8 +313,7 @@ func _has_unread_story(level_id: String) -> bool:
 
 
 func _refresh_cells() -> void:
-	for region: String in _region_buttons:
-		_region_buttons[region].text = _region_name_of(region)
+	_show_choices()
 	var current := _campaign.current_level(_state)
 	var ids := _campaign.region_level_ids(_region)
 	var won := 0
@@ -294,6 +329,7 @@ func _refresh_cells() -> void:
 	_title_text = tr("ui.campaign.region_title") % [_region_name_of(_region), won, most]
 	_show_chests(won, most)
 	_stars_text.text = tr("ui.campaign.stars") % [won, most]
+	_bar.visible = not _cells.is_empty()
 	if not _cells.has(_chosen):
 		_chosen = current if _cells.has(current) else \
 				ids[-1] if _state.get_level_stars(ids[-1]) > 0 else ids[0]
@@ -336,6 +372,11 @@ func _build_header() -> void:
 	_region_name.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_region_name.pressed.connect(func() -> void: _chooser.visible = not _chooser.visible)
 	row.add_child(_region_name)
+	_name_dot = Badge.attach_alert(_region_name)
+	# At the left: the chevron has the right.
+	_name_dot.set_anchors_preset(PRESET_TOP_LEFT)
+	_name_dot.offset_left = 0.0
+	_name_dot.offset_right = 24.0
 	# The "?" of the book sits there, over the screen (`Main`).
 	var room := Control.new()
 	room.custom_minimum_size = ScreenTemplate.SIDE
@@ -343,6 +384,8 @@ func _build_header() -> void:
 	_wind.theme_type_variation = &"SmallLabel"
 	_wind.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	margin.add_sibling(_wind)
+	_around_map.append(margin)
+	_around_map.append(_wind)
 	var line := HBoxContainer.new()
 	line.add_theme_constant_override("separation", 8)
 	var inset := MarginContainer.new()
@@ -350,6 +393,7 @@ func _build_header() -> void:
 		inset.add_theme_constant_override("margin_%s" % side, 16)
 	inset.add_child(line)
 	_wind.add_sibling(inset)
+	_around_map.append(inset)
 	_chest_bar.size_flags_horizontal = SIZE_EXPAND_FILL
 	_chest_bar.open_requested.connect(open_chest)
 	line.add_child(_chest_bar)
@@ -364,6 +408,10 @@ static func _chevron() -> Texture2D:
 			image.set_pixel(x, x + y, UiPalette.GOLD)
 			image.set_pixel(11 - x, x + y, UiPalette.GOLD)
 	return ImageTexture.create_from_image(image)
+
+
+func has_name_dot() -> bool:
+	return _name_dot.visible
 
 
 func get_chest_bar() -> RegionChestBar:
@@ -498,16 +546,105 @@ func _on_play() -> void:
 	fight_requested.emit(_chosen)
 
 
-func _build_chooser() -> void:
-	_chooser.theme_type_variation = &"Card"
-	_chooser.set_anchors_preset(PRESET_CENTER_TOP)
-	_chooser.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_chooser.offset_top = 60
+## The Mist over a region, the choice of a region and the reveal, above the map.
+func _build_mist() -> void:
+	# Under the header (its name still opens the choice), over the map and the bar.
+	_mist.set_anchors_preset(PRESET_FULL_RECT)
+	_mist.offset_top = 60
+	_mist.hide()
+	_mist.back_requested.connect(func() -> void: show_region(_frontier()))
+	add_child(_mist)
+	move_child(_mist, _panel.get_index())
 	_chooser.hide()
+	_chooser.chosen.connect(func(region: String) -> void:
+		_chooser.hide()
+		show_region(region))
+	_chooser.closed.connect(_chooser.hide)
 	add_child(_chooser)
 	move_child(_chooser, _panel.get_index())
-	_choices.add_theme_constant_override("separation", 8)
-	_chooser.add_child(_choices)
+	_reveal.set_anchors_preset(PRESET_FULL_RECT)
+	_reveal.finished.connect(_on_revealed)
+	add_child(_reveal)
+
+
+## The last region reached.
+func _frontier() -> String:
+	var result := _campaign.regions()[0]
+	for region in _campaign.regions():
+		if _campaign.is_region_open(region, _state):
+			result = region
+	return result
+
+
+func _show_mist(region: String) -> void:
+	var regions := _campaign.regions()
+	var before: String = regions[maxi(regions.find(region) - 1, 0)]
+	var how := tr("ui.region.secret")
+	if _campaign.is_region_open(before, _state):
+		how = tr("ui.region.fog_how") % tr("ui.region.beat.%s" % before)
+	var reached := _frontier()
+	_mist.show_mist(how, _campaign.level(_campaign.current_level(_state))["number"],
+			_campaign.region_level_ids(reached).size(), tr("ui.region.back.%s" % reached))
+
+
+func _show_choices() -> void:
+	# The map opens on the last region: a dot says a chest waits, and the cards say where.
+	_name_dot.visible = _region_chests.has_ready(_state)
+	var regions := _campaign.regions()
+	for i in regions.size():
+		var region := regions[i]
+		var ids := _campaign.region_level_ids(region)
+		if _campaign.is_region_open(region, _state):
+			var won := 0
+			var stars := 0
+			for id: String in ids:
+				var got := _state.get_level_stars(id)
+				stars += got
+				won += 1 if got > 0 else 0
+			_chooser.show_open(region, _region_name_of(region), won, ids.size(), stars,
+					ids.size() * Campaign.STARS_MAX, region == _region)
+			_chooser.set_chest_ready(region, _region_chests.has_ready_in(_state, region))
+		else:
+			# Only the next one says what lifts its Mist.
+			var next := i > 0 and _campaign.is_region_open(regions[i - 1], _state)
+			_chooser.show_hidden(region, tr("ui.region.beat.%s" % regions[i - 1]) if next
+					else tr("ui.region.secret"))
+
+
+## The oldest region reached whose Mist was not seen lifting, over its map.
+func _offer_reveal() -> void:
+	if reveals == null or _state == null or _reveal.visible or not is_visible_in_tree():
+		return
+	var seen := reveals.seen()
+	for region in _campaign.regions().slice(1):
+		if _campaign.is_region_open(region, _state) and not region in seen:
+			_revealing = region
+			show_region(region)
+			_hide_around_map()
+			_reveal.play(_region_name_of(region), tr("ui.region.line.%s" % region))
+			return
+
+
+## The map takes the whole screen.
+func _hide_around_map() -> void:
+	_shown_before.clear()
+	for control: Control in _around_map + [_bar]:
+		_shown_before.append(control.visible)
+		control.hide()
+
+
+func _show_around_map() -> void:
+	for i in _shown_before.size():
+		(_around_map + [_bar])[i].visible = _shown_before[i]
+	_shown_before.clear()
+	_centre_later()
+
+
+func _on_revealed() -> void:
+	_show_around_map()
+	reveals.mark(_revealing)
+	_revealing = ""
+	_offer_reveal()
 
 
 ## The Guardian's rarest capture stands on its level.

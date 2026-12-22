@@ -50,24 +50,26 @@ func _back() -> void:
 
 
 func test_four_regions_of_twenty_levels() -> void:
-	await _open()
+	var stars := {}
+	for id: String in Campaign.load_from(DataLoader.new()).level_ids():
+		stars[id] = 3
+	await _open(stars)
 	assert_eq(_screen.get_region_ids().size(), 4)
 	for region: String in _screen.get_region_ids():
 		_screen.show_region(region)
 		assert_eq(_screen.get_shown_level_ids().size(), 20, region)
 
 
-## #542: the four region tabs keep their names whole, on one line, inside the screen.
-func test_region_tabs_are_whole_and_on_screen() -> void:
+## #542, #807: the four region cards stay whole inside the screen.
+func test_region_cards_are_whole_and_on_screen() -> void:
 	await _open()
 	_screen.get_region_title_button().pressed.emit()
 	await wait_process_frames(2)
 	var screen := Rect2(_main.global_position, Vector2(360, 640))
 	for region: String in _screen.get_region_ids():
-		var button: Button = _screen._region_buttons[region]
+		var button := _screen.get_region_button(region)
 		assert_true(screen.encloses(button.get_global_rect()), region)
-		assert_eq(button.autowrap_mode, TextServer.AUTOWRAP_OFF, region)
-		assert_false(button.clip_text, region)
+		assert_gte(button.size.y, 44.0, region)
 
 
 func test_stars_and_locks() -> void:

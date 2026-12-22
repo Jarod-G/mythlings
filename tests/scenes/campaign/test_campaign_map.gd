@@ -79,12 +79,61 @@ func test_a_locked_node_tells_its_condition() -> void:
 	assert_eq(_screen.get_notice_text(), "")
 
 
-func test_the_first_level_of_a_region_names_the_region_before() -> void:
-	await _open()
+## #807: the picture of a region in the Mist is never there, its condition is.
+func test_a_region_in_the_mist_shows_the_fog_and_the_way_back() -> void:
+	await _open(3)
 	_screen.show_region("deep_archipelago")
-	_screen.get_cell("archipelago_01").pressed.emit()
-	assert_eq(_screen.get_notice_text(),
-			"Terminez le niveau 20 de Dunes d'Ambre pour ouvrir ce niveau.")
+	assert_true(_screen.get_mist().visible)
+	assert_eq(_screen.get_map_art(), "", "not even loaded")
+	assert_eq(_screen.get_shown_level_ids().size(), 0)
+	assert_string_starts_with(_screen.get_mist().get_text(), "Battez le Gardien des Dunes")
+	assert_eq(_screen.get_mist().get_level_text(), "Niveau 4 / 20")
+	_screen.show_region("forest_lanterns")
+	assert_string_starts_with(_screen.get_mist().get_text(), "La Brume garde ses secrets")
+	_screen.get_mist().get_back_button().pressed.emit()
+	assert_false(_screen.get_mist().visible)
+	assert_string_ends_with(_screen.get_map_art(), "map_dunes.png")
+
+
+func test_android_back_leaves_the_mist_then_the_map() -> void:
+	await _open(3)
+	_screen.show_region("deep_archipelago")
+	_main.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	assert_false(_screen.get_mist().visible)
+	assert_true(_screen.visible)
+	_main.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	assert_true(_main.is_home_shown())
+
+
+## #807: once, over the map of the region reached; a player further sees none.
+func test_the_mist_lifts_once_from_a_region_reached() -> void:
+	var path := "user://test_reveals.cfg"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	var reveals := RegionReveals.new(path)
+	reveals.start(PackedStringArray(["amber_dunes"]))
+	await _open(20)
+	_screen.reveals = reveals
+	_screen.hide()
+	_screen.show()
+	var reveal := _screen.get_reveal()
+	assert_true(reveal.visible)
+	assert_false(_screen.get_region_title_button().is_visible_in_tree(), "the map takes it all")
+	assert_eq(reveal.get_region_name(), "Archipel Profond")
+	assert_string_contains(reveal.get_line(), "cette mer")
+	assert_string_ends_with(_screen.get_map_art(), "map_isles.png")
+	reveal.skip()
+	assert_false(reveal.is_opening())
+	reveal.get_explore_button().pressed.emit()
+	assert_false(reveal.visible)
+	assert_true(_screen.get_region_title_button().is_visible_in_tree())
+	assert_true(_screen.get_play_button().is_visible_in_tree())
+	assert_true("deep_archipelago" in reveals.seen())
+	_screen.hide()
+	_screen.show()
+	assert_false(reveal.visible, "only once")
+	reveals.start(PackedStringArray())
+	assert_eq(reveals.seen().size(), 2, "the first record stays")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
 func test_the_region_shown_is_named_with_its_stars() -> void:
@@ -93,7 +142,7 @@ func test_the_region_shown_is_named_with_its_stars() -> void:
 	assert_string_ends_with(_screen.get_map_art(), "map_dunes.png")
 	_screen.show_region("deep_archipelago")
 	assert_eq(_screen.get_region_title(), "? ? ? · Étoiles 0 / 60", "still in the Mist (#808)")
-	assert_string_ends_with(_screen.get_map_art(), "map_isles.png")
+	assert_eq(_screen.get_map_art(), "")
 	assert_eq(_screen.get_notice_text(), "")
 
 
@@ -136,9 +185,13 @@ func test_the_region_is_chosen_from_its_name() -> void:
 	await _open()
 	_screen.get_region_title_button().pressed.emit()
 	assert_true(_screen.is_choosing_region())
+	var chooser := _screen.get_region_chooser()
+	assert_string_contains(chooser.get_card_text("amber_dunes"), "0 / 20 niveaux")
+	assert_string_contains(chooser.get_card_text("deep_archipelago"), "Battez le Gardien des Dunes")
+	assert_string_contains(chooser.get_card_text("forest_lanterns"), "La Brume garde ses secrets")
 	_screen.get_region_button("deep_archipelago").pressed.emit()
 	assert_false(_screen.is_choosing_region())
-	assert_string_ends_with(_screen.get_map_art(), "map_isles.png")
+	assert_true(_screen.get_mist().visible)
 
 
 func test_the_storyteller_walks_on_after_a_win() -> void:
@@ -168,10 +221,14 @@ func test_a_ready_chest_alerts_and_opens_once() -> void:
 	assert_true(InfoTooltip.is_open(), "says what it holds")
 	InfoTooltip.close_open()
 	assert_false(bar.is_checked(20))
+	assert_true(_screen.has_name_dot())
+	assert_true(_screen.get_region_chooser().has_chest_dot("amber_dunes"))
 	var scales: int = _main.player.get_currency("scales")
 	ready.pressed.emit()
 	assert_eq(_main.player.get_currency("scales"), scales + 20)
 	assert_true(bar.is_checked(20))
+	assert_false(_screen.has_name_dot())
+	assert_false(_screen.get_region_chooser().has_chest_dot("amber_dunes"))
 	ready.pressed.emit()
 	assert_eq(_main.player.get_currency("scales"), scales + 20)
 	InfoTooltip.close_open()
