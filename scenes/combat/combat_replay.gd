@@ -21,6 +21,8 @@ const BOSS_SHAKE_PIXELS := 7.0
 ## The pitch of the shield sound for a blocked hit and for a broken shield.
 const BLOCK_PITCH := 0.75
 const BREAK_PITCH := 1.4
+## The absorbed amount sits this far right of the middle of the monster.
+const BLOCKED_OFFSET := 20.0
 ## The stagger of the boss is this much slower than a hit.
 const STAGGER_SPEED := 0.3
 ## A hit taking this share of the target's health shakes the screen.
@@ -384,7 +386,8 @@ func _facing(uid: String) -> int:
 ## The amount a shield took, with its icon, beside the HP lost.
 func _pop_blocked(view: CombatUnitView, amount: int, delay: float) -> void:
 	var picture := view.get_picture().get_global_rect()
-	var at := Vector2(picture.end.x, picture.get_center().y)
+	# Beside the monster, inside its own cell: the next one keeps its name and bars.
+	var at := picture.get_center() + Vector2(BLOCKED_OFFSET, 0)
 	_popups.pop_amount(view.uid, amount, at, CombatPopups.Style.BLOCKED, speed, delay,
 			view.is_boss())
 
