@@ -1,13 +1,13 @@
 class_name EventCard
 extends Button
-## One event of the Événements tab (E17-1): its art at left (boss or icon), name, subject, state
-## line, a thin progress bar when there is one, a "!" while something waits, a check when done for
-## the period, a lock when locked. Display only.
+## One event of the Événements tab (E17-1, #719), compact: its art at left (boss or icon), name, one
+## line (subject and state), a thin progress bar when there is one, an "À faire" tag while something
+## waits, a check when done for the period, a lock when locked. Display only.
 
-const HEIGHT := 110
-const ART := Vector2(88, 88)
+const HEIGHT := 80
+const ART := Vector2(64, 64)
 ## Smaller than the screen title, so that the name stays on one line.
-const TITLE_SIZE := 20
+const TITLE_SIZE := 18
 const BAR_HEIGHT := 6
 const DIMMED := Color(1, 1, 1, 0.6)
 const MARGIN := 8.0
@@ -16,12 +16,11 @@ const MARK_SIZE := 24.0
 var _portrait := MonsterPortrait.new()
 var _icon := TextureRect.new()
 var _name := _text(&"TitleLabel")
-var _subject := _text(&"SmallLabel")
 var _line := _text(&"SmallLabel")
 var _bar := ProgressBar.new()
 var _check := TextureRect.new()
 var _lock := Badge.new()
-var _alert: Badge
+var _tag := PanelContainer.new()
 
 
 func _init() -> void:
@@ -50,12 +49,16 @@ func _init() -> void:
 	box.add_theme_constant_override("separation", 2)
 	row.add_child(box)
 	_name.add_theme_font_size_override("font_size", TITLE_SIZE)
+	_name.size_flags_horizontal = SIZE_EXPAND_FILL
 	_line.add_theme_color_override("font_color", UiPalette.TEXT)
-	for label: Label in [_name, _subject, _line]:
-		box.add_child(label)
-	for label: Label in [_subject, _line]:
-		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		label.clip_text = false
+	_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_line.clip_text = false
+	var head := HBoxContainer.new()
+	head.mouse_filter = MOUSE_FILTER_IGNORE
+	box.add_child(head)
+	head.add_child(_name)
+	head.add_child(_build_tag())
+	box.add_child(_line)
 	_bar.custom_minimum_size = Vector2(0, BAR_HEIGHT)
 	_bar.show_percentage = false
 	_bar.mouse_filter = MOUSE_FILTER_IGNORE
@@ -70,7 +73,9 @@ func _init() -> void:
 		mark.offset_top = 4.0
 		add_child(mark)
 	_lock.show_lock()
-	_alert = Badge.attach_alert(self)
+	# A Button does not size to its children: the card grows with them.
+	row.minimum_size_changed.connect(func() -> void:
+		custom_minimum_size.y = maxf(HEIGHT, row.get_combined_minimum_size().y + MARGIN))
 
 
 ## `info`: {title, subject, line, status (EventBoard.STATUSES), alert, progress, total, boss_id,
@@ -79,9 +84,8 @@ func show_event(info: Dictionary) -> void:
 	var status: String = info["status"]
 	var locked := status == "locked"
 	_name.text = info["title"]
-	_subject.text = info["subject"]
-	_subject.visible = _subject.text != ""
-	_line.text = info["line"]
+	_line.text = " · ".join(PackedStringArray([info["subject"], info["line"]].filter(
+			func(part: String) -> bool: return part != "")))
 	_bar.visible = info["total"] > 0
 	_bar.max_value = maxi(info["total"], 1)
 	_bar.value = info["progress"]
@@ -95,8 +99,8 @@ func show_event(info: Dictionary) -> void:
 	disabled = locked or status == "soon"
 	_check.visible = status == "done"
 	_lock.visible = locked
-	_alert.visible = info["alert"]
-	for child: Control in [_portrait, _icon, _name, _subject, _line, _bar]:
+	_tag.visible = info["alert"]
+	for child: Control in [_portrait, _icon, _name, _line, _bar]:
 		child.self_modulate = DIMMED if status == "done" or status == "soon" else Color.WHITE
 
 
@@ -113,7 +117,7 @@ func get_progress() -> ProgressBar:
 
 
 func has_alert() -> bool:
-	return _alert.visible
+	return _tag.visible
 
 
 func is_marked_done() -> bool:
@@ -126,11 +130,26 @@ func is_marked_locked() -> bool:
 
 ## Name, subject and state.
 func get_info_text() -> String:
-	var lines := PackedStringArray([_name.text])
-	for label: Label in [_subject, _line]:
-		if label.text != "":
-			lines.append(label.text)
-	return "\n".join(lines)
+	return _name.text if _line.text == "" else "%s\n%s" % [_name.text, _line.text]
+
+
+func _build_tag() -> PanelContainer:
+	var style := StyleBoxFlat.new()
+	style.bg_color = UiPalette.GOLD
+	style.set_corner_radius_all(6)
+	style.content_margin_left = 6
+	style.content_margin_right = 6
+	_tag.add_theme_stylebox_override(&"panel", style)
+	_tag.mouse_filter = MOUSE_FILTER_IGNORE
+	_tag.size_flags_vertical = SIZE_SHRINK_CENTER
+	var text := Label.new()
+	text.theme_type_variation = &"SmallLabel"
+	text.text = "ui.events.waiting"
+	text.add_theme_color_override("font_color", ScreenBanner.BACKGROUND)
+	text.add_theme_constant_override("outline_size", 0)
+	_tag.add_child(text)
+	_tag.hide()
+	return _tag
 
 
 static func _text(variation: StringName) -> Label:

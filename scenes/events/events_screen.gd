@@ -9,6 +9,13 @@ extends Control
 signal screen_requested(screen: String)
 
 const TAB_HEIGHT := 48
+const BANNER := "res://assets/sprites/ambiance/gate.png"
+## Room left under the header for the gate of the banner.
+const GATE_HEIGHT := 120
+## The portal and the two lanterns of the picture, in its own pixels.
+const GLOWS := [{"at": Vector2(90, 58), "radius": 30, "color": Color("f6757a")},
+		{"at": Vector2(48, 40), "radius": 18, "color": Color("feae34")},
+		{"at": Vector2(132, 40), "radius": 18, "color": Color("feae34")}]
 ## Seconds between two redraws of the countdowns.
 const REFRESH_SECONDS := 20.0
 
@@ -26,10 +33,12 @@ var _cards := {}  # event id -> EventCard
 var _periods := {}  # event id -> period
 var _tab := ""
 var _refresh := Timer.new()
+var _banner := ScreenBanner.new(BANNER, 0.0, GLOWS)
 
 
 func _init() -> void:
 	set_anchors_preset(PRESET_FULL_RECT)
+	add_child(_banner)
 	var layout := VBoxContainer.new()
 	add_child(layout)
 	var title := Label.new()
@@ -37,12 +46,18 @@ func _init() -> void:
 	title.text = "ui.nav.events"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	ScreenTemplate.apply(layout, title)
+	var gate := Control.new()
+	gate.custom_minimum_size.y = GATE_HEIGHT
+	gate.mouse_filter = MOUSE_FILTER_IGNORE
+	layout.add_child(gate)
 	var bar := HBoxContainer.new()
 	layout.add_child(bar)
 	var group := ButtonGroup.new()
 	for period in EventBoard.PERIODS:
 		var button := Button.new()
 		button.toggle_mode = true
+		# The open tab is amber, like the navigation bar.
+		button.theme_type_variation = &"NavButton"
 		button.button_group = group
 		button.focus_mode = FOCUS_NONE
 		button.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -138,6 +153,10 @@ func time_text(seconds: int) -> String:
 	if minutes >= 60:
 		return tr("ui.garden.time_hm") % [minutes / 60, minutes % 60]
 	return tr("ui.garden.time_m") % maxi(minutes, 1)
+
+
+func get_banner() -> ScreenBanner:
+	return _banner
 
 
 func get_tab() -> String:

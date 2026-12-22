@@ -472,6 +472,7 @@ notes.garden_screen,Jardin de Brume · plantez des graines dans les Événements
 notes.home_layout,"Accueil · tout est plus lisible : coffre près de Jouer, menus sur les côtés."
 notes.home_polish,"Accueil · les monstres sauvages ont leur dessin, et le Livre sa propre icône."
 notes.lost_echoes_screen,"Les Échos perdus · dix étages à gravir chaque semaine, avec une règle qui change."
+notes.market_events_art,"Marché et Événements · de nouveaux décors, des marchands et des cartes plus compactes."
 notes.mine_screen,"Galeries oubliées · creusez la mine de la semaine depuis les Événements, avec pioches, dynamite, foreuse et lanterne."
 notes.pet_monsters,Caresses · touchez vos monstres sur l'Accueil : ils sautent de joie.
 notes.new_icons,"Icônes · monnaies, Équipe et Puits de l'Oubli redessinés, plus faciles à reconnaître."
@@ -821,6 +822,7 @@ ui.events.tab_daily,Jour
 ui.events.tab_monthly,Mois
 ui.events.tab_weekly,Semaine
 ui.events.weak,Faible : %s
+ui.events.waiting,À faire
 ui.expeditions.title,Retour d'expédition
 ui.expeditions.duration,Absence : %d h %02d
 ui.expeditions.gold,{gold} +%d
