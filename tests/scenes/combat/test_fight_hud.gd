@@ -79,6 +79,11 @@ func test_each_region_stands_on_its_own_picture() -> void:
 		seen.append(picture)
 		assert_eq(FightProps.ids(place), [] as Array[String], "nothing drawn over: %s" % place)
 	assert_eq(seen.size(), 4)
+	var backdrop := _replay.get_backdrop()
+	backdrop.set_place("amber_dunes")
+	assert_eq(backdrop.get_picture(), load(FightBackdrop.GROUNDS["amber_dunes"]))
+	backdrop.set_place("well")
+	assert_null(backdrop.get_picture(), "the modes keep their drawn ground")
 
 
 ## Props keep to the sides and the band between the two grids.

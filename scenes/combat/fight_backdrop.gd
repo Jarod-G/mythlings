@@ -60,6 +60,8 @@ const COLORS := {
 }
 
 var _place := FOREST
+## The region's picture. Kept: a texture drawn must stay alive, or the canvas shows a white square.
+var _picture: Texture2D
 var _element := ""
 var _time := 0.0
 var _reduce_motion := false
@@ -87,11 +89,17 @@ func _ready() -> void:
 func set_place(place: String, element := "") -> void:
 	_place = place if place in PLACES else FOREST
 	_element = element
+	_picture = load(GROUNDS[_place]) if _place in GROUNDS else null
 	queue_redraw()
 
 
 func get_place() -> String:
 	return _place
+
+
+## The picture of the ground, null where it is drawn in code.
+func get_picture() -> Texture2D:
+	return _picture
 
 
 ## The colors drawn now: ground, shade, light, detail, mist, mote.
@@ -146,13 +154,12 @@ func _draw() -> void:
 
 ## The picture of the region, centred; mirrored under itself where the screen is taller.
 func _draw_ground() -> void:
-	var picture: Texture2D = load(GROUNDS[_place])
 	var shown := Rect2(Vector2(roundf((size.x - ART_SIZE.x * ART_SCALE) / 2.0), 0),
 			ART_SIZE * ART_SCALE)
-	draw_texture_rect(picture, shown, false)
+	draw_texture_rect(_picture, shown, false)
 	if size.y > shown.size.y:
 		draw_set_transform(Vector2(0, shown.size.y * 2.0), 0.0, Vector2(1, -1))
-		draw_texture_rect(picture, shown, false)
+		draw_texture_rect(_picture, shown, false)
 		draw_set_transform(Vector2.ZERO)
 
 
