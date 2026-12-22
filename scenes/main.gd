@@ -869,6 +869,9 @@ func go_back() -> void:
 			show_home()
 	elif _leaderboard and _leaderboard.visible:
 		show_tab(_leaderboard_tab)
+	elif _storyteller and _storyteller.visible and _storyteller.get_atelier() \
+			and _storyteller.get_atelier().visible:
+		_storyteller.get_atelier().go_back()
 	elif _storyteller and _storyteller.visible and _storyteller.is_sheet_open():
 		_storyteller.close_sheet()
 	elif _grimoire and _grimoire.visible \
