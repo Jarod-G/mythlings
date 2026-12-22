@@ -170,3 +170,16 @@ func test_coming_back_before_the_fade_ends_keeps_the_track_playing() -> void:
 	assert_eq(_audio.current_music(), &"menu")
 	await wait_seconds(AudioDirector.FADE_SECONDS * 2.0 + 0.1)
 	assert_true(_audio.is_music_playing())
+
+
+## #759: a fight keeps its sounds, never a monster's cry.
+func test_a_replay_with_an_ultimate_plays_no_cry() -> void:
+	var replay: CombatReplay = load("res://scenes/combat/combat_replay.tscn").instantiate()
+	replay.audio = _audio
+	add_child_autofree(replay)
+	var combat_log: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(LOG_PATH))
+	assert_true(combat_log["events"].any(func(e: Dictionary) -> bool: return e["type"] == "ultimate"))
+	replay.setup(combat_log)
+	replay.step(2.6)
+	assert_has(_cues, &"ultimate")
+	assert_signal_emit_count(_audio, "cry_played", 0)
