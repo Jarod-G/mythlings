@@ -14,7 +14,9 @@ const BANNER := "res://assets/sprites/ambiance/desk.png"
 ## The list starts under the desk; a page leaves the shelves only.
 const DESK_HEIGHT := 136.0
 const PAGE_BANNER_HEIGHT := 140.0
-const TILE_SIZE := Vector2(0, 88)
+## Tall enough for a name on two lines under its icon.
+const TILE_SIZE := Vector2(0, 104)
+const GROUP_SIZE := 22
 const TILE_ICON := 48
 const CARD_HEIGHT := 60.0
 const PARCHMENT := Color("f0dfb6")
@@ -150,7 +152,8 @@ func _build_list() -> void:
 	cards.add_child(_story_button)
 	for group: String in GROUPS:
 		var header := Label.new()
-		header.theme_type_variation = &"SectionLabel"
+		header.theme_type_variation = &"TitleLabel"
+		header.add_theme_font_size_override("font_size", GROUP_SIZE)
 		header.text = tr("ui.book.group_%s" % group)
 		_chapters.add_child(header)
 		var grid := GridContainer.new()
@@ -410,7 +413,8 @@ func _build_page(layout: VBoxContainer) -> void:
 	_chart.mouse_filter = MOUSE_FILTER_IGNORE
 	frame.add_child(_chart)
 
-	_title.theme_type_variation = &"SectionLabel"
+	_title.theme_type_variation = &"TitleLabel"
+	_title.add_theme_font_size_override("font_size", HEADING_SIZE)
 	_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_title.mouse_filter = MOUSE_FILTER_IGNORE
 	_title.add_theme_color_override("font_color", PAGE_TITLE)
@@ -527,9 +531,11 @@ func _show_page() -> void:
 		pass  # The card says it all.
 	elif page.has("locked_mode"):
 		icon = "lock"
+		title = tr("ui.book.locked")
 		text = HomeScreen.lock_text(_book.unlock_rules(), page["locked_mode"],
 				_state.get_storyteller_rank(), _chapters_done)
 	else:
+		title = tr(title_key(page["key"]))
 		text = tr(page["key"])
 		if not page["args"].is_empty():
 			text = text % page["args"]
@@ -558,6 +564,11 @@ func _show_page() -> void:
 	_dots.show_page(_index, _pages.size())
 	_previous.disabled = _index == 0
 	_next.disabled = _index == _pages.size() - 1
+
+
+## The key of the title of a page of text.
+static func title_key(page_key: String) -> String:
+	return "%s_title" % page_key
 
 
 static func _colour_numbers(text: String) -> String:

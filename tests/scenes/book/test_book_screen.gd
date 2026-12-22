@@ -192,3 +192,12 @@ func test_every_page_fits_and_has_its_picture() -> void:
 		assert_true(area.encloses(book.get_next_button().get_global_rect()), chapter)
 	_main.show_book("placement")
 	assert_eq(book.get_picture().get_monster_count(), 3)
+
+
+func test_every_page_of_text_has_a_title() -> void:
+	var rules := StorytellerBook.load_from(DataLoader.new())
+	for chapter in StorytellerBook.CHAPTERS:
+		for page: Dictionary in rules.pages(chapter, _main.player):
+			if page.has("key"):
+				var key := BookScreen.title_key(page["key"])
+				assert_ne(tr(key), key, "missing %s" % key)
