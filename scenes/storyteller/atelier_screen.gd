@@ -109,13 +109,7 @@ func setup(loader: DataLoader) -> void:
 	_action.pressed.connect(_act)
 	column.add_child(_action)
 	var back := Button.new()
-	# From the collection, back returns to the Atelier.
-	back.pressed.connect(func() -> void:
-		if _tabs.get_selected() == "collection":
-			open_tab("craft")
-			return
-		hide()
-		closed.emit())
+	back.pressed.connect(go_back)
 	var book := _book
 	book.name = "Book"
 	book.custom_minimum_size = Vector2(48, 48)
@@ -132,6 +126,18 @@ func open(state: PlayerState, tab := "craft") -> void:
 	_close_popup()
 	show()
 	open_tab(tab)
+
+
+## One step back, for the header arrow and Android back: the popup, then the collection, then
+## the Atelier itself.
+func go_back() -> void:
+	if _popup:
+		_close_popup()
+	elif _tabs.get_selected() == "collection":
+		open_tab("craft")
+	else:
+		hide()
+		closed.emit()
 
 
 func open_tab(tab: String) -> void:

@@ -201,3 +201,14 @@ func test_tabs_filter_and_button_stay_on_screen() -> void:
 	assert_true(area.encloses(button.get_global_rect()))
 	assert_lte(button.get_global_rect().end.y, bar)
 	assert_gte(button.size.y, 44.0)
+
+
+## #824 review: Android back does what the header arrow does.
+func test_android_back_steps_out_of_the_collection_then_the_atelier() -> void:
+	_screen.open_tab("collection")
+	_main.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	assert_true(_screen.visible)
+	assert_eq(_screen.get_tabs().get_selected(), "craft")
+	_main.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	assert_false(_screen.visible)
+	assert_true(_conteur.visible)

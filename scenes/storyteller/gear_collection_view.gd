@@ -78,7 +78,8 @@ func _reward_column(card: Control, rarity: String) -> Button:
 	button.add_child(lines)
 	var title := _label(card.tr("ui.atelier.rarity_short.%s" % rarity), SMALL_SIZE)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_color_override(&"font_color", StorytellerScreen.RARITY_COLORS[rarity])
+	# The light tone of the frames' palette.
+	title.add_theme_color_override(&"font_color", ConteurSprite.PALETTES[rarity][2])
 	lines.add_child(title)
 	var parts := PackedStringArray()
 	var full := PackedStringArray()
