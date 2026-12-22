@@ -63,6 +63,8 @@ var _sort_menu := Control.new()
 var _sort_panel := PanelContainer.new()
 var _sort_rows := {}  # order -> Button
 var _discovery := ProgressBar.new()
+## E4 #736: monsters whose rare colours are unlocked.
+var _rare_count := Label.new()
 var _tabs := FilterChips.new()
 ## The elements offered, in filter order after "all".
 var _elements := PackedStringArray()
@@ -118,6 +120,8 @@ func _ready() -> void:
 	bar.add_child(_discovery)
 	_count.reparent(bar)
 	_count.owner = self
+	_rare_count.theme_type_variation = &"SmallLabel"
+	bar.add_child(_rare_count)
 	var tools := HBoxContainer.new()
 	tools.alignment = BoxContainer.ALIGNMENT_CENTER
 	tools.add_theme_constant_override("separation", 8)
@@ -142,6 +146,7 @@ func _ready() -> void:
 		_apply_filters())
 	_grid.get_parent().add_sibling(_empty)
 	_sheet.cap_source = func() -> int: return cap_source.call()
+	_sheet.colours_chosen.connect(_choose_colours)
 	_sheet.upgrade_requested.connect(open_upgrade)
 	_sheet.close_requested.connect(close_sheet)
 	# Hiding the sheet closes the progression screen too.
@@ -213,6 +218,9 @@ func show_state(state: PlayerState) -> void:
 	_count.text = tr("ui.grimoire.discovered") % [discovered, _cells.size()]
 	_discovery.max_value = _cells.size()
 	_discovery.value = discovered
+	_rare_count.text = tr("ui.grimoire.rare_count") % [_cells.keys().filter(
+			func(id: String) -> bool:
+				return state.get_monster(id).get("rare_colours", false)).size(), _cells.size()]
 	_tabs.set_chip_text(TAB_OWNED, tr("ui.grimoire.tab_count") % [tr("ui.grimoire.tab.owned"), owned])
 	_tabs.set_chip_text(TAB_ALL, tr("ui.grimoire.tab_count") % [tr("ui.team.filter_all"), _cells.size()])
 	var shares := PackedStringArray()
@@ -291,6 +299,19 @@ func filter_by(element: String, tab: String) -> void:
 
 func get_shown_ids() -> Array:
 	return get_cell_ids().filter(func(id: String) -> bool: return _cells[id].visible)
+
+
+func get_rare_count_text() -> String:
+	return _rare_count.text
+
+
+func _choose_colours(monster_id: String, rare: bool) -> void:
+	if not _state.set_rare_shown(monster_id, rare, clock.call()):
+		return
+	var definition := _catalog.get_def(monster_id)
+	(_cells[monster_id] as MonsterCard).show_monster(monster_id, definition.element,
+			definition.rarity, _state.get_monster(monster_id))
+	_show_sheet(monster_id)
 
 
 func get_regions_button() -> Button:

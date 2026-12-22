@@ -90,6 +90,7 @@ func _init() -> void:
 func show_unit(unit_uid: String, unit: Dictionary, element_id: String) -> void:
 	uid = unit_uid
 	placeholder.element_id = element_id
+	placeholder.usual_colours = unit.get("side", "player") != "player"
 	placeholder.monster_id = unit["monster_id"]
 	_element = ElementBadge.icon(element_id)
 	_hide_corner_icon()

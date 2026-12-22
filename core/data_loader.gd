@@ -368,6 +368,12 @@ const SCHEMAS := {
 		"id": TYPE_STRING,
 		"kit_value": TYPE_FLOAT,
 	},
+	"rare_colours": {
+		"id": TYPE_STRING,
+		"hue": TYPE_FLOAT,
+		"saturation": TYPE_FLOAT,
+		"brightness": TYPE_FLOAT,
+	},
 	"capture": {
 		"id": TYPE_STRING,
 		"chance": TYPE_FLOAT,

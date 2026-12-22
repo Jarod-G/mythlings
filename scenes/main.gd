@@ -224,7 +224,13 @@ var _seasons: Season
 @onready var _audio := AudioDirector.of(self)
 
 
+## See `MonsterSprites.rare_shown`: the colours the player picked for `id`.
+func _shows_rare(id: String) -> bool:
+	return player != null and player.get_monster(id).get("rare_shown", false)
+
+
 func _ready() -> void:
+	MonsterSprites.rare_shown = _shows_rare
 	# Android back is handled here instead of closing the app.
 	get_tree().quit_on_go_back = false
 	# The engine holds the screen on by default: only an auto run does (#672).

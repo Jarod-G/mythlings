@@ -12,6 +12,9 @@ const LARGE := Vector2(96, 96)
 ## Folder the sprite strips are read from (tests point it at fixtures).
 var sprites_dir := MonsterSprites.SPRITES_DIR
 
+## Set for a monster that is not the player's (enemy, boss, another player): never rare colours.
+var usual_colours := false
+
 var _owned := false
 var _badge := ElementBadge.new()
 var _sprite := TextureRect.new()
@@ -37,7 +40,8 @@ func _init() -> void:
 
 func show_monster(monster_id: String, element_id: String, owned: bool) -> void:
 	_owned = owned
-	var texture := MonsterSprites.portrait_texture(monster_id, sprites_dir)
+	var rare := owned and not usual_colours and MonsterSprites.shows_rare(monster_id)
+	var texture := MonsterSprites.portrait_texture(monster_id, sprites_dir, false, rare)
 	if texture and not owned:
 		texture = silhouette_of(texture)
 	_sprite.texture = texture

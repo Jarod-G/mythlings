@@ -50,6 +50,7 @@ var _wild: Array[Dictionary] = []  # {kind, x, hits}
 var _sparks: Array[Dictionary] = []  # {at, age}
 var _drops: Array[Dictionary] = []  # {from, age (negative before it leaves), coin}
 var _team := PackedStringArray()
+var _colours_drawn: Array = []
 var _bodies: Array[Control] = []
 var _motions: Array[UnitMotion] = []
 var _reduce_motion := false
@@ -111,8 +112,11 @@ func get_place() -> String:
 
 
 func set_team(monster_ids: PackedStringArray) -> void:
-	if monster_ids == _team:
+	# Another colour of the same monsters draws them again too (#736).
+	var colours := Array(monster_ids).map(MonsterSprites.shows_rare)
+	if monster_ids == _team and colours == _colours_drawn:
 		return
+	_colours_drawn = colours
 	_team = monster_ids.duplicate()
 	for body in _bodies:
 		remove_child(body)
@@ -122,7 +126,8 @@ func set_team(monster_ids: PackedStringArray) -> void:
 	for id in _team.slice(0, TEAM_SPOTS.size()):
 		var body := Control.new()
 		body.mouse_filter = MOUSE_FILTER_IGNORE
-		var frames := MonsterSprites.frames_for(id)
+		var frames := MonsterSprites.frames_for(id, MonsterSprites.SPRITES_DIR,
+				MonsterSprites.shows_rare(id))
 		if frames:
 			var sprite := AnimatedSprite2D.new()
 			sprite.sprite_frames = frames
