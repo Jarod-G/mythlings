@@ -19,6 +19,7 @@ Source pictures for the stories of the Design canvas "Mythlings — ambiance et 
 | `el_<element>` (8) | 180x120 | 2x | landscape behind the monster on its sheet, by element |
 | `map_dunes` `map_isles` `map_forest` `map_forges` | 180x320 | 2x | campaign map, ten levels a picture (the region uses it twice). Path points, in picture pixels, first level first: (92,286) (136,262) (104,236) (52,220) (44,186) (88,166) (134,150) (128,114) (82,98) (90,56) |
 | `fog` | 180x320 | 2x | the Mist over a region not reached yet; opaque |
+| `ground_dunes` `ground_isles` `ground_forest` `ground_forges` | 180x320 | 2x | fight ground of each region, already darkened, middle left clear |
 | `sky.png`, `island.png` | 120x150, 120x114 | 3x | Conteur tab; island at (0,36) in the sky, feet at (60,67) of the island |
 | `race_<element>.png` | 180x320 | 2x | La Grande Course, one ground per course element; six lanes 21 px high from y=78, start line x=38, finish x=154 |
 | `tower_sky.png` | 180x320 | 2x | Les Échos perdus, still background |
@@ -29,6 +30,7 @@ Source pictures for the stories of the Design canvas "Mythlings — ambiance et 
 | `mockups/placement` `teams` `teams_options` | 360x640 | | saved teams: the entry on the placement, the list, the options sheet |
 | `mockups/victory` `defeat` `monster_sheet` | 360x640 | | the screen of the same name |
 | `mockups/map_*` `regions` `region_fog` `region_reveal` `duos` | 360x640 | | campaign map, choice of a region, a region in the Mist, its reveal, duos of the Grimoire |
+| `mockups/fight_*` | 360x640 | | a fight in each region |
 | `mockups/shop_*.png` | 360x640 | | the shops of the Marché: Comptoir, purchase sheet, Reliques. The shop banner is `market.png` at 3x, cut on one stall |
 | `AlagardFR.ttf` | | | Alagard plus 39 French glyphs (accents, ç, œ, ’, «», …) |
 
