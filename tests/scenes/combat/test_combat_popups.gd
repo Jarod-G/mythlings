@@ -98,6 +98,21 @@ func test_hits_apart_in_time_stay_apart() -> void:
 	assert_false(_overlap())
 
 
+func test_a_steady_stream_of_hits_gives_several_numbers() -> void:
+	var popups := _replay.get_popups()
+	var numbers := {}
+	for i in 10:
+		_play([_hit(10)])
+		for label: Label in popups.get_popups():
+			numbers[label] = -int(label.text)
+		popups.advance(0.2)
+	assert_gt(numbers.size(), 1)
+	var total := 0
+	for amount: int in numbers.values():
+		total += amount
+	assert_eq(total, 100)
+
+
 func test_the_merge_window_shrinks_with_the_speed() -> void:
 	_replay.cycle_speed()
 	_play([_hit(10)])

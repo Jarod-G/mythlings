@@ -43,6 +43,8 @@ class Entry:
 	## Seconds before it shows, and seconds since it showed.
 	var wait := 0.0
 	var age := 0.0
+	## Seconds since it showed, not reset by a merge: bounds the merge window.
+	var since_first := 0.0
 	var start := Vector2.ZERO
 	var drift := 0.0
 	## Fade left once pushed out by the cap, -1 while it stays.
@@ -82,7 +84,7 @@ func pop_amount(uid: String, amount: int, at: Vector2, style: Style, speed: floa
 	var wait := delay / speed
 	for other in _popups:
 		if other.is_amount and other.uid == uid and other.style == style and other.leaving < 0.0 \
-				and absf((wait - other.wait) + other.age) <= MERGE_SECONDS / speed:
+				and absf((wait - other.wait) + other.since_first) <= MERGE_SECONDS / speed:
 			other.amount += amount
 			# Stays as long as a new one.
 			other.age = minf(other.age, 0.0)
@@ -115,9 +117,11 @@ func advance(delta: float) -> void:
 			if popup.wait > 0.0:
 				continue
 			popup.age = -popup.wait
+			popup.since_first = popup.age
 			popup.wait = 0.0
 		else:
 			popup.age += delta
+			popup.since_first += delta
 		if popup.leaving >= 0.0:
 			popup.leaving = maxf(popup.leaving - delta, 0.0)
 		if _progress(popup) >= 1.0 or popup.leaving == 0.0:
