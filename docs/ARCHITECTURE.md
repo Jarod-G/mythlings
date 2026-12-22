@@ -230,6 +230,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `tools/balance/check_pacing.gd` | CI check of the pacing targets: runs `EconomySimulator`, writes `build/balance/pacing.csv`, exits 1 unless every profile is `on_target`; run by `.github/workflows/balance.yml` on PRs touching `data/`, `core/` or the tool. |
 | `tools/balance/run_levels.gd` | Difficulty tuning command: the enemy level of each campaign level for a target first-try win chance (`BalanceAudit.tune_levels`). |
 | `tools/balance/run_well.gd` | Well difficulty command: the enemy level of floors 20 and 50 for the target clear days of the 45 min profile; `--write` updates `well_floors.csv`. |
+| `.github/scripts/build_site.py` | Writes the site at deploy time (#756): latest patch notes, published build and counts into `site/index.html` (`site/README.md`); run by `pages.yml`. |
 | `tools/sim/mass_simulator.gd` | `MassSimulator`: matchups and seeds → core fights → CSV rows with the damage of each monster. |
 | `tools/sim/run_sim.gd` | Its headless command; usage in `tools/sim/README.md`, sample in `example_spec.json`. |
 | `tools/captures/readability_pass.gd` | Device readability pass: captures of the main screens at the window size it runs at, and the touch, off-screen and font-size findings. |
