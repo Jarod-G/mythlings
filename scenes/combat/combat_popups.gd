@@ -206,8 +206,9 @@ func _layout() -> void:
 		if tops.has(popup.lane):
 			place.y = minf(place.y, tops[popup.lane] - label.size.y)
 		tops[popup.lane] = place.y
-		# Never cut by the side of the screen.
+		# Never cut by the sides or the top of the screen.
 		place.x = clampf(place.x, 0.0, maxf(size.x - label.size.x, 0.0))
+		place.y = maxf(place.y, 0.0)
 		label.position = place
 		var punch := 0.0
 		if popup.style in PUNCHED and not _still:

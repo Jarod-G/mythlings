@@ -12,3 +12,4 @@
 | A 3 px, 0.2 s sideways shake of the two grids on a KO or a hit of at least 20 % of the target's max HP. | #299 |
 | Flashes: the whole replay starts at most 3 in any second (changes within 20 ms count as one); beyond that a hit only shakes and attack, ultimate, heal and shield keep their move without brightening. The hit flash peaks at 65 % white. | #299 |
 | "Réduire les animations" also removes the particles, trails and darkening, and every brightening of a unit. | #299 |
+| Monsters are drawn at 2x (bosses 3x) with 8 empty rows of the frame left out above them; the element icon sits on the plate left of the bars (76 px + icon = 92 px) instead of over the sprite; lunge, recoil and heal hop grew with it. | #721 |

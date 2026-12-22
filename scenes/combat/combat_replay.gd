@@ -15,9 +15,11 @@ const SPEEDS: Array[int] = [1, 2, 3]
 ## The places whose single enemy gets the boss bar.
 const BOSS_PLACES: Array[String] = ["echo", "titan"]
 ## An enemy cell, and what the empty ones give up beside a boss.
-const CELL_SIZE := Vector2(100, 96)
-const BOSS_CELL_TRIM := 12.0
+const CELL_SIZE := Vector2(104, 118)
+const BOSS_CELL_TRIM := 16.0
 const BOSS_SHAKE_PIXELS := 7.0
+## The name of an ultimate sits this far above the head, clear of the amounts.
+const NAME_LIFT := 18.0
 ## The stagger of the boss is this much slower than a hit.
 const STAGGER_SPEED := 0.3
 ## A hit taking this share of the target's health shakes the screen.
@@ -328,11 +330,13 @@ func _center(view: CombatUnitView) -> Vector2:
 	return view.get_picture().get_global_rect().get_center()
 
 
-## An amount over the middle of the monster.
+## An amount over the head of the monster, so that it hides no face; a boss keeps its sides.
 func _pop_over(view: CombatUnitView, amount: int, style: CombatPopups.Style, delay: float) -> void:
 	var picture := view.get_picture().get_global_rect()
-	_popups.pop_amount(view.uid, amount, picture.get_center(), style, speed, delay,
-			view.is_boss())
+	var at := picture.get_center()
+	if not view.is_boss():
+		at.y = picture.position.y
+	_popups.pop_amount(view.uid, amount, at, style, speed, delay, view.is_boss())
 
 
 ## The name of the ultimate of `actor`, above its head. A plain attack says nothing.
@@ -340,9 +344,10 @@ func _pop_name(actor: CombatUnitView, event: Dictionary) -> void:
 	if event["type"] != "ultimate":
 		return
 	var picture := actor.get_picture().get_global_rect()
-	# Counted apart from the amounts, which sit lower.
+	# Counted apart from the amounts, which sit just under.
 	_popups.pop(actor.uid + "/name", tr("skill.%s.name" % event.get("skill_id", "")),
-			Vector2(picture.get_center().x, picture.position.y), CombatPopups.Style.ULTIMATE, speed)
+			Vector2(picture.get_center().x, picture.position.y - NAME_LIFT),
+			CombatPopups.Style.ULTIMATE, speed)
 
 
 func _spawn_view(uid: String) -> void:
@@ -397,7 +402,8 @@ func _stage_boss() -> void:
 					+ Vector2(0, view.get_picture().size.y / 2.0), "rock", speed_now))
 
 
-## Room for the boss in its cell: the other enemy cells, all empty, give way. -1 restores the grid.
+## Room for the boss in its cell: the other enemy cells, all empty, give way, and an empty row
+## takes no height. -1 restores the grid.
 func _size_enemy_cells(boss_cell: int) -> void:
 	for i in _enemy_grid.get_child_count():
 		var cell: Control = _enemy_grid.get_child(i)

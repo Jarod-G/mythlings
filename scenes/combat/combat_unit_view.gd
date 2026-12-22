@@ -1,7 +1,7 @@
 class_name CombatUnitView
 extends VBoxContainer
 ## One unit in the replay scene (E2-1, E10-20): the monster over its shadow, on a dark plate its
-## HP, energy and shield bars, and the icons of its active statuses. Shows values from the log,
+## element icon and its HP, energy and shield bars, then the icons of its active statuses. Shows values from the log,
 ## computes nothing.
 
 const PLACEHOLDER_SCENE := preload("res://ui/components/monster_placeholder.tscn")
@@ -13,8 +13,11 @@ const ATTACK_FLASH := Color(1.25, 1.25, 1.25)
 const ULTIMATE_FLASH := Color(1.8, 1.5, 0.6)
 const ULTIMATE_FLASH_SECONDS := 0.4
 ## Every unit has this width, whatever its status text says.
-const WIDTH := 96.0
-const BAR_WIDTH := 60.0
+const WIDTH := 104.0
+## The plate is the element icon and the bars side by side.
+const ICON_SIZE := 16.0
+const BAR_WIDTH := 76.0
+const PLATE_WIDTH := ICON_SIZE + BAR_WIDTH
 const HP_HEIGHT := 7.0
 const ENERGY_HEIGHT := 4.0
 const SHIELD_HEIGHT := 3.0
@@ -25,8 +28,11 @@ const SHADOW := Color(0, 0, 0, 0.22)
 const STATUS_SIZE := 16.0
 ## The monster dissolves, then the whole unit is gone.
 const KO_SECONDS := 0.6
-## The picture of an Echo or Titan boss against the usual one.
+## Monsters are drawn at twice their 48 px frame, an Echo or Titan boss at three times (#721).
+const UNIT_SCALE := 2
 const BOSS_SCALE := 3
+## Empty rows left out above the monster.
+const HEADROOM := 8
 
 var placeholder: MonsterPlaceholder
 var uid := ""
@@ -36,6 +42,8 @@ var _status_row := HBoxContainer.new()
 var _plate := StyleBoxFlat.new()
 var _statuses: Array = []
 var _alive := true
+var _boss := false
+var _element: Texture2D
 var _tween: Tween
 var _motion: UnitMotion
 
@@ -50,6 +58,8 @@ func _init() -> void:
 	add_child(placeholder)
 	for bar: Array in [["HpBar", HP_HEIGHT], ["EnergyBar", ENERGY_HEIGHT]]:
 		placeholder.get_node(bar[0]).custom_minimum_size = Vector2(BAR_WIDTH, bar[1])
+	placeholder.headroom = HEADROOM
+	placeholder.display_scale = UNIT_SCALE
 	_motion = UnitMotion.new(placeholder.get_node("Body"))
 	_shield_bar = ProgressBar.new()
 	_shield_bar.custom_minimum_size = Vector2(BAR_WIDTH, SHIELD_HEIGHT)
@@ -59,6 +69,12 @@ func _init() -> void:
 	fill.bg_color = SHIELD_COLOR
 	_shield_bar.add_theme_stylebox_override("fill", fill)
 	add_child(_shield_bar)
+	# The bars make room for the element icon on their left.
+	for bar: Control in [placeholder.get_node("HpBar"), placeholder.get_node("EnergyBar"),
+			_shield_bar]:
+		bar.size_flags_horizontal = SIZE_SHRINK_CENTER
+		bar.offset_transform_enabled = true
+		bar.offset_transform_position.x = ICON_SIZE / 2.0
 	_status_row.custom_minimum_size.y = STATUS_SIZE
 	_status_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	add_child(_status_row)
@@ -66,6 +82,7 @@ func _init() -> void:
 	_plate.border_color = Color(UiPalette.FRAME, 0.7)
 	_plate.set_border_width_all(1)
 	_plate.set_corner_radius_all(4)
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	sort_children.connect(queue_redraw, CONNECT_DEFERRED)
 
 
@@ -74,6 +91,8 @@ func show_unit(unit_uid: String, unit: Dictionary, element_id: String) -> void:
 	uid = unit_uid
 	placeholder.element_id = element_id
 	placeholder.monster_id = unit["monster_id"]
+	_element = ElementBadge.icon(element_id)
+	_hide_corner_icon()
 	get_effects().hollow = UnitLooks.shared().is_hollow(unit["monster_id"])
 	refresh(unit, false)
 
@@ -94,14 +113,15 @@ func refresh(unit: Dictionary, animate: bool, speed: float = 1.0) -> void:
 ## Draws the unit as a boss (#679): a picture BOSS_SCALE times bigger, and no HP bar of its own
 ## (the boss bar shows it).
 func make_boss() -> void:
+	_boss = true
 	placeholder.display_scale = BOSS_SCALE
+	_hide_corner_icon()
 	placeholder.get_node("HpBar").hide()
-	placeholder.get_node("EnergyBar").size_flags_horizontal = SIZE_SHRINK_CENTER
 	queue_redraw()
 
 
 func is_boss() -> bool:
-	return placeholder.display_scale > 1
+	return _boss
 
 
 ## Brief white flash and shake when the unit takes a hit, after `delay` seconds (at x1). Not
@@ -201,16 +221,26 @@ func get_status_icons() -> Array:
 ## The plate behind the bars and the monster's shadow, drawn under the children.
 func _draw() -> void:
 	var big := placeholder.display_scale
-	var feet := placeholder.position + Vector2(placeholder.size.x / 2.0, 44.0 * big)
+	var feet := placeholder.position \
+			+ Vector2(placeholder.size.x / 2.0, (44.0 - HEADROOM) * big)
 	draw_set_transform(feet, 0.0, Vector2(1.0, 0.3))
-	draw_circle(Vector2.ZERO, 26.0 * big, SHADOW)
-	draw_circle(Vector2.ZERO, 19.0 * big, SHADOW)
+	draw_circle(Vector2.ZERO, 22.0 * big, SHADOW)
+	draw_circle(Vector2.ZERO, 16.0 * big, SHADOW)
 	draw_set_transform(Vector2.ZERO)
 	var hp: Control = placeholder.get_node("EnergyBar" if is_boss() else "HpBar")
 	var top := placeholder.position.y + hp.position.y
 	var bottom := _shield_bar.position.y + _shield_bar.size.y
-	draw_style_box(_plate, Rect2((size.x - BAR_WIDTH) / 2.0, top, BAR_WIDTH, bottom - top)
-			.grow(PLATE_MARGIN))
+	var left := (size.x - PLATE_WIDTH) / 2.0
+	draw_style_box(_plate, Rect2(left, top, PLATE_WIDTH, bottom - top).grow(PLATE_MARGIN))
+	if _element:
+		var middle := floorf((top + bottom - ICON_SIZE) / 2.0)
+		draw_texture_rect(_element, Rect2(left - 1.0, middle, ICON_SIZE, ICON_SIZE), false)
+
+
+## The element shows beside the bars instead of over the sprite.
+func _hide_corner_icon() -> void:
+	if placeholder.get_corner_icon():
+		placeholder.get_corner_icon().hide()
 
 
 ## One icon per active status; its name is the tooltip.

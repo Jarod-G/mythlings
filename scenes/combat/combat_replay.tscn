@@ -30,9 +30,9 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 16
+theme_override_constants/margin_top = 8
 theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 16
+theme_override_constants/margin_bottom = 8
 
 [node name="Layout" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
@@ -66,27 +66,27 @@ theme_override_constants/v_separation = 4
 columns = 3
 
 [node name="Cell0" type="CenterContainer" parent="Margin/Layout/EnemyGrid"]
-custom_minimum_size = Vector2(100, 96)
+custom_minimum_size = Vector2(104, 118)
 layout_mode = 2
 
 [node name="Cell1" type="CenterContainer" parent="Margin/Layout/EnemyGrid"]
-custom_minimum_size = Vector2(100, 96)
+custom_minimum_size = Vector2(104, 118)
 layout_mode = 2
 
 [node name="Cell2" type="CenterContainer" parent="Margin/Layout/EnemyGrid"]
-custom_minimum_size = Vector2(100, 96)
+custom_minimum_size = Vector2(104, 118)
 layout_mode = 2
 
 [node name="Cell3" type="CenterContainer" parent="Margin/Layout/EnemyGrid"]
-custom_minimum_size = Vector2(100, 96)
+custom_minimum_size = Vector2(104, 118)
 layout_mode = 2
 
 [node name="Cell4" type="CenterContainer" parent="Margin/Layout/EnemyGrid"]
-custom_minimum_size = Vector2(100, 96)
+custom_minimum_size = Vector2(104, 118)
 layout_mode = 2
 
 [node name="Cell5" type="CenterContainer" parent="Margin/Layout/EnemyGrid"]
-custom_minimum_size = Vector2(100, 96)
+custom_minimum_size = Vector2(104, 118)
 layout_mode = 2
 
 [node name="ResultLabel" type="Label" parent="Margin/Layout"]
@@ -106,25 +106,25 @@ theme_override_constants/v_separation = 4
 columns = 3
 
 [node name="Cell0" type="CenterContainer" parent="Margin/Layout/PlayerGrid"]
-custom_minimum_size = Vector2(100, 96)
+custom_minimum_size = Vector2(104, 118)
 layout_mode = 2
 
 [node name="Cell1" type="CenterContainer" parent="Margin/Layout/PlayerGrid"]
-custom_minimum_size = Vector2(100, 96)
+custom_minimum_size = Vector2(104, 118)
 layout_mode = 2
 
 [node name="Cell2" type="CenterContainer" parent="Margin/Layout/PlayerGrid"]
-custom_minimum_size = Vector2(100, 96)
+custom_minimum_size = Vector2(104, 118)
 layout_mode = 2
 
 [node name="Cell3" type="CenterContainer" parent="Margin/Layout/PlayerGrid"]
-custom_minimum_size = Vector2(100, 96)
+custom_minimum_size = Vector2(104, 118)
 layout_mode = 2
 
 [node name="Cell4" type="CenterContainer" parent="Margin/Layout/PlayerGrid"]
-custom_minimum_size = Vector2(100, 96)
+custom_minimum_size = Vector2(104, 118)
 layout_mode = 2
 
 [node name="Cell5" type="CenterContainer" parent="Margin/Layout/PlayerGrid"]
-custom_minimum_size = Vector2(100, 96)
+custom_minimum_size = Vector2(104, 118)
 layout_mode = 2
