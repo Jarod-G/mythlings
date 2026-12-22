@@ -56,6 +56,7 @@ var _bar_left := Label.new()
 var _play := Button.new()
 var _scroll := ScrollContainer.new()
 var _path := LevelPath.new()
+var _hunt: RareHunt
 var _notice := PanelContainer.new()
 var _notice_label := Label.new()
 var _notice_timer := Timer.new()
@@ -83,6 +84,7 @@ func setup(loader: DataLoader) -> void:
 	_campaign = Campaign.load_from(loader)
 	_panel.setup(loader, _campaign)
 	_catalog = MonsterCatalog.load_from(loader)
+	_hunt = RareHunt.load_from(loader)
 	var group := ButtonGroup.new()
 	for region in _campaign.regions():
 		var button := Button.new()
@@ -279,6 +281,7 @@ func _refresh_cells() -> void:
 		var level := _campaign.level(id)
 		var stars := _state.get_level_stars(id)
 		won += stars
+		_cells[id].hunted = _hunt.monster_of(clock.call()) in level["captures"]
 		_cells[id].show_level(level["number"], stars, _campaign.is_unlocked(id, _state),
 				id == current and stars == 0, level["guardian"], _has_unread_story(id))
 	_path.queue_redraw()

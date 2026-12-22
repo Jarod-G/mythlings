@@ -2217,9 +2217,17 @@ func _open_events() -> void:
 		_events.clock = clock
 		_events.setup(DataLoader.new())
 		_events.screen_requested.connect(show_tab)
+		_events.level_requested.connect(_open_hunt_level)
 		_audio.attach_buttons(_events)
 	_events.show_state(player)
 	_events.show()
+
+
+## The campaign map on the level of the weekly hunt, its panel open.
+func _open_hunt_level(level_id: String) -> void:
+	show_campaign()
+	_campaign_screen.show_region(Campaign.load_from(DataLoader.new()).level(level_id)["region"])
+	_campaign_screen.open_level(level_id)
 
 
 ## Draws the day's quests; the screen is built here, hidden.

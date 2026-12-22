@@ -864,7 +864,7 @@ func roll_capture(monster: MonsterDef, rules: CaptureRules, on_guardian: bool, r
 		else:
 			result["new"] = true
 			_data["monsters"][monster.id] = _new_monster(now)
-		result["rare_unlocked"] = _roll_rare_colours(monster, rules, rng)
+		result["rare_unlocked"] = _roll_rare_colours(monster, rules, rng, now)
 	_commit(now)
 	return result
 
@@ -882,11 +882,11 @@ func set_rare_shown(monster_id: String, shown: bool, now: int) -> bool:
 
 
 ## True when this capture unlocks the rare colours of an owned monster.
-func _roll_rare_colours(monster: MonsterDef, rules: CaptureRules, rng: Rng) -> bool:
+func _roll_rare_colours(monster: MonsterDef, rules: CaptureRules, rng: Rng, now: int) -> bool:
 	if get_monster(monster.id)["rare_colours"]:
 		return false
 	var own := Rng.new(hash("rare|%d|%s|%d" % [rng.get_state(), monster.id, get_fragments(monster.id)]))
-	if not own.chance(rules.rare_chance(monster.rarity)):
+	if not own.chance(rules.rare_chance_of(monster.id, monster.rarity, now)):
 		return false
 	_data["monsters"][monster.id]["rare_colours"] = true
 	_data["monsters"][monster.id]["rare_shown"] = true
