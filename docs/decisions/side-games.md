@@ -18,3 +18,5 @@
 | Garden: sun bulb 2 h, 50 gold gives 120 gold; silk reed 6 h, 150 gold gives 4 cloth; mist lily 12 h, 6 cloth gives 1 mist thread. | #661 |
 | Garden: harvest frees the plot; like expeditions, a clock behind the planting counts as no time, and no server time is checked yet. | #661 |
 | Challenge screen: card order 2 in Jour (art `nav_team`); tap an enemy to read its skills; placement holds only the imposed five; the result shows turns vs target, Continue returns to the screen. The Jour tab now scrolls (5 cards). | #658 |
+- Race screen (#666): card in Jour, order 6, open to every player; slider by steps of 10 up to the cap and the gold owned; the rivals show on the starting lanes with their speed; "speed" shown is the course score; reduced motion shows the arrival at once.
+- Race screen (#666): player-facing name "La Grande Course" (the game never says "Mythling", `test_vocabulary.gd`).

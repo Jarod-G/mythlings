@@ -1,0 +1,78 @@
+extends GutTest
+## E17-14: the screen of the daily race.
+
+const NOW := 1796083200
+
+var _screen: RaceScreen
+var _state: PlayerState
+var _start := 0
+
+
+func before_each() -> void:
+	_screen = RaceScreen.new()
+	_screen.clock = func() -> int: return NOW
+	_screen.setup(DataLoader.new())
+	add_child_autofree(_screen)
+	var data := PlayerState.new_game(NOW).to_dict()
+	for id: String in ["ember_fox", "granite_ram"]:
+		data["monsters"][id] = {"level": 5, "stars": 0, "relics": [null, null],
+				"talents": [null, null, null], "obtained_at": NOW}
+	_state = PlayerState.from_dict(data)
+	_state.add_currency("gold", 1000, NOW)
+	_start = _state.get_currency("gold")
+	_screen.show_state(_state)
+
+
+func test_the_field_and_the_course_show_before_the_race() -> void:
+	assert_eq(_screen.get_track().runner_count(), 6)
+	assert_ne(_screen.get_course_text(), "")
+	assert_true(_screen.get_launch_button().visible)
+	assert_eq(int(_screen.get_bet_slider().max_value), 200)
+	assert_eq(_screen.get_picker_rows().size(), 0)
+	_screen.open_picker()
+	assert_eq(_screen.get_picker_rows().size(), 2)
+
+
+func test_picking_a_monster_changes_the_runner() -> void:
+	var other := "ember_fox" if _screen.get_picked() == "granite_ram" else "granite_ram"
+	_screen.pick(other)
+	assert_eq(_screen.get_picked(), other)
+
+
+func test_the_race_is_run_once_and_can_be_skipped() -> void:
+	_screen.get_bet_slider().value = 100
+	assert_string_contains(_screen.get_bet_text(), "100")
+	_screen.launch()
+	var rules := Race.load_from(DataLoader.new())
+	var placing := rules.placing_of(_screen.get_picked(), GameDay.of(NOW))
+	assert_eq(_state.get_currency("gold"), _start - 100 + rules.payout(100, placing))
+	assert_false(_screen.get_launch_button().visible)
+	if _screen.get_skip_button().visible:
+		_screen.get_skip_button().pressed.emit()
+	assert_false(_screen.get_track().is_running())
+	assert_string_contains(_screen.get_bet_text(), "Arrivée")
+	_screen.launch()
+	assert_eq(_state.get_currency("gold"), _start - 100 + rules.payout(100, placing))
+
+
+func test_the_winnings_stay_hidden_until_the_arrival() -> void:
+	_screen.get_bet_slider().value = 100
+	_screen.launch()
+	if not _screen.get_track().is_running():
+		pass_test("reduced motion")
+		return
+	assert_eq(_screen.get_gold_text(), NumberFormat.compact(_start - 100))
+	_screen.get_skip_button().pressed.emit()
+	assert_eq(_screen.get_gold_text(), NumberFormat.compact(_state.get_currency("gold")))
+
+
+func test_the_winner_arrives_before_the_others() -> void:
+	var track := _screen.get_track()
+	_screen.launch()
+	if not track.is_running():
+		pass_test("reduced motion")
+		return
+	track.advance(RaceTrack.FIRST_SECONDS)
+	var arrived := range(track.runner_count()).filter(
+			func(lane: int) -> bool: return track.progress_of(lane) == 1.0)
+	assert_eq(arrived.size(), 1)
