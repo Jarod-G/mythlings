@@ -10,13 +10,15 @@ const PICTURE := preload("res://assets/sprites/ambiance/tower_floor.png")
 ## The floor picture at 2x.
 const SIZE := Vector2(360, 88)
 ## Where the feet stand.
-const BALCONY := 72.0
+const BALCONY := 70.0
 const ENEMY_SIZE := Vector2(96, 96)
 ## Centres of the enemies stay this far from the sides.
 const MARGIN := 60.0
 ## The tallest an enemy is drawn, so that it stays on its own floor, under the plate above.
-const MAX_TALL := 70.0
-const PLATE_TOP := 66.0
+const MAX_TALL := 66.0
+## The plate ends inside its floor: the floor below is drawn over anything that sticks out.
+const PLATE_HEIGHT := 23.0
+const PLATE_BOTTOM := 3.0
 const DIMMED := Color(0.45, 0.45, 0.55)
 
 var _kind := Kind.AHEAD
@@ -67,7 +69,7 @@ func build(title: String, enemies: Array) -> void:
 			var x := SIZE.x / 2.0 if enemies.size() == 1 else MARGIN + step * i
 			portrait.position = Vector2(x - box.x / 2.0,
 					BALCONY - ENEMY_SIZE.y * ground + (ENEMY_SIZE.y - box.y) * ground)
-	_build_plate(title)
+	# Under the plate, so that the frame never crosses its words.
 	if _kind == Kind.CURRENT:
 		var frame := Panel.new()
 		frame.size = SIZE
@@ -78,10 +80,15 @@ func build(title: String, enemies: Array) -> void:
 		gold.set_border_width_all(3)
 		frame.add_theme_stylebox_override(&"panel", gold)
 		add_child(frame)
+	_build_plate(title)
 
 
 func get_kind() -> Kind:
 	return _kind
+
+
+func get_plate() -> Control:
+	return _plate
 
 
 func get_plate_text() -> String:
@@ -98,8 +105,11 @@ func _build_plate(title: String) -> void:
 	box.set_corner_radius_all(8)
 	box.content_margin_left = 8.0
 	box.content_margin_right = 8.0
+	box.content_margin_top = 0.0
+	box.content_margin_bottom = 0.0
 	_plate.add_theme_stylebox_override(&"panel", box)
 	var line := HBoxContainer.new()
+	line.alignment = BoxContainer.ALIGNMENT_CENTER
 	line.add_theme_constant_override(&"separation", 4)
 	line.mouse_filter = MOUSE_FILTER_IGNORE
 	_plate.add_child(line)
@@ -119,11 +129,13 @@ func _build_plate(title: String) -> void:
 		_label.add_theme_constant_override(&"outline_size", 0)
 		_label.add_theme_color_override(&"font_shadow_color", Color.TRANSPARENT)
 	line.add_child(_label)
-	add_child(_plate)
-	_plate.position = Vector2(roundf((SIZE.x - _plate.get_combined_minimum_size().x) / 2.0),
-			PLATE_TOP)
-	_plate.resized.connect(func() -> void:
-		_plate.position.x = roundf((SIZE.x - _plate.size.x) / 2.0))
+	# Centred at its own width, whatever the theme gives the words once in the tree.
+	var centre := CenterContainer.new()
+	centre.mouse_filter = MOUSE_FILTER_IGNORE
+	centre.position = Vector2(0, SIZE.y - PLATE_HEIGHT - PLATE_BOTTOM)
+	centre.size = Vector2(SIZE.x, PLATE_HEIGHT)
+	centre.add_child(_plate)
+	add_child(centre)
 
 
 func _warm_light() -> TextureRect:

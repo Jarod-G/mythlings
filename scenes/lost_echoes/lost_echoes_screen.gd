@@ -21,7 +21,7 @@ var _rules: LostEchoes
 var _catalog: MonsterCatalog
 var _back := Button.new()
 var _modifier := Label.new()
-var _chest := HBoxContainer.new()
+var _chest := HFlowContainer.new()
 var _scroll := ScrollContainer.new()
 var _floors := VBoxContainer.new()
 var _fight := Button.new()
@@ -63,8 +63,9 @@ func _init() -> void:
 	rule.add_child(icon)
 	_ink(_modifier)
 	rule.add_child(_modifier)
-	_chest.alignment = BoxContainer.ALIGNMENT_CENTER
-	_chest.add_theme_constant_override(&"separation", 4)
+	# Wraps rather than widening the screen when the chest pays much.
+	_chest.alignment = FlowContainer.ALIGNMENT_CENTER
+	_chest.add_theme_constant_override(&"h_separation", 8)
 	words.add_child(_chest)
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
@@ -147,9 +148,18 @@ func _show_chest(taken: bool) -> void:
 	_chest.add_child(label)
 	var rewards: Dictionary = _rules.floor_at(_rules.floor_count())["rewards"]
 	for currency: String in rewards:
-		var chip := CurrencyChip.new()
-		_chest.add_child(chip)
-		chip.show_amount(currency, rewards[currency], "+")
+		var pay := HBoxContainer.new()
+		pay.add_theme_constant_override(&"separation", 2)
+		_chest.add_child(pay)
+		var icon := TextureRect.new()
+		icon.texture = UiIcons.texture("currency_" + currency, 16)
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		pay.add_child(icon)
+		var amount := Label.new()
+		_ink(amount)
+		amount.text = "+%s" % NumberFormat.compact(rewards[currency])
+		pay.add_child(amount)
 
 
 func _floor_row(data: Dictionary, current: int) -> EchoFloor:

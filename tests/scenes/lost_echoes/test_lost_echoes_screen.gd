@@ -104,3 +104,21 @@ func test_the_floors_show_their_state_and_their_enemies_inside() -> void:
 		for enemy: Control in enemies:
 			assert_true(row.get_global_rect().position.x <= enemy.get_global_rect().position.x
 					and row.get_global_rect().end.x >= enemy.get_global_rect().end.x, str(number))
+
+
+func test_nothing_goes_past_the_screen_and_the_plates_are_whole() -> void:
+	_screen.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_screen.size = Vector2(360, 560)
+	_screen.show_state(_state)
+	await wait_process_frames(3)
+	var bounds := _screen.get_global_rect()
+	for node: Control in _screen.find_children("*", "PanelContainer", true, false) \
+			+ [_screen.get_fight_button()]:
+		if node.is_visible_in_tree():
+			var rect := node.get_global_rect()
+			assert_true(rect.position.x >= bounds.position.x and rect.end.x <= bounds.end.x, str(rect))
+	for number in [1, 2, 10]:
+		var row := _screen.get_floor_button(number)
+		var plate := row.get_plate().get_global_rect()
+		assert_true(row.get_global_rect().encloses(plate), "plate inside floor %d: %s in %s" % [number, plate, row.get_global_rect()])
+		assert_almost_eq(plate.get_center().x, row.get_global_rect().get_center().x, 1.0)
