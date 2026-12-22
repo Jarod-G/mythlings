@@ -215,7 +215,7 @@ func _info(entry: Dictionary, rank: int, chapters: int) -> Dictionary:
 			if entry["status"] == "done":
 				info["line"] = tr("ui.events.hunt_done")
 			elif _hunt_level == "":
-				info["line"] = tr("ui.events.hunt_region") % tr("region.%s.name" % entry["region"])
+				info["line"] = tr("ui.events.hunt_region") % tr(entry["region"])
 			else:
 				info["line"] = "%s\n%s · %s" % [
 						tr("ui.events.hunt_chance") % roundi(entry["rare_chance"] * 100.0),

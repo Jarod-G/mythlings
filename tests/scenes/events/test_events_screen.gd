@@ -250,7 +250,8 @@ func test_the_hunt_card_leads_to_its_level() -> void:
 	assert_eq(card.disabled, place["level_id"] == "")
 	if place["level_id"] == "":
 		assert_string_contains(_hub.get_card_text("rare_hunt"),
-				tr("region.%s.name" % place["region"]))
+				tr(Campaign.region_key(place["region"],
+				campaign.is_region_open(place["region"], _main.player))))
 	# With the level open, a tap goes there.
 	_hub.level_requested.emit(campaign.level_ids()[0])
 	await wait_process_frames(2)

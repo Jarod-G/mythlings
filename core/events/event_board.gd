@@ -97,7 +97,7 @@ func entries(rank: int, chapters_done: int, now: int) -> Array[Dictionary]:
 ## total (0 without progress), boss_id, element, affix ("" without), picks, picks_max, row, rows
 ## (the mine, 0 elsewhere), plots_ready, plots_growing, plots_empty (open ones), ready_in (seconds to
 ## the next harvest, 0 when none grows) (the garden), best_turns (the challenge, 0 until won), placing
-## (the race, 0 until run), level_id, region, rare_chance (the rare hunt: `boss_id` is its monster)}.
+## (the race, 0 until run), level_id, region (the key of its name), rare_chance (the rare hunt: `boss_id` is its monster)}.
 func states(state: PlayerState, now: int) -> Array[Dictionary]:
 	var rank := state.get_storyteller_rank()
 	var day := GameDay.of(now)
@@ -153,7 +153,9 @@ func _fill(entry: Dictionary, state: PlayerState, day: String, now: int) -> void
 			entry["boss_id"] = monster.id
 			entry["element"] = monster.element
 			entry["level_id"] = place["level_id"]
-			entry["region"] = place["region"]
+			# A region still in the Mist keeps its name (#808).
+			entry["region"] = Campaign.region_key(place["region"],
+					_campaign.is_region_open(place["region"], state))
 			entry["rare_chance"] = _capture.rare_chance_of(monster.id, monster.rarity, now)
 			var owned := state.get_monster(monster.id)
 			if not owned.is_empty() and owned["rare_colours"]:
