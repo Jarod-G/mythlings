@@ -16,6 +16,8 @@ var _rules: Race
 var _catalog: MonsterCatalog
 var _state: PlayerState
 var _view := {}
+## A race being watched: its winnings are heard once, at the arrival.
+var _watched := false
 var _picked := ""
 var _back := Button.new()
 var _gold := CurrencyChip.new()
@@ -119,6 +121,7 @@ func _refresh(state: PlayerState, racing: bool) -> void:
 		_gold.show_amount(Race.CURRENCY, state.get_currency(Race.CURRENCY) - won)
 		_bet_label.hide()
 		_skip.show()
+		_watched = true
 		_track.start()
 		return
 	if _picked == "":
@@ -219,6 +222,9 @@ func _show_result() -> void:
 	_skip.hide()
 	_gold.show_amount(Race.CURRENCY, _state.get_currency(Race.CURRENCY))  # coins fly in
 	var won := _rules.payout(entry["bet"], _view["placing"])
+	if _watched and won > 0:
+		AudioDirector.of(self).play_sfx(&"coins")
+	_watched = false
 	_bet_label.text = tr("ui.race.result") % _place_text(_view["placing"])
 	if won > 0:
 		_bet_label.text += "\n" + tr("ui.race.won") % won
