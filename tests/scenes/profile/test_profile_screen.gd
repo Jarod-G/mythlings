@@ -94,6 +94,27 @@ func test_it_fits_the_screen() -> void:
 	assert_gte(last.size.x, 48.0)
 
 
+func test_the_fullest_profile_holds_without_scrolling() -> void:
+	var team := PackedStringArray(["ember_fox", "tide_sprite", "granite_ram", "storm_hare",
+			"moss_toad"])
+	var data := _state.to_dict()
+	for id in team:
+		data["monsters"][id] = {"level": 34, "stars": 0, "relics": [null, null],
+				"talents": [null, null, null], "obtained_at": NOW}
+	for rank in [3, 15, 35]:
+		data["storyteller"]["rank"] = rank
+		var state := PlayerState.from_dict(data)
+		assert_true(state.add_title("first_week", NOW))
+		assert_true(state.wear_title("first_week", NOW))
+		assert_true(state.record_profile_snapshot(team, 10500, NOW))
+		var screen: ProfileScreen = await _open()
+		var progress := {"owned": 5, "total": 36, "well_floor": 7, "stars": 0, "max_stars": 240}
+		screen.show_profile(state, _profile, progress, 5620, NOW)
+		await wait_process_frames(3)
+		var body := screen.get_body()
+		assert_lte(body.size.y, (body.get_parent() as Control).size.y, "rank %d" % rank)
+
+
 func test_one_avatar_per_monster_and_the_starters_stay() -> void:
 	var screen: ProfileScreen = await _open()
 	assert_eq(screen.get_avatar_count(), MonsterCatalog.load_from(DataLoader.new()).ids().size())
