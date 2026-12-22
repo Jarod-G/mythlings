@@ -18,8 +18,6 @@ const BOSS_PLACES: Array[String] = ["echo", "titan"]
 const CELL_SIZE := Vector2(104, 118)
 const BOSS_CELL_TRIM := 16.0
 const BOSS_SHAKE_PIXELS := 7.0
-## The name of an ultimate sits this far above the head, clear of the amounts.
-const NAME_LIFT := 18.0
 ## The stagger of the boss is this much slower than a hit.
 const STAGGER_SPEED := 0.3
 ## A hit taking this share of the target's health shakes the screen.
@@ -41,6 +39,9 @@ var _views := {}  # uid -> CombatUnitView
 var _finished_emitted := false
 var _popups := CombatPopups.new()
 var _effects := FightEffects.new()
+var _moment := UltimateMoment.new()
+## uid -> the still of the monster, taken at its spawn so that the fight loads nothing.
+var _stills := {}
 var _flashes := FlashBudget.new()
 var _backdrop := FightBackdrop.new()
 var _boss_bar := BossBar.new()
@@ -51,6 +52,8 @@ var _boss_uid := ""
 var _boss_show := BossShow.new()
 ## The boss entrance plays once per fight.
 var _entered := false
+## The auto mode: ultimates keep their aura, effect and name, without slowdown or close-up (#750).
+var quiet_moments := false
 ## Plays sounds, music and vibration. Set it before the node enters the tree to inject one
 ## (tests); otherwise the shared AudioDirector is used.
 var audio: AudioDirector
@@ -80,6 +83,12 @@ func _ready() -> void:
 	add_child(_effects)
 	_effects.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_effects.shaken = [_enemy_grid, _player_grid]
+	# The darkened ground and the auras, under the units.
+	add_child(_moment.ground)
+	move_child(_moment.ground, _boss_show.get_index() + 1)
+	_moment.ground.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_moment)
+	_moment.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_popups)
 	_popups.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_speed_button.pressed.connect(cycle_speed)
@@ -125,7 +134,7 @@ func setup(combat_log: Dictionary, elements: Dictionary = {}, allow_skip: bool =
 func step(delta: float) -> void:
 	if _timeline == null or _timeline.is_finished() or _paused:
 		return
-	_show_events(_timeline.advance(delta * speed), true)
+	_show_events(_timeline.advance(delta * speed * _moment.time_scale()), true)
 	_update_clock()
 	_check_finished()
 
@@ -145,6 +154,7 @@ func skip_to_result() -> void:
 		view.settle()
 	_effects.clear()
 	_popups.clear()
+	_moment.clear()
 	_boss_show.settle()
 	_update_clock()
 	_check_finished()
@@ -222,6 +232,10 @@ func get_effects() -> FightEffects:
 	return _effects
 
 
+func get_ultimate_moment() -> UltimateMoment:
+	return _moment
+
+
 func get_flash_budget() -> FlashBudget:
 	return _flashes
 
@@ -255,6 +269,8 @@ func _show_events(events: Array[Dictionary], animate: bool) -> void:
 			if event["type"] == "ultimate":
 				casting[event["actor"]["uid"]] = true
 			_play_live(event, casting)
+	if animate:
+		_show_ultimates(events)
 	for uid: String in touched:
 		if _views.has(uid) and _timeline.units.has(uid):
 			_views[uid].refresh(_timeline.units[uid], animate, speed)
@@ -275,7 +291,7 @@ func _play_live(event: Dictionary, casting: Dictionary = {}) -> void:
 	var delay := 0.0
 	if event.get("cause", "") == "ultimate" and event.get("actor") != null \
 			and casting.has(event["actor"]["uid"]):
-		delay = UnitMotion.WIND_UP_SECONDS
+		delay = UltimateMoment.LANDS
 	match event["type"]:
 		"death":
 			if actor:
@@ -300,7 +316,6 @@ func _play_live(event: Dictionary, casting: Dictionary = {}) -> void:
 					_pop_over(target, int(event["amount"]), CombatPopups.Style.SHIELD, delay)
 		"action", "ultimate":
 			if actor:
-				_pop_name(actor, event)
 				actor.act(event["type"] == "ultimate", speed, _flashes.allow())
 				if event["type"] == "ultimate":
 					_effects.charge(_center(actor), _element_of(actor), speed)
@@ -339,15 +354,52 @@ func _pop_over(view: CombatUnitView, amount: int, style: CombatPopups.Style, del
 	_popups.pop_amount(view.uid, amount, at, style, speed, delay, view.is_boss())
 
 
-## The name of the ultimate of `actor`, above its head. A plain attack says nothing.
-func _pop_name(actor: CombatUnitView, event: Dictionary) -> void:
-	if event["type"] != "ultimate":
+## The moments of the ultimates of a batch, once their targets are known. The player's monsters and
+## the bosses come first for the one full moment the cooldown allows. Nothing for a hidden fight (the
+## auto mode's dimmed screen).
+func _show_ultimates(events: Array[Dictionary]) -> void:
+	if not is_visible_in_tree():
 		return
-	var picture := actor.get_picture().get_global_rect()
-	# Counted apart from the amounts, which sit just under.
-	_popups.pop(actor.uid + "/name", tr("skill.%s.name" % event.get("skill_id", "")),
-			Vector2(picture.get_center().x, picture.position.y - NAME_LIFT),
-			CombatPopups.Style.ULTIMATE, speed)
+	var casts := events.filter(func(event: Dictionary) -> bool:
+		return event["type"] == "ultimate" and _views.has(event["actor"]["uid"]))
+	casts.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return _rank(a["actor"]["uid"]) < _rank(b["actor"]["uid"]))
+	for event: Dictionary in casts:
+		var uid: String = event["actor"]["uid"]
+		var actor: CombatUnitView = _views[uid]
+		var still := Motion.is_reduced()
+		var full := not still and not quiet_moments and speed < SPEEDS[-1] \
+				and _moment.claim_full(_timeline.time)
+		if full and actor.uid == _boss_uid:
+			_effects.shake(speed, UltimateMoment.LANDS, BOSS_SHAKE_PIXELS)
+		elif full:
+			_effects.shake(speed, UltimateMoment.LANDS)
+		_moment.play({"caster": _center(actor), "targets": _ultimate_targets(event, events),
+				"element": _element_of(actor), "side": _timeline.units[uid]["side"], "speed": speed,
+				"full": full, "still": still, "boss": actor.is_boss(), "texture": _stills.get(uid),
+				"name": tr("skill.%s.name" % event.get("skill_id", ""))})
+
+
+func _rank(uid: String) -> int:
+	return 0 if uid == _boss_uid or _timeline.units[uid]["side"] == "player" else 1
+
+
+## Where the ultimate of `event` lands: the units its events reach, else the ones it names.
+func _ultimate_targets(event: Dictionary, events: Array[Dictionary]) -> Array[Vector2]:
+	var uids := {}
+	for other in events:
+		if other.get("cause", "") == "ultimate" and other.get("actor") != null \
+				and other["actor"]["uid"] == event["actor"]["uid"]:
+			for ref: Dictionary in other.get("targets", []):
+				uids[ref["uid"]] = true
+	if uids.is_empty():
+		for ref: Dictionary in event.get("targets", []):
+			uids[ref["uid"]] = true
+	var points: Array[Vector2] = []
+	for uid: String in uids:
+		if _views.has(uid):
+			points.append(_center(_views[uid]))
+	return points
 
 
 func _spawn_view(uid: String) -> void:
@@ -356,6 +408,7 @@ func _spawn_view(uid: String) -> void:
 	get_cell(unit["side"], unit["row"], unit["col"]).add_child(view)
 	view.show_unit(uid, unit, _elements.get(unit["monster_id"], ""))
 	_views[uid] = view
+	_stills[uid] = MonsterSprites.portrait_texture(unit["monster_id"], MonsterSprites.SPRITES_DIR)
 
 
 ## The boss bar, when the place has one and the other side is a single unit.
@@ -478,6 +531,8 @@ func _check_finished() -> void:
 func _clear() -> void:
 	_effects.clear()
 	_popups.clear()
+	_moment.clear()
+	_stills.clear()
 	_boss_uid = ""
 	_boss_bar.hide()
 	_boss_show.clear()
