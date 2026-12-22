@@ -69,6 +69,7 @@ func play() -> bool:
 	_log = combat_log
 	_pause.hide()
 	_result.hide()
+	_result.set_summary(FightSummary.of(_log), _input.get("mode") == "boss", _elements)
 	_replay.setup(_log, _elements, _already_won)
 	_replay.get_boss_bar().set_affix(_input.get("affix", ""))
 	return true
@@ -90,6 +91,9 @@ func resume() -> void:
 ## Android back (E10-28): pauses a running fight, or steps back in the pause menu. False once the
 ## replay is over: the caller then leaves the fight.
 func back() -> bool:
+	if _result.visible and _result.get_summary_panel() and _result.get_summary_panel().visible:
+		_result.get_summary_panel().close()
+		return true
 	if _pause.visible:
 		_pause.back()
 		return true

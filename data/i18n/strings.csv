@@ -466,6 +466,7 @@ monster.hollow_slime.name,Gelée Creuse
 monster.cinder_titan.name,Titan de Cendres
 notes.big_boss,"Titan et Écho · un boss géant, avec son entrée, son aura et sa grande barre de vie."
 notes.boss_retry,"Titan et Écho · relancez un essai depuis le résultat, et changez votre équipe avant."
+notes.fight_summary,"Bilan de combat · dégâts, soins et coups encaissés de chaque monstre."
 notes.fishing_screen,"Pêche dans la Brume · lancez votre ligne dans les Événements, relâchez dans la zone et remontez des trésors."
 notes.garden_screen,Jardin de Brume · plantez des graines dans les Événements et récoltez-les quelques heures plus tard.
 notes.home_layout,"Accueil · tout est plus lisible : coffre près de Jouer, menus sur les côtés."
@@ -1196,6 +1197,12 @@ ui.skill.ultimate.about,La compétence la plus forte. Elle part quand l'énergie
 ui.story.close,Fermer
 ui.story.next,Suivant
 ui.story.skip,Passer
+ui.summary.close,Fermer
+ui.summary.damage,Dégâts
+ui.summary.healing,Soins
+ui.summary.other,Autres
+ui.summary.taken,Encaissés
+ui.summary.title,Bilan
 ui.team.auto,Auto
 ui.team.auto_confirm,Remplacer l'équipe ?
 ui.team.count,Équipe : %d / %d

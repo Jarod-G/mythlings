@@ -20,6 +20,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `monster/combat_unit.gd` | `CombatUnit` | Changing state of one unit in a fight: HP, energy, gauge, shield, statuses, cell. |
 | `combat/grid.gd` | `Grid` | 2×3 grid, protection, distance, melee and Stalker targets, area shapes. Pure functions. |
 | `combat/type_chart.gd` | `TypeChart` | Element matchups and multipliers. |
+| `combat/fight_summary.gd` | `FightSummary` | Who did what, from a C1 log: per unit damage, healing, shields, damage taken, time alive. |
 | `combat/combat_orders.gd` | `CombatOrders` | Pre-combat orders: target priority, ultimate timing. |
 | `combat/skill_effects.gd` | `SkillEffects` | Loads `skill_effects.csv` (damage, heal, shield, stun, taunt, drain). |
 | `combat/skill_info.gd` | `SkillInfo` | What a skill card shows: kind, target, energy cost and effect numbers. |
@@ -202,6 +203,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/combat/replay_demo` | Demo scene feeding a sample log to the replay. |
 | `scenes/fight/fight_screen` | One fight end to end: `CombatEngine` on a C1 input → replay → result; replays the same input. `fight_demo` runs it with real data. |
 | `scenes/result/capture_reveal` | A new capture as a moment over the result: black shape wobbling and growing, burst, close-up, cry, "Suivant"; one reveal per new monster, shown before the gains. |
+| `scenes/result/summary_panel` | `SummaryPanel`: the "Bilan" over the result (#746): three tabs, rows per monster, crown on the best. |
 | `scenes/audio/audio_director`, `audio_cues` | Effects, music (fight track per region, boss track, short fade) and one cry per lineage (`assets/audio/sfx/cries/`), one at a time, pitched per monster. Sources and licences in `assets/audio/CREDITS.md`. |
 | `scenes/result/result_screen` | Victory, defeat or time up from the C1 `end` event on a ribbon (`result_banner`), the gains (`reward_list`, `star_row`) or a defeat hint; one main button (next level or floor, else Continue) over replay, team and map or home. |
 | `scenes/style_guide/` | Preview of the visual style. |
