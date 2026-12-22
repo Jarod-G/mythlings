@@ -5,6 +5,11 @@ extends SceneTree
 
 const OUTPUT := "res://assets/sprites/ui/icons/%s_%d.png"
 const SIZE := 12
+## Approved art drawn pixel by pixel (#712), used as is: {palette, transparent, sprites}. A sprite
+## named `<icon>_<size>` is one interface icon; a list of frames becomes a horizontal strip.
+const HAND_ART := "res://tools/icons/home_art.json"
+const HAND_ICONS: Array[String] = ["menu_help"]
+const STRIP_OUTPUT := "res://assets/sprites/%s.png"
 const OUTLINE := Color("181425")
 const COLORS := {
 	"w": Color("c0cbdc"), "g": Color("8b9bb4"), "m": Color("5a6988"), "d": Color("3a4466"),
@@ -251,8 +256,28 @@ func _init() -> void:
 			var path := ELEMENT_OUTPUT % id if icon_size == 16 \
 					else ELEMENT_SIZED_OUTPUT % [id, icon_size]
 			draw_element(id, icon_size).save_png(path)
-	print("%d icons written" % (ICONS.size() + ELEMENT_SYMBOLS.size()))
+	draw_hand_art()
+	print("%d icons written" % (ICONS.size() + HAND_ICONS.size() + ELEMENT_SYMBOLS.size()))
 	quit()
+
+
+static func draw_hand_art() -> void:
+	var art: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(HAND_ART))
+	for id: String in art["sprites"]:
+		var sprite: Array = art["sprites"][id]
+		var frames: Array = sprite if sprite[0] is Array else [sprite]
+		var side: int = frames[0].size()
+		var image := Image.create(side * frames.size(), side, false, Image.FORMAT_RGBA8)
+		for i in frames.size():
+			for y in side:
+				for x in side:
+					var letter: String = (frames[i][y] as String)[x]
+					if letter != art["transparent"]:
+						image.set_pixel(i * side + x, y, Color(art["palette"][letter]))
+		var path := STRIP_OUTPUT % id
+		if id.get_slice("_", 0) + "_" + id.get_slice("_", 1) in HAND_ICONS:
+			path = OUTPUT.get_base_dir().path_join(id + ".png")
+		image.save_png(path)
 
 
 static func draw_element(id: String, icon_size: int) -> Image:

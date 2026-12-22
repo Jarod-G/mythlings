@@ -15,7 +15,7 @@ const IDS: Array[String] = [
 	"tool_dynamite", "tool_drill", "tool_lantern", "mine_chest", "mine_page",
 	"nav_team", "nav_storyteller", "nav_grimoire", "nav_adventure", "nav_home", "nav_events", "nav_shop",
 	"menu_settings", "menu_edit", "menu_ranking", "menu_pause", "menu_mark_on", "menu_mark_off",
-	"menu_letter", "note_new", "note_improved", "note_fixed",
+	"menu_letter", "menu_help", "note_new", "note_improved", "note_fixed",
 	"skill_passive", "skill_ultimate", "skill_attack",
 	"result_replay",
 	"status_stun", "status_slow", "status_taunt",

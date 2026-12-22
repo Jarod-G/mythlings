@@ -34,9 +34,11 @@ const TRAIL := 3
 const TRAIL_GAP := 0.08
 const WILD_SHADOW := 14.0
 const TEAM_SHADOW := 17.0
-const EYES := Color("17121c")
+const WILD_STRIP := "res://assets/sprites/home_%s.png"
+const WILD_FPS := 6.0
+const HIT_SECONDS := 0.15
+const HIT_SQUASH := 0.25
 const SPARK := Color("f4ecd0")
-const WILD_COLORS := {"slime": Color("6fb86a"), "wisp": Color("8fd3ff"), "bat": Color("8a5aa8")}
 
 ## Where the drops fly to, in local coordinates.
 var chest_point := Vector2.ZERO
@@ -57,12 +59,15 @@ var _previous_fps := -1
 
 
 var _place := ""
+## kind -> strip: a texture drawn must be kept, or the canvas shows a white square.
+var _strips := {}
 ## Behind the team, casting on each monster (E16-15).
 var _conteur := HomeConteur.new()
 
 
 func _init() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	clip_contents = true
 	_conteur.visible = false
 	add_child(_conteur)
@@ -215,6 +220,7 @@ func _attack() -> void:
 		_popups.pop(str(attacker), tr("ui.combat.attack"), get_global_transform()
 				* (_bodies[attacker].position + Vector2(0, -56)), CombatPopups.Style.ATTACK, 1.0)
 	_wild[0]["hits"] -= 1
+	_wild[0]["hit_at"] = _time
 	if _wild[0]["hits"] <= 0:
 		_wild.remove_at(0)
 		_sparks.append({"at": target, "age": 0.0})
@@ -304,20 +310,30 @@ func _draw() -> void:
 			draw_rect(Rect2(at - Vector2(3, 1), Vector2(6, 2)), SPARK)
 
 
-## A little wild monster hopping or flying over its shadow.
+## A little wild monster hopping or flying over its shadow, squashed for a moment when hit.
 func _draw_wild(wild: Dictionary, index: int) -> void:
 	var kind: String = wild["kind"]
-	var color: Color = WILD_COLORS[kind]
-	var hop := absf(sin(_time * 6.0 + index)) * 4.0
+	var hop := 0.0 if _reduce_motion else absf(sin(_time * 6.0 + index)) * 4.0
 	var feet := Vector2(wild["x"], _path_y(wild["x"]))
 	HomeScenery.draw_shadow(self, feet, WILD_SHADOW)
-	var at := feet + Vector2(0, -13.0 - hop - (0.0 if kind == "slime" else 18.0))
-	if kind == "bat":
-		for side: float in [-1.0, 1.0]:
-			draw_colored_polygon(PackedVector2Array([at, at + Vector2(23.0 * side, -10.0 + hop),
-					at + Vector2(15.0 * side, 6.0)]), color)
-	elif kind == "wisp":
-		draw_circle(at, 19.0, Color(color, 0.25))
-	draw_circle(at, 13.0, color)
-	for side: float in [-5.0, 5.0]:
-		draw_circle(at + Vector2(side - 2.0, -2.0), 2.5, EYES)
+	if not _strips.has(kind):
+		_strips[kind] = load(wild_strip(kind))
+	var texture: Texture2D = _strips[kind]
+	var side := texture.get_height()
+	var frame := 0 if _reduce_motion \
+			else int(_time * WILD_FPS + index) % (texture.get_width() / side)
+	var size_shown := Vector2(side, side)
+	if not _reduce_motion and _time - float(wild.get("hit_at", -HIT_SECONDS)) < HIT_SECONDS:
+		size_shown *= Vector2(1.0 + HIT_SQUASH, 1.0 - HIT_SQUASH)
+	# The slime stands on the path, the others fly over it.
+	var bottom := feet + Vector2(0, -hop + MonsterSprites.FEET_GAP) if kind == "slime" \
+			else feet + Vector2(0, -31.0 - hop + size_shown.y / 2.0)
+	draw_texture_rect_region(texture,
+			Rect2((bottom - Vector2(size_shown.x / 2.0, size_shown.y)).round(), size_shown),
+			Rect2(frame * side, 0, side, side))
+
+
+## The strip of a wild monster kind.
+static func wild_strip(kind: String) -> String:
+	return MonsterSprites.strip_path("hollow_slime", "idle") if kind == "slime" \
+			else WILD_STRIP % kind
