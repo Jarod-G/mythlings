@@ -80,18 +80,19 @@ func test_reduced_motion_is_a_plain_fade_without_a_silhouette() -> void:
 	assert_false(_reveal.get_next_button().disabled)
 
 
-func test_the_squeak_follows_the_sound_setting_and_each_monster_has_its_pitch() -> void:
+func test_the_cry_follows_the_sound_setting_and_each_monster_has_its_pitch() -> void:
 	var audio := AudioDirector.of(_reveal)
 	await wait_process_frames(2)
 	audio.set_sound(true)
+	await wait_seconds(1.0)  # the cry of an earlier reveal is over
 	watch_signals(audio)
 	_reveal.play([_new("ember_fox")])
 	_reveal.skip()
-	assert_signal_emitted_with_parameters(audio, "sfx_played", [CaptureReveal.SQUEAK])
-	assert_eq(CaptureReveal.pitch_of("ember_fox"), CaptureReveal.pitch_of("ember_fox"))
-	assert_ne(CaptureReveal.pitch_of("ember_fox"), CaptureReveal.pitch_of("tide_sprite"))
+	assert_signal_emitted_with_parameters(audio, "cry_played", ["ember_fox"])
+	assert_eq(AudioCues.pitch_of("ember_fox"), AudioCues.pitch_of("ember_fox"))
+	assert_ne(AudioCues.pitch_of("ember_fox"), AudioCues.pitch_of("tide_sprite"))
 	for id in ["ember_fox", "tide_sprite", "moss_toad", "kyubi_kitsune"]:
-		assert_between(CaptureReveal.pitch_of(id), 0.85, 1.35, id)
+		assert_between(AudioCues.pitch_of(id), 0.85, 1.35, id)
 
 
 func test_the_result_screen_reveals_before_the_summary() -> void:

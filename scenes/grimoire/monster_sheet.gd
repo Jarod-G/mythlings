@@ -30,9 +30,6 @@ const RARITY_COLORS := MonsterCard.RARITY_COLORS
 const SWIPE_DISTANCE := 48.0
 const BUTTON := Vector2(48, 48)
 const FRAME_BORDER := 4
-## The same squeak as a capture, until the elements have their own cries.
-const CRY := &"capture"
-
 var _capture: CaptureRules
 var _info: Grimoire
 var _insight: TeamInsight
@@ -403,7 +400,7 @@ func _build_header(layout: VBoxContainer) -> void:
 func _cry() -> void:
 	var audio := AudioDirector.of(self)
 	if audio:
-		audio.play_sfx(CRY, CaptureReveal.pitch_of(_monster_id))
+		audio.play_cry(_monster_id)
 
 
 ## A pill holding `parts` in a row.

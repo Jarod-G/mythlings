@@ -267,6 +267,9 @@ func _play_live(event: Dictionary, casting: Dictionary = {}) -> void:
 		return  # played by _check_finished, also when skipped
 	if audio:
 		audio.play_event(event)
+		if event["type"] == "ultimate":
+			var unit: Dictionary = _timeline.units.get(event["actor"]["uid"], {})
+			audio.play_cry(unit.get("monster_id", ""))
 	var actor: CombatUnitView = null
 	if event.get("actor") != null:
 		actor = _views.get(event["actor"]["uid"])

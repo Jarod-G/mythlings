@@ -133,3 +133,40 @@ func test_volumes_scale_the_effects_and_the_music_and_are_saved() -> void:
 	var again := AudioDirector.new(read)
 	add_child_autofree(again)
 	assert_eq(again.volumes_db()["music"], -80.0, "a new director applies what was saved")
+
+
+func test_every_region_has_its_track_and_every_lineage_its_cry() -> void:
+	var loader := DataLoader.new()
+	var rows := FileAccess.get_file_as_string("res://data/campaign_levels.csv").split("\n", false)
+	for row: String in rows.slice(1):
+		var region := row.get_slice(",", 1)
+		assert_true(AudioCues.MUSIC.has(StringName(region)), region)
+	var catalog := MonsterCatalog.load_from(loader)
+	for id: String in ["ember_fox", "tide_sprite"]:
+		assert_true(AudioCues.CRIES.has(catalog.get_def(id).lineage), id)
+	for path: String in AudioCues.CRIES.values() + AudioCues.MUSIC.values():
+		assert_not_null(load(path), path)
+
+
+func test_two_cries_never_play_at_once() -> void:
+	await wait_process_frames(2)
+	_audio.play_cry("ember_fox")
+	_audio.play_cry("tide_sprite")
+	assert_signal_emit_count(_audio, "cry_played", 1)
+
+
+func test_cries_follow_the_sound_setting() -> void:
+	_audio.set_sound(false)
+	_audio.play_cry("ember_fox")
+	assert_signal_emit_count(_audio, "cry_played", 0)
+
+
+func test_coming_back_before_the_fade_ends_keeps_the_track_playing() -> void:
+	await wait_process_frames(2)
+	_audio.set_music(true)
+	_audio.play_music(&"menu")
+	_audio.play_music(&"boss")
+	_audio.play_music(&"menu")
+	assert_eq(_audio.current_music(), &"menu")
+	await wait_seconds(AudioDirector.FADE_SECONDS * 2.0 + 0.1)
+	assert_true(_audio.is_music_playing())
