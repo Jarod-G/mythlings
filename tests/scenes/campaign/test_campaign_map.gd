@@ -44,7 +44,9 @@ func test_the_levels_climb_a_winding_path() -> void:
 		assert_lte(rect.end.x, _main.global_position.x + 360.0, ids[i])
 		columns[roundi(rect.position.x)] = true
 		if i > 0:
-			assert_lt(rect.end.y, _rect(ids[i - 1]).position.y, "%s above the one before" % ids[i])
+			var before := _rect(ids[i - 1])
+			assert_lt(rect.get_center().y, before.get_center().y, "%s above the one before" % ids[i])
+			assert_false(rect.intersects(before), "%s clear of the one before" % ids[i])
 	assert_gt(columns.size(), 3, "the path winds")
 
 
@@ -88,10 +90,10 @@ func test_the_first_level_of_a_region_names_the_region_before() -> void:
 func test_the_region_shown_is_named_with_its_stars() -> void:
 	await _open(3, 2)
 	assert_eq(_screen.get_region_title(), "Dunes d'Ambre · Étoiles 6 / 60")
-	assert_eq(_screen.get_backdrop().get_place(), "amber_dunes")
+	assert_string_ends_with(_screen.get_map_art(), "map_dunes.png")
 	_screen.show_region("deep_archipelago")
 	assert_eq(_screen.get_region_title(), "? ? ? · Étoiles 0 / 60", "still in the Mist (#808)")
-	assert_eq(_screen.get_backdrop().get_place(), "deep_archipelago")
+	assert_string_ends_with(_screen.get_map_art(), "map_isles.png")
 	assert_eq(_screen.get_notice_text(), "")
 
 
@@ -101,3 +103,56 @@ func test_the_core_gives_the_level_before() -> void:
 	assert_eq(campaign.previous_level("dunes_02"), "dunes_01")
 	assert_eq(campaign.previous_level("archipelago_01"), "dunes_20")
 	assert_eq(campaign.previous_level("nowhere"), "")
+
+
+## #805: the bar plays the level to play; a Guardian shows its monster.
+func test_the_bar_plays_the_chosen_level() -> void:
+	await _open(3)
+	assert_eq(_screen.get_bar_text().get_slice(" · ", 0), "Niveau 4")
+	watch_signals(_screen)
+	_screen.get_bar_button().pressed.emit()
+	assert_true(_screen.get_level_panel().visible)
+	_screen.close_level()
+	assert_not_null(_screen.get_cell("dunes_10").get_guardian_portrait())
+	assert_null(_screen.get_cell("dunes_09").get_guardian_portrait())
+	_screen.get_play_button().pressed.emit()
+	assert_true(_screen.get_level_panel().visible, "the team is not complete: the panel says so")
+	_screen.close_level()
+	var state: PlayerState = _main.player
+	var team: Array[Dictionary] = []
+	var ids := MonsterCatalog.load_from(DataLoader.new()).ids()
+	var data := state.to_dict()
+	for i in CombatLogValidator.PLAYER_TEAM_SIZE:
+		data["monsters"][ids[i]] = {"level": 1, "stars": 0, "relics": [null, null],
+				"talents": [null, null, null], "obtained_at": NOW}
+		team.append({"monster_id": ids[i], "row": floori(i / 3.0), "col": i % 3})
+	data["team"] = team
+	_screen.show_state(PlayerState.from_dict(data))
+	_screen.get_play_button().pressed.emit()
+	assert_signal_emitted_with_parameters(_screen, "fight_requested", ["dunes_04"])
+
+
+func test_the_region_is_chosen_from_its_name() -> void:
+	await _open()
+	_screen.get_region_title_button().pressed.emit()
+	assert_true(_screen.is_choosing_region())
+	_screen.get_region_button("deep_archipelago").pressed.emit()
+	assert_false(_screen.is_choosing_region())
+	assert_string_ends_with(_screen.get_map_art(), "map_isles.png")
+
+
+func test_the_storyteller_walks_on_after_a_win() -> void:
+	await _open(2)
+	var conteur := _screen.get_conteur()
+	var before := conteur.position
+	var data: Dictionary = _main.player.to_dict()
+	data["campaign"]["stars"]["dunes_03"] = 3
+	_screen.hide()
+	_screen.show_state(PlayerState.from_dict(data))
+	_screen.show()
+	await wait_process_frames(2)
+	assert_true(_screen.is_walking())
+	_screen.skip_walk()
+	assert_false(_screen.is_walking())
+	assert_ne(conteur.position, before)
+

@@ -1,8 +1,10 @@
 class_name CampaignScreen
 extends Control
-## The campaign map (E5-2, E11-7): one region at a time, its levels on a winding path over the
-## ground of the region, centred on the level to play; a tap opens the
-## level panel (a locked level tells its condition). Starting a level goes to placement (the owner switches screens), then `fight` saves
+## The campaign map (E5-2, E11-7, #805): one region at a time, its levels along the path drawn on
+## its picture, opening on the level to play, the Storyteller standing by it (and walking on after
+## a win). The header names the region (a tap chooses another) and its stars; the bar at the bottom
+## plays the chosen level. A tap on a level opens the level panel (a locked level tells its
+## condition). Starting a level goes to placement (the owner switches screens), then `fight` saves
 ## that placement as the team and lets the core `Campaign` fight it.
 
 signal home_requested
@@ -10,6 +12,12 @@ signal home_requested
 signal fight_requested(level_id: String)
 
 const NOTICE_SECONDS := 2.5
+const WALK_SECONDS := 1.4
+## The Storyteller at twice his pixels, and how far beside a level he stands.
+const CONTEUR := Vector2(96, 96)
+const BESIDE := 56.0
+const BAR_PORTRAIT := Vector2(32, 32)
+const RARITIES: Array[String] = ["common", "rare", "epic", "legendary", "mythic"]
 
 ## Current Unix time in seconds, given by the owner.
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
@@ -28,8 +36,24 @@ var _region_buttons := {}  # region -> Button
 var _cells := {}  # level id -> LevelCell, of the shown region
 var _wind := Label.new()
 var _region := ""
-var _region_title := SectionHeader.new()
-var _backdrop := FightBackdrop.new()
+var _catalog: MonsterCatalog
+var _region_name := Button.new()
+var _chooser := PanelContainer.new()
+var _choices := VBoxContainer.new()
+var _stars_bar := ProgressBar.new()
+var _stars_text := Label.new()
+var _title_text := ""
+var _conteur := ConteurSprite.new()
+## The level the Storyteller stands by, "" before the first visit.
+var _stood := ""
+var _walk: Tween
+var _chosen := ""
+var _bar := PanelContainer.new()
+var _bar_info := Button.new()
+var _bar_level := Label.new()
+var _bar_captures := HBoxContainer.new()
+var _bar_left := Label.new()
+var _play := Button.new()
 var _scroll := ScrollContainer.new()
 var _path := LevelPath.new()
 var _notice := PanelContainer.new()
@@ -37,39 +61,38 @@ var _notice_label := Label.new()
 var _notice_timer := Timer.new()
 
 @onready var _title: Label = %Title
-@onready var _regions: HBoxContainer = %Regions
 @onready var _back_button: Button = %BackButton
 @onready var _panel: LevelPanel = %LevelPanel
 
 
 func _ready() -> void:
-	_title.text = tr("ui.mode.campaign")
-	_wind.theme_type_variation = &"SectionLabel"
-	_wind.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_title.add_sibling(_wind)
-	_back_button.text = tr("ui.campaign.back")
+	_build_header()
 	_back_button.pressed.connect(func() -> void: home_requested.emit())
 	_panel.fight_requested.connect(func(id: String) -> void: fight_requested.emit(id))
 	_panel.sweep_requested.connect(sweep)
 	_panel.closed.connect(close_level)
 	_build_map()
+	_build_bar()
+	_build_chooser()
 	visibility_changed.connect(_centre_later)
+	visibility_changed.connect(_stand)
 
 
 ## Call once, in the tree.
 func setup(loader: DataLoader) -> void:
 	_campaign = Campaign.load_from(loader)
 	_panel.setup(loader, _campaign)
+	_catalog = MonsterCatalog.load_from(loader)
 	var group := ButtonGroup.new()
 	for region in _campaign.regions():
 		var button := Button.new()
-		# Four regions share the line: the short name here, the full one in the title below.
 		button.toggle_mode = true
 		button.button_group = group
-		button.size_flags_horizontal = SIZE_EXPAND_FILL
-		button.custom_minimum_size = Vector2(0, 48)
-		button.pressed.connect(show_region.bind(region))
-		_regions.add_child(button)
+		button.custom_minimum_size = Vector2(240, 48)
+		button.pressed.connect(func() -> void:
+			_chooser.hide()
+			show_region(region))
+		_choices.add_child(button)
 		_region_buttons[region] = button
 
 
@@ -79,6 +102,9 @@ func show_state(state: PlayerState) -> void:
 	WindLabel.show_wind(_wind, _campaign.wind(state))
 	_state = state
 	_panel.hide()
+	_chooser.hide()
+	_conteur.set_look(state.get_appearance())
+	_conteur.set_equipped(state.get_equipped())
 	var current := _campaign.regions()[0]
 	for id in _campaign.level_ids():
 		if _campaign.is_unlocked(id, state):
@@ -92,7 +118,8 @@ func show_region(region: String) -> void:
 	for other: String in _region_buttons:
 		_region_buttons[other].set_pressed_no_signal(other == region)
 		_region_buttons[other].theme_type_variation = &"PrimaryButton" if other == region else &""
-	_backdrop.set_place(region)
+	_path.set_region(region)
+	_region_name.text = _region_name_of(region)
 	_cells.clear()
 	var cells: Array[LevelCell] = []
 	for id in _campaign.region_level_ids(region):
@@ -101,11 +128,17 @@ func show_region(region: String) -> void:
 		_cells[id] = cell
 		cell.pressed.connect(_on_cell_pressed.bind(id))
 	_path.show_cells(cells)
+	for id: String in _cells:
+		if _campaign.level(id)["guardian"]:
+			_show_guardian(id)
+	_chosen = ""
 	_refresh_cells()
 	_centre_later()
 
 
 func open_level(level_id: String) -> void:
+	_chosen = level_id
+	_show_bar()
 	_panel.show_level(level_id, _state, GameDay.of(clock.call()))
 
 
@@ -119,11 +152,43 @@ func get_notice_text() -> String:
 
 
 func get_region_title() -> String:
-	return _region_title.get_title()
+	return _title_text
 
 
-func get_backdrop() -> FightBackdrop:
-	return _backdrop
+func get_map_art() -> String:
+	return _path.get_art()
+
+
+func get_region_title_button() -> Button:
+	return _region_name
+
+
+func get_region_button(region: String) -> Button:
+	return _region_buttons[region]
+
+
+func is_choosing_region() -> bool:
+	return _chooser.visible
+
+
+func get_conteur() -> ConteurSprite:
+	return _conteur
+
+
+func is_walking() -> bool:
+	return _walk != null and _walk.is_running()
+
+
+func get_play_button() -> Button:
+	return _play
+
+
+func get_bar_button() -> Button:
+	return _bar_info
+
+
+func get_bar_text() -> String:
+	return "%s · %s" % [_bar_level.text, _bar_left.text]
 
 
 func get_scroll() -> ScrollContainer:
@@ -132,6 +197,7 @@ func get_scroll() -> ScrollContainer:
 
 func close_level() -> void:
 	_panel.hide()
+	_chooser.hide()
 
 
 func sweep(level_id: String) -> void:
@@ -206,7 +272,7 @@ func _has_unread_story(level_id: String) -> bool:
 
 func _refresh_cells() -> void:
 	for region: String in _region_buttons:
-		_region_buttons[region].text = _region_name_of(region, true)
+		_region_buttons[region].text = _region_name_of(region)
 	var current := _campaign.current_level(_state)
 	var ids := _campaign.region_level_ids(_region)
 	var won := 0
@@ -217,26 +283,100 @@ func _refresh_cells() -> void:
 		_cells[id].show_level(level["number"], stars, _campaign.is_unlocked(id, _state),
 				id == current and stars == 0, level["guardian"], _has_unread_story(id))
 	_path.queue_redraw()
-	_region_title.set_title(tr("ui.campaign.region_title") % [_region_name_of(_region),
-			won, ids.size() * Campaign.STARS_MAX])
+	var most := ids.size() * Campaign.STARS_MAX
+	_title_text = tr("ui.campaign.region_title") % [_region_name_of(_region), won, most]
+	_stars_bar.max_value = most
+	_stars_bar.value = won
+	_stars_text.text = tr("ui.campaign.stars") % [won, most]
+	if not _cells.has(_chosen):
+		_chosen = current if _cells.has(current) else \
+				ids[-1] if _state.get_level_stars(ids[-1]) > 0 else ids[0]
+	_show_bar()
+	# The path was rebuilt over him.
+	_path.move_child(_conteur, -1)
+	_stand()
 
 
-## The region name and stars over the map: the ground of the region, the path scrolling on it, and
-## the notice of a locked level at the bottom.
+## Back, the region (a tap chooses another), the Wind, then the stars of the region.
+func _build_header() -> void:
+	_title.hide()
+	var layout: Control = _title.get_parent()
+	layout.offset_left = 0
+	layout.offset_right = 0
+	layout.offset_bottom = 0
+	layout.add_theme_constant_override("separation", 4)
+	var row := HBoxContainer.new()
+	var margin := MarginContainer.new()
+	for side: String in ["left", "right"]:
+		margin.add_theme_constant_override("margin_%s" % side, 12)
+	margin.add_child(row)
+	layout.add_child(margin)
+	layout.move_child(margin, 0)
+	_back_button.reparent(row, false)
+	_back_button.text = "‹"
+	_back_button.tooltip_text = tr("ui.campaign.back")
+	_back_button.theme_type_variation = &"RoundButton"
+	_back_button.custom_minimum_size = ScreenTemplate.SIDE
+	_region_name.flat = true
+	# A long name takes two lines rather than pushing the header out.
+	_region_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_region_name.size_flags_horizontal = SIZE_EXPAND_FILL
+	_region_name.custom_minimum_size.y = 48
+	_region_name.tooltip_text = tr("ui.campaign.choose_region")
+	_region_name.add_theme_font_override("font",
+			(load("res://ui/themes/main_theme.tres") as Theme).get_font("font", "TitleLabel"))
+	_region_name.add_theme_font_size_override("font_size", 20)
+	_region_name.icon = _chevron()
+	_region_name.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_region_name.pressed.connect(func() -> void: _chooser.visible = not _chooser.visible)
+	row.add_child(_region_name)
+	# The "?" of the book sits there, over the screen (`Main`).
+	var room := Control.new()
+	room.custom_minimum_size = ScreenTemplate.SIDE
+	row.add_child(room)
+	_wind.theme_type_variation = &"SmallLabel"
+	_wind.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	margin.add_sibling(_wind)
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override("separation", 8)
+	var inset := MarginContainer.new()
+	for side: String in ["left", "right"]:
+		inset.add_theme_constant_override("margin_%s" % side, 16)
+	inset.add_child(line)
+	_wind.add_sibling(inset)
+	_stars_bar.show_percentage = false
+	_stars_bar.custom_minimum_size.y = 8
+	_stars_bar.size_flags_horizontal = SIZE_EXPAND_FILL
+	_stars_bar.size_flags_vertical = SIZE_SHRINK_CENTER
+	line.add_child(_stars_bar)
+	_stars_text.theme_type_variation = &"SmallLabel"
+	line.add_child(_stars_text)
+
+
+static func _chevron() -> Texture2D:
+	var image := Image.create_empty(12, 8, false, Image.FORMAT_RGBA8)
+	for x in 6:
+		for y in 3:
+			image.set_pixel(x, x + y, UiPalette.GOLD)
+			image.set_pixel(11 - x, x + y, UiPalette.GOLD)
+	return ImageTexture.create_from_image(image)
+
+
+## The picture of the region scrolling with its levels, the notice at its bottom.
 func _build_map() -> void:
-	_regions.add_sibling(_region_title)
 	var map := Control.new()
 	map.size_flags_vertical = SIZE_EXPAND_FILL
 	map.clip_contents = true
-	_region_title.add_sibling(map)
-	_backdrop.set_anchors_preset(PRESET_FULL_RECT)
-	_backdrop.set_reduce_motion(Motion.is_reduced())
-	map.add_child(_backdrop)
+	_title.get_parent().add_child(map)
 	_scroll.set_anchors_preset(PRESET_FULL_RECT)
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	map.add_child(_scroll)
 	_scroll.add_child(_path)
+	_conteur.size = CONTEUR
+	_conteur.mouse_filter = MOUSE_FILTER_IGNORE
+	_path.add_child(_conteur)
+	_path.resized.connect(_stand)
 	_notice.theme_type_variation = &"Card"
 	_notice.mouse_filter = MOUSE_FILTER_IGNORE
 	_notice.set_anchors_preset(PRESET_BOTTOM_WIDE)
@@ -254,6 +394,135 @@ func _build_map() -> void:
 
 func _region_name_of(region: String, short := false) -> String:
 	return tr(Campaign.region_key(region, _campaign.is_region_open(region, _state), short))
+
+
+## The chosen level: its number and what is left to capture (a tap opens its panel), and "Jouer".
+func _build_bar() -> void:
+	_bar.theme_type_variation = &"Card"
+	_title.get_parent().add_child(_bar)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	_bar.add_child(row)
+	_bar_info.flat = true
+	_bar_info.size_flags_horizontal = SIZE_EXPAND_FILL
+	_bar_info.custom_minimum_size.y = 56
+	_bar_info.pressed.connect(func() -> void: _on_cell_pressed(_chosen))
+	row.add_child(_bar_info)
+	var column := VBoxContainer.new()
+	column.set_anchors_preset(PRESET_FULL_RECT)
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_theme_constant_override("separation", 0)
+	column.mouse_filter = MOUSE_FILTER_IGNORE
+	_bar_info.add_child(column)
+	column.add_child(_bar_level)
+	_bar_captures.add_theme_constant_override("separation", 4)
+	_bar_captures.mouse_filter = MOUSE_FILTER_IGNORE
+	column.add_child(_bar_captures)
+	_bar_left.theme_type_variation = &"SmallLabel"
+	_bar_captures.add_child(_bar_left)
+	_play.text = tr("ui.campaign.play")
+	_play.theme_type_variation = &"PrimaryButton"
+	_play.custom_minimum_size = Vector2(112, 56)
+	_play.pressed.connect(_on_play)
+	row.add_child(_play)
+
+
+func _show_bar() -> void:
+	var level := _campaign.level(_chosen)
+	_bar_level.text = tr("ui.campaign.level") % level["number"]
+	for child in _bar_captures.get_children():
+		if child != _bar_left:
+			_bar_captures.remove_child(child)
+			child.queue_free()
+	var left := 0
+	for id: String in level["captures"]:
+		var portrait := MonsterPortrait.new()
+		portrait.usual_colours = true
+		portrait.custom_minimum_size = BAR_PORTRAIT
+		_bar_captures.add_child(portrait)
+		portrait.show_monster(id, _catalog.get_def(id).element, _state.owns(id))
+		left += 0 if _state.owns(id) else 1
+	_bar_captures.move_child(_bar_left, -1)
+	_bar_left.text = tr("ui.campaign.to_capture") % left if left > 0 \
+			else tr("ui.campaign.all_captured")
+
+
+## Straight to the placement; the panel says why when the level cannot be played.
+func _on_play() -> void:
+	var complete := _state.get_team().size() == CombatLogValidator.PLAYER_TEAM_SIZE
+	if not complete or not _campaign.is_unlocked(_chosen, _state):
+		_on_cell_pressed(_chosen)
+		return
+	_panel.get_auto_button().button_pressed = false
+	fight_requested.emit(_chosen)
+
+
+func _build_chooser() -> void:
+	_chooser.theme_type_variation = &"Card"
+	_chooser.set_anchors_preset(PRESET_CENTER_TOP)
+	_chooser.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_chooser.offset_top = 60
+	_chooser.hide()
+	add_child(_chooser)
+	move_child(_chooser, _panel.get_index())
+	_choices.add_theme_constant_override("separation", 8)
+	_chooser.add_child(_choices)
+
+
+## The Guardian's rarest capture stands on its level.
+func _show_guardian(level_id: String) -> void:
+	var rarest := ""
+	for id: String in _campaign.level(level_id)["captures"]:
+		if rarest == "" or RARITIES.find(_catalog.get_def(id).rarity) \
+				> RARITIES.find(_catalog.get_def(rarest).rarity):
+			rarest = id
+	if rarest != "":
+		_cells[level_id].show_guardian(rarest, _catalog.get_def(rarest).element,
+				_state.owns(rarest))
+
+
+## Where the Storyteller stands by the level at `index`: on the side with more room.
+func _spot(index: int) -> Vector2:
+	var at := _path.centre_of(index)
+	# To the right of the level when he fits there, else to its left.
+	var side := BESIDE if at.x + BESIDE + CONTEUR.x / 3.0 <= _path.size.x else -BESIDE
+	return Vector2(at.x + side - CONTEUR.x / 2.0, at.y - CONTEUR.y * 0.75).round()
+
+
+## Stands by the level to play; hidden in another region. One level further than last time, he
+## walks there.
+func _stand() -> void:
+	if _state == null:
+		return
+	var current := _campaign.current_level(_state)
+	var ids := _cells.keys()
+	var at := ids.find(current)
+	_conteur.visible = at >= 0
+	if at < 0 or is_walking():
+		return
+	var from := ids.find(_stood)
+	if from >= 0 and from == at - 1 and is_visible_in_tree() and not Motion.is_reduced():
+		_conteur.position = _spot(from)
+		_walk = create_tween()
+		_walk.tween_property(_conteur, "position", _spot(at), WALK_SECONDS).set_delay(0.3)
+	else:
+		_conteur.position = _spot(at)
+	# A hidden screen walks at its next visit.
+	if is_visible_in_tree():
+		_stood = current
+
+
+## A tap skips the walk.
+func _input(event: InputEvent) -> void:
+	var button := event as InputEventMouseButton
+	if button and not button.pressed and is_walking():
+		skip_walk()
+
+
+func skip_walk() -> void:
+	if is_walking():
+		_walk.custom_step(WALK_SECONDS + 1.0)
+		_walk.kill()
 
 
 func _on_cell_pressed(level_id: String) -> void:
