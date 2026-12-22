@@ -4,7 +4,6 @@ extends Control
 ## bonus under them; a tap on a slot opens the items that fit it, compared with the worn one.
 ## Display only: every rule is StorytellerGear's.
 
-## "Équipe": the team screen, until E16-11 moves it.
 ## The Atelier sends the player to farm `currency`.
 signal source_requested(currency: String)
 
@@ -16,6 +15,9 @@ const SKY := preload("res://assets/sprites/ambiance/sky.png")
 const SKY_SCALE := 3.0
 ## Where the sky starts, from the top of the island's stage.
 const SKY_TOP := -150.0
+## How far the sky reaches behind the slots, and the height over which it fades into the background.
+const SKY_UNDER_SLOTS := 40.0
+const SKY_FADE := 72.0
 const RARITY_COLORS := {
 	"common": UiPalette.TEXT_DIM,
 	"rare": UiPalette.SECONDARY,
@@ -40,6 +42,7 @@ var _sheet := ColorRect.new()
 var _sheet_title := Label.new()
 var _sheet_list := VBoxContainer.new()
 var _sky := Control.new()
+var _slots: Control
 var _appearance_button := Button.new()
 var _atelier_button := Button.new()
 var _atelier_alert: Badge
@@ -68,7 +71,9 @@ func setup(loader: DataLoader) -> void:
 	title.theme_type_variation = &"TitleLabel"
 	ScreenTemplate.add_header(column, title)
 	column.add_child(_build_stage())
-	column.add_child(_build_slots())
+	_slots = _build_slots()
+	_slots.item_rect_changed.connect(_sky.queue_redraw)
+	column.add_child(_slots)
 	column.add_child(_build_bonus_block())
 	var actions := HBoxContainer.new()
 	actions.add_theme_constant_override(&"separation", 8)
@@ -398,12 +403,26 @@ func _build_slots() -> Control:
 	return row
 
 
-## The sky sits behind the title and the island, still.
+## Where the sky ends, from the top of the screen.
+func get_sky_bottom() -> float:
+	return _slots.global_position.y - _sky.global_position.y + SKY_UNDER_SLOTS
+
+
+## The sky sits behind the title, the island and the top of the slots, still; its mist carries on
+## in mirror as far as needed and fades out, whatever the screen's height.
 func _draw_sky() -> void:
 	var top := _stage.global_position.y - _sky.global_position.y + SKY_TOP
 	var left := roundf((_sky.size.x - SKY.get_width() * SKY_SCALE) / 2.0)
-	AmbiancePicture.cover(_sky, SKY, Vector2(left, top),
-			Vector2(_sky.size.x, top + SKY.get_height() * SKY_SCALE), SKY_SCALE)
+	var bottom := get_sky_bottom()
+	AmbiancePicture.cover(_sky, SKY, Vector2(left, top), Vector2(_sky.size.x, bottom), SKY_SCALE)
+	var clear := Color(UiPalette.BACKGROUND, 0.0)
+	_sky.draw_polygon(PackedVector2Array([Vector2(0, bottom - SKY_FADE),
+			Vector2(_sky.size.x, bottom - SKY_FADE), Vector2(_sky.size.x, bottom),
+			Vector2(0, bottom)]), PackedColorArray(
+			[clear, clear, UiPalette.BACKGROUND, UiPalette.BACKGROUND]))
+	# The mirrored strips reach past the end.
+	_sky.draw_rect(Rect2(0, bottom, _sky.size.x, maxf(_sky.size.y - bottom, 0.0)),
+			UiPalette.BACKGROUND)
 
 
 func _open_sheet(title: String) -> void:

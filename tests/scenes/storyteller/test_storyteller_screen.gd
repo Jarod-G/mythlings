@@ -144,3 +144,12 @@ func test_the_island_and_the_slot_row() -> void:
 	assert_lte(_screen.get_atelier_button().get_global_rect().end.y, 560.0, "above the navigation bar")
 	assert_eq(_screen.get_atelier_button().theme_type_variation, &"PrimaryButton")
 
+
+## #714: the sky reaches the slots on every screen, no bare band under the island.
+func test_the_sky_reaches_the_slots_on_tall_screens() -> void:
+	var frame: Control = _main.get_parent()
+	for height: float in [640.0, 780.0, 803.0]:
+		frame.size = Vector2(360, height)
+		await wait_process_frames(3)
+		var slot_top := _screen.get_slot_button("hat").global_position.y - _screen.global_position.y
+		assert_gt(_screen.get_sky_bottom(), slot_top, str(height))
