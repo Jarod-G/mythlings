@@ -136,3 +136,30 @@ func test_the_events_card_counts_the_casts_and_opens_the_pond() -> void:
 	await wait_process_frames(2)
 	assert_true(events.visible)
 	assert_string_contains(events.get_card_text("fishing"), "4 / 5 lancers")
+
+
+## #717: the rod bends with the gauge, a fish per cast left, everything inside the screen.
+func test_the_pond_follows_the_gauge_and_counts_the_casts() -> void:
+	assert_eq(_screen.get_lit_fish(), 5)
+	_ticks = 1000
+	_screen.get_hold_button().button_down.emit()
+	_ticks = 1450
+	_screen._process(0.0)
+	assert_gt(_screen.get_pond().get_tension(), 0.0)
+	_screen.get_hold_button().button_up.emit()
+	assert_eq(_screen.get_pond().get_tension(), 0.0)
+	assert_eq(_screen.get_lit_fish(), 4)
+	await wait_process_frames(2)
+	var area := Rect2(0, 0, 360, 640)
+	for control: Control in [_screen.get_hold_button(), _screen.get_gauge(), _screen.get_back_button()]:
+		assert_true(area.encloses(control.get_global_rect()), control.name)
+	assert_gte(_screen.get_hold_button().size.y, 44.0)
+
+
+func test_a_miss_does_not_splash_with_reduced_motion() -> void:
+	var target: int = _screen.get_gauge().get_zones()["target"]
+	_screen.release(0 if target > 250 else 900)
+	assert_false(_screen.get_pond().is_splashing())
+	Motion.set_reduced(false)
+	_screen.release(0 if _screen.get_gauge().get_zones()["target"] > 250 else 900)
+	assert_true(_screen.get_pond().is_splashing())

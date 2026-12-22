@@ -26,3 +26,4 @@
 - Race luck (#733): each runner adds 0 to 90 (`luck_cap`), seeded by day, runner side and monster; a tie still goes to the player. 90 is above the widest score gap, so no bet is a sure gain.
 - Race odds (#733): 500 / 250 / 100 %; simulated average return of the best owned monster stays 2.5 to 3 times the bet, as before.
 - Race chances (#733): computed over every possible luck instead of a separate seed, so they cannot reveal the result. A race run before the update keeps its placing.
+| La Pêche scene (#717): the picture is drawn 64 px up so the pier and float clear the panel; the hint hides while it repeats the button. | #717 |
