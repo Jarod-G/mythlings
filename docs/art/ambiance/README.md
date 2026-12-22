@@ -16,6 +16,8 @@ Source pictures for the stories of the Design canvas "Mythlings — ambiance et 
 | `tower_sky.png` | 180x320 | 2x | Les Échos perdus, still background |
 | `tower_floor.png`, `tower_top.png` | 180x44, 180x72 | 2x | one floor, repeated (balcony where the feet stand at y=36), and the summit with its chest |
 | `*_24.png` | 24x24 | 1x | eight redrawn icons |
+| `relic_<id>.png` | 32x32 | whole only | the six unique relics, by id of `unique_relics.csv` |
+| `mockups/shop_*.png` | 360x640 | | the shops of the Marché: Comptoir, purchase sheet, Reliques. The shop banner is `market.png` at 3x, cut on one stall |
 | `AlagardFR.ttf` | | | Alagard plus 39 French glyphs (accents, ç, œ, ’, «», …) |
 
 Alagard is by Hewett Tsoi (Pix3M), listed as CC-BY 3.0 on OpenGameArt: keep the credit, and say that the French
