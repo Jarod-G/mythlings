@@ -133,7 +133,7 @@ func test_a_monster_never_met_has_no_name() -> void:
 func test_it_opens_on_the_captured_monsters() -> void:
 	_grimoire.get_tab_chips().get_chip(GrimoireScreen.TAB_OWNED).pressed.emit()
 	assert_eq(_grimoire.get_shown_ids(), ["ember_fox"])
-	assert_false(_grimoire.get_regions_button().visible)
+	assert_true(_grimoire.get_regions_button().visible, "in both tabs")
 	_grimoire.get_tab_chips().get_chip(GrimoireScreen.TAB_ALL).pressed.emit()
 	assert_gt(_grimoire.get_shown_ids().size(), 1)
 	assert_true(_grimoire.get_regions_button().visible)
@@ -146,7 +146,7 @@ func test_filters_by_element_and_tab() -> void:
 		assert_eq(catalog.get_def(id).element, "flame", id)
 	_grimoire.filter_by("flame", GrimoireScreen.TAB_OWNED)
 	assert_eq(_grimoire.get_shown_ids(), ["ember_fox"])
-	assert_string_contains(_grimoire.get_regions_text(), "Archipel Profond 0 %")
+	assert_string_contains(_grimoire.get_regions_text(), "Flamme")
 
 
 ## E11-4: filters that match nothing say so and offer to show everything again.
@@ -232,7 +232,7 @@ func test_no_monster_name_is_split_inside_a_word() -> void:
 
 func test_region_completion_waits_behind_its_button() -> void:
 	assert_false(_grimoire.is_completion_shown())
-	_grimoire.get_regions_button().button_pressed = true
+	_grimoire.get_regions_button().pressed.emit()
 	assert_true(_grimoire.is_completion_shown())
 
 

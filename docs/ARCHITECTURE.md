@@ -37,6 +37,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `progression/upgrades.gd` | `Upgrades` | Awakening and relic costs; a monster's stats with level, stars and relics. |
 | `progression/unique_relics.gd` | `UniqueRelics` | The unique relics of `unique_relics.csv`: items, effects in a fight, purchase with Mist Shards (E13-8). |
 | `progression/titles.gd` | `Titles` | The player titles of `titles.csv` (E6-42): goal kinds, which are met, unlock of the new ones in `PlayerState` (C3 v10). |
+| `progression/grimoire_rewards.gd` | `GrimoireRewards` | Region steps of the Grimoire: ready, claimed, pays once (#739). |
 | `progression/talents.gd` | `Talents` | Talent options per role, tier unlocks and costs, their stat and unit bonuses. |
 | `progression/unlock_rules.gd` | `UnlockRules` | Rank and chapter that open each game mode. |
 | `progression/team_power.gd` | `TeamPower` | Power of a team for the leaderboards. |
@@ -118,6 +119,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `side_garden.csv`, `side_garden_plots.csv` | Seeds (time, cost, harvest) and the rank opening each plot (E17-9). |
 | `capture.csv` | Capture rate, guarantee, duplicate fragments and rare colours chance per rarity. |
 | `rare_colours.csv` | Hue shift, saturation and brightness of each monster's rare colours (#736), applied at runtime by `MonsterSprites`. |
+| `grimoire_rewards.csv` | Reward of each completion step (25/50/75/100 %) of each region (#739). |
 | `awakening.csv` | Cost, stat bonus and shard-replaceable fragments of each awakening star. |
 | `relic_stats.csv` | Stat bonus of a relic, per stat and plus level. |
 | `talents.csv`, `talent_tiers.csv` | Talent options per role and tier; unlock level and essence cost of each tier. |
@@ -155,6 +157,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/main` | Root screen: opens the save, offers expedition gains, navigation bar tabs, then home → campaign map → placement → fight → result, Android back / Esc. |
 | `scenes/expeditions/expedition_popup` | "Welcome back" panel: the expedition gains and the collect button. |
 | `scenes/grimoire/grimoire_screen` | Grimoire tab (#702): library banner, tabs with counts, discovery bar, element icon filter, sort button, every monster in a grid of 3 (silhouettes if not owned, the "!" of upgradable monsters from `TeamInsight`); `monster_sheet` is one monster: header (arrows, recap) and the tabs stats (with the upgrades), skills, story. |
+| `scenes/grimoire/region_rewards.gd` | Region view: progress bar, steps, "Récupérer" (#739). |
 | `scenes/storyteller/storyteller_screen` | Conteur tab (E16-9, polish): `StorytellerIslet` stage with the 5 `GearTile`s, team bonus as stat chips, item sheet with comparison, looks, "Équipe", "Atelier". |
 | `ui/components/storyteller_islet` | `StorytellerIslet`: the Conteur at x4 on his islet of books (`assets/sprites/ui/islets/islet_storyteller.png`, `tools/icons/build_islets.gd`), floating, Mist wisps and pages, rarity aura from `StorytellerGear.aura_rarity()`. |
 | `ui/components/item_icon` | `ItemIcon`: a gear item's icon (art, cropped layer or slot glyph) in a rarity frame with the "+N" badge, left of the item name (Atelier, Conteur sheet). |

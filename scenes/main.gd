@@ -147,6 +147,7 @@ var _auto_wanted := false
 var _auto_restarting := false
 var _summary: ProfileSummary
 var _titles: Titles
+var _region_rewards: GrimoireRewards
 ## The monsters owned at the last visit of the Grimoire (or at launch): a new one gets a dot.
 var _seen_monsters := PackedStringArray()
 var _catalog: MonsterCatalog
@@ -288,6 +289,7 @@ func _ready() -> void:
 	_insight = TeamInsight.load_from(loader)
 	_summary = ProfileSummary.load_from(loader)
 	_titles = Titles.load_from(loader)
+	_region_rewards = GrimoireRewards.load_from(loader)
 	_seen_monsters = player.get_monster_ids()
 	_dialogue = DIALOGUE_SCENE.instantiate()
 	add_child(_dialogue)
@@ -826,7 +828,8 @@ func go_back() -> void:
 	elif _storyteller and _storyteller.visible and _storyteller.is_sheet_open():
 		_storyteller.close_sheet()
 	elif _grimoire and _grimoire.visible \
-			and (_grimoire.is_sheet_open() or _grimoire.is_sort_menu_open()):
+			and (_grimoire.is_sheet_open() or _grimoire.is_sort_menu_open()
+					or _grimoire.is_completion_shown()):
 		_grimoire.go_back()
 	elif _catch_up and _catch_up.visible and _catch_up.get_popup().visible:
 		_catch_up.get_popup().close()
@@ -1775,7 +1778,7 @@ func _refresh_badges() -> void:
 	_home.set_tutorial_skippable(tutorial != null and Array(tutorial.rules().ids()).any(
 			func(id: String) -> bool:
 				return tutorial.rules().is_forced_tutorial(id) and not tutorial.is_done(id)))
-	_nav.set_badge("grimoire", Array(player.get_monster_ids()).any(
+	_nav.set_badge("grimoire", _region_rewards.has_ready(player) or Array(player.get_monster_ids()).any(
 			func(id: String) -> bool:
 				return not id in _seen_monsters \
 						or _insight.is_upgradable(player, id, _level_cap())))
@@ -1838,6 +1841,9 @@ func _open_grimoire() -> void:
 		_grimoire.setup(DataLoader.new())
 		_grimoire.book_requested.connect(show_book)
 		_grimoire.sheet_closed.connect(_refresh_badges)
+		_grimoire.reward_claimed.connect(func() -> void:
+			_unlock_titles()
+			_refresh_badges())
 		# A new monster keeps its "!" on its card, and the tab's, until its sheet was opened once.
 		_grimoire.is_new = func(id: String) -> bool: return not id in _seen_monsters
 		_grimoire.sheet_shown.connect(func(id: String) -> void:
