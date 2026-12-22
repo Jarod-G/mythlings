@@ -251,3 +251,17 @@ func test_the_monsters_are_twice_their_frame_and_both_teams_fit() -> void:
 		for other in rects:
 			assert_false(other.intersects(view.get_global_rect()), "%s overlaps" % uid)
 		rects.append(view.get_global_rect())
+
+
+## Review of #745: the amounts start at the head, not over the face.
+func test_amounts_start_at_the_head_of_the_monster_and_stay_on_screen() -> void:
+	_replay.setup(JSON.parse_string(FileAccess.get_file_as_string(LOG_PATH)))
+	await wait_process_frames(3)
+	_replay.step(1.1)
+	var picture := _replay.get_unit_view("e0").get_picture().get_global_rect()
+	var numbers := _replay.get_popups().get_popups().filter(
+			func(label: Label) -> bool: return label.text == "-60")
+	assert_eq(numbers.size(), 1)
+	var number: Label = numbers[0]
+	assert_lt(number.get_global_rect().get_center().y, picture.position.y + 1.0)
+	assert_gte(number.global_position.y, _replay.global_position.y)
