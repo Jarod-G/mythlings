@@ -11,6 +11,8 @@ const FADE := 64.0
 const GLOW_ALPHA := 0.22
 
 var _path: String
+var _height := SIZE.y
+var _cut := 0.0
 var _texture: Texture2D
 ## {at (in the art's own pixels), radius (same), color}
 var _glows: Array
@@ -44,6 +46,14 @@ func _notification(what: int) -> void:
 		queue_redraw()
 
 
+## Keeps only `height` pixels of the picture, `cut` of them skipped at its top, fading at the end.
+func crop(height: float, cut: float) -> void:
+	_height = height
+	_cut = cut
+	offset_bottom = offset_top + height
+	queue_redraw()
+
+
 func is_loaded() -> bool:
 	return _texture != null
 
@@ -52,13 +62,14 @@ func _draw() -> void:
 	if _texture == null:
 		return
 	var left := roundf((size.x - SIZE.x) / 2.0)
-	draw_texture_rect(_texture, Rect2(Vector2(left, 0), SIZE), false)
+	draw_texture_rect_region(_texture, Rect2(left, 0, SIZE.x, _height),
+			Rect2(0, _cut / SCALE, SIZE.x / SCALE, _height / SCALE))
 	for i in _glows.size():
 		var radius: float = _glows[i]["radius"] * SCALE
 		var at := Vector2(left, 0) + Vector2(_glows[i]["at"]) * SCALE
 		draw_texture_rect(_lights[i],
 				Rect2(at - Vector2.ONE * radius, Vector2.ONE * radius * 2.0), false)
-	draw_texture_rect(_fade, Rect2(left, SIZE.y - FADE, SIZE.x, FADE), false)
+	draw_texture_rect(_fade, Rect2(left, _height - FADE, SIZE.x, FADE), false)
 
 
 static func _gradient(colors: PackedColorArray) -> GradientTexture2D:

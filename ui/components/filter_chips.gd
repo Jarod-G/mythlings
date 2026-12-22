@@ -25,6 +25,15 @@ func _init() -> void:
 	add_child(_row)
 
 
+## The chips share the whole width, as the segments of one control: nothing to scroll. Call after
+## the chips are added.
+func set_filled(separation := 2) -> void:
+	_row.size_flags_horizontal = SIZE_EXPAND_FILL
+	_row.add_theme_constant_override("separation", separation)
+	for chip: Button in _chips.values():
+		chip.size_flags_horizontal = SIZE_EXPAND_FILL
+
+
 ## A small word before the chips, naming what the line filters.
 func set_caption(text: String) -> void:
 	var caption := Label.new()

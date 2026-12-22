@@ -473,6 +473,7 @@ notes.fight_summary,"Bilan de combat · dégâts, soins et coups encaissés de c
 notes.fight_sounds,"Sons · critiques, soins, boucliers, niveaux et pièces ont chacun leur son."
 notes.fishing_screen,"Pêche dans la Brume · lancez votre ligne dans les Événements, relâchez dans la zone et remontez des trésors."
 notes.garden_screen,Jardin de Brume · plantez des graines dans les Événements et récoltez-les quelques heures plus tard.
+notes.grimoire_layout,"Grimoire · cartes plus grandes, filtres par icônes, tri et jauge de découverte."
 notes.home_layout,"Accueil · tout est plus lisible : coffre près de Jouer, menus sur les côtés."
 notes.home_polish,"Accueil · les monstres sauvages ont leur dessin, et le Livre sa propre icône."
 notes.lost_echoes_screen,"Les Échos perdus · dix étages à gravir chaque semaine, avec une règle qui change."
@@ -877,7 +878,6 @@ ui.garden.sheet,Quelle graine ?
 ui.garden.time_hm,%d h %02d
 ui.garden.time_m,%d min
 ui.garden.title,Le Jardin
-ui.grimoire.count,%d / %d capturés
 ui.grimoire.level,Niveau %d
 ui.grimoire.awakening,Éveil %d/%d
 ui.grimoire.hp,PV %s
@@ -896,7 +896,6 @@ ui.grimoire.thread,Fil du Destin : %d / %d
 ui.grimoire.guardian_only,Seulement chez les Gardiens.
 ui.grimoire.close,Fermer
 ui.grimoire.completion,%s %d %%
-ui.grimoire.filter.element,Élément
 ui.grimoire.link_with,%s (avec %s)
 ui.grimoire.empty,"Aucun monstre capturé ici. Battez-en un en campagne ou au Puits pour le capturer."
 ui.grimoire.show_all,Tout afficher
@@ -913,6 +912,12 @@ ui.grimoire.source_well,Puits : étage %s
 ui.grimoire.strong,Fort contre : %s
 ui.grimoire.unknown_name,???
 ui.grimoire.weak,Faible contre : %s
+ui.grimoire.discovered,%d / %d
+ui.grimoire.sort,Tri : %s
+ui.grimoire.sort.level,Niveau
+ui.grimoire.sort.name,Nom
+ui.grimoire.sort.rarity,Rareté
+ui.grimoire.tab_count,%s · %d
 ui.home.book,Livre
 ui.home.chest,Coffre
 ui.home.earn,Où en gagner
