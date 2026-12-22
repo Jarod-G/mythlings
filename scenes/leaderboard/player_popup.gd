@@ -91,6 +91,7 @@ func show_profile(profile: Dictionary) -> void:
 			continue
 		var column := VBoxContainer.new()
 		var portrait := MonsterPortrait.new()
+		portrait.usual_colours = true
 		portrait.custom_minimum_size = PORTRAIT_SIZE
 		column.add_child(portrait)
 		var level := GamePopup.make_line(&"SmallLabel")

@@ -80,7 +80,8 @@ func _add_capture(entries: Array, capture: Dictionary) -> void:
 	var id: String = capture["monster_id"]
 	if capture["captured"]:
 		entries.append({"kind": "capture", "monster_id": id, "new": capture["new"],
-				"fragments": capture["fragments"]})
+				"fragments": capture["fragments"],
+				"rare_unlocked": capture.get("rare_unlocked", false)})
 	else:
 		entries.append({"kind": "thread", "monster_id": id, "thread": capture["thread"],
 				"guaranteed_at": _capture.guaranteed_at(_catalog.get_def(id).rarity)})

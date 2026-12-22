@@ -477,7 +477,9 @@ func _spawn_view(uid: String) -> void:
 	get_cell(unit["side"], unit["row"], unit["col"]).add_child(view)
 	view.show_unit(uid, unit, _elements.get(unit["monster_id"], ""))
 	_views[uid] = view
-	_stills[uid] = MonsterSprites.portrait_texture(unit["monster_id"], MonsterSprites.SPRITES_DIR)
+	var rare: bool = unit["side"] == "player" and MonsterSprites.shows_rare(unit["monster_id"])
+	_stills[uid] = MonsterSprites.portrait_texture(unit["monster_id"], MonsterSprites.SPRITES_DIR,
+			false, rare)
 
 
 ## The boss bar, when the place has one and the other side is a single unit.

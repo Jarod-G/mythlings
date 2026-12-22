@@ -92,6 +92,7 @@ func show_event(info: Dictionary) -> void:
 	_portrait.visible = info["boss_id"] != ""
 	_icon.visible = not _portrait.visible
 	if _portrait.visible:
+		_portrait.usual_colours = true
 		_portrait.show_monster(info["boss_id"], info["element"], not locked)
 		_portrait.modulate = BossStage.LOCKED_TINT if locked else Color.WHITE
 	else:
