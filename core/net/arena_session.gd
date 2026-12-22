@@ -15,7 +15,9 @@ var _api: ArenaApi
 ## Where offers and what was sent are kept, "" to keep nothing.
 var _path: String
 var _clock: Callable
-var _kept := {"refreshed_day": "", "offers": [], "offered_at": 0, "sent": "", "sent_day": ""}
+## `news`: paid seasons the player has not been shown yet.
+var _kept := {"refreshed_day": "", "offers": [], "offered_at": 0, "sent": "", "sent_day": "",
+		"news": []}
 
 
 func _init(arena: Arena, api: ArenaApi, path: String = "",
@@ -55,8 +57,11 @@ func sync(state: PlayerState) -> Dictionary:
 		var champion: bool = season.get("title") == true
 		if state.record_arena_season(id, grade, shards,
 				CHAMPION_TITLE if champion else "", _clock.call()):
-			result["seasons"].append({"season": id, "grade": grade,
-					"rank": _number(season.get("rank")), "title": champion, "shards": shards})
+			var paid := {"season": id, "grade": grade, "rank": _number(season.get("rank")),
+					"title": champion, "shards": shards}
+			result["seasons"].append(paid)
+			_kept["news"].append(paid)
+			_write()
 		if state.get_arena_seasons().has(id):
 			await _api.ack_season(id)
 	await upload_defense(state)
@@ -78,6 +83,15 @@ func upload_defense(state: PlayerState) -> bool:
 		_kept["sent_day"] = day
 		_write()
 	return answer["ok"]
+
+
+## The seasons paid since the last call, to show once: a sync made elsewhere may have paid them.
+func take_season_news() -> Array:
+	var news: Array = _kept["news"]
+	if not news.is_empty():
+		_kept["news"] = []
+		_write()
+	return news
 
 
 ## The answer of `ArenaApi.leaderboard`.

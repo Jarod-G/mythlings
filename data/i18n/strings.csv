@@ -254,7 +254,7 @@ notes.big_fighters,Combats · les monstres sont dessinés deux fois plus grands.
 notes.book_tiles,Livre du Conteur · des chapitres en tuiles et des pages illustrées.
 notes.card_spacing,"Profil et Quêtes du jour mieux alignés : titre, bouton « Récupérer » et dernière quête."
 notes.challenge_screen,"Défi du Conteur · un casse-tête de combat chaque jour, avec une équipe imposée."
-notes.arena_screen,L'Arène ouvre dans les événements du mois : préparez votre défense et affrontez celles des autres Conteurs. Elle s'ouvrira dès que le serveur sera prêt.
+notes.arena_screen,L'Arène ouvre dans les événements du mois : préparez votre défense et affrontez celles des autres Conteurs. Ouverture très bientôt.
 notes.conteur_island,"Votre Conteur a une nouvelle île : un arbre à lanterne sous la pleine lune, et ses objets rangés juste en dessous."
 notes.conteur_polish,"Onglet Conteur : plus grand, sur son îlot de livres, avec une aura quand tout son équipement dépasse Commun. Objets en tuiles, bonus en pastilles."
 notes.defeat_tips,"Défaite · comparez votre puissance et suivez jusqu'à trois conseils pour gagner."
@@ -985,6 +985,7 @@ ui.arena.grade.diamond,Diamant
 ui.arena.grade.mythic,Mythique
 ui.arena.rating,Cote %d
 ui.arena.rank,%de ce mois
+ui.arena.rank_first,1er ce mois
 ui.arena.record,Victoires : %d · Défaites : %d
 ui.arena.fights_left,Vos combats du jour : %d / %d
 ui.arena.defense,Votre défense
@@ -1008,7 +1009,7 @@ ui.arena.another,Autre adversaire
 ui.arena.result_rating,Cote %d (%s)
 ui.arena.pending,Résultat envoyé dès le retour du réseau.
 ui.arena.late_reward,Résultat reçu : +%d Éclats de Brume.
-ui.arena.season_ended,Saison %s terminée : grade %s
+ui.arena.season_ended,Saison terminée (%s) : grade %s
 ui.arena.season_reward,Vous gagnez %d Éclats de Brume.
 ui.arena.season_title,Vous obtenez le titre « Champion de l'Arène ».
 ui.events.soon,Bientôt

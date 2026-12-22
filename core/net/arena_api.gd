@@ -5,6 +5,9 @@ extends RefCounted
 ## (no network, or no account), or "unavailable": the server does not know the Arena yet, so
 ## nothing was counted. Only `submit` waits on disk, for the 15 minutes a result stays valid.
 
+## The send of the waiting result ended.
+signal _sent
+
 const DEFAULT_PATH := "user://net/arena_pending.json"
 const CONTRACT_VERSION := 1
 ## The C1 input version of the fights and defenses.
@@ -25,6 +28,7 @@ var _path: String
 var _clock: Callable
 ## {body, until}, {} when nothing waits.
 var _pending := {}
+var _sending := false
 ## call key -> {at, answer}
 var _read := {}
 ## fight id -> the last second its result can be sent.
@@ -75,23 +79,31 @@ func submit(fight_id: String, result: Dictionary) -> Dictionary:
 			"log_digest": result["digest"]}
 	if not result["storyteller"].is_empty():
 		body["storyteller"] = result["storyteller"]
+	while _sending:
+		await _sent
 	_pending = {"body": body,
 			"until": _deadlines.get(fight_id, _clock.call() + FIGHT_SECONDS)}
 	_write()
 	return await flush()
 
 
-## Sends the waiting result, if it still can be. {} when nothing waits.
+## Sends the waiting result, if it still can be. {} when nothing waits. One send at a time: a
+## call made during another waits for it, so that only one of them gets the answer and its reward.
 func flush() -> Dictionary:
+	while _sending:
+		await _sent
 	if _pending.is_empty():
 		return {}
 	if _clock.call() > _pending["until"]:
 		_forget()
 		return {}
+	_sending = true
 	var answer := await _call("/functions/v1/arena_submit", _pending["body"])
 	if not answer["error"] in RETRIED:
 		_forget()
 		_read.clear()
+	_sending = false
+	_sent.emit()
 	return answer
 
 

@@ -32,6 +32,9 @@ func after_all() -> void:
 
 
 func _transport(_method: int, url: String, _headers: PackedStringArray, _body: String) -> Dictionary:
+	# The result takes a while, so that calls can overlap.
+	if url.ends_with("arena_submit"):
+		await get_tree().process_frame
 	if url.contains("/auth/v1/"):
 		return {"status": 200, "body": JSON.stringify({"access_token": "token",
 				"refresh_token": "refresh", "expires_in": 999999, "user": {"id": "user-1"}})}
@@ -112,6 +115,34 @@ func test_a_fight_is_started_fought_and_sent() -> void:
 	assert_eq([result["delta"], result["rating"], result["reward"]], [12, 1012, 2])
 	assert_eq(state.get_currency("mist_shards"), 2)
 	assert_false(result["fight"]["log"].is_empty())
+
+
+func test_two_overlapping_syncs_send_and_pay_a_waiting_result_once() -> void:
+	var state := _state()
+	_answers["arena_me"] = {"rating": 1000, "season_results": []}
+	_answers["arena_start"] = {"seed": 9, "defense": _arena.units_of(state, _team())}
+	var session := _session()
+	# No `arena_submit` yet: the result waits.
+	assert_true((await session.fight(state, _team(), {"fight_id": "f1"}))["pending"])
+	_answers["arena_submit"] = {"delta": 12, "rating": 1012, "reward": 2}
+	_calls.clear()
+	var late: Array[int] = []
+	var sync := func() -> void: late.append((await session.sync(state))["late"])
+	sync.call()
+	sync.call()
+	await wait_process_frames(5)
+	late.sort()
+	assert_eq(late, [0, 2] as Array[int])
+	assert_eq(_calls.count("arena_submit"), 1)
+	assert_eq(state.get_currency("mist_shards"), 2)
+
+
+func test_a_paid_season_is_told_once_even_if_paid_elsewhere() -> void:
+	_answers["arena_me"] = {"season_results": [{"season": "2026-11", "grade": "gold", "rank": 1}]}
+	var state := _state()
+	await _session().sync(state)
+	assert_eq(_session().take_season_news().size(), 1)
+	assert_eq(_session().take_season_news(), [])
 
 
 func test_nothing_is_counted_without_a_team_or_a_server() -> void:

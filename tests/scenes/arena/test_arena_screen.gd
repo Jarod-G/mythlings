@@ -131,7 +131,9 @@ func test_the_ranking_fits_the_screen() -> void:
 	var screen := await _open()
 	screen.show_page("ranking")
 	await wait_process_frames(3)
-	assert_string_contains(" | ".join(screen.get_texts()), "140")
+	var mine := screen.get_my_row()
+	assert_not_null(mine)
+	assert_true(screen.get_global_rect().encloses(mine.get_global_rect()), "my row is in sight")
 	var bounds := screen.get_global_rect()
 	for card: Control in screen.find_children("*", "PanelContainer", true, false):
 		assert_true(card.get_global_rect().end.x <= bounds.end.x, str(card.get_global_rect()))

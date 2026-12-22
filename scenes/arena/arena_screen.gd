@@ -30,6 +30,8 @@ var _notice := Label.new()
 var _scroll := ScrollContainer.new()
 var _body := VBoxContainer.new()
 var _primary := Button.new()
+## My row of the leaderboard, always in sight under the list.
+var _mine := VBoxContainer.new()
 var _page := "fight"
 ## Showing the opponents rather than my standing.
 var _choosing := false
@@ -76,6 +78,7 @@ func _init() -> void:
 	_body.size_flags_horizontal = SIZE_EXPAND_FILL
 	_body.add_theme_constant_override(&"separation", 8)
 	_scroll.add_child(_body)
+	layout.add_child(_mine)
 	_primary.custom_minimum_size = Vector2(0, 56)
 	_primary.pressed.connect(_on_primary)
 	layout.add_child(_primary)
@@ -143,6 +146,11 @@ func get_texts() -> PackedStringArray:
 	return texts
 
 
+## My row under the leaderboard, null when not shown.
+func get_my_row() -> Control:
+	return _mine.get_child(0) if _mine.get_child_count() > 0 else null
+
+
 func get_buttons(button_name: String) -> Array[Node]:
 	return _body.find_children(button_name + "*", "Button", true, false)
 
@@ -174,6 +182,7 @@ func _on_primary() -> void:
 func _start_page() -> int:
 	_generation += 1
 	_clear(_body)
+	_clear(_mine)
 	_scroll.scroll_vertical = 0
 	_say("")
 	return _generation
@@ -219,7 +228,7 @@ func _show_standing() -> void:
 		_show_closed(synced["error"])
 		return
 	_me = synced["me"]
-	for season: Dictionary in synced["seasons"]:
+	for season: Dictionary in _session.take_season_news():
 		_body.add_child(_season_card(season))
 	if synced["late"] > 0:
 		_say(tr("ui.arena.late_reward") % synced["late"])
@@ -280,20 +289,18 @@ func _show_ranking() -> void:
 		return
 	var me: Variant = answer["data"].get("me")
 	var my_rank := int(me.get("rank", 0)) if me is Dictionary else 0
-	var listed := false
 	for row: Variant in rows:
 		if row is Dictionary:
-			var mine := int(row.get("rank", 0)) == my_rank
-			listed = listed or mine
-			_body.add_child(_ranking_row(row, mine))
-	if me is Dictionary and not listed:
-		_body.add_child(_ranking_row(me, true))
+			_body.add_child(_ranking_row(row, int(row.get("rank", 0)) == my_rank))
+	if me is Dictionary:
+		_mine.add_child(_ranking_row(me, true))
 
 
 func _season_card(season: Dictionary) -> Control:
 	var card := _card()
 	var box := card.get_child(0) as VBoxContainer
-	box.add_child(_label(tr("ui.arena.season_ended") % [season["season"],
+	var month := str(season["season"]).get_slice("-", 1)
+	box.add_child(_label(tr("ui.arena.season_ended") % [tr("ui.letter.month.%s" % month),
 			tr("ui.arena.grade.%s" % season["grade"])], &""))
 	box.add_child(_label(tr("ui.arena.season_reward") % season["shards"], &"SmallLabel"))
 	if season["title"]:
@@ -317,7 +324,8 @@ func _standing_card() -> Control:
 	words.add_child(_label(tr("ui.arena.grade_line") % tr("ui.arena.grade.%s" % grade), &""))
 	var line := tr("ui.arena.rating") % rating
 	if _me.get("rank") != null:
-		line += " · " + tr("ui.arena.rank") % int(_me["rank"])
+		var place := int(_me["rank"])
+		line += " · " + (tr("ui.arena.rank_first") if place == 1 else tr("ui.arena.rank") % place)
 	words.add_child(_label(line, &"SmallLabel"))
 	words.add_child(_label(tr("ui.arena.record") % [int(_me.get("wins", 0)),
 			int(_me.get("losses", 0))], &"SmallLabel"))
