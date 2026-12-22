@@ -62,6 +62,7 @@ Every design decision that `docs/GDD.md` does not state, so agents don't have to
 - [In-app update](decisions/in-app-update.md)
 - [Leaderboard screen](decisions/leaderboard-screen.md)
 - [Titan rank rewards](decisions/titan-rank-rewards.md)
+- [Arena](decisions/arena.md)
 - [Score server](decisions/score-server.md)
 - [Server time](decisions/server-time.md)
 - [Weekly job](decisions/weekly-job.md)

@@ -247,7 +247,7 @@ func test_a_monster_shows_its_level_and_stands_larger() -> void:
 	assert_gte(cell.get_portrait().size.x, 64.0)
 
 
-func test_chips_show_power_and_active_lineages() -> void:
+func test_power_and_active_lineages_show_at_the_top() -> void:
 	assert_eq(_screen.get_chip_texts().size(), 0, "nothing on the grid")
 	var roster: Array[Dictionary] = []
 	for id in ["ember_fox", "granite_ram"]:
@@ -255,7 +255,7 @@ func test_chips_show_power_and_active_lineages() -> void:
 	_screen.setup(roster, {}, PackedStringArray(), [] as Array[Dictionary], {"ember_fox": 120, "granite_ram": 80})
 	_put(0, 0, 0)
 	_put(1, 1, 0)
-	assert_string_contains(_screen.get_chip_texts()[0], "200")
+	assert_eq(_screen.get_power_text(), "200")
 
 
 func test_the_hovered_cell_shows_a_ghost_and_only_one_at_a_time() -> void:

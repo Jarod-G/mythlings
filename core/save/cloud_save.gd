@@ -97,6 +97,17 @@ func accept_cloud() -> void:
 	_write()
 
 
+## `data` (C3) as uploaded: the names the player gave to the saved teams stay on the phone (#748),
+## each replaced by its slot number.
+static func without_team_names(data: Dictionary) -> Dictionary:
+	var copy := data.duplicate(true)
+	var slots: Array = copy.get("saved_teams", [])
+	for i in slots.size():
+		if slots[i] != null:
+			slots[i]["name"] = str(i + 1)
+	return copy
+
+
 ## The player kept the phone's save: the next upload replaces the server's.
 func keep_local() -> void:
 	if _conflict.is_empty():
