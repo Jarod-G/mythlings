@@ -172,6 +172,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `ui/components/storyteller_islet` | `StorytellerIslet`: the Conteur at x3 on his floating island (#714, `assets/sprites/ambiance/island.png`), lantern and candle glow, fireflies, rarity aura from `StorytellerGear.aura_rarity()`; the sky is `storyteller_screen`'s. |
 | `ui/components/item_icon` | `ItemIcon`: a gear item's icon (art, cropped layer or slot glyph) in a rarity frame with the "+N" badge, left of the item name (Atelier, Conteur sheet). |
 | `ui/components/gear_tile` | `GearTile`: a gear slot as an item tile (rarity frame, "+N" forge badge, placeholder glyph, slot name). |
+| `ui/components/grade_emblem` | `GradeEmblem`: the colored diamond of an Arena grade (Arena, profile, public popup). |
 | `core/offline/reminders` | Which local reminders to plan and when (quiet hours, one a day); `reminder_service` plans on leaving and cancels on opening (#749). |
 | `core/save/reminder_store`, `core/net/reminder_plugin` | The reminder switches on the device; the wrapper of the `plugins/android_reminders` notifications. |
 | `scenes/home/reminders_box` | The "Rappels" section of the settings. |

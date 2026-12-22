@@ -40,6 +40,10 @@ func _transport(_method: int, url: String, _headers: PackedStringArray, _body: S
 				"refresh_token": "refresh", "expires_in": 999999, "user": {"id": "user-1"}})}
 	if url.contains("/players"):
 		return {"status": 201, "body": ""}
+	if url.contains("arena_public"):
+		_calls.append(url)
+		return {"status": 200 if _answers.has("arena_public") else 404,
+				"body": JSON.stringify(_answers.get("arena_public", {}))}
 	_calls.append(url.get_file())
 	if not _answers.has(url.get_file()):
 		return {"status": 404, "body": "{}"}
@@ -143,6 +147,17 @@ func test_a_paid_season_is_told_once_even_if_paid_elsewhere() -> void:
 	await _session().sync(state)
 	assert_eq(_session().take_season_news().size(), 1)
 	assert_eq(_session().take_season_news(), [])
+
+
+func test_the_standings_of_the_profile_and_of_another_player() -> void:
+	var session := _session()
+	assert_eq(await session.standing(), {})
+	assert_eq(await session.standing_of("other"), {})
+	_answers["arena_me"] = {"rating": 1320}
+	_answers["arena_public"] = [{"rating": 1720}]
+	assert_eq(await session.standing(), {"grade": "gold", "rating": 1320})
+	assert_eq(await session.standing_of("other"), {"grade": "diamond", "rating": 1720})
+	assert_string_contains(_calls[-1], "player_id=eq.other&season=eq.2026-12")
 
 
 func test_nothing_is_counted_without_a_team_or_a_server() -> void:

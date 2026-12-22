@@ -85,6 +85,25 @@ func upload_defense(state: PlayerState) -> bool:
 	return answer["ok"]
 
 
+## My grade and rating as the server has them: {grade, rating}, {} when it cannot be reached.
+func standing() -> Dictionary:
+	var answer := await _api.me()
+	if not answer["ok"] or not answer["data"].get("rating") is float:
+		return {}
+	var rating := int(answer["data"]["rating"])
+	return {"grade": _arena.grade_of(rating), "rating": rating}
+
+
+## The same of another player, {} when unknown this season.
+func standing_of(player_id: String) -> Dictionary:
+	# The season is the Paris calendar month: the game day without its 04:00 start.
+	var season := GameDay.of(_clock.call() + GameDay.RESET_SECONDS).left(7)
+	var answer := await _api.public_rating(player_id, season)
+	if not answer["ok"]:
+		return {}
+	return {"grade": _arena.grade_of(answer["rating"]), "rating": answer["rating"]}
+
+
 ## The seasons paid since the last call, to show once: a sync made elsewhere may have paid them.
 func take_season_news() -> Array:
 	var news: Array = _kept["news"]

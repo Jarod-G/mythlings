@@ -117,6 +117,24 @@ func leaderboard(season := "", force := false) -> Dictionary:
 	return await _cached("top|" + season, "arena_leaderboard", body, force)
 
 
+## The rating of another player in the season `season`, read from the public view (C5 §4):
+## {ok, rating}. `ok` is false when unknown, offline or before the server has the Arena.
+func public_rating(player_id: String, season: String) -> Dictionary:
+	var unknown := {"ok": false, "rating": 0}
+	if not await _account.ensure():
+		return unknown
+	var reply: Dictionary = await _transport.call(HTTPClient.METHOD_GET, _url
+			+ "/rest/v1/arena_public?select=rating&player_id=eq.%s&season=eq.%s"
+			% [player_id.uri_encode(), season.uri_encode()], PackedStringArray([
+			"apikey: " + _anon_key, "Authorization: Bearer " + _account.access_token()]), "")
+	var json := JSON.new()
+	if reply["status"] != 200 or json.parse(reply["body"]) != OK or not json.data is Array \
+			or json.data.is_empty() or not json.data[0] is Dictionary \
+			or not json.data[0].get("rating") is float:
+		return unknown
+	return {"ok": true, "rating": maxi(int(json.data[0]["rating"]), 0)}
+
+
 ## Tells the server the reward of `season` is saved.
 func ack_season(season: String) -> Dictionary:
 	return await _changing("arena_ack_season", {"season": season})
