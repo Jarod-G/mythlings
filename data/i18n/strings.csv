@@ -257,11 +257,13 @@ notes.challenge_screen,"Défi du Conteur · un casse-tête de combat chaque jour
 notes.conteur_island,"Votre Conteur a une nouvelle île : un arbre à lanterne sous la pleine lune, et ses objets rangés juste en dessous."
 notes.conteur_polish,"Onglet Conteur : plus grand, sur son îlot de livres, avec une aura quand tout son équipement dépasse Commun. Objets en tuiles, bonus en pastilles."
 notes.defeat_tips,"Défaite · comparez votre puissance et suivez jusqu'à trois conseils pour gagner."
+notes.echo_tower,"Les Échos perdus sont désormais une tour dans la brume : les ennemis attendent sur leur balcon, le coffre tout en haut."
 notes.events_tabs,"Événements · trois onglets, Jour, Semaine et Mois, avec une carte par événement."
 notes.garden_scene,"Le Jardin se cultive de nuit : vos plantes grandissent dans les plates-bandes et se balancent quand elles sont mûres."
 notes.gear_showcase,"La Collection de l'Atelier devient une vitrine : ce que vous avez trouvé, les récompenses et les silhouettes qui manquent."
 notes.pond_scene,"La Pêche se fait au clair de lune, au bout du ponton, avec la canne qui plie et le flotteur qui danse."
 notes.quest_chest,Quêtes du jour · récupérez les cinq quêtes pour ouvrir un coffre bonus.
+notes.race_scene,"La Grande Course se court de nuit sur sa piste, devant la foule : les dépassements tiennent en haleine jusqu’à l’arrivée."
 notes.rare_hunt,"Chasse chromatique · chaque semaine, un monstre montre ses couleurs rares bien plus souvent. Voir Événements."
 notes.region_chests,"Chaque région a trois coffres à étoiles, ouverts à 20, 40 et 60 étoiles."
 notes.region_grounds,"Combats · chaque région a maintenant son propre terrain illustré."
@@ -1247,6 +1249,7 @@ ui.race.chances,1er : %s %% · 2e : %s %% · 3e : %s %%
 ui.race.first,1er
 ui.race.lost,La mise est perdue.
 ui.race.nth,%de
+ui.race.place,Votre place : %s
 ui.race.result,Arrivée : %s
 ui.race.runner,%s · Vitesse %d · changer
 ui.race.skip,Passer
