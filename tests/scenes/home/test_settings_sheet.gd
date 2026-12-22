@@ -35,9 +35,10 @@ func test_it_is_a_full_sheet_with_three_sections() -> void:
 	var sheet: Control = _home.get_node("%Settings")
 	assert_true(sheet.visible)
 	var titles: Array[String] = []
-	for header in sheet.find_children("*", "SectionHeader", true, false):
-		titles.append((header as SectionHeader).get_title())
-	assert_eq(titles, ["Son", "Affichage", "Compte"] as Array[String])
+	for title: Label in get_tree().get_nodes_in_group(SettingsCard.TITLE_GROUP):
+		if sheet.is_ancestor_of(title):
+			titles.append(title.text)
+	assert_eq(titles, ["Son", "Jeu", "Compte"] as Array[String])
 	var area := Rect2(_main.global_position, Vector2(360, 640))
 	assert_true(area.encloses(_home.get_node("%CloseButton").get_global_rect()))
 	assert_gte(_home.get_node("%CloseButton").size.y, 48.0)
