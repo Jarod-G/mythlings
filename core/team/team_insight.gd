@@ -29,6 +29,10 @@ static func load_from(loader: DataLoader, data_dir: String = DataLoader.DATA_DIR
 	return insight
 
 
+func team_power() -> TeamPower:
+	return _power
+
+
 ## An owned monster as it fights: level, awakening and relics, then stat talents.
 func stats(state: PlayerState, monster_id: String) -> MonsterDef:
 	var owned := state.get_monster(monster_id)

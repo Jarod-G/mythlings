@@ -96,7 +96,8 @@ func test_a_new_monster_starts_at_level_1() -> void:
 	watch_signals(state)
 	state.roll_capture(_monster("common"), _fixed_rules(1.0), false, Rng.new(1), NOW + 60)
 	assert_eq(state.get_monster(MONSTER), {"level": 1, "stars": 0, "relics": [null, null],
-			"talents": [null, null, null], "obtained_at": NOW + 60})
+			"talents": [null, null, null], "obtained_at": NOW + 60,
+			"rare_colours": false, "rare_shown": false})
 	assert_eq(state.get_fragments(MONSTER), 0)
 	assert_eq(state.get_updated_at(), NOW + 60)
 	assert_signal_emit_count(state, "changed", 1)
@@ -118,7 +119,7 @@ func test_a_duplicate_gives_fragments_and_keeps_the_monster() -> void:
 func test_a_missed_roll_only_moves_the_thread() -> void:
 	var result := state.roll_capture(_monster("common"), _fixed_rules(0.0), false, Rng.new(1), NOW)
 	assert_eq(result, {"monster_id": MONSTER, "captured": false, "guaranteed": false, "new": false,
-			"fragments": 0, "thread": 1})
+			"fragments": 0, "thread": 1, "rare_unlocked": false})
 	assert_false(state.owns(MONSTER))
 	_assert_still_valid()
 
@@ -163,3 +164,68 @@ func _sequence(seed: int) -> Array:
 	for i in 50:
 		results.append(fresh.roll_capture(_monster("common"), rules, false, rng, NOW)["captured"])
 	return results
+
+
+# --- rare colours --------------------------------------------------------------------
+
+func _rare_rules(rare_chance: float, chance := 1.0) -> CaptureRules:
+	var rare := _fixed_rules(chance)
+	for rarity in MonsterDef.RARITIES:
+		rare.set_rare_chance(rarity, rare_chance)
+	return rare
+
+
+func test_every_rarity_has_the_rare_colours_chance_of_the_csv() -> void:
+	for rarity in MonsterDef.RARITIES:
+		assert_almost_eq(rules.rare_chance(rarity), 0.01, 0.000001, rarity)
+
+
+func test_a_capture_unlocks_the_rare_colours_and_shows_them() -> void:
+	var result := state.roll_capture(_monster("common"), _rare_rules(1.0), false, Rng.new(1), NOW)
+	assert_true(result["rare_unlocked"])
+	assert_true(state.get_monster(MONSTER)["rare_colours"])
+	assert_true(state.get_monster(MONSTER)["rare_shown"])
+	_assert_still_valid()
+
+
+func test_a_duplicate_rolls_too_and_still_gives_its_fragments() -> void:
+	state.roll_capture(_monster("common"), _rare_rules(0.0), false, Rng.new(1), NOW)
+	var result := state.roll_capture(_monster("common"), _rare_rules(1.0), false, Rng.new(1), NOW)
+	assert_true(result["rare_unlocked"])
+	assert_eq(result["fragments"], 7)
+
+
+func test_colours_already_unlocked_are_not_rolled_again() -> void:
+	var rare := _rare_rules(1.0)
+	state.roll_capture(_monster("common"), rare, false, Rng.new(1), NOW)
+	state.set_rare_shown(MONSTER, false, NOW)
+	var result := state.roll_capture(_monster("common"), rare, false, Rng.new(1), NOW)
+	assert_false(result["rare_unlocked"])
+	assert_false(state.get_monster(MONSTER)["rare_shown"])
+
+
+func test_an_escaped_monster_gets_no_rare_colours() -> void:
+	var result := state.roll_capture(_monster("common"), _rare_rules(1.0, 0.0), false, Rng.new(1), NOW)
+	assert_false(result["rare_unlocked"])
+
+
+func test_the_rare_roll_leaves_the_capture_rolls_unchanged() -> void:
+	var drawn: Array[int] = []
+	for rare_chance: float in [0.0, 1.0]:
+		var rng := Rng.new(5)
+		PlayerState.new_game(NOW).roll_capture(_monster("common"), _rare_rules(rare_chance, 0.5),
+				false, rng, NOW)
+		drawn.append(rng.int_range(0, 1000000))
+	assert_eq(drawn[0], drawn[1])
+
+
+func test_the_shown_look_needs_unlocked_colours() -> void:
+	assert_false(state.set_rare_shown(MONSTER, true, NOW), "not owned")
+	state.roll_capture(_monster("common"), _rare_rules(0.0), false, Rng.new(1), NOW)
+	assert_false(state.set_rare_shown(MONSTER, true, NOW), "not unlocked")
+	assert_false(state.get_monster(MONSTER)["rare_shown"])
+	state.roll_capture(_monster("common"), _rare_rules(1.0), false, Rng.new(2), NOW)
+	assert_true(state.set_rare_shown(MONSTER, false, NOW))
+	assert_true(state.set_rare_shown(MONSTER, true, NOW))
+	assert_true(state.get_monster(MONSTER)["rare_shown"])
+	_assert_still_valid()

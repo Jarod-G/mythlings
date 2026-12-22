@@ -69,7 +69,8 @@ func test_an_ultimate_winds_up_before_its_effect() -> void:
 	assert_gt(_body("p0").offset_transform_scale.x, 1.1)
 	assert_eq(_body("e0").offset_transform_position, Vector2.ZERO, "not hit yet")
 	assert_eq(_replay.get_unit_view("e0").get_effects().flash, 0.0)
-	await wait_seconds(UnitMotion.WIND_UP_SECONDS / 2.0 + UnitMotion.SHAKE_SECONDS)
+	await wait_seconds(UltimateMoment.LANDS - UnitMotion.WIND_UP_SECONDS / 2.0
+			+ UnitMotion.SHAKE_SECONDS)
 	assert_ne(_body("e0").offset_transform_position, Vector2.ZERO)
 
 
@@ -88,9 +89,8 @@ func test_heal_and_shield_show_on_the_receiver() -> void:
 func test_moves_follow_the_replay_speed() -> void:
 	await _start()
 	_replay.cycle_speed()
-	_replay.cycle_speed()
 	_play([_event("ultimate", "p0", "e0")])
-	await wait_seconds(UnitMotion.WIND_UP_SECONDS / 4.0 + 0.1)
+	await wait_seconds(UnitMotion.WIND_UP_SECONDS / 2.0 + 0.1)
 	assert_eq(_body("p0").offset_transform_scale, Vector2.ONE)
 
 

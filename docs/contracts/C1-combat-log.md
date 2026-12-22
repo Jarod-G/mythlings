@@ -4,7 +4,7 @@
 | --- | --- |
 | Owner | `jarod` (core) |
 | Consumers | `quentin` (placement E2-2, orders UI E2-5, replay scene E2-1, simulator E9-1, server re-simulation later) |
-| Version | 5 (input: 2 added `stars` and `relics`, 3 `talents`, 4 `affix`, 5 unique relics; 4 also adds the `phase` event; the log stays version 1) |
+| Version | 6 (input: 6 adds the Storyteller bonus; 2 added `stars` and `relics`, 3 `talents`, 4 `affix`, 5 unique relics; 4 also adds the `phase` event; the log stays version 1) |
 | Status | Version 4 frozen once its contract PR is approved; changes go through a contract PR (see `docs/AGENTS.md`) |
 
 The core takes a **combat input**, simulates the fight, and returns a **combat log**. The display never
@@ -48,9 +48,10 @@ document. The fixture files are the canonical copy.
 
 | Key | Type | Values |
 | --- | --- | --- |
-| `version` | int | `1` to `5`. Version 5 allows `{"unique": <id>}` in `relics`. Version 2 adds the optional unit keys `stars` and `relics`, version 3 adds `talents`. Lower versions stay valid and never carry the later keys. Version 4 adds `affix` and boss phases. |
+| `version` | int | `1` to `6`. Version 6 adds the optional top-level key `storyteller`. Version 5 allows `{"unique": <id>}` in `relics`. Version 2 adds the optional unit keys `stars` and `relics`, version 3 adds `talents`. Lower versions stay valid and never carry the later keys. Version 4 adds `affix` and boss phases. |
 | `mode` | string | `"tower"`: reaching the time limit is a defeat. `"boss"`: reaching the time limit ends scoring and the `end` event carries a `score`. Which game mode uses which rule is decided on the core side, not by this contract. |
 | `affix` | string, optional | Version 4, `"boss"` mode only: id of the week's Mist affix, from the affix data (E6-7). |
+| `storyteller` | object, optional | Version 6. The Storyteller gear bonus of each side, below. Absent = no bonus (Balanced modes, PvE enemies). |
 | `seed` | int | Seed of the fight's `Rng`. Only breaks exact ties. |
 | `teams.player` | array | Exactly **5** units, one cell left empty. |
 | `teams.enemy` | array | **1 to 5** units (5 for regular fights, fewer for bosses). |
@@ -102,6 +103,38 @@ thresholds (data): one `phase` event per new phase, 2 then 3, whose effects use 
 `"phase"`. Which units are Titans and what affixes and phases do is core data, not this contract. Lower
 versions never carry `affix` and never produce `phase` events. A replay may ignore `phase`: every HP,
 shield, energy and status change still comes as its own event.
+
+**Version 6** (E16-3, #589). The Storyteller gear bonus. The top-level key `storyteller` is `{"player": <bonus>, "enemy": <bonus>}`, each side optional. Enemies of PvE fights never carry one; an Arena defender carries its owner's, sent as `enemy`. Balanced modes send no `storyteller` (the caller's rule, not checked here). `<bonus>` (the shape `PlayerState.get_storyteller_bonus()` returns, C3 v11):
+
+```
+{"main": {"atk": <int>, "hp": <int>, "def": <int>, "spd": <int>, "skill_power": <int>},
+ "unique": [{"effect": "<effect id>", "value": <int>}, ...],
+ "milestones": [{"slot": "<slot id>", "level": 5 | 10}, ...]}
+```
+
+Integers only. `main` values are **per mille** added to 1000 (`70` = +7 %); each key is optional, default 0, range 0 to 1000. `unique` values are per mille too, except `start_energy` (energy points, 0 to 100); the same effect twice is summed. `milestones` is display only (the glow of the Storyteller): the engine ignores it, the stat bonus of a milestone is already inside `main` and `unique`. An unknown key, an unknown effect id, a negative or too large value, or a non-integer is an invalid input.
+
+*Application order*, to **every unit of that side** at spawn, after level, stars, relics, talents, unique relics and lineage/link bonuses: `stat = (stat × (1000 + main[stat]) + 500) / 1000` in integer arithmetic for `atk`, `hp`, `def`, `spd`, in that order; the `spawn` event's `hp` and `max_hp` include it. `skill_power` scales the damage and the healing of an ultimate with the same formula, never basic attacks or passives. The unique effects below then act as team-wide passives of that side.
+
+| Effect id | Per mille of | Resolution |
+| --- | --- | --- |
+| `crit_chance` | chance | Each damage instance of a basic attack or ultimate rolls `Rng.int_range(0, 999) < value`; a crit deals ×1.5 (data, `balance.csv`). The `damage` event carries `"crit": true`. |
+| `armor_pierce` | the target's DEF | The target's DEF counts `value` ‰ lower for that damage. |
+| `boss_damage` | damage | Extra damage against a unit whose source is a boss or a Titan. |
+| `heal_bonus` | healing | Healing received is higher (same effect as the unique relic). |
+| `start_shield` | max HP | Shield at `t = 0`, cause `"gear"` (same as the relic). |
+| `regeneration` | max HP | Heals `value` ‰ of max HP every regeneration tick (interval in `balance.csv`), cause `"gear"`. |
+| `dodge` | chance | Each incoming damaging hit rolls the Rng; a dodged hit gives a `damage` event of amount 0 with `"dodged": true`. |
+| `status_resist` | chance | Each incoming status rolls the Rng; a resisted status gives no `status` event. |
+| `area_reduction` | damage | Less damage from hits that touch several targets. |
+| `start_energy` | energy points | Energy at `t = 0`, cause `"gear"`. |
+| `first_turn_speed` | delay | The first action of each unit comes `value` ‰ sooner. |
+| `counter_chance` | chance | After a melee hit it receives and survives, the unit rolls the Rng and strikes back once with a basic attack (an `action` with `"counter": true`); a counter is never countered. |
+| `energy_per_hit` | energy | Energy gained when the unit hits is higher. |
+| `effect_duration` | duration | Statuses the unit applies last longer. |
+| `main_element_damage` | damage | Extra damage for the units of the element most present in that side's team (ties: flame, tide, sylve, rock, storm, frost, light, mist). |
+
+*Determinism*: rolls use the fight's `Rng` in event order, and only when the matching value is above 0, so a fight without a `storyteller` key, or with one that holds none of these effects, is identical to the same fight at version 5. Same seed and same input give the same fight; replays and score checks are unchanged. New optional event keys `crit`, `dodged`, `counter` and the cause `"gear"` are ignored by a replay that does not know them: the `<log>` keeps `"version": 1`. The numbers behind each effect are balance data (E16-8).
 
 Later versions come through a new contract PR that bumps `version`.
 

@@ -116,7 +116,7 @@ func test_every_screen_stays_in_the_safe_area() -> void:
 			main.show_tab(tab)
 			await _check(main, label + tab)
 		main.show_tab("grimoire")
-		main._show_sheet_from_team(TEAM[0])
+		main.get_grimoire().open_sheet(TEAM[0])
 		await _check(main, label + "sheet")
 		main.show_tab("grimoire")
 		main.get_grimoire().open_upgrade(TEAM[0])

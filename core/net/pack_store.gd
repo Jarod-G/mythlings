@@ -6,6 +6,8 @@ extends RefCounted
 const DIR := "user://update"
 const PACK := "mythlings.pck"
 const META := "pack.json"
+## The last time this build was confirmed the latest (UpdateGate).
+const CHECKED := "checked.json"
 ## Present while a loaded pack has not reached the game yet.
 const MARK := "starting"
 
@@ -24,9 +26,9 @@ func install(path: String, meta: Dictionary) -> bool:
 		return false
 	DirAccess.make_dir_recursive_absolute(_dir)
 	clear()
-	if DirAccess.rename_absolute(path, _path(PACK)) != OK:
+	if DirAccess.rename_absolute(path, path(PACK)) != OK:
 		return false
-	var file := FileAccess.open(_path(META), FileAccess.WRITE)
+	var file := FileAccess.open(path(META), FileAccess.WRITE)
 	if file == null:
 		return false
 	file.store_string(JSON.stringify(meta))
@@ -36,31 +38,55 @@ func install(path: String, meta: Dictionary) -> bool:
 ## The pack this `build` is to load now, "" for none. A pack that is no longer usable, or that was
 ## loaded last time without reaching the game, is removed. The caller then calls `confirm`.
 func start(build: Dictionary) -> String:
-	if not FileAccess.file_exists(_path(META)):
+	if not FileAccess.file_exists(path(META)):
 		return ""
-	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(_path(META)))
-	if FileAccess.file_exists(_path(MARK)) or not data is Dictionary \
-			or not UpdateGate.pck_usable(build, data, _path(PACK)):
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path(META)))
+	if FileAccess.file_exists(path(MARK)) or not data is Dictionary \
+			or not UpdateGate.pck_usable(build, data, path(PACK)):
 		clear()
 		return ""
-	var mark := FileAccess.open(_path(MARK), FileAccess.WRITE)
+	var mark := FileAccess.open(path(MARK), FileAccess.WRITE)
 	if mark == null:
 		return ""
 	mark.close()
-	return _path(PACK)
+	return path(PACK)
 
 
 ## The game is up: the loaded pack is good.
 func confirm() -> void:
-	if FileAccess.file_exists(_path(MARK)):
-		DirAccess.remove_absolute(_path(MARK))
+	if FileAccess.file_exists(path(MARK)):
+		DirAccess.remove_absolute(path(MARK))
+
+
+## The code of the pack kept, 0 for none.
+func installed_code() -> int:
+	return int(_read(META).get("code", 0))
+
+
+func checked() -> Dictionary:
+	return _read(CHECKED)
+
+
+func save_checked(record: Dictionary) -> void:
+	DirAccess.make_dir_recursive_absolute(_dir)
+	var file := FileAccess.open(path(CHECKED), FileAccess.WRITE)
+	if file:
+		file.store_string(JSON.stringify(record))
+
+
+## The path of the file `name` in the store.
+func path(name: String) -> String:
+	return _dir.path_join(name)
+
+
+func _read(name: String) -> Dictionary:
+	if not FileAccess.file_exists(path(name)):
+		return {}
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path(name)))
+	return data if data is Dictionary else {}
 
 
 func clear() -> void:
 	for name: String in [META, PACK, MARK]:
-		if FileAccess.file_exists(_path(name)):
-			DirAccess.remove_absolute(_path(name))
-
-
-func _path(name: String) -> String:
-	return _dir.path_join(name)
+		if FileAccess.file_exists(path(name)):
+			DirAccess.remove_absolute(path(name))

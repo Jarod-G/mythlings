@@ -160,6 +160,7 @@ GET {SUPABASE_URL}/rest/v1/leaderboard?mode=eq.<mode>&period=eq.<period>&order=r
 | `score` | int | |
 | `team_power` | int | |
 | `attempts` | int | |
+| `title_id` | String or `null` | Additive (E6-42): the title the player wears (`public_profile.title_id`); `null` or `""` for none. Absent before the migration: clients ignore an unknown or missing id. |
 | `team` | Array of `<unit>` or `null` | **`null` while the period is open**; filled once it is closed (GDD §2: top 100 teams are published at reset, not during the week). Legend fatigue (E6-8) reads the closed period's top 100 from here. |
 
 ### My rank
@@ -226,3 +227,42 @@ Not part of the interface, listed so that both sides see the plan:
 - The weekly job (E6-5) purges `echo` scores older than 30 days.
 - Server re-simulation of a fight (V2) will use `team`, `seed`, `game_version` and the boss data: those
   three are stored from V1 on.
+
+## 9. Public profile (E6-43, additive)
+
+What a leaderboard row opens. The game writes it on its own `players` row, when it changed:
+
+```
+PATCH {SUPABASE_URL}/rest/v1/players?id=eq.<own id>
+{"public_profile": {"rank": 12, "captured": 34, "title_id": "", "team": [{"id": "ember_fox", "level": 20, "stars": 2}]}}
+```
+
+`team` is the profile snapshot (C3), at most 5; the object is at most 2 KB. Others read it only through:
+
+```
+POST {SUPABASE_URL}/rest/v1/rpc/player_public
+{"p_player": "<uuid>"}
+```
+
+Answer: `{"pseudo": String|null, "avatar": int, "profile": <public_profile>|null, "updated_at": String|null}`,
+or `null` for an unknown player. Needs the access token. The values are the player's own claims: readers
+take them field by field and never trust them for game rules.
+
+### Storyteller (E16-16, additive)
+
+`public_profile` may hold `storyteller`: the player's chosen look and worn gear.
+
+```
+{"rank": 12, "captured": 34, "title_id": "", "team": [...],
+ "storyteller": {"look": "starlit", "worn": {
+   "hat": {"model": "duelist_hat", "rarity": "legendary", "plus": 10},
+   "grimoire": {"model": "chosen_book", "rarity": "rare", "plus": 0}}}}
+```
+
+- `look`: a look id (`default`, or one of `gear_collection.csv`).
+- `worn`: keys among `hat`, `robe`, `cape`, `boots`, `grimoire`; a missing slot is not worn, `{}` when nothing is. `model` is a `storyteller_gear.csv` id, `rarity` one of `common`, `rare`, `epic`, `legendary`, `mythic`, `plus` an integer 0 to 10.
+- The rarity aura is not sent: the reader computes it from `worn` with `StorytellerGear.aura_rarity()`.
+- Size: a full example (5 team monsters, 5 slots) is about 650 bytes of compact JSON, under 1 KB as stored, within the 2 KB cap.
+- Upload: with the profile snapshot, on the same triggers, and also when the worn gear or the look changes.
+- Trust: the server stores it as is (no new migration). Readers check the shape: an unknown slot, model or rarity, or a `plus` out of range, drops that slot; an unknown look shows `default`.
+- Compatibility: old clients ignore the key; new clients show no Storyteller when it is absent or not an object.

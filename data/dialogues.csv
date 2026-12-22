@@ -61,6 +61,16 @@ forest_20_chapter_end_1,forest_20,chapter_end,storyteller
 forges_01_chapter_intro_1,forges_01,chapter_intro,storyteller
 forges_01_before_1,forges_01,before,storyteller
 forges_01_before_2,forges_01,before,stone_troll
+forges_05_after_1,forges_05,after,huginn_raven
+forges_05_after_2,forges_05,after,storyteller
+forges_05_after_3,forges_05,after,huginn_raven
+forges_10_before_1,forges_10,before,draugr_warrior
+forges_10_before_2,forges_10,before,storyteller
+forges_10_after_1,forges_10,after,draugr_warrior
+forges_10_after_2,forges_10,after,storyteller
+forges_15_after_1,forges_15,after,ratatoskr
+forges_15_after_2,forges_15,after,storyteller
+forges_15_after_3,forges_15,after,ratatoskr
 forges_20_titan_intro_1,forges_20,titan_intro,storyteller
 forges_20_before_1,forges_20,before,storyteller
 forges_20_before_2,forges_20,before,jormungandr_coil

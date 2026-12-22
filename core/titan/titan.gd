@@ -167,7 +167,8 @@ func fight(state: PlayerState, team: Array, now: int, balanced := false) -> Dict
 		result["errors"].append_array(_engine.errors)
 		return result
 	var score: int = combat_log["events"][-1]["score"]
-	var power := _power.of_units(input["teams"]["player"])
+	var power := _power.of_units(input["teams"]["player"],
+			input.get("storyteller", {}).get("player", {}))
 	state.batch(func() -> void:
 		state.record_titan_attempt(result["week"], day, score, left - 1, now, balanced)
 		_pay_tiers(state, result, balanced, now)
@@ -193,14 +194,19 @@ func _combat_input(state: PlayerState, team: Array, boss: Dictionary, fight_seed
 		if balanced:
 			unit.merge({"level": _balanced_level, "stars": 0, "relics": [null, null]}, true)
 		player.append(unit)
-	return _input(player, boss, fight_seed)
+	var input := _input(player, boss, fight_seed)
+	# Balanced modes: knowledge beats stats, no gear.
+	if not balanced:
+		CombatLogValidator.add_storyteller(input, state.get_storyteller_bonus())
+	return input
 
 
 ## The C1 input of the C1 units `player` against `boss`.
 func _input(player: Array, boss: Dictionary, fight_seed: int) -> Dictionary:
 	var enemy := {"monster_id": boss["boss_id"], "source": "enemies", "level": boss["level"],
 			"row": BOSS_CELL.y, "col": BOSS_CELL.x}
-	var input := {"version": CombatLogValidator.BOSS_RULES_VERSION, "mode": "boss", "seed": fight_seed,
+	var input := {"version": CombatLogValidator.input_version(player, CombatLogValidator.BOSS_RULES_VERSION),
+			"mode": "boss", "seed": fight_seed,
 			"teams": {"player": player, "enemy": [enemy]}}
 	if boss.has("affix"):
 		input["affix"] = boss["affix"]
@@ -249,7 +255,8 @@ func claim_rank(state: PlayerState, week: String, rank: int, total: int, now: in
 		shards *= _first_top_multiplier
 	var paid := [false]
 	state.batch(func() -> void:
-		paid[0] = state.claim_titan_rank(week, reward["scales"], shards, now, balanced)
+		paid[0] = state.claim_titan_rank(week, reward["scales"], shards, now, balanced,
+				reward["mist_thread"])
 		if paid[0] and in_top:
 			state.record_top_100(week, week_of(_next_week_day(week)), tired, now))
 	return PackedStringArray() if paid[0] \

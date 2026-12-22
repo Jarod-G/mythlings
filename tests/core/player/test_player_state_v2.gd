@@ -47,7 +47,7 @@ func test_a_version_1_save_migrates_without_losing_anything() -> void:
 	var kept := PlayerState.migrate(old)
 	var original: Dictionary = PlayerState._normalize(old.duplicate(true))
 	for key: String in old:
-		if not key in ["version", "currencies", "monsters"]:
+		if not key in ["version", "currencies", "monsters", "storyteller"]:
 			assert_eq(kept[key], original[key], key)
 
 

@@ -10,7 +10,17 @@ extends RefCounted
 ## Version of the log.
 const VERSION := 1
 ## Accepted input versions, and the version that adds each optional unit key.
-const INPUT_VERSIONS: Array[int] = [1, 2, 3, 4]
+const INPUT_VERSIONS: Array[int] = [1, 2, 3, 4, 5, 6]
+## Input version that adds the `storyteller` key (the gear bonus of each side).
+const STORYTELLER_VERSION := 6
+const STORYTELLER_STATS: Array[String] = ["atk", "hp", "def", "spd", "skill_power"]
+## Unique effects of the gear, per mille except start_energy (points, at most 100).
+const STORYTELLER_EFFECTS: Array[String] = ["crit_chance", "armor_pierce", "boss_damage",
+	"heal_bonus", "start_shield", "regeneration", "dodge", "status_resist", "area_reduction",
+	"start_energy", "first_turn_speed", "counter_chance", "energy_per_hit", "effect_duration",
+	"main_element_damage"]
+## Input version that allows `{"unique": id}` among the relics.
+const UNIQUE_VERSION := 5
 const KEY_VERSIONS := {"stars": 2, "relics": 2, "talents": 3}
 ## Input version that adds the `affix` key and allows `phase` events.
 const BOSS_RULES_VERSION := 4
@@ -29,10 +39,10 @@ const TIME_EPSILON := 0.0001
 const EVENT_TYPES: Array[String] = [
 	"spawn", "action", "damage", "heal", "shield", "status", "energy", "ultimate", "death", "phase", "end",
 ]
-const CAUSES: Array[String] = ["basic", "ultimate", "passive", "lineage", "link", "affix", "phase"]
+const CAUSES: Array[String] = ["basic", "ultimate", "passive", "lineage", "link", "affix", "phase", "relic", "gear"]
 const ENERGY_REASONS: Array[String] = [
 	"basic_attack", "hit_taken", "ultimate_cast", "drain", "skill", "passive", "lineage",
-	"affix", "phase",
+	"affix", "phase", "relic", "gear",
 ]
 const EFFECTIVENESS: Array[String] = ["advantage", "neutral", "disadvantage"]
 const STATUSES: Array[String] = ["stun", "slow", "taunt"]
@@ -56,6 +66,23 @@ const REQUIRED_KEYS := {
 }
 
 
+## The version of an input whose player units are `team`: `base`, or the unique relic one when a
+## unit wears a unique relic.
+static func input_version(team: Array, base: int) -> int:
+	for unit: Dictionary in team:
+		for relic: Variant in unit.get("relics", []):
+			if relic is Dictionary and relic.has("unique"):
+				return UNIQUE_VERSION
+	return base
+
+
+## Puts the player's `bonus` (PlayerState.get_storyteller_bonus) in `input`; nothing when empty.
+static func add_storyteller(input: Dictionary, bonus: Dictionary) -> void:
+	if not bonus.is_empty():
+		input["storyteller"] = {"player": bonus}
+		input["version"] = STORYTELLER_VERSION
+
+
 func validate_input(input: Dictionary) -> PackedStringArray:
 	var errors: PackedStringArray = []
 	var version: Variant = input.get("version")
@@ -71,6 +98,10 @@ func validate_input(input: Dictionary) -> PackedStringArray:
 		if not known or int(version) < BOSS_RULES_VERSION or input.get("mode") != "boss" \
 				or not affix is String or affix == "":
 			errors.append("input: affix is an id, in a version %d boss fight only" % BOSS_RULES_VERSION)
+	if input.has("storyteller"):
+		if not known or int(version) < STORYTELLER_VERSION:
+			errors.append("input: storyteller needs version %d" % STORYTELLER_VERSION)
+		_validate_storyteller(errors, input["storyteller"])
 	var teams: Variant = input.get("teams")
 	if not teams is Dictionary:
 		errors.append("input: teams missing")
@@ -202,10 +233,39 @@ func _validate_upgrades(errors: PackedStringArray, where: String, unit: Dictiona
 	if not relics is Array or relics.size() != PlayerState.RELIC_SLOTS:
 		errors.append("%s: relics must have %d slots" % [where, PlayerState.RELIC_SLOTS])
 		return
+	var uniques := 0
 	for relic: Variant in relics:
-		if relic != null and not (relic is Dictionary and relic.get("stat") in Upgrades.RELIC_STATS
+		if relic is Dictionary and relic.has("unique"):
+			uniques += 1
+			if version < UNIQUE_VERSION or relic.size() != 1 or not relic["unique"] is String \
+					or relic["unique"] == "" or uniques > 1:
+				errors.append("%s: invalid unique relic %s" % [where, str(relic)])
+		elif relic != null and not (relic is Dictionary and relic.get("stat") in Upgrades.RELIC_STATS
 				and _is_integer_in(relic.get("plus"), 0, PlayerState.RELIC_PLUS_MAX)):
 			errors.append("%s: invalid relic %s" % [where, str(relic)])
+
+
+func _validate_storyteller(errors: PackedStringArray, value: Variant) -> void:
+	if not value is Dictionary or not value.keys().all(
+			func(side: Variant) -> bool: return side in SIDES):
+		errors.append("input: storyteller holds one bonus per side")
+		return
+	for side: String in value:
+		var bonus: Variant = value[side]
+		if not bonus is Dictionary or not bonus.keys().all(
+				func(key: Variant) -> bool: return key in ["main", "unique", "milestones"]) \
+				or not bonus.get("main", {}) is Dictionary or not bonus.get("unique", []) is Array:
+			errors.append("input: invalid storyteller bonus of %s" % side)
+			continue
+		var main: Dictionary = bonus.get("main", {})
+		for stat: Variant in main:
+			if not stat in STORYTELLER_STATS or not _is_integer_in(main[stat], 0, 1000):
+				errors.append("input: invalid storyteller stat %s" % str(stat))
+		for unique: Variant in bonus.get("unique", []):
+			if not unique is Dictionary or not unique.get("effect") in STORYTELLER_EFFECTS \
+					or not _is_integer_in(unique.get("value"), 0,
+							100 if unique.get("effect") == "start_energy" else 1000):
+				errors.append("input: invalid storyteller effect %s" % str(unique))
 
 
 ## uid -> {side, row, col, monster_id, level}, in input order.

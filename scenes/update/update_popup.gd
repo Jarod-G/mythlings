@@ -1,53 +1,55 @@
 class_name UpdatePopup
 extends GamePopup
-## "A new version is available" (E9-9, E9-11, test builds only): "Mettre à jour" downloads it in
-## the game, then opens the Android installer, first asking for the permission to install apps if
-## needed. Without the installer plugin, or when it fails, the address opens in the browser.
+## The forced update (E9-30, test builds only), a screen the game cannot be played past: it checks,
+## downloads on its own what is newer (a content pack, then a restart; or an APK, then the Android
+## installer), and says when there is no connection. Without the installer plugin, or when it
+## fails, the APK address opens in the browser.
 
 ## Open this address on the device: the fallback.
 signal download_requested(apk_url: String)
+## "Réessayer" without a connection.
+signal retry_requested
+## A content pack is in place: the game is to start again.
+signal restart_requested
 
-enum Step {OFFER, DOWNLOADING, FAILED, PERMISSION, READY}
+enum Step {CHECKING, OFFLINE, DOWNLOADING, FAILED, PERMISSION, READY, BROWSER, RESTARTING}
+
+const PACK_DOWNLOAD := "download.pck"
 
 ## Swappable in tests.
 var installer := ApkInstaller.new()
 var download: ApkDownload
 var apk_path := ApkInstaller.apk_path()
+var pack_store := PackStore.new()
 
-var _apk_url := ""
-var _code := 0
-## The highest code the player has answered, this session.
-var _answered := 0
-var _step := Step.OFFER
+var _update := {}
+## UpdateGate.PCK or UpdateGate.APK.
+var _kind := ""
+var _step := Step.CHECKING
 var _bar := ProgressBar.new()
 var _status := GamePopup.make_line()
-
 var _version := GamePopup.make_line()
-var _download_button: Button
-var _later_button: Button
+var _button: Button
 
 
 func _init() -> void:
-	super(Place.BOTTOM)
+	super(Place.CENTER)
 	_bar.custom_minimum_size = Vector2(0, 16)
 	_bar.max_value = 1.0
 	_bar.step = 0.0
 	_bar.show_percentage = false
 	for control: Control in [_version, _bar, _status]:
 		add_content(control)
-	_download_button = add_button("", true)
-	_later_button = add_button("")
+	_button = add_button("", true)
 
 
 func _ready() -> void:
-	set_title(tr("ui.update.title"))
 	if download == null:
 		download = ApkDownload.new()
 	add_child(download)
 	download.finished.connect(_on_downloaded)
-	_download_button.pressed.connect(_act)
-	_later_button.pressed.connect(dismiss)
-	_show_step(Step.OFFER)
+	_button.pressed.connect(_act)
+	_show_step(Step.CHECKING)
 
 
 func _process(_delta: float) -> void:
@@ -66,28 +68,42 @@ func _notification(what: int) -> void:
 		_install()
 
 
-## Keeps `update` ({code, name, apk_url}) to offer. False if it was already answered, or while
-## one is on its way.
-func prepare(update: Dictionary) -> bool:
-	if update.is_empty() or update["code"] <= _answered or _step != Step.OFFER:
-		return false
-	_code = update["code"]
-	_apk_url = update["apk_url"]
-	_version.text = tr("ui.update.version") % update["name"]
-	return true
+## While the first answer is awaited.
+func show_checking() -> void:
+	_show_step(Step.CHECKING)
+	_open()
 
 
-## True while there is an offer the player has not answered.
-func is_pending() -> bool:
-	return _code > _answered
+## No answer, and this build may not be played without one.
+func block_offline() -> void:
+	if is_updating():
+		return
+	_show_step(Step.OFFLINE)
+	_open()
 
 
-## "Later" or "Cancel": stops a download and does not ask again for this build.
-func dismiss() -> void:
-	_answered = _code
-	download.cancel()
-	_show_step(Step.OFFER)
-	hide()
+## The game may be played. An update on its way stays.
+func release() -> void:
+	if not is_updating():
+		hide()
+
+
+## True once a newer build is being fetched or installed.
+func is_updating() -> bool:
+	return visible and _step != Step.CHECKING and _step != Step.OFFLINE
+
+
+## Fetches the published `update` (version.json) by `kind`, UpdateGate.PCK or APK, at once.
+func require(update: Dictionary, kind: String) -> void:
+	if is_updating():
+		return
+	_update = update
+	# A pack of this build is already there and did not make the game current: take the APK.
+	_kind = UpdateGate.APK if kind == UpdateGate.PCK \
+			and pack_store.installed_code() == int(update["code"]) else kind
+	_version.text = tr("ui.update.version") % str(update.get("name", update["code"]))
+	_open()
+	_start()
 
 
 func get_step() -> Step:
@@ -95,34 +111,45 @@ func get_step() -> Step:
 
 
 func get_version_text() -> String:
-	return _version.text
+	return _version.text if _version.visible else ""
 
 
 func get_status_text() -> String:
-	return _status.text if _status.visible else ""
+	return _status.text
 
 
 func get_progress_bar() -> ProgressBar:
 	return _bar
 
 
-func get_download_button() -> Button:
-	return _download_button
+func get_action_button() -> Button:
+	return _button
 
 
-func get_later_button() -> Button:
-	return _later_button
+func _open() -> void:
+	move_to_front()
+	show()
 
 
-## What the main button does at each step.
+func _start() -> void:
+	if _kind == UpdateGate.APK and not installer.is_available():
+		_fall_back()
+		return
+	_show_step(Step.DOWNLOADING)
+	if _kind == UpdateGate.PCK:
+		download.start(_update["pck_url"], pack_store.path(PACK_DOWNLOAD))
+	else:
+		download.start(_update["apk_url"], apk_path)
+
+
+## What the button does at each step.
 func _act() -> void:
 	match _step:
-		Step.OFFER, Step.FAILED:
-			if not installer.is_available():
-				_fall_back()
-				return
-			_show_step(Step.DOWNLOADING)
-			download.start(_apk_url, apk_path)
+		Step.OFFLINE:
+			_show_step(Step.CHECKING)
+			retry_requested.emit()
+		Step.FAILED:
+			_start()
 		Step.PERMISSION:
 			if installer.can_install():
 				_install()
@@ -130,15 +157,30 @@ func _act() -> void:
 				_fall_back()
 		Step.READY:
 			_install()
+		Step.BROWSER:
+			download_requested.emit(_update["apk_url"])
 
 
 func _on_downloaded(ok: bool) -> void:
 	if not ok:
 		_show_step(Step.FAILED)
+	elif _kind == UpdateGate.PCK:
+		_apply_pack()
 	elif installer.can_install():
 		_install()
 	else:
 		_show_step(Step.PERMISSION)
+
+
+## A pack with the wrong hash is thrown away, and can be fetched again.
+func _apply_pack() -> void:
+	var meta := {"code": int(_update["code"]), "engine": _update["engine"],
+			"sha256": _update["pck_sha256"]}
+	if not pack_store.install(pack_store.path(PACK_DOWNLOAD), meta):
+		_show_step(Step.FAILED)
+		return
+	_show_step(Step.RESTARTING)
+	restart_requested.emit()
 
 
 func _install() -> void:
@@ -150,20 +192,22 @@ func _install() -> void:
 
 
 func _fall_back() -> void:
-	var url := _apk_url
-	dismiss()
-	download_requested.emit(url)
+	_show_step(Step.BROWSER)
+	download_requested.emit(_update["apk_url"])
 
 
 func _show_step(step: Step) -> void:
 	_step = step
 	set_process(step == Step.DOWNLOADING)
+	set_title(tr("ui.update.offline_title" if step == Step.OFFLINE else "ui.update.title"))
+	_version.visible = step != Step.CHECKING and step != Step.OFFLINE
 	_bar.visible = step == Step.DOWNLOADING
 	_bar.value = 0.0
-	_status.visible = step != Step.OFFER
-	_status.text = tr({Step.DOWNLOADING: "ui.update.downloading", Step.FAILED: "ui.update.failed",
-			Step.PERMISSION: "ui.update.permission", Step.READY: "ui.update.ready"}.get(step, ""))
-	_download_button.visible = step != Step.DOWNLOADING
-	_download_button.text = tr({Step.FAILED: "ui.update.retry", Step.PERMISSION: "ui.update.allow",
-			Step.READY: "ui.update.install"}.get(step, "ui.update.download"))
-	_later_button.text = tr("ui.update.cancel" if step == Step.DOWNLOADING else "ui.update.later")
+	_status.text = tr({Step.CHECKING: "ui.update.checking", Step.OFFLINE: "ui.update.offline",
+			Step.DOWNLOADING: "ui.update.downloading", Step.FAILED: "ui.update.failed",
+			Step.PERMISSION: "ui.update.permission", Step.READY: "ui.update.ready",
+			Step.BROWSER: "ui.update.browser", Step.RESTARTING: "ui.update.restarting"}[step])
+	_button.visible = not step in [Step.CHECKING, Step.DOWNLOADING, Step.RESTARTING]
+	_button.text = tr({Step.OFFLINE: "ui.update.retry", Step.FAILED: "ui.update.retry",
+			Step.PERMISSION: "ui.update.allow", Step.READY: "ui.update.install"}.get(step,
+			"ui.update.download"))

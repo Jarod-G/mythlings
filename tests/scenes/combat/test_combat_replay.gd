@@ -48,17 +48,19 @@ func test_status_is_shown_then_cleared() -> void:
 	_replay.setup(_example_log())
 	_replay.step(2.6)
 	assert_eq(_replay.get_unit_view("e4").get_statuses(), ["stun"])
+	# The moment of the ultimate slows the clock until it ends.
+	_replay.get_ultimate_moment().step(UltimateMoment.LENGTH)
 	_replay.step(0.3)
 	assert_eq(_replay.get_unit_view("e4").get_statuses(), [])
 
 
-func test_speed_cycles_x1_x2_x4() -> void:
+func test_speed_cycles_x1_x2_x3() -> void:
 	_replay.setup(_example_log())
 	assert_eq(_replay.speed, 1)
 	_replay.cycle_speed()
 	assert_eq(_replay.speed, 2)
 	_replay.cycle_speed()
-	assert_eq(_replay.speed, 4)
+	assert_eq(_replay.speed, 3)
 	_replay.cycle_speed()
 	assert_eq(_replay.speed, 1)
 
@@ -66,8 +68,7 @@ func test_speed_cycles_x1_x2_x4() -> void:
 func test_speed_scales_playback() -> void:
 	_replay.setup(_example_log())
 	_replay.cycle_speed()
-	_replay.cycle_speed()
-	_replay.step(0.2)  # x4: 0.8 s of fight
+	_replay.step(0.4)  # x2: 0.8 s of fight
 	assert_false(_replay.get_unit_view("e3").is_alive())
 
 

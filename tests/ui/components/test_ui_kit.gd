@@ -48,7 +48,8 @@ func test_every_icon_exists_at_both_sizes_in_palette_colors() -> void:
 func test_icon_masks_are_12_by_12() -> void:
 	var builder: GDScript = load("res://tools/icons/build_icons.gd")
 	var icons: Dictionary = builder.get_script_constant_map()["ICONS"]
-	assert_eq(icons.size(), UiIcons.IDS.size())
+	var by_hand: Array = builder.get_script_constant_map()["HAND_ICONS"]
+	assert_eq(icons.size() + by_hand.size(), UiIcons.IDS.size())
 	for id: String in icons:
 		assert_eq(icons[id].size(), 12, id)
 		for line: String in icons[id]:

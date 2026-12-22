@@ -90,8 +90,17 @@ func test_the_credits_name_the_sources() -> void:
 
 
 func test_the_version_and_build_day_are_shown() -> void:
-	assert_string_contains(_home.get_version_text(), "2026-12-03")
-	assert_string_contains(_home.get_version_text(), str(ProjectSettings.get_setting("application/config/version")))
+	_home.set_build_info({"version": "0.2.0", "code": 1036}, "2026-12-22")
+	assert_eq(_home.get_version_text(), "Version 0.2.0 (1036) · 2026-12-22")
+	_home.set_build_info({}, "")
+	assert_eq(_home.get_version_text(), "Version de développement · sans mise à jour automatique")
+
+
+func test_the_letter_shows_the_number_of_the_build() -> void:
+	var letter := LetterPopup.new()
+	letter.set_version("0.2.0")
+	add_child_autofree(letter)
+	assert_eq(letter.get_version_text(), "Version 0.2.0")
 
 
 func test_the_fight_speed_default_is_saved_for_the_next_fight() -> void:
@@ -99,12 +108,12 @@ func test_the_fight_speed_default_is_saved_for_the_next_fight() -> void:
 	row.store = FightSpeed.new(PATH)
 	row.refresh()
 	assert_eq(row.get_speed(), CombatReplay.SPEEDS[0])
-	row.get_button(2).pressed.emit()
-	assert_eq(FightSpeed.new(PATH).load_speed(CombatReplay.SPEEDS), 2)
-	FightSpeed.new(PATH).save_speed(4)
+	row.get_button(3).pressed.emit()
+	assert_eq(FightSpeed.new(PATH).load_speed(CombatReplay.SPEEDS), 3)
+	FightSpeed.new(PATH).save_speed(1)
 	_home.close_settings()
 	_home.get_settings_button().pressed.emit()
-	assert_eq(row.get_speed(), 4, "follows a change made in a fight")
+	assert_eq(row.get_speed(), 1, "follows a change made in a fight")
 
 
 func test_the_player_id_shows_short_and_copies_whole() -> void:

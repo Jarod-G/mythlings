@@ -1,0 +1,6 @@
+id,rank,main_base,forge_step,fusion_count
+common,0,0.01,0.002,3
+rare,1,0.02,0.002,3
+epic,2,0.03,0.002,3
+legendary,3,0.04,0.002,3
+mythic,4,0.05,0.002,3

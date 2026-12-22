@@ -65,6 +65,7 @@ func _ready() -> void:
 	add_child(_repeat, false, Node.INTERNAL_MODE_BACK)
 	_level_button.long_pressed.connect(func() -> void: _repeat.start())
 	_level_button.button_up.connect(_repeat.stop)
+	_level_button.cancelled.connect(_repeat.stop)
 	_gain.theme_type_variation = &"SmallLabel"
 	_gain.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_level_cost.add_sibling(_gain)
@@ -216,9 +217,15 @@ func _build_inline() -> void:
 func _show_inline(owned: Dictionary) -> void:
 	for i in _relic_slots.size():
 		var relic: Variant = owned["relics"][i]
-		_relic_slots[i].text = "+" if relic == null else tr("ui.show.relic_bonus") % [
-				tr("ui.monster.stat_%s" % relic["stat"]),
-				NumberFormat.percent(_upgrades.relic_bonus(relic["stat"], relic["plus"]))]
+		_relic_slots[i].icon = null
+		if relic != null and relic.has("unique"):
+			_relic_slots[i].text = tr("relic.%s.name" % relic["unique"])
+			_relic_slots[i].icon = load(UniqueShopScreen.ICON % relic["unique"])
+			_relic_slots[i].add_theme_constant_override(&"icon_max_width", 32)
+		else:
+			_relic_slots[i].text = "+" if relic == null else tr("ui.show.relic_bonus") % [
+					tr("ui.monster.stat_%s" % relic["stat"]),
+					NumberFormat.percent(_upgrades.relic_bonus(relic["stat"], relic["plus"]))]
 	for i in _talent_nodes.size():
 		var talent: Variant = owned["talents"][i]
 		var level: int = _talents.tier_cost(i + 1)["min_level"]
@@ -269,7 +276,10 @@ func go_back() -> void:
 
 
 func level_up() -> void:
-	_celebrate(_state.level_up(_definition.id, _leveling, _weekly_cap(), clock.call()))
+	var errors := _state.level_up(_definition.id, _leveling, _weekly_cap(), clock.call())
+	if errors.is_empty():
+		AudioDirector.of(self).play_sfx(&"level_up")
+	_celebrate(errors)
 
 
 func awaken() -> void:

@@ -1,0 +1,8 @@
+id,value,description
+casts_per_day,5,Casts each game day.
+charge_ms,900,Time for the gauge to go from empty to full.
+target_min,300,Lowest target centre (per mille).
+target_max,850,Highest target centre (per mille).
+perfect_half,30,Half width of the perfect zone (per mille).
+good_half,90,Half width of the good zone.
+common_half,200,Half width of the common zone.

@@ -1,0 +1,8 @@
+# Monster sheet tabs
+
+| Decision | Source |
+| --- | --- |
+| Sheet header: monster on a floating islet of its element, rarity border only; chips in two columns; light and mist (no monster yet) fall back to the rock islet, an unmet monster stands on a grey rock. | #578 |
+| Tap on an owned monster: jump and the capture squeak (until element cries exist), at most every 0.7 s; with "reduce motion" no move, the sound stays. | #578 |
+| Tabs are Stats, Compétences, Histoire: the progression screen sits under the stats and scrolls with them (level, awakening, then relics and talents), replacing the "Améliorer" tab of #312 (human); relics and talents open over the sheet, and a refresh keeps the scroll (#340). "Niveau +1" repeats every 0.25 s while held; its stat gain shows under the cost. Arrows stop at the ends of the list (Grimoire cards shown, or the team cards). The "i" recap gives matchups, role and lineage and links to the Book; the glossary rows are gone (replaces #218 sections and #265 stat rows). Back from the sheet closes it whatever the tab. | #312 |
+| Sheet header stage is 144x130 (feet at 97) so the tallest sprite (90 px) fits with bob and breath without zoom reduction; the sheet rows are tighter so the level button stays above the fold. | #648 |

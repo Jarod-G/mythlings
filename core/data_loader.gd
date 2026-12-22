@@ -9,6 +9,10 @@ extends RefCounted
 
 const DATA_DIR := "res://data/"
 
+## Tables écrites en un dossier de CSV (`data/<table>/*.csv`) au lieu d'un seul fichier, pour que
+## deux PR n'écrivent pas le même (#571).
+const FOLDER_TABLES: Array[String] = ["patch_notes"]
+
 ## Type attendu de chaque colonne, par table. Toute colonne d'un CSV doit y figurer.
 const SCHEMAS := {
 	"monsters": {
@@ -23,6 +27,19 @@ const SCHEMAS := {
 		"spd": TYPE_INT,
 		"passive_id": TYPE_STRING,
 		"ultimate_id": TYPE_STRING,
+		"hover_px": TYPE_INT,
+	},
+	"side_race": {
+		"id": TYPE_STRING,
+		"value": TYPE_INT,
+		"description": TYPE_STRING,
+	},
+	"side_race_courses": {
+		"id": TYPE_STRING,
+		"element": TYPE_STRING,
+		"element_bonus": TYPE_INT,
+		"role": TYPE_STRING,
+		"role_bonus": TYPE_INT,
 	},
 	"skills": {
 		"id": TYPE_STRING,
@@ -39,6 +56,21 @@ const SCHEMAS := {
 		"shape": TYPE_STRING,
 		"value": TYPE_FLOAT,
 		"duration": TYPE_FLOAT,
+	},
+	"side_lost_echoes": {
+		"id": TYPE_STRING,
+		"enemies": TYPE_STRING,
+		"enemy_level": TYPE_INT,
+		"gold": TYPE_INT,
+		"cloth": TYPE_INT,
+		"mist_thread": TYPE_INT,
+		"awakening_shards": TYPE_INT,
+	},
+	"side_lost_echoes_modifiers": {
+		"id": TYPE_STRING,
+		"max_rarity": TYPE_STRING,
+		"banned_role": TYPE_STRING,
+		"distinct_elements": TYPE_INT,
 	},
 	"enemies": {
 		"id": TYPE_STRING,
@@ -76,6 +108,18 @@ const SCHEMAS := {
 		"collections_per_day": TYPE_INT,
 		"target_min_days": TYPE_INT,
 		"target_max_days": TYPE_INT,
+	},
+	"side_garden": {
+		"id": TYPE_STRING,
+		"hours": TYPE_INT,
+		"cost_currency": TYPE_STRING,
+		"cost": TYPE_INT,
+		"reward_currency": TYPE_STRING,
+		"reward": TYPE_INT,
+	},
+	"side_garden_plots": {
+		"id": TYPE_STRING,
+		"rank": TYPE_INT,
 	},
 	"echo_bosses": {
 		"id": TYPE_STRING,
@@ -131,6 +175,7 @@ const SCHEMAS := {
 		"percent": TYPE_FLOAT,
 		"scales": TYPE_INT,
 		"mist_shards": TYPE_INT,
+		"mist_thread": TYPE_INT,
 	},
 	"catchup_wind": {
 		"id": TYPE_STRING,
@@ -156,11 +201,25 @@ const SCHEMAS := {
 		"kind": TYPE_STRING,
 		"text_key": TYPE_STRING,
 	},
+	"seasons": {
+		"id": TYPE_STRING,
+		"start": TYPE_STRING,
+		"end": TYPE_STRING,
+	},
+	"season_hats": {
+		"id": TYPE_STRING,
+		"x": TYPE_INT,
+		"y": TYPE_INT,
+		"hidden": TYPE_INT,
+	},
 	"events": {
 		"id": TYPE_STRING,
 		"screen": TYPE_STRING,
-		"mode": TYPE_STRING,
+		"unlock": TYPE_STRING,
 		"reset": TYPE_STRING,
+		"period": TYPE_STRING,
+		"order": TYPE_INT,
+		"art": TYPE_STRING,
 	},
 	"shop": {
 		"id": TYPE_STRING,
@@ -169,10 +228,98 @@ const SCHEMAS := {
 		"price": TYPE_INT,
 		"weekly_limit": TYPE_INT,
 	},
+	"unique_relics": {
+		"id": TYPE_STRING,
+		"element": TYPE_STRING,
+		"effect": TYPE_STRING,
+		"value": TYPE_FLOAT,
+		"price": TYPE_INT,
+	},
+	"titles": {
+		"id": TYPE_STRING,
+		"kind": TYPE_STRING,
+		"value": TYPE_INT,
+		"rarity": TYPE_STRING,
+	},
+	"storyteller_gear": {
+		"id": TYPE_STRING,
+		"slot": TYPE_STRING,
+		"unique_stat": TYPE_STRING,
+		"rare": TYPE_FLOAT,
+		"epic": TYPE_FLOAT,
+		"legendary": TYPE_FLOAT,
+		"mythic": TYPE_FLOAT,
+	},
+	"gear_rarities": {
+		"id": TYPE_STRING,
+		"rank": TYPE_INT,
+		"main_base": TYPE_FLOAT,
+		"forge_step": TYPE_FLOAT,
+		"fusion_count": TYPE_INT,
+	},
+	"gear_slots": {
+		"id": TYPE_STRING,
+		"main_stat": TYPE_STRING,
+		"scale": TYPE_FLOAT,
+	},
+	"gear_forge": {
+		"id": TYPE_STRING,
+		"level": TYPE_INT,
+		"gold": TYPE_INT,
+		"cloth": TYPE_INT,
+		"milestone_bonus": TYPE_FLOAT,
+	},
+	"gear_recipes": {
+		"id": TYPE_STRING,
+		"gold": TYPE_INT,
+		"cloth": TYPE_INT,
+		"mist_thread": TYPE_INT,
+	},
+	"gear_recycle": {
+		"id": TYPE_STRING,
+		"cloth": TYPE_INT,
+		"mist_thread": TYPE_INT,
+	},
+	"gear_collection": {
+		"id": TYPE_STRING,
+		"cloth": TYPE_INT,
+		"mist_thread": TYPE_INT,
+		"look": TYPE_STRING,
+	},
 	"shops": {
 		"id": TYPE_STRING,
 		"screen": TYPE_STRING,
 		"currency": TYPE_STRING,
+	},
+	"side_challenges": {
+		"id": TYPE_STRING,
+		"team": TYPE_STRING,
+		"team_level": TYPE_INT,
+		"stars": TYPE_INT,
+		"enemies": TYPE_STRING,
+		"enemy_level": TYPE_INT,
+		"solution": TYPE_STRING,
+		"target_turns": TYPE_INT,
+		"cloth": TYPE_INT,
+		"awakening_shards": TYPE_INT,
+		"bonus_mist_thread": TYPE_INT,
+	},
+	"side_mine": {
+		"id": TYPE_STRING,
+		"value": TYPE_INT,
+		"description": TYPE_STRING,
+	},
+	"side_fishing": {
+		"id": TYPE_STRING,
+		"value": TYPE_INT,
+		"description": TYPE_STRING,
+	},
+	"side_fishing_catches": {
+		"id": TYPE_STRING,
+		"tier": TYPE_STRING,
+		"currency": TYPE_STRING,
+		"amount": TYPE_INT,
+		"page": TYPE_STRING,
 	},
 	"economy": {
 		"id": TYPE_STRING,
@@ -224,6 +371,7 @@ const SCHEMAS := {
 	"capture": {
 		"id": TYPE_STRING,
 		"chance": TYPE_FLOAT,
+		"rare_chance": TYPE_FLOAT,
 		"guaranteed_at": TYPE_INT,
 		"duplicate_fragments": TYPE_INT,
 	},
@@ -254,7 +402,29 @@ func load_table(table_name: String, data_dir: String = DATA_DIR) -> Dictionary[S
 	if not SCHEMAS.has(table_name):
 		errors.append("Table inconnue : %s" % table_name)
 		return {}
+	if table_name in FOLDER_TABLES:
+		return _parse_folder(data_dir.path_join(table_name), SCHEMAS[table_name])
 	return parse_file(data_dir.path_join(table_name + ".csv"), SCHEMAS[table_name])
+
+
+## Les lignes de tous les CSV de `folder`, dans l'ordre des noms de fichier ; {} sans fichier. Un id
+## présent deux fois est une erreur et la première ligne reste.
+func _parse_folder(folder: String, schema: Dictionary) -> Dictionary[String, Dictionary]:
+	var rows: Dictionary[String, Dictionary] = {}
+	if not DirAccess.dir_exists_absolute(folder):
+		return rows
+	var files := Array(DirAccess.get_files_at(folder))
+	files.sort()
+	for file: String in files:
+		if file.get_extension() != "csv":
+			continue
+		var found := parse_file(folder.path_join(file), schema)
+		for id in found:
+			if rows.has(id):
+				errors.append("%s : id en double « %s »" % [folder.path_join(file), id])
+			else:
+				rows[id] = found[id]
+	return rows
 
 
 ## Lit un CSV quelconque selon `schema` (nom de colonne -> TYPE_*).

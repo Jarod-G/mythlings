@@ -73,6 +73,20 @@ book.titan.rewards,Les paliers de dégâts et le rang de la semaine donnent des 
 book.well.title,Puits de l'Oubli
 book.well.floors,"%d étages à descendre. Chacun est une énigme : le même placement donne le même combat."
 book.well.guardians,"Tous les %d étages, un Gardien : une récompense et une chance de capturer son légendaire."
+challenge.c01.hint,La Sylve craint la Flamme. À vous de la porter au bon endroit.
+challenge.c02.hint,La Tempête bute sur la Roche. Mettez-la en première ligne.
+challenge.c03.hint,"L'Onde éteint la Flamme, encore faut-il que vos soutiens survivent."
+challenge.c04.hint,Le Givre cède sous la Tempête. Frappez vite.
+challenge.c05.hint,La Sylve boit l'Onde. Abritez vos attaquants.
+challenge.c06.hint,La Roche se fend sous le Givre. La patience paie.
+challenge.c07.hint,"La Brume recule devant la Lumière, mais la place compte autant que l'élément."
+challenge.c08.hint,Une meute frappe mieux quand le gardien est devant.
+challenge.c09.hint,La Roche arrête l'orage. Choisissez qui encaisse.
+challenge.c10.hint,"Contre les flammes, l'eau devant et les fragiles derrière."
+challenge.c11.hint,L'orage brise la glace. Ouvrez la bonne colonne.
+challenge.c12.hint,Les racines viennent à bout des vagues.
+challenge.c13.hint,Le Givre fend la pierre : ne laissez pas vos tireurs à découvert.
+challenge.c14.hint,La Lumière se combat par la Brume. Un seul bon placement suffit.
 element.flame.name,Flamme
 element.tide.name,Marée
 element.sylve.name,Sylve
@@ -81,21 +95,123 @@ element.storm.name,Orage
 element.frost.name,Givre
 element.light.name,Lumière
 element.mist.name,Brume
+event.arena.name,Arène
+event.arena.teaser,Affrontez les équipes des autres Conteurs.
 event.balanced_titan.name,Titan équilibré
 event.balanced_titan.teaser,"Le même Titan, à force égale."
+event.challenge.name,Défi du Conteur
 event.echo.name,Écho du jour
+event.fishing.name,Pêche dans la Brume
+event.garden.name,Jardin de Brume
 event.limited.name,Événements éphémères
 event.limited.teaser,Des défis à durée limitée.
+event.lost_echoes.name,Les Échos perdus
+event.mine.name,Galeries oubliées
+event.race.name,La Grande Course
 event.seasonal_well.name,Puits saisonnier
 event.seasonal_well.teaser,Un Puits qui change à chaque saison.
 event.titan.name,Titan de la semaine
 event.well.name,Puits de l'Oubli
+fishing.drifting_sail.name,Voile à la dérive
+fishing.mist_eel.name,Anguille de brume
+fishing.page_ferry.name,Page du passeur
+fishing.page_heron.name,Page du héron
+fishing.page_lantern.name,Page de la lanterne
+fishing.page_well.name,Page du puits
+fishing.pale_scale.name,Écaille pâle
+fishing.reed_scrap.name,Bout de roseau
+fishing.sunken_purse.name,Bourse engloutie
+garden.mist_lily.name,Lys de Brume
+garden.silk_reed.name,Roseau à étoffe
+garden.sun_bulb.name,Bulbe doré
+gear.scholar_hat.name,Chapeau de l'Érudit
+gear.duelist_hat.name,Chapeau du Duelliste
+gear.hunter_hat.name,Chapeau du Chasseur
+gear.healer_robe.name,Robe du Guérisseur
+gear.stat.area_reduction,Dégâts de zone subis en moins
+gear.stat.armor_pierce,Perce-armure
+gear.stat.atk,ATQ
+gear.stat.boss_damage,Dégâts aux boss
+gear.stat.counter_chance,Contre-attaque
+gear.stat.crit_chance,Chance de critique
+gear.stat.def,DÉF
+gear.stat.dodge,Esquive
+gear.stat.effect_duration,Durée des effets
+gear.stat.energy_per_hit,Énergie par coup
+gear.stat.first_turn_speed,VIT au premier tour
+gear.stat.heal_bonus,Soins
+gear.stat.hp,PV
+gear.stat.main_element_damage,Dégâts de l'élément principal
+gear.stat.regeneration,Régénération
+gear.stat.skill_power,Puissance des compétences
+gear.stat.spd,VIT
+gear.stat.start_energy,Énergie de départ
+gear.stat.start_shield,Bouclier de départ
+gear.stat.status_resist,Résistance aux altérations
+gear.stat_short.area_reduction,ZONE
+gear.stat_short.armor_pierce,PERC.
+gear.stat_short.boss_damage,BOSS
+gear.stat_short.counter_chance,CONTRE
+gear.stat_short.crit_chance,CRIT.
+gear.stat_short.dodge,ESQ.
+gear.stat_short.effect_duration,DURÉE
+gear.stat_short.energy_per_hit,ÉNRG/COUP
+gear.stat_short.first_turn_speed,VIT 1
+gear.stat_short.heal_bonus,SOINS
+gear.stat_short.main_element_damage,ÉLÉM.
+gear.stat_short.regeneration,RÉGÉN.
+gear.stat_short.skill_power,COMP.
+gear.stat_short.start_energy,ÉNRG
+gear.stat_short.start_shield,BOUCL.
+gear.stat_short.status_resist,RÉSIST.
+gear.watcher_robe.name,Robe du Veilleur
+gear.moss_robe.name,Robe de Mousse
+gear.wind_cape.name,Cape du Vent
+gear.pilgrim_cape.name,Cape du Pèlerin
+gear.fog_cape.name,Cape du Brouillard
+gear.spark_boots.name,Bottes d'Étincelle
+gear.courier_boots.name,Bottes du Messager
+gear.dancer_boots.name,Bottes du Danseur
+gear.chant_book.name,Grimoire du Chant
+gear.long_tale_book.name,Grimoire des Longs Récits
+gear.chosen_book.name,Grimoire de l'Élu
+gear.cloth.name,Étoffe
+gear.mist_thread.name,Fil de Brume
+gear.rarity.common,Commun
+gear.rarity.rare,Rare
+gear.rarity.epic,Épique
+gear.rarity.legendary,Légendaire
+gear.rarity.mythic,Mythique
+gear.slot.hat,Chapeau
+gear.slot.robe,Robe
+gear.slot.cape,Cape
+gear.slot.boots,Bottes
+gear.slot.grimoire,Grimoire
+lost_echoes.all_elements.name,Cinq éléments différents
+lost_echoes.humble.name,Communs et Rares seulement
+lost_echoes.no_guardian.name,Sans Gardien
+lost_echoes.no_support.name,Sans Soutien
+race.ember_track.name,Piste des Braises
+race.frost_lake.name,Lac Gelé
+race.green_path.name,Sentier Vert
+race.mist_marsh.name,Marais de Brume
+race.stone_pass.name,Col de Pierre
+race.storm_ridge.name,Crête des Orages
+race.tide_shore.name,Rivage des Marées
+notes.atelier_layout,Atelier · nouvelle mise en page : filtre par emplacement et un seul bouton qui nomme l’objet.
+notes.big_fighters,Combats · les monstres sont dessinés deux fois plus grands.
+notes.challenge_screen,"Défi du Conteur · un casse-tête de combat chaque jour, avec une équipe imposée."
+notes.conteur_polish,"Onglet Conteur : plus grand, sur son îlot de livres, avec une aura quand tout son équipement dépasse Commun. Objets en tuiles, bonus en pastilles."
+notes.defeat_tips,"Défaite · comparez votre puissance et suivez jusqu'à trois conseils pour gagner."
+notes.events_tabs,"Événements · trois onglets, Jour, Semaine et Mois, avec une carte par événement."
 rarity.common.name,Commun
 rarity.rare.name,Rare
 rarity.epic.name,Épique
 rarity.legendary.name,Légendaire
 glossary.flame.text,"Forte contre Sylve, faible contre Marée."
 glossary.flame.title,Flamme
+glossary.storyteller_bonus.text,"Renforce vos monstres en combat, sauf en mode équilibré."
+glossary.storyteller_bonus.title,Bonus du Conteur
 glossary.tide.text,"Forte contre Flamme, faible contre Sylve."
 glossary.tide.title,Marée
 glossary.sylve.text,"Forte contre Marée, faible contre Flamme."
@@ -152,6 +268,8 @@ glossary.talents.text,"Un choix parmi trois à chaque palier, payé en essences.
 glossary.talents.title,Talents
 glossary.gold.text,Sert à monter de niveau et à forger des reliques.
 glossary.gold.title,Or
+glossary.cloth.text,"Gagnée en campagne, en expédition et par les quêtes. Pour l'équipement du Conteur."
+glossary.cloth.title,Étoffe
 glossary.essences.text,Une par élément. Elles servent à l'éveil et aux talents.
 glossary.essences.title,Essences
 glossary.fragments.text,"Propres à chaque monstre, ils servent à son éveil. Les doublons en donnent."
@@ -159,6 +277,8 @@ glossary.fragments.title,Fragments
 glossary.scales.text,"Gagnées avec les quêtes et le Titan, pour le Comptoir des Écailles."
 glossary.scales.title,Écailles
 glossary.mist_shards.text,"Gagnés au Titan et dans le Puits, pour des objets rares."
+glossary.mist_thread.text,"Gagné au Puits, à l'Écho et au Titan. Pour l'équipement du Conteur."
+glossary.mist_thread.title,Fil de Brume
 glossary.mist_shards.title,Éclats de Brume
 glossary.awakening_shards.text,"Une récompense rare des quêtes. Ils remplacent des fragments manquants pour l'éveil."
 glossary.awakening_shards.title,Éclats d'éveil
@@ -176,6 +296,18 @@ lineage.wandering_spirit.name,Esprits Errants
 lineage.sylph.name,Sylphes
 lineage.drac.name,Dracs
 lineage.hollow.name,Creux
+relic.ember_fang.desc,Rend en PV 15 % des dégâts infligés.
+relic.ember_fang.name,Croc de braise
+relic.frost_mirror.desc,Esquive le premier étourdissement.
+relic.frost_mirror.name,Miroir de givre
+relic.stone_aegis.desc,Annule le premier coup reçu.
+relic.stone_aegis.name,Égide de pierre
+relic.storm_feather.desc,Commence le combat avec 30 d'énergie.
+relic.storm_feather.name,Plume d'orage
+relic.sylvan_bark.desc,Commence le combat avec un bouclier de 15 % des PV.
+relic.sylvan_bark.name,Écorce sylvestre
+relic.tide_chalice.desc,Ses soins sont augmentés de 25 %.
+relic.tide_chalice.name,Calice des marées
 role.guardian.name,Gardien
 role.blade.name,Lame
 role.arcanist.name,Arcaniste
@@ -281,6 +413,20 @@ dialogue.forges_01_chapter_intro_1.text,Chapitre 4 : les Forges de Granit. On y 
 dialogue.forges_01_before.title,La pierre chaude
 dialogue.forges_01_before_1.text,"Ça sent la pierre chaude et le métal. Quelqu'un a forgé ici, il y a très longtemps."
 dialogue.forges_01_before_2.text,"Chut. Les ponts dorment, et moi avec eux. Repasse demain."
+dialogue.forges_05_after.title,Le carnet du corbeau
+dialogue.forges_05_after_1.text,"J'ai tout rapporté à mon maître, des années durant. Puis il a oublié qu'il avait un corbeau."
+dialogue.forges_05_after_2.text,"Toi, tu te souviens de lui. C'est déjà un début de page."
+dialogue.forges_05_after_3.text,"Une page ? Alors écris vite : là-haut, quelqu'un efface les miennes en soufflant dessus."
+dialogue.forges_10_before.title,La dernière garde
+dialogue.forges_10_before_1.text,"Je garde cette forge depuis qu'on a cessé de me dire pourquoi."
+dialogue.forges_10_before_2.text,"Alors je te le redirai. Laisse-moi d'abord m'approcher."
+dialogue.forges_10_after.title,La consigne retrouvée
+dialogue.forges_10_after_1.text,"« Veille jusqu'à ce qu'on te raconte. » C'était la consigne. Je peux m'asseoir ?"
+dialogue.forges_10_after_2.text,"Assieds-toi. La page des gardiens commence à être bien remplie."
+dialogue.forges_15_after.title,Ce que dit le tronc
+dialogue.forges_15_after_1.text,"J'ai couru jusqu'à la cime. La Brume n'est pas un temps qu'il fait : elle a un nom, et elle le cherche."
+dialogue.forges_15_after_2.text,"Léthé. Encore elle. Ce n'est donc pas la Brume qui mange les contes..."
+dialogue.forges_15_after_3.text,"C'est un conte aussi. Celui que personne n'a jamais voulu raconter. Je te laisse deviner si c'est triste."
 dialogue.forges_20_titan_intro_1.text,"Le Titan des forges bat sous la montagne, au rythme d'un marteau que personne ne tient."
 dialogue.forges_20_before.title,L'anneau du monde
 dialogue.forges_20_before_1.text,"Un anneau immense referme le monde autour de la forge. Il se mord la queue, patiemment."
@@ -319,60 +465,124 @@ monster.storm_hare.description,Il bondit sur l'arrière-garde plus vite que le t
 monster.storm_hare.grimoire,"Il court entre deux éclairs pour que son nom ne retombe pas à terre. Le jour où il s'arrêtera, l'orage l'oubliera."
 monster.hollow_slime.name,Gelée Creuse
 monster.cinder_titan.name,Titan de Cendres
-notes.auto_mode,Mode Auto : rejouez un niveau gagné pour farmer sans toucher l'écran.
-notes.avatars,"Nouveau : choisissez n'importe quel monstre capturé comme avatar."
-notes.book,"Nouveau Livre du Conteur : retrouvez les règles du jeu page par page, depuis l'accueil."
-notes.boss_screens,"L'Écho et le Titan ont chacun leur écran, avec leur boss bien en vue."
-notes.campaign_map,La carte serpente à travers chaque région et garde votre prochain niveau en vue.
-notes.capture_card,"Un monstre capturé apparaît sur sa carte, avec le cadre de sa rareté et son élément."
-notes.capture_clarity,"Avant chaque combat, vous voyez vos chances de capture et votre Fil du Destin."
-notes.capture_reveal,"Une nouvelle capture s'offre un petit moment : silhouette, éclat, cri et nom du monstre."
-notes.chapter3_dialogues,"Dans la Forêt des Mille Lanternes, la Jorōgumo et la Yuki-onna parlent de la Brume et d'un nom oublié."
-notes.composition,"Avant le combat, glissez les monstres et touchez-en un pour ses ordres. Le bouton Auto range l'équipe."
-notes.currency_icons,Les coûts et les gains montrent l'icône de la ressource au lieu de son nom.
-notes.element_chart,"Deux triangles montrent quel élément bat lequel, dans le Livre et sur la page des monstres."
-notes.element_style,Chaque élément a son décor dans le Grimoire et sur la page des monstres.
-notes.forges_home,"Dans les Forges de Granit, l'Accueil prend leurs couleurs : roche sombre, braises et ciel rouge."
-notes.granite_forges,"Nouvelle région : les Forges de Granit, avec six créatures nordiques à capturer, dont une légendaire."
-notes.inline_relics,"La fiche d'un monstre montre directement ses emplacements de reliques et ses paliers de talents."
-notes.sheet_header,"La fiche d'un monstre s'ouvre sur une carte à la couleur de sa rareté, avec ses étoiles d'éveil."
-notes.region_names,"Les noms des régions ne sont plus coupés sur la carte ni sur le bouton Jouer."
-notes.skill_cards,"Les cartes de compétences sont plus épurées ; seul l'ultime reste encadré d'or."
-notes.story_cards,"L'onglet Histoire d'un monstre est rangé en cartes que vous ouvrez d'un toucher."
-notes.team_auto,Le bouton Auto de l'écran Équipe place vos cinq monstres les plus puissants.
-notes.currency_pills,"Sur l'Accueil, le « + » d'une monnaie vous mène là où la gagner ; touchez-la pour savoir à quoi elle sert."
-notes.filter_chips,"Les filtres du Grimoire et de l'Équipe sont des boutons à faire glisser, au lieu de listes déroulantes."
-notes.home_play,"Sur l'Accueil, le bouton Jouer ne passe plus sous le coffre, même avec un long nom de région."
-notes.intro_video,Une courte vidéo raconte le début de l'histoire. Vous pouvez la revoir à tout moment dans le Livre du Conteur.
-notes.level_costs,Monter un monstre coûte plus d'âmes et un peu moins d'or : les deux comptent pour progresser.
-notes.max_outline,"Un monstre éveillé au maximum porte désormais un contour doré dans le Grimoire et sur sa fiche."
-notes.lineup,"Touchez un monstre placé pour le retirer, maintenez-le pour le déplacer."
-notes.monster_sheet,"La page d'un monstre montre ses statistiques, ses compétences et son histoire. Vous pouvez l'améliorer sur place."
-notes.new_home,"Nouvel accueil : votre équipe affronte sans relâche des monstres sauvages, dans une forêt au crépuscule."
-notes.market_titles,Les boutiques à venir du Marché ont un titre plus lisible.
-notes.next_goal,"Après une victoire en campagne, vous voyez combien de niveaux il reste pour terminer le chapitre."
-notes.monster_cards,"Les cartes de monstres du Grimoire et de l'Équipe se ressemblent : cadre de rareté, élément, niveau et étoiles d'éveil."
-notes.near_miss,"Une capture ratée montre votre Fil du Destin ; quand la capture assurée est proche, il brille en or."
-notes.popups,"Les fenêtres de dialogue (nom, expéditions, mise à jour, achat) ont toutes la même allure."
-notes.profile_card,"Touchez votre nom sur l'Accueil : grand avatar à changer, XP en chiffres et records en tuiles."
-notes.region_3,"La Forêt des Mille Lanternes vous attend, avec six nouveaux yōkai à capturer."
-notes.result_buttons,Les boutons secondaires de l'écran de résultat sont plus discrets.
-notes.settings_account,"Réglages : choisissez la vitesse de départ des combats, et copiez votre identifiant de joueur en un geste."
-notes.sheet_no_bar,"La barre d'âmes disparaît de la fiche : seul le coût du niveau reste, en vert ou en rouge."
-notes.souls_level_up,"Pour monter un monstre de niveau, vous dépensez maintenant des âmes."
-notes.story_chapters,"Le Conteur ouvre chaque chapitre, présente son Titan et referme le chapitre après votre victoire."
-notes.story_reread,"Le Livre du Conteur a un chapitre Histoire : relisez chaque scène déjà vue, avant le combat ou après la victoire."
-notes.swipe_tabs,Glissez le doigt à gauche ou à droite pour changer d'écran dans la barre du bas.
-notes.empty_states,"Quand le Grimoire ou l'Équipe n'ont rien à montrer, un bouton vous remet sur la bonne voie."
-notes.forge_show,"Forger une relique et éveiller un monstre se célèbrent : enclume, marteau, étoile gagnée, et une fête pour l'éveil maximal."
-notes.team_lesson,"Quand votre équipe compte cinq monstres, le Conteur vous explique les lignes, les éléments et les lignées."
-notes.progression_lessons,"Le Conteur vous explique l'éveil et les reliques la première fois que vous pouvez les utiliser."
-notes.leaderboard_lesson,"La première fois que vous ouvrez un classement, le Conteur vous explique à quoi il sert."
-notes.toasts,"Un petit message confirme quand votre nom est enregistré ou votre identifiant copié."
-notes.transitions,"La carte, les quêtes, les classements et le placement apparaissent en douceur, et un message confirme la récompense d'une quête."
-notes.upgrade_badges,Un « ! » marque les monstres que vous pouvez améliorer.
-notes.upgrade_cards,"Niveau et Éveil ont chacun leur carte, avec ce que donne la prochaine étoile."
-notes.welcome,"Bienvenue, Conteur ! Capturez des créatures de légende et formez une équipe de cinq : les combats se jouent tout seuls."
+notes.big_boss,"Titan et Écho · un boss géant, avec son entrée, son aura et sa grande barre de vie."
+notes.boss_retry,"Titan et Écho · relancez un essai depuis le résultat, et changez votre équipe avant."
+notes.fight_no_cries,"Combats · les cris des monstres se taisent, seuls les sons du combat restent."
+notes.fight_shields,"Boucliers · ils se dressent devant vos monstres, bloquent les coups et volent en éclats."
+notes.fight_summary,"Bilan de combat · dégâts, soins et coups encaissés de chaque monstre."
+notes.fight_sounds,"Sons · critiques, soins, boucliers, niveaux et pièces ont chacun leur son."
+notes.fishing_screen,"Pêche dans la Brume · lancez votre ligne dans les Événements, relâchez dans la zone et remontez des trésors."
+notes.garden_screen,Jardin de Brume · plantez des graines dans les Événements et récoltez-les quelques heures plus tard.
+notes.grimoire_layout,"Grimoire · cartes plus grandes, filtres par icônes, tri et jauge de découverte."
+notes.home_layout,"Accueil · tout est plus lisible : coffre près de Jouer, menus sur les côtés."
+notes.home_polish,"Accueil · les monstres sauvages ont leur dessin, et le Livre sa propre icône."
+notes.lost_echoes_screen,"Les Échos perdus · dix étages à gravir chaque semaine, avec une règle qui change."
+notes.market_events_art,"Marché et Événements · de nouveaux décors, des marchands et des cartes plus compactes."
+notes.mine_screen,"Galeries oubliées · creusez la mine de la semaine depuis les Événements, avec pioches, dynamite, foreuse et lanterne."
+notes.pet_monsters,Caresses · touchez vos monstres sur l'Accueil : ils sautent de joie.
+notes.new_icons,"Icônes · monnaies, Équipe et Puits de l'Oubli redessinés, plus faciles à reconnaître."
+notes.profile_conteur,Profils du classement · découvrez le Conteur des autres joueurs et son équipement.
+notes.race_luck,La Grande Course · la chance s'en mêle : vos chances de podium s'affichent avant la mise.
+notes.readable_fights,"Combats plus lisibles · fini le texte « Attaque » : les dégâts s'additionnent et ne se chevauchent plus."
+notes.race_screen,"La Grande Course · une course par jour, avec une mise en or."
+notes.region_music,"Chaque région a sa musique de combat, les boss aussi, et vos créatures ont désormais leur cri."
+notes.shop_rework,"Marché · deux boutiques refaites : un achat en une étape, plusieurs paquets à la fois, icônes des reliques."
+notes.snow_trim,"Accueil · la bordure de neige en haut de l'écran a disparu."
+notes.account_email,Compte · liez une adresse e-mail (Réglages) pour retrouver votre partie sur un autre téléphone.
+notes.account_erase,"Vos données · « Supprimer mes données » les efface en ligne, même sans adresse e-mail."
+notes.account_steps,"Compte · un grand bouton par étape, et « Supprimer mon compte » tout en bas."
+notes.atelier,"Atelier · fabriquez, fusionnez, forgez et recyclez, en voyant le gain de puissance avant de valider."
+notes.auto_mode,Mode Auto · rejouez un niveau gagné sans toucher l'écran.
+notes.auto_screen_on,Mode Auto · votre téléphone ne se met plus en veille et les combats continuent.
+notes.avatars,Avatars · choisissez n'importe quel monstre capturé.
+notes.awakening_stars,Éveil · de vraies étoiles remplacent les carrés.
+notes.book,"Livre du Conteur · retrouvez les règles du jeu page par page, depuis l'Accueil."
+notes.boss_screens,"Écho et Titan · chacun a son écran, avec son boss bien en vue."
+notes.campaign_map,Carte · elle serpente à travers chaque région et garde votre prochain niveau en vue.
+notes.capture_card,"Capture · le monstre apparaît sur sa carte, avec sa rareté et son élément."
+notes.capture_clarity,"Chances de capture · vous les voyez avant chaque combat, avec votre Fil du Destin."
+notes.capture_reveal,"Nouvelle capture · silhouette, éclat, cri et nom du monstre."
+notes.chapter3_dialogues,Histoire · la Jorōgumo et la Yuki-onna parlent de la Brume et d'un nom oublié.
+notes.christmas_home,"Hiver · l'Accueil se couvre de neige, avec sapin, bonnets et bonhomme à toucher, jusqu'au 1er janvier."
+notes.conteur_tab,"Onglet Conteur · son équipement, le bonus donné à votre équipe et le réglage de l'équipe."
+notes.forges_story,"Forges de Granit · de nouvelles scènes aux niveaux 5, 10 et 15."
+notes.composition,"Placement · glissez les monstres, touchez-en un pour ses ordres ; Auto range l'équipe."
+notes.currency_icons,Ressources · les coûts et les gains montrent leur icône.
+notes.cloud_save,Sauvegarde · votre partie est désormais gardée en ligne.
+notes.element_chart,"Éléments · deux triangles montrent qui bat qui, dans le Livre et sur la page des monstres."
+notes.element_style,Décors · chaque élément a le sien dans le Grimoire et sur la page des monstres.
+notes.forced_update,Mises à jour · le jeu s'actualise tout seul au lancement.
+notes.forges_home,"Accueil · dans les Forges de Granit, roche sombre, braises et ciel rouge."
+notes.gear_materials,"Étoffe et Fil de Brume · gagnez-les en jouant, pour l'équipement du Conteur."
+notes.item_art,"Équipement du Conteur · quinze objets ont leur dessin dans les emplacements et les listes."
+notes.granite_forges,"Forges de Granit · nouvelle région, avec six créatures nordiques dont une légendaire."
+notes.grimoire_tabs,Grimoire · il s'ouvre sur vos monstres capturés ; « Tous » montre aussi les autres.
+notes.home_conteur,Accueil · le Conteur veille derrière votre équipe et salue chaque monstre d'un sort.
+notes.inline_relics,Fiche de monstre · reliques et talents y sont visibles directement.
+notes.item_icons,"Objets · chaque objet s'affiche avec son icône à côté de son nom, à l'Atelier et chez le Conteur."
+notes.letter,"Nouveautés · des puces, des titres et des rubriques rendent la lettre facile à lire."
+notes.mode_teams,"Titan et Écho · chacun garde son équipe, sans changer votre équipe principale."
+notes.monster_islet,"Îlots · chaque monstre a le sien ; touchez-le, il saute et pousse son cri."
+notes.offline_banner,Hors ligne · le bandeau ne s'affiche plus quand votre téléphone est bien connecté.
+notes.picker_filter,Placement · filtrez les monstres par élément.
+notes.picker_round_filters,Filtres d'élément · des boutons ronds ; un appui long donne leur nom.
+notes.placement_cards,"Choix des monstres · avant un combat, dessin, nom et niveau sont affichés."
+notes.placement_levels,"Niveaux · avant un combat, votre équipe affiche son vrai niveau."
+notes.portrait_frame,Fiche de monstre · les grandes créatures ne dépassent plus du cadre.
+notes.profile_titles,"Titres · sur le Profil, touchez « Titre : … » pour les voir tous, avec leurs objectifs."
+notes.sheet_badge,Pastille « ! » · elle disparaît bien quand vous fermez une fiche avec la croix.
+notes.sheet_header,"Fiche de monstre · une carte à la couleur de sa rareté, avec ses étoiles d'éveil."
+notes.region_names,Régions · leurs noms ne sont plus coupés sur la carte ni sur le bouton Jouer.
+notes.skill_cards,Compétences · des cartes épurées ; seul l'ultime reste encadré d'or.
+notes.sprite_ground,Monstres · ils sont tous alignés sur la même ligne de sol.
+notes.still_veille,"Écran de veille · il est immobile, avec les informations au centre."
+notes.story_cards,Histoire des monstres · des cartes que vous ouvrez d'un toucher.
+notes.team_auto,Bouton Auto · il place vos cinq monstres les plus puissants.
+notes.currency_pills,Monnaies · le « + » vous mène là où en gagner ; touchez-en une pour son usage.
+notes.filter_chips,Filtres · des boutons à faire glisser remplacent les listes déroulantes.
+notes.home_play,"Bouton Jouer · il ne passe plus sous le coffre, même avec un long nom de région."
+notes.intro_video,Prologue · une courte vidéo raconte le début ; à revoir dans le Livre du Conteur.
+notes.level_costs,Niveaux · ils coûtent plus d'âmes et un peu moins d'or : les deux comptent.
+notes.max_outline,Éveil maximal · un contour doré dans le Grimoire et sur la fiche.
+notes.max_speed_x3,Vitesse · les combats vont jusqu'à x3.
+notes.lineup,"Placement · touchez un monstre pour le retirer, maintenez-le pour le déplacer."
+notes.monster_sheet,"Page de monstre · statistiques, compétences, histoire et améliorations au même endroit."
+notes.new_home,Accueil · votre équipe affronte des monstres sauvages dans une forêt au crépuscule.
+notes.market_titles,Marché · les boutiques à venir ont un titre plus lisible.
+notes.next_goal,"Objectif · après une victoire, vous voyez les niveaux restants pour finir le chapitre."
+notes.player_popup,Classements · touchez un joueur pour voir son profil et son équipe.
+notes.monster_cards,"Cartes de monstres · mêmes cadres, niveaux et étoiles dans le Grimoire et l'Équipe."
+notes.near_miss,Fil du Destin · affiché après une capture ratée ; en or quand la capture assurée approche.
+notes.popups,Fenêtres · elles ont toutes la même allure.
+notes.profile_card,"Profil · grand avatar à changer, XP en chiffres et records en tuiles."
+notes.region_3,Forêt des Mille Lanternes · six nouveaux yōkai à capturer.
+notes.result_buttons,Résultat · les boutons secondaires sont plus discrets.
+notes.settings_account,Réglages · choisissez la vitesse des combats et copiez votre identifiant d'un geste.
+notes.sheet_no_bar,"Fiche de monstre · seul le coût du niveau reste, en vert ou en rouge."
+notes.title_font,"Titres · les accents français s'affichent dans la même police que le reste."
+notes.titles,"Titres · réussissez des objectifs, puis affichez votre préféré sous votre nom."
+notes.sheet_scroll,Fiche de monstre · vous pouvez de nouveau défiler jusqu'aux reliques et aux talents.
+notes.chip_no_plus,Monnaies · leurs montants ne sont plus cachés par un « + » sur l'Accueil.
+notes.souls_level_up,Âmes · elles servent maintenant à monter vos monstres de niveau.
+notes.story_chapters,"Chapitres · le Conteur les ouvre, présente leur Titan et les referme après votre victoire."
+notes.story_reread,Histoire · relisez chaque scène déjà vue dans le Livre du Conteur.
+notes.swipe_tabs,Navigation · glissez le doigt à gauche ou à droite pour changer d'écran.
+notes.empty_states,Listes vides · un bouton vous remet sur la bonne voie.
+notes.forge_show,Célébrations · forger une relique et éveiller un monstre ont leur animation.
+notes.team_lesson,"Conseil d'équipe · à cinq monstres, le Conteur explique lignes, éléments et lignées."
+notes.progression_lessons,Leçons · le Conteur explique l'éveil et les reliques à la première occasion.
+notes.leaderboard_lesson,Classements · le Conteur les explique à votre première visite.
+notes.toasts,Confirmations · un petit message confirme votre nom enregistré ou l'identifiant copié.
+notes.transitions,"Écrans · ils apparaissent en douceur, et un message confirme les récompenses de quête."
+notes.team_editor,"Équipe · le bouton de l'Accueil ouvre la mise en place, pour enregistrer sans combattre."
+notes.ui_kit,Menus plus clairs · chaque onglet et chaque monnaie affiche désormais son nom.
+notes.ultimate_moment,"Ultimes · aura, grand effet et nom en bandeau : on ne les manque plus."
+notes.unique_relics,"Reliques uniques · six effets au Marché, contre des éclats de Brume."
+notes.upgrade_badges,Pastille « ! » · elle marque les monstres que vous pouvez améliorer.
+notes.upgrade_cards,"Niveau et Éveil · chacun sa carte, avec ce que donne la prochaine étoile."
+notes.veille,"Mode veille · en mode auto, l'écran s'assombrit, via le résultat ou après 60 secondes."
+notes.version_numbers,"Numéro de version · il avance à chaque mise à jour, dans les réglages et les nouveautés."
+notes.welcome,"Bienvenue, Conteur · capturez des créatures et formez une équipe de cinq : les combats sont automatiques."
 quest.flawless.name,Gagnez 2 combats sans aucun KO
 quest.ultimates.name,Lancez 10 ultimes
 quest.win_any.name,Gagnez 5 combats
@@ -431,6 +641,92 @@ shop.season.teaser,Des nouveautés à chaque saison.
 shop.unique_relics.name,Reliques uniques
 shop.unique_relics.teaser,Des reliques d'exception contre des éclats de Brume.
 speaker.storyteller.name,Conteur
+ui.account.cancel,Annuler
+ui.account.close,Fermer
+ui.account.code,Code reçu par e-mail
+ui.account.code_sent,"Un code a été envoyé à %s. Saisissez-le, puis choisissez votre mot de passe."
+ui.account.confirm,Valider
+ui.account.delete,Supprimer mon compte
+ui.account.delete_confirm,Supprimer définitivement
+ui.account.delete_info,"Votre compte et ses données en ligne (sauvegarde, nom, scores) seront effacés. La partie reste sur ce téléphone."
+ui.account.delete_data,Supprimer mes données
+ui.account.delete_data_info,"Vos scores et votre profil en ligne, liés à ce téléphone, seront effacés. La partie reste sur ce téléphone."
+ui.account.email,Adresse e-mail
+ui.account.error_code,Code incorrect ou expiré.
+ui.account.error_email,Cette adresse n'est pas valide.
+ui.account.error_network,Pas de connexion au serveur.
+ui.account.error_password,Mot de passe refusé : 8 caractères au moins.
+ui.account.error_rate,"Trop d'essais, patientez quelques minutes."
+ui.account.error_server,"Le serveur a refusé, réessayez plus tard."
+ui.account.error_used,Cette adresse est déjà utilisée.
+ui.account.error_wrong,Adresse ou mot de passe incorrect.
+ui.account.forgot,Mot de passe oublié
+ui.account.forgot_info,Vous recevrez un code pour choisir un nouveau mot de passe.
+ui.account.have_account,J'ai déjà un compte
+ui.account.later,Plus tard
+ui.account.link_info,"Votre adresse ne sert qu'à vous connecter et à retrouver votre compte."
+ui.account.linked,Compte lié : %s
+ui.account.manage,Gérer mon compte
+ui.account.other_email,Changer d'adresse
+ui.account.password,Mot de passe (%d caractères au moins)
+ui.account.secure,Sécuriser mon compte
+ui.account.send_code,Envoyer le code
+ui.account.sign_in,Se connecter
+ui.account.sign_in_info,Retrouvez votre partie avec votre adresse et votre mot de passe.
+ui.account.sign_out,Se déconnecter
+ui.account.title,Compte et sauvegarde
+ui.account.unlinked,Votre progression n'est sauvegardée que sur ce téléphone.
+ui.atelier.all,Tous
+ui.atelier.cancel,Annuler
+ui.atelier.collection_count,Collection : %d / %d. La récompense tombe au premier exemplaire.
+ui.atelier.confirm,Valider
+ui.atelier.confirm.craft,Fabriquer ?
+ui.atelier.confirm.forge,Forger ?
+ui.atelier.confirm.fuse,Fusionner ?
+ui.atelier.confirm.recycle,Recycler ?
+ui.atelier.craft,Fabriquer
+ui.atelier.do.craft,Fabriquer %s
+ui.atelier.do.forge,Forger %s
+ui.atelier.do.fuse,Fusionner %s
+ui.atelier.do.recycle,Recycler %s
+ui.atelier.done.craft,Objet fabriqué !
+ui.atelier.done.forge,Objet forgé !
+ui.atelier.done.fuse,Fusion réussie !
+ui.atelier.empty,Aucun objet pour l'instant. Fabriquez-en un !
+ui.atelier.empty_fuse,Rien à fusionner. Fabriquez plusieurs fois le même objet !
+ui.atelier.forge,Forger
+ui.atelier.forge_max,Forge au maximum.
+ui.atelier.fuse,Fusionner
+ui.atelier.fuse_all,Fusionner tout
+ui.atelier.fused_count,Fusions réalisées : %d
+ui.atelier.fusion_line,"%d / %d exemplaires, pour 1 %s"
+ui.atelier.gives,Rend : %s
+ui.atelier.look_reward,tenue %s
+ui.atelier.milestones,Paliers bonus à venir : %s
+ui.atelier.missing,Pas assez de : %s
+ui.atelier.need_copies,Il manque des exemplaires libres : %d
+ui.atelier.power,Puissance de l'équipe : %s
+ui.atelier.recycle,Recycler
+ui.atelier.slot.boots,Bottes
+ui.atelier.slot.cape,Capes
+ui.atelier.slot.grimoire,Grimoires
+ui.atelier.slot.hat,Chapeaux
+ui.atelier.slot.robe,Robes
+ui.atelier.source.cloth,Aller en campagne
+ui.atelier.source.gold,Aller en campagne
+ui.atelier.source.mist_thread,Aller aux modes
+ui.atelier.tab.collection,Collection
+ui.atelier.tab.craft,Fabriquer
+ui.atelier.tab.forge,Forger
+ui.atelier.tab.fuse,Fusionner
+ui.atelier.tab.recycle,Recycler
+ui.atelier.the.boots,les %s
+ui.atelier.the.cape,la %s
+ui.atelier.the.grimoire,le %s
+ui.atelier.the.hat,le %s
+ui.atelier.the.robe,la %s
+ui.atelier.worn,Porté : retirez-le d'abord.
+ui.atelier.title,Atelier
 ui.auto.count,Combat %d
 ui.auto.gains,Gains cumulés : %s
 ui.auto.next,Prochain combat… %d
@@ -477,11 +773,24 @@ ui.campaign.region_title,%s · Étoiles %d / %d
 ui.campaign.rewards,{gold} %d · {souls} %d
 ui.campaign.sweep,Balayer (%d / %d)
 ui.campaign.thread,Fil du Destin %d / %d
+ui.challenge.done,Réussi en %d tours
+ui.challenge.enemies,Adversaires
+ui.challenge.failed,Pas cette fois : les essais sont libres.
+ui.challenge.locked,Équipe imposée : placez-la
+ui.challenge.not_tried,Non tenté
+ui.challenge.place,Placer
+ui.challenge.result,%d tours · objectif : moins de %d
+ui.challenge.target,Bonus : moins de %d tours
+ui.challenge.team,Équipe imposée · niveau %d
+ui.challenge.title,Défi du Conteur
 ui.chart.celestial,Céleste
 ui.chart.legend,"Chaque flèche part de l'élément fort vers l'élément faible : +%d %% de dégâts, −%d %% en sens inverse."
 ui.chart.neutral,Les deux triangles sont neutres l'un envers l'autre.
 ui.chart.primal,Primal
-ui.combat.attack,Attaque
+ui.cloud.keep,Garder celle-ci
+ui.cloud.load,Charger
+ui.cloud.text,"Niv. %d, %d monstres. La charger ? Si vous gardez la partie de ce téléphone, elle remplacera la sauvegarde en ligne."
+ui.cloud.title,Une sauvegarde plus récente existe
 ui.combat.phase,Phase %d / %d
 ui.combat.skip,Passer
 ui.combat.result.victory,Victoire !
@@ -490,21 +799,85 @@ ui.combat.result.time_up,Temps écoulé
 ui.combat.status.stun,Étourdi
 ui.combat.status.slow,Ralenti
 ui.combat.status.taunt,Provocation
+ui.conteur.appearance,Apparence
+ui.conteur.delta,Écart : %s
+ui.conteur.equip,Équiper
+ui.conteur.look.default,Habit du Conteur
+ui.conteur.look.gilded,Habit doré
+ui.conteur.look.starlit,Habit étoilé
+ui.conteur.no_bonus,Aucun bonus : équipez le Conteur.
+ui.conteur.no_item,Aucun objet pour cet emplacement.
+ui.conteur.team,Équipe
+ui.conteur.team_bonus,Bonus de l'équipe : %s
+ui.conteur.title,Conteur
+ui.conteur.unequip,Retirer
 ui.dailies.claim,Récupérer
 ui.dailies.claimed,Récupéré
 ui.dailies.claim_all,Tout récupérer
-ui.dailies.claimed_all,Récupéré : {scales} %d · {awakening_shards} %d · {xp} %d
+ui.dailies.claimed_all,Récupéré : {scales} %d · {awakening_shards} %d · {cloth} %d · {xp} %d
 ui.dailies.progress,%d / %d
 ui.dailies.xp,{xp} %d
-ui.events.reset_days,Nouveau dans %d j %d h
-ui.events.reset_hours,Nouveau dans %d h %02d min
+ui.defeat.go,Voir
+ui.defeat.level_line,Niveau %d · %s · %d s
+ui.defeat.recommended,Puissance conseillée : %s
+ui.defeat.team_power,Votre puissance : %s
+ui.defeat.tip_craft,Fabriquez : %s
+ui.defeat.tip_element,"Alignez %s : l'élément %s est fort ici"
+ui.defeat.tip_level,Montez %s au niveau %d
+ui.defeat.tips,Pour gagner
+ui.events.fishing_casts,%d / %d lancers
+ui.events.fishing_done,Lancers terminés
+ui.events.floor,Étage %d / %d
+ui.events.garden_empty,Rien de planté
+ui.events.garden_growing,Récolte dans %s
+ui.events.garden_ready,Prêt à récolter
+ui.events.mine_done,Coffre ouvert
+ui.events.mine_picks,Pioches %d / %d
+ui.events.mine_row,Rangée %d / %d
+ui.events.race_done,Fait aujourd'hui · %s
+ui.events.race_ready,Pas encore couru
+ui.events.reset_daily,Réinitialisation dans %d h %02d
+ui.events.reset_monthly,%d jours
+ui.events.reset_monthly_one,%d jour
+ui.events.reset_weekly,Lundi · %d j %d h
 ui.events.soon,Bientôt
+ui.events.tab_daily,Jour
+ui.events.tab_monthly,Mois
+ui.events.tab_weekly,Semaine
+ui.events.weak,Faible : %s
+ui.events.waiting,À faire
 ui.expeditions.title,Retour d'expédition
 ui.expeditions.duration,Absence : %d h %02d
 ui.expeditions.gold,{gold} +%d
 ui.expeditions.xp,+%d XP par monstre (%d au banc)
+ui.expeditions.cloth,{cloth} +%d
 ui.expeditions.collect,Récupérer
-ui.grimoire.count,%d / %d capturés
+ui.expeditions.team_note,Les monstres hors de l'équipe partent en expédition.
+ui.fishing.casts,Lancers %d / %d
+ui.fishing.hold,"Maintenez, puis relâchez dans la zone"
+ui.fishing.holding,Relâchez !
+ui.fishing.miss,Rien n'a mordu…
+ui.fishing.no_casts,Plus de lancers. Revenez demain.
+ui.fishing.page,Une page du Livre du Conteur !
+ui.fishing.refused,Impossible de lancer.
+ui.fishing.tier_common,Une prise.
+ui.fishing.tier_good,Belle prise !
+ui.fishing.tier_perfect,Parfait !
+ui.fishing.title,La Pêche
+ui.garden.cancel,Annuler
+ui.garden.empty,Planter
+ui.garden.growing,Ça pousse encore : prêt dans %s.
+ui.garden.harvested,Récolte faite !
+ui.garden.locked,Cette parcelle s'ouvre au rang %d.
+ui.garden.planted,Graine plantée.
+ui.garden.rank,Rang %d
+ui.garden.refused,Impossible pour le moment.
+ui.garden.ripe,Récolter
+ui.garden.seed_line,{%s} %d donne {%s} %d
+ui.garden.sheet,Quelle graine ?
+ui.garden.time_hm,%d h %02d
+ui.garden.time_m,%d min
+ui.garden.title,Le Jardin
 ui.grimoire.level,Niveau %d
 ui.grimoire.awakening,Éveil %d/%d
 ui.grimoire.hp,PV %s
@@ -523,14 +896,10 @@ ui.grimoire.thread,Fil du Destin : %d / %d
 ui.grimoire.guardian_only,Seulement chez les Gardiens.
 ui.grimoire.close,Fermer
 ui.grimoire.completion,%s %d %%
-ui.grimoire.filter.element,Élément
-ui.grimoire.filter.state,État
-ui.grimoire.filter.owned,Capturé
-ui.grimoire.filter.seen,Rencontré
-ui.grimoire.filter.unknown,Inconnu
 ui.grimoire.link_with,%s (avec %s)
-ui.grimoire.empty,Aucun monstre ne correspond à ces filtres.
+ui.grimoire.empty,"Aucun monstre capturé ici. Battez-en un en campagne ou au Puits pour le capturer."
 ui.grimoire.show_all,Tout afficher
+ui.grimoire.tab.owned,Capturés
 ui.grimoire.regions,Régions
 ui.grimoire.section.links,Liens découverts
 ui.grimoire.section.lineage,Lignée
@@ -543,11 +912,20 @@ ui.grimoire.source_well,Puits : étage %s
 ui.grimoire.strong,Fort contre : %s
 ui.grimoire.unknown_name,???
 ui.grimoire.weak,Faible contre : %s
+ui.grimoire.discovered,%d / %d
+ui.grimoire.sort,Tri : %s
+ui.grimoire.sort.level,Niveau
+ui.grimoire.sort.name,Nom
+ui.grimoire.sort.rarity,Rareté
+ui.grimoire.tab_count,%s · %d
 ui.home.book,Livre
+ui.home.chest,Coffre
 ui.home.earn,Où en gagner
 ui.home.play,Jouer
 ui.home.settings,Réglages
 ui.home.close,Fermer
+ui.home.stars_short,%d/%d étoiles
+ui.home.team,Équipe
 ui.home.letter,Nouveautés
 ui.home.next_level,Niv. %d · %s
 ui.home.quests,Quêtes
@@ -596,7 +974,32 @@ ui.letter.month.11,novembre
 ui.letter.month.12,décembre
 ui.letter.see,Voir
 ui.letter.title,Nouveautés
+ui.lost_echoes.banner,Cette semaine : %s
+ui.lost_echoes.chest,Coffre au sommet
+ui.lost_echoes.chest_taken,Coffre ouvert
+ui.lost_echoes.cleared,Franchi
+ui.lost_echoes.done,Tour franchie
+ui.lost_echoes.fight,Affronter l'étage %d
+ui.lost_echoes.floor,Étage %d · Niv. %d
+ui.lost_echoes.rarity,Trop rare
+ui.lost_echoes.refused,Équipe refusée cette semaine : %s
+ui.lost_echoes.role,Rôle interdit
+ui.lost_echoes.title,Les Échos perdus
 ui.market.soon,Bientôt
+ui.mine.chest_ok,Super !
+ui.mine.chest_sealed,Le coffre s'ouvre après %d cases de plus.
+ui.mine.chest_title,Le grand coffre
+ui.mine.done,Le coffre est ouvert. Nouvelle mine lundi.
+ui.mine.hint,Creusez une case voisine d'une case ouverte.
+ui.mine.hint_drill,"Foreuse : touchez une case, elle perce toute la colonne."
+ui.mine.hint_dynamite,"Dynamite : touchez une case, elle ouvre les cases autour."
+ui.mine.hint_lantern,Lanterne : touchez une case pour voir ses voisines.
+ui.mine.no_picks,Plus de pioches. Revenez demain.
+ui.mine.page,Une page du Livre du Conteur !
+ui.mine.picks,Pioches %d / %d
+ui.mine.refused,Impossible d'utiliser cela ici.
+ui.mine.title,Les Galeries
+ui.mine.unreachable,Creusez à côté d'une case ouverte.
 ui.mode.campaign,Campagne
 ui.mode.expeditions,Expéditions
 ui.mode.quests,Quêtes du jour
@@ -630,6 +1033,11 @@ ui.monster.bonus_next,"Bonus : +%s %% (ensuite : +%s %%)"
 ui.monster.gold_have,{gold} %s
 ui.monster.forge,Forger : %s
 ui.monster.reforge,Reforger : %s
+ui.monster.unique_one,Un monstre ne porte qu'une relique unique.
+ui.monster.unique_pick,Relique unique
+ui.monster.unique_refund,La relique forgée de cet emplacement sera remboursée : %s or.
+ui.monster.unique_remove,Retirer
+ui.monster.unique_worn,Portée par %s
 ui.monster.upgrade,Améliorer : %s
 ui.monster.upgrade_none,Améliorer
 ui.monster.upgrade_max,Au maximum
@@ -650,6 +1058,7 @@ ui.name.error_blocked,Ce nom n'est pas autorisé.
 ui.name.error_server,"Le serveur a refusé ce nom, choisissez-en un autre."
 ui.nav.home,Aventure
 ui.nav.team,Équipe
+ui.nav.storyteller,Conteur
 ui.nav.grimoire,Grimoire
 ui.nav.well,Puits
 ui.nav.expeditions,Expéditions
@@ -673,8 +1082,12 @@ ui.placement.pick,Choisir un monstre
 ui.placement.pick_none,Aucun autre monstre à placer : capturez-en de nouveaux.
 ui.placement.remove,Retirer
 ui.placement.replace,Remplacer
+ui.placement.team_echo,Équipe de l'Écho
+ui.placement.team_titan,Équipe du Titan
+ui.placement.tired,Épuisé
 ui.placement.confirm,Combattre
-ui.placement.exhausted,Monstre épuisé : remplacez-le dans l'onglet Équipe.
+ui.placement.save,Enregistrer
+ui.placement.exhausted,Monstre épuisé : remplacez-le avec « + ».
 ui.order.closest.detail,"Cible : l'ennemi le plus proche."
 ui.order.weakest.detail,"Cible : l'ennemi qui a le moins de PV."
 ui.order.back_row.detail,"Cible : la ligne arrière ennemie."
@@ -682,9 +1095,16 @@ ui.order.support.detail,"Cible : le Soutien ennemi."
 ui.order.asap.detail,"Ultime : dès que possible."
 ui.order.boss_below_50.detail,"Ultime : quand le boss passe sous %d %% de PV."
 ui.order.ally_below_30.detail,"Ultime : quand un allié passe sous %d %% de PV."
+ui.player.captured,Monstres capturés : %d / %d
+ui.player.close,Fermer
+ui.player.edit,Modifier
+ui.player.level,Niv. %d
+ui.player.unavailable,Profil indisponible
+ui.profile.account,Compte
 ui.profile.avatar_locked,Capturez %s pour l'obtenir.
 ui.profile.change_avatar,Choisir un avatar
 ui.profile.no_team,Aucune équipe enregistrée.
+ui.profile.stats,Statistiques
 ui.profile.team,Équipe
 ui.profile.tile_days,Jours de jeu
 ui.profile.tile_monsters,Monstres
@@ -692,11 +1112,29 @@ ui.profile.tile_stars,Étoiles de campagne
 ui.profile.tile_titan,"Titan, record de la semaine"
 ui.profile.tile_well,Meilleur étage du Puits
 ui.profile.title,Profil
+ui.profile.title_row,Titre
 ui.profile.updated_hours,Mis à jour il y a %d h
 ui.profile.updated_now,Mis à jour à l'instant
 ui.profile.xp,XP %d / %d
+ui.race.bet,Mise %d · 1er %d · 2e %d · 3e %d
+ui.race.close,Fermer
+ui.race.chances,1er : %s %% · 2e : %s %% · 3e : %s %%
+ui.race.first,1er
+ui.race.lost,La mise est perdue.
+ui.race.nth,%de
+ui.race.result,Arrivée : %s
+ui.race.runner,%s · Vitesse %d · changer
+ui.race.skip,Passer
+ui.race.speed,Vitesse %d
+ui.race.start,Lancer la course
+ui.race.title,La Grande Course
+ui.race.won,Vous gagnez %d or.
 ui.result.replay,Revoir
+ui.result.retry,Nouvel essai · %d restants
+ui.result.retry_one,Nouvel essai · 1 restant
 ui.result.home,Accueil
+ui.result.again,Rejouer
+ui.result.edit_team_long,Modifier l'équipe
 ui.result.back,Retour
 ui.result.continue,Continuer
 ui.result.map,Carte
@@ -723,13 +1161,15 @@ ui.save.newer_version,"Cette sauvegarde vient d'une version plus récente. Mette
 ui.score.outdated,Mettez le jeu à jour pour envoyer vos scores.
 ui.settings.copy_id,Copier
 ui.settings.credits,Crédits
-ui.settings.credits_text,"Polices : Alagard (Hewett Tsoi) ; Nunito et Pixelify Sans (licence OFL).
+ui.settings.credits_text,"Polices : Alagard (Hewett Tsoi, CC-BY 3.0), accents français ajoutés ;
+Nunito et Pixelify Sans (licence OFL).
 Interface et sons : Kenney (CC0).
 Musique de combat : Juhani Junkala (CC0).
 Musique et voix : générées avec ElevenLabs.
 Sprites des monstres : PixelLab.
 Jeu créé par Mistling Studio."
 ui.settings.fight_speed,Vitesse des combats au départ
+ui.settings.no_update,sans mise à jour automatique
 ui.settings.player_id,Identifiant : %s
 ui.settings.prologue,Revoir le prologue
 ui.settings.reduce_motion,Réduire les animations
@@ -740,23 +1180,33 @@ ui.settings.skip_tutorial,Passer le tutoriel
 ui.settings.sound,Sons
 ui.settings.music,Musique
 ui.settings.vibration,Vibrations
-ui.settings.version,Version %s · %s
-ui.settings.version_only,Version %s
+ui.settings.veille,Veille automatique en mode auto
+ui.settings.version,Version %s (%d)
+ui.settings.version_local,Version de développement
+ui.shop.awakening_ready,éveil prêt !
+ui.shop.buy,Acheter · %s
 ui.shop.cancel,Annuler
-ui.shop.confirm,Confirmer
-ui.shop.confirm_body,Vous donnez {scales} %d et vous recevez %s.
-ui.shop.confirm_title,Confirmer l'achat
-ui.shop.done,Acheté !
+ui.shop.change,%s » %s
+ui.shop.change_of,"%s » %s sur %s"
 ui.shop.goods,+%d %s
+ui.shop.greeting,Tout est frais de la semaine !
 ui.shop.help,"Les Écailles se gagnent au classement du Titan. Chaque semaine, le comptoir propose des paquets en quantité limitée.
 Touchez un paquet pour l'acheter."
-ui.shop.ok,Super !
+ui.shop.left_after,Il vous restera %d %s
+ui.shop.missing,il manque %d
+ui.shop.one_per_monster,Une seule par monstre
 ui.shop.pick_element,Pour quel élément ?
 ui.shop.pick_monster,Pour quel monstre ?
 ui.shop.price,{scales} %d
 ui.shop.refused,Achat impossible.
+ui.shop.relic_greeting,Chaque relique n’existe qu’une fois…
+ui.shop.restock_days,Nouveau stock dans %d j
+ui.shop.restock_hours,Nouveau stock dans %d h
+ui.shop.scales,Écailles
+ui.shop.shards,Éclats
 ui.shop.stamp,Épuisé
-ui.shop.stock,%d/%d
+ui.shop.stock,%d sur %d
+ui.shop.thanks,"Merci, à bientôt !"
 ui.show.awaken_gain,"PV, ATQ et DÉF +%s %%"
 ui.show.awaken_max,Éveil maximal !
 ui.show.ok,Super !
@@ -786,6 +1236,12 @@ ui.skill.ultimate.about,La compétence la plus forte. Elle part quand l'énergie
 ui.story.close,Fermer
 ui.story.next,Suivant
 ui.story.skip,Passer
+ui.summary.close,Fermer
+ui.summary.damage,Dégâts
+ui.summary.healing,Soins
+ui.summary.other,Autres
+ui.summary.taken,Encaissés
+ui.summary.title,Bilan
 ui.team.auto,Auto
 ui.team.auto_confirm,Remplacer l'équipe ?
 ui.team.count,Équipe : %d / %d
@@ -814,6 +1270,26 @@ ui.team.sort.element,Élément
 ui.team.sort.level,Niveau
 ui.team.sort.power,Puissance
 ui.team.sort.role,Rôle
+ui.title.chip,Titre : %s
+ui.title.choose,Choisir un titre
+ui.title.count,%d / %d débloqués
+ui.title.helper,"Votre titre s'affiche sous votre nom dans les classements et sur votre profil public."
+ui.title.new,Nouveau titre : %s
+ui.title.progress,%d / %d
+ui.title.sheet,Titres
+ui.title.wear_none,Ne porter aucun titre
+ui.title.worn,Porté
+ui.veille.enter,Mode veille
+ui.veille.time,Depuis %s
+ui.veille.wake,Touchez pour réveiller
+ui.title.cond.days_played,Jouer %d jours
+ui.title.cond.levels_cleared,Réussir %d niveaux de la campagne
+ui.title.cond.captured,Capturer %d monstres
+ui.title.cond.rank,Atteindre le rang %d
+ui.title.cond.well_floor,Atteindre l'étage %d du Puits
+ui.title.cond.max_awakening,Éveiller un monstre au maximum
+ui.title.cond.uniques,Posséder une relique unique
+ui.title.cond.titan_top100,Entrer dans le top 100 d'un Titan
 ui.toast.id_copied,Identifiant copié
 ui.toast.name_saved,Nom enregistré
 ui.toast.reward,Récompense récupérée
@@ -847,24 +1323,30 @@ ui.tutorial.quests,"Les quêtes du jour rapportent de quoi progresser. Touchez c
 ui.tutorial.relic,"Une relique donne un bonus à votre monstre. Chaque monstre a deux emplacements, et vous choisissez la caractéristique à forger."
 ui.tutorial.replays,Revoir les tutoriels
 ui.tutorial.result,Vos gains ! Un monstre capturé rejoint votre Grimoire.
-ui.tutorial.team,Ouvrez « Équipe » pour choisir qui combat.
+ui.tutorial.team,"Touchez « Équipe » pour choisir qui combat."
 ui.tutorial.team_elements,"Chaque élément bat un autre et plie devant un autre : les deux triangles sont dans le Livre du Conteur."
 ui.tutorial.team_lineages,"Réunis 2 ou 4 monstres d'une même lignée pour un bonus. Certains voisins de la grille partagent un lien secret."
 ui.tutorial.team_rows,"Devant, les monstres encaissent. Derrière, ils frappent de loin ou soignent. Les rôles se complètent."
 ui.tutorial.titan,"Titan de la semaine : un colosse à entamer, vos meilleurs dégâts comptent."
 ui.tutorial.well,Puits de l'Oubli : chaque étage est une énigme de placement.
+ui.unique.owned,À vous
+ui.unique.price,{mist_shards} %d
 ui.update.allow,Autoriser
-ui.update.cancel,Annuler
+ui.update.banner,Hors ligne
+ui.update.browser,"Téléchargez la nouvelle version, puis installez-la."
+ui.update.checking,Vérification de la version…
 ui.update.download,Mettre à jour
 ui.update.downloading,Téléchargement…
 ui.update.failed,Le téléchargement a échoué. Vérifiez la connexion.
 ui.update.install,Installer
-ui.update.later,Plus tard
+ui.update.offline,Connectez-vous à Internet pour jouer à la dernière version.
+ui.update.offline_title,Pas de connexion
 ui.update.permission,"Autorisez Mythlings à installer des applications, puis revenez au jeu."
 ui.update.progress,Téléchargement : %d %%
 ui.update.ready,Mise à jour prête à installer.
 ui.update.retry,Réessayer
-ui.update.title,Nouvelle version disponible
+ui.update.restarting,Redémarrage…
+ui.update.title,Mise à jour
 ui.update.version,Version %s
 ui.well.cleared,Franchi
 ui.well.done,Puits franchi
@@ -1111,4 +1593,13 @@ talent.cancel_first_hit.name,Esquive
 talent.cancel_first_hit.description,Annule le premier coup reçu.
 talent.dodge_first_control.name,Volonté
 talent.dodge_first_control.description,Résiste au premier étourdissement.
+title.first_week.name,Première semaine
+title.wanderer.name,Marcheur des Dunes
+title.collector.name,Collectionneur
+title.storyteller.name,Conteur confirmé
+title.well_walker.name,Marcheur du Puits
+title.well_master.name,Maître du Puits
+title.star_forger.name,Forgeur d'étoiles
+title.mist_keeper.name,Gardien de la Brume
+title.titan_slayer.name,Terreur des Titans
 ui.wind,Vent des Anciens : XP et or x%s

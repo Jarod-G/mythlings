@@ -42,6 +42,14 @@ func show_alert() -> void:
 	_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 
+## A small red dot with no text (nav tabs).
+func show_dot() -> void:
+	show_alert()
+	_label.text = ""
+	_label.hide()
+	custom_minimum_size = Vector2(12, 12)
+
+
 func show_lock() -> void:
 	_show(UiIcons.texture("lock"), "")
 

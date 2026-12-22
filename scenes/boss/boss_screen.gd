@@ -149,11 +149,16 @@ func fight(boss: String, team: Array[Dictionary]) -> Dictionary:
 	return _titan.fight(_state, team, clock.call())
 
 
-## The saved team as a placement roster: C1 units, already on their cells.
-func team_roster() -> Array[Dictionary]:
-	var roster: Array[Dictionary] = []
-	roster.assign(_state.get_team())
-	return roster
+## Attempts left today against `boss`.
+func attempts_left(boss: String) -> int:
+	var day := GameDay.of(clock.call())
+	return _echo.attempts_left(_state, day) if boss == ECHO \
+			else _titan.attempts_left(_state, day)
+
+
+## The team saved for `boss` as a placement roster: C1 units, already on their cells.
+func team_roster(boss: String) -> Array[Dictionary]:
+	return ModeTeam.roster(_state, boss)
 
 
 func get_info_text(boss: String) -> String:

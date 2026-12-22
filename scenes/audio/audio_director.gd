@@ -6,12 +6,17 @@ extends Node
 
 signal sfx_played(cue: StringName)
 signal vibrated(ms: int)
+signal cry_played(monster_id: String)
 
 const NODE_NAME := "AudioDirector"
 const SFX_VOICES := 6
-## The same cue is not replayed within this window, so x4 replays don't stack identical hits.
+## The same cue is not replayed within this window; past it, it starts again on its own voice: fast
+## replays never stack identical sounds.
 const MIN_REPEAT_MS := 50
 const MUSIC_VOLUME_DB := -8.0
+## Fade out of the old track, then fade in of the new one.
+const FADE_SECONDS := 0.4
+const SILENT_DB := -40.0
 
 static var _instance: AudioDirector
 
@@ -24,6 +29,12 @@ var _next_voice := 0
 var _music_player: AudioStreamPlayer
 var _music_track: StringName = &""
 var _music_paused := false
+## The track the player holds, which lags behind `_music_track` during a fade.
+var _playing_track: StringName = &""
+var _fade: Tween
+var _cry_player: AudioStreamPlayer
+var _cry_until_ms := 0
+var _catalog: MonsterCatalog
 var _last_played_ms := {}
 var _streams := {}
 
@@ -40,6 +51,8 @@ func _init(audio_settings: AudioSettings = null) -> void:
 		add_child(voice)
 	_music_player = AudioStreamPlayer.new()
 	add_child(_music_player)
+	_cry_player = AudioStreamPlayer.new()
+	add_child(_cry_player)
 	_apply_volumes()
 
 
@@ -63,6 +76,7 @@ func _ready() -> void:
 ## Stops every playback when the director leaves the tree.
 func _exit_tree() -> void:
 	_music_player.stop()
+	_cry_player.stop()
 	for voice in _voices:
 		voice.stop()
 	if _instance == self:
@@ -80,11 +94,50 @@ func play_sfx(cue: StringName, pitch := 1.0) -> void:
 	sfx_played.emit(cue)
 	if not is_inside_tree():
 		return
-	var voice := _voices[_next_voice]
-	_next_voice = (_next_voice + 1) % _voices.size()
-	voice.stream = _stream(AudioCues.SFX[cue])
+	var stream := _stream(AudioCues.SFX[cue])
+	var voice := _voice_for(stream)
+	voice.stream = stream
 	voice.pitch_scale = pitch
+	voice.volume_db = sfx_volume_db(cue)
 	voice.play()
+
+
+## The volume `cue` plays at now, in decibels.
+func sfx_volume_db(cue: StringName) -> float:
+	return _db(settings.sound_volume, AudioCues.GAIN_DB.get(cue, 0.0))
+
+
+## The voice already on `stream`, else the next one in turn.
+func _voice_for(stream: AudioStream) -> AudioStreamPlayer:
+	for voice in _voices:
+		if voice.playing and voice.stream == stream:
+			return voice
+	var next := _voices[_next_voice]
+	_next_voice = (_next_voice + 1) % _voices.size()
+	return next
+
+
+## The cry of `monster_id`: its lineage's sound at its own pitch. A second cry asked for while one
+## is heard is dropped: never two at once.
+func play_cry(monster_id: String) -> void:
+	if not settings.sound:
+		return
+	if _catalog == null:
+		_catalog = MonsterCatalog.load_from(DataLoader.new())
+	if not _catalog.has(monster_id):
+		return
+	var path: String = AudioCues.CRIES.get(_catalog.get_def(monster_id).lineage, "")
+	var now := Time.get_ticks_msec()
+	if path == "" or now < _cry_until_ms:
+		return
+	var pitch := AudioCues.pitch_of(monster_id)
+	_cry_until_ms = now + int(_stream(path).get_length() / pitch * 1000.0)
+	cry_played.emit(monster_id)
+	if not is_inside_tree():
+		return
+	_cry_player.stream = _stream(path)
+	_cry_player.pitch_scale = pitch
+	_cry_player.play()
 
 
 func vibrate(ms: int) -> void:
@@ -106,8 +159,26 @@ func play_music(track: StringName) -> void:
 	if track == _music_track:
 		return
 	_music_track = track
-	_music_player.stop()
-	_update_music()
+	_stop_fade()
+	if not is_inside_tree() or not _music_player.playing:
+		_music_player.stop()
+		_update_music()
+		return
+	_fade = create_tween()
+	# Back to the track still playing: no restart, its volume just comes back.
+	if track != _playing_track:
+		_fade.tween_property(_music_player, "volume_db", SILENT_DB, FADE_SECONDS)
+		_fade.tween_callback(func() -> void:
+			_music_player.stop()
+			_update_music())
+	_fade.tween_property(_music_player, "volume_db", _db(settings.music_volume, MUSIC_VOLUME_DB),
+			FADE_SECONDS)
+
+
+func _stop_fade() -> void:
+	if _fade:
+		_fade.kill()
+		_fade = null
 
 
 ## Holds the music (the intro video has its own sound) or lets it go on.
@@ -136,6 +207,10 @@ func set_sound(on: bool) -> void:
 func set_music(on: bool) -> void:
 	settings.music = on
 	settings.save_settings()
+	_stop_fade()
+	if _playing_track != _music_track:
+		_music_player.stop()
+	_apply_volumes()
 	_update_music()
 
 
@@ -150,6 +225,10 @@ func set_sound_volume(percent: int) -> void:
 func set_music_volume(percent: int) -> void:
 	settings.music_volume = clampi(percent, 0, AudioSettings.MAX_VOLUME)
 	settings.save_settings()
+	_stop_fade()
+	if _playing_track != _music_track:
+		_music_player.stop()
+		_update_music()
 	_apply_volumes()
 
 
@@ -161,6 +240,7 @@ func volumes_db() -> Dictionary:
 func _apply_volumes() -> void:
 	for voice in _voices:
 		voice.volume_db = _db(settings.sound_volume, 0.0)
+	_cry_player.volume_db = _db(settings.sound_volume, 0.0)
 	_music_player.volume_db = _db(settings.music_volume, MUSIC_VOLUME_DB)
 
 
@@ -200,7 +280,9 @@ func _update_music() -> void:
 	if stream is AudioStreamOggVorbis:
 		stream.loop = true
 	_music_player.stream = stream
+	_playing_track = _music_track
 	_music_player.play()
+	_music_player.stream_paused = _music_paused
 
 
 func _stream(path: String) -> AudioStream:

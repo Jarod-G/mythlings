@@ -20,7 +20,7 @@ Read before any story:
 - [`docs/EPICS.md`](docs/EPICS.md): epics, user stories and points per milestone.
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): one-screen map of where each class, data file and scene lives.
   Read it before opening files.
-- [`docs/DECISIONS.md`](docs/DECISIONS.md): every design decision the GDD does not state. Check it before
+- [`docs/decisions/`](docs/decisions/): every design decision the GDD does not state, one file per area. Check it before
   deciding or asking.
 - [`docs/contracts/`](docs/contracts/): interface contracts between the two agents' domains.
   An approved contract is frozen; code against it, never around it.
@@ -76,6 +76,12 @@ Player-facing text stays French in `strings.csv`.
 - **Run the touched tests before every commit**; do not commit if one is red. The full suite is CI's job.
 - **One PR per user story**, to `main`, reviewed and merged by a reviewer agent (see `docs/AGENTS.md`).
 - New core code comes with GUT tests.
+
+## Version
+
+Counted by CI (`.github/scripts/version.sh`), never written by hand: each merged PR that adds a patch note is one step.
+Kind `new` = `0.x.0` (last number back to 0); `improved` / `fixed` = `0.0.x`; no note (docs, tests, CI, refactor) = nothing.
+`x.0.0` only when Jarod says so: rewrite `.github/version_base`.
 
 ## Commands
 

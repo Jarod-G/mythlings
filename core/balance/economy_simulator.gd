@@ -6,7 +6,8 @@ extends RefCounted
 ## alternatives and do not count. Captures use their expected rate, so a run has no randomness.
 
 ## DataLoader tables needed on top of the campaign's.
-const OWN_TABLES: Array[String] = ["sim_profiles", "awakening", "relic_stats"]
+const OWN_TABLES: Array[String] = ["sim_profiles", "awakening", "relic_stats", "well_floors",
+		"titan_ranks"]
 const DAY := 86400
 ## balance.csv ids, by field.
 const SETTING_IDS := {
@@ -24,7 +25,10 @@ var level_margin := 0.0
 var bench_size := 0.0
 var power_target := 0.0
 var max_days := 0.0
+## False to play the days without the Storyteller gear.
+var with_gear := true
 
+var _gear: GearSimulation
 var _campaign: Campaign
 var _catalog: MonsterCatalog
 var _capture: CaptureRules
@@ -50,6 +54,7 @@ func _init(loader: DataLoader, tables: Dictionary) -> void:
 			balance)
 	_expeditions = Expeditions.new(loader, economy)
 	_profiles = tables.get("sim_profiles", {}).values()
+	_gear = GearSimulation.new(loader, tables)
 	_sweeps = int(economy.get(Campaign.SWEEP_LIMIT_ID, {}).get("value", 0))
 	_growth = balance.get("stat_growth_per_level", {}).get("value", 0.0)
 	for field: String in SETTING_IDS:
@@ -98,14 +103,18 @@ func run() -> Array:
 
 
 ## {id, minutes_per_day, days (0 if not reached), target_min_days, target_max_days, verdict, and
-## the team at day `target_max_days` (or the last day run): power, level, stars, relic_plus}.
+## the team at day `target_max_days` (or the last day run): power, level, stars, relic_plus, and
+## the first day of each gear rarity and of the full Mythic +10 (rare_day ... maxed_day, 0 if never
+## or without gear)}.
 func run_profile(profile: Dictionary) -> Dictionary:
 	var team := _team()
 	var state := _new_state(team)
 	var fragments := {}  # monster id -> expected fragments not yet whole
 	var row := {"id": profile["id"], "minutes_per_day": profile["minutes_per_day"], "days": 0,
 			"target_min_days": profile["target_min_days"],
-			"target_max_days": profile["target_max_days"]}
+			"target_max_days": profile["target_max_days"], "rare_day": 0, "epic_day": 0,
+			"legendary_day": 0, "mythic_day": 0, "maxed_day": 0}
+	var cleared := [0]  # campaign levels won at least once
 	var snapshot := {}
 	var collections: int = profile["collections_per_day"]
 	for day in range(1, int(max_days) + 1):
@@ -113,14 +122,20 @@ func run_profile(profile: Dictionary) -> Dictionary:
 		for i in collections:
 			_expeditions.collect(state, _catalog, start + (i + 1) * DAY / collections)
 		var now := day * DAY
-		_farm(state, team, fragments, profile["minutes_per_day"], now)
+		var before: int = cleared[0]
+		var wins := _farm(state, team, fragments, profile["minutes_per_day"], now, cleared)
+		if with_gear:
+			_gear.earn(state, day, wins, cleared[0] - before, now)
 		_spend(state, team, _leveling.level_cap((day - 1) / 7), now)
+		if with_gear:
+			_gear.note_milestones(state, day, row)
 		var power := _power(state, team)
 		if day <= profile["target_max_days"]:
 			snapshot = _snapshot(state, team, power)
 		if row["days"] == 0 and power >= power_target:
 			row["days"] = day
-		if row["days"] > 0 and day >= profile["target_max_days"]:
+		if row["days"] > 0 and day >= profile["target_max_days"] \
+				and (not with_gear or row["maxed_day"] > 0):
 			break
 	row.merge(snapshot)
 	row["verdict"] = verdict(row["days"], row["target_min_days"], row["target_max_days"])
@@ -148,12 +163,14 @@ func _new_state(team: Array) -> PlayerState:
 
 
 ## The day's wins, all on one level (`_farm_level`). Sweeps come first.
-func _farm(state: PlayerState, team: Array, fragments: Dictionary, minutes: int, now: int) -> void:
+func _farm(state: PlayerState, team: Array, fragments: Dictionary, minutes: int, now: int,
+		cleared: Array) -> int:
 	var sweeps := mini(_sweeps, floori(minutes / sweep_minutes))
 	var wins := sweeps + floori((minutes - sweeps * sweep_minutes) / fight_minutes)
 	if wins <= 0:
-		return
+		return 0
 	var level := _farm_level(state, team)
+	cleared[0] = maxi(cleared[0], _campaign.level_ids().find(level["id"]) + 1)
 	state.add_currency("gold", wins * level["gold"], now)
 	state.grant_win_souls(wins * level["souls"], _leveling, now)
 	for id: String in level["captures"]:
@@ -164,6 +181,7 @@ func _farm(state: PlayerState, team: Array, fragments: Dictionary, minutes: int,
 		var whole := floori(fragments[id])
 		if state.add_fragments(id, whole, now):
 			fragments[id] -= whole
+	return wins
 
 
 ## The hardest level whose enemies are not above the team's lowest level (minus the margin),
@@ -216,6 +234,9 @@ func _spend(state: PlayerState, team: Array, weekly_cap: int, now: int) -> void:
 	for id: String in team:
 		while state.awaken(_catalog.get_def(id), _upgrades, now).is_empty():
 			pass
+	# Gear takes the gold before the relics: the worst case for monster progression.
+	if with_gear:
+		_gear.spend(state, now)
 	while _buy_lowest_relic(state, team, now):
 		pass
 

@@ -20,6 +20,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `monster/combat_unit.gd` | `CombatUnit` | Changing state of one unit in a fight: HP, energy, gauge, shield, statuses, cell. |
 | `combat/grid.gd` | `Grid` | 2×3 grid, protection, distance, melee and Stalker targets, area shapes. Pure functions. |
 | `combat/type_chart.gd` | `TypeChart` | Element matchups and multipliers. |
+| `combat/fight_summary.gd` | `FightSummary` | Who did what, from a C1 log: per unit damage, healing, shields, damage taken, time alive. |
 | `combat/combat_orders.gd` | `CombatOrders` | Pre-combat orders: target priority, ultimate timing. |
 | `combat/skill_effects.gd` | `SkillEffects` | Loads `skill_effects.csv` (damage, heal, shield, stun, taunt, drain). |
 | `combat/skill_info.gd` | `SkillInfo` | What a skill card shows: kind, target, energy cost and effect numbers. |
@@ -28,38 +29,52 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `combat/hidden_links.gd` | `HiddenLinks` | Pairs of the same myth, active when adjacent; their start shield. |
 | `combat/combat_engine.gd` | `CombatEngine` | The deterministic fight loop: C1 input → C1 log. |
 | `combat/combat_log_validator.gd` | `CombatLogValidator` | Checks a C1 input and log. |
-| `player/player_state.gd` | `PlayerState` | Whole player progress (contract C3 v7): collection, levels (paid in Souls), currencies, Thread of Fate, captures. Read API returns copies. |
+| `player/mode_team.gd` | `ModeTeam` | The team a mode with its own saved team (Titan, daily Echo) opens with and remembers. |
+| `player/player_state.gd` | `PlayerState` | Whole player progress (contract C3 v15): collection, levels (paid in Souls), currencies, Thread of Fate, captures. Read API returns copies. |
+| `storyteller/storyteller_gear.gd` | `StorytellerGear` | Storyteller gear (E16): craft, fusion, forge, recycle, equip, looks, C1 v6 bonus and action preview, from the gear CSVs. |
 | `player/starter_team.gd` | `StarterTeam` | Grants the five starting monsters to a player who owns none. |
 | `progression/leveling.gd` | `Leveling` | Souls (`souls_*` keys) and gold curves, weekly cap, rank cap, Storyteller XP. |
 | `progression/upgrades.gd` | `Upgrades` | Awakening and relic costs; a monster's stats with level, stars and relics. |
+| `progression/unique_relics.gd` | `UniqueRelics` | The unique relics of `unique_relics.csv`: items, effects in a fight, purchase with Mist Shards (E13-8). |
+| `progression/titles.gd` | `Titles` | The player titles of `titles.csv` (E6-42): goal kinds, which are met, unlock of the new ones in `PlayerState` (C3 v10). |
 | `progression/talents.gd` | `Talents` | Talent options per role, tier unlocks and costs, their stat and unit bonuses. |
 | `progression/unlock_rules.gd` | `UnlockRules` | Rank and chapter that open each game mode. |
 | `progression/team_power.gd` | `TeamPower` | Power of a team for the leaderboards. |
 | `progression/profile_summary.gd` | `ProfileSummary` | Progress shown on the profile and its daily team snapshot. |
 | `progression/catch_up.gd` | `CatchUp` | Wind of the Ancients from the reference rank. |
+| `progression/defeat_tips.gd` | `DefeatTips` | Power gap and up to three tips after a lost campaign level. |
 | `progression/reward_summary.gd` | `RewardSummary` | What a fight gave, for the result screen. |
-| `capture/capture_rules.gd` | `CaptureRules` | Capture rates, guarantees, duplicate fragments. |
+| `capture/capture_rules.gd` | `CaptureRules` | Capture rates, guarantees, duplicate fragments, rare colours chance. |
+| `season.gd` | `Season` | The season running on a date, from `seasons.csv` (E10-70). |
 | `story/dialogues.gd` | `Dialogues` | Story lines before and after campaign levels. |
 | `team/team_insight.gd` | `TeamInsight` | Current stats, whether a monster can be upgraded, and a team's elements, lineage bonuses and links. |
 | `team/team_builder.gd` | `TeamBuilder` | The team screen's auto-fill: top five by power with a guardian and a support kept, fighters in front. |
 | `team/placement_auto.gd` | `PlacementAuto` | The Auto of the pre-fight composition: front roles ahead, back roles behind, empty cells filled with the strongest free monsters; never touches orders. |
 | `guide/storyteller_book.gd` | `StorytellerBook` | Chapters and pages of the Storyteller's Book: numbers from data, locked modes, found links. |
 | `guide/tutorials.gd` | `Tutorials` | Tutorials from `tutorials.csv`: chains of steps, their triggers and the facts they wait for. |
-| `guide/patch_notes.gd` | `PatchNotes` | Owner: any. Unread player-facing update notes of `patch_notes.csv`, grouped by date, from the last read date and the build date. |
+| `guide/patch_notes.gd` | `PatchNotes` | Owner: any. Unread player-facing update notes of `patch_notes/`, grouped by date, from the last read date and the build date. |
 | `titan/titan.gd` | `Titan` | Titan of the week, Free and Balanced: rotation, affix, attempts, scores, reward tiers and rank rewards, C4 submission. |
 | `titan/ranking.gd` | `Ranking` | The leaderboard order of contract C4. |
-| `events/event_board.gd` | `EventBoard` | The events of `events.csv`: locked, open, seconds before the daily or weekly renewal. |
+| `events/event_board.gd` | `EventBoard` | The events of `events.csv` by tab: locked, open, renewal; `states` gives what each card shows, sorted, and `period_reset_in` the reset of a tab. |
 | `shop/shop_list.gd` | `ShopList` | The shops of `shops.csv`: screen (empty while not built), currency, order. |
 | `shop/shop.gd` | `Shop` | The catch-up shop: packs of `shop.csv` bought with Scales, weekly limits (Titan week), one change of the state. |
 | `echo/echo.gd` | `Echo` | Daily Echo: boss of the game day, rank gate, attempts, 60 s score, essences, C4 submission. |
 | `daily/dailies.gd` | `Dailies` | Daily quest draw, progress from fights and claims. |
 | `campaign/campaign.gd` | `Campaign` | Campaign levels, level order, stars, rewards and captures of a win, sweeps. Builds the fight from the saved team and applies it to `PlayerState`. |
 | `well/well.gd` | `Well` | Well floors: rank gate, next floor, fixed seed per floor, Guardian rewards and captures. |
+| `side_games/race.gd` | `Race` | The daily race (E17-13): five rivals and a course, speed plus course bonus plus seeded luck at the race, chances and finishing order, fixed odds on a gold bet; state in `side_games.race`. |
+| `side_games/challenge.gd` | `Challenge` | The daily combat puzzle (E17-5): imposed team, placement only, reward and turn bonus once; state in `side_games.challenge`. |
+| `side_games/mine.gd` | `Mine` | The mine side game (E17-3): weekly grid, daily picks, tools, sealed chest; state in `side_games.mine`. |
+| `side_games/lost_echoes.gd` | `LostEchoes` | The weekly mini-tower (E17-11): fixed floors, one modifier checked on the team, rewards once; state in `side_games.lost_echoes`. |
+| `side_games/fishing.gd` | `Fishing` | The fishing side game (E17-7): daily casts, gauge and target, catch by precision; state in `side_games.fishing`. |
+| `side_games/garden.gd` | `Garden` | The garden side game (E17-9): plant, real-time growth, harvest, plots by rank; state in `side_games.garden`. |
 | `combat/enemy_team.gd` | `EnemyTeam` | Parses an enemy team written in a CSV cell. |
 | `balance/balance_report.gd` | `BalanceReport` | Win rate, impact and boss damage per monster from seeded fights; command in `tools/balance/`. |
 | `balance/economy_simulator.gd` | `EconomySimulator` | Days each play profile needs to reach the power target; command in `tools/balance/`. |
+| `balance/gear_simulation.gd` | `GearSimulation` | Gear part of a simulated day (E16-8): assumed material incomes, craft, fusion, forge, rarity milestones. |
 | `balance/balance_audit.gd` | `BalanceAudit` | 60 days of a play profile through the real rules: milestones, income and sinks, win rates, walls; command in `tools/balance/`, findings in `docs/BALANCE.md`. |
 | `balance/team_search.gd` | `TeamSearch` | Genetic search of the best team per Titan and affix; command in `tools/balance/`. |
+| `save/cloud_save.gd` | `CloudSave` | Owner: quentin. The cloud copy of the save in the `saves` table (E14-10): debounced upload, never over a copy this device does not know. |
 | `save/game_save.gd` | `GameSave` | Owner: quentin. Encrypted local save of a `PlayerState` (C3 §5): saves on every change, backup copy, recovery. |
 | `save/tutorial_progress.gd` | `TutorialProgress` | Owner: quentin. The current step of each tutorial, in `user://tutorial.cfg`: which step shows on a screen, next, skip, replay. |
 | `save/patch_notes_read.gd` | `PatchNotesRead` | Owner: quentin. Last read update date and the messages read one by one (`read`), and the letter offered, in `settings.cfg`; the build date from `build_info.json` (CI writes `date`). |
@@ -68,14 +83,17 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `offline/game_day.gd` | `GameDay` | Owner: quentin. The game day of an instant (C3 §1): Europe/Paris, reset at 04:00. |
 | `net/server_state.gd` | `ServerState` | Owner: quentin. Server time, level cap and reference rank (`server_state` function), last answer kept for offline use. |
 | `net/player_account.gd` | `PlayerAccount` | Owner: quentin. Anonymous Supabase account: sign up, session on disk, refresh, profile row. Takes its transport. |
+| `net/account.gd` | `AccountLink` | Email and password of the account (E14-11): link (code by email), sign in, reset, sign out, delete; reminder from rank 10. |
 | `net/score_service.gd` | `ScoreService` | Owner: quentin. Ranked scores to `submit_score` through a queue saved on disk (C4 §4–7). |
+| `net/public_profiles.gd` | `PublicProfiles` | Owner: quentin. Publishes the player's public profile and reads another's (C4 §9), cached 10 minutes. |
 | `net/leaderboard_cache.gd` | `LeaderboardCache` | Owner: quentin. Last leaderboard reads on disk, fresh for 5 minutes; used by `ScoreService.fetch_top` / `fetch_my_rank`. |
 | `net/rank_report.gd` | `RankReport` | Owner: quentin. Sends the Storyteller Rank to `players` for the reference rank. |
 | `net/titan_ranks.gd` | `TitanRanks` | Owner: quentin. Claims finished Titan weeks with the server rank (`my_rank`) through `Titan.claim_rank`. |
 | `net/well_catch_up.gd` | `WellCatchUp` | Owner: quentin. Sends the best Well floor once at launch if the server does not have it. |
 | `net/update_gate.gd` | `UpdateGate` | Owner: quentin. Forced update rules (E9-30): content pack or APK, SHA-256, pack usable at boot, 24 h offline grace. |
+| `net/reach_watch.gd` | `ReachWatch` | Wraps a transport and signals a successful request, to hide the "offline" banner (#667). |
 | `net/pack_store.gd` | `PackStore` | Owner: quentin. The downloaded content pack: install with hash check, what to load at boot, drop one that never reached the game. |
-| `net/update_check.gd` | `UpdateCheck` | Owner: quentin. Test builds: is a newer APK published (`build_info.json` against the release `version.json`)? |
+| `net/update_check.gd` | `UpdateCheck` | Owner: quentin. Test builds: reads `build_info.json` and fetches the release `version.json`. The version number comes from `.github/scripts/version.sh` (counted from the patch notes since `.github/version_base`). |
 | `net/apk_installer.gd` | `ApkInstaller` | Owner: quentin. The Android installer plugin of the test builds, absent elsewhere. |
 | `net/pseudo_rules.gd` | `PseudoRules` | Owner: quentin. What a player name may be (`pseudo_blocklist.csv`), as the server checks it. |
 | `net/player_profile.gd` | `PlayerProfile` | Owner: quentin. The leaderboard name and avatar, kept on the phone and sent to `players`. |
@@ -91,13 +109,22 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `lineages.csv` | Lineage synergies: lineage, count, effect, value. |
 | `balance.csv` | Every tunable number: combat, damage, levels, ranks, order thresholds… |
 | `tutorials.csv` | Tutorial steps: trigger, target control, text key, next step, `forced` (1: the forced path, pointing hand, touches outside the target blocked, no skip; 2: the same, and the step ends when its control is touched). |
-| `patch_notes.csv` | Player-facing update notes: date, kind (new, improved, fixed), `notes.*` text key. |
-| `capture.csv` | Capture rate, guarantee and duplicate fragments per rarity. |
+| `patch_notes/<date>_<id>.csv` | Player-facing update notes, one per file: date, kind (new, improved, fixed), `notes.*` text key. |
+| `side_race.csv`, `side_race_courses.csv` | Bet cap, rivals and odds; the courses and their element and role bonus (E17-13). |
+| `side_challenges.csv` | The 14 daily puzzles (E17-5): teams, levels, a winning placement, target turns and rewards. |
+| `side_mine.csv` | Grid, picks, contents and rewards of the mine (E17-3). |
+| `side_lost_echoes.csv`, `side_lost_echoes_modifiers.csv` | The 10 floors with their rewards, and the weekly modifiers (E17-11). |
+| `side_fishing.csv`, `side_fishing_catches.csv` | Casts, gauge and zones; catches of each tier (E17-7). |
+| `side_garden.csv`, `side_garden_plots.csv` | Seeds (time, cost, harvest) and the rank opening each plot (E17-9). |
+| `capture.csv` | Capture rate, guarantee, duplicate fragments and rare colours chance per rarity. |
 | `awakening.csv` | Cost, stat bonus and shard-replaceable fragments of each awakening star. |
 | `relic_stats.csv` | Stat bonus of a relic, per stat and plus level. |
 | `talents.csv`, `talent_tiers.csv` | Talent options per role and tier; unlock level and essence cost of each tier. |
+| `unique_relics.csv` | Unique relics: element, effect, value, price in Mist Shards. |
+| `titles.csv` | Player titles: goal kind and value, rarity (colour). |
+| `storyteller_gear.csv`, `gear_rarities.csv`, `gear_slots.csv`, `gear_forge.csv`, `gear_recipes.csv`, `gear_recycle.csv`, `gear_collection.csv` | Storyteller gear (E16-1): 15 models and unique stats, rarity main stat, slot main stat and scale, forge costs and milestones, recipes, recycle values, collection rewards. |
 | `economy.csv` | Currencies and economy values. |
-| `events.csv` | The cards of the Événements tab in order: screen, unlock mode, renewal. |
+| `events.csv` | One event a row: screen, unlock mode, renewal, tab (`period`), order, icon (`art`). |
 | `shop.csv` | The catch-up shop packs: kind (fragments, essences, gold, souls), amount, price in Scales, weekly limit. |
 | `shops.csv` | The cards of the Marché tab in order: screen, currency. |
 | `mode_unlocks.csv` | Storyteller Rank and campaign chapter needed by each mode. |
@@ -106,6 +133,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `dialogues.csv` | Which lines play at which moment of which level (before, after, chapter intro, Titan intro, chapter end), and who speaks. |
 | `titans.csv` | The Titans in rotation order and their level. |
 | `titan_tiers.csv`, `titan_ranks.csv` | Damage reward tiers and rank rewards of the Titan. |
+| `seasons.csv`, `season_hats.csv` | Seasons (MM-DD to MM-DD); per monster, the winter hat moved or hidden. |
 | `echo_bosses.csv` | The Daily Echo bosses in rotation order: level, essences per attempt. |
 | `hidden_links.csv` | Hidden link pairs and their shield. |
 | `quests.csv` | Daily quest pool and rewards. |
@@ -125,51 +153,83 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/intro/intro_player` | The intro video over everything (letterboxed, "Passer" after 1 s); `intro_seen` keeps the "seen" flag in `settings.cfg`. `main` plays it on a new player's first launch and from the Book "Prologue". |
 | `scenes/main` | Root screen: opens the save, offers expedition gains, navigation bar tabs, then home → campaign map → placement → fight → result, Android back / Esc. |
 | `scenes/expeditions/expedition_popup` | "Welcome back" panel: the expedition gains and the collect button. |
-| `scenes/grimoire/grimoire_screen` | Grimoire tab: every monster in a grid (silhouettes if not owned, the "!" of upgradable monsters from `TeamInsight`); `monster_sheet` is one monster: header (arrows, recap) and the tabs stats (with the upgrades), skills, story. |
-| `scenes/team/team_screen` | Team tab: the 2x3 grid (tap = bench, hold then tap = move or swap, or a drag), team power and synergies, then sortable monster cards with an upgrade "!"; a card opens `team_panel` (stats, equip, sheet). `drag_preview` follows the finger. `team_picks` builds the array for `PlayerState.set_team`. |
+| `scenes/grimoire/grimoire_screen` | Grimoire tab (#702): library banner, tabs with counts, discovery bar, element icon filter, sort button, every monster in a grid of 3 (silhouettes if not owned, the "!" of upgradable monsters from `TeamInsight`); `monster_sheet` is one monster: header (arrows, recap) and the tabs stats (with the upgrades), skills, story. |
+| `scenes/storyteller/storyteller_screen` | Conteur tab (E16-9, polish): `StorytellerIslet` stage with the 5 `GearTile`s, team bonus as stat chips, item sheet with comparison, looks, "Équipe", "Atelier". |
+| `ui/components/storyteller_islet` | `StorytellerIslet`: the Conteur at x4 on his islet of books (`assets/sprites/ui/islets/islet_storyteller.png`, `tools/icons/build_islets.gd`), floating, Mist wisps and pages, rarity aura from `StorytellerGear.aura_rarity()`. |
+| `ui/components/item_icon` | `ItemIcon`: a gear item's icon (art, cropped layer or slot glyph) in a rarity frame with the "+N" badge, left of the item name (Atelier, Conteur sheet). |
+| `ui/components/gear_tile` | `GearTile`: a gear slot as an item tile (rarity frame, "+N" forge badge, placeholder glyph, slot name). |
+| `scenes/placement/placement_screen` (save mode) | The main team is edited here too (E16-11): Home "Équipe" and the Conteur button call `Main.show_team_editor(origin)`; "Enregistrer" saves with `PlayerState.set_team`, "Retour" saves nothing. The Team tab and `scenes/team/` are gone. |
+| `scenes/storyteller/atelier_screen` | Atelier (E16-10, #701), over the Conteur tab: forge banner, craft, fusion, forge, recycle (one bottom button acts on the picked row), slot filter, collection from the header; previews through `StorytellerGear.preview`. |
 | `scenes/monster/progression_show` | `ProgressionShow`: overlay of the forge (anvil, three hammer hits, result card) and star / max awakening shows; created by `ProgressionPanel.progression_show()`, tap to skip, instant under reduce motion. |
 | `scenes/monster/monster_screen` | Progression of an owned monster (level, awakening), embedded in the sheet's stats tab; `relic_panel` and `talent_panel` open over it. All three extend `progression_panel`; every action is a `PlayerState` call. |
 | `scenes/campaign/campaign_screen` | Campaign map, opened by "Play": regions, `level_path` of `level_cell` nodes (stars, locks) over the region ground, `level_panel` (captures, sweep, auto, fight), `auto_farm` (the auto mode: runs, summed gains, stop reasons; `main.gd` loops). Fights go through `Campaign`. |
+| `scenes/campaign/veille_screen` | Battery saver over the auto mode (#639): black screen, 5 fps, screen kept on; the fight runs hidden. |
 | `scenes/well/well_screen` | Well screen, opened from Événements: the 50 floors on one vertical path (`well_step`), Guardian rewards; the current floor goes to placement and `Well.fight`. |
 | `scenes/dailies/dailies_screen` | Today's quests (claim, claim all), opened from the Home side menu; `open_day` draws them through `Dailies`. |
-| `scenes/update/update_popup` | "New version" panel of the test builds: downloads in the game (`apk_download`, progress), permission step, system installer; browser fallback. |
+| `scenes/update/update_popup` | Forced update screen of the test builds (E9-30): checking, no connection, download that starts alone (`apk_download`), content pack then restart, or the system installer; browser fallback. |
 | `scenes/update/pack_boot` | Autoload `PackBoot`: test builds load the stored content pack before the main scene and reload translations. |
 | `scenes/tutorial/tutorial_guide` | The Storyteller's guidance over the screens: dim, highlight, one line, next and skip; a forced step adds a pointing hand and blocks every touch outside its control; `main` tells it the screen, facts and targets; replays from the Book. |
 | `scenes/net/http_transport` | `HTTPRequest` calls for `core/net/`. |
+| `scenes/net/cloud_popup` | "A newer cloud save exists": load it or keep the phone's; opened by `main` over Home. |
+| `scenes/net/account_popup` | The account screens (E14-11), from Réglages, the Profile and the rank 10 reminder. |
 | `scenes/home/letter_popup` | "Nouveautés": a mailbox on a letter with a wax seal (one message per update, each opens its devlog by kind); opened by the letter button of Home, by itself once after an update. |
 | `scenes/home/home_screen` | Home: top bar (name, rank, XP, currencies), quests button (left) and settings button (right), "Play" naming the next level; settings sheet (sections Son / Affichage / Compte: audio switches and volume sliders, `fight_speed_row` (default fight speed), `player_id_row` (short id + copy), Nouveautés, prologue, credits, version); `home_backdrop` (idle battle of the team, seeded, display only) on the path drawn by `home_scenery` behind it and `afk_chest` (gains waiting). |
+| `scenes/home/home_petting` | `HomePetting`: taps on the Home team and Conteur (#711): hop, hearts, sparkles; no reward. |
+| `scenes/home/home_conteur` | The Storyteller behind the Home team (E16-15): default sprite, cast loop on each monster in the best gear rarity colour. |
+| `scenes/home/winter_*` | Christmas theme of Home (E10-70): `WinterDecor` puts and removes `WinterGround` (snow caps, fir, snowman), `WinterSnow`, `WinterTrim` and the `WinterHat` of each team monster. |
 | `scenes/story/story_seen` | Which story scenes were read (once each, device setting); `main` skips a scene already read and the campaign map shows a scroll on a level with one still to read. |
 | `scenes/story/dialogue_panel` | Story lines over the screen, one at a time, skippable; `main` plays them around campaign levels. |
 | `scenes/book/book_screen` | The Storyteller's Book over any screen: chapter list and pages, "Histoire" (the story scenes read, `Dialogues.read_scenes`, read again in the `DialoguePanel`); opened from Home, the settings and the "?" `main` puts on its screens. |
 | `scenes/leaderboard/leaderboard_screen` | Top 100 and "my rank" per mode, from the Echo, Titan and Well screens; reads through `ScoreService`. |
-| `scenes/profile` | `profile_screen`: the Storyteller profile sheet (avatar card, stat tiles, team; gear to Réglages), from the name or the avatar on Home; `name_popup`: the player name, from the profile and offered once after the first campaign win. |
-| `scenes/events/events_screen` | The Événements tab: one big card per event of `events.csv` (Well, Echo, Titan open their screen, with boss art, attempts, badge and countdown); locked or future ones are "Bientôt" cards. |
+| `scenes/leaderboard/player_popup` | The public profile a leaderboard row opens (`PlayerPopup`, a `game_popup`); shows the player's Conteur on a half-size `StorytellerIslet`, a tap lists the worn items. |
+| `scenes/profile` | `profile_screen`: the Storyteller profile sheet (identity card with the title chip and its title sheet, stat tiles, team; gear to Réglages), from the name or the avatar on Home; `name_popup`: the player name, from the profile and offered once after the first campaign win. |
+| `scenes/events/events_screen` | The Événements tab (E17-1): tabs Jour / Semaine / Mois with their counts and reset line, one `EventCard` per event of `events.csv`, sorted by `EventBoard`. A new event is a row and its screen. |
+| `scenes/mine/mine_screen` | The mine (E17-4), opened from its Semaine card: picks and chips on top, 7x12 grid of `MineCell`s, tools armed then tapped on a cell, debris, loot floating up, page banner, chest reveal. Rules and rewards are `Mine`'s. |
+| `scenes/mine/mine_cell` | `MineCell`: one cell, rock (hard darker) or hollow with its loot, amber edge when it can be dug. |
+| `scenes/garden/garden_screen` | The Jardin de Brume (E17-10), opened from its Jour card: 5 `GardenPlot`s, a seed sheet (cost, time, yield), tap a ripe plot to harvest (float-up reward, chips tick). Rules are `Garden`'s. |
+| `scenes/garden/garden_plot` | `GardenPlot`: one plot, locked with its rank, empty, sprout, leafy plant or the ripe reward with a "!". |
+| `scenes/fishing/fishing_screen` | Pêche dans la Brume (E17-8), opened from its Jour card: pond, the Conteur, hold-and-release button, catch reveal rising from the Mist; the core `Fishing` decides the tier. `fishing_gauge` draws the zones and the marker. |
+| `scenes/challenge/challenge_screen` | `ChallengeScreen`: the daily puzzle (E17-6): hint, enemies and skills, imposed team, "Placer"; `main.gd` runs the locked placement and the fight. |
+| `scenes/lost_echoes/lost_echoes_screen` | `LostEchoesScreen`: the weekly tower (E17-12): modifier, summit chest, 10 floors, placement button; `main.gd` greys the forbidden monsters and runs the fight. |
+| `scenes/race/race_screen`, `race_track` | `RaceScreen`, `RaceTrack`: the daily race (E17-14): pick, rivals, chances of a placing, bet, skippable side-view race. |
 | `scenes/boss/boss_screen` | Echo and Titan screens (one at a time), opened from the Événements tab: `boss_card` shows the boss large on its stage with chips (weakness, affix, attempts, record) or its lock; starts an attempt through `Echo` or `Titan`. |
 | `scenes/market/market_screen` | The Marché tab: the shop currencies, then one card per shop of `shops.csv` ("Bientôt" until its screen exists; the shop stories fill `screen`). |
 | `scenes/market/catch_up_screen` | The catch-up shop ("Comptoir des Écailles") opened from the Marché: a grid of pack tiles; a tap opens the target sheet, the confirmation and the reward pop (`shop_popup`), the buy is `Shop.buy`. |
+| `scenes/market/shop_stall`, `purchase_sheet` | (#764) The stall banner of a shop with its moving merchant and bubble; the one sheet of a purchase (target, packs, change, "Acheter"). Relic icons in `assets/sprites/relics/`. |
+| `scenes/market/unique_shop_screen` | The unique relics shop (E13-8), from the Marché card. |
 | `scenes/market/shop_popup` | `ShopPopup` (a `game_popup`): body with currency icons, content and buttons; a tap outside closes it. |
 | `scenes/flow/prototype_encounter` | Fixed roster, enemy team and seed of the M1 flow, until encounters come from `data/` (E5-1). |
 | `scenes/placement/placement_screen` | Puts 5 monsters on the 2×3 grid (drag and drop, a tap opens the monster panel, "+" cells open a sheet of owned monsters, Auto, no bench) and hands over the C1 `teams.player`. a `FightBackdrop` stage, level chips on the cells, power and synergy chips at the top, a ghost on the hovered cell while dragging. `placement_board` holds the state, `order_panel` / `order_button` set the pre-combat orders. |
-| `scenes/combat/combat_replay` | Replays a C1 log (x1, x2, x4, skip) with a fight clock. `fight_backdrop.gd` draws the top-down ground of the place and `fight_props.gd` its objects, `boss_bar.gd` the Echo / Titan boss bar, `replay_timeline.gd` orders events in time, `combat_unit_view.gd` shows one unit (plate, bars, status icons), `unit_motion.gd` moves its monster, `combat_popups.gd` floats names and numbers, `fight_effects.gd` draws trails, impacts, ultimate charges and the shake, `flash_budget.gd` limits flashes, `scenes/fight/pause_popup.gd` is the pause menu, `unit_looks.gd` says which pulse with a synergy and which are Hollows. |
+| `scenes/combat/fight_shields` | `FightShields` (#760): the pixel art shield of each unit (rise, outline hold, block, break, fade), strips of `assets/sprites/fx/`. |
+| `scenes/combat/combat_replay` | Replays a C1 log (x1, x2, skip) with a fight clock. `fight_backdrop.gd` draws the top-down ground of the place and `fight_props.gd` its objects, `boss_bar.gd` the Echo / Titan boss bar, `boss_show.gd` the boss aura, entrance and phase ring, `replay_timeline.gd` orders events in time, `combat_unit_view.gd` shows one unit (plate, bars, status icons), `unit_motion.gd` moves its monster, `combat_popups.gd` floats ultimate names and merged, stacked numbers, `fight_effects.gd` draws trails, impacts, ultimate charges and the shake, `flash_budget.gd` limits flashes, `scenes/fight/pause_popup.gd` is the pause menu, `unit_looks.gd` says which pulse with a synergy and which are Hollows. |
+| `scenes/combat/ultimate_moment` | `UltimateMoment` (#750): aura, element pixel art strips (`assets/sprites/fx/`), name ribbon; full cast dims, draws a close-up and slows the replay. |
 | `scenes/combat/replay_demo` | Demo scene feeding a sample log to the replay. |
 | `scenes/fight/fight_screen` | One fight end to end: `CombatEngine` on a C1 input → replay → result; replays the same input. `fight_demo` runs it with real data. |
-| `scenes/result/capture_reveal` | A new capture as a moment over the result: black shape wobbling and growing, burst, close-up, squeak, "Suivant"; one reveal per new monster, shown before the gains. The squeak is `assets/audio/sfx/capture.wav` (`tools/audio/build_capture_sound.gd`). |
+| `scenes/result/capture_reveal` | A new capture as a moment over the result: black shape wobbling and growing, burst, close-up, cry, "Suivant"; one reveal per new monster, shown before the gains. |
+| `scenes/result/summary_panel` | `SummaryPanel`: the "Bilan" over the result (#746): three tabs, rows per monster, crown on the best. |
+| `scenes/audio/audio_director`, `audio_cues` | Effects, music (fight track per region, boss track, short fade) and one cry per lineage (`assets/audio/sfx/cries/`), one at a time, pitched per monster. Sources and licences in `assets/audio/CREDITS.md`. |
 | `scenes/result/result_screen` | Victory, defeat or time up from the C1 `end` event on a ribbon (`result_banner`), the gains (`reward_list`, `star_row`) or a defeat hint; one main button (next level or floor, else Continue) over replay, team and map or home. |
 | `scenes/style_guide/` | Preview of the visual style. |
 | `ui/themes/` | Palette (`ui_palette.gd`) and the Godot theme built from it; `touch_theme` drops the hover look on touch screens. |
-| `ui/components/` | `long_press_button` and `hold_fill_box` (the fill of a held button), `safe_area` (insets Main from the notch and gesture bar, max width on tablets), `swipe_tabs` (reads a horizontal swipe; `main.gd` goes along the bar), `element_backdrop` (element-colored backdrop and motif for Grimoire cells and the sheet), `scroll_fade` (scrollbars show only while scrolling; attached by `motion_director`), `screen_template` (shared menu layout: margins, header with back and title, primary button last), `header_banner`, `label_value_row`, `wind_label`, `ui_icons`, `currency_chip`, `badge` (also `Badge.attach_alert`: the hidden "!" in the top-right corner of a button, tab or card), `section_header` (UI kit, `docs/UI.md`), `glossary` terms, `info_button`, `side_scroll` (sideways drag with edge fades), `info_tooltip`, `glossary_row` (definitions on a tap), `nav_bar` (six bottom icon tabs, locks and "!" badges), `toast` (a short saved / error / reward message over the bottom, replaced by the next one), `monster_card` (the one monster card: backdrop, sprite, rarity frame, element corner, level and stars, "!", max outline; Grimoire and Team), `empty_state` (icon, one line and an action for a list with nothing: Grimoire filters, Team), `filter_chips` (the one filter or sort line, a `side_scroll` of chips: Grimoire and Team), `game_popup` (the one dialog: dim, card at the top, centre or bottom, title, content, two buttons at most; base of the name, expedition, update and shop dialogs), `monster_portrait` (still portrait or silhouette), `long_press_button`, `number_format` (12.4k), `element_chart` and `element_triangle` (the two element triangles from `TypeChart`, tap an icon to light its arrows; Book elements chapter and monster recap), `avatars` (one avatar portrait per monster, the 4 starters first), `boss_stage` (a boss large on its platform), `skill_card` (a skill with its kind icon, line and number chips), `motion` (squash, pop, hop, breath, sparkles and the reduce motion setting), `motion_director` (gives them to every screen), `monster_placeholder` (shape + icon + colour, HP/energy bars), `monster_effects` (combat shader: flash, dissolve, pulse, Hollow), `element_badge`, `icon_tap` (a tap on an icon opens its glossary entry, a drag does not; used by `currency_chip`, `cost_label` icons and reward tiles), `monster_display` (display-only scale per monster, default 1), `monster_sprites` (sprite strips → SpriteFrames centred on their visible pixels, feet on the bottom row; placeholder fallback). |
+| `ui/components/event_card` | One event of the Événements tab: art, name, state line, progress bar, "À faire" tag, done check, lock. |
+| `ui/components/screen_banner.gd` | `ScreenBanner`: the 360x240 picture behind a header (Marché, Événements), fading, soft glows, loaded when shown. Art in `assets/sprites/ambiance/`. |
+| `ui/components/` | `long_press_button` and `hold_fill_box` (the fill of a held button), `safe_area` (insets Main from the notch and gesture bar, max width on tablets), `swipe_tabs` (reads a horizontal swipe; `main.gd` goes along the bar), `element_backdrop` (element-colored backdrop and motif for Grimoire cells), `element_islet` (the sheet's stage: islet of the element, shadow, float, tap = jump), `scroll_fade` (scrollbars show only while scrolling; attached by `motion_director`), `screen_template` (shared menu layout: margins, header with back and title, primary button last), `header_banner`, `label_value_row`, `wind_label`, `ui_icons`, `currency_chip`, `badge` (also `Badge.attach_alert`: the hidden "!" in the top-right corner of a button, tab or card), `section_header` (UI kit, `docs/UI.md`), `glossary` terms, `info_button`, `side_scroll` (sideways drag with edge fades), `info_tooltip`, `glossary_row` (definitions on a tap), `nav_bar` (six bottom icon tabs, locks and "!" badges), `toast` (a short saved / error / reward message over the bottom, replaced by the next one), `monster_card` (the one monster card: backdrop, sprite, rarity frame, element corner, level and stars, "!", max outline; Grimoire and Team), `empty_state` (icon, one line and an action for a list with nothing: Grimoire filters, Team), `filter_chips` (the one filter or sort line, a `side_scroll` of chips: Grimoire and Team), `game_popup` (the one dialog: dim, card at the top, centre or bottom, title, content, two buttons at most; base of the name, expedition, update and shop dialogs), `title_tag` (a title: name, rarity colour, goal text), `monster_portrait` (still portrait or silhouette), `long_press_button`, `number_format` (12.4k), `element_chart` and `element_triangle` (the two element triangles from `TypeChart`, tap an icon to light its arrows; Book elements chapter and monster recap), `avatars` (one avatar portrait per monster, the 4 starters first), `boss_stage` (a boss large on its platform), `skill_card` (a skill with its kind icon, line and number chips), `motion` (squash, pop, hop, breath, sparkles and the reduce motion setting), `motion_director` (gives them to every screen), `monster_placeholder` (shape + icon + colour, HP/energy bars), `monster_effects` (combat shader: flash, dissolve, pulse, Hollow), `element_badge`, `icon_tap` (a tap on an icon opens its glossary entry, a drag does not; used by `currency_chip`, `cost_label` icons and reward tiles), `monster_display` (display-only scale per monster, default 1), `monster_sprites` (sprite strips → SpriteFrames centred on their visible pixels, feet on the bottom row; placeholder fallback). |
 | `ui/components/` | `long_press_button` and `hold_fill_box` (the fill of a held button), `safe_area` (insets Main from the notch and gesture bar, max width on tablets), `swipe_tabs` (reads a horizontal swipe; `main.gd` goes along the bar), `element_backdrop` (element-colored backdrop and motif for Grimoire cells and the sheet), `scroll_fade` (scrollbars show only while scrolling; attached by `motion_director`), `screen_template` (shared menu layout: margins, header with back and title, primary button last), `header_banner`, `label_value_row`, `wind_label`, `ui_icons`, `currency_chip`, `badge`, `section_header` (UI kit, `docs/UI.md`), `glossary` terms, `info_button`, `side_scroll` (sideways drag with edge fades), `info_tooltip`, `glossary_row` (definitions on a tap), `nav_bar` (six bottom icon tabs, locks and "!" badges), `monster_portrait` (still portrait or silhouette), `long_press_button`, `number_format` (12.4k), `element_chart` and `element_triangle` (the two element triangles from `TypeChart`, tap an icon to light its arrows; Book elements chapter and monster recap), `avatars` (one avatar portrait per monster, the 4 starters first), `boss_stage` (a boss large on its platform), `skill_card` (a skill with its kind icon, line and number chips), `motion` (squash, pop, hop, breath, sparkles and the reduce motion setting), `motion_director` (gives them to every screen), `monster_placeholder` (shape + icon + colour, HP/energy bars), `monster_effects` (combat shader: flash, dissolve, pulse, Hollow), `element_badge`, `cost_label` (rich text with `{gold}`/`{element:flame}` tokens turned into inline currency icons), `monster_sprites` (sprite strips → SpriteFrames centred on their visible pixels, feet on the bottom row; placeholder fallback). |
+| `ui/components/conteur_sprite` | `ConteurSprite`: the Storyteller as layers (base look, one per gear slot when its art exists), rarity palette and forge glow shader, mythic sparkles, equip bounce. Art: `docs/ART_CONTEUR.md`, `assets/sprites/storyteller/base_<look>_south.png`, `<slot>_<model>.png`. |
 
 ## Tools (`tools/`, owner: quentin)
 
 | Path | Role |
 | --- | --- |
 | `tools/sprites/palette_quantizer.gd` | `PaletteQuantizer`: sprite strips to Endesga 32; `run_quantize.gd` is its command (`README.md`). |
+| `tools/art/build_item_icons.gd` | Builds the approved gear art from `tools/art/item_icons_32.json`: `assets/sprites/storyteller/icons/<model>.png` (32x32) (no worn layers: items are not drawn on the Conteur). Re-runnable. |
 | `tools/icons/build_icons.gd` | Draws the interface icons into `assets/sprites/ui/icons/`. |
+| `tools/icons/build_islets.gd` | Draws the six element islets into `assets/sprites/ui/islets/`. |
 | `tools/icons/build_app_icon.gd` | Draws the app icon into `assets/icon/` (Android adaptive, themed and legacy layers, 512 store icon, also the project icon). |
 | `tools/icons/build_studio_logo.gd` | Draws the "Mistling Studio" logo (lantern wisp) into `assets/branding/`, transparent: `icon.png` (512), `splash.png` (256, the boot splash), `logo_on_dark.png`, `logo_on_light.png`. |
 | `tools/balance/check_pacing.gd` | CI check of the pacing targets: runs `EconomySimulator`, writes `build/balance/pacing.csv`, exits 1 unless every profile is `on_target`; run by `.github/workflows/balance.yml` on PRs touching `data/`, `core/` or the tool. |
 | `tools/balance/run_levels.gd` | Difficulty tuning command: the enemy level of each campaign level for a target first-try win chance (`BalanceAudit.tune_levels`). |
+| `tools/balance/run_well.gd` | Well difficulty command: the enemy level of floors 20 and 50 for the target clear days of the 45 min profile; `--write` updates `well_floors.csv`. |
 | `tools/sim/mass_simulator.gd` | `MassSimulator`: matchups and seeds → core fights → CSV rows with the damage of each monster. |
 | `tools/sim/run_sim.gd` | Its headless command; usage in `tools/sim/README.md`, sample in `example_spec.json`. |
 | `tools/captures/readability_pass.gd` | Device readability pass: captures of the main screens at the window size it runs at, and the touch, off-screen and font-size findings. |
@@ -180,7 +240,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 
 ## Server (`server/`, owner: quentin)
 
-Supabase config, SQL migrations (`players`, `scores`, `config`, `leaderboard` view, `my_rank`, `server_state`, player names, `weekly_maintenance`, run by `.github/workflows/weekly.yml`) with their checks (`tests_*.sql`), and the `submit_score` Edge Function (`supabase/functions/submit_score/`: `rules.ts` payload and plausibility, `handler.ts` request, node tests); usage in `server/README.md`. `server/perf/` and `docs/PERF_DB.md`: the database audit (seed, plans before and after, candidate rewrites); migration `20261204000000_perf.sql` (`score_rank`, cheaper `leaderboard` view and `my_rank`, purge of answered submissions) with `tests_perf.sql`.
+Supabase config, SQL migrations (`players`, `scores`, `config`, `saves`, `leaderboard` view, `my_rank`, `server_state`, player names, `weekly_maintenance`, run by `.github/workflows/weekly.yml`) with their checks (`tests_*.sql`), and the `submit_score` Edge Function (`supabase/functions/submit_score/`: `rules.ts` payload and plausibility, `handler.ts` request, node tests); usage in `server/README.md`. `server/perf/` and `docs/PERF_DB.md`: the database audit (seed, plans before and after, candidate rewrites); migration `20261204000000_perf.sql` (`score_rank`, cheaper `leaderboard` view and `my_rank`, purge of answered submissions) with `tests_perf.sql`.
 
 ## Contracts (`docs/contracts/`)
 

@@ -31,6 +31,7 @@ The reference backlog. The `/plan-backlog` command turns it into GitHub issues. 
 | E13 | Balancing pass: audit, pacing targets, tuning | Jarod + any |
 | E14 | Backend: DB and network performance | Quentin + any |
 | E15 | New regions: content, art and story | Jarod + any |
+| E16 | Storyteller: crafted gear, Conteur tab, Atelier | Jarod + any |
 
 ## Contracts (first in each milestone)
 
@@ -229,6 +230,21 @@ The reference backlog. The `/plan-backlog` command turns it into GitHub issues. 
 | E15-4 | Region 4: Granite Forges, content and 6 new monsters | jarod | 5 | — |
 | E15-5 | Region 4: Granite Forges, sprites and scenery | any | 3 | E15-4 |
 | E15-6 | Region 4: Granite Forges, chapter 4 story | jarod | 2 | E15-4 |
+| E16-1 | Storyteller gear: design, GDD and data files | jarod | 2 | — |
+| E16-2 | Gear inventory and materials in the player state (C3 bump) | jarod | 3 | E16-1 |
+| E16-3 | Gear bonus on the team: main and unique stats, team power, mode switch | jarod | 5 | E16-1, E16-6 |
+| E16-4 | Crafting core: craft, fuse, forge, recycle, collection rewards | jarod | 5 | E16-2 |
+| E16-5 | Étoffe and Fil de Brume rewards in the modes | jarod | 3 | E16-2 |
+| E16-6 | Combat engine: the new gear effects (crit, armour pierce, boss damage, skill power…) | jarod | 5 | E16-1 |
+| E16-7 | Arena defense team with the owner's gear bonus | any | 3 | E16-3, #558 |
+| E16-8 | Gear balance pass: pacing targets and the +20 % check | jarod | 3 | E16-3, E16-4, E16-5 |
+| E16-9 | Conteur tab replaces the Team tab | any | 3 | E16-2 |
+| E16-10 | Atelier screen: craft, fuse, forge, recycle, inventory, collection | any | 5 | E16-4, E16-9 |
+| E16-11 | Main team edited in the pre-fight placement | any | 5 | E16-9 |
+| E16-12 | Conteur layered sprite prototype: base look and one layer per slot | any | 5 | E16-1 |
+| E16-13 | Conteur final art: 15 item visuals, rarity palette, looks | any | 5 | E16-12 |
+| E16-14 | Gear tutorial and patch notes | any | 2 | E16-10 |
+| E16-15 | Home: the Conteur casts a boost on each monster | any | 3 | E16-3, E16-12 |
 | E4-10 | Souls currency and C3 v7: monster XP removed | jarod | 2 | — |
 | E4-11 | Level-up with Souls + gold; rewards give Souls and Storyteller XP | jarod | 5 | E4-10 |
 | E10-51 | Currency icons instead of currency words in costs and rewards | any | 3 | — |

@@ -40,10 +40,9 @@ func test_the_chosen_speed_starts_the_next_fight_and_the_next_launch() -> void:
 	_start(first)
 	assert_eq(first.get_replay().speed, 1)
 	first.get_replay().cycle_speed()
-	first.get_replay().cycle_speed()
 	var second := _screen()
 	_start(second)
-	assert_eq(second.get_replay().speed, 4)
+	assert_eq(second.get_replay().speed, 2)
 
 
 func test_restart_and_pause_keep_the_speed() -> void:

@@ -35,3 +35,10 @@ func test_other_settings_are_kept() -> void:
 	FightSpeed.new(FILE).save_speed(2)
 	other.load(FILE)
 	assert_false(other.get_value("audio", "music"))
+
+
+func test_x3_loads_and_a_stored_x4_becomes_x3() -> void:
+	FightSpeed.new(FILE).save_speed(3)
+	assert_eq(FightSpeed.new(FILE).load_speed(CombatReplay.SPEEDS), 3)
+	FightSpeed.new(FILE).save_speed(4)
+	assert_eq(FightSpeed.new(FILE).load_speed(CombatReplay.SPEEDS), 3)

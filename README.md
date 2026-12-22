@@ -61,8 +61,9 @@ No key is stored in the repo: builds are signed with the keystore of the repo se
 
 Every push to `main` publishes the APK to the
 [`test-latest` pre-release](https://github.com/Jarod-G/mythlings/releases/tag/test-latest) with a
-`version.json`. An installed test build compares it with its own version code on launch and offers
-the download. Release exports never check.
+`version.json` and a content pack (`mythlings.pck`). An installed test build must be the latest to
+be played (offline: 24 h after its last check): on launch and resume it downloads the pack and
+restarts, or the APK when the engine changed. Release exports never check.
 
 **One-time setup (repo admin).** Create the keystore, store it as a secret, keep a private copy
 (losing it means testers must uninstall once):

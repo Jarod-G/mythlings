@@ -24,6 +24,9 @@ extends RefCounted
 ## the lineage; their start shields and energy come before the start passives.
 ##
 ## A level scales HP, ATK and DEF (`stat_growth_per_level`), never SPD.
+##
+## The Storyteller gear (C1 version 6) raises the stats of its side at spawn and gives team-wide
+## effects. Their rolls use the fight's `Rng`, only when the value is above 0.
 
 const BALANCE_IDS := {
 	"tick": "combat_tick",
@@ -40,9 +43,11 @@ const BALANCE_IDS := {
 ## The DataLoader tables of a full engine.
 const TABLES: Array[String] = ["monsters", "skills", "skill_effects", "enemies", "lineages",
 		"balance", "awakening", "relic_stats", "talents", "talent_tiers", "hidden_links", "titans",
-		"boss_phases", "affixes"]
+		"boss_phases", "affixes", "unique_relics"]
 const OFFENSIVE_SIDE := "enemy"
 const TIME_DECIMALS := 0.0001
+## Roles whose basic attack is a melee hit (GDD Â§8), the ones a counter-attack answers.
+const MELEE_ROLES: Array[String] = ["guardian", "blade", "stalker"]
 
 
 ## What one action did, resolved after its effect events: energy changes, then deaths (C1 §3.2).
@@ -78,6 +83,7 @@ var _boss_rules: BossRules
 var _player_mods := {}  # affix effect on the player team -> value
 var _upgrades: Upgrades  # null without the upgrade tables
 var _talents: Talents  # null without the talent tables
+var _uniques: UniqueRelics  # null without the unique relic table
 
 # State of the fight being simulated.
 var _units: Array[CombatUnit] = []
@@ -87,6 +93,10 @@ var _t := 0.0
 var _mode := ""
 var _score := 0
 var _pack_targets := {}  # side -> the enemy its shared-target members attack
+var _rng: Rng
+var _gear := {}  # side -> {"main": {stat: per mille}, "effects": {id: value}, "element": ""}
+var _crit_multiplier := 1.0
+var _gear_regen_seconds := 0.0
 
 
 ## `tables` holds the DataLoader tables "monsters", "skills", "skill_effects", "enemies", "lineages"
@@ -103,10 +113,14 @@ func _init(loader: DataLoader, tables: Dictionary) -> void:
 	_lineages = Lineages.new(loader, tables.get("lineages", {}))
 	_links = HiddenLinks.new(loader, tables.get("hidden_links", {}), _catalog, balance)
 	_boss_rules = BossRules.new(loader, tables)
+	_crit_multiplier = balance.get("crit_damage_multiplier", {}).get("value", 1.0)
+	_gear_regen_seconds = balance.get("gear_regen_seconds", {}).get("value", 0.0)
 	if tables.has("awakening") and tables.has("relic_stats"):
 		_upgrades = Upgrades.new(loader, tables["awakening"], tables["relic_stats"], balance)
 	if tables.has("talents") and tables.has("talent_tiers"):
 		_talents = Talents.new(loader, tables["talents"], tables["talent_tiers"], balance)
+	if tables.has("unique_relics"):
+		_uniques = UniqueRelics.new(loader, tables["unique_relics"])
 	for key: String in BALANCE_IDS:
 		var id: String = BALANCE_IDS[key]
 		if not balance.has(id):
@@ -135,6 +149,7 @@ func simulate(input: Dictionary) -> Dictionary:
 		errors.append("balance: combat_tick, combat_time_limit and action_gauge_size must be > 0")
 	if not errors.is_empty():
 		return {}
+	_setup_gear(input)
 	_units = _build_units(input)
 	if not errors.is_empty():
 		return {}
@@ -146,7 +161,9 @@ func simulate(input: Dictionary) -> Dictionary:
 	_pack_targets = {}
 	if not _setup_boss_rules(input):
 		return {}
-	_rank_ties(Rng.new(int(input["seed"])))
+	_rng = Rng.new(int(input["seed"]))
+	_rank_ties(_rng)
+	_pick_main_elements()
 	_assign_synergies()
 	for unit in _units:
 		_spawn(unit)
@@ -162,10 +179,13 @@ func _run() -> void:
 		return
 	var threshold := roundi(gauge_size / tick)
 	var steps := roundi(time_limit / tick)
+	for unit in _units:
+		unit.gauge = threshold * _gear_value(unit, "first_turn_speed") / 1000
 	for step in range(1, steps):
 		_advance_to(step, snappedf(step * tick, TIME_DECIMALS))
 		_recharge_shields(step, steps)
 		_regenerate(step)
+		_regenerate_gear(step)
 		if _cast_ready_ultimates():
 			return
 		var ready: Array[CombatUnit] = []
@@ -217,13 +237,14 @@ func _assign_synergies() -> void:
 		unit.ultimate_cost = roundi(unit.max_energy * (1.0 - discount))
 
 
-## A unit bonus from its lineage synergy and its talents together.
+## A unit bonus from its lineage synergy, its talents and its unique relic together.
 func _bonus(unit: CombatUnit, effect: String) -> float:
-	return unit.synergy.get(effect, 0.0) + unit.talent_effects.get(effect, 0.0)
+	return unit.synergy.get(effect, 0.0) + unit.talent_effects.get(effect, 0.0) \
+			+ unit.relic_effects.get(effect, 0.0)
 
 
 ## Start shields and energy, in uid order: all the lineage ones (cause `lineage`), then all the
-## talent ones (cause `passive`).
+## talent ones (cause `passive`), then all the unique relic ones (cause `relic`).
 func _start_bonuses() -> void:
 	for unit in _units:
 		_start_shield(unit, _lineage_shield(unit), "lineage")
@@ -232,6 +253,13 @@ func _start_bonuses() -> void:
 		var share: float = unit.talent_effects.get(Lineages.START_SHIELD, 0.0)
 		_start_shield(unit, roundi(unit.max_hp * share), "passive")
 		_gain_energy(null, unit, int(unit.talent_effects.get(Lineages.START_ENERGY, 0)), "passive")
+	for unit in _units:
+		var share: float = unit.relic_effects.get(Lineages.START_SHIELD, 0.0)
+		_start_shield(unit, roundi(unit.max_hp * share), "relic")
+		_gain_energy(null, unit, int(unit.relic_effects.get(Lineages.START_ENERGY, 0)), "relic")
+	for unit in _units:
+		_start_shield(unit, unit.max_hp * _gear_value(unit, "start_shield") / 1000, "gear")
+		_gain_energy(null, unit, _gear_value(unit, "start_energy"), "gear")
 
 
 ## Hidden link shields (cause `link`), after the lineage and talent ones, side by side.
@@ -293,6 +321,7 @@ func _heal(source: CombatUnit, target: CombatUnit, power: int, cause: String) ->
 	var withered: float = _player_mods.get(BossRules.PLAYER_HEAL_CUT, 0.0) \
 			if target.side == "player" else 0.0
 	var amount := roundi(power * (1.0 - _heal_cut(target.side)) * (1.0 - withered))
+	amount = _per_mille(amount, _gear_value(target, "heal_bonus"))
 	var before := target.hp
 	target.heal(amount)
 	var healed := target.hp - before
@@ -323,16 +352,24 @@ func _start_passives() -> bool:
 	return false
 
 
-func _basic_attack(attacker: CombatUnit) -> void:
-	var target := _basic_target(attacker)
-	if attacker.synergy.has(Lineages.SHARED_TARGET):
+## `countered` is the unit a counter-attack strikes back at; a counter is never countered.
+func _basic_attack(attacker: CombatUnit, countered: CombatUnit = null) -> void:
+	var target := countered if countered != null else _basic_target(attacker)
+	if attacker.synergy.has(Lineages.SHARED_TARGET) and countered == null:
 		_pack_targets[attacker.side] = target
-	_emit("action", attacker, [target])
+	_emit("action", attacker, [target], {} if countered == null else {"counter": true})
 	var outcome := Outcome.new()
 	_damage(attacker, target, 1.0, "basic", outcome)
 	for row: Dictionary in _effects.rows(attacker.definition.passive_id, "attack"):
 		_apply(attacker, row, _effect_targets(attacker, row, target.cell), "passive", outcome)
-	_resolve(attacker, outcome, energy_basic, "basic_attack")
+	var hit := target in outcome.damaged
+	_resolve(attacker, outcome,
+			_per_mille(energy_basic, _gear_value(attacker, "energy_per_hit")), "basic_attack")
+	if countered == null and hit and attacker.definition.role in MELEE_ROLES \
+			and attacker.is_alive() and target.is_alive() \
+			and not target.has_status(SkillEffects.STUN) \
+			and _rolls(_gear_value(target, "counter_chance")):
+		_basic_attack(target, attacker)
 
 
 ## Casts every full-energy ultimate, fastest first, until none is ready. True when the fight ended.
@@ -394,19 +431,24 @@ func _apply(source: CombatUnit, row: Dictionary, targets: Array[CombatUnit], cau
 		outcome: Outcome) -> void:
 	var value: float = row["value"]
 	var power := roundi(_attack_of(source) * value)
+	if cause == "ultimate":
+		power = _per_mille(power, _skill_power(source))
+	var area := targets.filter(func(unit: CombatUnit) -> bool: return unit.is_alive()).size() > 1
 	for target in targets:
 		if not target.is_alive():
 			continue
 		match row["type"]:
 			SkillEffects.DAMAGE:
-				_damage(source, target, value, cause, outcome)
+				_damage(source, target, value, cause, outcome, area)
 			SkillEffects.HEAL:
 				var bonus := _bonus(source, Lineages.HEAL_BONUS)
 				_heal(source, target, roundi(power * (1.0 + bonus)), cause)
 			SkillEffects.SHIELD:
-				if power > 0:
-					target.shield += power
-					_emit("shield", source, [target], {"cause": cause, "amount": power, "shield": target.shield})
+				# Skill power raises damage and healing only.
+				var shield := roundi(_attack_of(source) * value)
+				if shield > 0:
+					target.shield += shield
+					_emit("shield", source, [target], {"cause": cause, "amount": shield, "shield": target.shield})
 			SkillEffects.STUN, SkillEffects.TAUNT:
 				_apply_status(source, target, row["type"], row["duration"], cause)
 			SkillEffects.ENERGY_DRAIN:
@@ -421,7 +463,10 @@ func _apply_status(source: CombatUnit, target: CombatUnit, status: String, durat
 	if status == SkillEffects.STUN and target.dodges_control and source.side != target.side:
 		target.dodges_control = false
 		return
-	var ticks := maxi(1, roundi(duration / tick))
+	if source.side != target.side and _rolls(_gear_value(target, "status_resist")):
+		return
+	var lasting := duration * (1000 + _gear_value(source, "effect_duration")) / 1000.0
+	var ticks := maxi(1, roundi(lasting / tick))
 	if target.has_status(status) and target.statuses[status]["until"] >= _step + ticks:
 		return
 	target.statuses[status] = {"until": _step + ticks, "cause": cause}
@@ -471,28 +516,44 @@ func _order_allows_ultimate(caster: CombatUnit) -> bool:
 ## Deals one hit: ATK × multiplier × K / (K + DEF) × type chart, at least `damage_min`; the shield
 ## absorbs first. A cancelled hit deals 0 and gives no energy; lifesteal follows the damage.
 func _damage(attacker: CombatUnit, target: CombatUnit, multiplier: float, cause: String,
-		outcome: Outcome) -> void:
+		outcome: Outcome, area := false) -> void:
 	var attack := attacker.definition
 	var defence := target.definition
 	var guard: float = target.boss_bonus.get(BossRules.BOSS_DEF, 0.0)
-	var armour := defence.def * (1.0 + guard)
+	var armour := defence.def * (1.0 + guard) \
+			* (1000 - _gear_value(attacker, "armor_pierce")) / 1000.0
 	var raw := _attack_of(attacker) * multiplier * defense_constant / (defense_constant + armour)
 	var amount := maxi(damage_min, roundi(raw * _types.multiplier(attack.element, defence.element)))
 	var cancelled := target.cancels_hit
+	var dodged := false
+	var crit := false
 	if cancelled:
 		target.cancels_hit = false
 		amount = 0
+	elif _rolls(_gear_value(target, "dodge")):
+		dodged = true
+		amount = 0
+	else:
+		amount = _gear_damage(attacker, target, amount, cause, area)
+		if cause != "passive" and _rolls(_gear_value(attacker, "crit_chance")):
+			crit = true
+			amount = roundi(amount * _crit_multiplier)
 	var absorbed := mini(target.shield, amount)
 	var hp_before := target.hp
 	target.shield -= absorbed
 	target.take_damage(amount - absorbed)
 	if target.side == "enemy":
 		_score += absorbed + hp_before - target.hp
-	_emit("damage", attacker, [target], {
+	var event := {
 		"cause": cause, "amount": amount, "absorbed": absorbed, "hp": target.hp,
 		"shield": target.shield, "effectiveness": _types.relation(attack.element, defence.element),
-	})
-	if not cancelled and not target in outcome.damaged:
+	}
+	if crit:
+		event["crit"] = true
+	if dodged:
+		event["dodged"] = true
+	_emit("damage", attacker, [target], event)
+	if not cancelled and not dodged and not target in outcome.damaged:
 		outcome.damaged.append(target)
 	if not target.is_alive():
 		target.statuses.clear()
@@ -500,7 +561,8 @@ func _damage(attacker: CombatUnit, target: CombatUnit, multiplier: float, cause:
 	var dealt := absorbed + hp_before - target.hp
 	var stolen := roundi(dealt * _bonus(attacker, Lineages.LIFESTEAL))
 	if stolen > 0:
-		var source := "lineage" if attacker.synergy.has(Lineages.LIFESTEAL) else "passive"
+		var source := "lineage" if attacker.synergy.has(Lineages.LIFESTEAL) \
+				else "passive" if attacker.talent_effects.has(Lineages.LIFESTEAL) else "relic"
 		_heal(attacker, attacker, stolen, source)
 
 
@@ -532,6 +594,71 @@ func _end(winner: String, reason: String) -> void:
 	if _mode == "boss":
 		extra["score"] = _score
 	_emit("end", null, [], extra)
+
+
+# --- Storyteller gear (C1 version 6) -------------------------------------------------
+
+func _setup_gear(input: Dictionary) -> void:
+	_gear = {}
+	var bonuses: Dictionary = input.get("storyteller", {})
+	for side: String in bonuses:
+		var effects := {}
+		for unique: Dictionary in bonuses[side].get("unique", []):
+			effects[unique["effect"]] = effects.get(unique["effect"], 0) + int(unique["value"])
+		_gear[side] = {"main": bonuses[side].get("main", {}), "effects": effects, "element": ""}
+
+
+## The element most present in each geared side; ties keep the first in the order of C2.
+func _pick_main_elements() -> void:
+	for side: String in _gear:
+		var best := 0
+		for element in MonsterDef.ELEMENTS:
+			var count := _side(side).filter(
+					func(unit: CombatUnit) -> bool: return unit.definition.element == element).size()
+			if count > best:
+				best = count
+				_gear[side]["element"] = element
+
+
+func _gear_value(unit: CombatUnit, effect: String) -> int:
+	return _gear.get(unit.side, {}).get("effects", {}).get(effect, 0)
+
+
+func _skill_power(unit: CombatUnit) -> int:
+	return int(_gear.get(unit.side, {}).get("main", {}).get("skill_power", 0))
+
+
+## One roll in a thousand, drawn only when `value` can succeed.
+func _rolls(value: int) -> bool:
+	return value > 0 and _rng.int_range(0, 999) < value
+
+
+## The bonuses and reductions of the gear on a hit that lands, before the critical roll.
+func _gear_damage(attacker: CombatUnit, target: CombatUnit, amount: int, cause: String,
+		area: bool) -> int:
+	if cause == "ultimate":
+		amount = _per_mille(amount, _skill_power(attacker))
+	if target.definition.is_boss or _boss_rules.is_titan(target.definition.id):
+		amount = _per_mille(amount, _gear_value(attacker, "boss_damage"))
+	if attacker.definition.element == _gear.get(attacker.side, {}).get("element", ""):
+		amount = _per_mille(amount, _gear_value(attacker, "main_element_damage"))
+	if area:
+		amount = _per_mille(amount, -mini(_gear_value(target, "area_reduction"), 1000))
+	return amount
+
+
+func _regenerate_gear(step: int) -> void:
+	var period := roundi(_gear_regen_seconds / tick)
+	if period <= 0 or step % period != 0:
+		return
+	for unit in _living(""):
+		var amount := unit.max_hp * _gear_value(unit, "regeneration") / 1000
+		if amount > 0:
+			_heal(unit, unit, amount, "gear")
+
+
+static func _per_mille(amount: int, bonus: int) -> int:
+	return (amount * (1000 + bonus) + 500) / 1000
 
 
 # --- boss rules (C1 version 4) -------------------------------------------------------
@@ -609,9 +736,18 @@ func _build_units(input: Dictionary) -> Array[CombatUnit]:
 			var talented := chosen.any(func(id: Variant) -> bool: return id != null)
 			if talented:
 				definition = _talents.boosted(definition, chosen)
+			var main: Dictionary = _gear.get(side, {}).get("main", {})
+			var stats := {}
+			for stat: String in ["hp", "atk", "def", "spd"]:
+				stats[stat] = _per_mille(definition.get(stat), int(main.get(stat, 0)))
+			definition = definition.with_stats(stats)
 			var unit := CombatUnit.new(definition, _catalog.energy_max)
 			if talented:
 				unit.talent_effects = _talents.combat_effects(definition.role, chosen)
+			if not _check_unique(spec.get("relics", [])):
+				continue
+			if _uniques != null:
+				unit.relic_effects = _uniques.effects_of(spec.get("relics", []))
 			unit.uid = "%s%d" % [CombatLogValidator.UID_PREFIX[side], i]
 			unit.side = side
 			unit.cell = Vector2i(int(spec["col"]), int(spec["row"]))
@@ -639,7 +775,7 @@ func _fighting_definition(definition: MonsterDef, level: int, spec: Dictionary) 
 	var stars := int(spec.get("stars", 0))
 	var relics: Array = []
 	for relic: Variant in spec.get("relics", []):
-		if relic != null:
+		if relic != null and relic.has("stat"):
 			relics.append({"stat": relic["stat"], "plus": int(relic["plus"])})
 	if stars == 0 and relics.is_empty():
 		return definition.at_level(level, stat_growth)
@@ -664,6 +800,16 @@ func _check_talents(definition: MonsterDef, chosen: Array) -> bool:
 			errors.append("input: \"%s\" is not a tier %d talent of a %s" % [chosen[i], i + 1, definition.role])
 			valid = false
 	return valid
+
+
+## True when the unique relic among `relics`, if any, is one of the data.
+func _check_unique(relics: Array) -> bool:
+	for relic: Variant in relics:
+		if relic != null and relic.has("unique") \
+				and (_uniques == null or not _uniques.has(relic["unique"])):
+			errors.append("input: unknown unique relic \"%s\"" % relic["unique"])
+			return false
+	return true
 
 
 ## Gives every unit a seeded rank, used only when two units tie on gauge and SPD.

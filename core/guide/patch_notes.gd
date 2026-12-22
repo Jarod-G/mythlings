@@ -1,6 +1,7 @@
 class_name PatchNotes
 extends RefCounted
-## What changed in an update, for players (E10-42), from `patch_notes.csv`: `date` is the update day
+## What changed in an update, for players (E10-42), from the files of `patch_notes/`, one per note
+## (`<date>_<id>.csv`, so that two PRs never write the same file): `date` is the update day
 ## ("YYYY-MM-DD", compared as text), `kind` is new / improved / fixed, `text_key` a French line.
 
 const KINDS := ["new", "improved", "fixed"]

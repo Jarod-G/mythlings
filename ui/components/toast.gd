@@ -2,7 +2,7 @@ class_name Toast
 extends PanelContainer
 ## A short message over the bottom of the screen (E11-5): something saved, an error, a reward.
 ## It fades in, stays a moment and goes by itself; a new one replaces the one shown. It never
-## takes a touch. Display only.
+## takes a touch, except one given a `on_tap` action (a tap runs it and removes the toast). Display only.
 
 const KINDS: Array[String] = ["saved", "error", "reward"]
 const COLORS := {"saved": UiPalette.CONFIRM, "error": UiPalette.DANGER, "reward": UiPalette.GOLD}
@@ -16,16 +16,22 @@ const GROUP := &"toast"
 
 var kind := "saved"
 var _label := Label.new()
+var _on_tap := Callable()
 
 
-## Shows `text` over `host` (the root screen), removing the toast already there.
-static func show_on(host: Control, text: String, toast_kind := "saved") -> Toast:
+## Shows `text` over `host` (the root screen), removing the toast already there. A tap on it runs
+## `on_tap`.
+static func show_on(host: Control, text: String, toast_kind := "saved",
+		on_tap := Callable()) -> Toast:
 	for old in host.get_tree().get_nodes_in_group(GROUP):
 		old.remove_from_group(GROUP)
 		old.queue_free()
 	var toast := Toast.new()
 	toast.kind = toast_kind if toast_kind in KINDS else "saved"
 	toast._label.text = text
+	toast._on_tap = on_tap
+	if on_tap.is_valid():
+		toast.mouse_filter = MOUSE_FILTER_STOP
 	host.add_child(toast)
 	return toast
 
@@ -68,6 +74,15 @@ func _ready() -> void:
 	tween.tween_interval(DURATION - 2.0 * FADE)
 	tween.tween_property(self, "modulate:a", 0.0, fade)
 	tween.tween_callback(queue_free)
+
+
+func _gui_input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if _on_tap.is_valid() and click and not click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+		accept_event()
+		remove_from_group(GROUP)
+		queue_free()
+		_on_tap.call()
 
 
 func get_text() -> String:

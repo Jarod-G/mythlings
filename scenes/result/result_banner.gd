@@ -12,6 +12,12 @@ const TAIL := 28.0
 const NOTCH := 12.0
 const POP_SECONDS := 0.3
 
+## Room left free on each side of the ribbon.
+var inset := 0.0:
+	set(value):
+		inset = value
+		queue_redraw()
+
 var _label := Label.new()
 var _victory := false
 var _time := 0.0
@@ -75,12 +81,12 @@ func _draw() -> void:
 	var top := BAND_TOP + 12.0
 	var bottom := BAND_TOP + BAND_HEIGHT + 8.0
 	for side: float in [-1.0, 1.0]:
-		var inner := center.x + side * (size.x / 2.0 - TAIL - 4.0)
-		var outer := center.x + side * (size.x / 2.0)
+		var inner := center.x + side * (size.x / 2.0 - inset - TAIL - 4.0)
+		var outer := center.x + side * (size.x / 2.0 - inset)
 		draw_colored_polygon(PackedVector2Array([Vector2(inner, top), Vector2(outer, top),
 				Vector2(outer - side * NOTCH, (top + bottom) / 2.0), Vector2(outer, bottom),
 				Vector2(inner, bottom)]), fill.darkened(0.35))
-	var band := Rect2(TAIL, BAND_TOP, size.x - 2.0 * TAIL, BAND_HEIGHT)
+	var band := Rect2(TAIL + inset, BAND_TOP, size.x - 2.0 * (TAIL + inset), BAND_HEIGHT)
 	draw_rect(band.grow(2.0), UiPalette.OUTLINE)
 	draw_rect(band, fill)
 	draw_rect(Rect2(band.position + Vector2(0, 4), Vector2(band.size.x, 2)), fill.lightened(0.35))

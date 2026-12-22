@@ -96,7 +96,7 @@ func _claim_all() -> void:
 	var paid := _dailies.claim_all(_state, clock.call())
 	if not paid.is_empty():
 		_summary.show_cost(tr("ui.dailies.claimed_all") \
-				% [paid["scales"], paid["awakening_shards"], paid["xp"]])
+				% [paid["scales"], paid["awakening_shards"], paid["cloth"], paid["xp"]])
 		_summary.show()
 	show_state(_state)
 
@@ -152,7 +152,7 @@ func _show_quests() -> void:
 		_rows[id] = {"label": label, "rewards": rewards, "button": button}
 
 
-## What the quest pays: a chip per currency, then the Storyteller XP.
+## What the quest pays: a chip per currency, then the Cloth and the Storyteller XP.
 func _reward_line(data: Dictionary) -> HBoxContainer:
 	var line := HBoxContainer.new()
 	line.add_theme_constant_override("separation", 8)
@@ -164,9 +164,11 @@ func _reward_line(data: Dictionary) -> HBoxContainer:
 	var xp := CostLabel.new()
 	xp.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	xp.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	xp.custom_minimum_size.x = 48
+	xp.custom_minimum_size.x = 96
 	xp.add_theme_font_size_override(&"normal_font_size", get_theme_font_size(&"font_size", &"SmallLabel"))
 	xp.centered = false
-	xp.show_cost(tr("ui.dailies.xp") % data["xp"])
+	# Cloth sits with the XP: a third chip would push the claim button off the screen.
+	xp.show_cost("%s  %s" % ["{cloth} %d" % _dailies.cloth_per_quest(),
+			tr("ui.dailies.xp") % data["xp"]])
 	line.add_child(xp)
 	return line

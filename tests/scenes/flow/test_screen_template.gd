@@ -67,10 +67,10 @@ func _check_primary(button: Button, label: String) -> void:
 
 
 func test_the_tabs_share_the_template() -> void:
-	for tab: String in ["team", "grimoire", "well", "events", "shop"]:
+	for tab: String in ["grimoire", "well", "events", "shop"]:
 		_main.show_tab(tab)
 		await wait_process_frames(3)
-		var screen: Control = {"team": _main._team, "grimoire": _main.get_grimoire(),
+		var screen: Control = {"grimoire": _main.get_grimoire(),
 				"well": _main.get_well(), "events": _main.get_events(), "shop": _main.get_market()}[tab]
 		_check_margins(screen, tab)
 	_main.show_tab("well")

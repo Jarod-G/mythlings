@@ -51,7 +51,7 @@ func _back() -> void:
 func test_five_tabs_at_the_bottom_adventure_raised_in_the_middle() -> void:
 	await _open()
 	var nav: NavBar = _main.get_nav_bar()
-	assert_eq(NavBar.TABS, ["team", "grimoire", "home", "events",
+	assert_eq(NavBar.TABS, ["storyteller", "grimoire", "home", "events",
 			"shop"] as Array[String])
 	for tab in NavBar.TABS:
 		assert_not_null(_tab(tab).icon, tab)
@@ -94,21 +94,21 @@ func test_a_long_region_name_is_not_cut_on_play() -> void:
 	var home: HomeScreen = _main.get_home()
 	home.show_next_level("granite_forges", 3, 6, 60)
 	assert_eq(home.get_play_button().text, "Jouer
-Niv. 3 · Forges")
+Niv. 3 · Forges · 6/60 étoiles")
 	home.show_next_level("amber_dunes", 1, 0, 60)
 	assert_eq(home.get_play_button().text, "Jouer
-Niv. 1 · Dunes d'Ambre")
+Niv. 1 · Dunes · 0/60 étoiles")
 
 
 func test_play_names_the_next_level_and_shows_it_on_the_map() -> void:
 	await _open(1, 0, ["ember_fox"])
 	var home: HomeScreen = _main.get_home()
-	assert_eq(home.get_play_button().text, "Jouer\nNiv. 1 · Dunes d'Ambre")
-	assert_eq(home.get_stars_text(), "Étoiles : 0 / 60")
+	assert_eq(home.get_play_button().text, "Jouer\nNiv. 1 · Dunes · 0/60 étoiles")
+	assert_eq(home.get_stars_text(), "0/60 étoiles")
 	_main.player.record_level_stars("dunes_01", 2, NOW)
 	_main.show_home()
 	assert_string_contains(home.get_play_button().text, "Niv. 2 ·")
-	assert_eq(home.get_stars_text(), "Étoiles : 2 / 60")
+	assert_eq(home.get_stars_text(), "2/60 étoiles")
 	home.get_play_button().pressed.emit()
 	assert_true(_main.get_campaign().visible)
 	var map: CampaignScreen = _main.get_campaign()
@@ -208,7 +208,7 @@ func test_a_new_monster_is_marked_until_its_sheet_is_opened() -> void:
 
 func test_tabs_switch_screens_and_back_returns_home() -> void:
 	await _open()
-	for tab in ["team", "grimoire"]:
+	for tab in ["storyteller", "grimoire"]:
 		_tab(tab).pressed.emit()
 		assert_false(_main.is_home_shown(), tab)
 		assert_eq(_main.get_nav_bar().get_current(), tab)
@@ -281,19 +281,25 @@ func test_settings_sit_on_the_right_edge_apart_from_quests() -> void:
 	assert_gt(settings.position.x, middle)
 	assert_lt(quests.end.x, middle)
 	var profile := home.get_profile_button().get_global_rect()
-	assert_almost_eq(profile.position.y, quests.position.y, 0.1)
-	assert_almost_eq(profile.position.x, settings.position.x, 0.1)
-	assert_gt(settings.position.y, profile.end.y, "the profile above the settings")
+	var letter := home.get_letter_button().get_global_rect()
+	assert_almost_eq(letter.position.y, quests.position.y, 0.1)
+	assert_almost_eq(letter.position.x, settings.position.x, 0.1)
+	assert_gt(settings.position.y, letter.end.y, "the news above the settings")
+	assert_lt(profile.end.y, quests.position.y, "the profile is the avatar of the top bar")
 
 
-## E11-6: a pill tells what the currency is for, its "+" opens where it is earned.
+## E11-6: a tap on a pill tells what the currency is for and opens where it is earned (#579: no "+").
 func test_a_pill_leads_to_where_its_currency_is_earned() -> void:
 	await _open(12, 0, ["ember_fox"])
 	var home: HomeScreen = _main.get_home()
-	(home.get_chip("gold").get_meta(&"plus") as Button).pressed.emit()
+	for currency: String in HomeScreen.CURRENCIES:
+		assert_false(home.get_chip(currency).has_meta(&"plus"), "no + on %s" % currency)
+	home.get_chip("gold").get_meta(&"info").pressed.emit()
+	_tooltip().get_actions()[0].pressed.emit()
 	assert_true(_main.get_campaign().visible, "gold: the campaign")
 	_main.show_home()
-	(home.get_chip("mist_shards").get_meta(&"plus") as Button).pressed.emit()
+	home.get_chip("mist_shards").get_meta(&"info").pressed.emit()
+	_tooltip().get_actions()[0].pressed.emit()
 	assert_false(_main.is_home_shown(), "mist shards: Événements")
 	_main.show_home()
 	(home.get_chip("scales").get_meta(&"info") as Button).pressed.emit()
@@ -305,16 +311,23 @@ func test_a_pill_leads_to_where_its_currency_is_earned() -> void:
 			[tr("ui.home.earn"), tr("ui.home.book")])
 	await wait_process_frames(2)
 	assert_eq((actions[0] as Button).size, (actions[1] as Button).size, "actions line up")
-	var plus_sizes := HomeScreen.CURRENCIES.map(func(currency: String) -> Vector2:
-		return (home.get_chip(currency).get_meta(&"plus") as Button).size)
-	assert_eq(plus_sizes, [HomeScreen.PLUS_SIZE, HomeScreen.PLUS_SIZE, HomeScreen.PLUS_SIZE])
-	var gold: CurrencyChip = home.get_chip("gold")
-	var plus_rect := (gold.get_meta(&"plus") as Button).get_global_rect()
-	assert_almost_eq(plus_rect.get_center().y, gold.get_global_rect().get_center().y, 1.0,
-			"centred in its pill")
 	(actions[1] as Button).pressed.emit()
 	assert_false(InfoTooltip.is_open())
 	assert_eq(_main.get_book().get_chapter(), "currencies")
+
+
+## #579: the amount has the whole pill, big values included.
+func test_big_amounts_fit_their_pill() -> void:
+	await _open(12, 0, ["ember_fox"])
+	var home: HomeScreen = _main.get_home()
+	for amount: int in [99999, 1200000]:
+		for currency: String in HomeScreen.CURRENCIES:
+			home.get_chip(currency).show_amount(currency, amount)
+		await wait_seconds(CurrencyChip.TICK_SECONDS + 0.2)
+		for currency: String in HomeScreen.CURRENCIES:
+			var chip := home.get_chip(currency)
+			assert_lte(chip.get_combined_minimum_size().x, chip.size.x, "%s %d" % [currency, amount])
+			assert_eq(chip.get_amount_text(), NumberFormat.compact(amount))
 
 
 func _tooltip() -> InfoTooltip:

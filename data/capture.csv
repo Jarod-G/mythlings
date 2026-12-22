@@ -1,5 +1,5 @@
-id,chance,guaranteed_at,duplicate_fragments
-common,0.10,30,5
-rare,0.04,75,10
-epic,0.015,200,25
-legendary,0.005,600,50
+id,chance,guaranteed_at,duplicate_fragments,rare_chance
+common,0.10,30,5,0.01
+rare,0.04,75,10,0.01
+epic,0.015,200,25,0.01
+legendary,0.005,600,50,0.01

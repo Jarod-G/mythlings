@@ -58,6 +58,22 @@ func player_id() -> String:
 	return _session.get("user_id", "")
 
 
+## The email of the account, "" while it is anonymous.
+func email() -> String:
+	return str(_session.get("email", ""))
+
+
+## Takes the session of a sign in or of a code check (E14-11). False when `reply` holds none.
+func adopt(reply: Dictionary) -> bool:
+	return _keep(reply, _session.get("has_profile", false) and _same_user(reply))
+
+
+## Drops the session: the next `ensure` signs up a new anonymous account.
+func forget() -> void:
+	_session = {}
+	DirAccess.remove_absolute(_path)
+
+
 ## The token to send with requests, "" when there is none or it has expired.
 func access_token() -> String:
 	if _session.is_empty() or _clock.call() >= _session["expires_at"]:
@@ -90,11 +106,19 @@ func _refresh() -> void:
 		_keep(reply, _session["has_profile"])
 
 
+func _same_user(reply: Dictionary) -> bool:
+	var json := JSON.new()
+	if json.parse(reply["body"]) != OK or not json.data is Dictionary:
+		return false
+	var user: Variant = json.data.get("user")
+	return user is Dictionary and str(user.get("id", "")) == player_id()
+
+
 ## Takes the session of an auth answer; anything else leaves the current one.
-func _keep(reply: Dictionary, has_profile: bool) -> void:
+func _keep(reply: Dictionary, has_profile: bool) -> bool:
 	var json := JSON.new()
 	if reply["status"] != 200 or json.parse(reply["body"]) != OK or not json.data is Dictionary:
-		return
+		return false
 	var data: Dictionary = json.data
 	var user: Variant = data.get("user")
 	var session := {
@@ -103,10 +127,12 @@ func _keep(reply: Dictionary, has_profile: bool) -> void:
 		"refresh_token": data.get("refresh_token", ""),
 		"expires_at": _clock.call() + int(data.get("expires_in", 0)),
 		"has_profile": has_profile,
+		"email": str(user.get("email", "")) if user is Dictionary else "",
 	}
 	if _is_valid(session):
 		_session = session
 		_write()
+	return _is_valid(session)
 
 
 func _create_profile() -> void:

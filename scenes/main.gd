@@ -34,7 +34,6 @@ const CLOSING_REWARD_ID := "tutorial_reward_souls"
 const PLACEMENT_SCENE := preload("res://scenes/placement/placement_screen.tscn")
 const FIGHT_SCENE := preload("res://scenes/fight/fight_screen.tscn")
 const GRIMOIRE_SCENE := preload("res://scenes/grimoire/grimoire_screen.tscn")
-const TEAM_SCENE := preload("res://scenes/team/team_screen.tscn")
 const CAMPAIGN_SCENE := preload("res://scenes/campaign/campaign_screen.tscn")
 const WELL_SCENE := preload("res://scenes/well/well_screen.tscn")
 const DIALOGUE_SCENE := preload("res://scenes/story/dialogue_panel.tscn")
@@ -49,6 +48,9 @@ const SLIDE_PIXELS := 48.0
 const SCORE_FLUSH_SECONDS := 30.0
 ## `_target` while a Well floor is placed or fought.
 const WELL_TARGET := "well"
+const CHALLENGE_TARGET := "challenge"
+const RACE_TAB := "race"
+const LOST_TARGET := "lost_echoes"
 const LEADERBOARD_SCENE := preload("res://scenes/leaderboard/leaderboard_screen.tscn")
 const NAME_SCENE := preload("res://scenes/profile/name_popup.tscn")
 const PROFILE_SCENE := preload("res://scenes/profile/profile_screen.tscn")
@@ -58,22 +60,39 @@ const HELP_MARGIN := 8.0
 const BOSS_SCENE := preload("res://scenes/boss/boss_screen.tscn")
 ## How often the AFK chest of Home counts the gains again.
 const CHEST_SECONDS := 20.0
+## How often a pending cloud upload is tried.
+const CLOUD_SYNC_SECONDS := 10.0
 
 ## Leaves the game, swappable in tests.
 var quit_app: Callable = func() -> void: get_tree().quit()
 ## The player's progress. Set it before the node enters the tree to play without a save (tests);
 ## otherwise it comes from `save`.
 var player: PlayerState
+## The gold and rank last heard (`_hear_gains`).
+var _heard_gold := 0
+var _heard_rank := 0
 ## The local save. Set it before the node enters the tree to use another file (tests).
 var save: GameSave
 ## The online account. Built from `config/env.cfg` in a real game; set it in tests.
 var account: PlayerAccount
 ## The look for a newer test build. Built in a CI test build; set it in tests.
 var update_check: UpdateCheck
+## The backup of the save on the server, null when the game stays offline; set it in tests.
+var cloud: CloudSave
+## Restarts the game on the save file, swappable in tests.
+var reload_game: Callable = func() -> void: get_tree().reload_current_scene()
+var _cloud_popup: CloudPopup
+## The email and password of the account (E14-11); null offline. Set it in tests.
+var link: AccountLink
+var _account_popup: AccountPopup
+## The prompt was closed without a choice: not again before the next resume.
+var _cloud_dismissed := false
 ## The upload queue of ranked scores, null when the game stays offline; set it in tests.
 var scores: ScoreService
 ## What the server decides (time, level cap), null when the game stays offline; set it in tests.
 var server: ServerState
+## The public profiles of the leaderboards, null when the game stays offline; set it in tests.
+var public_profiles: PublicProfiles
 ## The player's leaderboard name, null in tests that do not set it.
 var profile: PlayerProfile
 ## The first-launch guide, null in tests that do not set it.
@@ -86,6 +105,8 @@ var story_seen := StorySeen.new()
 var notes_read: PatchNotesRead
 ## This build's day, "" when unknown (see `PatchNotesRead.build_date`).
 var build_date := ""
+## This build's `build_info.json`, {} when it was not made by the CI.
+var build_info := UpdateCheck.load_build_info()
 var _notes: PatchNotes
 var _letter: LetterPopup
 ## Reports the Storyteller Rank (E6-5), null when the game stays offline; set it in tests.
@@ -95,6 +116,15 @@ var open_url: Callable = func(url: String) -> void: OS.shell_open(url)
 ## Runs the requests of `core/net/`, made on first use.
 var _transport: HttpTransport
 var _checking_update := false
+## Server requests that succeeded, so that a check that failed meanwhile is not "offline".
+var _reached := 0
+## Swappable in tests: the phone's clock for the offline grace, and the restart after a pack.
+var unix_time: Callable = func() -> int: return int(Time.get_unix_time_from_system())
+var restart_app: Callable = func() -> void:
+	OS.set_restart_on_exit(true)
+	get_tree().quit()
+## "Hors ligne", while the game is played without having asked for the latest version.
+var _offline_banner := Label.new()
 ## Current Unix time in seconds, swappable in tests. The server time when there is a `server`.
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
 var _placement: PlacementScreen
@@ -109,10 +139,14 @@ var _swipe := SwipeTabs.new()
 ## The way of the swipe being shown, 0 for a tap on the bar.
 var _slide_way := 0
 var _auto := AutoFarm.new()
+## The battery saver over the auto mode (#639) and the seconds without a touch.
+var _veille: VeilleScreen
+var _idle := 0.0
 ## The player ticked Auto on the level panel: the next confirmed team starts a run.
 var _auto_wanted := false
 var _auto_restarting := false
 var _summary: ProfileSummary
+var _titles: Titles
 ## The monsters owned at the last visit of the Grimoire (or at launch): a new one gets a dot.
 var _seen_monsters := PackedStringArray()
 var _catalog: MonsterCatalog
@@ -120,18 +154,28 @@ var _unlocks: UnlockRules
 ## The time the shown expedition gains were computed at: collecting gives exactly those.
 var _gains_time := 0
 var _grimoire: GrimoireScreen
-var _team: TeamScreen
-## The Grimoire sheet shown was opened from the team.
-var _sheet_from_team := false
+var _storyteller: StorytellerScreen
+## The placement shown edits the main team and saves it, no fight (E16-11).
+var _saving_team := false
+## The tab the team editor came from.
+var _team_origin := "home"
 var _campaign_screen: CampaignScreen
 var _campaign: Campaign
 ## What is being placed or fought: a campaign level id, WELL_TARGET, or "" for the prototype fight.
 var _target := ""
 var _well: WellScreen
+var _mine: MineScreen
+var _garden: GardenScreen
+var _fishing: FishingScreen
+var _challenge: ChallengeScreen
+var _race: RaceScreen
+var _lost: LostEchoesScreen
+var _lost_won := false
 var _boss: BossScreen
 var _events: EventsScreen
 var _market: MarketScreen
 var _catch_up: CatchUpScreen
+var _unique_shop: UniqueShopScreen
 ## The tab or boss screen shown last, to fade in a new one only.
 var _page := ""
 ## Null until needed, and without a server.
@@ -160,6 +204,8 @@ var _dialogues: Dialogues
 var _won_level := ""
 ## The result of the fight shown leads back to the campaign map instead of home.
 var _to_map := false
+## Built at the first defeat.
+var _defeat_tips: DefeatTips
 var _reward_summary: RewardSummary
 var _dailies: DailiesScreen
 ## The Well floor just fought was cleared.
@@ -169,6 +215,7 @@ var _floor_cleared := false
 var safe_area := SafeArea.new()
 
 @onready var _home: HomeScreen = %Home
+var _seasons: Season
 @onready var _soon: Control = %Soon
 @onready var _nav: NavBar = %NavBar
 @onready var _expedition_popup: ExpeditionPopup = %ExpeditionPopup
@@ -180,11 +227,16 @@ var safe_area := SafeArea.new()
 func _ready() -> void:
 	# Android back is handled here instead of closing the app.
 	get_tree().quit_on_go_back = false
+	# The engine holds the screen on by default: only an auto run does (#672).
+	_auto.keep_on.call(false)
 	if TouchTheme.is_touch_device() and theme:
 		TouchTheme.flatten_hover(theme)
 	add_child(safe_area)
 	_save_warning.text = tr("ui.save.failed")
 	%UpdateLabel.text = tr("ui.save.newer_version")
+	%UpdatePopup.download_requested.connect(func(url: String) -> void: open_url.call(url))
+	%UpdatePopup.retry_requested.connect(_check_update)
+	%UpdatePopup.restart_requested.connect(func() -> void: restart_app.call())
 	# Neither given a state nor a save file: the player's own game, which may go online.
 	if account == null and player == null and save == null:
 		_go_online()
@@ -209,7 +261,12 @@ func _ready() -> void:
 		_hide_tabs()
 		_update_needed.show()
 		PackStore.new().confirm()
+		# The update is what gets this player out of there.
+		_start_gate()
 		return
+	_heard_gold = player.get_currency("gold")
+	_heard_rank = player.get_storyteller_rank()
+	player.changed.connect(_hear_gains, CONNECT_DEFERRED)
 	var loader := DataLoader.new()
 	_expeditions = Expeditions.load_from(loader)
 	_catalog = MonsterCatalog.load_from(loader)
@@ -224,6 +281,7 @@ func _ready() -> void:
 	_notes = PatchNotes.load_from(loader)
 	_insight = TeamInsight.load_from(loader)
 	_summary = ProfileSummary.load_from(loader)
+	_titles = Titles.load_from(loader)
 	_seen_monsters = player.get_monster_ids()
 	_dialogue = DIALOGUE_SCENE.instantiate()
 	add_child(_dialogue)
@@ -236,17 +294,19 @@ func _ready() -> void:
 	_home.tutorial_skip_requested.connect(skip_tutorials)
 	_home.prologue_requested.connect(play_intro)
 	_home.get_id_row().id_source = func() -> String: return account.player_id() if account else ""
-	_home.set_build_info(str(ProjectSettings.get_setting("application/config/version")), build_date)
+	_home.set_build_info(build_info, build_date)
 	_build_motion()
 	_home.book_requested.connect(show_book)
+	_home.team_requested.connect(show_team_editor.bind("home"))
 	_home.book_chapter_requested.connect(show_book)
 	_home.earn_requested.connect(_open_earn_place)
 	_build_help()
 	_expedition_popup.collect_requested.connect(collect_expeditions)
 	_audio.attach_buttons(self)
-	%UpdatePopup.download_requested.connect(func(url: String) -> void: open_url.call(url))
 	_start_scores()
 	_start_profile()
+	_start_cloud()
+	_start_account()
 	_home.collect_requested.connect(_on_chest_tapped)
 	var chest_timer := Timer.new()
 	chest_timer.wait_time = CHEST_SECONDS
@@ -262,8 +322,10 @@ func _ready() -> void:
 	_sign_in()
 	_send_name()
 	_send_rank()
-	_check_update()
+	_publish_profile()
+	_sync_cloud()
 	_started = true
+	_start_gate()
 	# The game is up: a downloaded content pack that was loaded is good (E9-30).
 	PackStore.new().confirm()
 	_offer_letter()
@@ -278,17 +340,28 @@ func _notification(what: int) -> void:
 		go_back()
 	elif what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT]:
 		_stop_auto()
+		if what == NOTIFICATION_APPLICATION_PAUSED and cloud:
+			cloud.sync(true)
 	elif what == NOTIFICATION_APPLICATION_RESUMED and is_node_ready() and player:
 		_start_day()
+		_dress_home()
 		_flush_scores()
 		_sign_in()
 		_send_name()
 		_send_rank()
-		_check_update()
+		_publish_profile()
+		_check_update(UpdateCheck.RESUME_DELAY)
+		if cloud:
+			_cloud_dismissed = false
+			cloud.recheck()
+			_sync_cloud()
 
 
 ## A swipe on a tab screen goes to the next or previous tab (E10-39).
 func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton or event is InputEventScreenTouch \
+			or event is InputEventScreenDrag:
+		_idle = 0.0
 	var button := event as InputEventMouseButton
 	if button and button.button_index == MOUSE_BUTTON_LEFT:
 		if button.pressed:
@@ -305,7 +378,7 @@ func _input(event: InputEvent) -> void:
 ## True when a press at `at` may start a swipe: on a tab screen of the bar, nothing over it, and not
 ## on a control that already moves sideways.
 func _can_swipe(at: Vector2) -> bool:
-	if player == null or not _started or not _page in NavBar.TABS or _fight != null 			or _dialogue.visible or _expedition_popup.visible or %UpdatePopup.visible 			or (_name_popup and _name_popup.visible) or InfoTooltip.is_open() 			or (_profile_screen and _profile_screen.visible) or (_book and _book.visible) 			or (_letter and _letter.visible) or (_team and _team.visible and _team.get_panel().visible) 			or (_grimoire and _grimoire.visible and _grimoire.is_sheet_open()) 			or _home.is_settings_open() or at.y >= _nav.get_global_rect().position.y:
+	if player == null or not _started or not (_page in NavBar.TABS) or _fight != null 			or _dialogue.visible or _expedition_popup.visible or %UpdatePopup.visible 			or (_name_popup and _name_popup.visible) or InfoTooltip.is_open() 			or (_profile_screen and _profile_screen.visible) or (_book and _book.visible) 			or (_letter and _letter.visible) or _is_cloud_prompt_shown() or _is_account_popup_shown() or (_grimoire and _grimoire.visible and _grimoire.is_sheet_open()) 			or _home.is_settings_open() or at.y >= _nav.get_global_rect().position.y:
 		return false
 	var node: Node = get_viewport().gui_get_hovered_control()
 	while node and node != self:
@@ -343,11 +416,12 @@ func show_home() -> void:
 ## Shows a tab of the navigation bar (any of `NavBar.TABS`), or the screen of a boss
 ## (BossScreen.ECHO or TITAN), which belongs to the Boss tab.
 func show_tab(tab: String) -> void:
-	_sheet_from_team = false
 	var changed := tab != _page
 	_page = tab
-	var nav_tab := "events" if tab in [WELL_TARGET, BossScreen.ECHO, BossScreen.TITAN] else tab
-	if tab == "catch_up":
+	var nav_tab := "events" if tab in [WELL_TARGET, "mine", "garden", "fishing", CHALLENGE_TARGET,
+			BossScreen.ECHO, BossScreen.TITAN,
+			RACE_TAB, LOST_TARGET] else tab
+	if tab in ["catch_up", "unique_relics"]:
 		nav_tab = "shop"
 	_close_fight()
 	if _placement:
@@ -376,6 +450,10 @@ func show_tab(tab: String) -> void:
 		_open_catch_up()
 	elif _catch_up:
 		_catch_up.hide()
+	if tab == "unique_relics":
+		_open_unique_shop()
+	elif _unique_shop:
+		_unique_shop.hide()
 	if tab == "shop":
 		_open_market()
 	elif _market:
@@ -384,10 +462,37 @@ func show_tab(tab: String) -> void:
 		_open_well()
 	elif _well:
 		_well.hide()
-	if tab == "team":
-		_open_team()
-	elif _team:
-		_team.hide()
+	if tab == "mine":
+		_open_mine()
+	elif _mine:
+		_mine.hide()
+	if tab == "garden":
+		_open_garden()
+	elif _garden:
+		_garden.hide()
+	if tab == "fishing":
+		_open_fishing()
+	elif _fishing:
+		_fishing.hide()
+	if tab == CHALLENGE_TARGET:
+		_open_challenge()
+	elif _challenge:
+		_challenge.hide()
+	if tab == RACE_TAB:
+		_open_race()
+	elif _race:
+		_race.hide()
+	if tab == LOST_TARGET:
+		_open_lost_echoes()
+	elif _lost:
+		_lost.hide()
+	if tab == "storyteller":
+		_open_storyteller()
+	elif _storyteller:
+		if _storyteller.visible:
+			# The gear or the look may have changed; only sent when it did (C4 §9).
+			_publish_profile()
+		_storyteller.hide()
 	if tab == "grimoire":
 		_open_grimoire()
 	elif _grimoire:
@@ -396,11 +501,13 @@ func show_tab(tab: String) -> void:
 	_nav.show()
 	_refresh_badges()
 	if changed and not Motion.is_reduced():
-		_fade_in({"home": _home, "team": _team, "grimoire": _grimoire, "well": _well,
-				"events": _events, "shop": _market, "catch_up": _catch_up, "echo": _boss,
+		_fade_in({"home": _home, "storyteller": _storyteller, "grimoire": _grimoire, "well": _well, "mine": _mine, "garden": _garden, "fishing": _fishing,
+				CHALLENGE_TARGET: _challenge, RACE_TAB: _race, LOST_TARGET: _lost,
+				"events": _events, "shop": _market, "catch_up": _catch_up, "unique_relics": _unique_shop, "echo": _boss,
 				"titan": _boss}[tab])
-	_show_update()
 	if tab == "home":
+		_offer_cloud()
+		_offer_account_reminder()
 		_offer_name()
 		_offer_letter()
 	_audio.play_music(&"menu")
@@ -466,15 +573,34 @@ func show_leaderboard(mode: String, from: String) -> void:
 		_leaderboard.offset_bottom = _soon.offset_bottom
 		_leaderboard.clock = clock
 		_leaderboard.service = scores
+		_leaderboard.profiles = public_profiles
+		_leaderboard.edit_requested.connect(show_profile)
 		_leaderboard.back_requested.connect(func() -> void: show_tab(_leaderboard_tab))
 		_fade_when_shown(_leaderboard)
+	_publish_profile()
 	_leaderboard.show()
 	_leaderboard.show_mode(mode)
 	_audio.attach_buttons(_leaderboard)
 
 
+## Edits the main team in the placement screen and saves it, with no fight (E16-11); "Retour" or
+## "Enregistrer" goes back to `origin`, a tab.
+func show_team_editor(origin := "home") -> void:
+	_saving_team = true
+	_team_origin = origin
+	_target = ""
+	var roster: Array[Dictionary] = []
+	roster.assign(player.get_team())
+	_open_placement(roster, false)
+
+
+func _placement_busy() -> bool:
+	return _fight != null or _dialogue.visible
+
+
 ## The prototype fight of M1: fixed roster and enemies. Coming back keeps the board.
 func show_placement() -> void:
+	_saving_team = false
 	var keep := _placement != null and _target == ""
 	_target = ""
 	_open_placement(PrototypeEncounter.roster(), keep)
@@ -485,11 +611,44 @@ func _on_level_fight_requested(level_id: String) -> void:
 	show_level_placement(level_id)
 
 
+## Dims the screen while the auto mode goes on: the fight runs hidden, so nothing of it is drawn
+## and the farming pace stays the same.
+func enter_veille() -> void:
+	if not _auto.is_on() or _in_veille():
+		return
+	if _veille == null:
+		_veille = VeilleScreen.new()
+		_veille.woken.connect(_on_veille_woken)
+		add_child(_veille)
+	move_child(_veille, -1)
+	var level := _campaign.level(_auto.get_level())
+	_veille.start("%s · %s" % [tr("region.%s.name" % level["region"]),
+			tr("ui.campaign.level") % level["number"]], _auto.get_runs(), _auto.gains_text())
+	if _fight:
+		_fight.hide()
+
+
+func get_veille() -> VeilleScreen:
+	return _veille
+
+
+func _in_veille() -> bool:
+	return _veille != null and _veille.is_active()
+
+
+func _on_veille_woken() -> void:
+	_idle = 0.0
+	if _fight:
+		_fight.show()
+
+
 ## The auto mode ends because the player or the app left (the result keeps its counter).
 func _stop_auto() -> void:
 	if not _auto.is_on():
 		return
 	_auto.stop()
+	if _in_veille():
+		_veille.show_ended(AutoFarm.PLAYER)
 	if _fight:
 		_fight.get_result_screen().show_auto_stopped(AutoFarm.PLAYER)
 
@@ -498,6 +657,10 @@ func _stop_auto() -> void:
 func _after_auto_fight(entries: Array, won: bool) -> void:
 	var reason := _auto.record(entries, won)
 	var result_screen := _fight.get_result_screen()
+	if _in_veille():
+		_veille.show_progress(_auto.get_runs(), _auto.gains_text())
+		if reason != "":
+			_veille.show_ended(reason)
 	if reason != "":
 		result_screen.show_auto(_auto.get_runs(), _auto.gains_text(), false)
 		result_screen.show_auto_stopped(reason)
@@ -516,6 +679,7 @@ func _auto_next_run() -> void:
 
 ## Placement of the saved team for a campaign level; coming back from its fight keeps the board.
 func show_level_placement(level_id: String) -> void:
+	_saving_team = false
 	var keep := _target == level_id and _fight != null
 	_target = level_id
 	_open_placement(_campaign_screen.team_roster(), keep)
@@ -525,6 +689,7 @@ func show_level_placement(level_id: String) -> void:
 
 ## Placement of the saved team for the current Well floor; coming back from a defeat keeps the board.
 func show_well_placement() -> void:
+	_saving_team = false
 	var keep := _target == WELL_TARGET and _fight != null
 	_target = WELL_TARGET
 	_open_placement(_well.team_roster(), keep)
@@ -532,9 +697,10 @@ func show_well_placement() -> void:
 
 ## Placement of the saved team for an attempt against `boss` (BossScreen.ECHO or TITAN).
 func show_boss_placement(boss: String) -> void:
+	_saving_team = false
 	_target = boss
 	var tired := _boss.exhausted() if boss == BossScreen.TITAN else PackedStringArray()
-	_open_placement(_boss.team_roster(), false, tired)
+	_open_placement(_boss.team_roster(boss), false, tired)
 
 
 ## Fights `team` (C1 `teams.player` units) against the prototype enemy team.
@@ -601,20 +767,33 @@ func collect_expeditions() -> void:
 
 ## One screen up: what Android back does. On the expedition panel it collects, like its button.
 func go_back() -> void:
-	if _intro and _intro.is_playing():
+	if _in_veille():
+		_veille.wake()
+		return
+	if %UpdatePopup.visible:
+		# Nothing to go back to under the update screen.
+		quit_app.call()
+	elif _intro and _intro.is_playing():
 		_intro.skip()
 	elif player == null:
 		quit_app.call()
-	elif %UpdatePopup.visible:
-		%UpdatePopup.dismiss()
+	elif _is_cloud_prompt_shown():
+		_cloud_dismissed = true
+		_cloud_popup.hide()
 	elif InfoTooltip.close_open():
 		pass
+	elif _is_account_popup_shown():
+		_account_popup.close()
 	elif _book and _book.visible and not _dialogue.visible:
 		_book.go_back()
 	elif _name_popup and _name_popup.visible and not _dialogue.visible:
 		_name_popup.close()
 	elif _letter and _letter.visible:
 		_letter.go_back()
+	elif _leaderboard and _leaderboard.visible and _leaderboard.get_player_popup().visible:
+		_leaderboard.get_player_popup().hide()
+	elif _profile_screen and _profile_screen.is_title_list_open():
+		_profile_screen.close_titles()
 	elif _profile_screen and _profile_screen.visible:
 		_profile_screen.hide()
 	elif _dialogue.visible:
@@ -636,19 +815,24 @@ func go_back() -> void:
 			show_home()
 	elif _leaderboard and _leaderboard.visible:
 		show_tab(_leaderboard_tab)
-	elif _team and _team.visible and _team.get_panel().visible:
-		_team.get_panel().hide()
+	elif _storyteller and _storyteller.visible and _storyteller.is_sheet_open():
+		_storyteller.close_sheet()
 	elif _grimoire and _grimoire.visible and _grimoire.is_sheet_open():
 		_grimoire.go_back()
-		if _sheet_from_team and not _grimoire.is_sheet_open():
-			show_tab("team")
 	elif _catch_up and _catch_up.visible and _catch_up.get_popup().visible:
 		_catch_up.get_popup().close()
 	elif _catch_up and _catch_up.visible:
 		show_tab("shop")
-	elif (_boss and _boss.visible) or (_well and _well.visible):
+	elif _unique_shop and _unique_shop.visible and _unique_shop.get_popup().visible:
+		_unique_shop.get_popup().close()
+	elif _unique_shop and _unique_shop.visible:
+		show_tab("shop")
+	elif (_boss and _boss.visible) or (_well and _well.visible) or (_mine and _mine.visible) \
+			or (_garden and _garden.visible) or (_fishing and _fishing.visible) \
+			or (_challenge and _challenge.visible) or (_race and _race.visible) \
+			or (_lost and _lost.visible):
 		show_tab("events")
-	elif (_dailies and _dailies.visible) or (_team and _team.visible) \
+	elif (_dailies and _dailies.visible) or (_storyteller and _storyteller.visible) \
 			or (_grimoire and _grimoire.visible) or (_events and _events.visible) \
 			or (_market and _market.visible):
 		show_home()
@@ -679,9 +863,12 @@ func show_profile() -> void:
 		_profile_screen.setup(DataLoader.new())
 		_profile_screen.name_requested.connect(func() -> void: _name_popup.open(profile))
 		_profile_screen.avatar_chosen.connect(_on_avatar_chosen)
+		_profile_screen.title_chosen.connect(_wear_title)
 		_profile_screen.settings_requested.connect(_home.open_settings)
+		_profile_screen.account_requested.connect(show_account)
 		_audio.attach_buttons(_profile_screen)
 	_summary.refresh(player, clock.call())
+	_profile_screen.show_account(link)
 	_profile_screen.show_profile(player, profile, _summary.progress(player),
 			_leveling.rank_xp_to_next(player.get_storyteller_rank()), clock.call())
 
@@ -737,6 +924,10 @@ func get_catch_up() -> CatchUpScreen:
 	return _catch_up
 
 
+func get_unique_shop() -> UniqueShopScreen:
+	return _unique_shop
+
+
 func get_market() -> MarketScreen:
 	return _market
 
@@ -773,11 +964,6 @@ func get_leaderboard() -> LeaderboardScreen:
 ## The daily quests screen, hidden until opened from Home.
 func get_dailies_screen() -> DailiesScreen:
 	return _dailies
-
-
-## The team screen, or null before the first visit.
-func get_team_screen() -> TeamScreen:
-	return _team
 
 
 ## The Grimoire, or null before the first visit.
@@ -967,19 +1153,20 @@ func _guided_screen() -> String:
 		return ""
 	if _dialogue.visible or _expedition_popup.visible or %UpdatePopup.visible \
 			or (_name_popup and _name_popup.visible) or InfoTooltip.is_open() \
-			or (_profile_screen and _profile_screen.visible) or (_book and _book.visible) 			or (_letter and _letter.visible):
+			or (_profile_screen and _profile_screen.visible) or (_book and _book.visible) 			or (_letter and _letter.visible) or _is_cloud_prompt_shown() \
+			or _is_account_popup_shown():
 		return ""
 	if _fight:
 		return "result" if _fight.get_result_screen().visible else "fight"
+	if _placement and _placement.visible and _saving_team:
+		return "team"
 	if _placement and _placement.visible:
 		# The guide follows the campaign: other modes explain themselves on their tab.
-		return "" if _target in ["", WELL_TARGET] or _is_boss_target() else "placement"
+		return "" if _target in ["", WELL_TARGET, LOST_TARGET] or _is_boss_target() else "placement"
 	if _campaign_screen and _campaign_screen.visible:
 		return "level"
 	if _home.visible:
 		return "" if _home.is_settings_open() else "home"
-	if _team and _team.visible:
-		return "team"
 	if _grimoire and _grimoire.visible:
 		return "sheet" if _grimoire.is_sheet_open() else "grimoire"
 	if _leaderboard and _leaderboard.visible:
@@ -1008,7 +1195,7 @@ func _guided_targets(target: String) -> Array[Control]:
 		"placement":
 			return _placement.get_play_area()
 		"nav_team":
-			return [_nav.get_tab_button("team")]
+			return [_home.get_team_button()]
 		"nav_grimoire":
 			return [_nav.get_tab_button("grimoire")]
 		"grimoire_card":
@@ -1036,8 +1223,9 @@ func _replay_tutorial(tutorial_id: String) -> void:
 	var screen := tutorial.rules().screen_of(tutorial_id)
 	var locked := screen in ["well", BossScreen.ECHO, BossScreen.TITAN] and not _unlocks.is_unlocked(
 			screen, player.get_storyteller_rank(), _campaign.chapters_done(player))
-	if not locked and screen in ["home", "team", "grimoire", "well", BossScreen.ECHO,
-			BossScreen.TITAN]:
+	if screen == "team" and not _placement_busy():
+		show_team_editor("home")
+	elif not locked and screen in ["home", "grimoire", "well", BossScreen.ECHO, BossScreen.TITAN]:
 		show_tab(screen)
 
 
@@ -1055,6 +1243,7 @@ func show_letter() -> void:
 		_letter = LetterPopup.new()
 		add_child(_letter)
 		_audio.attach_buttons(_letter)
+		_letter.set_version(str(build_info.get("version", "")))
 		_letter.message_opened.connect(_on_message_opened)
 	_letter.show_messages(_notes.messages(build_date), _unread_notes())
 
@@ -1076,7 +1265,7 @@ func get_letter() -> LetterPopup:
 ## Once after an update: the first visit of Home on a build newer than the last one read. A player
 ## who never read any (a new one) only gets the badge.
 func _offer_letter() -> void:
-	if notes_read == null or not _started or notes_read.last_read() == "" 			or _unread_notes().is_empty() or _unread_notes()[0] <= notes_read.offered() or _expedition_popup.visible or _dialogue.visible 			or (_name_popup and _name_popup.visible) or (tutorial and not tutorial.is_done()) 			or (_intro and _intro.is_playing()):
+	if notes_read == null or not _started or notes_read.last_read() == "" 			or _unread_notes().is_empty() or _unread_notes()[0] <= notes_read.offered() or _expedition_popup.visible or _dialogue.visible 			or (_name_popup and _name_popup.visible) or _is_account_popup_shown() or (tutorial and not tutorial.is_done()) 			or (_intro and _intro.is_playing()):
 		return
 	notes_read.mark_offered(_unread_notes()[0])
 	show_letter()
@@ -1085,7 +1274,7 @@ func _offer_letter() -> void:
 ## Once, on the way back to Home or the map after the first campaign win; never at launch, where
 ## the expedition gains come first, and after the tutorial. A story scene stays above it.
 func _offer_name() -> void:
-	if _name_popup == null or not _started or profile.was_offered() \
+	if _name_popup == null or not _started or profile.was_offered() or _is_account_popup_shown() \
 			or _expedition_popup.visible or (tutorial and not tutorial.is_done()) \
 			or player.get_level_stars(_campaign.level_ids()[0]) == 0:
 		return
@@ -1126,6 +1315,13 @@ func _send_name() -> void:
 		profile.send()
 
 
+## The number of this build (version.sh); the project's own outside a CI build.
+func _game_version() -> String:
+	var version := str(build_info.get("version", ""))
+	return version if version != "" \
+			else str(ProjectSettings.get_setting("application/config/version"))
+
+
 ## The account and score queue of the configured server; without one the game stays offline.
 func _go_online() -> void:
 	var config := SupabaseConfig.load_from()
@@ -1134,8 +1330,13 @@ func _go_online() -> void:
 	server = ServerState.new(config["url"], config["anon_key"], _send())
 	account = PlayerAccount.new(config["url"], config["anon_key"], _send())
 	scores = ScoreService.new(config["url"], config["anon_key"], account, _send(),
-			ProjectSettings.get_setting("application/config/version"), ScoreService.DEFAULT_PATH,
+			_game_version(), ScoreService.DEFAULT_PATH,
 			server.now)
+	cloud = CloudSave.new(config["url"], config["anon_key"], account, _send(),
+			func() -> Dictionary: return player.to_dict(), _game_version())
+	public_profiles = PublicProfiles.new(config["url"], config["anon_key"], account, _send(),
+			PublicProfiles.DEFAULT_PATH)
+	link = AccountLink.new(config["url"], config["anon_key"], account, _send())
 	profile = PlayerProfile.new(PseudoRules.load_from(DataLoader.new()),
 			PlayerProfile.DEFAULT_PATH, account, config["url"], config["anon_key"], _send())
 	rank_report = RankReport.new(config["url"], config["anon_key"], account, _send(),
@@ -1154,6 +1355,125 @@ func _start_scores() -> void:
 	add_child(timer)
 
 
+## Every change of the state is owed to the server; the timer pays when the delay allows.
+func _start_cloud() -> void:
+	if cloud == null:
+		return
+	player.changed.connect(cloud.mark_changed)
+	_cloud_popup = CloudPopup.new()
+	add_child(_cloud_popup)
+	_audio.attach_buttons(_cloud_popup)
+	_cloud_popup.load_requested.connect(_load_cloud_save)
+	_cloud_popup.keep_requested.connect(func() -> void:
+		cloud.keep_local()
+		_sync_cloud())
+	cloud.conflict_found.connect(_offer_cloud)
+	var timer := Timer.new()
+	timer.wait_time = CLOUD_SYNC_SECONDS
+	timer.autostart = true
+	timer.timeout.connect(_sync_cloud)
+	timer.timeout.connect(_offer_cloud)
+	add_child(timer)
+
+
+## Left running, like the sign in.
+func _sync_cloud() -> void:
+	if cloud:
+		cloud.sync()
+
+
+## Only over Home, and not on top of a panel that is already asking something.
+func _offer_cloud() -> void:
+	if _cloud_popup == null or cloud.conflict().is_empty() or _cloud_dismissed or not _started \
+			or not _home.visible or _dialogue.visible or _expedition_popup.visible or _is_account_popup_shown() \
+			or (_intro and _intro.is_playing()):
+		return
+	_cloud_popup.move_to_front()
+	_cloud_popup.open(cloud.conflict()["level"], cloud.conflict()["monsters"])
+
+
+func _start_account() -> void:
+	_home.set_account_shown(link != null)
+	if link == null:
+		return
+	_account_popup = AccountPopup.new()
+	add_child(_account_popup)
+	_audio.attach_buttons(_account_popup)
+	_home.account_requested.connect(show_account)
+	_account_popup.visibility_changed.connect(func() -> void:
+		if not _account_popup.visible:
+			_refresh_account()
+			_offer_cloud())
+	link.changed.connect(_on_account_changed)
+	link.before_leave = func() -> void:
+		if cloud:
+			await cloud.sync(true)
+
+
+func show_account() -> void:
+	if _account_popup:
+		_account_popup.open(link)
+
+
+func get_account_popup() -> AccountPopup:
+	return _account_popup
+
+
+func _is_account_popup_shown() -> bool:
+	return _account_popup != null and _account_popup.visible
+
+
+## Another account: its name and its cloud save take over from the previous one's.
+func _on_account_changed(existing: bool) -> void:
+	_cloud_dismissed = false
+	if cloud:
+		cloud.reset()
+		_sync_cloud()
+	if profile:
+		if existing:
+			await profile.pull()
+		else:
+			profile.resend()
+			_send_name()
+		_home.show_avatar(profile.avatar())
+		_home.show_player_name(profile.pseudo())
+		_refresh_account()
+
+
+## The profile behind the popup, kept up to date.
+func _refresh_account() -> void:
+	if _profile_screen and _profile_screen.visible:
+		_profile_screen.show_account(link)
+		if profile:
+			_profile_screen.show_identity(profile)
+
+
+## Once, from rank 10, over a quiet Home.
+func _offer_account_reminder() -> void:
+	if _account_popup == null or not _started or not _home.visible or _dialogue.visible \
+			or _expedition_popup.visible or _is_cloud_prompt_shown() or _guided_screen() != "home" \
+			or not link.should_remind(player.get_storyteller_rank()):
+		return
+	link.mark_reminded()
+	_account_popup.open(link, AccountPopup.Mode.REMINDER)
+
+
+func _is_cloud_prompt_shown() -> bool:
+	return _cloud_popup != null and _cloud_popup.visible
+
+
+func get_cloud_popup() -> CloudPopup:
+	return _cloud_popup
+
+
+## Writes the server's save over the phone's and restarts on it.
+func _load_cloud_save() -> void:
+	_stop_auto()
+	if save and save.restore(cloud.conflict()["state"]):
+		cloud.accept_cloud()
+	reload_game.call()
+
+
 ## Left running: sends the best Well floor once if the server does not have it.
 func _catch_up_well() -> void:
 	if scores and player.get_well_floor() > 0:
@@ -1168,33 +1488,78 @@ func _flush_scores() -> void:
 
 ## Null when the build carries no information about itself.
 func _make_update_check() -> UpdateCheck:
-	var build := UpdateCheck.load_build_info()
-	return null if build.is_empty() else UpdateCheck.new(build, _send())
+	return null if build_info.is_empty() else UpdateCheck.new(build_info, _send(), _wait)
+
+
+func _wait(seconds: float) -> void:
+	await get_tree().create_timer(seconds).timeout
 
 
 func _send() -> Callable:
 	if _transport == null:
 		_transport = HttpTransport.new()
 		add_child(_transport)
-	return _transport.send
+	return watch_requests(_transport.send)
 
 
-## Left running like the sign in; the offer shows when the answer comes.
-func _check_update() -> void:
+## `transport`, with every success hiding the "offline" banner (#667). Public for the tests.
+func watch_requests(transport: Callable) -> Callable:
+	var watch := ReachWatch.new(transport)
+	watch.reached.connect(_on_server_reached)
+	# The callable does not keep the object alive.
+	return func(method: int, url: String, headers: PackedStringArray, body: String) -> Dictionary:
+		return await watch.send(method, url, headers, body)
+
+
+func _on_server_reached() -> void:
+	_reached += 1
+	_offline_banner.hide()
+
+
+## Before the game is played: the update screen covers it until the version is known.
+func _start_gate() -> void:
+	if update_check == null:
+		return
+	_offline_banner.text = tr("ui.update.banner")
+	_offline_banner.theme_type_variation = &"SmallLabel"
+	_offline_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_offline_banner.hide()
+	add_child(_offline_banner)
+	_offline_banner.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	%UpdatePopup.show_checking()
+	_check_update()
+
+
+## At launch, on resume (after `first_delay` seconds) and on "Réessayer"; left running, the screen
+## follows the answer.
+func _check_update(first_delay := 0.0) -> void:
 	if update_check == null or _checking_update:
 		return
 	_checking_update = true
-	var update: Dictionary = await update_check.check()
+	var reached := _reached
+	var remote: Dictionary = await update_check.fetch(first_delay)
 	_checking_update = false
-	if %UpdatePopup.prepare(update):
-		_show_update()
+	var popup: UpdatePopup = %UpdatePopup
+	var verdict := UpdateGate.verdict(update_check.get_build(), remote,
+			popup.pack_store.checked(), unix_time.call())
+	popup.pack_store.save_checked(verdict["record"])
+	_offline_banner.visible = verdict["action"] == UpdateGate.OFFLINE and _reached == reached
+	_offline_banner.move_to_front()
+	match verdict["action"]:
+		UpdateGate.LATEST, UpdateGate.OFFLINE:
+			var was_shown := popup.visible
+			popup.release()
+			# What waited behind the update screen.
+			if was_shown and _started and _home.visible:
+				_offer_letter()
+		UpdateGate.BLOCKED:
+			popup.block_offline()
+		_:
+			popup.require(remote, verdict["action"])
 
 
-## Only over Home: never in the middle of a fight or another screen.
-func _show_update() -> void:
-	if %UpdatePopup.is_pending() and _home.visible:
-		%UpdatePopup.show()
-		_audio.attach_buttons(%UpdatePopup)
+func is_offline_banner_shown() -> bool:
+	return _offline_banner.visible
 
 
 ## Started and left running: the answer may take as long as the network does.
@@ -1209,11 +1574,34 @@ func _send_rank() -> void:
 		rank_report.send(player.get_storyteller_rank())
 
 
+## Left running, like the sign in; sent only when it changed.
+func _publish_profile() -> void:
+	if public_profiles == null:
+		return
+	_summary.refresh(player, clock.call())
+	public_profiles.publish(PublicProfiles.describe(player))
+
+
 ## What the chest of Home shows as waiting.
 func _refresh_chest() -> void:
 	if server:
 		_expeditions.reference_rank = server.reference_rank()
 	_home.show_afk(_expeditions.pending(player, _catalog, clock.call()))
+
+
+## Coins for any gold gained (a claim, a sale) and the level-up sound for a Storyteller rank. Deferred,
+## so that the screen of a fight or a race, which tells its own gains in time, is already up.
+func _hear_gains() -> void:
+	var gold := player.get_currency("gold")
+	var rank := player.get_storyteller_rank()
+	var told_elsewhere := (_fight != null and _fight.visible) or (_race != null and _race.visible)
+	if not told_elsewhere:
+		if gold > _heard_gold:
+			_audio.play_sfx(&"coins")
+		if rank > _heard_rank:
+			_audio.play_sfx(&"level_up")
+	_heard_gold = gold
+	_heard_rank = rank
 
 
 ## Leaves `player` null when the save comes from a newer version of the game.
@@ -1239,14 +1627,45 @@ func _save_together(action: Callable) -> void:
 		action.call()
 
 
+## Gives the titles whose goal the player now reaches, with a message for each.
+func _unlock_titles() -> void:
+	var gained: Array[String] = []
+	_save_together(func() -> void: gained.assign(_titles.unlock_new(player, clock.call())))
+	for id in gained:
+		Toast.show_on(self, tr("ui.title.new") % TitleTag.name_of(id), "reward", open_titles)
+
+
+## The profile with its title sheet open (the tap on a "new title" message).
+func open_titles() -> void:
+	show_profile()
+	_profile_screen.open_titles()
+
+
+## The title of the profile list to wear; it goes out with the public profile.
+func _wear_title(id: String) -> void:
+	_save_together(func() -> void: player.wear_title(id, clock.call()))
+	_publish_profile()
+	show_profile()
+
+
 func _refresh_progress() -> void:
+	_unlock_titles()
 	_home.show_team(PackedStringArray(player.get_team().map(
 			func(unit: Dictionary) -> String: return unit["monster_id"])))
+	_home.show_conteur(player.get_equipped(), player.get_appearance())
 	_refresh_chest()
 	var rank := player.get_storyteller_rank()
 	var chapters_done := _campaign.chapters_done(player)
 	_home.show_progress(rank, chapters_done)
 	_show_top_of_home(rank)
+	_dress_home()
+
+
+## The seasonal theme of Home, by the date of the server time when known.
+func _dress_home() -> void:
+	if _seasons == null:
+		_seasons = Season.load_from(DataLoader.new())
+	_home.set_season(_seasons.active(GameDay.of(clock.call())))
 
 
 ## The rank, the currencies and the next campaign level on Home.
@@ -1296,8 +1715,6 @@ func _help_chapter() -> String:
 		return ""
 	if _dailies and _dailies.visible:
 		return "quests"
-	if _team and _team.visible:
-		return "placement"
 	if _grimoire and _grimoire.visible:
 		return "" if _grimoire.is_sheet_open() else "captures"
 	if _events and _events.visible:
@@ -1306,13 +1723,21 @@ func _help_chapter() -> String:
 		return "market"
 	if _well and _well.visible:
 		return "well"
+	if (_mine and _mine.visible) or (_garden and _garden.visible) \
+			or (_fishing and _fishing.visible) or (_challenge and _challenge.visible) \
+			or (_race and _race.visible) or (_lost and _lost.visible):
+		return "events"
 	if _boss and _boss.visible:
 		return _boss.get_boss_shown()
 	return ""
 
 
 ## The "?" follows whatever screen is shown.
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if _auto.is_on() and not _in_veille() and VeilleScreen.is_automatic():
+		_idle += delta
+		if _idle >= VeilleScreen.IDLE_SECONDS:
+			enter_veille()
 	if player:
 		_help.visible = _help_chapter() != ""
 
@@ -1332,7 +1757,7 @@ func _refresh_badges() -> void:
 	var day := GameDay.of(now)
 	var claimable := _has_claimable_quest(day)
 	_nav.set_badge("home", claimable)
-	_home.set_quests_alert(claimable)
+	_home.set_quests_alert(claimable, _claimable_quests(day))
 	_home.set_letter_alert(not _unread_notes().is_empty())
 	_close_first_session()
 	_home.set_tutorial_skippable(tutorial != null and Array(tutorial.rules().ids()).any(
@@ -1355,10 +1780,16 @@ func _level_cap() -> int:
 
 
 func _has_claimable_quest(day: String) -> bool:
+	return _claimable_quests(day) > 0
+
+
+func _claimable_quests(day: String) -> int:
 	var dailies := player.get_dailies()
-	return dailies["day"] == day and dailies["quests"].any(func(entry: Dictionary) -> bool:
+	if dailies["day"] != day:
+		return 0
+	return dailies["quests"].filter(func(entry: Dictionary) -> bool:
 		var row := _quest_rules.quest(entry["id"])
-		return not entry["claimed"] and not row.is_empty() and entry["progress"] >= row["goal"])
+		return not entry["claimed"] and not row.is_empty() and entry["progress"] >= row["goal"]).size()
 
 
 func _fade_in(screen: Control) -> void:
@@ -1406,30 +1837,205 @@ func _open_grimoire() -> void:
 	_grimoire.show()
 
 
-## "Détails" of a team card: its Grimoire sheet, back leading to the team.
-func _show_sheet_from_team(monster_id: String) -> void:
-	show_tab("grimoire")
-	_grimoire.open_sheet(monster_id, _team.get_row_ids())
-	_sheet_from_team = true
+func _open_storyteller() -> void:
+	if _storyteller == null:
+		_storyteller = StorytellerScreen.new()
+		add_child(_storyteller)
+		move_child(_storyteller, _soon.get_index())
+		_storyteller.setup(DataLoader.new())
+		_storyteller.offset_bottom = _soon.offset_bottom
+		_storyteller.clock = clock
+		_storyteller.team_requested.connect(show_team_editor.bind("storyteller"))
+		# Mist Thread comes from the modes (Well, Echo, Titan), the rest from the campaign.
+		_storyteller.source_requested.connect(func(currency: String) -> void:
+			show_tab("events" if currency == "mist_thread" else "home"))
+	_storyteller.show_state(player)
+	_audio.attach_buttons(_storyteller)
+	_storyteller.show()
 
 
+func get_storyteller_screen() -> StorytellerScreen:
+	return _storyteller
 
-func _open_team() -> void:
-	if _team == null:
-		_team = TEAM_SCENE.instantiate()
-		add_child(_team)
-		# In the same layer as the placeholder, under the navigation bar and the panels.
-		move_child(_team, _soon.get_index())
-		_team.offset_bottom = _soon.offset_bottom
-		_team.clock = clock
-		if server:
-			_team.cap_source = server.level_cap
-		_team.setup(DataLoader.new())
-		_team.details_requested.connect(_show_sheet_from_team)
-		_team.adventure_requested.connect(play)
-	_team.show_state(player)
-	_audio.attach_buttons(_team)
-	_team.show()
+
+func get_mine() -> MineScreen:
+	return _mine
+
+
+func get_fishing() -> FishingScreen:
+	return _fishing
+
+
+func _open_fishing() -> void:
+	if _fishing == null:
+		_fishing = FishingScreen.new()
+		add_child(_fishing)
+		move_child(_fishing, _soon.get_index())
+		_fishing.offset_bottom = _soon.offset_bottom
+		_fishing.clock = clock
+		_fishing.setup(DataLoader.new())
+		_fishing.back_requested.connect(show_tab.bind("events"))
+		_audio.attach_buttons(_fishing)
+	_fishing.show()
+	_fishing.show_state(player)
+
+
+func get_race() -> RaceScreen:
+	return _race
+
+
+func _open_race() -> void:
+	if _race == null:
+		_race = RaceScreen.new()
+		add_child(_race)
+		move_child(_race, _soon.get_index())
+		_race.offset_bottom = _soon.offset_bottom
+		_race.clock = clock
+		_race.setup(DataLoader.new())
+		_race.back_requested.connect(show_tab.bind("events"))
+		_audio.attach_buttons(_race)
+	_race.show()
+	_race.show_state(player)
+
+
+func get_challenge() -> ChallengeScreen:
+	return _challenge
+
+
+func _open_challenge() -> void:
+	if _challenge == null:
+		_challenge = ChallengeScreen.new()
+		add_child(_challenge)
+		move_child(_challenge, _soon.get_index())
+		_challenge.offset_bottom = _soon.offset_bottom
+		_challenge.clock = clock
+		_challenge.setup(DataLoader.new())
+		_challenge.back_requested.connect(show_tab.bind("events"))
+		_challenge.place_requested.connect(show_challenge_placement)
+		_audio.attach_buttons(_challenge)
+	_challenge.show()
+	_challenge.show_state(player)
+
+
+func get_lost_echoes() -> LostEchoesScreen:
+	return _lost
+
+
+func _open_lost_echoes() -> void:
+	if _lost == null:
+		_lost = LostEchoesScreen.new()
+		add_child(_lost)
+		move_child(_lost, _soon.get_index())
+		_lost.offset_bottom = _soon.offset_bottom
+		_lost.clock = clock
+		_lost.setup(DataLoader.new())
+		_lost.back_requested.connect(show_tab.bind("events"))
+		_lost.place_requested.connect(show_lost_echoes_placement)
+		_audio.attach_buttons(_lost)
+	_lost.show()
+	_lost.show_state(player)
+
+
+## Placement for the next floor of the lost echoes, with the saved team; the monsters the week
+## forbids are greyed. `keep` keeps the board.
+func show_lost_echoes_placement(keep := false) -> void:
+	_saving_team = false
+	keep = keep and _placement != null and _target == LOST_TARGET
+	_target = LOST_TARGET
+	var rules := LostEchoes.load_from(DataLoader.new())
+	var week: String = rules.view(player, GameDay.of(clock.call()))["week"]
+	var reasons := {}
+	for id in player.get_monster_ids():
+		var why := rules.banned(id, week)
+		if why != "":
+			reasons[id] = tr("ui.lost_echoes.%s" % why)
+	var roster: Array[Dictionary] = []
+	roster.assign(player.get_team())
+	_open_placement(roster, keep, PackedStringArray(reasons.keys()))
+	_placement.set_block_reasons(tr("ui.lost_echoes.banner")
+			% tr(rules.modifier_of(week)["name_key"]), reasons)
+
+
+## Fights the next floor with `team`; a team the week forbids stays on the placement.
+func _fight_lost_echoes(team: Array[Dictionary]) -> void:
+	var before := PlayerState.from_dict(player.to_dict())
+	var rules := LostEchoes.load_from(DataLoader.new())
+	var result := {}
+	_save_together(func() -> void: result.merge(rules.fight(player, team, clock.call())))
+	if not result["errors"].is_empty():
+		var week: String = rules.view(player, GameDay.of(clock.call()))["week"]
+		_placement.set_notice(tr("ui.lost_echoes.refused")
+				% tr(rules.modifier_of(week)["name_key"]))
+		return
+	_lost_won = result["won"]
+	_show_fight(result["input"])
+	_show_rewards(before, result)
+	if _lost_won:
+		var next: int = result["floor"] + 1
+		_fight.get_result_screen().offer_well(
+				"" if next > rules.floor_count() else tr("ui.result.next_floor") % next)
+
+
+## Placement of the imposed team of today's challenge (E17-6), on the board as it was when `keep`.
+func show_challenge_placement(keep := false) -> void:
+	_saving_team = false
+	keep = keep and _placement != null and _target == CHALLENGE_TARGET
+	_target = CHALLENGE_TARGET
+	var rules := Challenge.load_from(DataLoader.new())
+	var day := GameDay.of(clock.call())
+	var roster: Array[Dictionary] = []
+	roster.assign(rules.default_placement(day))
+	for unit in roster:
+		unit["level"] = rules.of_day(day)["level"]
+	_open_placement(roster, keep)
+
+
+## Fights the challenge with `team`; a win pays through the core, retries are free.
+func _fight_challenge(team: Array[Dictionary]) -> void:
+	var before := PlayerState.from_dict(player.to_dict())
+	var rules := Challenge.load_from(DataLoader.new())
+	var result := {}
+	_save_together(func() -> void: result.merge(rules.fight(player, team, clock.call())))
+	if not result["errors"].is_empty():
+		push_warning("challenge: %s" % "; ".join(result["errors"]))
+		show_tab(CHALLENGE_TARGET)
+		return
+	_show_fight(result["input"])
+	_show_rewards(before, result)
+	_fight.get_result_screen().set_goal(tr("ui.challenge.result") % [result["turns"],
+			rules.of_day(result["day"])["target_turns"]] if result["won"] else tr("ui.challenge.failed"))
+
+
+func get_garden() -> GardenScreen:
+	return _garden
+
+
+func _open_garden() -> void:
+	if _garden == null:
+		_garden = GardenScreen.new()
+		add_child(_garden)
+		move_child(_garden, _soon.get_index())
+		_garden.offset_bottom = _soon.offset_bottom
+		_garden.clock = clock
+		_garden.setup(DataLoader.new())
+		_garden.back_requested.connect(show_tab.bind("events"))
+		_audio.attach_buttons(_garden)
+	_garden.show()
+	_garden.show_state(player)
+
+
+func _open_mine() -> void:
+	if _mine == null:
+		_mine = MineScreen.new()
+		add_child(_mine)
+		move_child(_mine, _soon.get_index())
+		_mine.offset_bottom = _soon.offset_bottom
+		_mine.clock = clock
+		_mine.setup(DataLoader.new())
+		_mine.back_requested.connect(show_tab.bind("events"))
+		_audio.attach_buttons(_mine)
+	_mine.show()
+	_mine.show_state(player)
 
 
 func _open_well() -> void:
@@ -1541,6 +2147,20 @@ func _open_catch_up() -> void:
 	_catch_up.show()
 
 
+func _open_unique_shop() -> void:
+	if _unique_shop == null:
+		_unique_shop = UniqueShopScreen.new()
+		add_child(_unique_shop)
+		move_child(_unique_shop, _soon.get_index())
+		_unique_shop.offset_bottom = _soon.offset_bottom
+		_unique_shop.clock = clock
+		_unique_shop.setup(DataLoader.new())
+		_unique_shop.back_requested.connect(show_tab.bind("shop"))
+		_audio.attach_buttons(_unique_shop)
+	_unique_shop.show_state(player)
+	_unique_shop.show()
+
+
 func _open_events() -> void:
 	if _events == null:
 		_events = EventsScreen.new()
@@ -1577,7 +2197,7 @@ func _set_placement_place() -> void:
 	if _is_boss_target():
 		var week := Echo.load_from(DataLoader.new()).of_day(GameDay.of(clock.call())) if _target == BossScreen.ECHO else {}
 		_placement.set_place(_target, week.get("element", ""))
-	elif _target == WELL_TARGET:
+	elif _target in [WELL_TARGET, CHALLENGE_TARGET, LOST_TARGET]:
 		_placement.set_place(WELL_TARGET)
 	elif not _campaign.level(_target).is_empty():
 		_placement.set_place(_campaign.level(_target)["region"])
@@ -1594,13 +2214,19 @@ func _open_placement(roster: Array[Dictionary], keep: bool,
 		_placement.back_requested.connect(_leave_placement)
 		_fade_when_shown(_placement)
 	if not keep:
+		# Saved-team units carry no level (C3): show the one of the player state.
+		for unit in roster:
+			var owned := player.get_monster(unit.get("monster_id", ""))
+			if not unit.has("level") and not owned.is_empty():
+				unit["level"] = owned["level"]
 		# The owned monsters outside the roster fill the "+" cells, and Auto ranks them by power.
 		var in_roster := PackedStringArray(roster.map(
 				func(unit: Dictionary) -> String: return unit.get("monster_id", "")))
 		var others: Array[Dictionary] = []
 		var powers := {}
 		var stats := {}
-		for id in player.get_monster_ids():
+		# The challenge's team is imposed: none of the player's monsters.
+		for id in PackedStringArray() if _target == CHALLENGE_TARGET else player.get_monster_ids():
 			powers[id] = _insight.power(player, id)
 			var combat := _insight.stats(player, id)
 			stats[id] = {"hp": combat.hp, "atk": combat.atk, "def": combat.def, "spd": combat.spd}
@@ -1608,6 +2234,11 @@ func _open_placement(roster: Array[Dictionary], keep: bool,
 				others.append({"monster_id": id, "level": player.get_monster(id)["level"]})
 		_placement.setup(roster, FightScreen.load_elements(), exhausted, others, powers, stats)
 		_set_placement_place()
+	_placement.set_save_mode(_saving_team)
+	_placement.set_team_title(tr("ui.placement.team_%s" % _target)
+			if _is_boss_target() and not _saving_team else "")
+	if _target == CHALLENGE_TARGET:
+		_placement.set_team_title(tr("ui.challenge.locked"))
 	_audio.attach_buttons(_placement)
 	_hide_tabs()
 	if _boss:
@@ -1619,8 +2250,19 @@ func _open_placement(roster: Array[Dictionary], keep: bool,
 
 
 func _on_team_confirmed(team: Array[Dictionary]) -> void:
+	if _saving_team:
+		_save_together(func() -> void: player.set_team(team, clock.call()))
+		_saving_team = false
+		show_tab(_team_origin)
+		return
 	if _target == "":
 		start_fight(team)
+		return
+	if _target == CHALLENGE_TARGET:
+		_fight_challenge(team)
+		return
+	if _target == LOST_TARGET:
+		_fight_lost_echoes(team)
 		return
 	var before := PlayerState.from_dict(player.to_dict())
 	if _target == WELL_TARGET:
@@ -1637,11 +2279,14 @@ func _on_team_confirmed(team: Array[Dictionary]) -> void:
 			show_tab("well")
 		return
 	if _is_boss_target():
+		var tired := _boss.exhausted() if _target == BossScreen.TITAN else PackedStringArray()
 		var attempt := _boss.fight(_target, team)
 		if attempt["errors"].is_empty():
+			ModeTeam.remember(player, _target, team, tired, clock.call())
 			_submit(attempt)
 			_show_fight(attempt["input"])
 			_show_rewards(before, attempt)
+			_offer_retry(_target)
 		else:
 			push_warning("%s: %s" % [_target, "; ".join(attempt["errors"])])
 			show_tab(_target)
@@ -1659,10 +2304,13 @@ func _on_team_confirmed(team: Array[Dictionary]) -> void:
 			_after_auto_fight(_reward_summary.of(before, player, result), result["stars"] > 0)
 			_fight.get_result_screen().auto_continue.connect(_auto_next_run)
 			_fight.get_result_screen().auto_stopped.connect(_stop_auto)
+			_fight.get_result_screen().veille_requested.connect(enter_veille)
 		if unwon and result["stars"] > 0:
 			_won_level = _target
 		if result["stars"] > 0:
 			_offer_next(_target)
+		else:
+			_show_defeat(_target, team, result)
 	else:
 		push_warning("campaign: %s" % "; ".join(result["errors"]))
 		_leave_level_placement()
@@ -1678,12 +2326,16 @@ func _show_fight(input: Dictionary) -> void:
 	_fight.next_requested.connect(_play_next)
 	_fight.edit_team_requested.connect(_edit_team)
 	_audio.attach_buttons(_fight)
+	if _in_veille():
+		_fight.hide()
+		move_child(_veille, -1)
 	_fight.set_quit_confirmation(_is_boss_target())
 	_hide_tabs()
 	if _placement:
 		_placement.hide()
 	var elements := FightScreen.load_elements()
 	_set_fight_place(input, elements)
+	_fight.get_replay().quiet_moments = _auto.is_on()
 	if not _fight.start(input, FightScreen.load_engine(), elements):
 		_edit_team()
 
@@ -1691,7 +2343,8 @@ func _show_fight(input: Dictionary) -> void:
 ## The scenery of the fight: the region of the level, the Well, or the Echo or Titan tinted by the
 ## element of its boss.
 func _set_fight_place(input: Dictionary, elements: Dictionary) -> void:
-	if _target == "":
+	_audio.play_music(_fight_track())
+	if _target in ["", CHALLENGE_TARGET, LOST_TARGET]:
 		return
 	if _is_boss_target():
 		_fight.set_place(_target, elements.get(input["teams"]["enemy"][0]["monster_id"], ""))
@@ -1699,6 +2352,17 @@ func _set_fight_place(input: Dictionary, elements: Dictionary) -> void:
 		_fight.set_place(WELL_TARGET)
 	else:
 		_fight.set_place(_campaign.level(_target)["region"])
+
+
+## The music of the fight to come: the region of the level, the boss track for the Titan, the Echo
+## and the Guardians, the common fight track elsewhere.
+func _fight_track() -> StringName:
+	if _is_boss_target():
+		return &"boss"
+	var level := _campaign.level(_target) if _target else {}
+	if level.is_empty():
+		return &"combat"
+	return &"boss" if level["guardian"] else StringName(level["region"])
 
 
 ## Queues the score of a ranked fight, if it gave one. Left running: the fight does not wait for
@@ -1712,6 +2376,49 @@ func _submit(result: Dictionary) -> void:
 func _show_rewards(before: PlayerState, result: Dictionary) -> void:
 	if _fight:
 		_fight.get_result_screen().set_rewards(_reward_summary.of(before, player, result))
+
+
+## A lost level shows the power gap and what to do about it (`DefeatTips`).
+func _show_defeat(level_id: String, team: Array, result: Dictionary) -> void:
+	if _defeat_tips == null:
+		_defeat_tips = DefeatTips.load_from(DataLoader.new())
+	var level: Dictionary = _campaign.level(level_id)
+	var info := _defeat_tips.power(player, result["input"])
+	info["line"] = tr("ui.defeat.level_line") % [level["number"],
+			tr("region.%s.name" % level["region"]), roundi(result["log"]["events"][-1]["t"])]
+	info["tips"] = _defeat_tips.tips(player, result["input"], _level_cap()).map(_tip_entry)
+	var screen := _fight.get_result_screen()
+	screen.set_defeat(info)
+	screen.retry_requested.connect(func() -> void: _on_team_confirmed(team))
+	screen.tip_requested.connect(_follow_tip)
+
+
+func _tip_entry(tip: Dictionary) -> Dictionary:
+	match tip["kind"]:
+		DefeatTips.LEVEL:
+			tip["text"] = tr("ui.defeat.tip_level") % [tr("monster.%s.name" % tip["monster_id"]),
+					tip["level"]]
+			tip["icon"] = "currency_souls"
+		DefeatTips.CRAFT:
+			tip["text"] = tr("ui.defeat.tip_craft") % tr("gear.%s.name" % tip["model"])
+			tip["icon"] = "currency_cloth"
+		_:
+			tip["text"] = tr("ui.defeat.tip_element") % [tr("monster.%s.name" % tip["monster_id"]),
+					tr("element.%s.name" % tip["element"])]
+			tip["icon"] = "nav_team"
+	return tip
+
+
+func _follow_tip(tip: Dictionary) -> void:
+	match tip["kind"]:
+		DefeatTips.LEVEL:
+			show_tab("grimoire")
+			_grimoire.open_upgrade(tip["monster_id"])
+		DefeatTips.CRAFT:
+			show_tab("storyteller")
+			_storyteller.open_atelier()
+		_:
+			_edit_team()
 
 
 ## The result of a won campaign level offers the next one and the map.
@@ -1740,8 +2447,23 @@ func _offer_next_floor() -> void:
 	_fight.get_result_screen().offer_well(label)
 
 
+## The result of a Titan or Echo attempt offers another one while attempts are left.
+func _offer_retry(boss: String) -> void:
+	var left := _boss.attempts_left(boss)
+	var label := ""
+	if left > 0:
+		label = tr("ui.result.retry_one") if left == 1 else tr("ui.result.retry") % left
+	_fight.get_result_screen().offer_boss(label)
+
+
 ## The second button of a result: the Well or the map after a win there, else home.
 func _leave_result() -> void:
+	if _is_boss_target():
+		show_tab("events")
+		return
+	if _target in [CHALLENGE_TARGET, LOST_TARGET]:
+		show_tab(_target)
+		return
 	if _target == WELL_TARGET and _floor_cleared:
 		show_tab("well")
 		return
@@ -1753,10 +2475,17 @@ func _leave_result() -> void:
 	_campaign_screen.show_region(region)
 
 
-## The placement of the level after the one just won, or of the next Well floor with the same board.
+## The placement of the level after the one just won, of the next Well floor with the same board, or
+## of another attempt against the boss.
 func _play_next() -> void:
+	if _is_boss_target():
+		show_boss_placement(_target)
+		return
 	if _target == WELL_TARGET:
 		show_well_placement()
+		return
+	if _target == LOST_TARGET:
+		show_lost_echoes_placement(true)
 		return
 	var next := _campaign.next_level(_target, player)
 	if next != "":
@@ -1767,6 +2496,15 @@ func _play_next() -> void:
 func _edit_team() -> void:
 	if _target == "":
 		show_placement()
+	elif _target == CHALLENGE_TARGET:
+		show_challenge_placement(true)
+	elif _target == LOST_TARGET:
+		# A cleared floor leads back to the tower.
+		if _lost_won:
+			_lost_won = false
+			show_tab(LOST_TARGET)
+		else:
+			show_lost_echoes_placement(true)
 	elif _is_boss_target():
 		show_tab(_target)
 	elif _target != WELL_TARGET:
@@ -1779,9 +2517,12 @@ func _edit_team() -> void:
 
 ## From a placement back to where it was opened from: nothing is spent.
 func _leave_placement() -> void:
-	if _target == WELL_TARGET:
+	if _saving_team:
+		_saving_team = false
+		show_tab(_team_origin)
+	elif _target == WELL_TARGET:
 		show_tab("well")
-	elif _is_boss_target():
+	elif _is_boss_target() or _target in [CHALLENGE_TARGET, LOST_TARGET]:
 		show_tab(_target)
 	elif _target != "":
 		_leave_level_placement()
@@ -1798,8 +2539,12 @@ func _leave_level_placement() -> void:
 
 
 func _hide_tabs() -> void:
+	if _storyteller:
+		_storyteller.hide()
 	if _catch_up:
 		_catch_up.hide()
+	if _unique_shop:
+		_unique_shop.hide()
 	if _events:
 		_events.hide()
 	if _market:
@@ -1808,12 +2553,22 @@ func _hide_tabs() -> void:
 		_leaderboard.hide()
 	if _boss:
 		_boss.hide()
-	if _team:
-		_team.hide()
 	if _grimoire:
 		_grimoire.hide()
 	if _well:
 		_well.hide()
+	if _mine:
+		_mine.hide()
+	if _garden:
+		_garden.hide()
+	if _fishing:
+		_fishing.hide()
+	if _challenge:
+		_challenge.hide()
+	if _race:
+		_race.hide()
+	if _lost:
+		_lost.hide()
 	if _dailies:
 		_dailies.hide()
 	_home.hide()

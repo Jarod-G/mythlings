@@ -1,5 +1,5 @@
-id,element,rarity,lineage,role,hp,atk,def,spd,passive_id,ultimate_id
-okmon,flame,common,drac,blade,100,10,10,10,ember_fox_passive,ember_fox_ultimate
-badhp,flame,common,drac,blade,beaucoup,10,10,10,ember_fox_passive,ember_fox_ultimate
-okmon,tide,rare,sylph,support,100,10,10,10,ember_fox_passive,ember_fox_ultimate
-short,flame,common
+id,element,rarity,lineage,role,hp,atk,def,spd,passive_id,ultimate_id,hover_px
+okmon,flame,common,drac,blade,100,10,10,10,ember_fox_passive,ember_fox_ultimate,0
+badhp,flame,common,drac,blade,beaucoup,10,10,10,ember_fox_passive,ember_fox_ultimate,0
+okmon,tide,rare,sylph,support,100,10,10,10,ember_fox_passive,ember_fox_ultimate,0
+short,flame,common,0

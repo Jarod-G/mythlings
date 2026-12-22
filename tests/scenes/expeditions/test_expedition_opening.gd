@@ -63,7 +63,7 @@ func test_opening_after_an_absence_shows_the_gains() -> void:
 	var popup: ExpeditionPopup = _main.get_expedition_popup()
 	assert_true(popup.visible)
 	assert_eq(popup.get_duration_text(), "Absence : 3 h 05")
-	assert_eq(popup.get_gold_text(), "+60")
+	assert_eq(popup.get_gold_text(), "+60 +1", "gold, then Cloth")
 	assert_eq(popup.get_xp_text(), "+61 XP par monstre (2 au banc)")
 	assert_eq(popup.get_essence_texts(), {"flame": "+1 Flamme", "tide": "+1 Marée"})
 	assert_eq(_saved_state().get_currency("gold"), 0, "nothing before collecting")
@@ -137,8 +137,8 @@ func test_a_save_from_a_newer_game_blocks_without_overwriting() -> void:
 
 func test_a_new_game_starts_with_the_starter_team() -> void:
 	await _open()
-	_main.get_nav_bar().get_tab_button("team").pressed.emit()
-	assert_eq(_main.get_team_screen().get_row_ids().size(), 5)
+	_main.show_team_editor()
+	assert_eq(_main.get_placement().board.placed_count(), 5)
 	assert_eq(_saved_state().get_monster_ids().size(), 5)
 	assert_eq(_saved_state().get_team().size(), 5)
 

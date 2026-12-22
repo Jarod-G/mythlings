@@ -1,0 +1,16 @@
+id,slot,unique_stat,rare,epic,legendary,mythic
+scholar_hat,hat,crit_chance,0.02,0.04,0.06,0.08
+duelist_hat,hat,armor_pierce,0.02,0.04,0.06,0.08
+hunter_hat,hat,boss_damage,0.02,0.04,0.06,0.08
+healer_robe,robe,heal_bonus,0.02,0.04,0.06,0.08
+watcher_robe,robe,start_shield,0.02,0.04,0.06,0.08
+moss_robe,robe,regeneration,0.02,0.04,0.06,0.08
+wind_cape,cape,dodge,0.02,0.04,0.06,0.08
+pilgrim_cape,cape,status_resist,0.02,0.04,0.06,0.08
+fog_cape,cape,area_reduction,0.02,0.04,0.06,0.08
+spark_boots,boots,start_energy,5,10,15,20
+courier_boots,boots,first_turn_speed,0.02,0.04,0.06,0.08
+dancer_boots,boots,counter_chance,0.02,0.04,0.06,0.08
+chant_book,grimoire,energy_per_hit,0.02,0.04,0.06,0.08
+long_tale_book,grimoire,effect_duration,0.02,0.04,0.06,0.08
+chosen_book,grimoire,main_element_damage,0.02,0.04,0.06,0.08

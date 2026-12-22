@@ -4,16 +4,16 @@ extends RefCounted
 ## a heal or a shield. Only its picture moves (offset transform), never its bars or its cell.
 ## Durations are real seconds at x1, divided by the replay speed. Display only.
 
-const LUNGE_PIXELS := 8.0
+const LUNGE_PIXELS := 14.0
 const LUNGE_OUT_SECONDS := 0.08
 const LUNGE_BACK_SECONDS := 0.12
-const RECOIL_PIXELS := 3.0
+const RECOIL_PIXELS := 5.0
 ## One side to side step of the shake.
 const SHAKE_SECONDS := 0.04
 const WIND_UP_SCALE := 1.3
 ## The effects of an ultimate show after this.
 const WIND_UP_SECONDS := 0.3
-const HEAL_PIXELS := 5.0
+const HEAL_PIXELS := 8.0
 const SHIELD_SCALE := 1.15
 const CUE_SECONDS := 0.3
 ## Color is only the second sign: a heal also hops, a shield also swells.

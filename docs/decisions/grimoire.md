@@ -1,0 +1,14 @@
+# Grimoire
+
+| Decision | Source |
+| --- | --- |
+| Monsters are listed by element, then rarity. A monster is owned, seen (not owned, Thread of Fate above 0) or unknown; an unknown one shows "???" instead of its name (replaces "names always show" of #37). | #37, #218 |
+| Completion = owned share, per region (its campaign captures) and per element; a hidden link shows on a sheet once both monsters are owned; skills show their text and the ultimate its energy cost (no cooldown exists; replaces the hold to read of #37). | #218 |
+| A monster not owned shows its silhouette, element, rarity, lineage, role and Thread of Fate; stats, skills and Grimoire text stay hidden. | #37 |
+| Stats on a sheet are the monster's current ones (level, awakening, relics, stat talents), computed by the core in fight order. | #37 |
+| A skill's description shows when its button is held; a monster without a Grimoire text yet shows a blank page line. | #37 |
+| Numbers are exact below 10 000, then rounded to one decimal with k, M, B. | #37 |
+| The sheet shows the description as a subtitle under the name and the Grimoire entry in the body, both only once owned. | #156 || Rare colours and claimed region rewards are saved in the player state (C3 v14, §8). The two monster keys may be missing in a save and read as `false`; unknown regions or percent steps are kept and ignored. | #734 |
+| The rare colours roll has its own seed (generator state, monster, fragments), so capture results and fight seeds are the same as before. A capture that unlocks them shows them; `set_rare_shown` switches back. | #735 |
+| #702: sort cycles on one button (Rareté by default, rarest first; Niveau; Nom), monsters never met always last; the discovery bar counts met or captured; element completion moved into the "Régions" panel since the filters are icons only. | #702 |
+| #702 review: the library is the header only (144 px); "Tri" and "Régions" sit under the grid so that the cards start where the mockup has them; the discovery count reads "5 / 36" at the end of the bar. | #702 |
