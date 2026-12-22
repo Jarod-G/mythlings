@@ -103,6 +103,8 @@ var intro_seen: IntroSeen
 var story_seen := StorySeen.new()
 ## What the player read of the "Nouveautés" letter; none (no letter) in a game given a state.
 var notes_read: PatchNotesRead
+## The regions whose Mist was seen lifting; none (no reveal) in a game given a state.
+var reveals: RegionReveals
 ## This build's day, "" when unknown (see `PatchNotesRead.build_date`).
 var build_date := ""
 ## This build's `build_info.json`, {} when it was not made by the CI.
@@ -265,6 +267,8 @@ func _ready() -> void:
 		if notes_read == null:
 			notes_read = PatchNotesRead.new()
 			build_date = PatchNotesRead.build_date()
+		if reveals == null:
+			reveals = RegionReveals.new()
 	if server:
 		clock = server.now
 	if player == null:
@@ -284,6 +288,13 @@ func _ready() -> void:
 	_catalog = MonsterCatalog.load_from(loader)
 	_unlocks = UnlockRules.load_from(loader)
 	_campaign = Campaign.load_from(loader)
+	if reveals:
+		# A player already further sees no reveal for the regions already open (#807).
+		var open := PackedStringArray()
+		for region in _campaign.regions():
+			if _campaign.is_region_open(region, player):
+				open.append(region)
+		reveals.start(open)
 	_reward_summary = RewardSummary.load_from(loader)
 	_dialogues = Dialogues.load_from(loader)
 	_echo = Echo.load_from(loader)
@@ -576,6 +587,7 @@ func show_campaign() -> void:
 		_campaign_screen.clock = clock
 		_campaign_screen.dialogues = _dialogues
 		_campaign_screen.story_seen = story_seen
+		_campaign_screen.reveals = reveals
 		_campaign_screen.setup(DataLoader.new())
 		if server:
 			_campaign_screen.rank_source = server.reference_rank
@@ -863,9 +875,7 @@ func go_back() -> void:
 		else:
 			_leave_placement()
 	elif _campaign_screen and _campaign_screen.visible:
-		if _campaign_screen.get_level_panel().visible or _campaign_screen.is_choosing_region():
-			_campaign_screen.close_level()
-		else:
+		if not _campaign_screen.back():
 			show_home()
 	elif _leaderboard and _leaderboard.visible:
 		show_tab(_leaderboard_tab)
@@ -1541,6 +1551,8 @@ func _load_cloud_save() -> void:
 	_stop_auto()
 	if save and save.restore(cloud.conflict()["state"]):
 		cloud.accept_cloud()
+		if reveals:
+			reveals.clear()
 	reload_game.call()
 
 

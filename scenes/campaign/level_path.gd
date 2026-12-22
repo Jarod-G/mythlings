@@ -37,6 +37,13 @@ func _init() -> void:
 	resized.connect(_place)
 
 
+## No picture and no level: the region is in the Mist.
+func clear() -> void:
+	_art = null
+	show_cells([] as Array[LevelCell])
+	queue_redraw()
+
+
 func set_region(region: String) -> void:
 	_art = load(MAPS[region])
 	queue_redraw()

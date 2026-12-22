@@ -1,0 +1,160 @@
+class_name RegionChooser
+extends PanelContainer
+## The choice of a region (#807): a card with the picture, levels and stars for each open one; the
+## others stay in the Mist, "? ? ?" and a padlock. Display only.
+
+signal chosen(region: String)
+signal closed
+
+const CARD := Vector2(336, 112)
+const FOG := preload("res://assets/sprites/ambiance/fog.png")
+## The band of a map picture shown on its card, in picture pixels.
+const BAND := Rect2(0, 24, 180, 60)
+
+var _cards := {}  # region -> {button, art, name, detail, bar, stars, lock}
+var _column := VBoxContainer.new()
+var _back := Button.new()
+
+
+func _init() -> void:
+	mouse_filter = MOUSE_FILTER_STOP
+	var background := StyleBoxFlat.new()
+	background.bg_color = UiPalette.BACKGROUND
+	background.set_content_margin_all(12)
+	add_theme_stylebox_override(&"panel", background)
+	set_anchors_preset(PRESET_FULL_RECT)
+	_column.add_theme_constant_override(&"separation", 10)
+	add_child(_column)
+
+
+## One card per region, in play order.
+func setup(regions: PackedStringArray) -> void:
+	var title := Label.new()
+	title.text = tr("ui.region.choose_title")
+	title.theme_type_variation = &"TitleLabel"
+	_back.pressed.connect(func() -> void: closed.emit())
+	ScreenTemplate.add_header(_column, title, _back)
+	for region in regions:
+		_column.add_child(_card(region))
+	var footer := Label.new()
+	footer.text = tr("ui.region.footer")
+	footer.theme_type_variation = &"SmallLabel"
+	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	footer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_column.add_child(footer)
+
+
+## An open region: its name, levels won and stars.
+func show_open(region: String, region_name: String, won: int, levels: int, stars: int,
+		most: int, current: bool) -> void:
+	var card: Dictionary = _cards[region]
+	var picture := AtlasTexture.new()
+	picture.atlas = load(LevelPath.MAPS[region])
+	picture.region = BAND
+	card["art"].texture = picture
+	card["name"].text = region_name
+	card["detail"].text = tr("ui.region.levels") % [won, levels]
+	card["bar"].max_value = most
+	card["bar"].value = stars
+	card["stars"].text = tr("ui.campaign.stars") % [stars, most]
+	card["line"].show()
+	card["lock"].hide()
+	_frame(card["button"], UiPalette.PRIMARY if current else UiPalette.PANEL_LIGHT)
+
+
+## A region in the Mist: only what `condition` says.
+func show_hidden(region: String, condition: String) -> void:
+	var card: Dictionary = _cards[region]
+	card["art"].texture = FOG
+	card["name"].text = tr(Campaign.HIDDEN_REGION_KEY)
+	card["detail"].text = condition
+	card["line"].hide()
+	card["lock"].show()
+	_frame(card["button"], UiPalette.PANEL_LIGHT)
+
+
+func get_button(region: String) -> Button:
+	return _cards[region]["button"]
+
+
+func get_card_text(region: String) -> String:
+	var card: Dictionary = _cards[region]
+	return "%s\n%s" % [card["name"].text, card["detail"].text]
+
+
+func _card(region: String) -> Button:
+	var button := Button.new()
+	button.custom_minimum_size = CARD
+	button.clip_contents = true
+	button.mouse_filter = MOUSE_FILTER_PASS
+	button.pressed.connect(func() -> void: chosen.emit(region))
+	var art := TextureRect.new()
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_fill(button, art, 3)
+	var shade := Gradient.new()
+	shade.colors = PackedColorArray([Color(0, 0, 0, 0.82), Color(0, 0, 0, 0.35)])
+	var shade_texture := GradientTexture2D.new()
+	shade_texture.gradient = shade
+	var shadow := TextureRect.new()
+	shadow.texture = shade_texture
+	shadow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_fill(button, shadow, 3)
+	var column := VBoxContainer.new()
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_theme_constant_override(&"separation", 4)
+	_fill(button, column, 14)
+	var title := Label.new()
+	title.theme_type_variation = &"TitleLabel"
+	title.add_theme_font_size_override(&"font_size", 20)
+	title.clip_text = true
+	column.add_child(title)
+	var detail := Label.new()
+	detail.theme_type_variation = &"SmallLabel"
+	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	detail.custom_minimum_size.x = 240
+	detail.size_flags_horizontal = SIZE_SHRINK_BEGIN
+	column.add_child(detail)
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override(&"separation", 8)
+	column.add_child(line)
+	var bar := ProgressBar.new()
+	bar.show_percentage = false
+	bar.theme_type_variation = &"EnergyBar"
+	bar.custom_minimum_size = Vector2(120, 8)
+	bar.size_flags_vertical = SIZE_SHRINK_CENTER
+	line.add_child(bar)
+	var stars := Label.new()
+	stars.theme_type_variation = &"SmallLabel"
+	line.add_child(stars)
+	var lock := TextureRect.new()
+	lock.texture = UiIcons.texture("lock", 24)
+	lock.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	lock.set_anchors_and_offsets_preset(PRESET_CENTER_RIGHT)
+	lock.offset_left = -48
+	lock.offset_right = -16
+	lock.offset_top = -16
+	lock.offset_bottom = 16
+	lock.mouse_filter = MOUSE_FILTER_IGNORE
+	button.add_child(lock)
+	for node: Control in [art, shadow, column, title, detail, line, bar, stars]:
+		node.mouse_filter = MOUSE_FILTER_IGNORE
+	_cards[region] = {"button": button, "art": art, "name": title, "detail": detail,
+			"line": line, "bar": bar, "stars": stars, "lock": lock}
+	return button
+
+
+static func _fill(parent: Control, child: Control, margin: int) -> void:
+	child.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, margin)
+	parent.add_child(child)
+
+
+static func _frame(button: Button, border: Color) -> void:
+	var box := StyleBoxFlat.new()
+	box.bg_color = UiPalette.PANEL
+	box.border_color = border
+	box.set_border_width_all(3)
+	box.set_corner_radius_all(12)
+	for state: StringName in [&"normal", &"hover", &"pressed", &"focus"]:
+		button.add_theme_stylebox_override(state, box)
