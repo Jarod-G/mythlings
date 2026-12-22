@@ -11,7 +11,7 @@ extends RefCounted
 signal changed
 
 ## Current version of the state shape. Bump it, with a migration, in a contract PR (C3 §4).
-const VERSION := 15
+const VERSION := 16
 
 const CURRENCIES: Array[String] = ["gold", "scales", "mist_shards", "awakening_shards", "souls",
 		"cloth", "mist_thread"]
@@ -72,7 +72,7 @@ static func new_game(now: int) -> PlayerState:
 		"monsters": {},
 		"thread_of_fate": {},
 		"team": [],
-		"dailies": {"day": "", "quests": []},
+		"dailies": {"day": "", "quests": [], "chest": false},
 		"calendar": {"days": 0, "last_login_day": ""},
 		"expeditions": {"last_collected_at": now},
 		"campaign": _new_campaign(),
@@ -181,6 +181,9 @@ static func validate(data: Dictionary) -> PackedStringArray:
 				_check_count(errors, where + ".progress", quest.get("progress"))
 				if not quest.get("claimed") is bool:
 					errors.append("%s.claimed must be a bool" % where)
+
+		if not dailies.get("chest", false) is bool:
+			errors.append("dailies.chest must be a bool")
 
 	var calendar: Dictionary = _section(errors, data, "calendar", TYPE_DICTIONARY)
 	if not calendar.is_empty():
@@ -318,7 +321,9 @@ func get_team() -> Array:
 
 
 func get_dailies() -> Dictionary:
-	return _data["dailies"].duplicate(true)
+	var dailies: Dictionary = _data["dailies"].duplicate(true)
+	dailies["chest"] = dailies.get("chest", false)
+	return dailies
 
 
 func get_calendar() -> Dictionary:
@@ -985,7 +990,24 @@ func set_daily_quests(day: String, quest_ids: PackedStringArray, now: int) -> bo
 		if not _is_snake_case(id):
 			return false
 		quests.append({"id": id, "progress": 0, "claimed": false})
-	_data["dailies"] = {"day": day, "quests": quests}
+	_data["dailies"] = {"day": day, "quests": quests, "chest": false}
+	_commit(now)
+	return true
+
+
+## Pays the chest of the drawn day and marks it paid, in one change (#779; the contents belong to
+## `Dailies`). False, with no change, while a quest of the day is unclaimed, once it is paid or for
+## a negative amount.
+func pay_quest_chest(scales: int, shards: int, cloth: int, now: int) -> bool:
+	var dailies: Dictionary = _data["dailies"]
+	var quests: Array = dailies["quests"]
+	if dailies.get("chest", false) or quests.is_empty() or scales < 0 or shards < 0 or cloth < 0 \
+			or quests.any(func(quest: Dictionary) -> bool: return not quest["claimed"]):
+		return false
+	dailies["chest"] = true
+	_data["currencies"]["scales"] += scales
+	_data["currencies"]["awakening_shards"] += shards
+	_data["currencies"]["cloth"] += cloth
 	_commit(now)
 	return true
 
@@ -1331,6 +1353,11 @@ static func _migrate_step(data: Dictionary) -> Dictionary:
 		14:
 			data["saved_teams"] = _new_saved_teams()
 			data["version"] = 15
+		15:
+			# A damaged section is left for validate() to refuse.
+			if data.get("dailies") is Dictionary and not data["dailies"].is_empty():
+				data["dailies"]["chest"] = false
+			data["version"] = 16
 		_:
 			push_error("PlayerState: no migration from version %d" % data["version"])
 			data["version"] = VERSION
