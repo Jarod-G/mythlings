@@ -77,6 +77,12 @@ Player-facing text stays French in `strings.csv`.
 - **One PR per user story**, to `main`, reviewed and merged by a reviewer agent (see `docs/AGENTS.md`).
 - New core code comes with GUT tests.
 
+## Version
+
+Counted by CI (`.github/scripts/version.sh`), never written by hand: each merged PR that adds a patch note is one step.
+Kind `new` = `0.x.0` (last number back to 0); `improved` / `fixed` = `0.0.x`; no note (docs, tests, CI, refactor) = nothing.
+`x.0.0` only when Jarod says so: rewrite `.github/version_base`.
+
 ## Commands
 
 Tests and starting the game through the godot MCP: **`godot-tests` skill**. Supabase migrations and `db push`: **`captures-and-supabase` skill**.

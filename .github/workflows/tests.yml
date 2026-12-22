@@ -26,6 +26,7 @@ jobs:
         run: |
           sh .github/scripts/test_write_env_cfg.sh
           sh .github/scripts/test_weekly_maintenance.sh
+          sh .github/scripts/test_version.sh
 
       # The SQL checks need a database: see server/README.md.
       - name: Test the Edge Functions

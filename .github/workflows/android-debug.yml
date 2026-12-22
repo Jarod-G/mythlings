@@ -26,6 +26,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # The version is counted from the merged PRs (version.sh).
+          fetch-depth: 0
 
       - name: Set up Godot (export templates and editor settings)
         # In a container job, HOME is not /root: move what the image preinstalled.
@@ -79,10 +82,10 @@ jobs:
         run: |
           # Before the stamp: what a content pack cannot change (E9-30).
           ENGINE=$(sh .github/scripts/engine_id.sh "$GODOT_VERSION")
-          BASE=$(sed -n 's/^version\/name="\(.*\)"$/\1/p' export_presets.cfg)
-          NAME="$BASE-$CODE"
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          VERSION=$(sh .github/scripts/version.sh)
           sed -i "s|^version/code=.*|version/code=$CODE|" export_presets.cfg
-          sed -i "s|^version/name=.*|version/name=\"$NAME\"|" export_presets.cfg
+          sed -i "s|^version/name=.*|version/name=\"$VERSION\"|" export_presets.cfg
           sed -i 's|^custom_features=""|custom_features="test_build"|' export_presets.cfg
           # Android plugins need the Gradle build (E9-11); release exports keep the plain one.
           sed -i 's|^gradle_build/use_gradle_build=false|gradle_build/use_gradle_build=true|' export_presets.cfg
@@ -92,8 +95,8 @@ jobs:
           grep -qx "version/code=$CODE" export_presets.cfg
           grep -qx 'custom_features="test_build"' export_presets.cfg
           grep -qx 'gradle_build/use_gradle_build=true' export_presets.cfg
-          printf '{"code": %s, "name": "%s", "commit": "%s", "version_url": "%s", "date": "%s", "engine": "%s"}\n' \
-            "$CODE" "$NAME" "$COMMIT" "$VERSION_URL" "$(date -u +%F)" "$ENGINE" > build_info.json
+          printf '{"code": %s, "name": "%s", "version": "%s", "commit": "%s", "version_url": "%s", "date": "%s", "engine": "%s"}\n' \
+            "$CODE" "$VERSION" "$VERSION" "$COMMIT" "$VERSION_URL" "$(date -u +%F)" "$ENGINE" > build_info.json
           cat build_info.json
 
       - name: Point the build at Supabase
@@ -182,15 +185,23 @@ jobs:
           URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$RELEASE_TAG"
           jq --arg apk_url "$URL/mythlings-debug.apk" --arg pck_url "$URL/mythlings.pck" \
             --arg sha "$(sha256sum apk/mythlings.pck | cut -d' ' -f1)" \
-            '{code, name, commit, engine, apk_url: $apk_url, pck_url: $pck_url, pck_sha256: $sha}' \
+            '{code, name, version, commit, engine, apk_url: $apk_url, pck_url: $pck_url, pck_sha256: $sha}' \
             apk/build_info.json > apk/version.json
-          NOTES="Latest test build of main: $(jq -r .name apk/version.json), commit $GITHUB_SHA."
+          VERSION=$(jq -r .version apk/version.json)
+          TITLE="Test build $VERSION ($(jq -r .code apk/version.json))"
+          NOTES="Latest test build of main: $VERSION, commit $GITHUB_SHA."
           if gh release view "$RELEASE_TAG" > /dev/null 2>&1; then
-            gh release edit "$RELEASE_TAG" --prerelease --notes "$NOTES"
+            gh release edit "$RELEASE_TAG" --prerelease --title "$TITLE" --notes "$NOTES"
           else
             gh release create "$RELEASE_TAG" --prerelease --target "$GITHUB_SHA" \
-              --title "Test build" --notes "$NOTES"
+              --title "$TITLE" --notes "$NOTES"
           fi
           gh release upload "$RELEASE_TAG" apk/mythlings-debug.apk --clobber
           gh release upload "$RELEASE_TAG" apk/mythlings.pck --clobber
+          # A copy that carries the version in its name; the fixed name above keeps the links working.
+          gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name' \
+            | grep -E '^mythlings-[0-9.]+\.apk$' \
+            | while read -r old; do gh release delete-asset "$RELEASE_TAG" "$old" --yes; done || true
+          cp apk/mythlings-debug.apk "apk/mythlings-$VERSION.apk"
+          gh release upload "$RELEASE_TAG" "apk/mythlings-$VERSION.apk" --clobber
           gh release upload "$RELEASE_TAG" apk/version.json --clobber

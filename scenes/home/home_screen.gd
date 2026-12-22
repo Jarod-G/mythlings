@@ -644,12 +644,23 @@ func _build_settings() -> void:
 	_account_box.add_child(_credits_button)
 	_version.theme_type_variation = &"SmallLabel"
 	_version.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_version.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.add_child(_version)
 
 
-## The version and build day at the bottom of the settings ("" for an unknown day).
-func set_build_info(version: String, date: String) -> void:
-	_version.text = tr("ui.settings.version") % [version, date] if date != "" 			else tr("ui.settings.version_only") % version
+## The version, build number and day at the bottom of the settings, from `build_info.json`; a build
+## without one never looks for updates and says so. "" for an unknown day.
+func set_build_info(build: Dictionary, date: String) -> void:
+	var parts := PackedStringArray()
+	if build.is_empty():
+		parts.append(tr("ui.settings.version_local"))
+	else:
+		parts.append(tr("ui.settings.version") % [build.get("version", ""), build.get("code", 0)])
+	if date != "":
+		parts.append(date)
+	if build.is_empty():
+		parts.append(tr("ui.settings.no_update"))
+	_version.text = " · ".join(parts)
 
 
 func get_version_text() -> String:
