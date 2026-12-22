@@ -72,8 +72,10 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	draw_set_transform(Vector2(0, -LIFT))
-	draw_texture_rect(POND, Rect2(Vector2.ZERO, POND.get_size() * 2.0), false)
+	# Everything is placed on the picture: centred on wider screens, carried on past its edges.
+	var origin := Vector2(roundf((size.x - POND.get_width() * 2.0) / 2.0), -LIFT)
+	AmbiancePicture.cover(self, POND, origin, size)
+	draw_set_transform(origin)
 	for band in MIST:
 		var x := fposmod(_time * band.y, 560.0) - 200.0
 		draw_texture_rect(_mist, Rect2(x, band.x, 240, 56), false)
