@@ -502,6 +502,7 @@ notes.book,"Livre du Conteur · retrouvez les règles du jeu page par page, depu
 notes.boss_screens,"Écho et Titan · chacun a son écran, avec son boss bien en vue."
 notes.camp_stages,"Profil · votre camp grandit avec votre rang : cabane, puis tour."
 notes.campaign_map,Carte · elle serpente à travers chaque région et garde votre prochain niveau en vue.
+notes.campaign_maps,"Campagne · chaque région a sa carte illustrée, et votre Conteur avance sur le chemin."
 notes.capture_card,"Capture · le monstre apparaît sur sa carte, avec sa rareté et son élément."
 notes.capture_cards,"Résultat · plusieurs captures s'affichent côte à côte, sans défilement."
 notes.capture_clarity,"Chances de capture · vous les voyez avant chaque combat, avec votre Fil du Destin."
@@ -768,8 +769,10 @@ ui.capture.chance,%s %% par victoire
 ui.capture.status.owned,Capturé
 ui.capture.status.seen,Rencontré
 ui.capture.status.unknown,Inconnu
+ui.campaign.all_captured,Tous capturés
 ui.campaign.back,Retour
 ui.campaign.captures,Captures
+ui.campaign.choose_region,Choisir la région
 ui.campaign.enemy_level,Ennemis niv. %d
 ui.campaign.fight,Combattre
 ui.campaign.fragments,%s : {fragments} +%d
@@ -780,10 +783,13 @@ ui.campaign.locked_level,Terminez le niveau %d pour ouvrir ce niveau.
 ui.campaign.locked_region,Terminez le niveau %d de %s pour ouvrir ce niveau.
 ui.campaign.need_team,Équipe de %d monstres requise
 ui.campaign.new_monster,%s capturé !
+ui.campaign.play,Jouer
 ui.campaign.region_title,%s · Étoiles %d / %d
 ui.campaign.rewards,{gold} %d · {souls} %d
+ui.campaign.stars,Étoiles %d / %d
 ui.campaign.sweep,Balayer (%d / %d)
 ui.campaign.thread,Fil du Destin %d / %d
+ui.campaign.to_capture,%d à capturer
 ui.challenge.done,Réussi en %d tours
 ui.challenge.enemies,Adversaires
 ui.challenge.failed,Pas cette fois : les essais sont libres.

@@ -60,6 +60,8 @@ func test_four_regions_of_twenty_levels() -> void:
 ## #542: the four region tabs keep their names whole, on one line, inside the screen.
 func test_region_tabs_are_whole_and_on_screen() -> void:
 	await _open()
+	_screen.get_region_title_button().pressed.emit()
+	await wait_process_frames(2)
 	var screen := Rect2(_main.global_position, Vector2(360, 640))
 	for region: String in _screen.get_region_ids():
 		var button: Button = _screen._region_buttons[region]
