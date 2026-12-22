@@ -84,6 +84,18 @@ func view(state: PlayerState, day: String) -> Dictionary:
 	return entry
 
 
+## Why the owned monster `id` may not climb in `week`: "rarity", "role" or "".
+func banned(id: String, week: String) -> String:
+	if not _catalog.has(id):
+		return ""
+	var modifier := modifier_of(week)
+	var definition := _catalog.get_def(id)
+	if MonsterDef.RARITIES.find(definition.rarity) \
+			> MonsterDef.RARITIES.find(modifier.get("max_rarity", "")):
+		return "rarity"
+	return "role" if definition.role == modifier.get("banned_role", "") else ""
+
+
 ## Why `team` (C3 team format) may not climb in `week`; empty when it may.
 func team_errors(state: PlayerState, team: Array, week: String) -> PackedStringArray:
 	var errors: PackedStringArray = []

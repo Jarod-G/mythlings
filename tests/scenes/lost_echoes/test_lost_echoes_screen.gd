@@ -1,0 +1,69 @@
+extends GutTest
+## E17-12: the tower screen of the lost echoes.
+
+const NOW := 1796083200
+
+var _screen: LostEchoesScreen
+var _state: PlayerState
+
+
+func before_each() -> void:
+	_screen = LostEchoesScreen.new()
+	_screen.clock = func() -> int: return NOW
+	_screen.setup(DataLoader.new())
+	add_child_autofree(_screen)
+	_state = PlayerState.new_game(NOW)
+
+
+func _cleared(floor_number: int) -> void:
+	_state.save_side_game(LostEchoes.GAME_ID,
+			{"week": Titan.week_of(GameDay.of(NOW)), "floor": floor_number}, {}, [], NOW)
+
+
+func test_a_new_week_starts_at_the_first_floor() -> void:
+	_screen.show_state(_state)
+	assert_eq(_screen.get_floor_count(), 10)
+	assert_eq(_screen.get_fight_button().text, "Affronter l'étage 1")
+	assert_false(_screen.get_floor_button(1).disabled)
+	assert_true(_screen.get_floor_button(2).disabled)
+	assert_string_starts_with(_screen.get_modifier_text(), "Cette semaine : ")
+
+
+func test_the_current_floor_asks_for_the_placement() -> void:
+	_cleared(3)
+	_screen.show_state(_state)
+	watch_signals(_screen)
+	assert_true(_screen.get_floor_button(3).disabled)
+	_screen.get_floor_button(4).pressed.emit()
+	_screen.get_fight_button().pressed.emit()
+	assert_signal_emit_count(_screen, "place_requested", 2)
+
+
+func test_a_finished_tower_offers_no_fight() -> void:
+	_cleared(10)
+	_screen.show_state(_state)
+	assert_true(_screen.get_fight_button().disabled)
+
+
+func test_the_placement_greys_the_forbidden_monsters() -> void:
+	var rules := LostEchoes.load_from(DataLoader.new())
+	var when := NOW
+	while rules.modifier_of(Titan.week_of(GameDay.of(when)))["banned_role"] != "guardian":
+		when += 7 * 86400
+	var data := _state.to_dict()
+	data["monsters"]["granite_ram"] = {"level": 5, "stars": 0, "relics": [null, null],
+			"talents": [null, null, null], "obtained_at": NOW}
+	var main: Control = load("res://scenes/main.tscn").instantiate()
+	main.player = PlayerState.from_dict(data)
+	main.clock = func() -> int: return when
+	main.quit_app = func() -> void: pass
+	add_child_autofree(main)
+	main.show_tab("lost_echoes")
+	assert_true(main.get_lost_echoes().visible)
+	main.show_lost_echoes_placement()
+	var placement: Control = main.find_children("*", "PlacementScreen", false, false)[0]
+	assert_string_starts_with(placement.get_notice(), "Cette semaine : ")
+	placement.open_picker(0, 0)
+	var rows: Array = placement.get_picker_rows().filter(func(row: Button) -> bool: return row.disabled)
+	assert_eq(rows.size(), 1)
+	assert_string_contains(rows[0].find_child("Level", true, false).text, "Rôle interdit")

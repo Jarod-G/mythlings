@@ -189,6 +189,10 @@ func _info(entry: Dictionary, rank: int, chapters: int) -> Dictionary:
 					else tr("ui.race.nth") % entry["placing"]
 			info["line"] = tr("ui.events.race_done") % place if entry["status"] == "done" \
 					else tr("ui.events.race_ready")
+		"lost_echoes":
+			info["subject"] = tr("lost_echoes.%s.name" % entry["affix"])
+			info["line"] = tr("ui.lost_echoes.done") if entry["status"] == "done" \
+					else tr("ui.events.floor") % [entry["progress"] + 1, entry["total"]]
 		"well":
 			info["subject"] = tr("ui.well.guardian") % tr("monster.%s.name" % entry["boss_id"])
 			info["line"] = tr("ui.well.done") if entry["status"] == "done" \

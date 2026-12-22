@@ -190,6 +190,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/fishing/fishing_screen` | Pêche dans la Brume (E17-8), opened from its Jour card: pond, the Conteur, hold-and-release button, catch reveal rising from the Mist; the core `Fishing` decides the tier. `fishing_gauge` draws the zones and the marker. |
 | `scenes/challenge/challenge_screen` | `ChallengeScreen`: the daily puzzle (E17-6): hint, enemies and skills, imposed team, "Placer"; `main.gd` runs the locked placement and the fight. |
 | `scenes/race/race_screen`, `race_track` | `RaceScreen`, `RaceTrack`: the daily race (E17-14): pick, rivals, expected placing, bet, skippable side-view race. |
+| `scenes/lost_echoes/lost_echoes_screen` | `LostEchoesScreen`: the weekly tower (E17-12): modifier, summit chest, 10 floors, placement button; `main.gd` greys the forbidden monsters and runs the fight. |
 | `scenes/boss/boss_screen` | Echo and Titan screens (one at a time), opened from the Événements tab: `boss_card` shows the boss large on its stage with chips (weakness, affix, attempts, record) or its lock; starts an attempt through `Echo` or `Titan`. |
 | `scenes/market/market_screen` | The Marché tab: the shop currencies, then one card per shop of `shops.csv` ("Bientôt" until its screen exists; the shop stories fill `screen`). |
 | `scenes/market/catch_up_screen` | The catch-up shop ("Comptoir des Écailles") opened from the Marché: a grid of pack tiles; a tap opens the target sheet, the confirmation and the reward pop (`shop_popup`), the buy is `Shop.buy`. |

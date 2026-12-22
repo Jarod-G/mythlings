@@ -50,6 +50,7 @@ const SCORE_FLUSH_SECONDS := 30.0
 const WELL_TARGET := "well"
 const CHALLENGE_TARGET := "challenge"
 const RACE_TAB := "race"
+const LOST_TARGET := "lost_echoes"
 const LEADERBOARD_SCENE := preload("res://scenes/leaderboard/leaderboard_screen.tscn")
 const NAME_SCENE := preload("res://scenes/profile/name_popup.tscn")
 const PROFILE_SCENE := preload("res://scenes/profile/profile_screen.tscn")
@@ -163,6 +164,8 @@ var _garden: GardenScreen
 var _fishing: FishingScreen
 var _challenge: ChallengeScreen
 var _race: RaceScreen
+var _lost: LostEchoesScreen
+var _lost_won := false
 var _boss: BossScreen
 var _events: EventsScreen
 var _market: MarketScreen
@@ -471,6 +474,10 @@ func show_tab(tab: String) -> void:
 		_open_race()
 	elif _race:
 		_race.hide()
+	if tab == LOST_TARGET:
+		_open_lost_echoes()
+	elif _lost:
+		_lost.hide()
 	if tab == "storyteller":
 		_open_storyteller()
 	elif _storyteller:
@@ -487,7 +494,7 @@ func show_tab(tab: String) -> void:
 	_refresh_badges()
 	if changed and not Motion.is_reduced():
 		_fade_in({"home": _home, "storyteller": _storyteller, "grimoire": _grimoire, "well": _well, "mine": _mine, "garden": _garden, "fishing": _fishing,
-				CHALLENGE_TARGET: _challenge, RACE_TAB: _race,
+				CHALLENGE_TARGET: _challenge, RACE_TAB: _race, LOST_TARGET: _lost,
 				"events": _events, "shop": _market, "catch_up": _catch_up, "unique_relics": _unique_shop, "echo": _boss,
 				"titan": _boss}[tab])
 	if tab == "home":
@@ -814,7 +821,8 @@ func go_back() -> void:
 		show_tab("shop")
 	elif (_boss and _boss.visible) or (_well and _well.visible) or (_mine and _mine.visible) \
 			or (_garden and _garden.visible) or (_fishing and _fishing.visible) \
-			or (_challenge and _challenge.visible) or (_race and _race.visible):
+			or (_challenge and _challenge.visible) or (_race and _race.visible) \
+			or (_lost and _lost.visible):
 		show_tab("events")
 	elif (_dailies and _dailies.visible) or (_storyteller and _storyteller.visible) \
 			or (_grimoire and _grimoire.visible) or (_events and _events.visible) \
@@ -1146,7 +1154,7 @@ func _guided_screen() -> String:
 		return "team"
 	if _placement and _placement.visible:
 		# The guide follows the campaign: other modes explain themselves on their tab.
-		return "" if _target in ["", WELL_TARGET] or _is_boss_target() else "placement"
+		return "" if _target in ["", WELL_TARGET, LOST_TARGET] or _is_boss_target() else "placement"
 	if _campaign_screen and _campaign_screen.visible:
 		return "level"
 	if _home.visible:
@@ -1688,7 +1696,7 @@ func _help_chapter() -> String:
 		return "well"
 	if (_mine and _mine.visible) or (_garden and _garden.visible) \
 			or (_fishing and _fishing.visible) or (_challenge and _challenge.visible) \
-			or (_race and _race.visible):
+			or (_race and _race.visible) or (_lost and _lost.visible):
 		return "events"
 	if _boss and _boss.visible:
 		return _boss.get_boss_shown()
@@ -1878,6 +1886,65 @@ func _open_challenge() -> void:
 		_audio.attach_buttons(_challenge)
 	_challenge.show()
 	_challenge.show_state(player)
+
+
+func get_lost_echoes() -> LostEchoesScreen:
+	return _lost
+
+
+func _open_lost_echoes() -> void:
+	if _lost == null:
+		_lost = LostEchoesScreen.new()
+		add_child(_lost)
+		move_child(_lost, _soon.get_index())
+		_lost.offset_bottom = _soon.offset_bottom
+		_lost.clock = clock
+		_lost.setup(DataLoader.new())
+		_lost.back_requested.connect(show_tab.bind("events"))
+		_lost.place_requested.connect(show_lost_echoes_placement)
+		_audio.attach_buttons(_lost)
+	_lost.show()
+	_lost.show_state(player)
+
+
+## Placement for the next floor of the lost echoes, with the saved team; the monsters the week
+## forbids are greyed. `keep` keeps the board.
+func show_lost_echoes_placement(keep := false) -> void:
+	_saving_team = false
+	keep = keep and _placement != null and _target == LOST_TARGET
+	_target = LOST_TARGET
+	var rules := LostEchoes.load_from(DataLoader.new())
+	var week: String = rules.view(player, GameDay.of(clock.call()))["week"]
+	var reasons := {}
+	for id in player.get_monster_ids():
+		var why := rules.banned(id, week)
+		if why != "":
+			reasons[id] = tr("ui.lost_echoes.%s" % why)
+	var roster: Array[Dictionary] = []
+	roster.assign(player.get_team())
+	_open_placement(roster, keep, PackedStringArray(reasons.keys()))
+	_placement.set_block_reasons(tr("ui.lost_echoes.banner")
+			% tr(rules.modifier_of(week)["name_key"]), reasons)
+
+
+## Fights the next floor with `team`; a team the week forbids stays on the placement.
+func _fight_lost_echoes(team: Array[Dictionary]) -> void:
+	var before := PlayerState.from_dict(player.to_dict())
+	var rules := LostEchoes.load_from(DataLoader.new())
+	var result := {}
+	_save_together(func() -> void: result.merge(rules.fight(player, team, clock.call())))
+	if not result["errors"].is_empty():
+		var week: String = rules.view(player, GameDay.of(clock.call()))["week"]
+		_placement.set_notice(tr("ui.lost_echoes.refused")
+				% tr(rules.modifier_of(week)["name_key"]))
+		return
+	_lost_won = result["won"]
+	_show_fight(result["input"])
+	_show_rewards(before, result)
+	if _lost_won:
+		var next: int = result["floor"] + 1
+		_fight.get_result_screen().offer_well(
+				"" if next > rules.floor_count() else tr("ui.result.next_floor") % next)
 
 
 ## Placement of the imposed team of today's challenge (E17-6), on the board as it was when `keep`.
@@ -2101,7 +2168,7 @@ func _set_placement_place() -> void:
 	if _is_boss_target():
 		var week := Echo.load_from(DataLoader.new()).of_day(GameDay.of(clock.call())) if _target == BossScreen.ECHO else {}
 		_placement.set_place(_target, week.get("element", ""))
-	elif _target in [WELL_TARGET, CHALLENGE_TARGET]:
+	elif _target in [WELL_TARGET, CHALLENGE_TARGET, LOST_TARGET]:
 		_placement.set_place(WELL_TARGET)
 	elif not _campaign.level(_target).is_empty():
 		_placement.set_place(_campaign.level(_target)["region"])
@@ -2164,6 +2231,9 @@ func _on_team_confirmed(team: Array[Dictionary]) -> void:
 		return
 	if _target == CHALLENGE_TARGET:
 		_fight_challenge(team)
+		return
+	if _target == LOST_TARGET:
+		_fight_lost_echoes(team)
 		return
 	var before := PlayerState.from_dict(player.to_dict())
 	if _target == WELL_TARGET:
@@ -2243,7 +2313,7 @@ func _show_fight(input: Dictionary) -> void:
 ## The scenery of the fight: the region of the level, the Well, or the Echo or Titan tinted by the
 ## element of its boss.
 func _set_fight_place(input: Dictionary, elements: Dictionary) -> void:
-	if _target in ["", CHALLENGE_TARGET]:
+	if _target in ["", CHALLENGE_TARGET, LOST_TARGET]:
 		return
 	if _is_boss_target():
 		_fight.set_place(_target, elements.get(input["teams"]["enemy"][0]["monster_id"], ""))
@@ -2349,8 +2419,8 @@ func _leave_result() -> void:
 	if _is_boss_target():
 		show_tab("events")
 		return
-	if _target == CHALLENGE_TARGET:
-		show_tab(CHALLENGE_TARGET)
+	if _target in [CHALLENGE_TARGET, LOST_TARGET]:
+		show_tab(_target)
 		return
 	if _target == WELL_TARGET and _floor_cleared:
 		show_tab("well")
@@ -2372,6 +2442,9 @@ func _play_next() -> void:
 	if _target == WELL_TARGET:
 		show_well_placement()
 		return
+	if _target == LOST_TARGET:
+		show_lost_echoes_placement(true)
+		return
 	var next := _campaign.next_level(_target, player)
 	if next != "":
 		show_level_placement(next)
@@ -2383,6 +2456,13 @@ func _edit_team() -> void:
 		show_placement()
 	elif _target == CHALLENGE_TARGET:
 		show_challenge_placement(true)
+	elif _target == LOST_TARGET:
+		# A cleared floor leads back to the tower.
+		if _lost_won:
+			_lost_won = false
+			show_tab(LOST_TARGET)
+		else:
+			show_lost_echoes_placement(true)
 	elif _is_boss_target():
 		show_tab(_target)
 	elif _target != WELL_TARGET:
@@ -2400,7 +2480,7 @@ func _leave_placement() -> void:
 		show_tab(_team_origin)
 	elif _target == WELL_TARGET:
 		show_tab("well")
-	elif _is_boss_target() or _target == CHALLENGE_TARGET:
+	elif _is_boss_target() or _target in [CHALLENGE_TARGET, LOST_TARGET]:
 		show_tab(_target)
 	elif _target != "":
 		_leave_level_placement()
@@ -2445,6 +2525,8 @@ func _hide_tabs() -> void:
 		_challenge.hide()
 	if _race:
 		_race.hide()
+	if _lost:
+		_lost.hide()
 	if _dailies:
 		_dailies.hide()
 	_home.hide()

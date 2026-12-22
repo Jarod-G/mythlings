@@ -105,6 +105,7 @@ event.fishing.name,Pêche dans la Brume
 event.garden.name,Jardin de Brume
 event.limited.name,Événements éphémères
 event.limited.teaser,Des défis à durée limitée.
+event.lost_echoes.name,Les Échos perdus
 event.mine.name,Galeries oubliées
 event.race.name,La Grande Course
 event.seasonal_well.name,Puits saisonnier
@@ -468,6 +469,7 @@ notes.fishing_screen,"Pêche dans la Brume · lancez votre ligne dans les Évén
 notes.garden_screen,Jardin de Brume · plantez des graines dans les Événements et récoltez-les quelques heures plus tard.
 notes.home_layout,"Accueil · tout est plus lisible : coffre près de Jouer, menus sur les côtés."
 notes.home_polish,"Accueil · les monstres sauvages ont leur dessin, et le Livre sa propre icône."
+notes.lost_echoes_screen,"Les Échos perdus · dix étages à gravir chaque semaine, avec une règle qui change."
 notes.mine_screen,"Galeries oubliées · creusez la mine de la semaine depuis les Événements, avec pioches, dynamite, foreuse et lanterne."
 notes.pet_monsters,Caresses · touchez vos monstres sur l'Accueil : ils sautent de joie.
 notes.new_icons,"Icônes · monnaies, Équipe et Puits de l'Oubli redessinés, plus faciles à reconnaître."
@@ -939,6 +941,17 @@ ui.letter.month.11,novembre
 ui.letter.month.12,décembre
 ui.letter.see,Voir
 ui.letter.title,Nouveautés
+ui.lost_echoes.banner,Cette semaine : %s
+ui.lost_echoes.chest,Coffre au sommet
+ui.lost_echoes.chest_taken,Coffre ouvert
+ui.lost_echoes.cleared,Franchi
+ui.lost_echoes.done,Tour franchie
+ui.lost_echoes.fight,Affronter l'étage %d
+ui.lost_echoes.floor,Étage %d · Niv. %d
+ui.lost_echoes.rarity,Trop rare
+ui.lost_echoes.refused,Équipe refusée cette semaine : %s
+ui.lost_echoes.role,Rôle interdit
+ui.lost_echoes.title,Les Échos perdus
 ui.market.soon,Bientôt
 ui.mine.chest_ok,Super !
 ui.mine.chest_sealed,Le coffre s'ouvre après %d cases de plus.

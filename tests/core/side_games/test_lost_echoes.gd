@@ -107,3 +107,11 @@ func test_a_defeat_keeps_the_floor_and_monday_resets_the_climb() -> void:
 	assert_eq(_echoes.view(weak, GameDay.of(MONDAY))["floor"], 9)
 	assert_eq(_echoes.view(weak, GameDay.of(MONDAY + 7 * DAY))["floor"], 0)
 	assert_eq(_echoes.view(weak, GameDay.of(MONDAY - 7 * DAY))["floor"], 9)
+
+
+func test_banned_says_why_a_monster_stays_out() -> void:
+	var week := "2026-W01"
+	while _echoes.modifier_of(week)["banned_role"] != "guardian":
+		week = "2026-W%02d" % (week.right(2).to_int() + 1)
+	assert_eq(_echoes.banned("granite_ram", week), "role")
+	assert_eq(_echoes.banned("ember_fox", week), "")
