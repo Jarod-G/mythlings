@@ -62,7 +62,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `shop/shop_list.gd` | `ShopList` | The shops of `shops.csv`: screen (empty while not built), currency, order. |
 | `shop/shop.gd` | `Shop` | The catch-up shop: packs of `shop.csv` bought with Scales, weekly limits (Titan week), one change of the state. |
 | `echo/echo.gd` | `Echo` | Daily Echo: boss of the game day, rank gate, attempts, 60 s score, essences, C4 submission. |
-| `daily/dailies.gd` | `Dailies` | Daily quest draw, progress from fights and claims. |
+| `daily/dailies.gd` | `Dailies` | Daily quest draw, progress from fights and claims. The chest of the day (`quest_chest_*` of `economy.csv`): ready once all are claimed, given at the day change if left closed. |
 | `campaign/campaign.gd` | `Campaign` | Campaign levels, level order, stars, rewards and captures of a win, sweeps. Builds the fight from the saved team and applies it to `PlayerState`. |
 | `well/well.gd` | `Well` | Well floors: rank gate, next floor, fixed seed per floor, Guardian rewards and captures. |
 | `side_games/race.gd` | `Race` | The daily race (E17-13): five rivals and a course, speed plus course bonus plus seeded luck at the race, chances and finishing order, fixed odds on a gold bet; state in `side_games.race`. |
@@ -177,6 +177,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/campaign/veille_screen` | Battery saver over the auto mode (#639): black screen, 5 fps, screen kept on; the fight runs hidden. |
 | `scenes/well/well_screen` | Well screen, opened from Événements: the 50 floors on one vertical path (`well_step`), Guardian rewards; the current floor goes to placement and `Well.fight`. |
 | `scenes/dailies` | `dailies_screen`: the quest board (#773): banner, reward and time line, one card per quest (ready first, claimed last), claim and claim all with flying rewards. |
+| `scenes/dailies/quest_chest_row` | `QuestChestRow`: the chest of the day on the Quêtes screen (#779), its count and bar, shake when ready, opening. |
 | `scenes/update/update_popup` | Forced update screen of the test builds (E9-30): checking, no connection, download that starts alone (`apk_download`), content pack then restart, or the system installer; browser fallback. |
 | `scenes/update/pack_boot` | Autoload `PackBoot`: test builds load the stored content pack before the main scene and reload translations. |
 | `scenes/tutorial/tutorial_guide` | The Storyteller's guidance over the screens: dim, highlight, one line, next and skip; a forced step adds a pointing hand and blocks every touch outside its control; `main` tells it the screen, facts and targets; replays from the Book. |

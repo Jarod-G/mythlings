@@ -1,5 +1,5 @@
 {
-	"version": 15,
+	"version": 16,
 	"created_at": 1795651200,
 	"updated_at": 1796083200,
 	"storyteller": {"rank": 3, "xp": 140, "appearance": "default",
@@ -40,6 +40,7 @@
 	],
 	"dailies": {
 		"day": "2026-11-28",
+		"chest": false,
 		"quests": [
 			{"id": "win_fights_sylve", "progress": 1, "claimed": false},
 			{"id": "win_fights_any", "progress": 5, "claimed": true},

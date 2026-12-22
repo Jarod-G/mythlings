@@ -210,6 +210,9 @@ var _to_map := false
 ## Built at the first defeat.
 var _defeat_tips: DefeatTips
 var _reward_summary: RewardSummary
+var _chest_popup: GamePopup
+## What a chest left closed gave, not told yet; {} when nothing waits.
+var _chest_given := {}
 var _dailies: DailiesScreen
 ## The Well floor just fought was cleared.
 var _floor_cleared := false
@@ -339,6 +342,7 @@ func _ready() -> void:
 	_start_gate()
 	# The game is up: a downloaded content pack that was loaded is good (E9-30).
 	PackStore.new().confirm()
+	_offer_chest()
 	_offer_letter()
 
 
@@ -414,7 +418,7 @@ func _input(event: InputEvent) -> void:
 ## True when a press at `at` may start a swipe: on a tab screen of the bar, nothing over it, and not
 ## on a control that already moves sideways.
 func _can_swipe(at: Vector2) -> bool:
-	if player == null or not _started or not (_page in NavBar.TABS) or _fight != null 			or _dialogue.visible or _expedition_popup.visible or %UpdatePopup.visible 			or (_name_popup and _name_popup.visible) or InfoTooltip.is_open() 			or (_profile_screen and _profile_screen.visible) or (_book and _book.visible) 			or (_letter and _letter.visible) or _is_cloud_prompt_shown() or _is_account_popup_shown() or (_grimoire and _grimoire.visible and _grimoire.is_sheet_open()) 			or _home.is_settings_open() or at.y >= _nav.get_global_rect().position.y:
+	if player == null or not _started or not (_page in NavBar.TABS) or _fight != null 			or _dialogue.visible or _expedition_popup.visible or %UpdatePopup.visible 			or (_name_popup and _name_popup.visible) or InfoTooltip.is_open() 			or (_profile_screen and _profile_screen.visible) or (_book and _book.visible) 			or (_letter and _letter.visible) or _is_cloud_prompt_shown() or _is_account_popup_shown() or (_grimoire and _grimoire.visible and _grimoire.is_sheet_open()) 			or _home.is_settings_open() or get_chest_popup() != null or at.y >= _nav.get_global_rect().position.y:
 		return false
 	var node: Node = get_viewport().gui_get_hovered_control()
 	while node and node != self:
@@ -544,6 +548,7 @@ func show_tab(tab: String) -> void:
 				"events": _events, "shop": _market, "catch_up": _catch_up, "unique_relics": _unique_shop, "echo": _boss,
 				"titan": _boss}[tab])
 	if tab == "home":
+		_offer_chest()
 		_offer_cloud()
 		_offer_account_reminder()
 		_offer_name()
@@ -594,6 +599,7 @@ func show_dailies() -> void:
 	_home.hide()
 	_open_day()
 	_dailies.show()
+	_offer_chest()
 
 
 ## The leaderboard of `mode`, over the tab `from`, under the navigation bar.
@@ -754,6 +760,7 @@ func _start_day() -> void:
 	_open_day()
 	if _home.visible:
 		offer_expeditions()
+	_offer_chest()
 	_refresh_badges()
 	_claim_ranks()
 
@@ -789,6 +796,10 @@ func offer_expeditions() -> void:
 		_save_together(func() -> void: _expeditions.collect(player, _catalog, now))
 		return
 	_gains_time = now
+	# The gains come first; the chest is told again once they are collected.
+	if get_chest_popup():
+		_chest_popup.queue_free()
+		_chest_popup = null
 	_expedition_popup.show_gains(gains)
 
 
@@ -800,6 +811,7 @@ func collect_expeditions() -> void:
 	_refresh_progress()
 	_refresh_badges()
 	if _home.visible:
+		_offer_chest()
 		_offer_letter()
 
 
@@ -820,6 +832,8 @@ func go_back() -> void:
 		_cloud_popup.hide()
 	elif InfoTooltip.close_open():
 		pass
+	elif get_chest_popup():
+		_close_chest_popup()
 	elif _is_account_popup_shown():
 		_account_popup.close()
 	elif _book and _book.visible and not _dialogue.visible:
@@ -1314,7 +1328,7 @@ func get_letter() -> LetterPopup:
 ## Once after an update: the first visit of Home on a build newer than the last one read. A player
 ## who never read any (a new one) only gets the badge.
 func _offer_letter() -> void:
-	if notes_read == null or not _started or notes_read.last_read() == "" 			or _unread_notes().is_empty() or _unread_notes()[0] <= notes_read.offered() or _expedition_popup.visible or _dialogue.visible 			or (_name_popup and _name_popup.visible) or _is_account_popup_shown() or (tutorial and not tutorial.is_done()) 			or (_intro and _intro.is_playing()):
+	if notes_read == null or not _started or get_chest_popup() != null or notes_read.last_read() == "" 			or _unread_notes().is_empty() or _unread_notes()[0] <= notes_read.offered() or _expedition_popup.visible or _dialogue.visible 			or (_name_popup and _name_popup.visible) or _is_account_popup_shown() or (tutorial and not tutorial.is_done()) 			or (_intro and _intro.is_playing()):
 		return
 	notes_read.mark_offered(_unread_notes()[0])
 	show_letter()
@@ -1324,6 +1338,7 @@ func _offer_letter() -> void:
 ## the expedition gains come first, and after the tutorial. A story scene stays above it.
 func _offer_name() -> void:
 	if _name_popup == null or not _started or profile.was_offered() or _is_account_popup_shown() \
+			or get_chest_popup() != null \
 			or _expedition_popup.visible or (tutorial and not tutorial.is_done()) \
 			or player.get_level_stars(_campaign.level_ids()[0]) == 0:
 		return
@@ -1435,6 +1450,7 @@ func _sync_cloud() -> void:
 ## Only over Home, and not on top of a panel that is already asking something.
 func _offer_cloud() -> void:
 	if _cloud_popup == null or cloud.conflict().is_empty() or _cloud_dismissed or not _started \
+			or get_chest_popup() != null \
 			or not _home.visible or _dialogue.visible or _expedition_popup.visible or _is_account_popup_shown() \
 			or (_intro and _intro.is_playing()):
 		return
@@ -1504,6 +1520,7 @@ func _refresh_account() -> void:
 ## Once, from rank 10, over a quiet Home.
 func _offer_account_reminder() -> void:
 	if _account_popup == null or not _started or not _home.visible or _dialogue.visible \
+			or get_chest_popup() != null \
 			or _expedition_popup.visible or _is_cloud_prompt_shown() or _guided_screen() != "home" \
 			or not link.should_remind(player.get_storyteller_rank()):
 		return
@@ -1604,6 +1621,7 @@ func _check_update(first_delay := 0.0) -> void:
 			popup.release()
 			# What waited behind the update screen.
 			if was_shown and _started and _home.visible:
+				_offer_chest()
 				_offer_letter()
 		UpdateGate.BLOCKED:
 			popup.block_offline()
@@ -1809,8 +1827,9 @@ func _refresh_badges() -> void:
 	var now: int = clock.call()
 	var day := GameDay.of(now)
 	var claimable := _has_claimable_quest(day)
-	_nav.set_badge("home", claimable)
-	_home.set_quests_alert(claimable, _claimable_quests(day))
+	var chest: bool = player.get_dailies()["day"] == day and _quest_rules.chest_ready(player)
+	_nav.set_badge("home", claimable or chest)
+	_home.set_quests_alert(claimable or chest, _claimable_quests(day) + (1 if chest else 0))
 	_home.set_letter_alert(not _unread_notes().is_empty())
 	_close_first_session()
 	_home.set_tutorial_skippable(tutorial != null and Array(tutorial.rules().ids()).any(
@@ -2239,6 +2258,47 @@ func _open_hunt_level(level_id: String) -> void:
 	_campaign_screen.open_level(level_id)
 
 
+## Says what the chest of a day before gave, left closed (#779): on Home or the quests only, once
+## nothing else is up.
+func _offer_chest() -> void:
+	if _chest_given.is_empty() or not _started or get_chest_popup() != null \
+			or not (_home.visible or (_dailies and _dailies.visible)) or _fight != null \
+			or _dialogue.visible or _expedition_popup.visible or %UpdatePopup.visible \
+			or (_name_popup and _name_popup.visible) or _is_account_popup_shown() \
+			or _is_cloud_prompt_shown() or (_letter and _letter.visible) \
+			or (_book and _book.visible) or (_profile_screen and _profile_screen.visible) \
+			or (tutorial and not tutorial.is_done()) or (_intro and _intro.is_playing()):
+		return
+	var given := _chest_given
+	var popup := GamePopup.new()
+	popup.set_title(tr("ui.dailies.chest_given"))
+	var rewards := CostLabel.new()
+	rewards.show_cost(tr("ui.dailies.chest_rewards")
+			% [given["scales"], given["awakening_shards"], given["cloth"]])
+	popup.add_content(rewards)
+	popup.add_button(tr("ui.dailies.chest_ok"), true).pressed.connect(_close_chest_popup)
+	_chest_popup = popup
+	add_child(popup)
+	_audio.attach_buttons(popup)
+
+
+## Read: what waited behind it comes next.
+func _close_chest_popup() -> void:
+	_chest_popup.queue_free()
+	_chest_popup = null
+	_chest_given = {}
+	if _home.visible:
+		_offer_cloud()
+		_offer_account_reminder()
+		_offer_name()
+		_offer_letter()
+
+
+## The "chest of yesterday" popup, null when none shows.
+func get_chest_popup() -> GamePopup:
+	return _chest_popup if is_instance_valid(_chest_popup) else null
+
+
 ## Draws the day's quests; the screen is built here, hidden.
 func _open_day() -> void:
 	if _dailies == null:
@@ -2252,8 +2312,11 @@ func _open_day() -> void:
 		_dailies.back_requested.connect(show_home)
 		_fade_when_shown(_dailies)
 		_audio.attach_buttons(_dailies)
-	_save_together(func() -> void: _dailies.open_day(player))
+	var given := {}
+	_save_together(func() -> void: given.merge(_dailies.open_day(player)))
 	_dailies.show_state(player)
+	if not given.is_empty():
+		_chest_given = given
 
 
 ## The ground of the placement is the one of the fight to come.
