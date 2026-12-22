@@ -11,7 +11,7 @@ extends RefCounted
 signal changed
 
 ## Current version of the state shape. Bump it, with a migration, in a contract PR (C3 §4).
-const VERSION := 13
+const VERSION := 14
 
 const CURRENCIES: Array[String] = ["gold", "scales", "mist_shards", "awakening_shards", "souls",
 		"cloth", "mist_thread"]
@@ -87,6 +87,7 @@ static func new_game(now: int) -> PlayerState:
 		"arena_defense": [],
 		"mode_teams": {},
 		"side_games": {},
+		"grimoire_rewards": {},
 	})
 
 
@@ -216,6 +217,7 @@ static func validate(data: Dictionary) -> PackedStringArray:
 		errors.append("arena_defense: " + error)
 	_check_mode_teams(errors, _section(errors, data, "mode_teams", TYPE_DICTIONARY), monsters)
 	_check_side_games(errors, _section(errors, data, "side_games", TYPE_DICTIONARY))
+	_check_grimoire_rewards(errors, _section(errors, data, "grimoire_rewards", TYPE_DICTIONARY))
 	var snapshot: Dictionary = _section(errors, data, "profile_snapshot", TYPE_DICTIONARY)
 	if data.get("profile_snapshot") is Dictionary:
 		_check_snapshot(errors, snapshot)
@@ -268,9 +270,19 @@ func get_monster_ids() -> PackedStringArray:
 	return ids
 
 
-## Copy of an owned monster ({level, stars, relics, talents, obtained_at}), {} if not owned.
+## Copy of an owned monster ({level, stars, relics, talents, obtained_at, rare_colours,
+## rare_shown}), {} if not owned.
 func get_monster(monster_id: String) -> Dictionary:
-	return _data["monsters"].get(monster_id, {}).duplicate(true)
+	if not owns(monster_id):
+		return {}
+	var monster: Dictionary = _data["monsters"][monster_id].duplicate(true)
+	monster.merge({"rare_colours": false, "rare_shown": false})
+	return monster
+
+
+## Copy of the Grimoire reward steps claimed: region id -> percent steps.
+func get_grimoire_rewards() -> Dictionary:
+	return _data["grimoire_rewards"].duplicate(true)
 
 
 func get_thread_of_fate(monster_id: String) -> int:
@@ -1144,7 +1156,7 @@ static func _new_monster(now: int) -> Dictionary:
 	var talents := []
 	talents.resize(TALENT_TIERS)
 	return {"level": LEVEL_MIN, "stars": 0, "relics": relics, "talents": talents,
-			"obtained_at": now}
+			"obtained_at": now, "rare_colours": false, "rare_shown": false}
 
 
 func _credit(balances: Dictionary, key: String, amount: int, now: int) -> bool:
@@ -1237,6 +1249,14 @@ static func _migrate_step(data: Dictionary) -> Dictionary:
 		12:
 			data["side_games"] = {}
 			data["version"] = 13
+		13:
+			# A damaged section is left for validate() to refuse.
+			if data.get("monsters") is Dictionary:
+				for monster: Variant in data["monsters"].values():
+					if monster is Dictionary:
+						monster.merge({"rare_colours": false, "rare_shown": false})
+			data["grimoire_rewards"] = {}
+			data["version"] = 14
 		_:
 			push_error("PlayerState: no migration from version %d" % data["version"])
 			data["version"] = VERSION
@@ -1349,7 +1369,15 @@ static func _check_monster(errors: PackedStringArray, where: String, monster: Va
 	if not monster is Dictionary:
 		errors.append("%s must be an object" % where)
 		return
-	_check_keys(errors, where, monster, ["level", "stars", "relics", "talents", "obtained_at"])
+	# The rare colour keys may be missing: they read as false.
+	var keys := ["level", "stars", "relics", "talents", "obtained_at"]
+	for key: String in ["rare_colours", "rare_shown"]:
+		if monster.has(key):
+			keys.append(key)
+			_check_flag(errors, "%s.%s" % [where, key], monster[key])
+	_check_keys(errors, where, monster, keys)
+	if is_same(monster.get("rare_shown"), true) and not is_same(monster.get("rare_colours"), true):
+		errors.append("%s.rare_shown needs rare_colours" % where)
 	_check_range(errors, where + ".level", monster.get("level"), LEVEL_MIN, LEVEL_MAX)
 	_check_range(errors, where + ".stars", monster.get("stars"), 0, STARS_MAX)
 	_check_count(errors, where + ".obtained_at", monster.get("obtained_at"))
@@ -1545,6 +1573,17 @@ static func _check_side_games(errors: PackedStringArray, games: Dictionary) -> v
 				_check_keys(errors, where + ".entry", runner, ["monster_id", "bet"])
 				_check_id(errors, where + ".entry.monster_id", runner.get("monster_id"))
 				_check_count(errors, where + ".entry.bet", runner.get("bet"))
+
+
+## Region ids -> percent steps (1 to 100), each once.
+static func _check_grimoire_rewards(errors: PackedStringArray, rewards: Dictionary) -> void:
+	for region: Variant in rewards:
+		var where := "grimoire_rewards.%s" % str(region)
+		_check_id(errors, "grimoire_rewards", region)
+		_check_list(errors, where, rewards[region], true, true)
+		if rewards[region] is Array:
+			for step: Variant in rewards[region]:
+				_check_range(errors, where, step, 1, 100)
 
 
 ## A list of ints >= 0 (`numbers`) or of snake_case ids, without duplicates when `unique`.

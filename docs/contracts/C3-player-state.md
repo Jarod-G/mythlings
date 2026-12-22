@@ -4,8 +4,8 @@
 | --- | --- |
 | Owner | `jarod` (core) |
 | Consumers | `quentin` (local save E4-1, expeditions E4-6, monster screen E7-4, Grimoire E7-3, dailies screen E5-6, home E7-2) |
-| Version | 13 (adds `side_games`, §7; 12 added `mode_teams`, the saved team of the Titan and of the daily Echo; 11 added the Storyteller gear: `storyteller.appearance`, `.equipped`, `gear`, `gear_collection`, `arena_defense`, the materials `cloth` and `mist_thread`; 10 added `titles`; 9 added `uniques` and unique relic slot entries; 8 added `shop`; 7 added `currencies.souls`, removes per-monster `xp`; 6 added `profile_snapshot`; 5 added `legends`; 4 `titan_balanced` and the paid Titan rewards; 3 added `echo` and `titan`; 2 `campaign` and `well`) |
-| Status | Version 13 frozen once this contract PR is approved (see `docs/AGENTS.md`) |
+| Version | 14 (adds the rare colours of a monster and `grimoire_rewards`, §8; 13 added `side_games`, §7; 12 added `mode_teams`, the saved team of the Titan and of the daily Echo; 11 added the Storyteller gear: `storyteller.appearance`, `.equipped`, `gear`, `gear_collection`, `arena_defense`, the materials `cloth` and `mist_thread`; 10 added `titles`; 9 added `uniques` and unique relic slot entries; 8 added `shop`; 7 added `currencies.souls`, removes per-monster `xp`; 6 added `profile_snapshot`; 5 added `legends`; 4 `titan_balanced` and the paid Titan rewards; 3 added `echo` and `titan`; 2 `campaign` and `well`) |
+| Status | Version 14 frozen once this contract PR is approved (see `docs/AGENTS.md`) |
 
 `PlayerState` (`core/player/player_state.gd`) holds the player's whole progress. The core changes it; the
 screens and the save read it. This contract fixes its shape, its read API, its versioning and the format the
@@ -345,3 +345,20 @@ no longer has (seed, item, page) is kept and ignored, never an error.
 **API.** `get_side_game(game_id)` returns a copy of the stored entry, `{}` if none; `get_book_pages()` the
 page ids. `PlayerState.SIDE_GAMES` lists the six game ids. Each game's core story adds its own mutations
 (§3 "Mutations") and its period reset.
+
+## 8. Version 14: rare colours and Grimoire rewards (#734)
+
+Additive. Migration 13 to 14 adds `"rare_colours": false` and `"rare_shown": false` to every owned monster and
+`"grimoire_rewards": {}`.
+
+| Key | Where | Type | Meaning |
+| --- | --- | --- | --- |
+| `rare_colours` | `<owned monster>` | bool | The rare colours of this monster are unlocked. A look only: no stat. |
+| `rare_shown` | `<owned monster>` | bool | The player chose the rare look. `true` only when `rare_colours` is `true`. |
+| `grimoire_rewards` | top level | `{"<region id>": [<percent step>, ...]}` | Completion rewards of the Grimoire already claimed, per region. Steps are ints 1 to 100, each once. A missing region means nothing claimed. |
+
+**Validation.** The two monster keys may be missing and then read as `false`. An unknown region id or step is
+kept and ignored. Which steps exist and what they pay is data and a core rule.
+
+**API.** `get_monster()` always returns both keys. `get_grimoire_rewards()` returns a copy. The mutations come
+with their stories: unlock (#735), choice of the look (#736), claim (#739).
