@@ -102,6 +102,8 @@ var story_seen := StorySeen.new()
 var notes_read: PatchNotesRead
 ## This build's day, "" when unknown (see `PatchNotesRead.build_date`).
 var build_date := ""
+## This build's `build_info.json`, {} when it was not made by the CI.
+var build_info := UpdateCheck.load_build_info()
 var _notes: PatchNotes
 var _letter: LetterPopup
 ## Reports the Storyteller Rank (E6-5), null when the game stays offline; set it in tests.
@@ -286,7 +288,7 @@ func _ready() -> void:
 	_home.tutorial_skip_requested.connect(skip_tutorials)
 	_home.prologue_requested.connect(play_intro)
 	_home.get_id_row().id_source = func() -> String: return account.player_id() if account else ""
-	_home.set_build_info(str(ProjectSettings.get_setting("application/config/version")), build_date)
+	_home.set_build_info(build_info, build_date)
 	_build_motion()
 	_home.book_requested.connect(show_book)
 	_home.team_requested.connect(show_team_editor.bind("home"))
@@ -1235,6 +1237,7 @@ func show_letter() -> void:
 		_letter = LetterPopup.new()
 		add_child(_letter)
 		_audio.attach_buttons(_letter)
+		_letter.set_version(str(build_info.get("version", "")))
 		_letter.message_opened.connect(_on_message_opened)
 	_letter.show_messages(_notes.messages(build_date), _unread_notes())
 
@@ -1306,6 +1309,13 @@ func _send_name() -> void:
 		profile.send()
 
 
+## The number of this build (version.sh); the project's own outside a CI build.
+func _game_version() -> String:
+	var version := str(build_info.get("version", ""))
+	return version if version != "" \
+			else str(ProjectSettings.get_setting("application/config/version"))
+
+
 ## The account and score queue of the configured server; without one the game stays offline.
 func _go_online() -> void:
 	var config := SupabaseConfig.load_from()
@@ -1314,11 +1324,10 @@ func _go_online() -> void:
 	server = ServerState.new(config["url"], config["anon_key"], _send())
 	account = PlayerAccount.new(config["url"], config["anon_key"], _send())
 	scores = ScoreService.new(config["url"], config["anon_key"], account, _send(),
-			ProjectSettings.get_setting("application/config/version"), ScoreService.DEFAULT_PATH,
+			_game_version(), ScoreService.DEFAULT_PATH,
 			server.now)
 	cloud = CloudSave.new(config["url"], config["anon_key"], account, _send(),
-			func() -> Dictionary: return player.to_dict(),
-			ProjectSettings.get_setting("application/config/version"))
+			func() -> Dictionary: return player.to_dict(), _game_version())
 	public_profiles = PublicProfiles.new(config["url"], config["anon_key"], account, _send(),
 			PublicProfiles.DEFAULT_PATH)
 	link = AccountLink.new(config["url"], config["anon_key"], account, _send())
@@ -1473,8 +1482,7 @@ func _flush_scores() -> void:
 
 ## Null when the build carries no information about itself.
 func _make_update_check() -> UpdateCheck:
-	var build := UpdateCheck.load_build_info()
-	return null if build.is_empty() else UpdateCheck.new(build, _send(), _wait)
+	return null if build_info.is_empty() else UpdateCheck.new(build_info, _send(), _wait)
 
 
 func _wait(seconds: float) -> void:

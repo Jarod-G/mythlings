@@ -92,7 +92,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `net/update_gate.gd` | `UpdateGate` | Owner: quentin. Forced update rules (E9-30): content pack or APK, SHA-256, pack usable at boot, 24 h offline grace. |
 | `net/reach_watch.gd` | `ReachWatch` | Wraps a transport and signals a successful request, to hide the "offline" banner (#667). |
 | `net/pack_store.gd` | `PackStore` | Owner: quentin. The downloaded content pack: install with hash check, what to load at boot, drop one that never reached the game. |
-| `net/update_check.gd` | `UpdateCheck` | Owner: quentin. Test builds: reads `build_info.json` and fetches the release `version.json`. |
+| `net/update_check.gd` | `UpdateCheck` | Owner: quentin. Test builds: reads `build_info.json` and fetches the release `version.json`. The version number comes from `.github/scripts/version.sh` (counted from the patch notes since `.github/version_base`). |
 | `net/apk_installer.gd` | `ApkInstaller` | Owner: quentin. The Android installer plugin of the test builds, absent elsewhere. |
 | `net/pseudo_rules.gd` | `PseudoRules` | Owner: quentin. What a player name may be (`pseudo_blocklist.csv`), as the server checks it. |
 | `net/player_profile.gd` | `PlayerProfile` | Owner: quentin. The leaderboard name and avatar, kept on the phone and sent to `players`. |

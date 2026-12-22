@@ -572,6 +572,7 @@ notes.unique_relics,"Reliques uniques · six effets au Marché, contre des écla
 notes.upgrade_badges,Pastille « ! » · elle marque les monstres que vous pouvez améliorer.
 notes.upgrade_cards,"Niveau et Éveil · chacun sa carte, avec ce que donne la prochaine étoile."
 notes.veille,"Mode veille · en mode auto, l'écran s'assombrit, via le résultat ou après 60 secondes."
+notes.version_numbers,"Numéro de version · il avance à chaque mise à jour, dans les réglages et les nouveautés."
 notes.welcome,"Bienvenue, Conteur · capturez des créatures et formez une équipe de cinq : les combats sont automatiques."
 quest.flawless.name,Gagnez 2 combats sans aucun KO
 quest.ultimates.name,Lancez 10 ultimes
@@ -1139,6 +1140,7 @@ Musique et voix : générées avec ElevenLabs.
 Sprites des monstres : PixelLab.
 Jeu créé par Mistling Studio."
 ui.settings.fight_speed,Vitesse des combats au départ
+ui.settings.no_update,sans mise à jour automatique
 ui.settings.player_id,Identifiant : %s
 ui.settings.prologue,Revoir le prologue
 ui.settings.reduce_motion,Réduire les animations
@@ -1150,8 +1152,8 @@ ui.settings.sound,Sons
 ui.settings.music,Musique
 ui.settings.vibration,Vibrations
 ui.settings.veille,Veille automatique en mode auto
-ui.settings.version,Version %s · %s
-ui.settings.version_only,Version %s
+ui.settings.version,Version %s (%d)
+ui.settings.version_local,Version de développement
 ui.shop.cancel,Annuler
 ui.shop.confirm,Confirmer
 ui.shop.confirm_body,Vous donnez {scales} %d et vous recevez %s.

@@ -29,6 +29,8 @@ var _close_button := Button.new()
 var _title := Label.new()
 ## "Nouveautés" over the date of an open devlog.
 var _overline := Label.new()
+## The number of this build, under the title; "" outside a CI build.
+var _version := Label.new()
 var _fade := TextureRect.new()
 var _headings: Array[Label] = []
 var _lines: Array[RichTextLabel] = []
@@ -76,6 +78,11 @@ func _ready() -> void:
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_ink(_title)
 	titles.add_child(_title)
+	_version.theme_type_variation = &"SmallLabel"
+	_version.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_version.visible = _version.text != ""
+	_ink(_version)
+	titles.add_child(_version)
 	head.add_child(titles)
 	head.add_child(_seal())
 	_scroll.size_flags_vertical = SIZE_EXPAND_FILL
@@ -355,3 +362,13 @@ func _seal() -> Control:
 		seal.draw_line(middle + Vector2(-5, 0), middle + Vector2(5, 0), SEAL.lightened(0.3), 2.0)
 		seal.draw_line(middle + Vector2(0, -5), middle + Vector2(0, 5), SEAL.lightened(0.3), 2.0))
 	return seal
+
+
+## Call before or after the letter is in the tree.
+func set_version(version: String) -> void:
+	_version.text = tr("ui.update.version") % version if version != "" else ""
+	_version.visible = version != ""
+
+
+func get_version_text() -> String:
+	return _version.text
