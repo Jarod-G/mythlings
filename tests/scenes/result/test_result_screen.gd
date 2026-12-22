@@ -157,3 +157,47 @@ func test_a_defeat_puts_the_team_edit_first() -> void:
 	watch_signals(_screen)
 	_screen.get_retry_button().pressed.emit()
 	assert_signal_emitted(_screen, "retry_requested")
+
+
+## #746: the "Bilan" of the fight.
+func test_the_summary_sorts_the_team_and_crowns_the_best() -> void:
+	var screen: ResultScreen = load("res://scenes/result/result_screen.tscn").instantiate()
+	add_child_autofree(screen)
+	assert_false(screen.get_summary_button().visible)
+	var unit := {"uid": "p0", "monster_id": "ember_fox", "damage": 10, "healing": 0,
+			"shielding": 0, "taken": 5, "alive": 3.0}
+	var second := unit.merged({"uid": "p1", "monster_id": "granite_ram", "damage": 30,
+			"healing": 4, "shielding": 6}, true)
+	screen.set_summary({"units": [unit, second], "other": 60}, true, {})
+	screen.show_result({"winner": "enemy"})
+	screen.get_summary_button().pressed.emit()
+	await wait_process_frames(2)
+	var panel := screen.get_summary_panel()
+	assert_true(panel.visible)
+	var rows := panel.get_rows()
+	assert_eq(rows.map(func(row: Node) -> String: return row.get_meta(&"monster_id")),
+			["granite_ram", "ember_fox", ""])
+	assert_eq(rows.map(func(row: Node) -> bool: return row.get_meta(&"best")), [true, false, false])
+	var shown: Array = rows[0].find_children("*", "Label", true, false).map(
+			func(label: Label) -> String: return label.text)
+	assert_has(shown, "30 · 30 %")
+	panel.get_tab_button("healing").pressed.emit()
+	assert_eq(panel.get_rows()[0].get_meta(&"value"), 10)
+	assert_eq(panel.get_rows().size(), 2, "no Autres line outside damage")
+	panel.get_close_button().pressed.emit()
+	assert_false(panel.visible)
+
+
+## Review of #752: opening again left the last tab lit beside "Dégâts".
+func test_only_one_tab_of_the_summary_is_pressed() -> void:
+	var panel := SummaryPanel.new()
+	add_child_autofree(panel)
+	var pressed := func() -> Array:
+		return SummaryPanel.TABS.filter(
+				func(tab: String) -> bool: return panel.get_tab_button(tab).button_pressed)
+	panel.open({"units": [], "other": 0}, false)
+	panel.select("healing")
+	assert_eq(pressed.call(), ["healing"])
+	panel.close()
+	panel.open({"units": [], "other": 0}, false)
+	assert_eq(pressed.call(), ["damage"])

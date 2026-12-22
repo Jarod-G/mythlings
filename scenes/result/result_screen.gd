@@ -3,7 +3,8 @@ extends Control
 ## Fight result (E2-4, E10-17): the outcome, read from the C1 `end` event, on a ribbon; the gains
 ## of the fight (E5-11) or a tip after a defeat; one main button, bottom center (the next level or
 ## floor when one is offered, else "Continue", which leaves), over the secondary icon buttons:
-## replay, team, map or Well beside a next step, and always home. Display only.
+## replay, team, map or Well beside a next step, and always home. "Bilan", beside the ribbon, says
+## who did what. Display only.
 
 signal replay_requested
 ## The player leaves the result: "Continue", or the map / Well button.
@@ -25,6 +26,8 @@ signal auto_stopped
 signal veille_requested
 
 const AUTO_SECONDS := 3
+## The "Bilan" button, beside the ribbon.
+const SUMMARY_WIDTH := 56.0
 
 @onready var _replay_button: Button = %ReplayButton
 @onready var _leave_button: Button = %LeaveButton
@@ -57,6 +60,11 @@ var _auto_going := false
 var _has_rewards := false
 var _defeat_box := VBoxContainer.new()
 var _retry_button := Button.new()
+var _summary_button := Button.new()
+## Built at its first opening.
+var _summary_panel: SummaryPanel
+## {summary, share, elements} of this fight, {} without one.
+var _summary := {}
 
 
 func _ready() -> void:
@@ -90,8 +98,53 @@ func _ready() -> void:
 	_next_button.pressed.connect(func() -> void: next_requested.emit())
 	_offer_next("")
 	_build_auto(layout)
+	_build_summary()
 	add_child(_reveal)
 	_reveal.finished.connect(_on_reveal_finished)
+
+
+## Who did what in this fight (a `FightSummary`); `share` shows the part of the total damage.
+func set_summary(summary: Dictionary, share: bool, elements: Dictionary) -> void:
+	_summary = {"summary": summary, "share": share, "elements": elements}
+	_summary_button.show()
+	_banner.inset = SUMMARY_WIDTH + 4.0
+	if _summary_panel:
+		_summary_panel.hide()
+
+
+func get_summary_button() -> Button:
+	return _summary_button
+
+
+func get_summary_panel() -> SummaryPanel:
+	return _summary_panel
+
+
+## Top right, beside the ribbon: the screen has no free row left.
+func _build_summary() -> void:
+	_summary_button.text = tr("ui.summary.title")
+	_summary_button.theme_type_variation = &"GhostButton"
+	_summary_button.add_theme_font_size_override("font_size", UiThemeBuilder.FONT_SIZE_SMALL)
+	_summary_button.set_anchors_preset(PRESET_TOP_RIGHT)
+	_summary_button.offset_left = -16.0 - SUMMARY_WIDTH
+	_summary_button.offset_right = -16.0
+	_summary_button.offset_top = 16.0 + ResultBanner.BAND_TOP
+	_summary_button.offset_bottom = _summary_button.offset_top + ResultBanner.BAND_HEIGHT
+	_summary_button.hide()
+	_summary_button.pressed.connect(open_summary)
+	add_child(_summary_button)
+
+
+func open_summary() -> void:
+	if _summary_panel == null:
+		_summary_panel = SummaryPanel.new()
+		_summary_panel.closed.connect(func() -> void:
+			if _auto_going:
+				_auto_timer.start())
+		add_child(_summary_panel)
+	# Reading is not cut by the next fight of the auto mode.
+	_auto_timer.stop()
+	_summary_panel.open(_summary["summary"], _summary["share"], _summary["elements"])
 
 
 ## For a lost campaign level: {line (level, zone, time), team, recommended (powers), tips: [a
