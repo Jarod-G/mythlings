@@ -99,6 +99,7 @@ event.arena.name,Arène
 event.arena.teaser,Affrontez les équipes des autres Conteurs.
 event.balanced_titan.name,Titan équilibré
 event.balanced_titan.teaser,"Le même Titan, à force égale."
+event.challenge.name,Défi du Conteur
 event.echo.name,Écho du jour
 event.fishing.name,Pêche dans la Brume
 event.garden.name,Jardin de Brume
@@ -195,6 +196,7 @@ race.mist_marsh.name,Marais de Brume
 race.stone_pass.name,Col de Pierre
 race.storm_ridge.name,Crête des Orages
 race.tide_shore.name,Rivage des Marées
+notes.challenge_screen,"Défi du Conteur · un casse-tête de combat chaque jour, avec une équipe imposée."
 notes.conteur_polish,"Onglet Conteur : plus grand, sur son îlot de livres, avec une aura quand tout son équipement dépasse Commun. Objets en tuiles, bonus en pastilles."
 notes.events_tabs,"Événements · trois onglets, Jour, Semaine et Mois, avec une carte par événement."
 rarity.common.name,Commun
@@ -732,6 +734,16 @@ ui.campaign.region_title,%s · Étoiles %d / %d
 ui.campaign.rewards,{gold} %d · {souls} %d
 ui.campaign.sweep,Balayer (%d / %d)
 ui.campaign.thread,Fil du Destin %d / %d
+ui.challenge.done,Réussi en %d tours
+ui.challenge.enemies,Adversaires
+ui.challenge.failed,Pas cette fois : les essais sont libres.
+ui.challenge.locked,Équipe imposée : placez-la
+ui.challenge.not_tried,Non tenté
+ui.challenge.place,Placer
+ui.challenge.result,%d tours · objectif : moins de %d
+ui.challenge.target,Bonus : moins de %d tours
+ui.challenge.team,Équipe imposée · niveau %d
+ui.challenge.title,Défi du Conteur
 ui.chart.celestial,Céleste
 ui.chart.legend,"Chaque flèche part de l'élément fort vers l'élément faible : +%d %% de dégâts, −%d %% en sens inverse."
 ui.chart.neutral,Les deux triangles sont neutres l'un envers l'autre.
