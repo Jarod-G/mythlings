@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+	<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+	<application>
+		<meta-data
+			android:name="org.godotengine.plugin.v2.MythlingsReminders"
+			android:value="com.mythlings.reminders.RemindersPlugin" />
+
+		<receiver
+			android:name="com.mythlings.reminders.ReminderReceiver"
+			android:exported="false" />
+
+		<!-- A tap on a reminder passes here: it keeps the screen asked, then opens the game. -->
+		<activity
+			android:name="com.mythlings.reminders.ReminderTapActivity"
+			android:exported="false"
+			android:excludeFromRecents="true"
+			android:taskAffinity=""
+			android:theme="@android:style/Theme.NoDisplay" />
+	</application>
+
+</manifest>

@@ -12,6 +12,8 @@ builds/
 *.apk
 # Built from plugins/android_installer by CI (E9-11), and its build folders
 addons/mythlings_installer/bin/
+# Built from plugins/android_reminders by CI (#749)
+addons/mythlings_reminders/bin/
 plugins/*/build/
 plugins/*/.gradle/
 plugins/*/.kotlin/
