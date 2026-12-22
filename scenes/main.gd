@@ -194,6 +194,8 @@ var _dialogues: Dialogues
 var _won_level := ""
 ## The result of the fight shown leads back to the campaign map instead of home.
 var _to_map := false
+## Built at the first defeat.
+var _defeat_tips: DefeatTips
 var _reward_summary: RewardSummary
 var _dailies: DailiesScreen
 ## The Well floor just fought was cleared.
@@ -2182,6 +2184,8 @@ func _on_team_confirmed(team: Array[Dictionary]) -> void:
 			_won_level = _target
 		if result["stars"] > 0:
 			_offer_next(_target)
+		else:
+			_show_defeat(_target, team, result)
 	else:
 		push_warning("campaign: %s" % "; ".join(result["errors"]))
 		_leave_level_placement()
@@ -2234,6 +2238,49 @@ func _submit(result: Dictionary) -> void:
 func _show_rewards(before: PlayerState, result: Dictionary) -> void:
 	if _fight:
 		_fight.get_result_screen().set_rewards(_reward_summary.of(before, player, result))
+
+
+## A lost level shows the power gap and what to do about it (`DefeatTips`).
+func _show_defeat(level_id: String, team: Array, result: Dictionary) -> void:
+	if _defeat_tips == null:
+		_defeat_tips = DefeatTips.load_from(DataLoader.new())
+	var level: Dictionary = _campaign.level(level_id)
+	var info := _defeat_tips.power(player, result["input"])
+	info["line"] = tr("ui.defeat.level_line") % [level["number"],
+			tr("region.%s.name" % level["region"]), roundi(result["log"]["events"][-1]["t"])]
+	info["tips"] = _defeat_tips.tips(player, result["input"], _level_cap()).map(_tip_entry)
+	var screen := _fight.get_result_screen()
+	screen.set_defeat(info)
+	screen.retry_requested.connect(func() -> void: _on_team_confirmed(team))
+	screen.tip_requested.connect(_follow_tip)
+
+
+func _tip_entry(tip: Dictionary) -> Dictionary:
+	match tip["kind"]:
+		DefeatTips.LEVEL:
+			tip["text"] = tr("ui.defeat.tip_level") % [tr("monster.%s.name" % tip["monster_id"]),
+					tip["level"]]
+			tip["icon"] = "currency_souls"
+		DefeatTips.CRAFT:
+			tip["text"] = tr("ui.defeat.tip_craft") % tr("gear.%s.name" % tip["model"])
+			tip["icon"] = "currency_cloth"
+		_:
+			tip["text"] = tr("ui.defeat.tip_element") % [tr("monster.%s.name" % tip["monster_id"]),
+					tr("element.%s.name" % tip["element"])]
+			tip["icon"] = "nav_team"
+	return tip
+
+
+func _follow_tip(tip: Dictionary) -> void:
+	match tip["kind"]:
+		DefeatTips.LEVEL:
+			show_tab("grimoire")
+			_grimoire.open_upgrade(tip["monster_id"])
+		DefeatTips.CRAFT:
+			show_tab("storyteller")
+			_storyteller.open_atelier()
+		_:
+			_edit_team()
 
 
 ## The result of a won campaign level offers the next one and the map.

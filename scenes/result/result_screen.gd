@@ -13,6 +13,10 @@ signal home_requested
 signal edit_team_requested
 ## The player asked for the next campaign level or Well floor.
 signal next_requested
+## The player fights the lost level again.
+signal retry_requested
+## The player follows a tip of the defeat (a `DefeatTips` entry).
+signal tip_requested(tip: Dictionary)
 ## The countdown of the auto mode ran out: the same level again.
 signal auto_continue
 ## The player stopped the auto mode.
@@ -51,6 +55,8 @@ var _auto_left := 0
 var _auto_going := false
 ## A defeat in a mode with rewards shows the hint.
 var _has_rewards := false
+var _defeat_box := VBoxContainer.new()
+var _retry_button := Button.new()
 
 
 func _ready() -> void:
@@ -66,6 +72,9 @@ func _ready() -> void:
 	_goal.hide()
 	%Scroll.add_sibling(_goal)
 	_hint.text = tr("ui.reward.defeat_hint")
+	_defeat_box.add_theme_constant_override("separation", 8)
+	_defeat_box.hide()
+	_gains.add_child(_defeat_box)
 	_set_button(_replay_button, "ui.result.replay", "result_replay")
 	_set_button(_home_button, "ui.result.home", "nav_home")
 	_set_button(_edit_team_button, "ui.result.edit_team", "nav_team")
@@ -83,6 +92,97 @@ func _ready() -> void:
 	_build_auto(layout)
 	add_child(_reveal)
 	_reveal.finished.connect(_on_reveal_finished)
+
+
+## For a lost campaign level: {line (level, zone, time), team, recommended (powers), tips: [a
+## `DefeatTips` entry with "text" and "icon" (a `UiIcons` id)]}. The team edit becomes the main
+## button, over "Rejouer", "Revoir" and home.
+func set_defeat(info: Dictionary) -> void:
+	_defeat_box.show()
+	_defeat_box.add_child(_centered(info["line"]))
+	_defeat_box.add_child(_power_card(info["team"], info["recommended"]))
+	if not info["tips"].is_empty():
+		var title := _centered(tr("ui.defeat.tips"))
+		title.add_theme_color_override("font_color", UiPalette.GOLD)
+		_defeat_box.add_child(title)
+		for tip: Dictionary in info["tips"]:
+			_defeat_box.add_child(_tip_row(tip))
+	_continue_button.hide()
+	_edit_team_button.get_parent().remove_child(_edit_team_button)
+	_continue_button.add_sibling(_edit_team_button)
+	_edit_team_button.theme_type_variation = &"PrimaryButton"
+	_edit_team_button.custom_minimum_size = _continue_button.custom_minimum_size
+	_edit_team_button.size_flags_horizontal = SIZE_SHRINK_CENTER
+	_edit_team_button.remove_theme_font_size_override("font_size")
+	_edit_team_button.text = tr("ui.result.edit_team_long")
+	_set_button(_retry_button, "ui.result.again", "result_replay")
+	_retry_button.theme_type_variation = &"GhostButton"
+	_retry_button.custom_minimum_size = _home_button.custom_minimum_size
+	_retry_button.size_flags_horizontal = SIZE_EXPAND_FILL
+	for button: Button in [_retry_button, _replay_button, _home_button]:
+		button.add_theme_font_size_override("font_size", UiThemeBuilder.FONT_SIZE_SMALL)
+	_retry_button.pressed.connect(func() -> void: retry_requested.emit())
+	_replay_button.add_sibling(_retry_button)
+	_replay_button.get_parent().move_child(_retry_button, 0)
+
+
+func get_retry_button() -> Button:
+	return _retry_button
+
+
+## The texts of the defeat summary, top to bottom; empty without one.
+func get_defeat_texts() -> PackedStringArray:
+	var texts := PackedStringArray()
+	for label: Label in _defeat_box.find_children("*", "Label", true, false):
+		texts.append(label.text)
+	return texts
+
+
+func get_tip_buttons() -> Array:
+	return _defeat_box.find_children("*", "Button", true, false)
+
+
+func _centered(text: String) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.theme_type_variation = &"SmallLabel"
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return label
+
+
+func _power_card(team: int, recommended: int) -> Control:
+	var card := PanelContainer.new()
+	var box := VBoxContainer.new()
+	card.add_child(box)
+	box.add_child(_centered(tr("ui.defeat.team_power") % NumberFormat.compact(team)))
+	var bar := ProgressBar.new()
+	bar.show_percentage = false
+	bar.custom_minimum_size.y = 8
+	bar.max_value = maxi(recommended, 1)
+	bar.value = mini(team, recommended)
+	box.add_child(bar)
+	box.add_child(_centered(tr("ui.defeat.recommended") % NumberFormat.compact(recommended)))
+	return card
+
+
+func _tip_row(tip: Dictionary) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	var icon := TextureRect.new()
+	icon.texture = UiIcons.texture(tip["icon"])
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	row.add_child(icon)
+	var text := _centered(tip["text"])
+	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	text.size_flags_horizontal = SIZE_EXPAND_FILL
+	row.add_child(text)
+	var button := Button.new()
+	button.text = tr("ui.defeat.go")
+	button.custom_minimum_size = Vector2(72, 48)
+	button.pressed.connect(func() -> void: tip_requested.emit(tip))
+	row.add_child(button)
+	return row
 
 
 ## For a won campaign level (E5-10): leaving leads to the map, and `next_label`, unless empty, is
@@ -227,7 +327,8 @@ func show_result(end_event: Dictionary) -> void:
 	var winner: String = end_event.get("winner", "")
 	_banner.show_outcome(tr(CombatReplay.RESULT_KEYS.get(winner, "")), winner == "player")
 	if not visible:
-		_hint.visible = _has_rewards and _rewards.get_texts().is_empty() and winner == "enemy"
+		_hint.visible = _has_rewards and _rewards.get_texts().is_empty() and winner == "enemy" \
+				and not _defeat_box.visible
 		show()
 		_banner.pop()
 		# A new monster comes first, on its own; the gains play once "Suivant" was pressed.

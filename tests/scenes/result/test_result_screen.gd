@@ -126,3 +126,34 @@ func test_pressing_replay_asks_for_a_replay() -> void:
 	watch_signals(_screen)
 	_screen.get_replay_button().pressed.emit()
 	assert_signal_emit_count(_screen, "replay_requested", 1)
+
+
+func _defeat() -> void:
+	_screen.set_defeat({"line": "Niveau 3 · Dunes d'ambre · 23 s", "team": 800,
+			"recommended": 1200, "tips": [{"kind": DefeatTips.CRAFT, "model": "scholar_hat",
+					"text": "Fabriquez : Chapeau de l'Érudit", "icon": "currency_cloth"}]})
+	_screen.show_result({"type": "end", "winner": "enemy"})
+
+
+func test_a_defeat_compares_the_powers_and_gives_tips() -> void:
+	_defeat()
+	var texts := _screen.get_defeat_texts()
+	for text: String in ["Niveau 3 · Dunes d'ambre · 23 s", "Votre puissance : 800",
+			"Puissance conseillée : 1200", "Fabriquez : Chapeau de l'Érudit"]:
+		assert_has(Array(texts), text)
+	watch_signals(_screen)
+	_screen.get_tip_buttons()[0].pressed.emit()
+	assert_signal_emitted(_screen, "tip_requested")
+
+
+func test_a_defeat_puts_the_team_edit_first() -> void:
+	_defeat()
+	var edit := _screen.get_edit_team_button()
+	assert_eq(edit.text, "Modifier l'équipe")
+	assert_eq(edit.theme_type_variation, &"PrimaryButton")
+	assert_false(_screen.get_continue_button().visible)
+	assert_eq(_screen.get_retry_button().text, "Rejouer")
+	assert_true(_screen.get_home_button().visible)
+	watch_signals(_screen)
+	_screen.get_retry_button().pressed.emit()
+	assert_signal_emitted(_screen, "retry_requested")
