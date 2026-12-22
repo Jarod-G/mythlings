@@ -39,6 +39,13 @@ func test_the_current_floor_asks_for_the_placement() -> void:
 	assert_signal_emit_count(_screen, "place_requested", 2)
 
 
+func test_the_current_floor_text_is_dark_on_the_amber_button() -> void:
+	_screen.show_state(_state)
+	var label: Label = _screen.get_floor_button(1).find_children("*", "Label", true, false)[0]
+	assert_eq(label.get_theme_color(&"font_color"), UiPalette.PRIMARY_TEXT)
+	assert_eq(label.get_theme_constant(&"outline_size"), 0)
+
+
 func test_a_finished_tower_offers_no_fight() -> void:
 	_cleared(10)
 	_screen.show_state(_state)

@@ -139,6 +139,9 @@ func _floor_row(data: Dictionary, current: int) -> Button:
 	name_label.text = tr("ui.lost_echoes.floor") % [number, data["enemy_level"]]
 	if number < current:
 		name_label.text += "\n" + tr("ui.lost_echoes.cleared")
+	if number == current:  # dim text is unreadable on the amber button
+		name_label.add_theme_color_override(&"font_color", UiPalette.PRIMARY_TEXT)
+		name_label.add_theme_constant_override(&"outline_size", 0)
 	name_label.size_flags_horizontal = SIZE_EXPAND_FILL
 	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	line.add_child(name_label)
