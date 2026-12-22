@@ -15,8 +15,8 @@ const SPEEDS: Array[int] = [1, 2, 3]
 ## The places whose single enemy gets the boss bar.
 const BOSS_PLACES: Array[String] = ["echo", "titan"]
 ## An enemy cell, and what the empty ones give up beside a boss.
-const CELL_SIZE := Vector2(100, 96)
-const BOSS_CELL_TRIM := 12.0
+const CELL_SIZE := Vector2(104, 118)
+const BOSS_CELL_TRIM := 16.0
 const BOSS_SHAKE_PIXELS := 7.0
 ## The stagger of the boss is this much slower than a hit.
 const STAGGER_SPEED := 0.3
@@ -397,7 +397,8 @@ func _stage_boss() -> void:
 					+ Vector2(0, view.get_picture().size.y / 2.0), "rock", speed_now))
 
 
-## Room for the boss in its cell: the other enemy cells, all empty, give way. -1 restores the grid.
+## Room for the boss in its cell: the other enemy cells, all empty, give way, and an empty row
+## takes no height. -1 restores the grid.
 func _size_enemy_cells(boss_cell: int) -> void:
 	for i in _enemy_grid.get_child_count():
 		var cell: Control = _enemy_grid.get_child(i)

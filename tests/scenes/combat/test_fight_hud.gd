@@ -157,7 +157,7 @@ func test_statuses_are_icons_and_units_fit_their_cells() -> void:
 	for status: String in CombatLogValidator.STATUSES:
 		assert_not_null(UiIcons.texture("status_" + status), status)
 	await wait_process_frames(2)
-	assert_lte(view.get_combined_minimum_size().y, 96.0)
+	assert_lte(view.get_combined_minimum_size().y, CombatReplay.CELL_SIZE.y)
 
 
 func test_a_campaign_fight_shows_its_region() -> void:
@@ -180,7 +180,8 @@ func test_the_boss_is_drawn_three_times_bigger_without_its_own_hp_bar() -> void:
 	await wait_process_frames(3)
 	var boss := _replay.get_unit_view("e1")
 	assert_true(boss.is_boss())
-	assert_eq(boss.get_picture().size, Vector2.ONE * 48 * CombatUnitView.BOSS_SCALE)
+	assert_eq(boss.get_picture().size.y,
+			(48.0 - CombatUnitView.HEADROOM) * CombatUnitView.BOSS_SCALE)
 	assert_false(boss.placeholder.get_node("HpBar").visible)
 	assert_false(_replay.get_unit_view("p0").is_boss())
 	assert_true(_replay.get_boss_show().visible)
@@ -231,3 +232,22 @@ func test_outside_the_boss_places_the_grid_is_the_usual_one() -> void:
 	_replay.set_place("well")
 	assert_false(_replay.get_boss_show().visible)
 	assert_eq(_replay.get_cell("enemy", 1, 0).custom_minimum_size, CombatReplay.CELL_SIZE)
+
+
+## #721: monsters at 2x, and two rows of five a side still fit the screen.
+func test_the_monsters_are_twice_their_frame_and_both_teams_fit() -> void:
+	var frame := Control.new()
+	frame.size = Vector2(360, 640)
+	add_child_autofree(frame)
+	_replay.reparent(frame)
+	_replay.setup(JSON.parse_string(FileAccess.get_file_as_string(LOG_PATH)))
+	await wait_process_frames(3)
+	var screen := Rect2(_replay.global_position, frame.size)
+	var rects: Array[Rect2] = []
+	for uid: String in ["p0", "p1", "p2", "p3", "p4", "e0", "e1", "e2", "e3", "e4"]:
+		var view := _replay.get_unit_view(uid)
+		assert_eq(view.placeholder.display_scale, CombatUnitView.UNIT_SCALE, uid)
+		assert_true(screen.encloses(view.get_global_rect()), "%s on screen" % uid)
+		for other in rects:
+			assert_false(other.intersects(view.get_global_rect()), "%s overlaps" % uid)
+		rects.append(view.get_global_rect())

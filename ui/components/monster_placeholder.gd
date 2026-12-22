@@ -27,7 +27,15 @@ var display_scale := 1:
 	set(value):
 		display_scale = value
 		if is_node_ready():
-			$Body.custom_minimum_size = Vector2.ONE * MonsterSprites.FRAME_SIZE * value
+			_size_body()
+			_refresh_sprite()
+
+## Empty rows of the frame left out above the monster, so that a fight fits two rows (#721).
+var headroom := 0:
+	set(value):
+		headroom = value
+		if is_node_ready():
+			_size_body()
 			_refresh_sprite()
 
 ## Combat effects of this monster: its badge, sprite and element icon, not its bars.
@@ -48,8 +56,14 @@ func _ready() -> void:
 	_sprite.use_parent_material = true
 	_sprite.animation_finished.connect(_on_animation_finished)
 	$Body.resized.connect(_centre_sprite)
+	_size_body()
 	_centre_sprite()
 	_refresh_sprite()
+
+
+func _size_body() -> void:
+	$Body.custom_minimum_size = Vector2(MonsterSprites.FRAME_SIZE,
+			MonsterSprites.FRAME_SIZE - headroom) * display_scale
 
 
 ## The sprite stands in the middle of its body, which a fight stretches to the bar width.
@@ -111,7 +125,7 @@ func _refresh_sprite() -> void:
 	_sprite.scale = Vector2.ONE * factor * display_scale
 	# Scaled about the feet: the bottom row stays where it was.
 	_sprite.position.y = display_scale * (MonsterSprites.FRAME_SIZE
-			- (MonsterSprites.FRAME_SIZE / 2.0 - MonsterSprites.FEET_GAP) * factor)
+			- (MonsterSprites.FRAME_SIZE / 2.0 - MonsterSprites.FEET_GAP) * factor - headroom)
 	_sprite.visible = frames != null
 	_badge.visible = frames == null
 	if frames:
