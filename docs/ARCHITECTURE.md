@@ -92,7 +92,9 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `net/public_profiles.gd` | `PublicProfiles` | Owner: quentin. Publishes the player's public profile and reads another's (C4 §9), cached 10 minutes. |
 | `net/leaderboard_cache.gd` | `LeaderboardCache` | Owner: quentin. Last leaderboard reads on disk, fresh for 5 minutes; used by `ScoreService.fetch_top` / `fetch_my_rank`. |
 | `net/rank_report.gd` | `RankReport` | Owner: quentin. Sends the Storyteller Rank to `players` for the reference rank. |
+| `arena/arena.gd` | `Arena` | The Arena rules (E6-41): grades and season rewards, Elo preview, defense upload, the fight against an offered defense (C1 v6), reward credit. |
 | `net/titan_ranks.gd` | `TitanRanks` | Owner: quentin. Claims finished Titan weeks with the server rank (`my_rank`) through `Titan.claim_rank`. |
+| `net/arena_api.gd` | `ArenaApi` | Owner: quentin. The C5 calls: `me` and leaderboard cached 5 minutes, defense, opponents, start, submit (kept on disk 15 minutes), season ack. Errors `offline` and `unavailable` (server not deployed). |
 | `net/well_catch_up.gd` | `WellCatchUp` | Owner: quentin. Sends the best Well floor once at launch if the server does not have it. |
 | `net/update_gate.gd` | `UpdateGate` | Owner: quentin. Forced update rules (E9-30): content pack or APK, SHA-256, pack usable at boot, 24 h offline grace. |
 | `net/reach_watch.gd` | `ReachWatch` | Wraps a transport and signals a successful request, to hide the "offline" banner (#667). |
@@ -140,6 +142,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `dialogues.csv` | Which lines play at which moment of which level (before, after, chapter intro, Titan intro, chapter end), and who speaks. |
 | `titans.csv` | The Titans in rotation order and their level. |
 | `titan_tiers.csv`, `titan_ranks.csv` | Damage reward tiers and rank rewards of the Titan. |
+| `arena.csv`, `arena_grades.csv` | Arena start rating, Elo K, fights a day; grade thresholds, reset ratings and season rewards (thresholds equal to the server's, tested). |
 | `seasons.csv`, `season_hats.csv` | Seasons (MM-DD to MM-DD); per monster, the winter hat moved or hidden. |
 | `echo_bosses.csv` | The Daily Echo bosses in rotation order: level, essences per attempt. |
 | `hidden_links.csv` | Hidden link pairs and their shield. |
