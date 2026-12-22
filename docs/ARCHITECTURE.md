@@ -163,6 +163,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/grimoire/grimoire_screen` | Grimoire tab (#702): library banner, tabs with counts, discovery bar, element icon filter, sort button, every monster in a grid of 3 (silhouettes if not owned, the "!" of upgradable monsters from `TeamInsight`); `monster_sheet` is one monster: header (arrows, recap) and the tabs stats (with the upgrades), skills, story. |
 | `scenes/grimoire/region_rewards.gd` | Region view: progress bar, steps, "Récupérer" (#739). |
 | `scenes/storyteller/storyteller_screen` | Conteur tab (E16-9, polish): `StorytellerIslet` stage with the 5 `GearTile`s, team bonus as stat chips, item sheet with comparison, looks, "Équipe", "Atelier". |
+| `ui/components/ambiance_picture` | `AmbiancePicture`: a 2x ambiance picture covering every screen size, mirrored past its edges. |
 | `ui/components/storyteller_islet` | `StorytellerIslet`: the Conteur at x4 on his islet of books (`assets/sprites/ui/islets/islet_storyteller.png`, `tools/icons/build_islets.gd`), floating, Mist wisps and pages, rarity aura from `StorytellerGear.aura_rarity()`. |
 | `ui/components/item_icon` | `ItemIcon`: a gear item's icon (art, cropped layer or slot glyph) in a rarity frame with the "+N" badge, left of the item name (Atelier, Conteur sheet). |
 | `ui/components/gear_tile` | `GearTile`: a gear slot as an item tile (rarity frame, "+N" forge badge, placeholder glyph, slot name). |
@@ -202,14 +203,13 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/mine/mine_cell` | `MineCell`: one cell, rock (hard darker) or hollow with its loot, amber edge when it can be dug. |
 | `scenes/garden/garden_screen` | The Jardin de Brume (E17-10), opened from its Jour card: 5 `GardenPlot`s, a seed sheet (cost, time, yield), tap a ripe plot to harvest (float-up reward, chips tick). Rules are `Garden`'s. |
 | `scenes/garden/garden_plot` | `GardenPlot`: one plot, locked with its rank, empty, sprout, leafy plant or the ripe reward with a "!". |
-| `ui/components/ambiance_picture` | `AmbiancePicture`: a 2x ambiance picture covering every screen size, mirrored past its edges. |
 | `ui/components/fireflies` | `Fireflies`: drifting lights over an ambiance picture, still with reduced motion (#718). |
 | `scenes/fishing/fishing_screen` | Pêche dans la Brume (E17-8), opened from its Jour card: pond, the Conteur, hold-and-release button, catch reveal rising from the Mist; the core `Fishing` decides the tier. `fishing_gauge` draws the zones and the marker. |
-| `ui/components/ambiance_picture` | `AmbiancePicture`: a 2x ambiance picture covering every screen size, mirrored past its edges. |
 | `scenes/fishing/pond_scene` | `PondScene`: the moonlit pond of La Pêche (#717): Conteur, rod and line with the gauge, float, splash. |
 | `scenes/challenge/challenge_screen` | `ChallengeScreen`: the daily puzzle (E17-6): hint, enemies and skills, imposed team, "Placer"; `main.gd` runs the locked placement and the fight. |
 | `scenes/lost_echoes/lost_echoes_screen` | `LostEchoesScreen`: the weekly tower (E17-12): modifier, summit chest, 10 floors, placement button; `main.gd` greys the forbidden monsters and runs the fight. |
 | `scenes/race/race_screen`, `race_track` | `RaceScreen`, `RaceTrack`: the daily race (E17-14): pick, rivals, chances of a placing, bet, skippable side-view race. |
+| `scenes/race/race_scenery`, `race_track` | La Grande Course (#731): the course picture with its hopping crowd; six runners at 2x with seeded overtakes. |
 | `scenes/boss/boss_screen` | Echo and Titan screens (one at a time), opened from the Événements tab: `boss_card` shows the boss large on its stage with chips (weakness, affix, attempts, record) or its lock; starts an attempt through `Echo` or `Titan`. |
 | `scenes/market/market_screen` | The Marché tab: the shop currencies, then one card per shop of `shops.csv` ("Bientôt" until its screen exists; the shop stories fill `screen`). |
 | `scenes/market/catch_up_screen` | The catch-up shop ("Comptoir des Écailles") opened from the Marché: a grid of pack tiles; a tap opens the target sheet, the confirmation and the reward pop (`shop_popup`), the buy is `Shop.buy`. |
