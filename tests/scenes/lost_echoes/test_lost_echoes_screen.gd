@@ -84,3 +84,23 @@ func test_the_events_tab_stays_lit_on_the_tower() -> void:
 	add_child_autofree(main)
 	main.show_tab("lost_echoes")
 	assert_eq(main.get_nav_bar().get_current(), "events")
+
+
+## #732: cleared floors are marked and empty, enemies never leave the sides of the tower.
+func test_the_floors_show_their_state_and_their_enemies_inside() -> void:
+	_cleared(3)
+	_screen.show_state(_state)
+	await wait_process_frames(2)
+	assert_eq(_screen.get_floor_button(3).get_kind(), EchoFloor.Kind.CLEARED)
+	assert_string_contains(_screen.get_floor_button(3).get_plate_text(), "Franchi")
+	assert_eq(_screen.get_floor_button(3).find_children("*", "MonsterPortrait", true, false).size(), 0)
+	assert_eq(_screen.get_floor_button(4).get_kind(), EchoFloor.Kind.CURRENT)
+	assert_eq(_screen.get_floor_button(5).get_kind(), EchoFloor.Kind.AHEAD)
+	for number in range(4, 11):
+		var row := _screen.get_floor_button(number)
+		assert_gte(row.size.y, 44.0)
+		var enemies := row.find_children("*", "MonsterPortrait", true, false)
+		assert_between(enemies.size(), 1, 5, str(number))
+		for enemy: Control in enemies:
+			assert_true(row.get_global_rect().position.x <= enemy.get_global_rect().position.x
+					and row.get_global_rect().end.x >= enemy.get_global_rect().end.x, str(number))

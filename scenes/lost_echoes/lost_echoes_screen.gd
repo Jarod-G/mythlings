@@ -1,7 +1,7 @@
 class_name LostEchoesScreen
 extends Control
-## "Les Échos perdus" (E17-12): the tower of the week, top floor first, under the modifier the team
-## has to respect and the chest of the summit. A tap on the current floor, or the main button, asks
+## "Les Échos perdus" (E17-12, #732): one tower scrolling over a night sky, the summit and its chest
+## on top, under a parchment line saying the rule of the week and what the chest holds. A tap on the current floor, or the main button, asks
 ## for the placement. All rules are the core `LostEchoes`'. Display only.
 
 ## "Back": to the Événements tab.
@@ -9,8 +9,10 @@ signal back_requested
 ## The placement for the current floor.
 signal place_requested
 
-const ROW_HEIGHT := 56
-const PORTRAIT_SIZE := Vector2(40, 40)
+const SKY := preload("res://assets/sprites/ambiance/tower_sky.png")
+## The summit picture at 2x.
+const SUMMIT := preload("res://assets/sprites/ambiance/tower_top.png")
+const SUMMIT_SIZE := Vector2(360, 144)
 
 ## Current Unix time in seconds, given by the owner.
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
@@ -23,11 +25,13 @@ var _chest := HBoxContainer.new()
 var _scroll := ScrollContainer.new()
 var _floors := VBoxContainer.new()
 var _fight := Button.new()
-var _rows: Array[Button] = []  # index = floor - 1
+var _rows: Array[EchoFloor] = []  # index = floor - 1
 
 
 func _init() -> void:
 	set_anchors_preset(PRESET_FULL_RECT)
+	clip_contents = true
+	add_child(AmbiancePicture.new(SKY))
 	var layout := VBoxContainer.new()
 	add_child(layout)
 	var title := Label.new()
@@ -36,18 +40,38 @@ func _init() -> void:
 	title.add_theme_font_size_override("font_size", 24)
 	ScreenTemplate.apply(layout, title, _back)
 	_back.pressed.connect(func() -> void: back_requested.emit())
-	_modifier.theme_type_variation = &"SectionLabel"
-	_modifier.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_modifier.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	layout.add_child(_modifier)
+	var parchment := PanelContainer.new()
+	var box := StyleBoxFlat.new()
+	box.bg_color = UiPalette.PARCHMENT
+	box.border_color = UiPalette.FRAME
+	box.set_border_width_all(3)
+	box.set_corner_radius_all(12)
+	box.set_content_margin_all(6)
+	parchment.add_theme_stylebox_override(&"panel", box)
+	layout.add_child(parchment)
+	var words := VBoxContainer.new()
+	words.add_theme_constant_override(&"separation", 2)
+	parchment.add_child(words)
+	var rule := HBoxContainer.new()
+	rule.alignment = BoxContainer.ALIGNMENT_CENTER
+	rule.add_theme_constant_override(&"separation", 4)
+	words.add_child(rule)
+	var icon := TextureRect.new()
+	icon.texture = UiIcons.texture("mode_echo", 24)
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	rule.add_child(icon)
+	_ink(_modifier)
+	rule.add_child(_modifier)
 	_chest.alignment = BoxContainer.ALIGNMENT_CENTER
 	_chest.add_theme_constant_override(&"separation", 4)
-	layout.add_child(_chest)
+	words.add_child(_chest)
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	_scroll.size_flags_vertical = SIZE_EXPAND_FILL
 	layout.add_child(_scroll)
-	_floors.size_flags_horizontal = SIZE_EXPAND_FILL
-	_floors.add_theme_constant_override(&"separation", 4)
+	_floors.size_flags_horizontal = SIZE_EXPAND | SIZE_SHRINK_CENTER
+	_floors.add_theme_constant_override(&"separation", 0)
 	_scroll.add_child(_floors)
 	_fight.custom_minimum_size = Vector2(0, 56)
 	_fight.pressed.connect(func() -> void: place_requested.emit())
@@ -70,6 +94,7 @@ func show_state(state: PlayerState) -> void:
 	_clear(_floors)
 	_rows.clear()
 	_rows.resize(_rules.floor_count())
+	_floors.add_child(_summit())
 	for number in range(_rules.floor_count(), 0, -1):
 		var row := _floor_row(_rules.floor_at(number), current)
 		_rows[number - 1] = row
@@ -92,7 +117,7 @@ func get_back_button() -> Button:
 	return _back
 
 
-func get_floor_button(number: int) -> Button:
+func get_floor_button(number: int) -> EchoFloor:
 	return _rows[number - 1]
 
 
@@ -112,7 +137,7 @@ func _scroll_to(row: Control) -> void:
 func _show_chest(taken: bool) -> void:
 	_clear(_chest)
 	var label := Label.new()
-	label.theme_type_variation = &"SmallLabel"
+	_ink(label)
 	label.text = tr("ui.lost_echoes.chest_taken" if taken else "ui.lost_echoes.chest")
 	_chest.add_child(label)
 	var rewards: Dictionary = _rules.floor_at(_rules.floor_count())["rewards"]
@@ -122,38 +147,38 @@ func _show_chest(taken: bool) -> void:
 		chip.show_amount(currency, rewards[currency], "+")
 
 
-func _floor_row(data: Dictionary, current: int) -> Button:
+func _floor_row(data: Dictionary, current: int) -> EchoFloor:
 	var number: int = data["floor"]
-	var row := Button.new()
-	row.custom_minimum_size = Vector2(0, ROW_HEIGHT)
-	row.mouse_filter = Control.MOUSE_FILTER_PASS  # a drag on a row scrolls the tower
-	row.disabled = number != current
-	row.theme_type_variation = &"PrimaryButton" if number == current else &"GhostButton"
+	var kind := EchoFloor.Kind.CURRENT
+	if number != current:
+		kind = EchoFloor.Kind.CLEARED if number < current else EchoFloor.Kind.AHEAD
+	var row := EchoFloor.new(kind)
+	var title: String = tr("ui.lost_echoes.floor") % [number, data["enemy_level"]]
+	if kind == EchoFloor.Kind.CLEARED:
+		title += " · " + tr("ui.lost_echoes.cleared")
+	row.build(title, data["enemies"].map(func(enemy: Dictionary) -> Dictionary:
+		return {"monster_id": enemy["monster_id"],
+				"element": _catalog.get_def(enemy["monster_id"]).element}))
 	row.pressed.connect(func() -> void: place_requested.emit())
-	var line := HBoxContainer.new()
-	line.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 6)
-	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(line)
-	var name_label := Label.new()
-	name_label.theme_type_variation = &"SmallLabel"
-	name_label.text = tr("ui.lost_echoes.floor") % [number, data["enemy_level"]]
-	if number < current:
-		name_label.text += "\n" + tr("ui.lost_echoes.cleared")
-	if number == current:  # dim text is unreadable on the amber button
-		name_label.add_theme_color_override(&"font_color", UiPalette.PRIMARY_TEXT)
-		name_label.add_theme_constant_override(&"outline_size", 0)
-	name_label.size_flags_horizontal = SIZE_EXPAND_FILL
-	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	line.add_child(name_label)
-	for enemy: Dictionary in data["enemies"]:
-		var id: String = enemy["monster_id"]
-		var portrait := MonsterPortrait.new()
-		portrait.usual_colours = true
-		portrait.custom_minimum_size = PORTRAIT_SIZE
-		portrait.size_flags_vertical = SIZE_SHRINK_CENTER
-		line.add_child(portrait)
-		portrait.show_monster(id, _catalog.get_def(id).element, true)
 	return row
+
+
+func _summit() -> TextureRect:
+	var summit := TextureRect.new()
+	summit.texture = SUMMIT
+	summit.custom_minimum_size = SUMMIT_SIZE
+	summit.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	summit.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	summit.mouse_filter = MOUSE_FILTER_IGNORE
+	return summit
+
+
+## Dark ink on parchment: the theme's outline and shadow would smear it.
+static func _ink(label: Label) -> void:
+	label.theme_type_variation = &"SmallLabel"
+	label.add_theme_color_override(&"font_color", UiPalette.EDGE)
+	label.add_theme_constant_override(&"outline_size", 0)
+	label.add_theme_color_override(&"font_shadow_color", Color.TRANSPARENT)
 
 
 static func _clear(box: Container) -> void:
