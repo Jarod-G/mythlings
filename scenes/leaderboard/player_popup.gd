@@ -11,10 +11,12 @@ const ISLET_SCALE := 0.5
 const STAGE_HEIGHT := 160.0
 const ROW_ICON := 30.0
 ## The height of the strip of their camp (#780).
-const CAMP_HEIGHT := 96.0
+const CAMP_HEIGHT := 130.0
 
 var _identity := IdentityCard.new()
 var _camp := TextureRect.new()
+## Shows the top of the picture: the roofs stay whole, the ground is cut.
+var _camp_strip := Control.new()
 var _camps: CampStages
 var _avatar := TextureRect.new()
 var _name := GamePopup.make_line(&"SectionLabel")
@@ -48,11 +50,16 @@ func _init() -> void:
 	for line: Label in [_name, _title_line, _info]:
 		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		_identity.column.add_child(line)
-	_camp.custom_minimum_size.y = CAMP_HEIGHT
+	_camp_strip.custom_minimum_size.y = CAMP_HEIGHT
+	_camp_strip.clip_contents = true
+	_camp_strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_camp_strip.resized.connect(func() -> void:
+		_camp.size = Vector2(_camp_strip.size.x, roundf(_camp_strip.size.x / 1.5)))
+	_camp_strip.add_child(_camp)
 	_camp.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_camp.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_camp.stretch_mode = TextureRect.STRETCH_SCALE
 	_camp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	for control: Control in [_camp, _identity, _stage, _team]:
+	for control: Control in [_camp_strip, _identity, _stage, _team]:
 		add_content(control)
 	_edit = add_button("", true)
 	_edit.pressed.connect(func() -> void:
@@ -94,7 +101,7 @@ func show_profile(profile: Dictionary) -> void:
 	_avatar.texture = Avatars.texture(profile["avatar"])
 	_avatar.show()
 	_camp.texture = load(ProfileScreen.BANNER % _camps.stage_of(int(profile["rank"])))
-	_camp.show()
+	_camp_strip.show()
 	_info.text = "%s\n%s" % [tr("ui.home.rank") % profile["rank"],
 			tr("ui.player.captured") % [profile["captured"], Avatars.monsters().size()]]
 	for unit: Dictionary in profile["team"]:
@@ -191,7 +198,7 @@ func get_gear_lines() -> PackedStringArray:
 
 ## The picture of their camp, "" while none shows.
 func get_camp_art() -> String:
-	return _camp.texture.resource_path if _camp.visible and _camp.texture else ""
+	return _camp.texture.resource_path if _camp_strip.visible and _camp.texture else ""
 
 
 func get_title_text() -> String:
@@ -218,7 +225,7 @@ func _clear(pseudo: String, own: bool) -> void:
 	_name.text = pseudo
 	_title_line.visible = false
 	_avatar.hide()
-	_camp.hide()
+	_camp_strip.hide()
 	_edit.visible = own
 	_stage.hide()
 	_islet.show()
