@@ -131,7 +131,9 @@ func pages(chapter: String, state: PlayerState) -> Array[Dictionary]:
 					_amount("expedition_essence_hours_per_unit")]),
 					_page(chapter, "limit", [_amount("expedition_max_hours")])])
 		"quests":
-			result.append(_page(chapter, "daily", [_amount("daily_quest_count")]))
+			result.append_array([_page(chapter, "daily", [_amount("daily_quest_count")]),
+					_page(chapter, "chest", [_amount("quest_chest_scales"),
+					_amount("quest_chest_awakening_shards"), _amount("quest_chest_cloth")])])
 		"currencies":
 			result.append_array(_terms(CURRENCY_TERMS))
 		"market":
