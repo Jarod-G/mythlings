@@ -49,6 +49,7 @@ const SCORE_FLUSH_SECONDS := 30.0
 ## `_target` while a Well floor is placed or fought.
 const WELL_TARGET := "well"
 const CHALLENGE_TARGET := "challenge"
+const RACE_TAB := "race"
 const LEADERBOARD_SCENE := preload("res://scenes/leaderboard/leaderboard_screen.tscn")
 const NAME_SCENE := preload("res://scenes/profile/name_popup.tscn")
 const PROFILE_SCENE := preload("res://scenes/profile/profile_screen.tscn")
@@ -161,6 +162,7 @@ var _mine: MineScreen
 var _garden: GardenScreen
 var _fishing: FishingScreen
 var _challenge: ChallengeScreen
+var _race: RaceScreen
 var _boss: BossScreen
 var _events: EventsScreen
 var _market: MarketScreen
@@ -406,7 +408,8 @@ func show_tab(tab: String) -> void:
 	var changed := tab != _page
 	_page = tab
 	var nav_tab := "events" if tab in [WELL_TARGET, "mine", "garden", "fishing", CHALLENGE_TARGET,
-			BossScreen.ECHO, BossScreen.TITAN] else tab
+			BossScreen.ECHO, BossScreen.TITAN,
+			RACE_TAB] else tab
 	if tab in ["catch_up", "unique_relics"]:
 		nav_tab = "shop"
 	_close_fight()
@@ -464,6 +467,10 @@ func show_tab(tab: String) -> void:
 		_open_challenge()
 	elif _challenge:
 		_challenge.hide()
+	if tab == RACE_TAB:
+		_open_race()
+	elif _race:
+		_race.hide()
 	if tab == "storyteller":
 		_open_storyteller()
 	elif _storyteller:
@@ -480,7 +487,7 @@ func show_tab(tab: String) -> void:
 	_refresh_badges()
 	if changed and not Motion.is_reduced():
 		_fade_in({"home": _home, "storyteller": _storyteller, "grimoire": _grimoire, "well": _well, "mine": _mine, "garden": _garden, "fishing": _fishing,
-				CHALLENGE_TARGET: _challenge,
+				CHALLENGE_TARGET: _challenge, RACE_TAB: _race,
 				"events": _events, "shop": _market, "catch_up": _catch_up, "unique_relics": _unique_shop, "echo": _boss,
 				"titan": _boss}[tab])
 	if tab == "home":
@@ -807,7 +814,7 @@ func go_back() -> void:
 		show_tab("shop")
 	elif (_boss and _boss.visible) or (_well and _well.visible) or (_mine and _mine.visible) \
 			or (_garden and _garden.visible) or (_fishing and _fishing.visible) \
-			or (_challenge and _challenge.visible):
+			or (_challenge and _challenge.visible) or (_race and _race.visible):
 		show_tab("events")
 	elif (_dailies and _dailies.visible) or (_storyteller and _storyteller.visible) \
 			or (_grimoire and _grimoire.visible) or (_events and _events.visible) \
@@ -1680,7 +1687,8 @@ func _help_chapter() -> String:
 	if _well and _well.visible:
 		return "well"
 	if (_mine and _mine.visible) or (_garden and _garden.visible) \
-			or (_fishing and _fishing.visible) or (_challenge and _challenge.visible):
+			or (_fishing and _fishing.visible) or (_challenge and _challenge.visible) \
+			or (_race and _race.visible):
 		return "events"
 	if _boss and _boss.visible:
 		return _boss.get_boss_shown()
@@ -1833,6 +1841,24 @@ func _open_fishing() -> void:
 		_audio.attach_buttons(_fishing)
 	_fishing.show()
 	_fishing.show_state(player)
+
+
+func get_race() -> RaceScreen:
+	return _race
+
+
+func _open_race() -> void:
+	if _race == null:
+		_race = RaceScreen.new()
+		add_child(_race)
+		move_child(_race, _soon.get_index())
+		_race.offset_bottom = _soon.offset_bottom
+		_race.clock = clock
+		_race.setup(DataLoader.new())
+		_race.back_requested.connect(show_tab.bind("events"))
+		_audio.attach_buttons(_race)
+	_race.show()
+	_race.show_state(player)
 
 
 func get_challenge() -> ChallengeScreen:
@@ -2417,6 +2443,8 @@ func _hide_tabs() -> void:
 		_fishing.hide()
 	if _challenge:
 		_challenge.hide()
+	if _race:
+		_race.hide()
 	if _dailies:
 		_dailies.hide()
 	_home.hide()

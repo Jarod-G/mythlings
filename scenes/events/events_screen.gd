@@ -183,6 +183,12 @@ func _info(entry: Dictionary, rank: int, chapters: int) -> Dictionary:
 		"challenge":
 			info["line"] = tr("ui.challenge.done") % entry["best_turns"] if entry["status"] == "done" \
 					else tr("ui.challenge.not_tried")
+		"race":
+			info["subject"] = tr("race.%s.name" % entry["affix"])
+			var place: String = tr("ui.race.first") if entry["placing"] == 1 \
+					else tr("ui.race.nth") % entry["placing"]
+			info["line"] = tr("ui.events.race_done") % place if entry["status"] == "done" \
+					else tr("ui.events.race_ready")
 		"well":
 			info["subject"] = tr("ui.well.guardian") % tr("monster.%s.name" % entry["boss_id"])
 			info["line"] = tr("ui.well.done") if entry["status"] == "done" \

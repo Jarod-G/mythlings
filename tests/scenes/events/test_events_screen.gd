@@ -49,10 +49,10 @@ func _back() -> void:
 func test_three_tabs_with_the_count_of_what_waits() -> void:
 	await _open()
 	assert_eq(_hub.get_tab(), "daily")
-	assert_eq(_hub.get_tab_button("daily").text, "Jour 3")
+	assert_eq(_hub.get_tab_button("daily").text, "Jour 4")
 	assert_eq(_hub.get_tab_button("weekly").text, "Semaine 2")
 	assert_eq(_hub.get_tab_button("monthly").text, "Mois")
-	assert_eq(_hub.get_shown_ids(), ["echo", "challenge", "well", "garden", "fishing"])
+	assert_eq(_hub.get_shown_ids(), ["echo", "challenge", "well", "garden", "fishing", "race"])
 	_hub.get_tab_button("weekly").pressed.emit()
 	assert_eq(_hub.get_shown_ids(), ["titan", "mine", "balanced_titan"])
 	_hub.get_tab_button("monthly").pressed.emit()
@@ -109,8 +109,8 @@ func test_a_done_event_is_checked_and_goes_last() -> void:
 	_hub.show_state(_main.player)
 	assert_true(_hub.get_card("echo").is_marked_done())
 	assert_false(_hub.has_badge("echo"))
-	assert_eq(_hub.get_shown_ids(), ["challenge", "well", "garden", "fishing", "echo"])
-	assert_eq(_hub.get_tab_button("daily").text, "Jour 2")
+	assert_eq(_hub.get_shown_ids(), ["challenge", "well", "garden", "fishing", "race", "echo"])
+	assert_eq(_hub.get_tab_button("daily").text, "Jour 3")
 
 
 func test_events_not_built_yet_are_soon_cards() -> void:
