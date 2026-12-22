@@ -12,13 +12,13 @@ func _backdrop(place: String) -> FightBackdrop:
 
 func test_each_region_has_its_own_air_in_small_numbers() -> void:
 	for pair: Array in [["amber_dunes", ["streak"]], ["deep_archipelago", ["bubble"]],
-			["forest_lanterns", ["glow", "speck"]], ["granite_forges", ["speck"]]]:
+			["forest_lanterns", ["glow", "speck"]], ["granite_forges", ["ember"]]]:
 		var particles := _backdrop(pair[0]).particles()
 		assert_between(particles.size(), 1, FightBackdrop.MAX_PARTICLES, pair[0])
 		var kinds := {}
 		for particle in particles:
 			kinds[particle["kind"]] = true
-			assert_lte((particle["color"] as Color).a, 0.45, "soft: %s" % pair[0])
+			assert_lte((particle["color"] as Color).a, 0.6, "soft: %s" % pair[0])
 		assert_eq(kinds.keys(), pair[1], pair[0])
 
 

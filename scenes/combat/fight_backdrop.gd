@@ -277,7 +277,7 @@ func _draw_mist(color: Color) -> void:
 
 
 ## What moves in the air of the place at the current time, each {at, size, color, kind} (kind:
-## "speck", "streak", "bubble" or "glow"), `MAX_PARTICLES` at most. The Titan and the Echo keep
+## "speck", "streak", "bubble", "ember" or "glow"), `MAX_PARTICLES` at most. The Titan and the Echo keep
 ## their aura: their mist only.
 func particles() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
@@ -290,14 +290,15 @@ func particles() -> Array[Dictionary]:
 			for i in MAX_PARTICLES:
 				var mote := _mote(i)
 				var x := fposmod(mote.x * size.x + _time * 14.0 * mote.z, size.x)
-				result.append(_particle("streak", Vector2(x, mote.y * size.y), 3.0 + 3.0 * mote.z,
-						Color(color, 0.15 + 0.15 * mote.z)))
+				result.append(_particle("streak", Vector2(x, mote.y * size.y), 8.0 + 10.0 * mote.z,
+						Color(color.lightened(0.25), 0.3 + 0.2 * mote.z)))
 		"deep_archipelago":
 			# A few bubbles rising.
 			for i in BUBBLES:
 				var mote := _mote(i)
-				result.append(_particle("bubble", _rising(mote, 9.0, 4.0), 1.5 + 2.0 * mote.z,
-						Color(color, 0.2 + 0.15 * mote.z)))
+				# Two sizes, small ones between big ones.
+				result.append(_particle("bubble", _rising(mote, 9.0, 4.0), 2.0 if i % 3 != 0 else 4.5,
+						Color(color, 0.35 + 0.15 * mote.z)))
 		"forest_lanterns":
 			# The lanterns flicker, and fireflies blink as they wander.
 			for i in LANTERNS.size():
@@ -314,8 +315,8 @@ func particles() -> Array[Dictionary]:
 			# Embers going up from the forges.
 			for i in EMBERS:
 				var mote := _mote(i)
-				result.append(_particle("speck", _rising(mote, 16.0, 7.0), 2.0,
-						Color(color, 0.2 + 0.2 * absf(sin(_time * 3.0 * mote.z + i)))))
+				result.append(_particle("ember", _rising(mote, 16.0, 7.0), 3.0,
+						Color(color, 0.4 + 0.2 * absf(sin(_time * 3.0 * mote.z + i)))))
 		_:
 			for i in MOTES:
 				var mote := _mote(i)
@@ -360,6 +361,11 @@ func _draw_particles() -> void:
 			"glow":
 				for ring in 3:
 					draw_circle(at, reach * (1.0 - 0.28 * ring), color)
+			"ember":
+				draw_rect(Rect2(at, Vector2(reach, reach)), color)
+				# A short trail under it, where it comes from.
+				draw_rect(Rect2(at + Vector2(1, reach), Vector2(1, reach * 2.0)),
+						Color(color, color.a * 0.5))
 			_:
 				draw_rect(Rect2(at, Vector2(reach, reach)), color)
 
