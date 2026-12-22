@@ -1134,7 +1134,7 @@ ui.reminder.section,Rappels
 ui.reminder.on,Rappels
 ui.reminder.titan.switch,Dernier soir du Titan
 ui.reminder.titan.title,Titan
-ui.reminder.titan.text,"C'est son dernier soir : vous avez encore des tentatives."
+ui.reminder.titan.text,"C'est son dernier soir : vous avez encore des essais."
 ui.reminder.chest.switch,Coffre d'expédition plein
 ui.reminder.chest.title,Expéditions
 ui.reminder.chest.text,Votre coffre est plein.
