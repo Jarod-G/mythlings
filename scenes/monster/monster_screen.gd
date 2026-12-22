@@ -273,7 +273,10 @@ func go_back() -> void:
 
 
 func level_up() -> void:
-	_celebrate(_state.level_up(_definition.id, _leveling, _weekly_cap(), clock.call()))
+	var errors := _state.level_up(_definition.id, _leveling, _weekly_cap(), clock.call())
+	if errors.is_empty():
+		AudioDirector.of(self).play_sfx(&"level_up")
+	_celebrate(errors)
 
 
 func awaken() -> void:

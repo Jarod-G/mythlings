@@ -10,7 +10,8 @@ signal cry_played(monster_id: String)
 
 const NODE_NAME := "AudioDirector"
 const SFX_VOICES := 6
-## The same cue is not replayed within this window, so fast replays don't stack identical hits.
+## The same cue is not replayed within this window; past it, it starts again on its own voice: fast
+## replays never stack identical sounds.
 const MIN_REPEAT_MS := 50
 const MUSIC_VOLUME_DB := -8.0
 ## Fade out of the old track, then fade in of the new one.
@@ -93,11 +94,27 @@ func play_sfx(cue: StringName, pitch := 1.0) -> void:
 	sfx_played.emit(cue)
 	if not is_inside_tree():
 		return
-	var voice := _voices[_next_voice]
-	_next_voice = (_next_voice + 1) % _voices.size()
-	voice.stream = _stream(AudioCues.SFX[cue])
+	var stream := _stream(AudioCues.SFX[cue])
+	var voice := _voice_for(stream)
+	voice.stream = stream
 	voice.pitch_scale = pitch
+	voice.volume_db = sfx_volume_db(cue)
 	voice.play()
+
+
+## The volume `cue` plays at now, in decibels.
+func sfx_volume_db(cue: StringName) -> float:
+	return _db(settings.sound_volume, AudioCues.GAIN_DB.get(cue, 0.0))
+
+
+## The voice already on `stream`, else the next one in turn.
+func _voice_for(stream: AudioStream) -> AudioStreamPlayer:
+	for voice in _voices:
+		if voice.playing and voice.stream == stream:
+			return voice
+	var next := _voices[_next_voice]
+	_next_voice = (_next_voice + 1) % _voices.size()
+	return next
 
 
 ## The cry of `monster_id`: its lineage's sound at its own pitch. A second cry asked for while one

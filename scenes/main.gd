@@ -68,6 +68,9 @@ var quit_app: Callable = func() -> void: get_tree().quit()
 ## The player's progress. Set it before the node enters the tree to play without a save (tests);
 ## otherwise it comes from `save`.
 var player: PlayerState
+## The gold and rank last heard (`_hear_gains`).
+var _heard_gold := 0
+var _heard_rank := 0
 ## The local save. Set it before the node enters the tree to use another file (tests).
 var save: GameSave
 ## The online account. Built from `config/env.cfg` in a real game; set it in tests.
@@ -261,6 +264,9 @@ func _ready() -> void:
 		# The update is what gets this player out of there.
 		_start_gate()
 		return
+	_heard_gold = player.get_currency("gold")
+	_heard_rank = player.get_storyteller_rank()
+	player.changed.connect(_hear_gains, CONNECT_DEFERRED)
 	var loader := DataLoader.new()
 	_expeditions = Expeditions.load_from(loader)
 	_catalog = MonsterCatalog.load_from(loader)
@@ -1581,6 +1587,21 @@ func _refresh_chest() -> void:
 	if server:
 		_expeditions.reference_rank = server.reference_rank()
 	_home.show_afk(_expeditions.pending(player, _catalog, clock.call()))
+
+
+## Coins for any gold gained (a claim, a sale) and the level-up sound for a Storyteller rank. Deferred,
+## so that the screen of a fight or a race, which tells its own gains in time, is already up.
+func _hear_gains() -> void:
+	var gold := player.get_currency("gold")
+	var rank := player.get_storyteller_rank()
+	var told_elsewhere := (_fight != null and _fight.visible) or (_race != null and _race.visible)
+	if not told_elsewhere:
+		if gold > _heard_gold:
+			_audio.play_sfx(&"coins")
+		if rank > _heard_rank:
+			_audio.play_sfx(&"level_up")
+	_heard_gold = gold
+	_heard_rank = rank
 
 
 ## Leaves `player` null when the save comes from a newer version of the game.

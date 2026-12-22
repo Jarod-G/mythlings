@@ -183,3 +183,67 @@ func test_a_replay_with_an_ultimate_plays_no_cry() -> void:
 	replay.step(2.6)
 	assert_has(_cues, &"ultimate")
 	assert_signal_emit_count(_audio, "cry_played", 0)
+
+
+## #742: the new fight and reward sounds.
+func test_the_new_events_have_their_sound() -> void:
+	for pair: Array in [[{"type": "damage", "amount": 5, "crit": true}, &"crit"],
+			[{"type": "damage", "amount": 5}, &"hit"],
+			[{"type": "damage", "amount": 0, "crit": true}, &""],
+			[{"type": "heal", "amount": 3}, &"heal"], [{"type": "shield", "amount": 3}, &"shield"],
+			[{"type": "heal", "amount": 0}, &""]]:
+		assert_eq(AudioCues.for_event(pair[0])["sfx"], pair[1], str(pair[0]))
+	for cue: StringName in [&"crit", &"heal", &"shield", &"level_up", &"coins"]:
+		assert_not_null(load(AudioCues.SFX[cue]), str(cue))
+
+
+func test_heal_and_shield_stay_under_hit_and_crit_stands_out() -> void:
+	var hit := _audio.sfx_volume_db(&"hit")
+	assert_lt(_audio.sfx_volume_db(&"heal"), hit)
+	assert_lt(_audio.sfx_volume_db(&"shield"), hit)
+	assert_gt(_audio.sfx_volume_db(&"crit"), hit)
+
+
+func test_the_shields_of_the_start_make_one_sound() -> void:
+	for i in 5:
+		_audio.play_event({"type": "shield", "amount": 10})
+	assert_eq(_cues, [&"shield"] as Array[StringName])
+
+
+func test_rewards_are_heard_once() -> void:
+	var list := RewardList.new()
+	add_child_autofree(list)
+	var audio := AudioDirector.of(self)
+	await wait_process_frames(1)
+	audio.settings.sound = true
+	var heard: Array[StringName] = []
+	var listen := func(cue: StringName) -> void: heard.append(cue)
+	audio.sfx_played.connect(listen)
+	await wait_seconds(0.1)
+	list.show_entries([{"kind": "currency", "id": "gold", "amount": 40},
+			{"kind": "storyteller", "amount": 10, "rank": 2, "rank_up": 1}])
+	list.play()
+	assert_eq(heard, [&"coins", &"level_up"] as Array[StringName])
+	audio.sfx_played.disconnect(listen)
+
+
+func test_gold_and_rank_gained_outside_a_fight_are_heard() -> void:
+	var player := PlayerState.new_game(1796083200)
+	StarterTeam.load_from(DataLoader.new()).grant(player, 1796083200)
+	var main: Control = load("res://scenes/main.tscn").instantiate()
+	main.player = player
+	main.clock = func() -> int: return 1796083200
+	add_child_autofree(main)
+	var audio := AudioDirector.of(self)
+	await wait_seconds(0.2)
+	audio.settings.sound = true
+	var heard: Array[StringName] = []
+	var listen := func(cue: StringName) -> void: heard.append(cue)
+	audio.sfx_played.connect(listen)
+	player.add_currency("gold", 50, 1796083200)
+	await wait_process_frames(2)
+	assert_eq(heard, [&"coins"] as Array[StringName])
+	player.spend_currency("gold", 10, 1796083200)
+	await wait_process_frames(2)
+	assert_eq(heard.size(), 1, "spending is silent")
+	audio.sfx_played.disconnect(listen)

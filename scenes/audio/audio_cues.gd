@@ -13,7 +13,16 @@ const SFX := {
 	&"victory": "res://assets/audio/sfx/victory.ogg",
 	&"defeat": "res://assets/audio/sfx/defeat.ogg",
 	&"capture": "res://assets/audio/sfx/capture.wav",
+	&"crit": "res://assets/audio/sfx/crit.ogg",
+	&"heal": "res://assets/audio/sfx/heal.ogg",
+	&"shield": "res://assets/audio/sfx/shield.ogg",
+	&"level_up": "res://assets/audio/sfx/level_up.ogg",
+	&"coins": "res://assets/audio/sfx/coins.ogg",
 }
+
+## Loudness of a cue against the others, in decibels (mix, not balance): a critical stands out,
+## heals and shields stay under the hits.
+const GAIN_DB := {&"crit": 3.0, &"heal": -8.0, &"shield": -8.0}
 
 const MUSIC := {
 	&"menu": "res://assets/audio/music/menu.ogg",
@@ -55,7 +64,11 @@ static func for_event(event: Dictionary) -> Dictionary:
 		"ultimate":
 			return _cue(&"ultimate", VIBRATE_ULTIMATE_MS)
 		"damage":
-			return _cue(&"hit" if int(event.get("amount", 0)) > 0 else &"")
+			if int(event.get("amount", 0)) <= 0:
+				return _cue(&"")
+			return _cue(&"crit" if event.get("crit", false) else &"hit")
+		"heal", "shield":
+			return _cue(StringName(event["type"]) if int(event.get("amount", 0)) > 0 else &"")
 		"death":
 			return _cue(&"ko", VIBRATE_KO_MS)
 		"end":
