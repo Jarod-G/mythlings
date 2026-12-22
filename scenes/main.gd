@@ -2313,6 +2313,7 @@ func _show_fight(input: Dictionary) -> void:
 ## The scenery of the fight: the region of the level, the Well, or the Echo or Titan tinted by the
 ## element of its boss.
 func _set_fight_place(input: Dictionary, elements: Dictionary) -> void:
+	_audio.play_music(_fight_track())
 	if _target in ["", CHALLENGE_TARGET, LOST_TARGET]:
 		return
 	if _is_boss_target():
@@ -2321,6 +2322,17 @@ func _set_fight_place(input: Dictionary, elements: Dictionary) -> void:
 		_fight.set_place(WELL_TARGET)
 	else:
 		_fight.set_place(_campaign.level(_target)["region"])
+
+
+## The music of the fight to come: the region of the level, the boss track for the Titan, the Echo
+## and the Guardians, the common fight track elsewhere.
+func _fight_track() -> StringName:
+	if _is_boss_target():
+		return &"boss"
+	var level := _campaign.level(_target) if _target else {}
+	if level.is_empty():
+		return &"combat"
+	return &"boss" if level["guardian"] else StringName(level["region"])
 
 
 ## Queues the score of a ranked fight, if it gave one. Left running: the fight does not wait for

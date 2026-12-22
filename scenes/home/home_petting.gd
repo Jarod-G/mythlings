@@ -127,7 +127,10 @@ func _start(target: int, reaction: Dictionary) -> void:
 		reaction["position"] = sprite.position
 		reaction["scale"] = sprite.scale
 	var audio := AudioDirector.of(self)
-	audio.play_sfx(CUE, CUE_PITCH)
+	if target == CONTEUR:
+		audio.play_sfx(CUE, CUE_PITCH)
+	else:
+		audio.play_cry(_backdrop.get_team()[target])
 	audio.vibrate(VIBRATE_MS)
 	petted.emit(target)
 

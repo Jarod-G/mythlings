@@ -18,12 +18,33 @@ const SFX := {
 const MUSIC := {
 	&"menu": "res://assets/audio/music/menu.ogg",
 	&"combat": "res://assets/audio/music/combat.ogg",
+	# One per campaign region, and one for the Titan, the Echo and the Guardians (#738).
+	&"amber_dunes": "res://assets/audio/music/dunes.ogg",
+	&"deep_archipelago": "res://assets/audio/music/archipelago.ogg",
+	&"forest_lanterns": "res://assets/audio/music/forest.ogg",
+	&"granite_forges": "res://assets/audio/music/forges.ogg",
+	&"boss": "res://assets/audio/music/boss.ogg",
+}
+
+## One short cry per lineage.
+const CRIES := {
+	"totem_beast": "res://assets/audio/sfx/cries/totem_beast.ogg",
+	"colossus": "res://assets/audio/sfx/cries/colossus.ogg",
+	"wandering_spirit": "res://assets/audio/sfx/cries/wandering_spirit.ogg",
+	"sylph": "res://assets/audio/sfx/cries/sylph.ogg",
+	"drac": "res://assets/audio/sfx/cries/drac.ogg",
+	"hollow": "res://assets/audio/sfx/cries/hollow.ogg",
 }
 
 ## Vibration lengths in milliseconds, Android only (feel, not balance).
 const VIBRATE_ULTIMATE_MS := 40
 const VIBRATE_KO_MS := 60
 const VIBRATE_VICTORY_MS := 150
+
+
+## The pitch of a monster's cry (0.85 to 1.35), the same one every time.
+static func pitch_of(monster_id: String) -> float:
+	return 0.85 + float(absi(monster_id.hash()) % 51) / 100.0
 
 
 ## `{"sfx": StringName, "vibrate_ms": int}` for `event`. `sfx` is `&""` when the event is silent.
