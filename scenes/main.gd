@@ -424,6 +424,8 @@ func show_tab(tab: String) -> void:
 	if tab in ["catch_up", "unique_relics"]:
 		nav_tab = "shop"
 	_close_fight()
+	if _profile_screen:
+		_profile_screen.hide()
 	if _placement:
 		_placement.hide()
 	if _campaign_screen:
@@ -866,7 +868,10 @@ func show_profile() -> void:
 		_profile_screen.title_chosen.connect(_wear_title)
 		_profile_screen.settings_requested.connect(_home.open_settings)
 		_profile_screen.account_requested.connect(show_account)
+		_profile_screen.team_requested.connect(show_team_editor)
 		_audio.attach_buttons(_profile_screen)
+	# The navigation bar stays under the sheet.
+	_profile_screen.offset_bottom = _nav.get_global_rect().position.y - get_global_rect().end.y
 	_summary.refresh(player, clock.call())
 	_profile_screen.show_account(link)
 	_profile_screen.show_profile(player, profile, _summary.progress(player),

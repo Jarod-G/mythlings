@@ -481,6 +481,7 @@ notes.market_events_art,"Marché et Événements · de nouveaux décors, des mar
 notes.mine_screen,"Galeries oubliées · creusez la mine de la semaine depuis les Événements, avec pioches, dynamite, foreuse et lanterne."
 notes.pet_monsters,Caresses · touchez vos monstres sur l'Accueil : ils sautent de joie.
 notes.new_icons,"Icônes · monnaies, Équipe et Puits de l'Oubli redessinés, plus faciles à reconnaître."
+notes.profile_camp,"Profil · un camp en bannière, une carte d’identité et l’équipe avec ses niveaux."
 notes.profile_conteur,Profils du classement · découvrez le Conteur des autres joueurs et son équipement.
 notes.race_luck,La Grande Course · la chance s'en mêle : vos chances de podium s'affichent avant la mise.
 notes.readable_fights,"Combats plus lisibles · fini le texte « Attaque » : les dégâts s'additionnent et ne se chevauchent plus."
@@ -1103,14 +1104,15 @@ ui.player.unavailable,Profil indisponible
 ui.profile.account,Compte
 ui.profile.avatar_locked,Capturez %s pour l'obtenir.
 ui.profile.change_avatar,Choisir un avatar
+ui.profile.make_team,Composer une équipe
 ui.profile.no_team,Aucune équipe enregistrée.
 ui.profile.stats,Statistiques
 ui.profile.team,Équipe
 ui.profile.tile_days,Jours de jeu
 ui.profile.tile_monsters,Monstres
-ui.profile.tile_stars,Étoiles de campagne
-ui.profile.tile_titan,"Titan, record de la semaine"
-ui.profile.tile_well,Meilleur étage du Puits
+ui.profile.tile_stars,Étoiles
+ui.profile.tile_titan,"Titan, record"
+ui.profile.tile_well,Étage du Puits
 ui.profile.title,Profil
 ui.profile.title_row,Titre
 ui.profile.updated_hours,Mis à jour il y a %d h

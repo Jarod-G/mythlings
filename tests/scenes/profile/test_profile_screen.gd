@@ -52,7 +52,7 @@ func test_it_shows_the_progress_and_the_team_snapshot() -> void:
 	assert_true(screen.visible)
 	var text := screen.get_summary_text()
 	for part: String in ["Rang", "XP 0 / ", "Monstres : 2 / 36", "Puits : 7", "0 / 240",
-			"Jours de jeu : ", "Titan, record de la semaine : 0", "à l'instant"]:
+			"Jours de jeu : ", "Titan, record : 0", "à l'instant"]:
 		assert_string_contains(text, part)
 	assert_eq(screen.get_team_size(), 2)
 	assert_eq(_state.get_profile_snapshot()["taken_at"], NOW)
@@ -155,3 +155,35 @@ func test_the_gear_opens_the_settings() -> void:
 	screen.get_settings_button().pressed.emit()
 	assert_false(screen.visible)
 	assert_true(_main.get_home().is_settings_open())
+
+
+## #772: the camp, the identity card, levels under the team, the bar left in sight.
+func test_the_team_shows_its_levels_and_the_navigation_bar_stays() -> void:
+	var screen: ProfileScreen = await _open()
+	var levels := screen.find_children("*", "Label", true, false).filter(
+			func(label: Label) -> bool: return label.text == tr("ui.team.level") % 5)
+	assert_eq(levels.size(), TEAM.size())
+	assert_false(screen.get_make_team_button().visible)
+	assert_lte(screen.get_global_rect().end.y, _main.get_nav_bar().get_global_rect().position.y + 1.0)
+	_main.show_tab("home")
+	assert_false(screen.visible, "a tab of the bar leaves it")
+
+
+func test_the_card_and_the_tiles_fit_without_scrolling_sideways() -> void:
+	var screen: ProfileScreen = await _open()
+	var area := Rect2(_main.global_position, Vector2(360, 640))
+	for button: Button in [screen.get_name_button(), screen.get_title_button()]:
+		assert_true(area.encloses(button.get_global_rect()), button.text)
+		assert_gte(button.size.y, 44.0)
+
+
+func test_without_a_team_a_button_leads_to_make_one() -> void:
+	var data := _state.to_dict()
+	data["team"] = []
+	data["profile_snapshot"] = {"taken_at": 0, "team": [], "power": 0}
+	_main.player = PlayerState.from_dict(data)
+	var screen: ProfileScreen = await _open()
+	var button := screen.get_make_team_button()
+	assert_true(button.visible)
+	button.pressed.emit()
+	assert_false(screen.visible)

@@ -1,10 +1,10 @@
 class_name ProfileScreen
 extends ColorRect
-## The Storyteller profile (E10-18, E10-65, E10-69), a full-height sheet over Home: an identity card
-## with the big avatar (pencil: the avatar picker), the name (pencil: rename), the worn title as a
-## labelled chip (a tap opens the title sheet) and the rank with its XP, then stat tiles and the team
-## of the last daily snapshot. The gear opens Réglages. Display only: values
-## come from the core and the `PlayerProfile`.
+## The Storyteller profile (E10-18, E10-65, E10-69, #772), over Home and above the navigation bar:
+## the camp banner and its fireflies, the identity card (avatar: the picker, name: rename, title
+## chip: the title sheet, rank with its XP), then stat tiles and the team of the last daily
+## snapshot. The gear opens Réglages. Display only: values come from the core and the
+## `PlayerProfile`.
 
 signal name_requested
 signal avatar_chosen(index: int)
@@ -13,10 +13,17 @@ signal title_chosen(id: String)
 signal settings_requested
 ## The account line's button (E14-11).
 signal account_requested
+## The player has no team yet and wants to make one.
+signal team_requested
 
 const DIM := Color(0, 0, 0, 0.7)
-const BIG_AVATAR := Vector2(96, 96)
-const PENCIL_SIZE := Vector2(40, 40)
+const BANNER := "res://assets/sprites/ambiance/camp.png"
+## Room under the header for the camp.
+const CAMP_GAP := 36
+## Fireflies over the camp: where each starts, in screen pixels.
+const FIREFLIES: Array[Vector2] = [Vector2(58, 92), Vector2(262, 118), Vector2(318, 76)]
+const BIG_AVATAR := IdentityCard.AVATAR
+const PENCIL_SIZE := Vector2(32, 32)
 const AVATAR_SIZE := Vector2(56, 56)
 const PORTRAIT_SIZE := Vector2(48, 48)
 const AVATAR_COLUMNS := 5
@@ -34,11 +41,9 @@ const TILES := {
 	"well": ["mode_well", "ui.profile.tile_well"],
 	"stars": ["mode_campaign", "ui.profile.tile_stars"],
 	"titan": ["mode_titan", "ui.profile.tile_titan"],
-	"days": ["mode_quests", "ui.profile.tile_days"],
-}
+	}
 
-var _card := VBoxContainer.new()
-var _avatar_holder := Control.new()
+var _identity := IdentityCard.new()
 var _avatar_button := Button.new()
 var _pencil := Button.new()
 var _picker := VBoxContainer.new()
@@ -57,6 +62,9 @@ var _xp := ProgressBar.new()
 var _xp_text := Label.new()
 var _tiles := {}
 var _team := HBoxContainer.new()
+var _days := Label.new()
+var _fireflies := Control.new()
+var _make_team := Button.new()
 var _power := Label.new()
 var _updated := Label.new()
 var _account_box := VBoxContainer.new()
@@ -68,37 +76,37 @@ var _catalog: MonsterCatalog
 
 
 func _ready() -> void:
-	color = DIM
+	color = UiPalette.BACKGROUND
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	var panel := PanelContainer.new()
-	panel.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE,
-			int(ScreenTemplate.MARGIN))
-	add_child(panel)
+	add_child(ScreenBanner.new(BANNER))
+	_build_fireflies()
 	var layout := VBoxContainer.new()
-	layout.add_theme_constant_override("separation", 8)
-	panel.add_child(layout)
-	var banner := HeaderBanner.new()
-	banner.set_title(tr("ui.profile.title"))
-	layout.add_child(banner)
+	layout.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE,
+			int(ScreenTemplate.MARGIN))
+	layout.add_theme_constant_override("separation", 6)
+	add_child(layout)
+	var title := Label.new()
+	title.text = tr("ui.profile.title")
+	title.theme_type_variation = &"TitleLabel"
+	_days.theme_type_variation = &"SmallLabel"
+	_days.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_outlined(_days)
+	layout.add_child(_days)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = SIZE_EXPAND_FILL
 	layout.add_child(scroll)
 	var body := VBoxContainer.new()
 	body.size_flags_horizontal = SIZE_EXPAND_FILL
-	body.add_theme_constant_override("separation", 12)
+	body.add_theme_constant_override("separation", 5)
 	scroll.add_child(body)
+	var gap := Control.new()
+	gap.custom_minimum_size.y = CAMP_GAP
+	gap.mouse_filter = MOUSE_FILTER_IGNORE
+	body.add_child(gap)
 	_build_card(body)
-	body.add_child(SectionHeader.new("ui.profile.stats"))
 	_build_tiles(body)
-	body.add_child(SectionHeader.new("ui.profile.team"))
-	_team.alignment = BoxContainer.ALIGNMENT_CENTER
-	_team.add_theme_constant_override("separation", 8)
-	body.add_child(_team)
-	for label: Label in [_power, _updated]:
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		body.add_child(label)
-	_updated.theme_type_variation = &"SmallLabel"
+	_build_team(body)
 	_account_box.add_theme_constant_override("separation", 6)
 	_account_box.hide()
 	_account_box.add_child(SectionHeader.new("ui.profile.account"))
@@ -116,24 +124,44 @@ func _ready() -> void:
 	_settings_button.pressed.connect(func() -> void:
 		hide()
 		settings_requested.emit())
-	ScreenTemplate.add_header(layout, banner, _close_button, _settings_button)
+	ScreenTemplate.add_header(layout, title, _close_button, _settings_button)
 	_build_sheet()
 	visibility_changed.connect(func() -> void:
 		if not is_visible_in_tree():
 			_sheet.hide())
 
 
-## The big avatar with its pencil, the picker under it, the name and the rank with its XP.
+static func _outlined(label: Label) -> void:
+	label.add_theme_constant_override("outline_size", 6)
+	label.add_theme_color_override("font_outline_color", ScreenBanner.BACKGROUND)
+
+
+## Three small lights drifting over the camp; none with reduced motion.
+func _build_fireflies() -> void:
+	_fireflies.mouse_filter = MOUSE_FILTER_IGNORE
+	_fireflies.visible = not Motion.is_reduced()
+	add_child(_fireflies)
+	for i in FIREFLIES.size():
+		var light := ColorRect.new()
+		light.color = UiPalette.GLOW
+		light.size = Vector2(3, 3)
+		light.position = FIREFLIES[i]
+		light.mouse_filter = MOUSE_FILTER_IGNORE
+		_fireflies.add_child(light)
+		if not Motion.is_reduced():
+			var drift := light.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+			var seconds := 1.8 + 0.4 * i
+			drift.tween_property(light, "position", FIREFLIES[i] + Vector2(10, -14), seconds)
+			drift.parallel().tween_property(light, "modulate:a", 0.2, seconds)
+			drift.tween_property(light, "position", FIREFLIES[i], seconds)
+			drift.parallel().tween_property(light, "modulate:a", 1.0, seconds)
+
+
+## The identity card: the avatar with its pencil, the name, the title chip, the rank with its XP,
+## and the avatar picker under them.
 func _build_card(body: VBoxContainer) -> void:
-	var identity := PanelContainer.new()
-	identity.theme_type_variation = &"Card"
-	body.add_child(identity)
-	_card.add_theme_constant_override("separation", 6)
-	identity.add_child(_card)
-	var holder := _avatar_holder
-	holder.custom_minimum_size = BIG_AVATAR
-	holder.size_flags_horizontal = SIZE_SHRINK_CENTER
-	_card.add_child(holder)
+	body.add_child(_identity)
+	var holder := _identity.avatar
 	_avatar_button.custom_minimum_size = BIG_AVATAR
 	_avatar_button.size = BIG_AVATAR
 	_avatar_button.tooltip_text = tr("ui.profile.change_avatar")
@@ -142,15 +170,44 @@ func _build_card(body: VBoxContainer) -> void:
 	_pencil.theme_type_variation = &"RoundButton"
 	_pencil.custom_minimum_size = PENCIL_SIZE
 	_pencil.size = PENCIL_SIZE
-	_pencil.position = BIG_AVATAR - PENCIL_SIZE + Vector2(8, 4)
+	_pencil.position = BIG_AVATAR - PENCIL_SIZE + Vector2(6, 6)
 	_pencil.icon = UiIcons.texture("menu_edit", 16)
 	_pencil.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_pencil.tooltip_text = tr("ui.profile.change_avatar")
 	_pencil.pressed.connect(toggle_picker)
 	holder.add_child(_pencil)
+	var column := _identity.column
+	_name_button.flat = true
+	_name_button.custom_minimum_size = Vector2(0, 44)
+	_name_button.size_flags_horizontal = SIZE_SHRINK_BEGIN
+	_name_button.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
+	_name_button.theme_type_variation = &"GhostButton"
+	_name_button.add_theme_font_size_override("font_size", 18)
+	_name_button.icon = UiIcons.texture("menu_edit", 16)
+	_name_button.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_name_button.tooltip_text = tr("ui.name.label")
+	_name_button.pressed.connect(func() -> void: name_requested.emit())
+	column.add_child(_name_button)
+	_build_titles(column)
+	var rank_line := HBoxContainer.new()
+	rank_line.add_theme_constant_override("separation", 6)
+	column.add_child(rank_line)
+	_rank.theme_type_variation = &"SmallLabel"
+	_rank.size_flags_horizontal = SIZE_EXPAND_FILL
+	rank_line.add_child(_rank)
+	var xp_icon := TextureRect.new()
+	xp_icon.texture = UiIcons.texture("xp_storyteller", 16)
+	xp_icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	rank_line.add_child(xp_icon)
+	_xp_text.theme_type_variation = &"SmallLabel"
+	rank_line.add_child(_xp_text)
+	_xp.show_percentage = false
+	_xp.custom_minimum_size = Vector2(0, 8)
+	_xp.theme_type_variation = &"EnergyBar"
+	column.add_child(_xp)
 	_picker.hide()
 	_picker.add_theme_constant_override("separation", 6)
-	_card.add_child(_picker)
+	_identity.body.add_child(_picker)
 	var hint := Label.new()
 	hint.text = tr("ui.profile.change_avatar")
 	hint.theme_type_variation = &"SmallLabel"
@@ -173,54 +230,50 @@ func _build_card(body: VBoxContainer) -> void:
 	_locked.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_locked.add_theme_color_override("font_color", UiPalette.GOLD)
 	_picker.add_child(_locked)
-	_name_button.flat = true
-	_name_button.custom_minimum_size = Vector2(0, 48)
-	_name_button.size_flags_horizontal = SIZE_SHRINK_CENTER
-	_name_button.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
-	_name_button.theme_type_variation = &"GhostButton"
-	_name_button.icon = UiIcons.texture("menu_edit", 16)
-	_name_button.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_name_button.tooltip_text = tr("ui.name.label")
-	_name_button.pressed.connect(func() -> void: name_requested.emit())
-	_card.add_child(_name_button)
-	_build_titles(_card)
-	_rank.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_rank.theme_type_variation = &"SectionLabel"
-	_card.add_child(_rank)
-	var xp_line := HBoxContainer.new()
-	xp_line.add_theme_constant_override("separation", 6)
-	_card.add_child(xp_line)
-	var xp_icon := TextureRect.new()
-	xp_icon.texture = UiIcons.texture("xp_storyteller", 16)
-	xp_icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-	xp_line.add_child(xp_icon)
-	_xp.show_percentage = false
-	_xp.custom_minimum_size = Vector2(0, 8)
-	_xp.size_flags_horizontal = SIZE_EXPAND_FILL
-	_xp.size_flags_vertical = SIZE_SHRINK_CENTER
-	_xp.theme_type_variation = &"EnergyBar"
-	xp_line.add_child(_xp)
-	_xp_text.theme_type_variation = &"SmallLabel"
-	xp_line.add_child(_xp_text)
 
 
-## The worn title as a labelled chip under the name, and what it is for; a tap opens the title sheet.
+## The team of the daily snapshot: its power, the five monsters and their level, or a button to
+## make one.
+func _build_team(body: VBoxContainer) -> void:
+	var card := PanelContainer.new()
+	card.theme_type_variation = &"Card"
+	body.add_child(card)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 0)
+	card.add_child(box)
+	var head := HBoxContainer.new()
+	box.add_child(head)
+	var heading := Label.new()
+	heading.text = tr("ui.profile.team")
+	heading.theme_type_variation = &"SectionLabel"
+	heading.size_flags_horizontal = SIZE_EXPAND_FILL
+	head.add_child(heading)
+	_power.theme_type_variation = &"SmallLabel"
+	head.add_child(_power)
+	_team.alignment = BoxContainer.ALIGNMENT_CENTER
+	_team.add_theme_constant_override("separation", 8)
+	box.add_child(_team)
+	_updated.theme_type_variation = &"SmallLabel"
+	_updated.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_updated.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(_updated)
+	_make_team.text = tr("ui.profile.make_team")
+	_make_team.theme_type_variation = &"PrimaryButton"
+	_make_team.custom_minimum_size = Vector2(0, 48)
+	_make_team.pressed.connect(func() -> void:
+		hide()
+		team_requested.emit())
+	box.add_child(_make_team)
+
+
+## The worn title as a chip framed in its colour; a tap opens the title sheet.
 func _build_titles(parent: VBoxContainer) -> void:
-	_title_button.custom_minimum_size = Vector2(0, 48)
-	_title_button.size_flags_horizontal = SIZE_SHRINK_CENTER
-	_title_button.theme_type_variation = &"GhostButton"
-	_title_button.icon = UiIcons.texture("menu_edit", 16)
-	_title_button.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_title_button.custom_minimum_size = Vector2(0, 44)
+	_title_button.size_flags_horizontal = SIZE_SHRINK_BEGIN
 	_title_button.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
 	_title_button.tooltip_text = tr("ui.title.helper")
 	_title_button.pressed.connect(open_titles)
 	parent.add_child(_title_button)
-	var helper := Label.new()
-	helper.text = tr("ui.title.helper")
-	helper.theme_type_variation = &"SmallLabel"
-	helper.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	helper.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	parent.add_child(helper)
 
 
 ## The title sheet: a bottom panel over a dimmed screen. A tap on the dim, or "Fermer", closes it.
@@ -251,6 +304,11 @@ func _build_sheet() -> void:
 	head.add_child(heading)
 	_sheet_count.theme_type_variation = &"SmallLabel"
 	head.add_child(_sheet_count)
+	var helper := Label.new()
+	helper.text = tr("ui.title.helper")
+	helper.theme_type_variation = &"SmallLabel"
+	helper.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(helper)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.custom_minimum_size = Vector2(0, SHEET_LIST_HEIGHT)
@@ -277,7 +335,7 @@ func _build_tiles(body: VBoxContainer) -> void:
 		tile.size_flags_horizontal = SIZE_EXPAND_FILL
 		grid.add_child(tile)
 		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 6)
+		row.add_theme_constant_override("separation", 8)
 		tile.add_child(row)
 		var icon := TextureRect.new()
 		icon.texture = UiIcons.texture(TILES[id][0], 24)
@@ -309,7 +367,7 @@ func show_profile(state: PlayerState, profile: PlayerProfile, progress: Dictiona
 	_state = state
 	_locked.text = ""
 	_picker.hide()
-	_avatar_holder.visible = profile != null
+	_identity.avatar.get_parent().visible = profile != null
 	_name_button.visible = profile != null
 	if profile:
 		show_identity(profile)
@@ -322,7 +380,7 @@ func show_profile(state: PlayerState, profile: PlayerProfile, progress: Dictiona
 	_tiles["well"].text = str(progress["well_floor"])
 	_tiles["stars"].text = "%d / %d" % [progress["stars"], progress["max_stars"]]
 	_tiles["titan"].text = NumberFormat.compact(state.get_titan()["best"])
-	_tiles["days"].text = str(state.get_calendar()["days"])
+	_days.text = "%s : %d" % [tr("ui.profile.tile_days"), state.get_calendar()["days"]]
 	_show_team(state.get_profile_snapshot(), now)
 	show()
 	move_to_front()
@@ -405,6 +463,10 @@ func get_settings_button() -> Button:
 	return _settings_button
 
 
+func get_make_team_button() -> Button:
+	return _make_team
+
+
 ## The monsters of the snapshot shown.
 func get_team_size() -> int:
 	return _team.get_child_count()
@@ -415,7 +477,7 @@ func get_summary_text() -> String:
 	var lines := PackedStringArray([_rank.text, _xp_text.text])
 	for id: String in TILES:
 		lines.append("%s : %s" % [tr(TILES[id][1]), _tiles[id].text])
-	lines.append_array([_power.text, _updated.text])
+	lines.append_array([_days.text, _power.text, _updated.text])
 	return "\n".join(lines)
 
 
@@ -426,8 +488,17 @@ func _show_titles(state: PlayerState, now: int) -> void:
 	var has_title := TitleTag.is_known(worn)
 	_title_button.text = tr("ui.title.chip") % TitleTag.name_of(worn) if has_title \
 			else tr("ui.title.choose")
-	_title_button.add_theme_color_override("font_color",
-			TitleTag.color_of(worn) if has_title else UiPalette.GOLD)
+	var colour: Color = TitleTag.color_of(worn) if has_title else UiPalette.GOLD
+	_title_button.add_theme_color_override("font_color", colour)
+	var chip := StyleBoxFlat.new()
+	chip.bg_color = UiPalette.BACKGROUND
+	chip.border_color = colour
+	chip.set_border_width_all(2)
+	chip.set_corner_radius_all(10)
+	chip.content_margin_left = 10
+	chip.content_margin_right = 10
+	for look: StringName in [&"normal", &"hover", &"pressed"]:
+		_title_button.add_theme_stylebox_override(look, chip)
 	for child in _sheet_list.get_children():
 		_sheet_list.remove_child(child)
 		child.queue_free()
@@ -545,12 +616,23 @@ func _show_team(snapshot: Dictionary, now: int) -> void:
 	for id: String in snapshot["team"]:
 		if not _catalog.has(id):
 			continue
+		var column := VBoxContainer.new()
+		column.add_theme_constant_override("separation", 0)
 		var portrait := MonsterPortrait.new()
 		portrait.custom_minimum_size = PORTRAIT_SIZE
-		_team.add_child(portrait)
+		column.add_child(portrait)
+		if _state.owns(id):
+			var level := Label.new()
+			level.theme_type_variation = &"SmallLabel"
+			level.text = tr("ui.team.level") % _state.get_monster(id)["level"]
+			level.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			column.add_child(level)
+		_team.add_child(column)
 		portrait.show_monster(id, _catalog.get_def(id).element, true)
 	var taken: bool = snapshot["taken_at"] > 0
 	_power.visible = taken
+	_team.visible = _team.get_child_count() > 0
+	_make_team.visible = _team.get_child_count() == 0
 	_power.text = tr("ui.team.power") % NumberFormat.compact(snapshot["power"])
 	var hours := floori((now - snapshot["taken_at"]) / float(HOUR_SECONDS))
 	if not taken:
