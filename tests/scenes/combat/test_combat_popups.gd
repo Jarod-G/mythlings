@@ -37,19 +37,20 @@ func _size_of(text: String) -> int:
 	return 0
 
 
-func test_an_ultimate_pops_its_name_bigger_than_an_attack() -> void:
+func test_only_an_ultimate_pops_its_name() -> void:
 	_play([_event("action", "p0", "e0"),
 			_event("ultimate", "p1", "e0", {"skill_id": "ember_fox_ultimate"})])
-	assert_eq(_texts(), ["Attaque", "Vague de braises"])
-	assert_gt(_size_of("Vague de braises"), _size_of("Attaque"))
+	assert_eq(_texts(), [], "the name is on the ribbon, not loose")
+	assert_eq(_replay.get_ultimate_moment().get_ribbon_text("player"), "Vague de braises")
 
 
 func test_a_long_name_stays_on_the_screen() -> void:
 	_play([_event("ultimate", "p2", "e0", {"skill_id": "storm_hare_ultimate"})])
 	await wait_process_frames(2)
-	var label: Label = _replay.get_popups().get_popups()[0]
-	assert_lte(label.position.x + label.size.x, _replay.size.x)
-	assert_gte(label.size.x, label.get_minimum_size().x)
+	var ribbon := _replay.get_ultimate_moment().get_ribbon("player")
+	for label: Label in ribbon.find_children("*", "Label", true, false):
+		assert_true(ribbon.get_global_rect().encloses(label.get_global_rect()))
+	assert_lte(ribbon.get_global_rect().end.x, _replay.get_global_rect().end.x + 0.5)
 
 
 func test_amounts_pop_with_their_sign() -> void:
@@ -57,7 +58,7 @@ func test_amounts_pop_with_their_sign() -> void:
 			_event("heal", "p3", "p0", {"amount": 7}),
 			_event("shield", "p3", "p1", {"amount": 9}),
 			_event("damage", "p0", "e1", {"amount": 0, "cause": "basic"})])
-	assert_eq(_texts(), ["-12", "+7", "[9]"])
+	assert_eq(_texts(), ["-12", "+7", "9"])
 
 
 func test_big_hits_are_bigger() -> void:
@@ -69,15 +70,70 @@ func test_big_hits_are_bigger() -> void:
 	assert_gt(_size_of("-3"), _size_of("-1"))
 
 
-func test_popups_on_one_unit_do_not_pile_up() -> void:
-	var events: Array[Dictionary] = []
-	for i in 4:
-		events.append(_event("damage", "p0", "e0", {"amount": i + 1}))
-	_play(events)
-	var places := {}
-	for label: Label in _replay.get_popups().get_popups():
-		places[label.position] = true
-	assert_eq(places.size(), 4)
+func _hit(amount: int, target := "e0", extra := {}) -> Dictionary:
+	var data := {"amount": amount, "cause": "basic"}
+	data.merge(extra, true)
+	return _event("damage", "p0", target, data)
+
+
+func _overlap() -> bool:
+	var labels: Array = _replay.get_popups().get_popups()
+	for i in labels.size():
+		for j in range(i + 1, labels.size()):
+			if labels[i].get_rect().intersects(labels[j].get_rect()):
+				return true
+	return false
+
+
+func test_hits_landing_together_show_their_sum() -> void:
+	_play([_hit(10), _hit(20)])
+	_replay.get_popups().advance(CombatPopups.MERGE_SECONDS - 0.05)
+	_play([_hit(5)])
+	assert_eq(_texts(), ["-35"])
+
+
+func test_hits_apart_in_time_stay_apart() -> void:
+	_play([_hit(10)])
+	_replay.get_popups().advance(CombatPopups.MERGE_SECONDS + 0.05)
+	_play([_hit(5)])
+	assert_eq(_texts(), ["-10", "-5"])
+	assert_false(_overlap())
+
+
+func test_a_steady_stream_of_hits_gives_several_numbers() -> void:
+	var popups := _replay.get_popups()
+	var numbers := {}
+	for i in 10:
+		_play([_hit(10)])
+		for label: Label in popups.get_popups():
+			numbers[label] = -int(label.text)
+		popups.advance(0.2)
+	assert_gt(numbers.size(), 1)
+	var total := 0
+	for amount: int in numbers.values():
+		total += amount
+	assert_eq(total, 100)
+
+
+func test_the_merge_window_shrinks_with_the_speed() -> void:
+	_replay.cycle_speed()
+	_play([_hit(10)])
+	_replay.get_popups().advance(CombatPopups.MERGE_SECONDS * 0.7)
+	_play([_hit(5)])
+	assert_eq(_texts(), ["-10", "-5"])
+
+
+func test_numbers_on_one_unit_never_overlap_and_are_capped() -> void:
+	var popups := _replay.get_popups()
+	for i in 5:
+		_play([_hit(i + 1), _event("heal", "p3", "e0", {"amount": i + 1})])
+		assert_false(_overlap())
+		popups.advance(0.05)
+		assert_false(_overlap())
+		popups.advance(CombatPopups.MERGE_SECONDS)
+	_play([_event("shield", "p3", "e0", {"amount": 9}), _hit(7, "e0", {"cause": "ultimate"})])
+	popups.advance(CombatPopups.LEAVE_SECONDS)
+	assert_lte(_texts().size(), CombatPopups.MAX_ALIVE)
 
 
 func test_popups_fade_away_at_the_replay_speed() -> void:
@@ -88,7 +144,7 @@ func test_popups_fade_away_at_the_replay_speed() -> void:
 
 
 func test_skip_clears_them() -> void:
-	_play([_event("action", "p0", "e0")])
+	_play([_hit(3)])
 	_replay.skip_to_result()
 	assert_eq(_texts(), [])
 
@@ -104,4 +160,4 @@ func test_a_unit_keeps_its_size_whatever_the_text() -> void:
 	await wait_process_frames(2)
 	assert_eq(view.size, size)
 	assert_eq(bar.size.x, bar_width)
-	assert_eq(bar_width, CombatUnitView.BAR_WIDTH)
+	assert_eq(bar_width, CombatUnitView.BAR_WIDTH, "the bars keep their width")

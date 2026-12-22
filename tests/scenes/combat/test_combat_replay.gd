@@ -48,6 +48,8 @@ func test_status_is_shown_then_cleared() -> void:
 	_replay.setup(_example_log())
 	_replay.step(2.6)
 	assert_eq(_replay.get_unit_view("e4").get_statuses(), ["stun"])
+	# The moment of the ultimate slows the clock until it ends.
+	_replay.get_ultimate_moment().step(UltimateMoment.LENGTH)
 	_replay.step(0.3)
 	assert_eq(_replay.get_unit_view("e4").get_statuses(), [])
 

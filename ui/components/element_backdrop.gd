@@ -12,6 +12,8 @@ const MOTIFS: Array[String] = ["flame", "tide", "sylve", "rock", "storm", "frost
 
 ## Only the two top motifs: the bottom one would sit on a card's text.
 var top_only := false
+## Lower it where text lies over the motifs.
+var motif_alpha := MOTIF_ALPHA
 var element_id := "":
 	set(value):
 		element_id = value
@@ -41,7 +43,7 @@ func _draw() -> void:
 	box.bg_color = Color(color, TINT_ALPHA)
 	box.set_corner_radius_all(RADIUS)
 	draw_style_box(box, Rect2(Vector2.ZERO, size))
-	_draw_motif(Color(color, MOTIF_ALPHA))
+	_draw_motif(Color(color, motif_alpha))
 
 
 ## The motif in the top corners and bottom, away from the center where the sprite stands.

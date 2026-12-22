@@ -5,7 +5,7 @@ Every file under `assets/` that we did not make ourselves is listed here. Add a 
 | File(s) | Asset | Author | License | Source |
 | --- | --- | --- | --- | --- |
 | `fonts/PixelifySans.ttf` | Pixelify Sans | Stefie Justprince | SIL Open Font License 1.1, text in `fonts/PixelifySans-OFL.txt` | <https://github.com/eifetx/Pixelify-Sans> (via google/fonts) |
-| `fonts/Alagard.ttf` | Alagard | Hewett Tsoi (Pix3M) | Free to use with credit | <https://www.dafont.com/alagard.font> |
+| `fonts/AlagardFR.ttf` | Alagard, with French glyphs added by the project | Hewett Tsoi (Pix3M) | CC-BY 3.0 (OpenGameArt), note in `fonts/AlagardFR-LICENSE.txt` | <https://www.dafont.com/alagard.font> |
 | `fonts/Nunito.ttf` | Nunito (variable weight) | The Nunito Project Authors | SIL Open Font License 1.1, text in `fonts/Nunito-OFL.txt` | <https://github.com/googlefonts/nunito> (via google/fonts) |
 | `sprites/ui/kenney_panel.png`, `sprites/ui/kenney_panel_pressed.png` | Pixel UI Pack, `9-Slice/Colored/grey.png` and `grey_pressed.png` | Kenney (www.kenney.nl) | CC0 1.0, text in `sprites/ui/kenney-LICENSE.txt` | <https://kenney.nl/assets/pixel-ui-pack> |
 | `sprites/monster_*_idle.png` | Monster sprites generated for the game with PixelLab, brought to Endesga 32 with `tools/sprites/` | The project (PixelLab output) | PixelLab terms of service | <https://www.pixellab.ai> |

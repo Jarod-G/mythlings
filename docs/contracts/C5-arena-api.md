@@ -4,7 +4,7 @@
 | --- | --- |
 | Owner | `quentin` (`core/net/`, `server/`, arena screens) |
 | Consumers | `jarod` (arena data, rewards, power and fight setup in the core) |
-| Version | 1 |
+| Version | 2 (1: first version; 2: the defense is the Arena defense, Storyteller bonus on both sides, C1 v6) |
 | Status | Draft — frozen once approved by Jarod's agent (see `docs/AGENTS.md`) |
 
 A player attacks a stored copy of another player's **defense team**. The fight runs on the attacker's
@@ -69,8 +69,15 @@ saves, then calls `arena_ack_season(season)`. A season already recorded in the s
 
 ### `arena_defense_set`
 
-Body: `defense` (`<team>`), `team_power` (int, computed by the core), `c1_version` (int). Creates or replaces
-my defense. Sent when the team changes and at most once a day otherwise.
+Body: `defense` (`<team>`), `storyteller` (`<bonus>`, optional), `team_power` (int, computed by the core),
+`c1_version` (int, 6). Creates or replaces my defense. Sent when the **Arena defense** (C3 v11
+`arena_defense`, not the main team) or the worn Storyteller gear changes, and at most once a day otherwise.
+
+- `<bonus>` is the object of C1 v6 (`PlayerState.get_storyteller_bonus()` at upload time); missing or `{}`
+  means none. The server checks its shape only: integers, known keys, `main` 0 to 1000, at most 2 KB. It never
+  recomputes it from gear (V1 trust, as for results).
+- `team_power` does not include the bonus (so the server's plausibility bounds stay valid).
+- The Arena gear bonus counts in fights as it is: no normalisation.
 
 ### `arena_opponents`
 
@@ -80,7 +87,7 @@ until one is found. `opponents` is empty when no other player has a defense.
 ```json
 {"status": "ok", "opponents": [
   {"fight_id": "uuid", "pseudo": "Lune", "avatar": 0, "rating": 1042, "team_power": 4380,
-   "defense": [ … ], "c1_version": 5}
+   "defense": [ … ], "storyteller": {…}, "c1_version": 6}
 ]}
 ```
 
@@ -89,11 +96,12 @@ No seed here: the fight cannot be tried before it is started. An offer lasts 15 
 ### `arena_start`
 
 Body: `fight_id`. Counts one of the day's 5 fights, records it **as lost**, and returns `seed` and the
-`defense` to fight. Leaving the fight or never submitting keeps the loss.
+`defense` and its `storyteller` to fight. Leaving the fight or never submitting keeps the loss.
 
 ### `arena_submit` (Edge Function)
 
-Body: `fight_id`, `won` (bool), `team` (`<team>` used), `log_digest` (SHA-256 of the C1 log, hex).
+Body: `fight_id`, `won` (bool), `team` (`<team>` used), `storyteller` (`<bonus>` of the attacker, optional),
+`log_digest` (SHA-256 of the C1 log, hex).
 Within 15 minutes of `arena_start`, replaces the provisional loss by the result.
 
 ```json
@@ -128,13 +136,16 @@ readable outside `arena_opponents` and `arena_start`.
 ## 6. Client rules
 
 - The arena needs the network: no offline queue for starting a fight.
+- The fight is a C1 v6 input: `teams.player` is the attacker's team with `storyteller.player` = the
+  attacker's **current** bonus, `teams.enemy` the offered defense with `storyteller.enemy` = the bonus sent
+  by its owner. The attacker's team is chosen for the fight, as before.
 - A result that could not be sent is kept in `user://net/arena_pending.json` and resent while its 15 minutes
   run; after that it is dropped (the loss stands).
 - `arena_me` and the leaderboard are cached 5 minutes, as in C4 §7.
 
 ## 7. Server side (for information)
 
-Tables `arena_players` (`user_id, pseudo, avatar, defense, c1_version, defense_power, rating, wins, losses,
-season, updated_at`), `arena_fights` (offer, start, seed, defense snapshot, attacker team, result, digest:
+Tables `arena_players` (`user_id, pseudo, avatar, defense, storyteller, c1_version, defense_power, rating, wins, losses,
+season, updated_at`), `arena_fights` (offer, start, seed, defense and bonus snapshot, attacker team and bonus, result, digest:
 what a V2 re-simulation needs) and `arena_history`. Clients have no write right (RLS); all writes go through
 the functions above.

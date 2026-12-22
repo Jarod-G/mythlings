@@ -4,9 +4,12 @@ extends PanelContainer
 ## coins fly into it (E10-12).
 
 const TICK_SECONDS := 0.5
+const NAME_FONT_SIZE := 13
 
 var _icon := TextureRect.new()
 var _amount := Label.new()
+var _name := Label.new()
+var _named := false
 ## The currency and amount last shown, "" before the first.
 var _currency := ""
 var _value := 0
@@ -20,7 +23,17 @@ func _init() -> void:
 	box.add_theme_constant_override(&"separation", 8)
 	_icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	box.add_child(_icon)
-	box.add_child(_amount)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override(&"separation", 0)
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(_amount)
+	_name.theme_type_variation = &"SmallLabel"
+	_name.add_theme_font_size_override(&"font_size", NAME_FONT_SIZE)
+	_name.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_name.hide()
+	column.add_child(_name)
+	box.add_child(column)
 	add_child(box)
 	# A tap names the currency, a drag still scrolls.
 	IconTap.attach(self, func() -> String: return IconTap.term_of(_currency))
@@ -33,6 +46,9 @@ func show_amount(currency: String, amount: int, prefix := "") -> void:
 	_currency = currency
 	_value = amount
 	_icon.texture = UiIcons.texture("currency_" + currency)
+	var term := IconTap.term_of(currency)
+	_name.text = tr("glossary.%s.title" % term) if term != "" else ""
+	_name.visible = _named and term != ""
 	_text = prefix + NumberFormat.compact(amount)
 	if _tick:
 		_tick.kill()
@@ -44,6 +60,17 @@ func show_amount(currency: String, amount: int, prefix := "") -> void:
 		_amount.text = prefix + NumberFormat.compact(roundi(value)), float(from), float(amount),
 				TICK_SECONDS)
 	Motion.fly(_icon.texture, get_viewport_rect().get_center(), self)
+
+
+## Shows the currency's name small under the value (screen top bars).
+func set_named(named: bool) -> void:
+	_named = named
+	_name.visible = named and _name.text != ""
+
+
+## The small name under the value, "" when hidden.
+func get_name_text() -> String:
+	return _name.text if _name.visible else ""
 
 
 func get_icon() -> Texture2D:

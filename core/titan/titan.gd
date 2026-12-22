@@ -167,7 +167,8 @@ func fight(state: PlayerState, team: Array, now: int, balanced := false) -> Dict
 		result["errors"].append_array(_engine.errors)
 		return result
 	var score: int = combat_log["events"][-1]["score"]
-	var power := _power.of_units(input["teams"]["player"])
+	var power := _power.of_units(input["teams"]["player"],
+			input.get("storyteller", {}).get("player", {}))
 	state.batch(func() -> void:
 		state.record_titan_attempt(result["week"], day, score, left - 1, now, balanced)
 		_pay_tiers(state, result, balanced, now)
@@ -193,7 +194,11 @@ func _combat_input(state: PlayerState, team: Array, boss: Dictionary, fight_seed
 		if balanced:
 			unit.merge({"level": _balanced_level, "stars": 0, "relics": [null, null]}, true)
 		player.append(unit)
-	return _input(player, boss, fight_seed)
+	var input := _input(player, boss, fight_seed)
+	# Balanced modes: knowledge beats stats, no gear.
+	if not balanced:
+		CombatLogValidator.add_storyteller(input, state.get_storyteller_bonus())
+	return input
 
 
 ## The C1 input of the C1 units `player` against `boss`.

@@ -4,8 +4,8 @@
 | --- | --- |
 | Owner | `jarod` (core) |
 | Consumers | `quentin` (local save E4-1, expeditions E4-6, monster screen E7-4, Grimoire E7-3, dailies screen E5-6, home E7-2) |
-| Version | 11 (adds the Storyteller gear: `storyteller.appearance`, `.equipped`, `gear`, `gear_collection`, `arena_defense`, the materials `cloth` and `mist_thread`; 10 added `titles`; 9 added `uniques` and unique relic slot entries; 8 added `shop`; 7 added `currencies.souls`, removes per-monster `xp`; 6 added `profile_snapshot`; 5 added `legends`; 4 `titan_balanced` and the paid Titan rewards; 3 added `echo` and `titan`; 2 `campaign` and `well`) |
-| Status | Version 11 frozen once this contract PR is approved (see `docs/AGENTS.md`) |
+| Version | 15 (adds `saved_teams`, §9; 14 the rare colours of a monster and `grimoire_rewards`, §8; 13 added `side_games`, §7; 12 added `mode_teams`, the saved team of the Titan and of the daily Echo; 11 added the Storyteller gear: `storyteller.appearance`, `.equipped`, `gear`, `gear_collection`, `arena_defense`, the materials `cloth` and `mist_thread`; 10 added `titles`; 9 added `uniques` and unique relic slot entries; 8 added `shop`; 7 added `currencies.souls`, removes per-monster `xp`; 6 added `profile_snapshot`; 5 added `legends`; 4 `titan_balanced` and the paid Titan rewards; 3 added `echo` and `titan`; 2 `campaign` and `well`) |
+| Status | Version 15 frozen once this contract PR is approved (see `docs/AGENTS.md`) |
 
 `PlayerState` (`core/player/player_state.gd`) holds the player's whole progress. The core changes it; the
 screens and the save read it. This contract fixes its shape, its read API, its versioning and the format the
@@ -24,11 +24,11 @@ a valid state copied at the end of this document. `PlayerState.validate()` check
   as C4 §1). `""` when not set yet. The instant comes from the phone clock in M2 and from server time from M3.
 - A counter or balance is never negative.
 
-## 2. Shape (version 11)
+## 2. Shape (version 12)
 
 ```
 {
-  "version": 11,
+  "version": 12,
   "created_at": <int>,                 // first launch
   "updated_at": <int>,                 // last mutation, never goes backwards
   "storyteller": {"rank": <int ≥ 1>, "xp": <int>, "appearance": "<look_id>",
@@ -59,7 +59,8 @@ a valid state copied at the end of this document. `PlayerState.validate()` check
   "titles": {"owned": ["<title_id>", ...], "worn": "<title_id>" or ""},
   "gear": [<gear stack>, ...],
   "gear_collection": ["<model_id>:<rarity>", ...],
-  "arena_defense": [<team unit>, ...]
+  "arena_defense": [<team unit>, ...],
+  "mode_teams": {"titan": [<team unit>, ...], "echo": [<team unit>, ...]}
 }
 ```
 
@@ -93,6 +94,7 @@ a valid state copied at the end of this document. `PlayerState.validate()` check
 | `gear_collection` | Version 11. The `<model>:<rarity>` pairs already made once, each once; their one-time reward is already paid. |
 | `currencies.cloth`, `.mist_thread` | Version 11. The gear materials Étoffe and Fil de Brume. |
 | `arena_defense` | Version 11. The Arena defense team: same unit shape and rules as `team` (0 to 5 owned monsters, each once, one unit per cell), empty until set, independent of `team`. |
+| `mode_teams` | Version 12. The team saved for one mode: `titan` (Free and Balanced) and `echo` (daily Echo), independent of `team`. Same unit shape and rules as `team` (0 to 5 owned monsters, each once, one unit per cell). A missing or empty entry means nothing saved for that mode: the screen starts from `team`. No other key is allowed. Exhausted monsters (`legends`) stay in the saved team. |
 | `uniques` | Version 9. Unique relics owned (E13-8), each once, ids from the unique relic data. Bought with Mist Shards; price and effect are data and core rules. |
 
 `<owned monster>`:
@@ -136,6 +138,7 @@ All read methods return **copies**: changing what they return never changes the 
 | `get_gear()`, `get_gear_count(model, rarity, plus)` | Version 11. Copy of the stacks; the count of one stack, 0 if none. `get_gear_available(model, rarity, plus)` is that count minus the worn unit. |
 | `get_gear_collection()`, `get_arena_defense()` | Version 11. Copies. |
 | `get_storyteller_bonus()` | Version 11. What the equipped items give the fight team, derived from `equipped` and the gear data, never stored: the bonus input of C1 v6 (#589), a `Dictionary` bonus id -> value. Empty when nothing is worn. |
+| `get_mode_team(mode)` | Version 12. Copy of the units saved for `mode` (`"titan"` or `"echo"`, the const `PlayerState.TEAM_MODES`), `[]` if none or unknown mode. |
 | `get_uniques()` | Version 9. Copy of the owned unique relic ids. |
 | `get_titles()` | Version 10. Copy of `{owned, worn}`. `owns_title(id)`, `add_title(id, now)` and `wear_title(id, now)` change it. |
 | `get_fragments(monster_id)` | `int`, 0 if none |
@@ -164,6 +167,7 @@ Two mutations ship with this contract, for the placement screen (E2-2) and exped
 | --- | --- |
 | `set_team(team, now)` | replaces the saved team if it is valid (§2 `<team unit>` rules); returns the list of violations, empty on success. Emits `changed` on success only. |
 | `mark_expeditions_collected(now)` | sets `last_collected_at` to `max(last_collected_at, now)` and emits `changed`. With elapsed time = `clamp(now − last_collected_at, 0, cap)`, a clock set backwards gives 0 and the same hours are never collected twice. |
+| `set_mode_team(mode, team, now)` | Version 12. Like `set_team` for `mode_teams[mode]`, never touches `team`. An unknown mode is a violation; an empty team removes the entry. |
 
 Static helpers:
 
@@ -187,6 +191,10 @@ state. The display never writes the state directly and never calls a `_` method.
 `changed` to save after every action.
 
 ## 4. Versions and migration
+
+Version 11 to 12: adds `"mode_teams": {}`. Implemented in #651, with the v11 fixture kept for the migration test and the example fixture moved to 12.
+
+On every load, `migrate` also drops from `mode_teams` the units of monsters that are not owned (released or unknown) and the unknown modes: a stale saved team is never an error.
 
 Version 10 to 11: adds `storyteller.appearance` = `"default"`, `storyteller.equipped` with the five slots `null`, `"gear": []`, `"gear_collection": []`, `currencies.cloth` and `.mist_thread` = 0, and `"arena_defense"` = a copy of `team` (so the Arena defense starts as the team the player already fights with, then diverges). The test fixture `tests/fixtures/player/c3_example_state.json` moves to version 11 and gains a worn item and one stack of each kind in the E16-5 code PR, with a fixture saved at version 10 kept for the migration test.
 
@@ -291,3 +299,81 @@ team, today's dailies and five calendar days.
 ```
 
 Version 11 adds, on the same state: `storyteller.appearance` `"default"`, `storyteller.equipped` `{"hat": "scholar_hat:rare:3", "robe": null, "cape": null, "boots": null, "grimoire": null}`, `currencies.cloth` 24 and `.mist_thread` 6.
+
+Version 12 adds `"mode_teams": {"titan": [{"monster_id": "tide_sprite", "row": 0, "col": 0}]}`.
+
+## 7. Version 13: side games (E17, #654)
+
+Additive, after version 12 (`mode_teams`, #650). Migration 12 to 13 adds `"side_games": {}`.
+
+```
+"side_games": {
+  "mine": {"week": "<YYYY-Www>", "day": "<YYYY-MM-DD>", "picks": <int>, "opened": [<cell>, ...],
+           "revealed": [<cell>, ...], "tools": {"dynamite": <int>, "drill": <int>, "lantern": <int>},
+           "chest_taken": <bool>},
+  "challenge": {"day": "<YYYY-MM-DD>", "done": <bool>, "best_turns": <int>},
+  "fishing": {"day": "<YYYY-MM-DD>", "casts_left": <int>, "catches": ["<item_id>", ...]},
+  "garden": {"plots": [{"seed": "<seed_id>", "planted_at": <int>} or null, ...]},
+  "lost_echoes": {"week": "<YYYY-Www>", "floor": <int>},
+  "race": {"day": "<YYYY-MM-DD>", "entry": {"monster_id": "<id>", "bet": <int>} or null, "placing": <int>},
+  "pages": ["<page_id>", ...]
+}
+```
+
+Every key of `side_games` is optional: a missing game is a fresh state. A present game has all its fields.
+`day` and `week` are the game day and its ISO week (§1, C4 §1). A game whose period is not the current one
+reads as fresh, except what is listed as kept.
+
+| Game | Fields | Kept across periods |
+| --- | --- | --- |
+| `mine` | `week`: grid shown. `day`: last pick refill. `picks` left. `opened`: cells dug, index = `row × 7 + col`, each once. `revealed`: cells shown by a lantern, not dug. `tools` held. `chest_taken`: bottom chest of the week. | `day`, `picks`, `tools` |
+| `challenge` | `done`: today's reward paid. `best_turns`: best win of the day, 0 if none. | nothing |
+| `fishing` | `casts_left` today, `catches`: item ids of today, in cast order. | nothing |
+| `garden` | `plots`: by plot index, `null` when empty; a missing index is empty. `planted_at`: Unix seconds, same clock rules as expeditions. | everything (no period) |
+| `lost_echoes` | `floor`: highest floor cleared this week, 0 to 10; each floor and the chest pay once. | nothing |
+| `race` | `entry`: today's runner and gold bet, `null` before entering. `placing`: 1 to 6, 0 before. | nothing |
+| `pages` | Book pages found in the mine and by fishing, each once. | everything |
+
+Not stored, because the core recomputes it: the mine layout, the daily challenge, the week's modifier, the
+rival runners and the number of unlocked plots (Storyteller rank).
+
+**Validation** (`PlayerState.validate`): types above, ints ≥ 0, `placing` ≤ 6, lists without duplicates
+(`catches` may repeat), no unknown key in `side_games`. Limits that come from data (pick cap, casts, plot
+count, bet cap) and ownership of the runner are core rules, checked when the player acts. An id that the data
+no longer has (seed, item, page) is kept and ignored, never an error.
+
+**API.** `get_side_game(game_id)` returns a copy of the stored entry, `{}` if none; `get_book_pages()` the
+page ids. `PlayerState.SIDE_GAMES` lists the six game ids. Each game's core story adds its own mutations
+(§3 "Mutations") and its period reset.
+
+## 8. Version 14: rare colours and Grimoire rewards (#734)
+
+Additive. Migration 13 to 14 adds `"rare_colours": false` and `"rare_shown": false` to every owned monster and
+`"grimoire_rewards": {}`.
+
+| Key | Where | Type | Meaning |
+| --- | --- | --- | --- |
+| `rare_colours` | `<owned monster>` | bool | The rare colours of this monster are unlocked. A look only: no stat. |
+| `rare_shown` | `<owned monster>` | bool | The player chose the rare look. `true` only when `rare_colours` is `true`. |
+| `grimoire_rewards` | top level | `{"<region id>": [<percent step>, ...]}` | Completion rewards of the Grimoire already claimed, per region. Steps are ints 1 to 100, each once. A missing region means nothing claimed. |
+
+**Validation.** The two monster keys may be missing and then read as `false`. An unknown region id or step is
+kept and ignored. Which steps exist and what they pay is data and a core rule.
+
+**API.** `get_monster()` always returns both keys. `get_grimoire_rewards()` returns a copy. The mutations come
+with their stories: unlock (#735), choice of the look (#736), claim (#739).
+
+## 9. Version 15: saved teams (#747)
+
+Additive. Migration 14 to 15 adds `"saved_teams": [null, null, null]`.
+
+| Key | Where | Type | Meaning |
+| --- | --- | --- | --- |
+| `saved_teams` | top level | array of 3 | Teams the player keeps. Each slot is `null` or `{"name": "<text>", "units": [<team unit>, ...]}`, the unit shape of `team`. |
+
+**Validation.** `name` has 1 to 16 characters after trimming. `units` follows the rules of `team` and holds at least
+one unit. No other key in a slot. As for `mode_teams`, a unit no longer owned is left out on load, and a slot left
+with none is freed. `team` and `mode_teams` keep their meaning.
+
+**API.** `get_saved_teams()` returns a copy. `set_saved_team(slot, name, team, now)` saves the trimmed name and the
+team; an empty team frees the slot.

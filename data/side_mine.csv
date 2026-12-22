@@ -1,0 +1,25 @@
+id,value,description
+width,7,Columns of the grid.
+height,12,"Rows, dug downward."
+picks_per_day,12,Picks given each game day.
+pick_cap,36,Picks held at most.
+hard_cost,2,Picks a hard rock takes.
+hard_cells,12,Hard rocks in a grid.
+chest_seal,64,Cells to open before the bottom chest opens.
+gold_cells,8,Cells holding gold.
+gold_amount,50,Gold of one cell.
+cloth_cells,6,Cells holding cloth.
+cloth_amount,1,Cloth of one cell.
+mist_thread_cells,2,Cells holding mist thread.
+mist_thread_amount,1,Mist thread of one cell.
+awakening_shards_cells,2,Cells holding awakening shards.
+awakening_shards_amount,1,Awakening shards of one cell.
+dynamite_cells,2,Cells holding a dynamite.
+drill_cells,1,Cells holding a drill.
+lantern_cells,2,Cells holding a lantern.
+page_cells,1,Cells holding the Book page of the week.
+page_count,8,Lore pages in rotation.
+chest_gold,500,Gold of the bottom chest.
+chest_cloth,5,Cloth of the bottom chest.
+chest_mist_thread,1,Mist thread of the bottom chest.
+chest_awakening_shards,1,Awakening shards of the bottom chest.

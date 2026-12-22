@@ -2,7 +2,7 @@ class_name CaptureReveal
 extends ColorRect
 ## A new capture as a moment (E10-57): over a dimmed screen the monster is a small black shape that
 ## wobbles and grows, bursts in a glow of its own and sparkles, then shows in close-up with its name, its
-## rarity and "Nouveau !", with a squeak; "Suivant" fades in last. Several captures play in a row;
+## rarity and "Nouveau !", with its cry; "Suivant" fades in last. Several captures play in a row;
 ## a tap skips to the end of the one shown. With reduced motion it is a plain fade. Display only:
 ## the captures come from the core result.
 
@@ -14,7 +14,6 @@ const CLOSE_UP := Vector2(192, 192)
 const SILHOUETTE_SECONDS := 1.4
 const BURST_SECONDS := 0.2
 const FADE_SECONDS := 0.3
-const SQUEAK := &"capture"
 ## The shape before the burst is nearly black.
 const SHAPE := Color(0.1, 0.09, 0.12)
 
@@ -182,7 +181,7 @@ func _start_monster(entry: Dictionary) -> void:
 	_tween.chain().tween_callback(_finish_monster.bind(true))
 
 
-## The burst, then the real monster: `animated` plays the flash, the sparkles and the squeak.
+## The burst, then the real monster: `animated` plays the flash, the sparkles and the cry.
 func _finish_monster(animated: bool) -> void:
 	_kill_tweens()
 	var entry := _monsters[_index]
@@ -194,10 +193,9 @@ func _finish_monster(animated: bool) -> void:
 	_done = true
 	if animated:
 		_burst()
-	var squeak_pitch := pitch_of(definition.id)
 	var audio := AudioDirector.of(self)
 	if audio:
-		audio.play_sfx(SQUEAK, squeak_pitch)
+		audio.play_cry(definition.id)
 	_tween = create_tween().set_parallel()
 	_tween.tween_property(_banner, "modulate:a", 1.0, FADE_SECONDS)
 	_tween.tween_property(_next, "modulate:a", 1.0, FADE_SECONDS).set_delay(FADE_SECONDS)
@@ -218,11 +216,6 @@ func _burst() -> void:
 		_portrait.modulate = Color(2.2, 2.2, 2.2)
 		create_tween().tween_property(_portrait, "modulate", Color.WHITE, BURST_SECONDS)
 	Motion.sparkle(_portrait)
-
-
-## One squeak, a different pitch for each monster (0.85 to 1.35), the same one every time.
-static func pitch_of(monster_id: String) -> float:
-	return 0.85 + float(absi(monster_id.hash()) % 51) / 100.0
 
 
 func _process(_delta: float) -> void:

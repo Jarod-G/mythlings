@@ -12,6 +12,7 @@ var _duration := GamePopup.make_line()
 var _gold := CostLabel.new()
 var _xp := GamePopup.make_line()
 var _essences := HFlowContainer.new()
+var _note := GamePopup.make_line()
 var _collect_button: Button
 
 
@@ -20,7 +21,7 @@ func _init() -> void:
 	_essences.add_theme_constant_override("h_separation", 16)
 	_essences.add_theme_constant_override("v_separation", 8)
 	_essences.alignment = FlowContainer.ALIGNMENT_CENTER
-	for control: Control in [_duration, _gold, _xp, _essences]:
+	for control: Control in [_duration, _gold, _xp, _essences, _note]:
 		add_content(control)
 	_collect_button = add_button("", true)
 
@@ -28,6 +29,7 @@ func _init() -> void:
 func _ready() -> void:
 	set_title(tr("ui.expeditions.title"))
 	_collect_button.text = tr("ui.expeditions.collect")
+	_note.text = tr("ui.expeditions.team_note")
 	_collect_button.pressed.connect(func() -> void: collect_requested.emit())
 	# The "!" of the chest ends on the button that collects.
 	Badge.attach_alert(_collect_button).show()

@@ -29,6 +29,8 @@ var _catalog := MonsterCatalog.load_from(DataLoader.new())
 var _grid := HFlowContainer.new()
 var _captures := VBoxContainer.new()
 var _team := HBoxContainer.new()
+## The entries shown, for their sounds.
+var _entries: Array = []
 var _items: Array[Control] = []  # in the order of the entries
 var _finishers: Array[Callable] = []  # sets each item's numbers and bars to their end
 var _tween: Tween
@@ -51,6 +53,7 @@ func _init() -> void:
 
 ## Replaces the gains with one item per entry, hidden until `play`.
 func show_entries(entries: Array) -> void:
+	_entries = entries
 	for item in _items:
 		item.get_parent().remove_child(item)
 		item.queue_free()
@@ -99,6 +102,7 @@ func show_entries(entries: Array) -> void:
 func play() -> void:
 	if _items.is_empty() or not is_inside_tree():
 		return
+	_hear_gains()
 	if _tween:
 		_tween.kill()
 	_tween = create_tween().set_speed_scale(speed)
@@ -108,6 +112,16 @@ func play() -> void:
 		_tween.parallel().tween_method(_progress.bind(i), 0.0, 1.0, COUNT_SECONDS)
 		if _items[i].get_parent() == _captures:
 			_tween.parallel().tween_callback(Motion.sparkle.bind(_items[i]))
+
+
+## One sound for the gold gained and one for a Storyteller rank, however many rows.
+func _hear_gains() -> void:
+	var audio := AudioDirector.of(self)
+	for entry: Dictionary in _entries:
+		if entry["kind"] == "currency" and entry["id"] == "gold" and entry["amount"] > 0:
+			audio.play_sfx(&"coins")
+		elif entry["kind"] == "storyteller" and entry["rank_up"] > 0:
+			audio.play_sfx(&"level_up")
 
 
 ## Shows everything at its final value.

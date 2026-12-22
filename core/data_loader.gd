@@ -27,6 +27,19 @@ const SCHEMAS := {
 		"spd": TYPE_INT,
 		"passive_id": TYPE_STRING,
 		"ultimate_id": TYPE_STRING,
+		"hover_px": TYPE_INT,
+	},
+	"side_race": {
+		"id": TYPE_STRING,
+		"value": TYPE_INT,
+		"description": TYPE_STRING,
+	},
+	"side_race_courses": {
+		"id": TYPE_STRING,
+		"element": TYPE_STRING,
+		"element_bonus": TYPE_INT,
+		"role": TYPE_STRING,
+		"role_bonus": TYPE_INT,
 	},
 	"skills": {
 		"id": TYPE_STRING,
@@ -43,6 +56,21 @@ const SCHEMAS := {
 		"shape": TYPE_STRING,
 		"value": TYPE_FLOAT,
 		"duration": TYPE_FLOAT,
+	},
+	"side_lost_echoes": {
+		"id": TYPE_STRING,
+		"enemies": TYPE_STRING,
+		"enemy_level": TYPE_INT,
+		"gold": TYPE_INT,
+		"cloth": TYPE_INT,
+		"mist_thread": TYPE_INT,
+		"awakening_shards": TYPE_INT,
+	},
+	"side_lost_echoes_modifiers": {
+		"id": TYPE_STRING,
+		"max_rarity": TYPE_STRING,
+		"banned_role": TYPE_STRING,
+		"distinct_elements": TYPE_INT,
 	},
 	"enemies": {
 		"id": TYPE_STRING,
@@ -80,6 +108,18 @@ const SCHEMAS := {
 		"collections_per_day": TYPE_INT,
 		"target_min_days": TYPE_INT,
 		"target_max_days": TYPE_INT,
+	},
+	"side_garden": {
+		"id": TYPE_STRING,
+		"hours": TYPE_INT,
+		"cost_currency": TYPE_STRING,
+		"cost": TYPE_INT,
+		"reward_currency": TYPE_STRING,
+		"reward": TYPE_INT,
+	},
+	"side_garden_plots": {
+		"id": TYPE_STRING,
+		"rank": TYPE_INT,
 	},
 	"echo_bosses": {
 		"id": TYPE_STRING,
@@ -175,8 +215,11 @@ const SCHEMAS := {
 	"events": {
 		"id": TYPE_STRING,
 		"screen": TYPE_STRING,
-		"mode": TYPE_STRING,
+		"unlock": TYPE_STRING,
 		"reset": TYPE_STRING,
+		"period": TYPE_STRING,
+		"order": TYPE_INT,
+		"art": TYPE_STRING,
 	},
 	"shop": {
 		"id": TYPE_STRING,
@@ -248,6 +291,36 @@ const SCHEMAS := {
 		"screen": TYPE_STRING,
 		"currency": TYPE_STRING,
 	},
+	"side_challenges": {
+		"id": TYPE_STRING,
+		"team": TYPE_STRING,
+		"team_level": TYPE_INT,
+		"stars": TYPE_INT,
+		"enemies": TYPE_STRING,
+		"enemy_level": TYPE_INT,
+		"solution": TYPE_STRING,
+		"target_turns": TYPE_INT,
+		"cloth": TYPE_INT,
+		"awakening_shards": TYPE_INT,
+		"bonus_mist_thread": TYPE_INT,
+	},
+	"side_mine": {
+		"id": TYPE_STRING,
+		"value": TYPE_INT,
+		"description": TYPE_STRING,
+	},
+	"side_fishing": {
+		"id": TYPE_STRING,
+		"value": TYPE_INT,
+		"description": TYPE_STRING,
+	},
+	"side_fishing_catches": {
+		"id": TYPE_STRING,
+		"tier": TYPE_STRING,
+		"currency": TYPE_STRING,
+		"amount": TYPE_INT,
+		"page": TYPE_STRING,
+	},
 	"economy": {
 		"id": TYPE_STRING,
 		"value": TYPE_FLOAT,
@@ -298,6 +371,7 @@ const SCHEMAS := {
 	"capture": {
 		"id": TYPE_STRING,
 		"chance": TYPE_FLOAT,
+		"rare_chance": TYPE_FLOAT,
 		"guaranteed_at": TYPE_INT,
 		"duplicate_fragments": TYPE_INT,
 	},

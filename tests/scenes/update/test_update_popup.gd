@@ -163,3 +163,16 @@ func test_a_day_of_play_without_a_connection() -> void:
 	await _resume()
 	assert_true(popup.visible)
 	assert_eq(popup.get_step(), UpdatePopup.Step.OFFLINE)
+
+
+## #667: a later success of any server request proves the phone is online.
+func test_a_later_success_hides_the_offline_banner() -> void:
+	_published = 41
+	await _open()
+	_published = 0
+	await _resume()
+	assert_true(_main.is_offline_banner_shown())
+	var send: Callable = _main.watch_requests(func(_m: int, _u: String, _h: PackedStringArray,
+			_b: String) -> Dictionary: return {"status": 200, "body": ""})
+	await send.call(HTTPClient.METHOD_GET, "u", PackedStringArray(), "")
+	assert_false(_main.is_offline_banner_shown())

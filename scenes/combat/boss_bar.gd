@@ -8,6 +8,7 @@ const NOTCH_WIDTH := 3.0
 
 var _name := Label.new()
 var _phase := Label.new()
+var _affix := Label.new()
 var _bar := ProgressBar.new()
 var _thresholds: Array = []
 
@@ -19,6 +20,8 @@ func _init() -> void:
 	_name.size_flags_horizontal = SIZE_EXPAND_FILL
 	_name.clip_text = true
 	header.add_child(_name)
+	_affix.theme_type_variation = &"SmallLabel"
+	header.add_child(_affix)
 	_phase.theme_type_variation = &"SmallLabel"
 	header.add_child(_phase)
 	add_child(header)
@@ -40,6 +43,17 @@ func show_boss(boss_name: String, thresholds: Array) -> void:
 	set_phase(1)
 	_bar.queue_redraw()
 	show()
+
+
+## The Mist affix of the Titan, in its color; "" shows none.
+func set_affix(affix: String) -> void:
+	_affix.visible = affix != ""
+	_affix.text = tr("affix.%s.name" % affix) if affix != "" else ""
+	_affix.add_theme_color_override("font_color", BossStage.affix_color(affix).lightened(0.3))
+
+
+func get_affix_text() -> String:
+	return _affix.text
 
 
 func set_hp(percent: float) -> void:

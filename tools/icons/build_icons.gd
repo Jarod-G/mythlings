@@ -5,12 +5,21 @@ extends SceneTree
 
 const OUTPUT := "res://assets/sprites/ui/icons/%s_%d.png"
 const SIZE := 12
+## Approved art drawn pixel by pixel (#712, #715), used as is: {palette, transparent, sprites}. A
+## sprite named `<icon>_<size>` is one interface icon (the 16 px ones are redrawn, not scaled down);
+## a list of frames becomes a horizontal strip.
+const HAND_ART: Array[String] = ["res://tools/icons/home_art.json",
+		"res://tools/icons/icon_art.json"]
+const HAND_ICONS: Array[String] = ["menu_help", "currency_cloth", "currency_mist_thread",
+		"currency_essences", "currency_mist_shards", "currency_fragments", "currency_souls",
+		"nav_team", "mode_well"]
+const STRIP_OUTPUT := "res://assets/sprites/%s.png"
 const OUTLINE := Color("181425")
 const COLORS := {
 	"w": Color("c0cbdc"), "g": Color("8b9bb4"), "m": Color("5a6988"), "d": Color("3a4466"),
 	"o": Color("f77622"), "y": Color("fee761"), "s": Color("e4a672"), "c": Color("c28569"),
 	"p": Color("ead4aa"), "r": Color("a22633"), "R": Color("ff0044"), "b": Color("124e89"),
-	"G": Color("3e8948"), "v": Color("68386c"), "k": Color("733e39"), "n": Color("265c42"),
+	"K": Color("181425"), "G": Color("3e8948"), "v": Color("68386c"), "k": Color("733e39"), "n": Color("265c42"),
 }
 const ICONS := {
 	"role_guardian": ["............", ".wwwwwwwwww.", ".wggggggggw.", ".wgggssgggw.", ".wgggssgggw.",
@@ -46,42 +55,24 @@ const ICONS := {
 	"currency_gold": ["............", "....yyyy....", "..yyooooyy..", ".yoooyyoooy.",
 		".yooyoooooy.", "yooooyyooooy", "yooooooyoooy", ".yoooooyooy.", ".yoooyyoooy.",
 		"..yyooooyy..", "....yyyy....", "............"],
-	"currency_essences": [".....vv.....", ".....vv.....", "....vwvv....", "....vwvv....",
-		"...vwvvvv...", "..vwwvvvvv..", "..vwvvvvvv..", ".vvwvvvvvvv.", ".vvvvvvvvvv.",
-		"..vvvvvvvv..", "...vvvvvv...", "............"],
 	"currency_scales": ["............", "...GGGGGG...", "..GnGGGGnG..", ".GnnGGGGnnG.",
 		".GGnnnnnnGG.", ".GGGGGGGGGG.", "..GnGGGGnG..", "..GnnGGnnG..", "...GnnnnG...",
 		"....GGGG....", ".....GG.....", "............"],
-	"currency_mist_shards": [".......v....", "......vwv...", ".....vwvv...", ".....vwvv...",
-		"..v.vwvvv...", ".vwvvwvvv.v.", ".vwvvvvvvvwv", "..vvvvvvvvwv", "..vvvvvvvvv.",
-		"...vvvvvvv..", "....vvvvv...", "............"],
 	"currency_awakening_shards": [".....y......", ".....y......", "....yyy.....", "....ywy.....",
 		"yyyyywyyyyy.", "..yyywyyy...", "...yyyyy....", "...yyyyy....", "..yyy.yyy...",
 		"..yy...yy...", ".y.......y..", "............"],
-	"currency_souls": ["....ww......", "...wbbw.....", "..wbbbbw....", "..wbwbbw....",
-		"..wbbbbbw...", "..wbbbbbbw..", "...wbbbbbw..", "...wbbwbbw..", "....wb.wbw..",
-		".....w..wb..", "........w...", "............"],
-	"currency_cloth": ["............", "..kkkkkkkk..", ".kppppppppk.", ".kpkppkppkk.",
-		".kppppppppk.", "..kkkkkkkk..", ".kppppppppk.", ".kppkppkppk.", ".kppppppppk.",
-		"..kkkkkkkk..", "............", "............"],
-	"currency_mist_thread": ["............", "..kkkkkkk...", "..kwwwwwk...", "...kcckk....",
-		"...cbbc.....", "...bccb.....", "...cbbc.....", "...kcckk....", "..kwwwwwk...",
-		"..kkkkkkk.c.", "..........c.", "........cc.."],
+	"nav_storyteller": ["....ddd...yy", "...ddddd.yyo", "..dddddddyo.", ".dddKKKKdoo.",
+		".ddKKKKKKd..", ".ddKyKKyKdd.", ".ddKyKKyKdd.", ".dddKbbKddd.",
+		"..ddbbbbdd..", ".dddyddyddd.", "ddddoyyodddd", "dddddooddddd"],
 	"alert": ["....pppp....", "..ppRRRRpp..", ".pRRRwwRRRp.", ".pRRRwwRRRp.", "pRRRRwwRRRRp",
 		"pRRRRwwRRRRp", "pRRRRwwRRRRp", "pRRRRRRRRRRp", ".pRRRwwRRRp.", ".pRRRwwRRRp.",
 		"..ppRRRRpp..", "....pppp...."],
 	"xp_storyteller": ["............", "..kkkkkkkk..", ".kppppppppk.", ".kkppppppkk.",
 		"..kpkkkkpk..", "..kppppppk..", "..kpkkkkpk..", "..kppppppk..", "..kpkkpppk..",
 		".kkppppppkk.", ".kppppppppk.", "..kkkkkkkk.."],
-	"currency_fragments": ["............", ".ss.........", ".ssss...cc..", ".sssss.cccc.",
-		"..sss..ccc..", "...s....c...", "............", "....pp......", "...pppp..s..",
-		"..pppppp.ss.", "...ppp...sss", "............"],
 	"mode_campaign": ["..k.........", "..kRRRRR....", "..kRRRRRRR..", "..kRRRRRRRR.",
 		"..kRRRRRRR..", "..kRRRRR....", "..k.........", "..k.........", "..k.........",
 		"..k.........", ".kkk........", "kkkkk......."],
-	"mode_well": ["....kkkk....", "..kkkkkkkk..", ".kk......kk.", "..kkkkkkkk..", "..cccccccc..",
-		"..cddddddc..", "..cdbbbbdc..", "..cdbbbbdc..", "..cddddddc..", "..cccccccc..",
-		"..cccccccc..", "............"],
 	"mode_echo": ["............", "....gggg....", "..gg....gg..", ".g..wwww..g.", ".g.w....w.g.",
 		"g.w..ss..w.g", "g.w..ss..w.g", ".g.w....w.g.", ".g..wwww..g.", "..gg....gg..",
 		"....gggg....", "............"],
@@ -94,9 +85,36 @@ const ICONS := {
 	"mode_quests": [".ppppppppp..", ".pppppppppp.", ".pGpkkkkkpp.", ".ppGpppppp..",
 		".pppppppppp.", ".pGpkkkkkpp.", ".ppGppppppp.", ".pppppppppp.", ".pGpkkkkkpp.",
 		".ppGppppppp.", "..ppppppppp.", "............"],
-	"nav_team": ["............", "....pppp....", "....pkkp....", "....pppp....", ".cc.GGGG.cc.",
-		".ccGGGGGGcc.", "....GGGG....", "bbbb....vvvv", "bkkb....vkkv", "bbbb....vvvv",
-		"bbbb....vvvv", "............"],
+	"mode_mine": ["............", "..gggggg....", ".gwwwwwwg...", "gw......wg..", "g.....cc.g..",
+		".....cc..g..", "....cc......", "...cc.......", "..cc........", ".cc.........",
+		".c..........", "............"],
+	"tool_dynamite": [".......y....", "......o.....", ".....k......", "...rrrrrr...", "..rRRRRRRr..",
+		"..rRwwwwRr..", "..rRRRRRRr..", "..rRwwwwRr..", "..rRRRRRRr..", "...rrrrrr...",
+		"............", "............"],
+	"tool_drill": ["...kkkkkk...", "...kddddk...", "..gggggggg..", "..gwgwgwgg..", "...gggggg...",
+		"...gwgwgg...", "....gggg....", "....gwgg....", ".....gg.....", ".....gg.....",
+		".....w......", "............"],
+	"tool_lantern": [".....kk.....", "....k..k....", "...kkkkkk...", "...kyyyyk...", "...kyyyyk...",
+		"..kkyooykk..", "...kyyyyk...", "...kyyyyk...", "...kkkkkk...", "....kkkk....",
+		"............", "............"],
+	"mine_chest": ["............", ".kkkkkkkkkk.", "kcccccccccck", "kcccccccccck", "kkkkkyykkkkk",
+		"kccccyycccck", "kccccyycccck", "kcccccccccck", "kcccccccccck", "kkkkkkkkkkkk",
+		"............", "............"],
+	"mine_page": ["............", "..pppppppp..", "..pkkkkkkp..", "..pppppppp..", "..pkkkkkkp..",
+		"..pppppppp..", "..pkkkkkkp..", "..pppppppp..", "..pkkkkpp...", "..pppppppp..",
+		"............", "............"],
+	"garden_sprout": ["............", "............", "............", "............", "...GG..GG...",
+		"..GGGGGGGG..", "...GGnnGG...", ".....nn.....", ".....nn.....", "....kkkk....",
+		"...kkkkkk...", "............"],
+	"garden_plant": ["....G..G....", "...GGGGGG...", "..GGGnnGGG..", "...GGnnGG...", ".G...nn...G.",
+		".GG..nn..GG.", "..GGGnnGGG..", ".....nn.....", ".....nn.....", "....kkkk....",
+		"...kkkkkk...", "............"],
+	"mode_garden": ["....G..G....", "...GGGGGG...", "..GGGnnGGG..", "...GGnnGG...", "....Gnn.G...",
+		".....nn.....", "..cccccccc..", "...cccccc...", "...cccccc...", "...cccccc...",
+		"....cccc....", "............"],
+	"mode_fishing": ["............", "............", "...bbbb...b.", "..bbbbbbbbb.", ".bwKbbbbbbbb",
+		".bbbbbbbbbb.", "..bbbbbbbbb.", "...bbbb...b.", "............", "............",
+		"............", "............"],
 	"nav_grimoire": ["............", ".vvvvvvvvvv.", ".vkvvvvvvvv.", ".vkvvyyvvvv.", ".vkvyyyyvvv.",
 		".vkvyyyyvvv.", ".vkvvyyvvvv.", ".vkvvvvvvvv.", ".vkvvvvvvvv.", ".vkppppppppp",
 		".vvvvvvvvvv.", "............"],
@@ -148,9 +166,9 @@ const ICONS := {
 	"status_slow": ["............", ".wwwwwwwwww.", "..wbbbbbbw..", "...wbbbbw...", "....wbbw....",
 		".....ww.....", ".....ww.....", "....w..w....", "...w.bb.w...", "..wbbbbbbw..",
 		".wwwwwwwwww.", "............"],
-	"status_taunt": ["....RRRR....", "....RRRR....", "....RRRR....", "....RRRR....", "....RRRR....",
-		".....RR.....", ".....RR.....", "............", "....RRRR....", "....RRRR....",
-		"............", "............"],
+	"status_taunt": ["....RRRR....", "..RR....RR..", ".R........R.", ".R...RR...R.", "R...RRRR...R",
+		"R..RRwwRR..R", "R..RRwwRR..R", "R...RRRR...R", ".R...RR...R.", ".R........R.",
+		"..RR....RR..", "....RRRR...."],
 	"menu_letter": ["............", ".pppppppppp.", ".pwppppppwp.", ".ppwppppwpp.", ".pppwppwppp.",
 		".ppppwwpppp.", ".pppprrpppp.", ".pppprrpppp.", ".pppppppppp.", ".pppppppppp.",
 		"............", "............"],
@@ -218,8 +236,29 @@ func _init() -> void:
 			var path := ELEMENT_OUTPUT % id if icon_size == 16 \
 					else ELEMENT_SIZED_OUTPUT % [id, icon_size]
 			draw_element(id, icon_size).save_png(path)
-	print("%d icons written" % (ICONS.size() + ELEMENT_SYMBOLS.size()))
+	draw_hand_art()
+	print("%d icons written" % (ICONS.size() + HAND_ICONS.size() + ELEMENT_SYMBOLS.size()))
 	quit()
+
+
+static func draw_hand_art() -> void:
+	for file in HAND_ART:
+		var art: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
+		for id: String in art["sprites"]:
+			var sprite: Array = art["sprites"][id]
+			var frames: Array = sprite if sprite[0] is Array else [sprite]
+			var side: int = frames[0].size()
+			var image := Image.create(side * frames.size(), side, false, Image.FORMAT_RGBA8)
+			for i in frames.size():
+				for y in side:
+					for x in side:
+						var letter: String = (frames[i][y] as String)[x]
+						if letter != art["transparent"]:
+							image.set_pixel(i * side + x, y, Color(art["palette"][letter]))
+			var path := STRIP_OUTPUT % id
+			if id.left(id.rfind("_")) in HAND_ICONS:
+				path = OUTPUT.get_base_dir().path_join(id + ".png")
+			image.save_png(path)
 
 
 static func draw_element(id: String, icon_size: int) -> Image:

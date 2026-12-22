@@ -179,8 +179,10 @@ func combat_input(level_id: String, state: PlayerState, fight_seed: int) -> Dict
 		var unit := spec.duplicate()
 		unit["level"] = data["enemy_level"]
 		enemy.append(unit)
-	return {"version": CombatLogValidator.input_version(player, 3), "mode": "tower", "seed": fight_seed,
-			"teams": {"player": player, "enemy": enemy}}
+	var input := {"version": CombatLogValidator.input_version(player, 3), "mode": "tower",
+			"seed": fight_seed, "teams": {"player": player, "enemy": enemy}}
+	CombatLogValidator.add_storyteller(input, state.get_storyteller_bonus())
+	return input
 
 
 ## Fights an open level with the saved team and applies the outcome in one change of `state`. The

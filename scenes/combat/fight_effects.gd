@@ -40,6 +40,7 @@ var _alive: Array[Dictionary] = []  # {kind, element, from, to, speed, age, seed
 var _shake_wait := 0.0
 var _shake_left := 0.0
 var _shake_length := 0.0
+var _shake_pixels := SHAKE_PIXELS
 var _rng := Rng.new(SEED)
 
 
@@ -68,12 +69,13 @@ func knockout(at: Vector2, element: String, speed: float, delay: float = 0.0) ->
 
 
 ## A short sideways shake of `shaken`; one at a time.
-func shake(speed: float, delay: float = 0.0) -> void:
+func shake(speed: float, delay: float = 0.0, pixels: float = SHAKE_PIXELS) -> void:
 	if Motion.is_reduced() or is_shaking():
 		return
 	_shake_wait = delay / speed
 	_shake_length = SHAKE_SECONDS / speed
 	_shake_left = _shake_length
+	_shake_pixels = pixels
 	set_process(true)
 
 
@@ -113,7 +115,7 @@ func step(delta: float) -> void:
 		_shake_left = maxf(_shake_left - delta, 0.0)
 		# From side to side, dying down.
 		var share := _shake_left / _shake_length
-		_move_shaken(SHAKE_PIXELS * share * (1.0 if int(share * 5.0) % 2 == 0 else -1.0))
+		_move_shaken(_shake_pixels * share * (1.0 if int(share * 5.0) % 2 == 0 else -1.0))
 	if _alive.is_empty() and not is_shaking():
 		set_process(false)
 	queue_redraw()

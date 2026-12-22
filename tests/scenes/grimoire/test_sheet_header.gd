@@ -66,3 +66,28 @@ func test_the_feet_are_on_the_ground() -> void:
 	_stage.show_monster("ember_fox", "flame", true)
 	var portrait := _stage.get_portrait()
 	assert_almost_eq(portrait.position.y + portrait.get_feet_height(), ElementIslet.FEET, 1.0)
+
+
+## #648: whole sprite inside the stage, at the top of the bob and of a breath.
+func test_every_monster_fits_in_the_stage() -> void:
+	const MARGIN := 0.0
+	var portrait := _stage.get_portrait()
+	for id: String in DataLoader.new().load_table("monsters"):
+		var texture := MonsterSprites.portrait_texture(id)
+		if texture == null:
+			continue
+		_stage.show_monster(id, "flame", true)
+		var used := texture.get_image().get_used_rect()
+		var height := (MonsterSprites.GROUND - used.position.y) * MonsterDisplay.scale_of(id) \
+				* MonsterPortrait.LARGE.y / MonsterSprites.FRAME_SIZE * Motion.BREATH_SCALE.y
+		var top := ElementIslet.FEET - height - ElementIslet.FLOAT_PIXELS
+		assert_gte(top, MARGIN, id)
+		assert_almost_eq(portrait.position.y + portrait.get_feet_height(), ElementIslet.FEET, 9.0, id)
+
+
+## The lowest drawn row of each islet (at 2x) stays in the stage, or in the frame border (#648).
+func test_each_islet_fits_under_the_feet() -> void:
+	for element in ELEMENTS + ["rock"]:
+		var used := (load(ElementIslet.ISLET % element) as Texture2D).get_image().get_used_rect()
+		var bottom := ElementIslet.ISLET_RECT.position.y + used.end.y * 2 + ElementIslet.FLOAT_PIXELS
+		assert_lte(bottom, ElementIslet.SIZE.y + MonsterSheet.FRAME_BORDER, element)

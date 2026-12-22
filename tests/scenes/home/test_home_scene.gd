@@ -71,7 +71,7 @@ func test_the_scene_pauses_off_screen_and_in_the_background() -> void:
 	var fps_on_home := Engine.max_fps
 	assert_true(_backdrop().is_running())
 	assert_eq(fps_on_home, HomeBackdrop.MAX_FPS)
-	_main.show_tab("team")
+	_main.show_tab("storyteller")
 	assert_false(_backdrop().is_running())
 	assert_ne(Engine.max_fps, HomeBackdrop.MAX_FPS)
 	_main.show_home()
@@ -149,3 +149,9 @@ func test_the_forges_have_their_own_home_ground() -> void:
 	for name: String in colors:
 		assert_true(name.begins_with("CANOPY") or (HomeScenery as Script)
 				.get_script_constant_map().has(name), "%s is a forest colour" % name)
+
+
+func test_every_wild_monster_has_its_strip() -> void:
+	for kind: String in HomeBackdrop.WILD_KINDS:
+		var texture: Texture2D = load(HomeBackdrop.wild_strip(kind))
+		assert_eq(texture.get_width() % texture.get_height(), 0, kind)

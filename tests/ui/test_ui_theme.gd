@@ -55,7 +55,27 @@ func test_titles_use_alagard_on_its_grid() -> void:
 	assert_eq(theme.get_font_size("font_size", "TitleLabel") % UiThemeBuilder.TITLE_FONT_GRID, 0)
 
 
-## Alagard has no accents: the body font draws the glyphs it lacks.
+## Two foreign monster names use the fallback for these.
+const FALLBACK_NAME_CHARACTERS := "áō"
+
+
+## #720: the title font itself has every character of the titles and names, without the fallback.
+func test_the_title_font_has_every_character_of_the_titles() -> void:
+	var font: FontFile = load(UiThemeBuilder.TITLE_FONT_PATH)
+	var file := FileAccess.open("res://data/i18n/strings.csv", FileAccess.READ)
+	var missing := {}
+	while not file.eof_reached():
+		var row := file.get_csv_line()
+		if row.size() < 2 or not (row[0].ends_with(".title") or row[0].ends_with(".name")):
+			continue
+		for character: String in row[1].replace("%s", "").replace("%d", ""):
+			if character.unicode_at(0) > 32 and not font.has_char(character.unicode_at(0)) \
+					and not (row[0].begins_with("monster.") and character in FALLBACK_NAME_CHARACTERS):
+				missing[character] = row[0]
+	assert_eq(missing, {})
+
+
+## Whatever Alagard lacks, the body font draws.
 func test_title_font_falls_back_for_french() -> void:
 	var font: Font = load(THEME_PATH).get_font("font", "TitleLabel")
 	assert_eq(font.fallbacks.size(), 1)

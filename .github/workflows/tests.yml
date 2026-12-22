@@ -26,6 +26,7 @@ jobs:
         run: |
           sh .github/scripts/test_write_env_cfg.sh
           sh .github/scripts/test_weekly_maintenance.sh
+          sh .github/scripts/test_version.sh
 
       # The SQL checks need a database: see server/README.md.
       - name: Test the Edge Functions
@@ -44,6 +45,18 @@ jobs:
 
       - name: Import the project (registers class_name)
         run: godot --headless --import
+
+      # A new file or class needs its Godot sidecar in the same PR, or every clone makes its own.
+      - name: Fail on generated files missing from the PR
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          status=$(git status --porcelain --untracked-files=all)
+          missing=$(printf '%s\n' "$status" | grep -E '^\?\? .*\.(import|uid)$' | cut -c4- || true)
+          if [ -n "$missing" ]; then
+            echo "::error::Generated files missing from the PR (run godot --headless --import and commit them):"
+            echo "$missing"
+            exit 1
+          fi
 
       - name: Run the GUT tests
         # Non-zero exit code when a test fails: the job fails.

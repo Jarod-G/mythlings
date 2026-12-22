@@ -247,3 +247,22 @@ POST {SUPABASE_URL}/rest/v1/rpc/player_public
 Answer: `{"pseudo": String|null, "avatar": int, "profile": <public_profile>|null, "updated_at": String|null}`,
 or `null` for an unknown player. Needs the access token. The values are the player's own claims: readers
 take them field by field and never trust them for game rules.
+
+### Storyteller (E16-16, additive)
+
+`public_profile` may hold `storyteller`: the player's chosen look and worn gear.
+
+```
+{"rank": 12, "captured": 34, "title_id": "", "team": [...],
+ "storyteller": {"look": "starlit", "worn": {
+   "hat": {"model": "duelist_hat", "rarity": "legendary", "plus": 10},
+   "grimoire": {"model": "chosen_book", "rarity": "rare", "plus": 0}}}}
+```
+
+- `look`: a look id (`default`, or one of `gear_collection.csv`).
+- `worn`: keys among `hat`, `robe`, `cape`, `boots`, `grimoire`; a missing slot is not worn, `{}` when nothing is. `model` is a `storyteller_gear.csv` id, `rarity` one of `common`, `rare`, `epic`, `legendary`, `mythic`, `plus` an integer 0 to 10.
+- The rarity aura is not sent: the reader computes it from `worn` with `StorytellerGear.aura_rarity()`.
+- Size: a full example (5 team monsters, 5 slots) is about 650 bytes of compact JSON, under 1 KB as stored, within the 2 KB cap.
+- Upload: with the profile snapshot, on the same triggers, and also when the worn gear or the look changes.
+- Trust: the server stores it as is (no new migration). Readers check the shape: an unknown slot, model or rarity, or a `plus` out of range, drops that slot; an unknown look shows `default`.
+- Compatibility: old clients ignore the key; new clients show no Storyteller when it is absent or not an object.

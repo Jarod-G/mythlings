@@ -49,7 +49,7 @@ func test_the_parent_follows_the_screen_and_its_resizes() -> void:
 func test_the_nav_caption_reads_well_on_the_background() -> void:
 	var nav := NavBar.new()
 	add_child_autofree(nav)
-	nav.set_current("team")
+	nav.set_current("storyteller")
 	var caption: Label = nav.find_children("*", "Label", false, false)[0]
 	var color := caption.get_theme_color("font_color")
 	var contrast := (_luminance(color) + 0.05) / (_luminance(UiPalette.BACKGROUND) + 0.05)

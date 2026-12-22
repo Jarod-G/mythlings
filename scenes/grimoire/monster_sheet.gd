@@ -8,6 +8,8 @@ extends PanelContainer
 
 ## The stats tab shows an owned monster: the owner fills its upgrades.
 signal upgrade_requested(monster_id: String)
+## The × of the header: the owner closes the sheet.
+signal close_requested
 ## The player asked for the monster `step` places away in the list the sheet was opened from.
 signal step_requested(step: int)
 ## The player wants the Book chapter about what the recap names.
@@ -28,9 +30,6 @@ const RARITY_COLORS := MonsterCard.RARITY_COLORS
 const SWIPE_DISTANCE := 48.0
 const BUTTON := Vector2(48, 48)
 const FRAME_BORDER := 4
-## The same squeak as a capture, until the elements have their own cries.
-const CRY := &"capture"
-
 var _capture: CaptureRules
 var _info: Grimoire
 var _insight: TeamInsight
@@ -85,7 +84,7 @@ var _scroll := ScrollContainer.new()
 
 func _ready() -> void:
 	var layout := VBoxContainer.new()
-	layout.add_theme_constant_override(&"separation", 4)
+	layout.add_theme_constant_override(&"separation", 2)
 	add_child(layout)
 	_build_title(layout)
 	_build_header(layout)
@@ -336,7 +335,7 @@ func _build_title(layout: VBoxContainer) -> void:
 	_info_button.pressed.connect(func() -> void: _recap.show())
 	ScreenTemplate.add_header(layout, _name, _close_button, _info_button)
 	# A sheet closes rather than goes back.
-	_close_button.pressed.connect(hide)
+	_close_button.pressed.connect(close_requested.emit)
 	_close_button.text = "×"
 	_close_button.tooltip_text = tr("ui.grimoire.close")
 
@@ -348,7 +347,7 @@ func _build_header(layout: VBoxContainer) -> void:
 	_header.mouse_filter = MOUSE_FILTER_STOP
 	_header.gui_input.connect(_on_header_input)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override(&"separation", 4)
+	column.add_theme_constant_override(&"separation", 2)
 	layout.add_child(column)
 	column.add_child(_header)
 	for entry: Array in [[_previous, "<", -1], [_next, ">", 1]]:
@@ -367,7 +366,7 @@ func _build_header(layout: VBoxContainer) -> void:
 	traits.columns = 2
 	traits.size_flags_horizontal = SIZE_SHRINK_CENTER
 	traits.add_theme_constant_override(&"h_separation", 4)
-	traits.add_theme_constant_override(&"v_separation", 4)
+	traits.add_theme_constant_override(&"v_separation", 2)
 	column.add_child(traits)
 	_badge.custom_minimum_size = Vector2(20, 20)
 	_badge.size_flags_vertical = SIZE_SHRINK_CENTER
@@ -378,7 +377,7 @@ func _build_header(layout: VBoxContainer) -> void:
 		label.theme_type_variation = &"SmallLabel"
 		_trait_labels[kind] = label
 		var chip := _chip([icons[kind], label] if icons.has(kind) else [label])
-		chip.custom_minimum_size = Vector2(132, 26)
+		chip.custom_minimum_size = Vector2(132, 24)
 		(chip.get_child(0) as HBoxContainer).alignment = BoxContainer.ALIGNMENT_CENTER
 		traits.add_child(chip)
 	_progress.alignment = FlowContainer.ALIGNMENT_CENTER
@@ -401,7 +400,7 @@ func _build_header(layout: VBoxContainer) -> void:
 func _cry() -> void:
 	var audio := AudioDirector.of(self)
 	if audio:
-		audio.play_sfx(CRY, CaptureReveal.pitch_of(_monster_id))
+		audio.play_cry(_monster_id)
 
 
 ## A pill holding `parts` in a row.
@@ -444,7 +443,7 @@ func _build_tabs(layout: VBoxContainer) -> void:
 		if tab == "stats":
 			_stats_badge = Badge.attach_alert(button)
 		var page := VBoxContainer.new()
-		page.add_theme_constant_override(&"separation", 8)
+		page.add_theme_constant_override(&"separation", 4)
 		page.hide()
 		body.add_child(page)
 		_pages[tab] = page
@@ -532,7 +531,7 @@ func _build_stats() -> void:
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override(&"h_separation", 8)
-	grid.add_theme_constant_override(&"v_separation", 8)
+	grid.add_theme_constant_override(&"v_separation", 2)
 	_sections["stats"].add_child(grid)
 	for stat in STATS:
 		var cell := Button.new()

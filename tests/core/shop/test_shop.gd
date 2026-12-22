@@ -89,3 +89,29 @@ func test_a_bad_row_is_reported_and_left_out() -> void:
 	})
 	assert_eq(shop.items(), [] as Array[Dictionary])
 	assert_eq(_loader.errors.size(), 2)
+
+
+## #764: several packs are one change, all or nothing.
+func test_several_packs_are_bought_at_once_or_not_at_all() -> void:
+	var item := _item("gold_pack")
+	watch_signals(_state)
+	assert_eq(_shop.max_packs(_state, "gold_pack", NOW), item["weekly_limit"])
+	assert_eq(_shop.buy(_state, "gold_pack", "", NOW, 3), PackedStringArray())
+	assert_eq(_state.get_currency("gold"), 3 * item["amount"])
+	assert_eq(_state.get_currency("scales"), 1000 - 3 * item["price"])
+	assert_eq(_shop.left(_state, "gold_pack", NOW), item["weekly_limit"] - 3)
+	assert_signal_emit_count(_state, "changed", 1)
+	var before := _state.to_dict()
+	for packs: int in [0, -1, item["weekly_limit"] - 2]:
+		assert_ne(_shop.buy(_state, "gold_pack", "", NOW, packs), PackedStringArray(), str(packs))
+	assert_eq(_state.to_dict(), before)
+
+
+func test_the_money_limits_the_packs_of_one_purchase() -> void:
+	var data := _state.to_dict()
+	data["currencies"]["scales"] = _item("gold_pack")["price"] * 2 + 1
+	var poor := PlayerState.from_dict(data)
+	assert_eq(_shop.max_packs(poor, "gold_pack", NOW), 2)
+	assert_ne(_shop.buy(poor, "gold_pack", "", NOW, 3), PackedStringArray())
+	assert_eq(poor.to_dict(), data)
+	assert_eq(Shop.restock_in(NOW), GameDay.next_reset(NOW, true) - NOW)

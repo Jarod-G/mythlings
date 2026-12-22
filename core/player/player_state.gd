@@ -11,7 +11,7 @@ extends RefCounted
 signal changed
 
 ## Current version of the state shape. Bump it, with a migration, in a contract PR (C3 §4).
-const VERSION := 11
+const VERSION := 15
 
 const CURRENCIES: Array[String] = ["gold", "scales", "mist_shards", "awakening_shards", "souls",
 		"cloth", "mist_thread"]
@@ -31,6 +31,13 @@ const RELIC_PLUS_MAX := 10
 const TALENT_TIERS := 3
 const TEAM_SIZE_MAX := 5
 const GRID_ROWS := 2
+## The modes that keep their own saved team (C3 v12).
+const TEAM_MODES: Array[String] = ["titan", "echo"]
+## The teams the player keeps to load from the placement (#747), and the length of their name.
+const SAVED_TEAM_SLOTS := 3
+const SAVED_TEAM_NAME_MAX := 16
+## The side games of `side_games` (C3 §7).
+const SIDE_GAMES: Array[String] = ["mine", "challenge", "fishing", "garden", "lost_echoes", "race"]
 const GRID_COLS := 3
 ## Pre-combat orders, same sets as contract C1 §2.
 const TARGET_ORDERS: Array[String] = ["closest", "weakest", "back_row", "support"]
@@ -81,6 +88,10 @@ static func new_game(now: int) -> PlayerState:
 		"gear": [],
 		"gear_collection": [],
 		"arena_defense": [],
+		"mode_teams": {},
+		"side_games": {},
+		"grimoire_rewards": {},
+		"saved_teams": _new_saved_teams(),
 	})
 
 
@@ -102,6 +113,8 @@ static func migrate(data: Dictionary) -> Dictionary:
 		return migrated
 	while migrated["version"] < VERSION:
 		migrated = _migrate_step(migrated)
+	_drop_stale_mode_teams(migrated)
+	_drop_stale_saved_teams(migrated)
 	return migrated
 
 
@@ -207,6 +220,10 @@ static func validate(data: Dictionary) -> PackedStringArray:
 	_check_team(defense_errors, _section(errors, data, "arena_defense", TYPE_ARRAY), monsters)
 	for error in defense_errors:
 		errors.append("arena_defense: " + error)
+	_check_mode_teams(errors, _section(errors, data, "mode_teams", TYPE_DICTIONARY), monsters)
+	_check_side_games(errors, _section(errors, data, "side_games", TYPE_DICTIONARY))
+	_check_grimoire_rewards(errors, _section(errors, data, "grimoire_rewards", TYPE_DICTIONARY))
+	_check_saved_teams(errors, _section(errors, data, "saved_teams", TYPE_ARRAY), monsters)
 	var snapshot: Dictionary = _section(errors, data, "profile_snapshot", TYPE_DICTIONARY)
 	if data.get("profile_snapshot") is Dictionary:
 		_check_snapshot(errors, snapshot)
@@ -259,9 +276,19 @@ func get_monster_ids() -> PackedStringArray:
 	return ids
 
 
-## Copy of an owned monster ({level, stars, relics, talents, obtained_at}), {} if not owned.
+## Copy of an owned monster ({level, stars, relics, talents, obtained_at, rare_colours,
+## rare_shown}), {} if not owned.
 func get_monster(monster_id: String) -> Dictionary:
-	return _data["monsters"].get(monster_id, {}).duplicate(true)
+	if not owns(monster_id):
+		return {}
+	var monster: Dictionary = _data["monsters"][monster_id].duplicate(true)
+	monster.merge({"rare_colours": false, "rare_shown": false})
+	return monster
+
+
+## Copy of the Grimoire reward steps claimed: region id -> percent steps.
+func get_grimoire_rewards() -> Dictionary:
+	return _data["grimoire_rewards"].duplicate(true)
 
 
 func get_thread_of_fate(monster_id: String) -> int:
@@ -506,6 +533,89 @@ func set_team(team: Array, now: int) -> PackedStringArray:
 	return errors
 
 
+## The team saved for `mode` (one of TEAM_MODES), empty if none.
+func get_mode_team(mode: String) -> Array:
+	return _data["mode_teams"].get(mode, []).duplicate(true)
+
+
+## Like set_team, for the team of one mode, never touching the main one; an empty team forgets it.
+func set_mode_team(mode: String, team: Array, now: int) -> PackedStringArray:
+	var candidate: Array = _normalize(team.duplicate(true))
+	var errors: PackedStringArray = []
+	if not mode in TEAM_MODES:
+		errors.append("unknown team mode %s" % mode)
+	_check_team(errors, candidate, _data["monsters"])
+	if errors.is_empty():
+		if candidate.is_empty():
+			_data["mode_teams"].erase(mode)
+		else:
+			_data["mode_teams"][mode] = candidate
+		_commit(now)
+	return errors
+
+
+## The SAVED_TEAM_SLOTS slots, each null or {name, units} (a copy).
+func get_saved_teams() -> Array:
+	return _data["saved_teams"].duplicate(true)
+
+
+## Saves `team` under `team_name` (trimmed) in `slot`, from 0; an empty team frees the slot. Returns
+## the violations; nothing changes unless the list is empty.
+func set_saved_team(slot: int, team_name: String, team: Array, now: int) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	if slot < 0 or slot >= SAVED_TEAM_SLOTS:
+		errors.append("no saved team slot %d" % slot)
+		return errors
+	var candidate: Variant = null
+	if not team.is_empty():
+		candidate = {"name": team_name.strip_edges(), "units": _normalize(team.duplicate(true))}
+		_check_saved_team(errors, candidate, _data["monsters"])
+	if errors.is_empty():
+		_data["saved_teams"][slot] = candidate
+		_commit(now)
+	return errors
+
+
+## The stored entry of a side game of SIDE_GAMES (a copy), {} if none. Its period is the game's rule.
+func get_side_game(game_id: String) -> Dictionary:
+	return _data["side_games"].get(game_id, {}).duplicate(true)
+
+
+## The Book pages found by the side games, each once.
+func get_book_pages() -> Array:
+	return _data["side_games"].get("pages", []).duplicate()
+
+
+## One action of a side game (E17): stores `entry`, credits `rewards` (currency -> amount) and adds
+## the new `pages`, in one change. Returns the reasons it was refused; nothing changes unless the
+## list is empty. Called by the game's core only, which owns the rule.
+func save_side_game(game_id: String, entry: Dictionary, rewards: Dictionary, pages: Array,
+		now: int) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	if not game_id in SIDE_GAMES:
+		errors.append("unknown side game %s" % game_id)
+	for currency: String in rewards:
+		var amount: int = rewards[currency]
+		if not currency in CURRENCIES or amount < 0:
+			errors.append("bad reward %s %d" % [currency, amount])
+	var games: Dictionary = _data["side_games"].duplicate(true)
+	games[game_id] = _normalize(entry.duplicate(true))
+	var found: Array = games.get("pages", [])
+	for page: Variant in pages:
+		if not page in found:
+			found.append(page)
+	if not found.is_empty():
+		games["pages"] = found
+	_check_side_games(errors, games)
+	if not errors.is_empty():
+		return errors
+	_data["side_games"] = games
+	for currency: String in rewards:
+		_data["currencies"][currency] += rewards[currency]
+	_commit(now)
+	return errors
+
+
 ## Credits "gold", "scales", "mist_shards" or "awakening_shards" (E4-5). Like every credit and spend
 ## below, returns false, with no change, for an unknown id or an amount <= 0.
 func add_currency(currency: String, amount: int, now: int) -> bool:
@@ -717,8 +827,9 @@ func choose_talent(monster: MonsterDef, tier: int, talent_id: String, talents: T
 ## The capture roll of one win against `monster` (E4-3). The Thread of Fate counts the win, and the
 ## capture is sure when it reaches the rarity's threshold; any capture resets it. A new monster
 ## starts at level 1, a duplicate gives fragments. Returns {monster_id, captured, guaranteed, new,
-## fragments, thread}, or {} with no change when this win cannot capture it (an enemy without a
-## rarity, a legendary outside a Guardian).
+## fragments, thread, rare_unlocked}, or {} with no change when this win cannot capture it (an enemy without a
+## rarity, a legendary outside a Guardian). A capture can also unlock the rare colours and show
+## them at once; that roll has its own seed and leaves `rng` untouched.
 func roll_capture(monster: MonsterDef, rules: CaptureRules, on_guardian: bool, rng: Rng,
 		now: int) -> Dictionary:
 	if not rules.can_drop(monster.rarity, on_guardian):
@@ -727,7 +838,7 @@ func roll_capture(monster: MonsterDef, rules: CaptureRules, on_guardian: bool, r
 	var guaranteed := thread >= rules.guaranteed_at(monster.rarity)
 	var captured := guaranteed or rng.chance(rules.chance(monster.rarity))
 	var result := {"monster_id": monster.id, "captured": captured, "guaranteed": guaranteed,
-			"new": false, "fragments": 0, "thread": 0 if captured else thread}
+			"new": false, "fragments": 0, "thread": 0 if captured else thread, "rare_unlocked": false}
 	_data["thread_of_fate"][monster.id] = result["thread"]
 	if captured:
 		if owns(monster.id):
@@ -736,8 +847,33 @@ func roll_capture(monster: MonsterDef, rules: CaptureRules, on_guardian: bool, r
 		else:
 			result["new"] = true
 			_data["monsters"][monster.id] = _new_monster(now)
+		result["rare_unlocked"] = _roll_rare_colours(monster, rules, rng)
 	_commit(now)
 	return result
+
+
+## Shows the rare colours of an owned monster, or its usual ones. False, with no change, when the
+## monster is not owned or `shown` asks for colours not unlocked.
+func set_rare_shown(monster_id: String, shown: bool, now: int) -> bool:
+	var monster := get_monster(monster_id)
+	if monster.is_empty() or (shown and not monster["rare_colours"]):
+		return false
+	_data["monsters"][monster_id]["rare_colours"] = monster["rare_colours"]
+	_data["monsters"][monster_id]["rare_shown"] = shown
+	_commit(now)
+	return true
+
+
+## True when this capture unlocks the rare colours of an owned monster.
+func _roll_rare_colours(monster: MonsterDef, rules: CaptureRules, rng: Rng) -> bool:
+	if get_monster(monster.id)["rare_colours"]:
+		return false
+	var own := Rng.new(hash("rare|%d|%s|%d" % [rng.get_state(), monster.id, get_fragments(monster.id)]))
+	if not own.chance(rules.rare_chance(monster.rarity)):
+		return false
+	_data["monsters"][monster.id]["rare_colours"] = true
+	_data["monsters"][monster.id]["rare_shown"] = true
+	return true
 
 
 ## Keeps the best stars (1 to 3) of a won campaign level (E5-1). False, with no change, for a bad
@@ -1074,7 +1210,7 @@ static func _new_monster(now: int) -> Dictionary:
 	var talents := []
 	talents.resize(TALENT_TIERS)
 	return {"level": LEVEL_MIN, "stars": 0, "relics": relics, "talents": talents,
-			"obtained_at": now}
+			"obtained_at": now, "rare_colours": false, "rare_shown": false}
 
 
 func _credit(balances: Dictionary, key: String, amount: int, now: int) -> bool:
@@ -1161,10 +1297,107 @@ static func _migrate_step(data: Dictionary) -> Dictionary:
 			var team: Variant = data.get("team")
 			data["arena_defense"] = team.duplicate(true) if team is Array else []
 			data["version"] = 11
+		11:
+			data["mode_teams"] = {}
+			data["version"] = 12
+		12:
+			data["side_games"] = {}
+			data["version"] = 13
+		13:
+			# A damaged section is left for validate() to refuse.
+			if data.get("monsters") is Dictionary:
+				for monster: Variant in data["monsters"].values():
+					if monster is Dictionary:
+						monster.merge({"rare_colours": false, "rare_shown": false})
+			data["grimoire_rewards"] = {}
+			data["version"] = 14
+		14:
+			data["saved_teams"] = _new_saved_teams()
+			data["version"] = 15
 		_:
 			push_error("PlayerState: no migration from version %d" % data["version"])
 			data["version"] = VERSION
 	return data
+
+
+## A stale saved team is never an error: unowned units and unknown modes are left out on load.
+static func _drop_stale_mode_teams(data: Dictionary) -> void:
+	var teams: Variant = data.get("mode_teams")
+	var monsters: Variant = data.get("monsters")
+	if not teams is Dictionary or not monsters is Dictionary:
+		return
+	for mode: String in teams.keys():
+		var team: Variant = teams[mode]
+		if not mode in TEAM_MODES:
+			teams.erase(mode)
+		elif team is Array:
+			teams[mode] = team.filter(func(unit: Variant) -> bool:
+				return not unit is Dictionary or monsters.has(unit.get("monster_id")))
+			if teams[mode].is_empty():
+				teams.erase(mode)
+
+
+static func _new_saved_teams() -> Array:
+	var slots := []
+	slots.resize(SAVED_TEAM_SLOTS)
+	return slots
+
+
+## Like the mode teams: unowned units are left out on load, and a slot left with none is freed.
+static func _drop_stale_saved_teams(data: Dictionary) -> void:
+	var slots: Variant = data.get("saved_teams")
+	var monsters: Variant = data.get("monsters")
+	if not slots is Array or not monsters is Dictionary:
+		return
+	for i in slots.size():
+		if not slots[i] is Dictionary or not slots[i].get("units") is Array:
+			continue
+		var units: Array = slots[i]["units"]
+		var kept := units.filter(func(unit: Variant) -> bool:
+			return not unit is Dictionary or monsters.has(unit.get("monster_id")))
+		if kept.is_empty() and not units.is_empty():
+			slots[i] = null
+		else:
+			slots[i]["units"] = kept
+
+
+static func _check_saved_teams(errors: PackedStringArray, slots: Array,
+		monsters: Dictionary) -> void:
+	if slots.size() != SAVED_TEAM_SLOTS:
+		errors.append("saved_teams must have %d slots" % SAVED_TEAM_SLOTS)
+	for i in slots.size():
+		if slots[i] == null:
+			continue
+		var found := PackedStringArray()
+		_check_saved_team(found, slots[i], monsters)
+		for error in found:
+			errors.append("saved_teams[%d]: %s" % [i, error])
+
+
+static func _check_saved_team(errors: PackedStringArray, slot: Variant,
+		monsters: Dictionary) -> void:
+	if not slot is Dictionary or not slot.get("name") is String or not slot.get("units") is Array:
+		errors.append("a slot is null or {name, units}")
+		return
+	_check_keys(errors, "slot", slot, ["name", "units"])
+	var length: int = slot["name"].strip_edges().length()
+	if length < 1 or length > SAVED_TEAM_NAME_MAX:
+		errors.append("name must be 1 to %d characters" % SAVED_TEAM_NAME_MAX)
+	if slot["units"].is_empty():
+		errors.append("a saved team has at least one unit")
+	_check_team(errors, slot["units"], monsters)
+
+
+static func _check_mode_teams(errors: PackedStringArray, teams: Dictionary,
+		monsters: Dictionary) -> void:
+	for mode: Variant in teams:
+		if not mode in TEAM_MODES or not teams[mode] is Array:
+			errors.append("mode_teams: bad entry %s" % str(mode))
+			continue
+		var found := PackedStringArray()
+		_check_team(found, teams[mode], monsters)
+		for error in found:
+			errors.append("mode_teams.%s: %s" % [mode, error])
 
 
 static func _new_equipped() -> Dictionary:
@@ -1244,7 +1477,15 @@ static func _check_monster(errors: PackedStringArray, where: String, monster: Va
 	if not monster is Dictionary:
 		errors.append("%s must be an object" % where)
 		return
-	_check_keys(errors, where, monster, ["level", "stars", "relics", "talents", "obtained_at"])
+	# The rare colour keys may be missing: they read as false.
+	var keys := ["level", "stars", "relics", "talents", "obtained_at"]
+	for key: String in ["rare_colours", "rare_shown"]:
+		if monster.has(key):
+			keys.append(key)
+			_check_flag(errors, "%s.%s" % [where, key], monster[key])
+	_check_keys(errors, where, monster, keys)
+	if is_same(monster.get("rare_shown"), true) and not is_same(monster.get("rare_colours"), true):
+		errors.append("%s.rare_shown needs rare_colours" % where)
 	_check_range(errors, where + ".level", monster.get("level"), LEVEL_MIN, LEVEL_MAX)
 	_check_range(errors, where + ".stars", monster.get("stars"), 0, STARS_MAX)
 	_check_count(errors, where + ".obtained_at", monster.get("obtained_at"))
@@ -1368,6 +1609,111 @@ static func _check_week(errors: PackedStringArray, where: String, value: Variant
 	if not value is String or value.length() != 8 or value.substr(4, 2) != "-W" \
 			or not value.substr(0, 4).is_valid_int() or not value.substr(6, 2).is_valid_int():
 		errors.append("%s must be YYYY-Www" % where)
+
+
+## Every key is optional; a present game has all its fields (C3 §7).
+static func _check_side_games(errors: PackedStringArray, games: Dictionary) -> void:
+	for key: Variant in games:
+		var where := "side_games.%s" % str(key)
+		if key == "pages":
+			_check_list(errors, where, games[key], false, true)
+			continue
+		if not key in SIDE_GAMES or not games[key] is Dictionary:
+			errors.append("%s is not in the contract" % where)
+			continue
+		var game: Dictionary = games[key]
+		match key:
+			"mine":
+				_check_keys(errors, where, game,
+						["week", "day", "picks", "opened", "revealed", "tools", "chest_taken"])
+				_check_week(errors, where + ".week", game.get("week"))
+				_check_day(errors, where + ".day", game.get("day"))
+				_check_count(errors, where + ".picks", game.get("picks"))
+				_check_list(errors, where + ".opened", game.get("opened"), true, true)
+				_check_list(errors, where + ".revealed", game.get("revealed"), true, true)
+				_check_flag(errors, where + ".chest_taken", game.get("chest_taken"))
+				var tools: Variant = game.get("tools")
+				if not tools is Dictionary:
+					errors.append(where + ".tools must be an object")
+					continue
+				_check_keys(errors, where + ".tools", tools, ["dynamite", "drill", "lantern"])
+				for tool_id: Variant in tools:
+					_check_count(errors, "%s.tools.%s" % [where, tool_id], tools[tool_id])
+			"challenge":
+				_check_keys(errors, where, game, ["day", "done", "best_turns"])
+				_check_day(errors, where + ".day", game.get("day"))
+				_check_flag(errors, where + ".done", game.get("done"))
+				_check_count(errors, where + ".best_turns", game.get("best_turns"))
+			"fishing":
+				_check_keys(errors, where, game, ["day", "casts_left", "catches"])
+				_check_day(errors, where + ".day", game.get("day"))
+				_check_count(errors, where + ".casts_left", game.get("casts_left"))
+				_check_list(errors, where + ".catches", game.get("catches"), false, false)
+			"garden":
+				_check_keys(errors, where, game, ["plots"])
+				var plots: Variant = game.get("plots")
+				if not plots is Array:
+					errors.append(where + ".plots must be an array")
+					continue
+				for plot: Variant in plots:
+					if plot == null:
+						continue
+					if not plot is Dictionary:
+						errors.append(where + ".plots holds a bad plot")
+						continue
+					_check_keys(errors, where + ".plots", plot, ["seed", "planted_at"])
+					_check_id(errors, where + ".plots.seed", plot.get("seed"))
+					_check_count(errors, where + ".plots.planted_at", plot.get("planted_at"))
+			"lost_echoes":
+				_check_keys(errors, where, game, ["week", "floor"])
+				_check_week(errors, where + ".week", game.get("week"))
+				_check_count(errors, where + ".floor", game.get("floor"))
+			"race":
+				_check_keys(errors, where, game, ["day", "entry", "placing"])
+				_check_day(errors, where + ".day", game.get("day"))
+				_check_range(errors, where + ".placing", game.get("placing"), 0, 6)
+				var runner: Variant = game.get("entry")
+				if runner == null:
+					continue
+				if not runner is Dictionary:
+					errors.append(where + ".entry must be an object or null")
+					continue
+				_check_keys(errors, where + ".entry", runner, ["monster_id", "bet"])
+				_check_id(errors, where + ".entry.monster_id", runner.get("monster_id"))
+				_check_count(errors, where + ".entry.bet", runner.get("bet"))
+
+
+## Region ids -> percent steps (1 to 100), each once.
+static func _check_grimoire_rewards(errors: PackedStringArray, rewards: Dictionary) -> void:
+	for region: Variant in rewards:
+		var where := "grimoire_rewards.%s" % str(region)
+		_check_id(errors, "grimoire_rewards", region)
+		_check_list(errors, where, rewards[region], true, true)
+		if rewards[region] is Array:
+			for step: Variant in rewards[region]:
+				_check_range(errors, where, step, 1, 100)
+
+
+## A list of ints >= 0 (`numbers`) or of snake_case ids, without duplicates when `unique`.
+static func _check_list(errors: PackedStringArray, where: String, value: Variant, numbers: bool,
+		unique: bool) -> void:
+	if not value is Array:
+		errors.append("%s must be an array" % where)
+		return
+	var seen := {}
+	for item: Variant in value:
+		if numbers:
+			_check_count(errors, where, item)
+		else:
+			_check_id(errors, where, item)
+		if unique and seen.has(item):
+			errors.append("%s: %s twice" % [where, str(item)])
+		seen[item] = true
+
+
+static func _check_flag(errors: PackedStringArray, where: String, value: Variant) -> void:
+	if not value is bool:
+		errors.append("%s must be a bool" % where)
 
 
 static func _new_titles() -> Dictionary:

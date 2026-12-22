@@ -1,0 +1,139 @@
+extends GutTest
+## E16-9: the Conteur tab.
+
+const MAIN := "res://scenes/main.tscn"
+const NOW := 1796083200
+
+var _main: Control
+var _screen: StorytellerScreen
+var _state: PlayerState
+
+
+func before_each() -> void:
+	_state = PlayerState.new_game(NOW)
+	_state.change_gear("scholar_hat", "common", 0, 1, NOW)
+	_state.change_gear("duelist_hat", "rare", 2, 1, NOW)
+	_main = load(MAIN).instantiate()
+	_main.player = _state
+	_main.clock = func() -> int: return NOW
+	_main.quit_app = func() -> void: pass
+	var frame := Control.new()
+	frame.size = Vector2(360, 640)
+	add_child_autofree(frame)
+	frame.add_child(_main)
+	await wait_process_frames(2)
+	_main.get_nav_bar().get_tab_button("storyteller").pressed.emit()
+	_screen = _main.get_storyteller_screen()
+	await wait_process_frames(2)
+
+
+func _action(row: Control) -> Button:
+	return row.find_child("Action", true, false)
+
+
+func test_five_empty_slots_and_no_bonus() -> void:
+	assert_true(_screen.visible)
+	for slot: String in PlayerState.GEAR_SLOTS:
+		var button := _screen.get_slot_button(slot)
+		assert_true(_screen.get_slot_tile(slot).is_empty(), slot)
+		assert_eq(_screen.get_slot_tile(slot).get_badge_text(), "")
+		assert_gte(button.size.x, 48.0)
+		assert_gte(button.size.y, 48.0)
+		assert_true(Rect2(Vector2.ZERO, Vector2(360, 640)).encloses(button.get_global_rect()), slot)
+	assert_eq(_screen.get_bonus_text(), tr("ui.conteur.no_bonus"))
+
+
+func test_equip_compare_and_unequip() -> void:
+	_screen.get_slot_button("hat").pressed.emit()
+	var rows := _screen.get_sheet_rows()
+	assert_eq(rows.map(func(row: Control) -> String: return row.get_meta(&"key")),
+			["duelist_hat:rare:2", "scholar_hat:common:0"], "best first")
+	_action(rows[1]).pressed.emit()
+	assert_eq(_state.get_equipped()["hat"], "scholar_hat:common:0")
+	assert_string_contains(_screen.get_bonus_text(), "ATQ +1 %")
+	_screen.get_slot_button("hat").pressed.emit()
+	rows = _screen.get_sheet_rows()
+	var delta: Label = rows[0].find_child("Delta_atk", true, false)
+	assert_string_starts_with(delta.text, "Écart : ATQ +", "the rare one is better")
+	assert_eq(_action(rows[1]).text, "Retirer")
+	_action(rows[1]).pressed.emit()
+	assert_null(_state.get_equipped()["hat"])
+
+
+func test_appearance_offers_the_unlocked_looks() -> void:
+	_screen.get_appearance_button().pressed.emit()
+	assert_eq(_screen.get_sheet_rows().map(func(row: Control) -> String: return row.get_meta(&"look")),
+			["default"])
+	_screen.close_sheet()
+	assert_false(_screen.is_sheet_open())
+
+
+func test_the_team_editor_is_one_tap_away() -> void:
+	_screen.get_team_button().pressed.emit()
+	await wait_process_frames(2)
+	assert_true(_main.get_placement().visible)
+	assert_true(_main.get_placement().save_mode)
+	assert_false(_screen.visible)
+
+
+func test_a_worn_item_shows_its_rarity_frame_and_forge_badge() -> void:
+	_state.change_gear("duelist_hat", "epic", 7, 1, NOW)
+	_state.change_gear("scholar_hat", "common", 0, 1, NOW)
+	_screen.get_slot_button("hat").pressed.emit()
+	_action(_screen.get_sheet_rows()[0]).pressed.emit()
+	var tile := _screen.get_slot_tile("hat")
+	assert_eq(tile.rarity, "epic")
+	assert_eq(tile.get_badge_text(), "+7")
+	assert_eq(tile.get_frame_color(), GearTile.rarity_color("epic"))
+	assert_ne(GearTile.rarity_color("epic"), GearTile.rarity_color("rare"))
+	assert_true(_screen.get_slot_tile("robe").is_empty(), "the others stay empty")
+
+
+func test_the_bonus_is_one_chip_per_stat_with_a_decimal_comma() -> void:
+	assert_eq(_screen.get_chips().size(), 0, "no chip: the empty sentence")
+	_screen.get_slot_button("hat").pressed.emit()
+	_action(_screen.get_sheet_rows()[0]).pressed.emit()
+	var chips := _screen.get_chips()
+	assert_eq(chips.size(), 2, "the main stat and the rare item's own effect")
+	assert_eq(chips[0].get_meta(&"stat"), "atk")
+	var labels := chips[0].find_children("*", "Label", true, false)
+	assert_string_ends_with(labels[0].text, " %")
+	assert_false("." in labels[0].text, "French decimal comma")
+	assert_not_null(_screen.find_child("Info", true, false), "the round info button")
+
+
+func test_the_row_has_the_atelier_button() -> void:
+	var button := _screen.get_atelier_button()
+	assert_gte(button.size.x, 48.0)
+	assert_eq(button.size.y, 48.0)
+
+
+func test_the_conteur_is_big_and_breathes_unless_motion_is_reduced() -> void:
+	var sprite := _screen.get_stage().get_sprite()
+	assert_gte(sprite.size.x, 48.0 * 3.0, "integer scale of at least x3")
+	assert_eq(fmod(sprite.size.x, 48.0), 0.0)
+	Motion.set_reduced(false)
+	await wait_seconds(1.0)
+	assert_ne(sprite.get_body().scale.y, 1.0, "breathing")
+	Motion.set_reduced(true)
+	await wait_process_frames(3)
+	assert_eq(sprite.get_body().scale.y, 1.0, "still")
+	assert_eq(_screen.get_stage().get_float_offset(), 0.0)
+	Motion.set_reduced(false)
+
+
+func test_the_aura_appears_with_a_complete_set_and_bursts_at_a_new_tier() -> void:
+	var stage := _screen.get_stage()
+	assert_eq(stage.get_aura_rarity(), "")
+	var models := {"hat": "scholar_hat", "robe": "healer_robe", "cape": "wind_cape",
+			"boots": "spark_boots", "grimoire": "chant_book"}
+	for slot: String in models:
+		_state.change_gear(models[slot], "rare", 0, 1, NOW)
+		_state.set_equipped(slot, "%s:rare:0" % models[slot], NOW)
+		_screen.show_state(_state)
+		assert_eq(stage.get_aura_rarity(), "" if slot != "grimoire" else "rare", slot)
+	assert_true(stage.is_bursting(), "a flare at the new tier")
+	_state.change_gear("scholar_hat", "common", 0, 1, NOW)
+	_state.set_equipped("hat", "scholar_hat:common:0", NOW)
+	_screen.show_state(_state)
+	assert_eq(stage.get_aura_rarity(), "", "a Common item ends it")

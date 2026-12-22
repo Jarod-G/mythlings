@@ -16,4 +16,4 @@ cloth_quest,1,Cloth for each daily quest claimed.
 expedition_hours_per_cloth,2,Hours of expedition for one Cloth.
 mist_thread_well_floor,1,Mist Thread for a Well floor cleared.
 mist_thread_well_guardian,5,Extra Mist Thread for a Guardian floor.
-mist_thread_echo_attempt,1,Mist Thread for each Echo attempt.
+mist_thread_echo_attempt,2,Mist Thread for each Echo attempt.

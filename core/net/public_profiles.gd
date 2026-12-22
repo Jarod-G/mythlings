@@ -38,8 +38,15 @@ static func describe(state: PlayerState) -> Dictionary:
 		var monster := state.get_monster(id)
 		if not monster.is_empty():
 			team.append({"id": id, "level": monster["level"], "stars": monster["stars"]})
+	var worn := {}
+	var equipped := state.get_equipped()
+	for slot: String in PlayerState.GEAR_SLOTS:
+		if equipped.get(slot) != null:
+			var parts := str(equipped[slot]).split(":")
+			worn[slot] = {"model": parts[0], "rarity": parts[1], "plus": int(parts[2])}
 	return {"rank": state.get_storyteller_rank(), "captured": state.get_monster_ids().size(),
-			"title_id": state.get_titles()["worn"], "team": team}
+			"title_id": state.get_titles()["worn"], "team": team,
+			"storyteller": {"look": state.get_appearance(), "worn": worn}}
 
 
 ## True when the server has `profile`: it took it now, or already had it.
@@ -64,8 +71,9 @@ func publish(profile: Dictionary) -> bool:
 	return taken
 
 
-## {ok, pseudo (may be ""), avatar, rank, captured, title_id, team}. `ok` is false offline, for an
-## unknown player, or before the player published anything.
+## {ok, pseudo (may be ""), avatar, rank, captured, title_id, team, storyteller}. `storyteller` is
+## {look, equipped: slot -> item key or null}, {} when the player sent none. `ok` is false offline, for
+## an unknown player, or before the player published anything.
 func fetch(player_id: String) -> Dictionary:
 	var cached: Dictionary = _read.get(player_id, {})
 	if not cached.is_empty() and _clock.call() - cached["at"] < CACHE_SECONDS:
@@ -96,7 +104,31 @@ static func _clean(data: Dictionary) -> Dictionary:
 	return {"ok": true, "pseudo": pseudo if pseudo is String else "",
 			"avatar": _number(data.get("avatar")), "rank": _number(profile.get("rank")),
 			"captured": _number(profile.get("captured")),
-			"title_id": title if title is String else "", "team": team}
+			"title_id": title if title is String else "", "team": team,
+			"storyteller": _storyteller(profile.get("storyteller"))}
+
+
+## The look and worn gear (C4 §9): a slot that does not have the expected shape is dropped. Unknown
+## models and looks are the reader's to drop.
+static func _storyteller(value: Variant) -> Dictionary:
+	if not value is Dictionary:
+		return {}
+	var worn: Variant = value.get("worn")
+	var equipped := {}
+	for slot: String in PlayerState.GEAR_SLOTS:
+		equipped[slot] = null
+		var item: Variant = worn.get(slot) if worn is Dictionary else null
+		if not item is Dictionary:
+			continue
+		var model: Variant = item.get("model")
+		var rarity: Variant = item.get("rarity")
+		var plus: Variant = item.get("plus")
+		if model is String and not model.contains(":") and rarity is String \
+				and rarity in PlayerState.GEAR_RARITIES and (plus is float or plus is int) \
+				and plus >= 0 and plus <= PlayerState.GEAR_PLUS_MAX:
+			equipped[slot] = "%s:%s:%d" % [model, rarity, int(plus)]
+	var look: Variant = value.get("look")
+	return {"look": look if look is String else "default", "equipped": equipped}
 
 
 static func _number(value: Variant) -> int:

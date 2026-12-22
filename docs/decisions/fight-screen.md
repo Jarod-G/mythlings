@@ -1,0 +1,15 @@
+# Fight screen
+
+| Decision | Source |
+| --- | --- |
+| Pause shows while the replay runs; "Quitter" goes where back went (placement, or the Well after a cleared floor). Only the Echo and Titan ask again, saying the attempt stays counted (gains are applied when the fight starts). Restart plays the same log from 0:00 at x1. Music goes on. | #337 |
+| Scenery drawn in code per place (the two regions, Well, Echo tinted by the boss element, Titan; forest otherwise), saturation and brightness capped. | #291 |
+| The scenery is a ground seen at 3/4 from above, no horizon or sky: sand, shallows, flagstones with runes and side mist, light vignette, soft shadow under each unit. It stays still with "reduce motion". | Human, #301 |
+| Each ground has its own props, on the sides and between the grids: ruins, skull and cactus (Dunes); sandbanks, coral and a wreck (Archipelago); well mouth, chains and candles (Well); floating crystals and a runic circle in the element color (Echo); broken pillars, ash cracks and a carved glyph (Titan). | Human, #301 |
+| The clock shows the elapsed fight time. The boss bar shows for the single enemy of the Echo and the Titan; notches and "Phase n / 3" for the Titan only. | #291 |
+| Statuses are 16 px icons (name as tooltip), replacing the status text of #183. | #291 |
+| Effects: a trail on basic attacks and an impact in the attacker's element (the target's own without an attacker), a charge with a darkened ring (one at a time) around an ultimate's caster, whose swell stands for the zoom, a KO burst. At most 24 alive. | #299 |
+| A 3 px, 0.2 s sideways shake of the two grids on a KO or a hit of at least 20 % of the target's max HP. | #299 |
+| Flashes: the whole replay starts at most 3 in any second (changes within 20 ms count as one); beyond that a hit only shakes and attack, ultimate, heal and shield keep their move without brightening. The hit flash peaks at 65 % white. | #299 |
+| "Réduire les animations" also removes the particles, trails and darkening, and every brightening of a unit. | #299 |
+| Monsters are drawn at 2x (bosses 3x) with 8 empty rows of the frame left out above them; the element icon sits on the plate left of the bars (76 px + icon = 92 px) instead of over the sprite; lunge, recoil and heal hop grew with it. | #721 |

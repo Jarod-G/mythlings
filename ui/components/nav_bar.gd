@@ -1,13 +1,14 @@
 class_name NavBar
 extends Control
-## Bottom navigation bar (E7-2, E10-8, E11-9): five square icon buttons, the adventure one (home) raised,
-## the middle, the current one pressed in with its name under it; a red "!" marks something waiting.
+## Bottom navigation bar (E7-2, E10-8, E11-9, UI kit pass): five square icon buttons, the adventure one
+## (home) raised in the middle, each with its name under it, the current one pressed in (amber); a small
+## red dot marks something waiting.
 ## Every tab is always open: locked content says so inside it. Display only.
 
 signal tab_selected(tab: String)
 
-const TABS: Array[String] = ["team", "grimoire", "home", "events", "shop"]
-const ICONS := {"team": "nav_team", "grimoire": "nav_grimoire", "home": "nav_adventure",
+const TABS: Array[String] = ["storyteller", "grimoire", "home", "events", "shop"]
+const ICONS := {"storyteller": "nav_storyteller", "grimoire": "nav_grimoire", "home": "nav_adventure",
 		"events": "nav_events", "shop": "nav_shop"}
 const CENTRE := "home"
 const TAB_SIZE := Vector2(48, 56)
@@ -15,14 +16,15 @@ const CENTRE_SIZE := Vector2(56, 64)
 const CENTRE_ICON_WIDTH := 48
 const SPACING := 2
 const CAPTION_HEIGHT := 16.0
-const BADGE_SIZE := 24.0
+const BADGE_SIZE := 12.0
+const CAPTION_FONT_SIZE := 13
 const NOTICE_SECONDS := 2.5
 
 var _buttons := {}  # tab -> Button
 var _badges := {}  # tab -> Badge
 var _current := ""
 var _row := HBoxContainer.new()
-var _caption := Label.new()
+var _captions := {}  # tab -> Label
 var _notice := PanelContainer.new()
 var _notice_label := Label.new()
 var _notice_timer := Timer.new()
@@ -33,14 +35,12 @@ func _init() -> void:
 	_row.add_theme_constant_override("separation", SPACING)
 	_row.set_anchors_preset(PRESET_FULL_RECT)
 	_row.offset_bottom = -CAPTION_HEIGHT
-	_row.sort_children.connect(_place_caption, CONNECT_DEFERRED)
+	_row.sort_children.connect(_place_captions, CONNECT_DEFERRED)
 	add_child(_row)
 	for tab in TABS:
 		_add_tab(tab)
-	_caption.theme_type_variation = &"SmallLabel"
-	# Full contrast on the background (4.5:1 at least), not the dimmed small text.
-	_caption.add_theme_color_override("font_color", UiPalette.TEXT)
-	add_child(_caption)
+	for tab in TABS:
+		_add_caption(tab)
 	_notice.theme_type_variation = &"Card"
 	_notice.mouse_filter = MOUSE_FILTER_IGNORE
 	_notice.add_child(_notice_label)
@@ -66,9 +66,8 @@ func has_badge(tab: String) -> bool:
 func set_current(tab: String) -> void:
 	_current = tab
 	_press_current()
-	_caption.text = tr("ui.nav.%s" % tab) if _buttons.has(tab) else ""
 	_notice.hide()
-	_place_caption()
+	_place_captions()
 
 
 func get_current() -> String:
@@ -76,7 +75,12 @@ func get_current() -> String:
 
 
 func get_caption() -> String:
-	return _caption.text
+	return _captions[_current].text if _captions.has(_current) else ""
+
+
+## The name shown under `tab`.
+func get_tab_caption(tab: String) -> String:
+	return _captions[tab].text
 
 
 ## A short message above the bar, gone after a moment.
@@ -114,11 +118,13 @@ func _add_tab(tab: String) -> void:
 	_row.add_child(button)
 	_buttons[tab] = button
 	var badge := Badge.new()
-	badge.show_alert()
+	badge.show_dot()
 	badge.hide()
 	badge.set_anchors_preset(PRESET_TOP_RIGHT)
-	badge.offset_left = -BADGE_SIZE
-	badge.offset_top = -4.0
+	badge.offset_left = -BADGE_SIZE - 6.0
+	badge.offset_right = -6.0
+	badge.offset_top = 6.0
+	badge.offset_bottom = 6.0 + BADGE_SIZE
 	button.add_child(badge)
 	_badges[tab] = badge
 
@@ -134,15 +140,27 @@ func _press_current() -> void:
 		_buttons[tab].set_pressed_no_signal(tab == _current)
 
 
-## Centres the name under the current button, kept inside the bar.
-func _place_caption() -> void:
-	if not _buttons.has(_current):
-		return
-	var button: Button = _buttons[_current]
-	_caption.reset_size()
-	var x := button.position.x + (button.size.x - _caption.size.x) / 2.0
-	_caption.position = Vector2(clampf(x, 0.0, maxf(size.x - _caption.size.x, 0.0)),
-			size.y - CAPTION_HEIGHT)
+func _add_caption(tab: String) -> void:
+	var label := Label.new()
+	label.text = tr("ui.nav.%s" % tab)
+	label.theme_type_variation = &"SmallLabel"
+	label.add_theme_font_size_override("font_size", CAPTION_FONT_SIZE)
+	# Full contrast on the background (4.5:1 at least), not the dimmed small text.
+	label.add_theme_color_override("font_color", UiPalette.TEXT)
+	label.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(label)
+	_captions[tab] = label
+
+
+## Centres each name under its button, kept inside the bar.
+func _place_captions() -> void:
+	for tab in TABS:
+		var button: Button = _buttons[tab]
+		var label: Label = _captions[tab]
+		label.reset_size()
+		var x := button.position.x + (button.size.x - label.size.x) / 2.0
+		label.position = Vector2(clampf(x, 0.0, maxf(size.x - label.size.x, 0.0)),
+				size.y - CAPTION_HEIGHT)
 
 
 func _place_notice() -> void:

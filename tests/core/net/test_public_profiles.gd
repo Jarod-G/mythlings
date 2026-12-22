@@ -82,3 +82,24 @@ func test_the_description_holds_the_snapshot_team() -> void:
 	var data := PublicProfiles.describe(state)
 	assert_eq(data["captured"], 1)
 	assert_eq(data["team"], [{"id": "ember_fox", "level": 1, "stars": 0}])
+
+
+func test_the_description_holds_the_look_and_the_worn_gear() -> void:
+	var data := PublicProfiles.describe(PlayerState.new_game(0))
+	assert_eq(data["storyteller"], {"look": "default", "worn": {}})
+	var full := {}
+	for slot: String in PlayerState.GEAR_SLOTS:
+		full[slot] = {"model": "x".repeat(24), "rarity": "legendary", "plus": 10}
+	data["storyteller"] = {"look": "starlit", "worn": full}
+	assert_lt(JSON.stringify(data).to_utf8_buffer().size(), 1024)
+
+
+func test_a_read_storyteller_drops_bad_slots() -> void:
+	var clean := PublicProfiles._clean({"profile": {"storyteller": {"look": 4, "worn": {
+			"hat": {"model": "duelist_hat", "rarity": "epic", "plus": 3.0},
+			"robe": {"model": "a:b", "rarity": "epic", "plus": 0},
+			"cape": {"model": "c", "rarity": "divine", "plus": 0},
+			"boots": {"model": "d", "rarity": "rare", "plus": 11}, "ring": {}}}}})
+	assert_eq(clean["storyteller"], {"look": "default", "equipped": {"hat": "duelist_hat:epic:3",
+			"robe": null, "cape": null, "boots": null, "grimoire": null}})
+	assert_eq(PublicProfiles._clean({"profile": {}})["storyteller"], {})

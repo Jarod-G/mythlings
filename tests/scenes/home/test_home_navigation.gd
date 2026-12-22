@@ -51,7 +51,7 @@ func _back() -> void:
 func test_five_tabs_at_the_bottom_adventure_raised_in_the_middle() -> void:
 	await _open()
 	var nav: NavBar = _main.get_nav_bar()
-	assert_eq(NavBar.TABS, ["team", "grimoire", "home", "events",
+	assert_eq(NavBar.TABS, ["storyteller", "grimoire", "home", "events",
 			"shop"] as Array[String])
 	for tab in NavBar.TABS:
 		assert_not_null(_tab(tab).icon, tab)
@@ -94,21 +94,21 @@ func test_a_long_region_name_is_not_cut_on_play() -> void:
 	var home: HomeScreen = _main.get_home()
 	home.show_next_level("granite_forges", 3, 6, 60)
 	assert_eq(home.get_play_button().text, "Jouer
-Niv. 3 · Forges")
+Niv. 3 · Forges · 6/60 étoiles")
 	home.show_next_level("amber_dunes", 1, 0, 60)
 	assert_eq(home.get_play_button().text, "Jouer
-Niv. 1 · Dunes d'Ambre")
+Niv. 1 · Dunes · 0/60 étoiles")
 
 
 func test_play_names_the_next_level_and_shows_it_on_the_map() -> void:
 	await _open(1, 0, ["ember_fox"])
 	var home: HomeScreen = _main.get_home()
-	assert_eq(home.get_play_button().text, "Jouer\nNiv. 1 · Dunes d'Ambre")
-	assert_eq(home.get_stars_text(), "Étoiles : 0 / 60")
+	assert_eq(home.get_play_button().text, "Jouer\nNiv. 1 · Dunes · 0/60 étoiles")
+	assert_eq(home.get_stars_text(), "0/60 étoiles")
 	_main.player.record_level_stars("dunes_01", 2, NOW)
 	_main.show_home()
 	assert_string_contains(home.get_play_button().text, "Niv. 2 ·")
-	assert_eq(home.get_stars_text(), "Étoiles : 2 / 60")
+	assert_eq(home.get_stars_text(), "2/60 étoiles")
 	home.get_play_button().pressed.emit()
 	assert_true(_main.get_campaign().visible)
 	var map: CampaignScreen = _main.get_campaign()
@@ -208,7 +208,7 @@ func test_a_new_monster_is_marked_until_its_sheet_is_opened() -> void:
 
 func test_tabs_switch_screens_and_back_returns_home() -> void:
 	await _open()
-	for tab in ["team", "grimoire"]:
+	for tab in ["storyteller", "grimoire"]:
 		_tab(tab).pressed.emit()
 		assert_false(_main.is_home_shown(), tab)
 		assert_eq(_main.get_nav_bar().get_current(), tab)
@@ -281,9 +281,11 @@ func test_settings_sit_on_the_right_edge_apart_from_quests() -> void:
 	assert_gt(settings.position.x, middle)
 	assert_lt(quests.end.x, middle)
 	var profile := home.get_profile_button().get_global_rect()
-	assert_almost_eq(profile.position.y, quests.position.y, 0.1)
-	assert_almost_eq(profile.position.x, settings.position.x, 0.1)
-	assert_gt(settings.position.y, profile.end.y, "the profile above the settings")
+	var letter := home.get_letter_button().get_global_rect()
+	assert_almost_eq(letter.position.y, quests.position.y, 0.1)
+	assert_almost_eq(letter.position.x, settings.position.x, 0.1)
+	assert_gt(settings.position.y, letter.end.y, "the news above the settings")
+	assert_lt(profile.end.y, quests.position.y, "the profile is the avatar of the top bar")
 
 
 ## E11-6: a tap on a pill tells what the currency is for and opens where it is earned (#579: no "+").

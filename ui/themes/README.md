@@ -51,8 +51,9 @@ Body text. It covers French (accents, `œ`, `« »`). It has no pixel grid that 
 imported with gray antialiasing and light hinting (no subpixel positioning): strokes stay even at every size and
 screen scale.
 
-[Alagard](https://www.dafont.com/alagard.font) by Hewett Tsoi (free with credit), `assets/fonts/Alagard.ttf`:
-titles, crisp at multiples of 16 px. It has no accents; Pixelify Sans is its fallback.
+[Alagard](https://www.dafont.com/alagard.font) by Hewett Tsoi (CC-BY 3.0), `assets/fonts/AlagardFR.ttf`
+(French glyphs added):
+titles, crisp at multiples of 16 px. Nunito is its fallback.
 
 | Size | Use | Theme type |
 | --- | --- | --- |

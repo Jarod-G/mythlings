@@ -48,3 +48,37 @@ func test_an_error_says_so_and_my_row_offers_editing() -> void:
 	popup.get_edit_button().pressed.emit()
 	assert_signal_emitted(popup, "edit_requested")
 	assert_false(popup.visible)
+
+
+func _wearing(rarity: String, slots: Array) -> Dictionary:
+	var models := {"hat": "duelist_hat", "robe": "healer_robe"}
+	var gear := StorytellerGear.load_from(DataLoader.new())
+	for model in gear.models():
+		models[gear.slot_of(model)] = model
+	var equipped := {}
+	for slot: String in slots:
+		equipped[slot] = "%s:%s:2" % [models[slot], rarity]
+	var profile := _profile()
+	profile["storyteller"] = {"look": "default", "equipped": equipped}
+	return profile
+
+
+func test_full_gear_has_an_aura_and_a_tap_lists_it() -> void:
+	var popup := _popup()
+	popup.show_profile(_wearing("epic", PlayerState.GEAR_SLOTS))
+	assert_true(popup.is_storyteller_shown())
+	assert_eq(popup.get_islet().get_aura_rarity(), "epic")
+	assert_eq(popup.get_gear_lines().size(), 5)
+	assert_string_contains(popup.get_gear_lines()[0], "+2")
+	popup.get_stage_button().pressed.emit()
+	assert_false(popup.get_islet().visible)
+
+
+func test_partial_gear_has_no_aura_and_no_key_shows_nothing() -> void:
+	var popup := _popup()
+	popup.show_profile(_wearing("epic", ["hat"]))
+	assert_eq(popup.get_islet().get_aura_rarity(), "")
+	assert_eq(popup.get_gear_lines().size(), 1)
+	popup.show_profile(_profile())
+	assert_false(popup.is_storyteller_shown())
+	assert_eq(popup.get_gear_lines().size(), 0)

@@ -63,6 +63,17 @@ func forge_cost(level: int) -> Dictionary:
 	return _costs(_forge.get(level, {}), ["gold", "cloth"])
 
 
+## The forge levels giving a bonus on top, in order.
+func milestone_levels() -> Array:
+	return _forge.keys().filter(
+			func(level: int) -> bool: return _forge[level]["milestone_bonus"] > 0.0)
+
+
+## {cloth, mist_thread, look} of the first craft or fusion of an item of `rarity`.
+func collection_reward(rarity: String) -> Dictionary:
+	return _costs(_collection.get(rarity, {}), ["cloth", "mist_thread", "look"])
+
+
 ## {gold, cloth, mist_thread} a recycled item gives: its materials, and its forge gold back.
 func recycle_value(rarity: String, plus: int) -> Dictionary:
 	var value := _costs(_recycle.get(rarity, {}), ["cloth", "mist_thread"])
@@ -215,6 +226,37 @@ func bonus(equipped: Dictionary) -> Dictionary:
 	if main.is_empty():
 		return {}
 	return {"main": main, "unique": unique, "milestones": milestones}
+
+
+## The rarity of the aura around the Storyteller: the lowest rarity of the five worn items, "" when
+## a slot is empty or that lowest is Common. Cosmetic only (E16 polish).
+func aura_rarity(equipped: Dictionary) -> String:
+	var lowest := -1
+	for slot: String in PlayerState.GEAR_SLOTS:
+		if equipped.get(slot) == null:
+			return ""
+		var parts: PackedStringArray = str(equipped[slot]).split(":")
+		var rank := PlayerState.GEAR_RARITIES.find(parts[1]) if parts.size() == 3 else -1
+		if rank < 0:
+			return ""
+		lowest = rank if lowest < 0 else mini(lowest, rank)
+	return "" if lowest <= 0 else PlayerState.GEAR_RARITIES[lowest]
+
+
+## {stat: value} of the item `key` worn alone: shares in per mille, flat effects in points.
+func item_stats(key: String) -> Dictionary:
+	var parts := key.split(":")
+	if parts.size() != 3 or not _models.has(parts[0]):
+		return {}
+	return item_stats_of(bonus({slot_of(parts[0]): key}))
+
+
+## {stat: value} of a C1 v6 bonus.
+func item_stats_of(of: Dictionary) -> Dictionary:
+	var stats: Dictionary = of.get("main", {}).duplicate()
+	for entry: Dictionary in of.get("unique", []):
+		stats[entry["effect"]] = stats.get(entry["effect"], 0) + entry["value"]
+	return stats
 
 
 ## What `action` ({action, model, rarity, plus, slot}) would change, tried on a copy of `state`:

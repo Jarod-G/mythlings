@@ -27,6 +27,7 @@ func before_each() -> void:
 	frame.add_child(_main)
 	_main.get_nav_bar().get_tab_button("grimoire").pressed.emit()
 	_grimoire = _main.get_grimoire()
+	_grimoire.filter_by("", GrimoireScreen.TAB_ALL)
 	await wait_process_frames(3)
 
 
@@ -46,7 +47,10 @@ func test_the_tab_shows_every_monster() -> void:
 	assert_eq(_grimoire.get_cell_ids().size(), catalog.ids().size())
 	for id in catalog.ids():
 		assert_not_null(_grimoire.get_cell(id), id)
-	assert_eq(_grimoire.get_count_text(), "1 / %d capturés" % catalog.ids().size())
+	assert_eq(_grimoire.get_count_text(), "2 / %d" % catalog.ids().size())
+	assert_eq(_grimoire.get_tab_chips().get_chip(GrimoireScreen.TAB_OWNED).text, "Capturés · 1")
+	assert_eq(_grimoire.get_tab_chips().get_chip(GrimoireScreen.TAB_ALL).text,
+			"Tous · %d" % catalog.ids().size())
 
 
 func test_only_monsters_not_owned_are_silhouettes() -> void:
@@ -126,14 +130,21 @@ func test_a_monster_never_met_has_no_name() -> void:
 	assert_eq(_grimoire.get_cell("tide_sprite").get_meta(&"label").text, "Ondine des Marées")
 
 
-func test_filters_by_element_and_state() -> void:
-	_grimoire.filter_by("flame", "")
+func test_it_opens_on_the_captured_monsters() -> void:
+	_grimoire.get_tab_chips().get_chip(GrimoireScreen.TAB_OWNED).pressed.emit()
+	assert_eq(_grimoire.get_shown_ids(), ["ember_fox"])
+	assert_false(_grimoire.get_regions_button().visible)
+	_grimoire.get_tab_chips().get_chip(GrimoireScreen.TAB_ALL).pressed.emit()
+	assert_gt(_grimoire.get_shown_ids().size(), 1)
+	assert_true(_grimoire.get_regions_button().visible)
+
+
+func test_filters_by_element_and_tab() -> void:
+	_grimoire.filter_by("flame", GrimoireScreen.TAB_ALL)
 	var catalog := MonsterCatalog.load_from(DataLoader.new())
 	for id: String in _grimoire.get_shown_ids():
 		assert_eq(catalog.get_def(id).element, "flame", id)
-	_grimoire.filter_by("", Grimoire.SEEN)
-	assert_eq(_grimoire.get_shown_ids(), ["tide_sprite"])
-	_grimoire.filter_by("flame", Grimoire.OWNED)
+	_grimoire.filter_by("flame", GrimoireScreen.TAB_OWNED)
 	assert_eq(_grimoire.get_shown_ids(), ["ember_fox"])
 	assert_string_contains(_grimoire.get_regions_text(), "Archipel Profond 0 %")
 
@@ -142,7 +153,7 @@ func test_filters_by_element_and_state() -> void:
 func test_filters_with_no_match_show_the_empty_state() -> void:
 	var empty := _grimoire.get_empty_state()
 	assert_false(empty.visible)
-	_grimoire.filter_by("flame", Grimoire.SEEN)
+	_grimoire.filter_by("rock", GrimoireScreen.TAB_OWNED)
 	assert_eq(_grimoire.get_shown_ids(), [])
 	assert_true(empty.is_visible_in_tree())
 	empty.get_button().pressed.emit()
@@ -184,7 +195,7 @@ func test_back_closes_the_sheet_then_returns_home() -> void:
 
 
 func test_it_leaves_with_the_tab() -> void:
-	_main.get_nav_bar().get_tab_button("team").pressed.emit()
+	_main.show_tab("storyteller")
 	assert_false(_grimoire.visible)
 
 
@@ -284,3 +295,50 @@ func test_a_monster_never_met_stays_neutral() -> void:
 	assert_eq(_grimoire.get_cell_style(unknown), "")
 	var sheet := await _open(unknown)
 	assert_eq(sheet.get_backdrop_style(), "")
+
+
+func test_the_tabs_are_on_screen() -> void:
+	var chip := _grimoire.get_tab_chips().get_chip(GrimoireScreen.TAB_OWNED)
+	assert_true(chip.is_visible_in_tree())
+	assert_true(Rect2(0, 0, 360, 640).encloses(chip.get_global_rect()))
+
+
+## #702: three bigger cards a row, filters as icons, a sort button.
+func test_the_sort_button_reorders_the_grid() -> void:
+	var button := _grimoire.get_sort_button()
+	assert_eq(button.text, "Tri : Rareté")
+	assert_gte(button.size.y, 44.0)
+	var catalog := MonsterCatalog.load_from(DataLoader.new())
+	assert_eq(_grimoire.get_cell_ids().slice(0, 2), ["tide_sprite", "ember_fox"], "met first, rarest first")
+	button.pressed.emit()
+	assert_eq(button.text, "Tri : Niveau")
+	assert_eq(_grimoire.get_cell_ids()[0], "ember_fox")
+	button.pressed.emit()
+	assert_eq(button.text, "Tri : Nom")
+	var names := _grimoire.get_shown_ids().filter(func(id: String) -> bool:
+		return Grimoire.status(_main.player, id) != Grimoire.UNKNOWN).map(
+			func(id: String) -> String: return tr("monster.%s.name" % id))
+	assert_eq(names, ["Ondine des Marées", "Renard de Braise"])
+	var flame := _grimoire.get_element_chips().get_chip("flame")
+	assert_eq(flame.text, "")
+	assert_not_null(flame.icon)
+	assert_gte(flame.size.y, 44.0)
+
+
+## #702 review: everything on screen without scrolling sideways, cards early, name before level.
+func test_tabs_and_filters_show_whole_and_the_cards_start_high() -> void:
+	var area := Rect2(0, 0, 360, 640)
+	for chips: FilterChips in [_grimoire.get_tab_chips(), _grimoire.get_element_chips()]:
+		for id: String in chips.get_ids():
+			var rect := chips.get_chip(id).get_global_rect()
+			assert_true(area.encloses(rect), id)
+			assert_gte(rect.size.y, 44.0, id)
+	var tabs := _grimoire.get_tab_chips()
+	assert_almost_eq(tabs.get_chip(GrimoireScreen.TAB_OWNED).size.x,
+			tabs.get_chip(GrimoireScreen.TAB_ALL).size.x, 2.0, "equal halves")
+	assert_lte(_grimoire.get_cell(_grimoire.get_cell_ids()[0]).get_global_rect().position.y, 285.0)
+	var cell := _grimoire.get_cell("ember_fox") as MonsterCard
+	var name_label: Label = cell.get_meta(&"label")
+	var level := cell.find_children("*", "Label", true, false).filter(
+			func(label: Label) -> bool: return label.text.begins_with("Niv"))[0] as Label
+	assert_lt(name_label.get_global_rect().position.y, level.get_global_rect().position.y)

@@ -1,14 +1,16 @@
 class_name HomeScreen
 extends Control
-## Home (E7-2, E10-3): the idle battle of the team and the chest of the AFK gains (E10-13), under a
-## top bar (name, Storyteller Rank and XP, currencies, a tap defines each), side menus of round
-## buttons (daily quests on the left, settings on the right) and the big "Play" button naming the next
-## campaign level. The modes are in the
-## navigation bar. Display only: what is unlocked comes from the core's `UnlockRules`.
+## Home (E7-2, E10-3, layout #699): the idle battle of the team, under a top bar (avatar that opens
+## the profile, name, Storyteller Rank and XP, currencies, a tap defines each), "Quêtes", "Livre" and
+## "Équipe" on the left, "Nouveautés" and "Réglages" on the right, and at the bottom the AFK chest
+## (E10-13) beside the big "Jouer" button naming the next campaign level and the stars of its region.
+## The modes are in the navigation bar. Display only: what is unlocked comes from `UnlockRules`.
 
 signal play_requested
 ## The player tapped the open daily quests button.
 signal quests_requested
+## "Équipe": the main team, edited in the placement screen (E16-11).
+signal team_requested
 ## The player asked for the Storyteller's Book.
 signal book_requested
 ## The Book opened on one chapter.
@@ -38,12 +40,13 @@ const EARN_PLACES := {"gold": "campaign", "scales": "quests", "mist_shards": "ev
 const BAND_COLOR := Color(0, 0, 0, 0.45)
 const TOP_BAND := 112.0
 const BOTTOM_BAND := 104.0
-const ROUND_SIZE := Vector2(56, 56)
-## Width of a side menu entry: a round button over its name.
-const MENU_WIDTH := 72.0
+const ROUND_SIZE := Vector2(52, 52)
+## The text buttons on the left.
+const MENU_BUTTON := Vector2(112, 48)
 const MENU_MARGIN := 8.0
 const NOTICE_SECONDS := 2.5
-const CHEST_RECT := Rect2(-72, -88, 64, 72)  # from the bottom right corner
+const CHEST_RECT := Rect2(8, -100, 64, 72)  # from the bottom left corner
+const PLAY_HEIGHT := 72.0
 
 @onready var _play_button: Button = %PlayButton
 @onready var _settings_button: Button = %SettingsButton
@@ -55,20 +58,21 @@ var _rank := Label.new()
 var _xp := ProgressBar.new()
 var _chips := {}  # currency -> CurrencyChip
 var _quests_button := Button.new()
+var _team_button := Button.new()
 var _letter_button := Button.new()
 var _letter_badge := Badge.new()
 var _quests_badge := Badge.new()
-var _quests_name := Label.new()
 var _quests_status := ""
 var _notice := PanelContainer.new()
 var _notice_label := Label.new()
 var _notice_timer := Timer.new()
-var _stars := Label.new()
+var _stars := ""
 var _quests_locked := true
 var _rules: UnlockRules
 var _profile_button := Button.new()
 var _name_tap := Button.new()
 var _motion_toggle := CheckButton.new()
+var _veille_toggle := CheckButton.new()
 var _skip_tutorial := Button.new()
 var _display_box := VBoxContainer.new()
 var _speed_row := FightSpeedRow.new()
@@ -81,6 +85,7 @@ var _news_button := Button.new()
 var _prologue_button := Button.new()
 var _book_button := Button.new()
 var _backdrop := HomeBackdrop.new()
+var _petting := HomePetting.new(_backdrop)
 var _chest := AfkChest.new()
 var _season := ""
 var _winter: WinterDecor  # null outside Christmas
@@ -116,7 +121,7 @@ func show_progress(rank: int, chapters_done: int) -> void:
 	_quests_button.tooltip_text = _quests_status
 	_quests_button.icon = UiIcons.texture("lock" if _quests_locked else "mode_quests", 24)
 	# A locked entry shows how far the player is, a tap tells the whole condition.
-	_quests_name.text = "%d/%d" % [rank, _rules.required_rank("quests")] if _quests_locked \
+	_quests_button.text = "%d/%d" % [rank, _rules.required_rank("quests")] if _quests_locked \
 			else tr("ui.home.quests")
 	_notice.hide()
 	if _quests_locked:
@@ -144,24 +149,29 @@ func show_storyteller(rank: int, xp: int, xp_next: int, balances: Dictionary) ->
 ## The level "Play" leads to, and the stars won in its region.
 func show_next_level(region: String, number: int, stars: int, max_stars: int) -> void:
 	_backdrop.set_place(region)
+	_stars = tr("ui.home.stars_short") % [stars, max_stars]
 	_play_button.text = "%s\n%s" % [tr("ui.home.play"),
 			_next_level_line(region, number)]
-	_stars.text = tr("ui.home.stars") % [stars, max_stars]
 
 
-## "Niv. n · region", with the short region name when the full one would be cut.
+## "Niv. n · region · stars", with the short region name when the full one would be cut.
 func _next_level_line(region: String, number: int) -> String:
-	var line := tr("ui.home.next_level") % [number, tr("region.%s.name" % region)]
+	var line := "%s · %s" % [tr("ui.home.next_level") % [number, tr("region.%s.name" % region)],
+			_stars]
 	var box := _play_button.get_theme_stylebox(&"normal")
 	var room := _play_button.size.x - box.get_margin(SIDE_LEFT) - box.get_margin(SIDE_RIGHT)
 	var width := _play_button.get_theme_font(&"font").get_string_size(line,
 			HORIZONTAL_ALIGNMENT_LEFT, -1, _play_button.get_theme_font_size(&"font_size")).x
-	return line if width <= room else tr("ui.home.next_level") % [number,
-			tr("region.%s.short" % region)]
+	return line if width <= room else "%s · %s" % [
+			tr("ui.home.next_level") % [number, tr("region.%s.short" % region)], _stars]
 
 
-## A "!" on the quests button: a quest is waiting to be claimed.
-func set_quests_alert(shown: bool) -> void:
+## A badge on the quests button: quests are waiting to be claimed, `count` of them ("!" when 0).
+func set_quests_alert(shown: bool, count := 0) -> void:
+	if count > 0:
+		_quests_badge.show_count(count)
+	else:
+		_quests_badge.show_alert()
 	_quests_badge.visible = shown and not _quests_locked
 
 
@@ -178,6 +188,10 @@ func get_letter_button() -> Button:
 	return _letter_button
 
 
+func get_team_button() -> Button:
+	return _team_button
+
+
 func get_quests_button() -> Button:
 	return _quests_button
 
@@ -191,7 +205,7 @@ func get_quests_status() -> String:
 
 
 func get_quests_name_text() -> String:
-	return _quests_name.text
+	return _quests_button.text
 
 
 ## The message shown beside the left side menu, "" when none is.
@@ -212,7 +226,7 @@ func get_chip(currency: String) -> CurrencyChip:
 
 
 func get_stars_text() -> String:
-	return _stars.text
+	return _stars
 
 
 func get_name_text() -> String:
@@ -224,6 +238,11 @@ func show_team(monster_ids: PackedStringArray) -> void:
 	_backdrop.set_team(monster_ids)
 	if _winter:
 		_winter.dress(_backdrop)
+
+
+## The gear and look of the Storyteller behind the team.
+func show_conteur(equipped: Dictionary, look: String) -> void:
+	_backdrop.get_conteur().dress(equipped, look)
 
 
 ## The theme of the running season ("" for none, `Season.active`).
@@ -250,6 +269,10 @@ func show_afk(gains: Dictionary) -> void:
 	_chest.show_gains(gains)
 
 
+func get_petting() -> HomePetting:
+	return _petting
+
+
 func get_backdrop() -> HomeBackdrop:
 	return _backdrop
 
@@ -265,6 +288,10 @@ func show_player_name(pseudo: String) -> void:
 
 func show_avatar(index: int) -> void:
 	Avatars.show_on(_profile_button, index)
+
+
+func get_veille_toggle() -> CheckButton:
+	return _veille_toggle
 
 
 func get_motion_toggle() -> CheckButton:
@@ -326,7 +353,7 @@ func get_close_button() -> Button:
 	return _close_button
 
 
-## Name and rank on a line, the XP bar, then the currency chips.
+## The avatar, then name and rank over the XP bar; the currency chips below.
 func _build_top_bar() -> void:
 	var box := VBoxContainer.new()
 	box.set_anchors_preset(PRESET_TOP_WIDE)
@@ -336,8 +363,23 @@ func _build_top_bar() -> void:
 	box.add_theme_constant_override("separation", 4)
 	box.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(box)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 8)
+	box.add_child(head)
+	_profile_button.theme_type_variation = &"RoundButton"
+	_profile_button.custom_minimum_size = Vector2(MIN_TOUCH, MIN_TOUCH)
+	_profile_button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_profile_button.expand_icon = true
+	_profile_button.tooltip_text = tr("ui.profile.title")
+	_profile_button.pressed.connect(func() -> void: profile_requested.emit())
+	head.add_child(_profile_button)
+	var who := VBoxContainer.new()
+	who.size_flags_horizontal = SIZE_EXPAND_FILL
+	who.alignment = BoxContainer.ALIGNMENT_CENTER
+	who.mouse_filter = MOUSE_FILTER_IGNORE
+	head.add_child(who)
 	var line := HBoxContainer.new()
-	box.add_child(line)
+	who.add_child(line)
 	_name.text = tr("speaker.storyteller.name")
 	_name.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
 	_name.theme_type_variation = &"SectionLabel"
@@ -362,12 +404,13 @@ func _build_top_bar() -> void:
 	_xp.show_percentage = false
 	_xp.custom_minimum_size = Vector2(0, 8)
 	_xp.theme_type_variation = &"EnergyBar"
-	box.add_child(_xp)
+	who.add_child(_xp)
 	var chips := HBoxContainer.new()
 	chips.add_theme_constant_override("separation", 8)
 	box.add_child(chips)
 	for currency in CURRENCIES:
 		var chip := CurrencyChip.new()
+		chip.set_named(true)
 		chip.custom_minimum_size = Vector2(0, 48)
 		chip.size_flags_horizontal = SIZE_EXPAND_FILL
 		chips.add_child(chip)
@@ -387,44 +430,28 @@ func _build_top_bar() -> void:
 		chip.set_meta(&"info", info)
 
 
-## Round buttons stacked under the top bar, quests on the left edge and settings on the right one,
-## and the stars of the region over
-## "Play".
+## Under the top bar: text buttons on the left (quests, book, team), two small icon buttons on the
+## right (letter, settings).
 func _build_menu() -> void:
 	var menu := _side_menu(false)
 	var right_menu := _side_menu(true)
-	_settings_button.get_parent().remove_child(_settings_button)
-	_settings_button.text = ""
-	_settings_button.tooltip_text = tr("ui.home.settings")
-	_settings_button.icon = UiIcons.texture("menu_settings", 24)
-	_menu_entry(menu, _quests_button, _quests_name)
+	_text_entry(menu, _quests_button, "", "")
+	_text_entry(menu, _book_button, tr("ui.home.book"), "menu_help")
 	_book_button.tooltip_text = tr("ui.book.title")
-	_book_button.icon = UiIcons.texture("nav_grimoire", 24)
 	_book_button.pressed.connect(func() -> void: book_requested.emit())
-	var book_name := Label.new()
-	book_name.text = tr("ui.home.book")
-	_menu_entry(menu, _book_button, book_name)
-	_profile_button.tooltip_text = tr("ui.profile.title")
-	_profile_button.pressed.connect(func() -> void: profile_requested.emit())
-	var profile_name := Label.new()
-	profile_name.text = tr("ui.profile.title")
-	_menu_entry(right_menu, _profile_button, profile_name)
+	_text_entry(menu, _team_button, tr("ui.home.team"), "nav_team")
+	_team_button.pressed.connect(func() -> void: team_requested.emit())
 	show_avatar(0)
-	_letter_button.tooltip_text = tr("ui.home.letter")
-	_letter_button.icon = UiIcons.texture("menu_letter", 24)
+	_icon_entry(right_menu, _letter_button, "ui.home.letter", "menu_letter")
 	_letter_button.pressed.connect(func() -> void: letter_requested.emit())
-	var letter_name := Label.new()
-	letter_name.text = tr("ui.home.letter")
-	_menu_entry(right_menu, _letter_button, letter_name)
-	_letter_badge.show_alert()
+	_letter_badge.show_dot()
 	_letter_badge.hide()
 	_letter_badge.set_anchors_preset(PRESET_TOP_RIGHT)
-	_letter_badge.offset_left = -20.0
-	_letter_badge.offset_top = -4.0
+	_letter_badge.offset_left = -12.0
 	_letter_button.add_child(_letter_badge)
-	var settings_name := Label.new()
-	settings_name.text = tr("ui.home.settings")
-	_menu_entry(right_menu, _settings_button, settings_name)
+	_settings_button.get_parent().remove_child(_settings_button)
+	_settings_button.text = ""
+	_icon_entry(right_menu, _settings_button, "ui.home.settings", "menu_settings")
 	_settings_button.owner = self
 	_settings_button.unique_name_in_owner = true
 	_quests_badge.show_alert()
@@ -442,41 +469,38 @@ func _build_menu() -> void:
 	_notice_timer.wait_time = NOTICE_SECONDS
 	_notice_timer.timeout.connect(_notice.hide)
 	add_child(_notice_timer)
-	_stars.theme_type_variation = &"SmallLabel"
-	_stars.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_stars.set_anchors_preset(PRESET_BOTTOM_WIDE)
-	_stars.offset_top = -BOTTOM_BAND
-	_stars.offset_bottom = -BOTTOM_BAND + 18.0
-	add_child(_stars)
 
 
-## An empty column of round buttons under the top bar, on one edge of the screen.
+## An empty column of buttons under the top bar, on one edge of the screen.
 func _side_menu(right: bool) -> VBoxContainer:
 	var menu := VBoxContainer.new()
 	menu.set_anchors_preset(PRESET_TOP_RIGHT if right else PRESET_TOP_LEFT)
-	menu.offset_left = -MENU_WIDTH - MENU_MARGIN if right else MENU_MARGIN
-	menu.offset_right = menu.offset_left + MENU_WIDTH
-	menu.offset_top = TOP_BAND + 16.0
+	var width := ROUND_SIZE.x if right else MENU_BUTTON.x
+	menu.offset_left = -width - MENU_MARGIN if right else MENU_MARGIN
+	menu.offset_right = menu.offset_left + width
+	menu.offset_top = TOP_BAND + 6.0
 	menu.add_theme_constant_override("separation", 8)
 	menu.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(menu)
 	return menu
 
 
-func _menu_entry(menu: VBoxContainer, button: Button, caption: Label) -> void:
-	var entry := VBoxContainer.new()
-	entry.custom_minimum_size.x = MENU_WIDTH
-	entry.add_theme_constant_override("separation", 0)
-	entry.mouse_filter = MOUSE_FILTER_IGNORE
-	menu.add_child(entry)
+func _text_entry(menu: VBoxContainer, button: Button, text: String, icon: String) -> void:
+	button.text = text
+	button.custom_minimum_size = MENU_BUTTON
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	if icon != "":
+		button.icon = UiIcons.texture(icon, 24)
+	menu.add_child(button)
+
+
+func _icon_entry(menu: VBoxContainer, button: Button, name_key: String, icon: String) -> void:
 	button.theme_type_variation = &"RoundButton"
 	button.custom_minimum_size = ROUND_SIZE
-	button.size_flags_horizontal = SIZE_SHRINK_CENTER
 	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	entry.add_child(button)
-	caption.theme_type_variation = &"SmallLabel"
-	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	entry.add_child(caption)
+	button.icon = UiIcons.texture(icon, 24)
+	button.tooltip_text = tr(name_key)
+	menu.add_child(button)
 
 
 ## A locked entry tells its condition beside it; an open one asks for its screen.
@@ -496,6 +520,8 @@ func _build_scene() -> void:
 	_backdrop.set_anchors_preset(PRESET_FULL_RECT)
 	add_child(_backdrop)
 	move_child(_backdrop, 0)
+	add_child(_petting)
+	move_child(_petting, 1)
 	for top: bool in [true, false]:
 		var band := ColorRect.new()
 		band.color = BAND_COLOR
@@ -507,7 +533,7 @@ func _build_scene() -> void:
 			band.offset_top = -BOTTOM_BAND
 		add_child(band)
 		move_child(band, 1)
-	_chest.set_anchors_preset(PRESET_BOTTOM_RIGHT)
+	_chest.set_anchors_preset(PRESET_BOTTOM_LEFT)
 	_chest.offset_left = CHEST_RECT.position.x
 	_chest.offset_top = CHEST_RECT.position.y
 	_chest.offset_right = CHEST_RECT.end.x
@@ -516,6 +542,18 @@ func _build_scene() -> void:
 	add_child(_chest)
 	move_child(_chest, %Settings.get_index())
 	_backdrop.coin_landed.connect(_chest.bounce)
+	var chest_name := Label.new()
+	chest_name.text = tr("ui.home.chest")
+	chest_name.theme_type_variation = &"SmallLabel"
+	chest_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	chest_name.mouse_filter = MOUSE_FILTER_IGNORE
+	chest_name.set_anchors_preset(PRESET_BOTTOM_LEFT)
+	chest_name.offset_left = CHEST_RECT.position.x
+	chest_name.offset_right = CHEST_RECT.end.x
+	chest_name.offset_top = CHEST_RECT.end.y
+	chest_name.offset_bottom = CHEST_RECT.end.y + 20.0
+	add_child(chest_name)
+	move_child(chest_name, %Settings.get_index())
 	# The coins aim at where the chest really is, from the first layout on.
 	_chest.item_rect_changed.connect(_aim_coins)
 	_aim_coins.call_deferred()
@@ -537,6 +575,12 @@ func _build_motion_toggle() -> void:
 		if _winter:
 			_winter.set_still(on))
 	_display_box.add_child(_motion_toggle)
+	_veille_toggle.text = tr("ui.settings.veille")
+	_veille_toggle.custom_minimum_size = Vector2(0, 48)
+	_veille_toggle.button_pressed = VeilleScreen.is_automatic()
+	AudioToggles.neutral(_veille_toggle)
+	_veille_toggle.toggled.connect(VeilleScreen.set_automatic)
+	_display_box.add_child(_veille_toggle)
 	_display_box.add_child(_speed_row)
 	_skip_tutorial.text = tr("ui.settings.skip_tutorial")
 	_skip_tutorial.custom_minimum_size = Vector2(0, 48)
@@ -600,12 +644,23 @@ func _build_settings() -> void:
 	_account_box.add_child(_credits_button)
 	_version.theme_type_variation = &"SmallLabel"
 	_version.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_version.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.add_child(_version)
 
 
-## The version and build day at the bottom of the settings ("" for an unknown day).
-func set_build_info(version: String, date: String) -> void:
-	_version.text = tr("ui.settings.version") % [version, date] if date != "" 			else tr("ui.settings.version_only") % version
+## The version, build number and day at the bottom of the settings, from `build_info.json`; a build
+## without one never looks for updates and says so. "" for an unknown day.
+func set_build_info(build: Dictionary, date: String) -> void:
+	var parts := PackedStringArray()
+	if build.is_empty():
+		parts.append(tr("ui.settings.version_local"))
+	else:
+		parts.append(tr("ui.settings.version") % [build.get("version", ""), build.get("code", 0)])
+	if date != "":
+		parts.append(date)
+	if build.is_empty():
+		parts.append(tr("ui.settings.no_update"))
+	_version.text = " · ".join(parts)
 
 
 func get_version_text() -> String:
