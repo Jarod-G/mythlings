@@ -259,6 +259,7 @@ notes.defeat_tips,"Défaite · comparez votre puissance et suivez jusqu'à trois
 notes.events_tabs,"Événements · trois onglets, Jour, Semaine et Mois, avec une carte par événement."
 notes.gear_showcase,"La Collection de l'Atelier devient une vitrine : ce que vous avez trouvé, les récompenses et les silhouettes qui manquent."
 notes.quest_chest,Quêtes du jour · récupérez les cinq quêtes pour ouvrir un coffre bonus.
+notes.race_scene,"La Grande Course se court de nuit sur sa piste, devant la foule : les dépassements tiennent en haleine jusqu’à l’arrivée."
 notes.rare_hunt,"Chasse chromatique · chaque semaine, un monstre montre ses couleurs rares bien plus souvent. Voir Événements."
 notes.region_chests,"Chaque région a trois coffres à étoiles, ouverts à 20, 40 et 60 étoiles."
 notes.region_grounds,"Combats · chaque région a maintenant son propre terrain illustré."
@@ -1245,6 +1246,7 @@ ui.race.chances,1er : %s %% · 2e : %s %% · 3e : %s %%
 ui.race.first,1er
 ui.race.lost,La mise est perdue.
 ui.race.nth,%de
+ui.race.place,Votre place : %s
 ui.race.result,Arrivée : %s
 ui.race.runner,%s · Vitesse %d · changer
 ui.race.skip,Passer

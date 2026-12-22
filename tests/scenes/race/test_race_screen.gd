@@ -96,3 +96,36 @@ func test_the_whole_screen_fits_above_the_navigation_bar() -> void:
 	_screen.size = Vector2(360, 554)
 	await wait_process_frames(2)
 	assert_lte(_screen.get_launch_button().get_global_rect().end.y - _screen.global_position.y, 554.0)
+
+
+## #731: overtakes on the way, the winnings only at the arrival, and a replay is the same.
+func test_the_runners_overtake_and_replay_the_same() -> void:
+	var track := _screen.get_track()
+	_screen.get_bet_slider().value = 100
+	_screen.launch()
+	if not track.is_running():
+		pass_test("reduced motion")
+		return
+	assert_string_contains(_screen.get_place_text(), "Votre place : ")
+	track.advance(RaceTrack.FIRST_SECONDS / 2.0)
+	var halfway := range(6).map(func(lane: int) -> float: return track.progress_of(lane))
+	track.start()
+	track.advance(RaceTrack.FIRST_SECONDS / 2.0)
+	assert_eq(range(6).map(func(lane: int) -> float: return track.progress_of(lane)), halfway)
+	assert_false("Arrivée" in _screen.get_place_text())
+	_screen.get_skip_button().pressed.emit()
+	assert_string_contains(_screen.get_place_text(), "Arrivée")
+
+
+## The winner holds back: it does not lead halfway by much, whatever the seed.
+func test_the_winner_is_not_ahead_of_everyone_halfway() -> void:
+	var track := _screen.get_track()
+	for race_seed in 20:
+		var runners := []
+		for rank in range(1, 7):
+			runners.append({"monster_id": "ember_fox", "element": "flame", "score": 1,
+					"rank": rank, "mine": rank == 1})
+		track.set_runners(runners, race_seed)
+		track.start()
+		track.advance(RaceTrack.FIRST_SECONDS / 2.0)
+		assert_gt(track.current_place(), 1, "seed %d" % race_seed)
