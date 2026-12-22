@@ -260,3 +260,42 @@ func test_a_chest_left_closed_is_told_the_next_day() -> void:
 	popup.get_button(0).pressed.emit()
 	await wait_process_frames(2)
 	assert_null(_main.get_chest_popup())
+
+
+## A day with every quest claimed and the chest left closed.
+func _leave_the_chest_closed() -> void:
+	var rules := Dailies.load_from(DataLoader.new())
+	for entry: Dictionary in _state.get_dailies()["quests"]:
+		_state.add_quest_progress(entry["id"], 100, rules.quest(entry["id"])["goal"], NOW)
+	rules.claim_all(_state, NOW)
+
+
+func test_the_chest_of_yesterday_waits_for_the_expedition_gains() -> void:
+	await _open()
+	_main.collect_expeditions()
+	_leave_the_chest_closed()
+	_now = NOW + DAY
+	_main.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	assert_true(_main.get_expedition_popup().visible)
+	assert_null(_main.get_chest_popup(), "one popup at a time")
+	_main.collect_expeditions()
+	assert_not_null(_main.get_chest_popup())
+	_back()
+	assert_null(_main.get_chest_popup(), "back reads it")
+
+
+func test_the_chest_of_yesterday_waits_for_the_fight_to_end() -> void:
+	await _open()
+	_leave_the_chest_closed()
+	var team: Array[Dictionary] = []
+	for unit: Dictionary in PrototypeEncounter.roster().slice(0, 5):
+		unit.merge({"row": team.size() % 2, "col": team.size() % 3})
+		team.append(unit)
+	_main.start_fight(team)
+	_now = NOW + DAY
+	_main.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	assert_null(_main.get_chest_popup(), "nothing over a fight")
+	_main.show_home()
+	if _main.get_expedition_popup().visible:
+		_main.collect_expeditions()
+	assert_not_null(_main.get_chest_popup())
