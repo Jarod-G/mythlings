@@ -4,22 +4,20 @@ extends Control
 ## bonus under them; a tap on a slot opens the items that fit it, compared with the worn one.
 ## Display only: every rule is StorytellerGear's.
 
-## "Équipe": the team screen, until E16-11 moves it.
-signal team_requested
 ## The Atelier sends the player to farm `currency`.
 signal source_requested(currency: String)
 
 const SHEET_HEIGHT := 320.0
 ## Stats that have an icon; the others say their name in their chip.
 const ICON_STATS: Array[String] = ["hp", "atk", "def", "spd"]
-## Top left of each slot tile on the stage: the hat over the head, the others at the sides.
-const SLOT_POSITIONS := {
-	"hat": Vector2(140, 0),
-	"robe": Vector2(4, 84),
-	"cape": Vector2(276, 84),
-	"boots": Vector2(4, 164),
-	"grimoire": Vector2(276, 164),
-}
+## The night sky of the island, at the island's scale.
+const SKY := preload("res://assets/sprites/ambiance/sky.png")
+const SKY_SCALE := 3.0
+## Where the sky starts, from the top of the island's stage.
+const SKY_TOP := -150.0
+## How far the sky reaches behind the slots, and the height over which it fades into the background.
+const SKY_UNDER_SLOTS := 40.0
+const SKY_FADE := 72.0
 const RARITY_COLORS := {
 	"common": UiPalette.TEXT_DIM,
 	"rare": UiPalette.SECONDARY,
@@ -43,7 +41,8 @@ var _loader: DataLoader
 var _sheet := ColorRect.new()
 var _sheet_title := Label.new()
 var _sheet_list := VBoxContainer.new()
-var _team_button := Button.new()
+var _sky := Control.new()
+var _slots: Control
 var _appearance_button := Button.new()
 var _atelier_button := Button.new()
 var _atelier_alert: Badge
@@ -58,29 +57,36 @@ func setup(loader: DataLoader) -> void:
 	background.color = UiPalette.BACKGROUND
 	background.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	add_child(background)
+	_sky.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_sky.mouse_filter = MOUSE_FILTER_IGNORE
+	_sky.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_sky.draw.connect(_draw_sky)
+	add_child(_sky)
 	var column := VBoxContainer.new()
 	column.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, int(ScreenTemplate.MARGIN))
-	column.add_theme_constant_override(&"separation", 6)
+	column.add_theme_constant_override(&"separation", 4)
 	add_child(column)
 	var title := Label.new()
 	title.text = tr("ui.conteur.title")
 	title.theme_type_variation = &"TitleLabel"
 	ScreenTemplate.add_header(column, title)
 	column.add_child(_build_stage())
+	_slots = _build_slots()
+	_slots.item_rect_changed.connect(_sky.queue_redraw)
+	column.add_child(_slots)
 	column.add_child(_build_bonus_block())
 	var actions := HBoxContainer.new()
 	actions.add_theme_constant_override(&"separation", 8)
 	column.add_child(actions)
-	for pair: Array in [[_appearance_button, "ui.conteur.appearance"], [_atelier_button, "ui.atelier.title"],
-			[_team_button, "ui.conteur.team"]]:
+	for pair: Array in [[_appearance_button, "ui.conteur.appearance"], [_atelier_button, "ui.atelier.title"]]:
 		var button: Button = pair[0]
 		button.text = tr(pair[1])
 		button.custom_minimum_size = Vector2(0, 48)
 		button.size_flags_horizontal = SIZE_EXPAND_FILL
 		actions.add_child(button)
-	_team_button.pressed.connect(func() -> void: team_requested.emit())
 	_appearance_button.pressed.connect(open_appearance)
 	_atelier_button.pressed.connect(open_atelier)
+	_atelier_button.theme_type_variation = &"PrimaryButton"
 	_atelier_alert = Badge.attach_alert(_atelier_button)
 	_build_sheet()
 
@@ -111,10 +117,6 @@ func get_chips() -> Array[Control]:
 	for child in _chips.get_children():
 		chips.append(child)
 	return chips
-
-
-func get_team_button() -> Button:
-	return _team_button
 
 
 func get_appearance_button() -> Button:
@@ -371,15 +373,56 @@ func _note(text: String) -> Label:
 	return label
 
 
+## The island, centred in the room left above the slots.
 func _build_stage() -> Control:
-	_stage.size_flags_horizontal = SIZE_SHRINK_CENTER
-	for slot: String in SLOT_POSITIONS:
+	var holder := CenterContainer.new()
+	holder.size_flags_vertical = SIZE_EXPAND_FILL
+	holder.mouse_filter = MOUSE_FILTER_IGNORE
+	holder.add_child(_stage)
+	_stage.item_rect_changed.connect(_sky.queue_redraw)
+	holder.item_rect_changed.connect(_sky.queue_redraw)
+	# The island is as wide as the screen: it takes back the column's side margins.
+	var edges := MarginContainer.new()
+	edges.size_flags_vertical = SIZE_EXPAND_FILL
+	for side in ["left", "right"]:
+		edges.add_theme_constant_override("margin_%s" % side, -int(ScreenTemplate.MARGIN))
+	edges.add_child(holder)
+	return edges
+
+
+## The five slots in one row.
+func _build_slots() -> Control:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override(&"separation", 6)
+	for slot: String in PlayerState.GEAR_SLOTS:
 		var tile := GearTile.new(slot)
-		tile.position = SLOT_POSITIONS[slot]
 		tile.button.pressed.connect(open_slot.bind(slot))
-		_stage.add_child(tile)
+		row.add_child(tile)
 		_tiles[slot] = tile
-	return _stage
+	return row
+
+
+## Where the sky ends, from the top of the screen.
+func get_sky_bottom() -> float:
+	return _slots.global_position.y - _sky.global_position.y + SKY_UNDER_SLOTS
+
+
+## The sky sits behind the title, the island and the top of the slots, still; its mist carries on
+## in mirror as far as needed and fades out, whatever the screen's height.
+func _draw_sky() -> void:
+	var top := _stage.global_position.y - _sky.global_position.y + SKY_TOP
+	var left := roundf((_sky.size.x - SKY.get_width() * SKY_SCALE) / 2.0)
+	var bottom := get_sky_bottom()
+	AmbiancePicture.cover(_sky, SKY, Vector2(left, top), Vector2(_sky.size.x, bottom), SKY_SCALE)
+	var clear := Color(UiPalette.BACKGROUND, 0.0)
+	_sky.draw_polygon(PackedVector2Array([Vector2(0, bottom - SKY_FADE),
+			Vector2(_sky.size.x, bottom - SKY_FADE), Vector2(_sky.size.x, bottom),
+			Vector2(0, bottom)]), PackedColorArray(
+			[clear, clear, UiPalette.BACKGROUND, UiPalette.BACKGROUND]))
+	# The mirrored strips reach past the end.
+	_sky.draw_rect(Rect2(0, bottom, _sky.size.x, maxf(_sky.size.y - bottom, 0.0)),
+			UiPalette.BACKGROUND)
 
 
 func _open_sheet(title: String) -> void:

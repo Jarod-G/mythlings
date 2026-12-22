@@ -68,14 +68,6 @@ func test_appearance_offers_the_unlocked_looks() -> void:
 	assert_false(_screen.is_sheet_open())
 
 
-func test_the_team_editor_is_one_tap_away() -> void:
-	_screen.get_team_button().pressed.emit()
-	await wait_process_frames(2)
-	assert_true(_main.get_placement().visible)
-	assert_true(_main.get_placement().save_mode)
-	assert_false(_screen.visible)
-
-
 func test_a_worn_item_shows_its_rarity_frame_and_forge_badge() -> void:
 	_state.change_gear("duelist_hat", "epic", 7, 1, NOW)
 	_state.change_gear("scholar_hat", "common", 0, 1, NOW)
@@ -137,3 +129,27 @@ func test_the_aura_appears_with_a_complete_set_and_bursts_at_a_new_tier() -> voi
 	_state.set_equipped("hat", "scholar_hat:common:0", NOW)
 	_screen.show_state(_state)
 	assert_eq(stage.get_aura_rarity(), "", "a Common item ends it")
+
+
+## #714: the island fits, the slots share a row, the feet stand on the island.
+func test_the_island_and_the_slot_row() -> void:
+	var tops := {}
+	for slot: String in PlayerState.GEAR_SLOTS:
+		tops[_screen.get_slot_tile(slot).global_position.y] = true
+	assert_eq(tops.size(), 1, "one row")
+	var stage := _screen.get_stage()
+	assert_eq(stage.size, StorytellerIslet.SIZE)
+	assert_eq(stage.get_sprite().size.x, 48.0 * StorytellerIslet.ART_SCALE)
+	assert_eq(StorytellerIslet.FEET, Vector2(180, 159))
+	assert_lte(_screen.get_atelier_button().get_global_rect().end.y, 560.0, "above the navigation bar")
+	assert_eq(_screen.get_atelier_button().theme_type_variation, &"PrimaryButton")
+
+
+## #714: the sky reaches the slots on every screen, no bare band under the island.
+func test_the_sky_reaches_the_slots_on_tall_screens() -> void:
+	var frame: Control = _main.get_parent()
+	for height: float in [640.0, 780.0, 803.0]:
+		frame.size = Vector2(360, height)
+		await wait_process_frames(3)
+		var slot_top := _screen.get_slot_button("hat").global_position.y - _screen.global_position.y
+		assert_gt(_screen.get_sky_bottom(), slot_top, str(height))
