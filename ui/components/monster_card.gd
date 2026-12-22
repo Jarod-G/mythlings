@@ -26,6 +26,8 @@ var _stars := TextureRect.new()
 var _stars_label := Label.new()
 var _outline := Panel.new()
 var _badge: Badge
+## E4 #736: under the element, on a monster shown in its rare colours.
+var _rare := RareStar.new()
 
 
 func _init() -> void:
@@ -65,6 +67,9 @@ func _init() -> void:
 		add_child(panel)
 	_outline.add_theme_stylebox_override(&"panel", max_outline_style())
 	_outline.hide()
+	_rare.position = Vector2(FRAME_BORDER + 2, FRAME_BORDER + 2 + ELEMENT_SIDE + 2)
+	_rare.hide()
+	add_child(_rare)
 	_badge = Badge.attach_alert(self)
 
 
@@ -74,6 +79,8 @@ func show_monster(id: String, element: String, rarity: String, owned: Dictionary
 		known := true) -> void:
 	monster_id = id
 	_portrait.show_monster(id, element, not owned.is_empty())
+	_rare.visible = not owned.is_empty() and not _portrait.usual_colours \
+			and MonsterSprites.shows_rare(id)
 	_backdrop.element_id = element if known else ""
 	_element.element_id = element
 	_element.visible = known
@@ -126,12 +133,21 @@ func has_max_outline() -> bool:
 	return _outline.visible
 
 
+func has_rare_star() -> bool:
+	return _rare.visible
+
+
 func get_portrait() -> MonsterPortrait:
 	return _portrait
 
 
 func get_backdrop() -> ElementBackdrop:
 	return _backdrop
+
+
+## What the level line of an owned monster says, in place of its level (#785).
+func set_level_line(text: String) -> void:
+	_level_label.text = text
 
 
 func get_level_text() -> String:

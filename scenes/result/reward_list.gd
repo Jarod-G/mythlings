@@ -18,6 +18,10 @@ const SMALL_PORTRAIT := Vector2(36, 36)
 const NEAR_MISS_SHARE := 0.2
 const PORTRAIT := Vector2(48, 48)
 const CARD_SIZE := Vector2(72, 72)
+## Two captures or more stand side by side, in narrow cards: the screen does not scroll (#794).
+const NARROW_CARD_SIZE := Vector2(48, 48)
+const NARROW_WIDTH := 96.0
+const NARROW_PADDING := 6
 ## Entry kinds shown as tiles.
 const TILES: Array[String] = ["floor", "score", "tier", "currency", "essence", "fragments",
 		"storyteller", "thread"]
@@ -27,7 +31,7 @@ var speed := 1.0
 
 var _catalog := MonsterCatalog.load_from(DataLoader.new())
 var _grid := HFlowContainer.new()
-var _captures := VBoxContainer.new()
+var _captures := BoxContainer.new()
 var _team := HBoxContainer.new()
 ## The entries shown, for their sounds.
 var _entries: Array = []
@@ -42,6 +46,7 @@ func _init() -> void:
 	_grid.alignment = FlowContainer.ALIGNMENT_CENTER
 	_grid.add_theme_constant_override(&"h_separation", GAP)
 	_grid.add_theme_constant_override(&"v_separation", GAP)
+	_captures.alignment = BoxContainer.ALIGNMENT_CENTER
 	_captures.add_theme_constant_override(&"separation", GAP)
 	_team.alignment = BoxContainer.ALIGNMENT_CENTER
 	_team.add_theme_constant_override(&"separation", GAP)
@@ -61,6 +66,9 @@ func show_entries(entries: Array) -> void:
 	_finishers.clear()
 	for box: Control in [_grid, _captures, _team]:
 		box.hide()
+	var narrow := entries.filter(
+			func(entry: Dictionary) -> bool: return entry["kind"] == "capture").size() > 1
+	_captures.vertical = not narrow
 	for entry: Dictionary in entries:
 		var kind: String = entry["kind"]
 		var item: Control
@@ -80,7 +88,7 @@ func show_entries(entries: Array) -> void:
 			finisher = member[1]
 			_add_to(_team, item)
 		elif kind == "capture":
-			item = _capture_card(entry)
+			item = _capture_card(entry, narrow)
 			_add_to(_captures, item)
 		elif kind in TILES:
 			var tile := _tile(entry)
@@ -287,16 +295,18 @@ func _member(entry: Dictionary) -> Array:
 	return [box, finisher]
 
 
-## The featured card of a captured monster, new or not.
-func _capture_card(entry: Dictionary) -> Control:
+## The featured card of a captured monster, new or not; `narrow` puts its words under it.
+func _capture_card(entry: Dictionary, narrow := false) -> Control:
 	var card := PanelContainer.new()
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override(&"separation", 16)
+	var row := BoxContainer.new()
+	row.vertical = narrow
+	row.alignment = BoxContainer.ALIGNMENT_BEGIN if narrow else BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override(&"separation", 2 if narrow else 16)
 	card.add_child(row)
 	var definition := _catalog.get_def(entry["monster_id"])
 	var monster := MonsterCard.new()
-	monster.custom_minimum_size = CARD_SIZE
+	monster.custom_minimum_size = NARROW_CARD_SIZE if narrow else CARD_SIZE
+	monster.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	monster.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(monster)
 	monster.show_monster(definition.id, definition.element, definition.rarity,
@@ -310,12 +320,25 @@ func _capture_card(entry: Dictionary) -> Control:
 		var gain := CostLabel.new()
 		gain.add_theme_font_size_override(&"normal_font_size", get_theme_font_size(&"font_size", &"SectionLabel"))
 		gain.add_theme_color_override(&"default_color", UiPalette.GOLD)
+		if narrow:
+			gain.add_theme_font_size_override(&"normal_font_size",
+					get_theme_font_size(&"font_size", &"SmallLabel"))
 		gain.show_cost(tr("ui.reward.duplicate") % entry["fragments"])
 		box.add_child(gain)
-	_label(box, _name_of(definition.id), &"")
+	var name_label := _label(box, _name_of(definition.id), &"SmallLabel" if narrow else &"")
 	var rarity := tr("rarity.%s.name" % definition.rarity)
-	_label(box, rarity if entry["new"]
-			else "%s · %s" % [rarity, tr("ui.reward.duplicate_reason")], &"SmallLabel")
+	if not narrow:
+		_label(box, rarity if entry["new"]
+				else "%s · %s" % [rarity, tr("ui.reward.duplicate_reason")], &"SmallLabel")
+		return card
+	# Narrow: the frame of the card says the rarity, the gain that it was owned.
+	box.custom_minimum_size.x = NARROW_WIDTH
+	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var tight := StyleBoxFlat.new()
+	tight.bg_color = UiPalette.PANEL
+	tight.set_corner_radius_all(10)
+	tight.set_content_margin_all(NARROW_PADDING)
+	card.add_theme_stylebox_override(&"panel", tight)
 	return card
 
 

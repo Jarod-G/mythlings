@@ -10,6 +10,17 @@ const SFX := {
 	&"hit": "res://assets/audio/sfx/hit.ogg",
 	&"ultimate": "res://assets/audio/sfx/ultimate.ogg",
 	&"ko": "res://assets/audio/sfx/ko.ogg",
+	# One per element for the ultimates, and the shield that holds or breaks (#777).
+	&"ult_flame": "res://assets/audio/sfx/ult_flame.ogg",
+	&"ult_tide": "res://assets/audio/sfx/ult_tide.ogg",
+	&"ult_sylve": "res://assets/audio/sfx/ult_sylve.ogg",
+	&"ult_rock": "res://assets/audio/sfx/ult_rock.ogg",
+	&"ult_storm": "res://assets/audio/sfx/ult_storm.ogg",
+	&"ult_frost": "res://assets/audio/sfx/ult_frost.ogg",
+	&"ult_light": "res://assets/audio/sfx/ult_light.ogg",
+	&"ult_mist": "res://assets/audio/sfx/ult_mist.ogg",
+	&"shield_block": "res://assets/audio/sfx/shield_block.ogg",
+	&"shield_break": "res://assets/audio/sfx/shield_break.ogg",
 	&"victory": "res://assets/audio/sfx/victory.ogg",
 	&"defeat": "res://assets/audio/sfx/defeat.ogg",
 	&"capture": "res://assets/audio/sfx/capture.wav",
@@ -23,6 +34,11 @@ const SFX := {
 ## Loudness of a cue against the others, in decibels (mix, not balance): a critical stands out,
 ## heals and shields stay under the hits.
 const GAIN_DB := {&"crit": 3.0, &"heal": -8.0, &"shield": -8.0}
+
+## Seconds from the start of a file to its loudest moment, to line it up with the impact (#781).
+const PEAKS := {&"ult_flame": 0.23, &"ult_tide": 0.03, &"ult_sylve": 0.02, &"ult_rock": 0.11,
+		&"ult_storm": 0.21, &"ult_frost": 0.03, &"ult_light": 0.84, &"ult_mist": 0.72,
+		&"shield_block": 0.03, &"shield_break": 0.04}
 
 const MUSIC := {
 	&"menu": "res://assets/audio/music/menu.ogg",
@@ -56,13 +72,21 @@ static func pitch_of(monster_id: String) -> float:
 	return 0.85 + float(absi(monster_id.hash()) % 51) / 100.0
 
 
+## How long to wait before `cue` so that its loudest moment falls `impact` seconds from now: none
+## for a sound that rises too slowly (the hit never waits) or without a known peak.
+static func lead_of(cue: StringName, impact: float) -> float:
+	return maxf(0.0, impact - PEAKS[cue]) if PEAKS.has(cue) else 0.0
+
+
 ## `{"sfx": StringName, "vibrate_ms": int}` for `event`. `sfx` is `&""` when the event is silent.
-static func for_event(event: Dictionary) -> Dictionary:
+## `element` is the caster's, for an ultimate.
+static func for_event(event: Dictionary, element := "") -> Dictionary:
 	match event.get("type", ""):
 		"action":
 			return _cue(&"attack")
 		"ultimate":
-			return _cue(&"ultimate", VIBRATE_ULTIMATE_MS)
+			var own := StringName("ult_" + element)
+			return _cue(own if SFX.has(own) else &"ultimate", VIBRATE_ULTIMATE_MS)
 		"damage":
 			if int(event.get("amount", 0)) <= 0:
 				return _cue(&"")

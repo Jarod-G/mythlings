@@ -10,6 +10,8 @@ extends PanelContainer
 signal upgrade_requested(monster_id: String)
 ## The × of the header: the owner closes the sheet.
 signal close_requested
+## The player picked the usual or the rare colours of a monster that has both (E4, #736).
+signal colours_chosen(monster_id: String, rare: bool)
 ## The player asked for the monster `step` places away in the list the sheet was opened from.
 signal step_requested(step: int)
 ## The player wants the Book chapter about what the recap names.
@@ -69,6 +71,7 @@ var _awakening := 0
 var _name := Label.new()
 var _close_button := Button.new()
 var _info_button := Button.new()
+var _colours := Button.new()
 var _previous := Button.new()
 var _next := Button.new()
 var _recap := ColorRect.new()
@@ -135,6 +138,12 @@ func show_monster(definition: MonsterDef, state: PlayerState) -> void:
 	_trait_labels["rarity"].add_theme_color_override("font_color",
 			RARITY_COLORS.get(definition.rarity, UiPalette.TEXT).lightened(0.45))
 	_progress.visible = owned
+	var monster := state.get_monster(id)
+	_colours.visible = owned and monster.get("rare_colours", false)
+	if _colours.visible:
+		_colours.set_pressed_no_signal(monster["rare_shown"])
+		_colours.text = tr("ui.grimoire.colours_rare" if monster["rare_shown"]
+				else "ui.grimoire.colours_usual")
 	for section in OWNED_ONLY:
 		_sections[section].visible = owned
 	_tab_buttons["skills"].visible = owned
@@ -293,6 +302,10 @@ func get_next_button() -> Button:
 	return _next
 
 
+func get_colours_button() -> Button:
+	return _colours
+
+
 func get_info_button() -> Button:
 	return _info_button
 
@@ -362,6 +375,12 @@ func _build_header(layout: VBoxContainer) -> void:
 	_frame.add_child(_stage)
 	_header.add_child(_frame)
 	_header.add_child(_next)
+	_colours.toggle_mode = true
+	_colours.custom_minimum_size = Vector2(160, BUTTON.y)
+	_colours.size_flags_horizontal = SIZE_SHRINK_CENTER
+	_colours.hide()
+	_colours.toggled.connect(func(on: bool) -> void: colours_chosen.emit(_monster_id, on))
+	column.add_child(_colours)
 	var traits := GridContainer.new()
 	traits.columns = 2
 	traits.size_flags_horizontal = SIZE_SHRINK_CENTER
