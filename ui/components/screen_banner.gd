@@ -1,0 +1,72 @@
+class_name ScreenBanner
+extends Control
+## The picture behind a screen's header (#719): 180x120 art at twice its size, still, fading into
+## the background, with optional soft glows. Loaded only once its screen shows. Display only.
+
+const SIZE := Vector2(360, 240)
+const SCALE := 2.0
+## The art fades into this colour, over its last `FADE` pixels.
+const BACKGROUND := Color("1c1714")
+const FADE := 64.0
+const GLOW_ALPHA := 0.22
+
+var _path: String
+var _texture: Texture2D
+## {at (in the art's own pixels), radius (same), color}
+var _glows: Array
+## One per glow. Kept: a texture drawn must stay alive, or the canvas shows a white square.
+var _lights: Array[GradientTexture2D] = []
+var _fade := _gradient(PackedColorArray([Color(BACKGROUND, 0.0), BACKGROUND]))
+
+
+func _init(path: String, offset_y := 0.0, glows: Array = []) -> void:
+	_path = path
+	_glows = glows
+	_fade.fill_to = Vector2(0, 1)
+	for glow: Dictionary in glows:
+		var color: Color = glow["color"]
+		var light := _gradient(PackedColorArray([Color(color, GLOW_ALPHA), Color(color, 0.0)]))
+		light.fill = GradientTexture2D.FILL_RADIAL
+		light.fill_from = Vector2(0.5, 0.5)
+		light.fill_to = Vector2(1.0, 0.5)
+		_lights.append(light)
+	mouse_filter = MOUSE_FILTER_IGNORE
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	set_anchors_preset(PRESET_TOP_WIDE)
+	offset_top = offset_y
+	offset_bottom = offset_y + SIZE.y
+
+
+func _notification(what: int) -> void:
+	if (what == NOTIFICATION_VISIBILITY_CHANGED or what == NOTIFICATION_ENTER_TREE) \
+			and _texture == null and is_visible_in_tree():
+		_texture = load(_path)
+		queue_redraw()
+
+
+func is_loaded() -> bool:
+	return _texture != null
+
+
+func _draw() -> void:
+	if _texture == null:
+		return
+	var left := roundf((size.x - SIZE.x) / 2.0)
+	draw_texture_rect(_texture, Rect2(Vector2(left, 0), SIZE), false)
+	for i in _glows.size():
+		var radius: float = _glows[i]["radius"] * SCALE
+		var at := Vector2(left, 0) + Vector2(_glows[i]["at"]) * SCALE
+		draw_texture_rect(_lights[i],
+				Rect2(at - Vector2.ONE * radius, Vector2.ONE * radius * 2.0), false)
+	draw_texture_rect(_fade, Rect2(left, SIZE.y - FADE, SIZE.x, FADE), false)
+
+
+static func _gradient(colors: PackedColorArray) -> GradientTexture2D:
+	var gradient := Gradient.new()
+	gradient.offsets = PackedFloat32Array([0.0, 1.0])
+	gradient.colors = colors
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.width = 64
+	texture.height = 64
+	return texture
