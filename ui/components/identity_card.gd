@@ -13,7 +13,7 @@ var body := VBoxContainer.new()
 
 
 func _init() -> void:
-	add_theme_stylebox_override(&"panel", _box(UiPalette.PANEL, UiPalette.PRIMARY, 10))
+	add_theme_stylebox_override(&"panel", _box(UiPalette.PANEL, UiPalette.PRIMARY, 6))
 	body.add_theme_constant_override("separation", 8)
 	add_child(body)
 	var row := HBoxContainer.new()

@@ -164,6 +164,9 @@ func test_the_team_shows_its_levels_and_the_navigation_bar_stays() -> void:
 			func(label: Label) -> bool: return label.text == tr("ui.team.level") % 5)
 	assert_eq(levels.size(), TEAM.size())
 	assert_false(screen.get_make_team_button().visible)
+	var fresh := screen.find_children("*", "Label", true, false).filter(
+			func(label: Label) -> bool: return label.text == tr("ui.profile.updated_now"))
+	assert_false(fresh[0].visible, "a fresh team says nothing of its age")
 	assert_lte(screen.get_global_rect().end.y, _main.get_nav_bar().get_global_rect().position.y + 1.0)
 	_main.show_tab("home")
 	assert_false(screen.visible, "a tab of the bar leaves it")

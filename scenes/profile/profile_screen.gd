@@ -19,7 +19,7 @@ signal team_requested
 const DIM := Color(0, 0, 0, 0.7)
 const BANNER := "res://assets/sprites/ambiance/camp.png"
 ## Room under the header for the camp.
-const CAMP_GAP := 36
+const CAMP_GAP := 102
 ## Fireflies over the camp: where each starts, in screen pixels.
 const FIREFLIES: Array[Vector2] = [Vector2(58, 92), Vector2(262, 118), Vector2(318, 76)]
 const BIG_AVATAR := IdentityCard.AVATAR
@@ -31,6 +31,8 @@ const AVATAR_COLUMNS := 5
 const SHEET_LIST_HEIGHT := 288.0
 const TILE_COLUMNS := 2
 const HOUR_SECONDS := 3600
+## The age of the team shows only from a day on.
+const OLD_HOURS := 24
 ## A monster not captured yet shows as a silhouette.
 const LOCKED := Color(0.3, 0.3, 0.35, 0.7)
 ## The avatars not chosen are faded.
@@ -88,10 +90,6 @@ func _ready() -> void:
 	var title := Label.new()
 	title.text = tr("ui.profile.title")
 	title.theme_type_variation = &"TitleLabel"
-	_days.theme_type_variation = &"SmallLabel"
-	_days.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_outlined(_days)
-	layout.add_child(_days)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = SIZE_EXPAND_FILL
@@ -131,11 +129,6 @@ func _ready() -> void:
 			_sheet.hide())
 
 
-static func _outlined(label: Label) -> void:
-	label.add_theme_constant_override("outline_size", 6)
-	label.add_theme_color_override("font_outline_color", ScreenBanner.BACKGROUND)
-
-
 ## Three small lights drifting over the camp; none with reduced motion.
 func _build_fireflies() -> void:
 	_fireflies.mouse_filter = MOUSE_FILTER_IGNORE
@@ -166,6 +159,8 @@ func _build_card(body: VBoxContainer) -> void:
 	_avatar_button.size = BIG_AVATAR
 	_avatar_button.tooltip_text = tr("ui.profile.change_avatar")
 	_avatar_button.pressed.connect(toggle_picker)
+	# The frame of the card is the only one.
+	_bare(_avatar_button)
 	holder.add_child(_avatar_button)
 	_pencil.theme_type_variation = &"RoundButton"
 	_pencil.custom_minimum_size = PENCIL_SIZE
@@ -178,10 +173,11 @@ func _build_card(body: VBoxContainer) -> void:
 	holder.add_child(_pencil)
 	var column := _identity.column
 	_name_button.flat = true
+	# No inner margin: the name lines up with the title and the rank.
+	_bare(_name_button)
 	_name_button.custom_minimum_size = Vector2(0, 44)
 	_name_button.size_flags_horizontal = SIZE_SHRINK_BEGIN
 	_name_button.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
-	_name_button.theme_type_variation = &"GhostButton"
 	_name_button.add_theme_font_size_override("font_size", 18)
 	_name_button.icon = UiIcons.texture("menu_edit", 16)
 	_name_button.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -232,11 +228,29 @@ func _build_card(body: VBoxContainer) -> void:
 	_picker.add_child(_locked)
 
 
+static func _bare(button: Button) -> void:
+	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"focus", &"disabled"]:
+		button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+
+
+## The card of the screen with less padding: everything holds without scrolling.
+static func _tight_card() -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = UiPalette.PANEL
+	box.border_color = UiPalette.PANEL_LIGHT
+	box.set_border_width_all(2)
+	box.set_corner_radius_all(12)
+	box.set_content_margin_all(4)
+	box.content_margin_left = 10
+	box.content_margin_right = 10
+	return box
+
+
 ## The team of the daily snapshot: its power, the five monsters and their level, or a button to
 ## make one.
 func _build_team(body: VBoxContainer) -> void:
 	var card := PanelContainer.new()
-	card.theme_type_variation = &"Card"
+	card.add_theme_stylebox_override("panel", _tight_card())
 	body.add_child(card)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 0)
@@ -245,11 +259,18 @@ func _build_team(body: VBoxContainer) -> void:
 	box.add_child(head)
 	var heading := Label.new()
 	heading.text = tr("ui.profile.team")
-	heading.theme_type_variation = &"SectionLabel"
+	heading.theme_type_variation = &"TitleLabel"
+	heading.add_theme_font_size_override("font_size", 20)
 	heading.size_flags_horizontal = SIZE_EXPAND_FILL
+	heading.size_flags_vertical = SIZE_SHRINK_CENTER
 	head.add_child(heading)
-	_power.theme_type_variation = &"SmallLabel"
-	head.add_child(_power)
+	var figures := VBoxContainer.new()
+	figures.add_theme_constant_override("separation", 0)
+	head.add_child(figures)
+	for label: Label in [_power, _days]:
+		label.theme_type_variation = &"SmallLabel"
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		figures.add_child(label)
 	_team.alignment = BoxContainer.ALIGNMENT_CENTER
 	_team.add_theme_constant_override("separation", 8)
 	box.add_child(_team)
@@ -331,7 +352,7 @@ func _build_tiles(body: VBoxContainer) -> void:
 	body.add_child(grid)
 	for id: String in TILES:
 		var tile := PanelContainer.new()
-		tile.theme_type_variation = &"Card"
+		tile.add_theme_stylebox_override("panel", _tight_card())
 		tile.size_flags_horizontal = SIZE_EXPAND_FILL
 		grid.add_child(tile)
 		var row := HBoxContainer.new()
@@ -635,6 +656,7 @@ func _show_team(snapshot: Dictionary, now: int) -> void:
 	_make_team.visible = _team.get_child_count() == 0
 	_power.text = tr("ui.team.power") % NumberFormat.compact(snapshot["power"])
 	var hours := floori((now - snapshot["taken_at"]) / float(HOUR_SECONDS))
+	_updated.visible = not taken or hours >= OLD_HOURS
 	if not taken:
 		_updated.text = tr("ui.profile.no_team")
 	elif hours < 1:
