@@ -74,3 +74,13 @@ func test_the_placement_greys_the_forbidden_monsters() -> void:
 	var rows: Array = placement.get_picker_rows().filter(func(row: Button) -> bool: return row.disabled)
 	assert_eq(rows.size(), 1)
 	assert_string_contains(rows[0].find_child("Level", true, false).text, "Rôle interdit")
+
+
+func test_the_events_tab_stays_lit_on_the_tower() -> void:
+	var main: Control = load("res://scenes/main.tscn").instantiate()
+	main.player = _state
+	main.clock = func() -> int: return NOW
+	main.quit_app = func() -> void: pass
+	add_child_autofree(main)
+	main.show_tab("lost_echoes")
+	assert_eq(main.get_nav_bar().get_current(), "events")

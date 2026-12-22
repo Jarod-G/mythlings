@@ -412,7 +412,7 @@ func show_tab(tab: String) -> void:
 	_page = tab
 	var nav_tab := "events" if tab in [WELL_TARGET, "mine", "garden", "fishing", CHALLENGE_TARGET,
 			BossScreen.ECHO, BossScreen.TITAN,
-			RACE_TAB] else tab
+			RACE_TAB, LOST_TARGET] else tab
 	if tab in ["catch_up", "unique_relics"]:
 		nav_tab = "shop"
 	_close_fight()
