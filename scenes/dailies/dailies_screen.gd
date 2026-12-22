@@ -8,8 +8,10 @@ extends Control
 signal back_requested
 
 const BANNER := "res://assets/sprites/ambiance/board.png"
+## The board starts a little lower, its papers clear of the title.
+const BANNER_DROP := 22.0
 ## Room left under the header for the board.
-const BOARD_GAP := 20
+const BOARD_GAP := 50
 const CARD_HEIGHT := 56
 const ICON_BOX := 40
 const SLIDE_SECONDS := 0.3
@@ -27,7 +29,7 @@ var _rows := {}  # quest id -> {card, label, count, button, rewards}
 var _shared := PanelContainer.new()
 var _shared_rewards := CostLabel.new()
 var _next := Label.new()
-var _done := Label.new()
+var _all_done := false
 var _summary := CostLabel.new()
 var _claim_all_button := Button.new()
 var _help := Button.new()
@@ -37,7 +39,7 @@ var _help := Button.new()
 
 
 func _ready() -> void:
-	var banner := ScreenBanner.new(BANNER)
+	var banner := ScreenBanner.new(BANNER, BANNER_DROP)
 	add_child(banner)
 	move_child(banner, 0)
 	_title.text = tr("ui.mode.quests")
@@ -50,20 +52,11 @@ func _ready() -> void:
 	_title.add_sibling(gap)
 	_build_reward_line()
 	gap.add_sibling(_shared)
-	_done.theme_type_variation = &"SectionLabel"
-	_done.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_done.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_done.text = tr("ui.dailies.all_done")
-	_done.add_theme_constant_override(&"outline_size", 6)
-	_done.add_theme_color_override(&"font_outline_color", ScreenBanner.BACKGROUND)
-	_done.hide()
-	_shared.add_sibling(_done)
 	_summary.add_theme_font_size_override(&"normal_font_size", get_theme_font_size(&"font_size", &"SmallLabel"))
 	_summary.hide()
 	_claim_all_button.custom_minimum_size = Vector2(0, 52)
 	_claim_all_button.theme_type_variation = &"PrimaryButton"
 	_claim_all_button.pressed.connect(_claim_all)
-	Badge.attach_alert(_claim_all_button).show()
 	for control: Control in [_summary, _claim_all_button]:
 		layout.add_child(control)
 	ScreenTemplate.apply(layout, _title, %BackButton)
@@ -121,11 +114,6 @@ func get_claim_button(id: String) -> Button:
 	return _rows[id]["button"]
 
 
-## True when the claim button of quest `id` shows its "!".
-func has_claim_badge(id: String) -> bool:
-	return _rows[id]["button"].get_meta(&"alert").visible
-
-
 func get_claim_all_button() -> Button:
 	return _claim_all_button
 
@@ -136,7 +124,7 @@ func get_help_button() -> Button:
 
 ## The line shown once every quest is claimed, "" before.
 func get_done_text() -> String:
-	return _done.text if _done.visible else ""
+	return tr("ui.dailies.all_done") if _all_done else ""
 
 
 func get_next_text() -> String:
@@ -250,10 +238,12 @@ func _show_quests() -> void:
 	for item: Array in entries:
 		texts[_reward_text(item[3])] = true
 	var shared := texts.size() == 1
-	_shared_rewards.show_cost(tr("ui.dailies.per_quest") % texts.keys()[0] if shared else "")
-	_shared.visible = not entries.is_empty()
-	_done.visible = not entries.is_empty() and entries.all(
+	_all_done = not entries.is_empty() and entries.all(
 			func(item: Array) -> bool: return item[0] == 2)
+	# The day all is claimed, the line says so in place of the reward.
+	var line := tr("ui.dailies.per_quest") % texts.keys()[0] if shared else ""
+	_shared_rewards.show_cost(tr("ui.dailies.all_done") if _all_done else line)
+	_shared.visible = not entries.is_empty()
 	for item: Array in entries:
 		_add_card(item[2], item[3], item[0], shared)
 
@@ -319,10 +309,6 @@ func _add_card(entry: Dictionary, data: Dictionary, rank: int, shared: bool) -> 
 	button.disabled = rank != 0
 	button.visible = rank == 0
 	button.theme_type_variation = &"PrimaryButton"
-	# The "!" of the Quêtes entry ends here: on the button that claims.
-	var alert := Badge.attach_alert(button)
-	alert.visible = rank == 0
-	button.set_meta(&"alert", alert)
 	button.pressed.connect(_claim.bind(id))
 	row.add_child(button)
 	if rank == 2:

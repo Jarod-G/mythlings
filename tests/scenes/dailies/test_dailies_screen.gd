@@ -177,20 +177,14 @@ func test_back_and_the_home_tab_leave_the_screen() -> void:
 	assert_false(_screen.visible)
 
 
-## E10-62: the "!" of the Quêtes entry ends on the button that claims.
-func test_a_claimable_quest_shows_the_bang_on_its_claim_button() -> void:
+## #773 review: the amber frame says a quest is ready; no "!" covers the button.
+func test_no_bang_on_the_claim_buttons() -> void:
 	await _open()
 	await _tap_card()
-	var ids := _screen.get_quest_ids()
-	for id in ids:
-		assert_false(_screen.has_claim_badge(id), "nothing to claim yet")
-	_finish(1)
-	_screen.show_state(_state)
-	var claimable := ids.filter(func(id: String) -> bool: return not _screen.get_claim_button(id).disabled)
-	assert_eq(claimable.size(), 1)
-	assert_true(_screen.has_claim_badge(claimable[0]))
-	_screen.get_claim_button(claimable[0]).pressed.emit()
-	assert_false(_screen.has_claim_badge(claimable[0]) if _screen.get_quest_ids().has(claimable[0]) else false)
+	_finish(2)
+	for button: Button in [_screen.get_claim_button(_screen.get_quest_ids()[0]),
+			_screen.get_claim_all_button()]:
+		assert_eq(button.find_children("*", "Badge", true, false), [], button.text)
 
 
 ## #773: ready first, claimed last, the time before the next ones, a line when all is done.
