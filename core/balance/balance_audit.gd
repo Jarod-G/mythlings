@@ -9,7 +9,7 @@ extends EconomySimulator
 @warning_ignore_start("integer_division")
 
 const AUDIT_TABLES: Array[String] = ["starter_team", "talents", "talent_tiers", "well_floors",
-		"echo_bosses", "titans", "titan_tiers", "titan_ranks", "quests"]
+		"echo_bosses", "titans", "titan_tiers", "titan_ranks", "quests", "region_chests"]
 ## Monday 2026-12-07 00:00 UTC.
 const START := 1796601600
 const SEED := 1
@@ -31,6 +31,7 @@ var _echo: Echo
 var _titan: Titan
 var _dailies: Dailies
 var _unlocks: UnlockRules
+var _region_chests: RegionChests
 var _engine: CombatEngine
 # The run in progress.
 var _state: PlayerState
@@ -56,6 +57,7 @@ func _init(loader: DataLoader, tables: Dictionary) -> void:
 	_dailies = Dailies.new(loader, tables)
 	_unlocks = UnlockRules.new(loader, tables.get("mode_unlocks", {}))
 	_engine = CombatEngine.new(loader, tables)
+	_region_chests = RegionChests.new(loader, _campaign, tables.get("region_chests", {}))
 
 
 static func load_audit(loader: DataLoader, data_dir: String = DataLoader.DATA_DIR) -> BalanceAudit:
@@ -108,6 +110,7 @@ func _play_day(profile: Dictionary) -> void:
 	_climb_well(now)
 	_replay(now)
 	_dailies.claim_all(_state, now)
+	_open_region_chests(now)
 	_dailies.open_chest(_state, now)
 	_spend_all(now)
 	_note_milestones()
@@ -123,6 +126,12 @@ func _play_bosses(now: int) -> void:
 			and _titan.attempts_left(_state, day) > 0:
 		if not _fought(_titan.fight(_state, _state.get_team(), now)):
 			break
+
+
+func _open_region_chests(now: int) -> void:
+	for region in _campaign.regions():
+		for stars: int in _region_chests.thresholds(region):
+			_region_chests.open(_state, region, stars, now)
 
 
 ## New levels in order, until a defeat.
