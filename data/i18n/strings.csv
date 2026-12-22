@@ -464,6 +464,7 @@ notes.fishing_screen,"Pêche dans la Brume · lancez votre ligne dans les Évén
 notes.garden_screen,Jardin de Brume · plantez des graines dans les Événements et récoltez-les quelques heures plus tard.
 notes.mine_screen,"Galeries oubliées · creusez la mine de la semaine depuis les Événements, avec pioches, dynamite, foreuse et lanterne."
 notes.profile_conteur,Profils du classement · découvrez le Conteur des autres joueurs et son équipement.
+notes.readable_fights,"Combats plus lisibles · fini le texte « Attaque » : les dégâts s'additionnent et ne se chevauchent plus."
 notes.snow_trim,"Accueil · la bordure de neige en haut de l'écran a disparu."
 notes.account_email,Compte · liez une adresse e-mail (Réglages) pour retrouver votre partie sur un autre téléphone.
 notes.account_erase,"Vos données · « Supprimer mes données » les efface en ligne, même sans adresse e-mail."
@@ -739,7 +740,6 @@ ui.cloud.keep,Garder celle-ci
 ui.cloud.load,Charger
 ui.cloud.text,"Niv. %d, %d monstres. La charger ? Si vous gardez la partie de ce téléphone, elle remplacera la sauvegarde en ligne."
 ui.cloud.title,Une sauvegarde plus récente existe
-ui.combat.attack,Attaque
 ui.combat.phase,Phase %d / %d
 ui.combat.skip,Passer
 ui.combat.result.victory,Victoire !

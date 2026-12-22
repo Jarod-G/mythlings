@@ -37,11 +37,10 @@ func _size_of(text: String) -> int:
 	return 0
 
 
-func test_an_ultimate_pops_its_name_bigger_than_an_attack() -> void:
+func test_only_an_ultimate_pops_its_name() -> void:
 	_play([_event("action", "p0", "e0"),
 			_event("ultimate", "p1", "e0", {"skill_id": "ember_fox_ultimate"})])
-	assert_eq(_texts(), ["Attaque", "Vague de braises"])
-	assert_gt(_size_of("Vague de braises"), _size_of("Attaque"))
+	assert_eq(_texts(), ["Vague de braises"])
 
 
 func test_a_long_name_stays_on_the_screen() -> void:
@@ -57,7 +56,7 @@ func test_amounts_pop_with_their_sign() -> void:
 			_event("heal", "p3", "p0", {"amount": 7}),
 			_event("shield", "p3", "p1", {"amount": 9}),
 			_event("damage", "p0", "e1", {"amount": 0, "cause": "basic"})])
-	assert_eq(_texts(), ["-12", "+7", "[9]"])
+	assert_eq(_texts(), ["-12", "+7", "9"])
 
 
 func test_big_hits_are_bigger() -> void:
@@ -69,15 +68,55 @@ func test_big_hits_are_bigger() -> void:
 	assert_gt(_size_of("-3"), _size_of("-1"))
 
 
-func test_popups_on_one_unit_do_not_pile_up() -> void:
-	var events: Array[Dictionary] = []
-	for i in 4:
-		events.append(_event("damage", "p0", "e0", {"amount": i + 1}))
-	_play(events)
-	var places := {}
-	for label: Label in _replay.get_popups().get_popups():
-		places[label.position] = true
-	assert_eq(places.size(), 4)
+func _hit(amount: int, target := "e0", extra := {}) -> Dictionary:
+	var data := {"amount": amount, "cause": "basic"}
+	data.merge(extra, true)
+	return _event("damage", "p0", target, data)
+
+
+func _overlap() -> bool:
+	var labels: Array = _replay.get_popups().get_popups()
+	for i in labels.size():
+		for j in range(i + 1, labels.size()):
+			if labels[i].get_rect().intersects(labels[j].get_rect()):
+				return true
+	return false
+
+
+func test_hits_landing_together_show_their_sum() -> void:
+	_play([_hit(10), _hit(20)])
+	_replay.get_popups().advance(CombatPopups.MERGE_SECONDS - 0.05)
+	_play([_hit(5)])
+	assert_eq(_texts(), ["-35"])
+
+
+func test_hits_apart_in_time_stay_apart() -> void:
+	_play([_hit(10)])
+	_replay.get_popups().advance(CombatPopups.MERGE_SECONDS + 0.05)
+	_play([_hit(5)])
+	assert_eq(_texts(), ["-10", "-5"])
+	assert_false(_overlap())
+
+
+func test_the_merge_window_shrinks_with_the_speed() -> void:
+	_replay.cycle_speed()
+	_play([_hit(10)])
+	_replay.get_popups().advance(CombatPopups.MERGE_SECONDS * 0.7)
+	_play([_hit(5)])
+	assert_eq(_texts(), ["-10", "-5"])
+
+
+func test_numbers_on_one_unit_never_overlap_and_are_capped() -> void:
+	var popups := _replay.get_popups()
+	for i in 5:
+		_play([_hit(i + 1), _event("heal", "p3", "e0", {"amount": i + 1})])
+		assert_false(_overlap())
+		popups.advance(0.05)
+		assert_false(_overlap())
+		popups.advance(CombatPopups.MERGE_SECONDS)
+	_play([_event("shield", "p3", "e0", {"amount": 9}), _hit(7, "e0", {"cause": "ultimate"})])
+	popups.advance(CombatPopups.LEAVE_SECONDS)
+	assert_lte(_texts().size(), CombatPopups.MAX_ALIVE)
 
 
 func test_popups_fade_away_at_the_replay_speed() -> void:
@@ -88,7 +127,7 @@ func test_popups_fade_away_at_the_replay_speed() -> void:
 
 
 func test_skip_clears_them() -> void:
-	_play([_event("action", "p0", "e0")])
+	_play([_hit(3)])
 	_replay.skip_to_result()
 	assert_eq(_texts(), [])
 

@@ -66,6 +66,7 @@ func _ready() -> void:
 	# Over the plain background, under everything else.
 	move_child(_backdrop, 1)
 	_backdrop.set_reduce_motion(Motion.is_reduced())
+	_popups.set_reduce_motion(Motion.is_reduced())
 	_enemy_grid.add_sibling(_boss_bar)
 	_boss_bar.get_parent().move_child(_boss_bar, _enemy_grid.get_index())
 	add_child(_boss_show)
@@ -182,6 +183,7 @@ func set_place(place: String, element := "") -> void:
 
 func set_reduce_motion(reduce: bool) -> void:
 	_backdrop.set_reduce_motion(reduce)
+	_popups.set_reduce_motion(reduce)
 
 
 func get_backdrop() -> FightBackdrop:
@@ -285,15 +287,15 @@ func _play_live(event: Dictionary, casting: Dictionary = {}) -> void:
 				_show_hit(event, actor, target, delay)
 				var hard: bool = event.get("cause", "") == "ultimate" \
 						or event.get("effectiveness", "") == "advantage"
-				_pop_over(target, "-%d" % event["amount"],
+				_pop_over(target, int(event["amount"]),
 						CombatPopups.Style.HARD_HIT if hard else CombatPopups.Style.DAMAGE, delay)
 		"heal", "shield":
 			if int(event.get("amount", 0)) > 0 and target:
 				target.react(event["type"], speed, delay, _flashes.allow(delay / speed))
 				if event["type"] == "heal":
-					_pop_over(target, "+%d" % event["amount"], CombatPopups.Style.HEAL, delay)
+					_pop_over(target, int(event["amount"]), CombatPopups.Style.HEAL, delay)
 				else:
-					_pop_over(target, "[%d]" % event["amount"], CombatPopups.Style.SHIELD, delay)
+					_pop_over(target, int(event["amount"]), CombatPopups.Style.SHIELD, delay)
 		"action", "ultimate":
 			if actor:
 				_pop_name(actor, event)
@@ -327,20 +329,20 @@ func _center(view: CombatUnitView) -> Vector2:
 
 
 ## An amount over the middle of the monster.
-func _pop_over(view: CombatUnitView, text: String, style: CombatPopups.Style, delay: float) -> void:
+func _pop_over(view: CombatUnitView, amount: int, style: CombatPopups.Style, delay: float) -> void:
 	var picture := view.get_picture().get_global_rect()
-	_popups.pop(view.uid, text, picture.get_center(), style, speed, delay, view.is_boss())
+	_popups.pop_amount(view.uid, amount, picture.get_center(), style, speed, delay,
+			view.is_boss())
 
 
-## The name of what `actor` does, above its head: the ultimate's own name, or a plain attack.
+## The name of the ultimate of `actor`, above its head. A plain attack says nothing.
 func _pop_name(actor: CombatUnitView, event: Dictionary) -> void:
+	if event["type"] != "ultimate":
+		return
 	var picture := actor.get_picture().get_global_rect()
-	var ultimate: bool = event["type"] == "ultimate"
-	var text := tr("skill.%s.name" % event.get("skill_id", "")) if ultimate \
-			else tr("ui.combat.attack")
 	# Counted apart from the amounts, which sit lower.
-	_popups.pop(actor.uid + "/name", text, Vector2(picture.get_center().x, picture.position.y),
-			CombatPopups.Style.ULTIMATE if ultimate else CombatPopups.Style.ATTACK, speed)
+	_popups.pop(actor.uid + "/name", tr("skill.%s.name" % event.get("skill_id", "")),
+			Vector2(picture.get_center().x, picture.position.y), CombatPopups.Style.ULTIMATE, speed)
 
 
 func _spawn_view(uid: String) -> void:
