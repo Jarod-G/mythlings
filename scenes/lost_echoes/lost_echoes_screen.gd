@@ -68,8 +68,13 @@ func _init() -> void:
 	words.add_child(_chest)
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
-	_scroll.size_flags_vertical = SIZE_EXPAND_FILL
-	layout.add_child(_scroll)
+	# The tower is as wide as the screen: it takes back the layout's side margins.
+	var edges := MarginContainer.new()
+	edges.size_flags_vertical = SIZE_EXPAND_FILL
+	for side in ["left", "right"]:
+		edges.add_theme_constant_override("margin_%s" % side, -int(ScreenTemplate.MARGIN))
+	layout.add_child(edges)
+	edges.add_child(_scroll)
 	_floors.size_flags_horizontal = SIZE_EXPAND | SIZE_SHRINK_CENTER
 	_floors.add_theme_constant_override(&"separation", 0)
 	_scroll.add_child(_floors)

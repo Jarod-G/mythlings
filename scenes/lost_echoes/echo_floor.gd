@@ -14,6 +14,8 @@ const BALCONY := 72.0
 const ENEMY_SIZE := Vector2(96, 96)
 ## Centres of the enemies stay this far from the sides.
 const MARGIN := 60.0
+## The tallest an enemy is drawn, so that it stays on its own floor, under the plate above.
+const MAX_TALL := 70.0
 const PLATE_TOP := 66.0
 const DIMMED := Color(0.45, 0.45, 0.55)
 
@@ -53,6 +55,10 @@ func build(title: String, enemies: Array) -> void:
 			var portrait := MonsterPortrait.new()
 			portrait.usual_colours = true
 			var box := ENEMY_SIZE / maxf(MonsterDisplay.scale_of(id), 1.0)
+			var texture := MonsterSprites.portrait_texture(id)
+			if texture:
+				var tall := texture.get_image().get_used_rect().size.y * 2.0
+				box *= minf(MAX_TALL / maxf(tall, 1.0), 1.0)
 			portrait.custom_minimum_size = box
 			portrait.size = box
 			portrait.modulate = tint

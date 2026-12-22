@@ -27,3 +27,4 @@
 - Race odds (#733): 500 / 250 / 100 %; simulated average return of the best owned monster stays 2.5 to 3 times the bet, as before.
 - Race chances (#733): computed over every possible luck instead of a separate seed, so they cannot reveal the result. A race run before the update keeps its placing.
 | Le Jardin scene (#718): beds sit on the picture, anchored top and centred; the message bubble is hidden until there is something to say and cleared on reopening. | #718 |
+| Échos perdus scene (#732): the tower takes the whole width; enemies taller than 70 px are shrunk so they stay on their floor; the plate sits on the balcony edge. | #732 |
