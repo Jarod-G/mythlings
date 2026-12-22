@@ -47,7 +47,8 @@ func _init(loader: DataLoader, tables: Dictionary) -> void:
 func earn(state: PlayerState, day: int, wins: int, first_wins: int, now: int) -> void:
 	var cloth: float = first_wins * _economy["cloth_campaign_first_win"] \
 			+ wins * _economy["cloth_campaign_win"] \
-			+ _economy["daily_quest_count"] * _economy["cloth_quest"]
+			+ _economy["daily_quest_count"] * _economy["cloth_quest"] \
+			+ _economy["quest_chest_cloth"]
 	var thread: float = _economy["echo_daily_attempts"] * _economy["mist_thread_echo_attempt"]
 	var from := _floors_after(day - 1)
 	var to := _floors_after(day)

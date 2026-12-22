@@ -217,3 +217,46 @@ func test_the_board_fits_with_big_touch_targets() -> void:
 		assert_gte(button.size.y, 44.0, button.text)
 	assert_lte(_screen.get_claim_all_button().get_global_rect().end.y, bar)
 
+
+## #779: the chest of the day fills with each claim and opens by hand, once.
+func test_the_chest_opens_once_every_quest_is_claimed() -> void:
+	await _open()
+	await _tap_card()
+	var rules := Dailies.load_from(DataLoader.new())
+	for id: String in _screen.get_quest_ids():
+		_state.add_quest_progress(id, 100, rules.quest(id)["goal"], NOW)
+	_screen.show_state(_state)
+	var row := _screen.get_chest_row()
+	assert_false(row.get_open_button().visible, "nothing claimed yet")
+	row.get_chest_button().pressed.emit()
+	assert_true(InfoTooltip.is_open(), "says what it holds")
+	InfoTooltip.close_open()
+	_screen.get_claim_all_button().pressed.emit()
+	assert_true(row.get_open_button().visible, "claiming all leaves the chest closed")
+	assert_string_contains(row.get_text(), "5 / 5")
+	var shards := _state.get_currency("awakening_shards")
+	row.get_open_button().pressed.emit()
+	assert_eq(_state.get_currency("awakening_shards"), shards + 2)
+	assert_false(row.get_open_button().visible)
+	assert_string_contains(row.get_text(), tr("ui.dailies.chest_opened"))
+	var area := Rect2(_main.global_position, Vector2(360, 640))
+	assert_true(area.encloses(row.get_global_rect()))
+
+
+func test_a_chest_left_closed_is_told_the_next_day() -> void:
+	await _open()
+	await _tap_card()
+	var rules := Dailies.load_from(DataLoader.new())
+	for id: String in _screen.get_quest_ids():
+		_state.add_quest_progress(id, 100, rules.quest(id)["goal"], NOW)
+	rules.claim_all(_state, NOW)
+	var scales := _state.get_currency("scales")
+	_back()
+	_now = NOW + DAY
+	await _tap_card()
+	assert_eq(_state.get_currency("scales"), scales + 20)
+	var popup: GamePopup = _main.get_chest_popup()
+	assert_not_null(popup)
+	popup.get_button(0).pressed.emit()
+	await wait_process_frames(2)
+	assert_null(_main.get_chest_popup())

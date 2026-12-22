@@ -210,6 +210,7 @@ var _to_map := false
 ## Built at the first defeat.
 var _defeat_tips: DefeatTips
 var _reward_summary: RewardSummary
+var _chest_popup: GamePopup
 var _dailies: DailiesScreen
 ## The Well floor just fought was cleared.
 var _floor_cleared := false
@@ -1803,8 +1804,9 @@ func _refresh_badges() -> void:
 	var now: int = clock.call()
 	var day := GameDay.of(now)
 	var claimable := _has_claimable_quest(day)
-	_nav.set_badge("home", claimable)
-	_home.set_quests_alert(claimable, _claimable_quests(day))
+	var chest: bool = player.get_dailies()["day"] == day and _quest_rules.chest_ready(player)
+	_nav.set_badge("home", claimable or chest)
+	_home.set_quests_alert(claimable or chest, _claimable_quests(day) + (1 if chest else 0))
 	_home.set_letter_alert(not _unread_notes().is_empty())
 	_close_first_session()
 	_home.set_tutorial_skippable(tutorial != null and Array(tutorial.rules().ids()).any(
@@ -2233,6 +2235,25 @@ func _open_hunt_level(level_id: String) -> void:
 	_campaign_screen.open_level(level_id)
 
 
+## What the chest of the day before gave, left closed: said once, at the day change (#779).
+func _show_chest_given(given: Dictionary) -> void:
+	var popup := GamePopup.new()
+	popup.set_title(tr("ui.dailies.chest_given"))
+	var rewards := CostLabel.new()
+	rewards.show_cost(tr("ui.dailies.chest_rewards")
+			% [given["scales"], given["awakening_shards"], given["cloth"]])
+	popup.add_content(rewards)
+	popup.add_button(tr("ui.dailies.chest_ok"), true).pressed.connect(popup.queue_free)
+	_chest_popup = popup
+	add_child(popup)
+	_audio.attach_buttons(popup)
+
+
+## The "chest of yesterday" popup, null when none shows.
+func get_chest_popup() -> GamePopup:
+	return _chest_popup if is_instance_valid(_chest_popup) else null
+
+
 ## Draws the day's quests; the screen is built here, hidden.
 func _open_day() -> void:
 	if _dailies == null:
@@ -2246,8 +2267,11 @@ func _open_day() -> void:
 		_dailies.back_requested.connect(show_home)
 		_fade_when_shown(_dailies)
 		_audio.attach_buttons(_dailies)
-	_save_together(func() -> void: _dailies.open_day(player))
+	var given := {}
+	_save_together(func() -> void: given.merge(_dailies.open_day(player)))
 	_dailies.show_state(player)
+	if not given.is_empty():
+		_show_chest_given(given)
 
 
 ## The ground of the placement is the one of the fight to come.

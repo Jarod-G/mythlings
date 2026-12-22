@@ -105,6 +105,7 @@ func _play_day(profile: Dictionary) -> void:
 	_climb_well(now)
 	_replay(now)
 	_dailies.claim_all(_state, now)
+	_dailies.open_chest(_state, now)
 	_spend_all(now)
 	_note_milestones()
 

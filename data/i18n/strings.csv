@@ -62,6 +62,8 @@ book.progression.cap,"Niveau maximum : %d au départ, +%d par semaine, et jamais
 book.progression.stars,"L'éveil monte jusqu'à %d étoiles, pour +%d %% de PV, d'ATQ et de DÉF."
 book.progression.relics,"%d emplacements de reliques par monstre. En forger une coûte %d or."
 book.progression.talents,"Les talents s'ouvrent aux niveaux %d, %d et %d : un choix sur trois à chaque fois."
+book.quests.chest,"Toutes les quêtes récupérées ? Le coffre du jour s'ouvre : %d écailles, %d éclats d'éveil et %d Étoffe. Oublié, il vous est remis le lendemain."
+book.quests.chest_title,Le coffre du jour
 book.quests.title,Quêtes
 book.quests.daily,"%d quêtes chaque jour. Récupérez leurs récompenses avant le lendemain."
 book.roles.title,Rôles
@@ -207,6 +209,7 @@ notes.challenge_screen,"Défi du Conteur · un casse-tête de combat chaque jour
 notes.conteur_polish,"Onglet Conteur : plus grand, sur son îlot de livres, avec une aura quand tout son équipement dépasse Commun. Objets en tuiles, bonus en pastilles."
 notes.defeat_tips,"Défaite · comparez votre puissance et suivez jusqu'à trois conseils pour gagner."
 notes.events_tabs,"Événements · trois onglets, Jour, Semaine et Mois, avec une carte par événement."
+notes.quest_chest,Quêtes du jour · récupérez les cinq quêtes pour ouvrir un coffre bonus.
 notes.rare_hunt,"Chasse chromatique · chaque semaine, un monstre montre ses couleurs rares bien plus souvent. Voir Événements."
 notes.region_grounds,"Combats · chaque région a maintenant son propre terrain illustré."
 notes.saved_teams,"Mes équipes · gardez trois équipes sous leurs étendards et rechargez-les d'un toucher avant un combat."
@@ -837,6 +840,13 @@ ui.conteur.team_bonus,Bonus de l'équipe : %s
 ui.conteur.title,Conteur
 ui.conteur.unequip,Retirer
 ui.dailies.all_done,"Toutes les quêtes sont faites. Beau travail, Conteur !"
+ui.dailies.chest,Coffre du jour
+ui.dailies.chest_given,Coffre d'hier
+ui.dailies.chest_holds,"Récupérez toutes les quêtes du jour : %d écailles, %d éclats d'éveil, %d Étoffe."
+ui.dailies.chest_ok,Continuer
+ui.dailies.chest_open,Ouvrir
+ui.dailies.chest_opened,Coffre ouvert
+ui.dailies.chest_rewards,{scales} %d  {awakening_shards} %d  {cloth} %d
 ui.dailies.claim,Récupérer
 ui.dailies.claimed,Récupéré
 ui.dailies.claim_all,Tout récupérer (%d)
