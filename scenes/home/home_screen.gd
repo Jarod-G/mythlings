@@ -436,7 +436,7 @@ func _build_menu() -> void:
 	var menu := _side_menu(false)
 	var right_menu := _side_menu(true)
 	_text_entry(menu, _quests_button, "", "")
-	_text_entry(menu, _book_button, tr("ui.home.book"), "nav_grimoire")
+	_text_entry(menu, _book_button, tr("ui.home.book"), "menu_help")
 	_book_button.tooltip_text = tr("ui.book.title")
 	_book_button.pressed.connect(func() -> void: book_requested.emit())
 	_text_entry(menu, _team_button, tr("ui.home.team"), "nav_team")
