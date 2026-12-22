@@ -1,16 +1,21 @@
 # Audio sources
 
-All files are CC0 (public domain). Licence read on each source page on 2026-12-22. They were
-re-encoded to Ogg Vorbis and set to the loudness of the menu track (cries: a fixed level).
-`menu.ogg`, `combat.ogg` and the other effects: see `kenney-LICENSE.txt`.
+## Made for the game with ElevenLabs (2026-12-22, Jarod's paid account)
+
+Not CC0. Licence: ElevenLabs terms (Eleven Music, sound effects), indie game use; read them again if the
+game earns money. Cut into clean loops, set to the loudness of the menu track.
+
+- Music: `music/dunes.ogg`, `archipelago.ogg`, `forest.ogg`, `forges.ogg`, `boss.ogg`.
+- Effects: `sfx/attack.ogg`, `hit.ogg`, `crit.ogg`, `ultimate.ogg`, `ko.ogg`, `victory.ogg`, `defeat.ogg`,
+  `capture.wav`, `heal.ogg`, `shield.ogg`, `level_up.ogg`, `coins.ogg`.
+
+## CC0
+
+Licence read on each source page on 2026-12-22, re-encoded to Ogg Vorbis at a fixed level.
+`menu.ogg`, `combat.ogg` and the interface sounds: see `kenney-LICENSE.txt`.
 
 | File | Original (author) | Source | Licence |
 | --- | --- | --- | --- |
-| `music/dunes.ogg` | desert-travel_0.ogg (DJ CrisP) | https://opengameart.org/content/desert-travel-loop | CC0 |
-| `music/archipelago.ogg` | eyes_of_the_ocean_loop.flac (Tsorthan Grove) | https://opengameart.org/content/eyes-of-the-ocean | CC0 |
-| `music/forest.ogg` | lanterns_in_the_hollowed_forest_loop.flac (Tsorthan Grove) | https://opengameart.org/content/lanterns-in-the-hollowed-forest | CC0 |
-| `music/forges.ogg` | song18_0.mp3 (cynicmusic) | https://opengameart.org/content/crystal-cave-song18 | CC0 |
-| `music/boss.ogg` | determined_pursuit_loop.wav (Emma_MA) | https://opengameart.org/content/determined-pursuit-epic-orchestra-loop | CC0 |
 | `sfx/cries/totem_beast.ogg` | cute_01.ogg (rubberduck) | https://opengameart.org/content/80-cc0-creature-sfx | CC0 |
 | `sfx/cries/colossus.ogg` | cute_02.ogg (rubberduck) | https://opengameart.org/content/80-cc0-creature-sfx | CC0 |
 | `sfx/cries/wandering_spirit.ogg` | cute_03.ogg (rubberduck) | https://opengameart.org/content/80-cc0-creature-sfx | CC0 |
