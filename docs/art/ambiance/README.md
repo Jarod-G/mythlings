@@ -15,6 +15,8 @@ Source pictures for the stories of the Design canvas "Mythlings — ambiance et 
 | `camp_cabin` `camp_tower` | 180x120 | 2x | Profil banner at a higher Storyteller Rank; same scene as `camp`, only the shelter changes |
 | `war` | 180x120 | 2x | top banner of Mes équipes |
 | `pennants` | 72x32 | 2x | one 24x32 standard per saved team: red, blue, green |
+| `win` `lose` | 180x120 | 2x | the hill behind the team at the end of a fight, 18 px from the top |
+| `el_<element>` (8) | 180x120 | 2x | landscape behind the monster on its sheet, by element |
 | `sky.png`, `island.png` | 120x150, 120x114 | 3x | Conteur tab; island at (0,36) in the sky, feet at (60,67) of the island |
 | `race_<element>.png` | 180x320 | 2x | La Grande Course, one ground per course element; six lanes 21 px high from y=78, start line x=38, finish x=154 |
 | `tower_sky.png` | 180x320 | 2x | Les Échos perdus, still background |
@@ -23,6 +25,7 @@ Source pictures for the stories of the Design canvas "Mythlings — ambiance et 
 | `relic_<id>.png` | 32x32 | whole only | the six unique relics, by id of `unique_relics.csv` |
 | `mockups/profile` `quests` `book` `book_page` `settings` `collection` | 360x640 | | the screen of the same name |
 | `mockups/placement` `teams` `teams_options` | 360x640 | | saved teams: the entry on the placement, the list, the options sheet |
+| `mockups/victory` `defeat` `monster_sheet` | 360x640 | | the screen of the same name |
 | `mockups/shop_*.png` | 360x640 | | the shops of the Marché: Comptoir, purchase sheet, Reliques. The shop banner is `market.png` at 3x, cut on one stall |
 | `AlagardFR.ttf` | | | Alagard plus 39 French glyphs (accents, ç, œ, ’, «», …) |
 
