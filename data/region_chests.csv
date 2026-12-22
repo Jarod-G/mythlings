@@ -1,0 +1,13 @@
+id,region,stars,scales,awakening_shards,cloth
+amber_dunes_20,amber_dunes,20,20,0,0
+amber_dunes_40,amber_dunes,40,30,3,0
+amber_dunes_60,amber_dunes,60,60,5,10
+deep_archipelago_20,deep_archipelago,20,20,0,0
+deep_archipelago_40,deep_archipelago,40,30,3,0
+deep_archipelago_60,deep_archipelago,60,60,5,10
+forest_lanterns_20,forest_lanterns,20,20,0,0
+forest_lanterns_40,forest_lanterns,40,30,3,0
+forest_lanterns_60,forest_lanterns,60,60,5,10
+granite_forges_20,granite_forges,20,20,0,0
+granite_forges_40,granite_forges,40,30,3,0
+granite_forges_60,granite_forges,60,60,5,10

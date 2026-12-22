@@ -10,6 +10,8 @@ extends Control
 signal home_requested
 ## The player wants to place the team for this level.
 signal fight_requested(level_id: String)
+## A star chest was paid.
+signal chest_opened
 
 const NOTICE_SECONDS := 2.5
 const WALK_SECONDS := 1.4
@@ -40,7 +42,8 @@ var _catalog: MonsterCatalog
 var _region_name := Button.new()
 var _chooser := PanelContainer.new()
 var _choices := VBoxContainer.new()
-var _stars_bar := ProgressBar.new()
+var _chest_bar := RegionChestBar.new()
+var _region_chests: RegionChests
 var _stars_text := Label.new()
 var _title_text := ""
 var _conteur := ConteurSprite.new()
@@ -82,6 +85,7 @@ func _ready() -> void:
 ## Call once, in the tree.
 func setup(loader: DataLoader) -> void:
 	_campaign = Campaign.load_from(loader)
+	_region_chests = RegionChests.load_from(loader)
 	_panel.setup(loader, _campaign)
 	_catalog = MonsterCatalog.load_from(loader)
 	_hunt = RareHunt.load_from(loader)
@@ -288,8 +292,7 @@ func _refresh_cells() -> void:
 	_path.queue_redraw()
 	var most := ids.size() * Campaign.STARS_MAX
 	_title_text = tr("ui.campaign.region_title") % [_region_name_of(_region), won, most]
-	_stars_bar.max_value = most
-	_stars_bar.value = won
+	_show_chests(won, most)
 	_stars_text.text = tr("ui.campaign.stars") % [won, most]
 	if not _cells.has(_chosen):
 		_chosen = current if _cells.has(current) else \
@@ -347,11 +350,9 @@ func _build_header() -> void:
 		inset.add_theme_constant_override("margin_%s" % side, 16)
 	inset.add_child(line)
 	_wind.add_sibling(inset)
-	_stars_bar.show_percentage = false
-	_stars_bar.custom_minimum_size.y = 8
-	_stars_bar.size_flags_horizontal = SIZE_EXPAND_FILL
-	_stars_bar.size_flags_vertical = SIZE_SHRINK_CENTER
-	line.add_child(_stars_bar)
+	_chest_bar.size_flags_horizontal = SIZE_EXPAND_FILL
+	_chest_bar.open_requested.connect(open_chest)
+	line.add_child(_chest_bar)
 	_stars_text.theme_type_variation = &"SmallLabel"
 	line.add_child(_stars_text)
 
@@ -363,6 +364,43 @@ static func _chevron() -> Texture2D:
 			image.set_pixel(x, x + y, UiPalette.GOLD)
 			image.set_pixel(11 - x, x + y, UiPalette.GOLD)
 	return ImageTexture.create_from_image(image)
+
+
+func get_chest_bar() -> RegionChestBar:
+	return _chest_bar
+
+
+## Opens a ready star chest of the region shown (#806).
+func open_chest(stars: int) -> void:
+	var button := _chest_bar.get_chest_button(stars)
+	var paid := _region_chests.open(_state, _region, stars, clock.call())
+	if paid.is_empty():
+		return
+	Motion.sparkle(button)
+	_refresh_cells()
+	AudioDirector.of(self).play_sfx(&"coins")
+	Toast.show_on(Toast.host_of(self), tr("ui.campaign.chest_got") % _chest_contents(paid),
+			"reward")
+	chest_opened.emit()
+
+
+func _show_chests(stars: int, most: int) -> void:
+	var chests := {}
+	for threshold: int in _region_chests.thresholds(_region):
+		chests[threshold] = {"opened": RegionChests.is_opened(_state, _region, threshold),
+				"ready": _region_chests.is_ready(_state, _region, threshold),
+				"holds": _chest_contents(_region_chests.reward(_region, threshold))}
+	_chest_bar.show_chests(stars, most, chests)
+
+
+## "30 Écailles, 3 Éclats d'éveil".
+func _chest_contents(reward: Dictionary) -> String:
+	var parts := PackedStringArray()
+	for currency: String in ["scales", "awakening_shards", "cloth"]:
+		if reward[currency] > 0:
+			parts.append("%d %s" % [reward[currency], tr("gear.cloth.name" if currency == "cloth"
+					else "glossary.%s.title" % currency)])
+	return ", ".join(parts)
 
 
 ## The picture of the region scrolling with its levels, the notice at its bottom.
