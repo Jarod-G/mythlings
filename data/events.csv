@@ -1,4 +1,5 @@
 id,screen,unlock,reset,period,order,art
+rare_hunt,rare_hunt,,weekly,weekly,0,stat_spd
 well,well,well,,daily,3,mode_well
 echo,echo,echo,daily,daily,1,mode_echo
 titan,titan,titan,weekly,weekly,1,mode_titan

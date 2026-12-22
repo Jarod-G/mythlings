@@ -74,6 +74,21 @@ func test_no_screen_names_a_closed_region() -> void:
 	await _assert_clean("patch notes")
 
 
+## The weekly hunt says where its monster is (#793): not by the name of a closed region.
+func test_the_hunt_card_names_no_closed_region() -> void:
+	var hunt := RareHunt.load_from(DataLoader.new())
+	var campaign := Campaign.load_from(DataLoader.new())
+	var now := NOW
+	while not RareHunt.place_of(hunt.monster_of(now), campaign, _main.player)["region"] in HIDDEN:
+		now += 7 * 86400
+	_main.clock = func() -> int: return now
+	_main.show_tab("events")
+	var events: EventsScreen = _main.get_events()
+	events.get_tab_button("weekly").pressed.emit()
+	await _assert_clean("events, week")
+	assert_string_contains(events.get_card_text("rare_hunt"), tr(Campaign.HIDDEN_REGION_KEY))
+
+
 func test_no_patch_note_names_a_region() -> void:
 	for file: String in DirAccess.get_files_at("res://data/patch_notes"):
 		if not file.ends_with(".csv"):

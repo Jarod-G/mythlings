@@ -93,11 +93,12 @@ func show_event(info: Dictionary) -> void:
 	_icon.visible = not _portrait.visible
 	if _portrait.visible:
 		_portrait.usual_colours = true
+		_portrait.rare_preview = info.get("rare", false)
 		_portrait.show_monster(info["boss_id"], info["element"], not locked)
 		_portrait.modulate = BossStage.LOCKED_TINT if locked else Color.WHITE
 	else:
 		_icon.texture = UiIcons.texture(info["art"], int(MARK_SIZE))
-	disabled = locked or status == "soon"
+	disabled = locked or status == "soon" or info.get("disabled", false)
 	_check.visible = status == "done"
 	_lock.visible = locked
 	_tag.visible = info["alert"]

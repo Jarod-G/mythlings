@@ -122,7 +122,8 @@ func pages(chapter: String, state: PlayerState) -> Array[Dictionary]:
 					[_amount("titan_daily_attempts"), _amount("titan_attempt_stock_max")]),
 					_page(chapter, "rewards")])
 		"events":
-			result.append_array([_page(chapter, "cards"), _page(chapter, "reset")])
+			result.append_array([_page(chapter, "cards"), _page(chapter, "reset"),
+					_page(chapter, "hunt", [_amount(RareHunt.MULTIPLIER_ID)])])
 		"expeditions":
 			result.append_array([_page(chapter, "bench"), _page(chapter, "gains",
 					[_amount("expedition_souls_per_monster_hour"),
