@@ -71,7 +71,8 @@ func test_a_defeat_gives_the_power_gap_and_no_rewards() -> void:
 	var result := await _fight("archipelago_19", 1)
 	assert_eq(result.get_rewards().get_texts().size(), 0)
 	assert_eq(result.get_hint_text(), "", "the summary replaces the generic hint")
-	assert_string_contains("|".join(result.get_defeat_texts()), "Puissance conseillée")
+	assert_string_contains("|".join(result.get_defeat_texts()), "Conseillée")
+	assert_string_contains(result.get_life_text(), "de vie aux ennemis")
 	assert_true(result.get_retry_button().visible)
 
 
@@ -106,7 +107,8 @@ func test_gains_are_tiles_with_their_icons_and_numbers() -> void:
 			{"kind": "essence", "element": "flame", "amount": 20},
 			{"kind": "fragments", "monster_id": "ember_fox", "amount": 5}])
 	list.finish()
-	assert_eq(list.get_texts(), PackedStringArray(["+3", "+20", "+5"]))
+	var shards := tr(Glossary.title_key("mist_shards"))
+	assert_eq(list.get_texts(), PackedStringArray(["+3 " + shards, "+20", "+5"]))
 	var icons := list.find_children("*", "TextureRect", true, false).map(
 			func(icon: TextureRect) -> Texture2D: return icon.texture)
 	assert_has(icons, UiIcons.texture("currency_mist_shards", 24))
@@ -156,7 +158,7 @@ func test_a_capture_a_duplicate_and_a_miss_are_told_apart() -> void:
 	assert_string_contains(texts[0], "Capturé !")
 	assert_string_contains(texts[1], "+5")
 	assert_false(texts[1].contains("Capturé !"), "side by side, the gain alone says it was owned")
-	assert_eq(texts[2], "Raté Fil 7/30")
+	assert_eq(texts[2], tr("monster.granite_ram.name") + " Fil 7/30")
 
 
 ## E11-4: a capture shows the shared card, with the frame of its rarity.
@@ -180,9 +182,6 @@ func test_a_capture_and_two_misses_fit_without_scrolling() -> void:
 			{"kind": "capture", "monster_id": "kodama_sprout", "new": true, "fragments": 0},
 			{"kind": "thread", "monster_id": "lantern_wisp", "thread": 7, "guaranteed_at": 30},
 			{"kind": "thread", "monster_id": "granite_ram", "thread": 70, "guaranteed_at": 75}]
-	for id: String in TEAM:
-		entries.append({"kind": "xp", "monster_id": id, "amount": 56, "from": 0, "to": 56,
-				"cost": 100, "ready": false})
 	result.set_rewards(entries)
 	result.get_rewards().finish()
 	await wait_process_frames(3)

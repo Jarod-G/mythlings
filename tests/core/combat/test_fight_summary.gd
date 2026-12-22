@@ -96,3 +96,14 @@ func test_the_totals_match_a_real_log() -> void:
 	for uid: String in left:
 		lost -= left[uid]
 	assert_eq(dealt, lost + absorbed)
+
+
+## #796: the life the enemies had left.
+func test_the_life_left_to_the_enemies() -> void:
+	var events := [{"type": "spawn", "actor": {"uid": "e0", "side": "enemy"}, "hp": 100,
+			"max_hp": 100}, {"type": "spawn", "actor": {"uid": "e1", "side": "enemy"}, "hp": 100,
+			"max_hp": 100}, {"type": "damage", "targets": [{"uid": "e0"}], "hp": 0},
+			{"type": "damage", "targets": [{"uid": "e1"}], "hp": 35}]
+	assert_eq(FightSummary.enemy_life_left({"events": events}), 18)
+	assert_eq(FightSummary.enemy_life_left({"events": []}), 0)
+

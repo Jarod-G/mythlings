@@ -573,6 +573,7 @@ notes.story_chapters,"Chapitres · le Conteur les ouvre, présente leur Titan et
 notes.story_reread,Histoire · relisez chaque scène déjà vue dans le Livre du Conteur.
 notes.swipe_tabs,Navigation · glissez le doigt à gauche ou à droite pour changer d'écran.
 notes.empty_states,Listes vides · un bouton vous remet sur la bonne voie.
+notes.fight_end,"Fin de combat · votre équipe sur la colline, gains plus clairs, deux conseils après une défaite."
 notes.forge_show,Célébrations · forger une relique et éveiller un monstre ont leur animation.
 notes.grimoire_sort,"Grimoire · le tri s'ouvre en menu, avec la puissance pour composer votre équipe."
 notes.team_lesson,"Conseil d'équipe · à cinq monstres, le Conteur explique lignes, éléments et lignées."
@@ -834,8 +835,11 @@ ui.dailies.progress,%d / %d
 ui.dailies.xp,{xp} %d
 ui.defeat.go,Voir
 ui.defeat.level_line,Niveau %d · %s · %d s
-ui.defeat.recommended,Puissance conseillée : %s
-ui.defeat.team_power,Votre puissance : %s
+ui.defeat.life_left,Il restait %d %% de vie aux ennemis
+ui.defeat.recommended,Conseillée %s
+ui.defeat.sub_craft,"À l'Atelier, avec vos matières"
+ui.defeat.sub_level,Vous avez assez d'Âmes
+ui.defeat.team_power,Puissance %s
 ui.defeat.tip_craft,Fabriquez : %s
 ui.defeat.tip_element,"Alignez %s : l'élément %s est fort ici"
 ui.defeat.tip_level,Montez %s au niveau %d
@@ -1155,16 +1159,16 @@ ui.result.replay,Revoir
 ui.result.retry,Nouvel essai · %d restants
 ui.result.retry_one,Nouvel essai · 1 restant
 ui.result.home,Accueil
-ui.result.again,Rejouer
-ui.result.edit_team_long,Modifier l'équipe
+ui.result.again,Réessayer
+ui.result.best_damage,%s · %s dégâts
+ui.result.best_fighter,Meilleur combattant
+ui.result.chapter,Chapitre %d
 ui.result.back,Retour
 ui.result.continue,Continuer
 ui.result.map,Carte
 ui.result.next_floor,Étage suivant : %d
 ui.result.next_level,Niveau suivant : %d
 ui.result.edit_team,Équipe
-ui.result.goal,Encore %d niveaux pour terminer le chapitre %d
-ui.result.goal_one,Plus qu'un niveau pour terminer le chapitre %d !
 ui.reveal.next,Suivant
 ui.reveal.rare,Chromatique !
 ui.reward.best,Record %s

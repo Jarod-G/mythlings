@@ -214,7 +214,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/result/capture_reveal` | A new capture as a moment over the result: black shape wobbling and growing, burst, close-up, cry, "Suivant"; one reveal per new monster, shown before the gains. |
 | `scenes/result/summary_panel` | `SummaryPanel`: the "Bilan" over the result (#746): three tabs, rows per monster, crown on the best. |
 | `scenes/audio/audio_director`, `audio_cues` | Effects, music (fight track per region, boss track, short fade) and one cry per lineage (`assets/audio/sfx/cries/`), one at a time, pitched per monster. Sources and licences in `assets/audio/CREDITS.md`. |
-| `scenes/result/result_screen` | Victory, defeat or time up from the C1 `end` event on a ribbon (`result_banner`), the gains (`reward_list`, `star_row`) or a defeat hint; one main button (next level or floor, else Continue) over replay, team and map or home. |
+| `scenes/result/result_screen` | The end of a fight: the team on its hill (`team_scene`, `TeamScene`, #796), the outcome on a ribbon (`result_banner`), the gains (`reward_list`, `star_row`), best fighter and chapter progress, or after a defeat the enemies' life left, powers and tips; one main button (next level or floor, Réessayer, else Continue) over the secondary ones. |
 | `scenes/style_guide/` | Preview of the visual style. |
 | `ui/themes/` | Palette (`ui_palette.gd`) and the Godot theme built from it; `touch_theme` drops the hover look on touch screens. |
 | `ui/components/event_card` | One event of the Événements tab: art, name, state line, progress bar, "À faire" tag, done check, lock. |

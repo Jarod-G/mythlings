@@ -1,13 +1,26 @@
 class_name RewardList
 extends VBoxContainer
-## The gains of a fight (E5-11, E10-17, E12-2): the campaign stars, a grid of icon tiles (with a
-## "missed" one and its Thread of Fate per monster that escaped), a card for each captured monster
+## The gains of a fight (E5-11, E10-17, E12-2, #796): the campaign stars (or the score), tiles of
+## gains, a silhouette with its Thread of Fate per monster that escaped, a card for each captured
+## monster
 ## and the team with its XP bars. They appear one after another with their numbers counting up and
 ## bars filling; a tap shows everything at once. The entries come from `RewardSummary`.
 
-const STEP_SECONDS := 0.2
-const COUNT_SECONDS := 0.3
-const TILE_SIZE := Vector2(76, 76)
+## The stars (or the score) are in: the team can cheer.
+signal hero_shown
+
+const STEP_SECONDS := 0.12
+const COUNT_SECONDS := 0.2
+const STARS_SECONDS := 0.6
+## Three tiles fill a row; a fourth makes them all narrower, the icon over the number.
+const TILE_SIZE := Vector2(104, 60)
+const NARROW_TILE := 74.0
+## Two misses fill a row; with three or more they stand narrow, the silhouette over the words.
+const MISS_WIDTH := 156.0
+const NARROW_MISS := 100.0
+const MISS_PORTRAIT := Vector2(28, 40)
+## Gold, souls and XP come first; the misses last.
+const FIRST_TILES: Array[String] = ["gold", "souls", "storyteller"]
 const MEMBER_WIDTH := 60.0
 ## Between the gains: four tiles and their gaps fit the 360 px screen.
 const GAP := 8
@@ -22,6 +35,9 @@ const CARD_SIZE := Vector2(72, 72)
 const NARROW_CARD_SIZE := Vector2(48, 48)
 const NARROW_WIDTH := 96.0
 const NARROW_PADDING := 6
+## Where the stars and the score go, over the scene; the top of the list without one.
+var hero_host: Control
+
 ## Entry kinds shown as tiles.
 const TILES: Array[String] = ["floor", "score", "tier", "currency", "essence", "fragments",
 		"storyteller", "thread"]
@@ -69,6 +85,11 @@ func show_entries(entries: Array) -> void:
 	var narrow := entries.filter(
 			func(entry: Dictionary) -> bool: return entry["kind"] == "capture").size() > 1
 	_captures.vertical = not narrow
+	var tiles := entries.filter(func(entry: Dictionary) -> bool:
+		return entry["kind"] in TILES and not entry["kind"] in ["thread", "score"]).size()
+	var misses := entries.filter(
+			func(entry: Dictionary) -> bool: return entry["kind"] == "thread").size()
+	var ranked := []  # [rank, tile]
 	for entry: Dictionary in entries:
 		var kind: String = entry["kind"]
 		var item: Control
@@ -78,8 +99,7 @@ func show_entries(entries: Array) -> void:
 			stars.earned = entry["value"]
 			stars.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 			stars.set_meta(&"text", "%d/%d" % [entry["value"], StarRow.STARS])
-			add_child(stars)
-			move_child(stars, 0)
+			_add_hero(stars)
 			item = stars
 			finisher = func(share: float) -> void: stars.progress = share
 		elif kind == "xp":
@@ -90,11 +110,22 @@ func show_entries(entries: Array) -> void:
 		elif kind == "capture":
 			item = _capture_card(entry, narrow)
 			_add_to(_captures, item)
+		elif kind == "thread":
+			item = _miss_card(entry, misses > 2)
+			_add_to(_grid, item)
+			ranked.append([FIRST_TILES.size() + 1, item])
 		elif kind in TILES:
-			var tile := _tile(entry)
+			var tile := _tile(entry, tiles > 3)
 			item = tile[0]
 			finisher = tile[1]
-			_add_to(_grid, item)
+			if kind == "score":
+				_add_hero(item)
+			else:
+				if tiles > 3:
+					item.custom_minimum_size.x = NARROW_TILE
+				_add_to(_grid, item)
+				var rank := FIRST_TILES.find(entry.get("id", kind))
+				ranked.append([rank if rank >= 0 else FIRST_TILES.size(), item])
 		else:
 			push_warning("result: unknown reward \"%s\"" % kind)
 			continue
@@ -104,6 +135,21 @@ func show_entries(entries: Array) -> void:
 		_finishers.append(finisher)
 		if finisher.is_valid():
 			finisher.call(0.0)
+	var at := 0
+	for rank in FIRST_TILES.size() + 2:
+		for pair: Array in ranked:
+			if pair[0] == rank:
+				_grid.move_child(pair[1], at)
+				at += 1
+
+
+func _add_hero(item: Control) -> void:
+	item.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	if hero_host:
+		hero_host.add_child(item)
+	else:
+		add_child(item)
+		move_child(item, 0)
 
 
 ## Reveals the gains one after another.
@@ -116,8 +162,16 @@ func play() -> void:
 	_tween = create_tween().set_speed_scale(speed)
 	for i in _items.size():
 		_items[i].modulate.a = 0.0
+		var stars := _items[i] as StarRow
 		_tween.tween_property(_items[i], "modulate:a", 1.0, STEP_SECONDS)
-		_tween.parallel().tween_method(_progress.bind(i), 0.0, 1.0, COUNT_SECONDS)
+		_tween.parallel().tween_method(_progress.bind(i), 0.0, 1.0,
+				STARS_SECONDS if stars else COUNT_SECONDS)
+		if stars:
+			var audio := AudioDirector.of(self)
+			for star in stars.earned:
+				_tween.parallel().tween_callback(audio.play_sfx.bind(&"ui_toggle")) \
+						.set_delay(STARS_SECONDS * star / stars.earned)
+			_tween.tween_callback(hero_shown.emit)
 		if _items[i].get_parent() == _captures:
 			_tween.parallel().tween_callback(Motion.sparkle.bind(_items[i]))
 
@@ -139,6 +193,11 @@ func finish() -> void:
 	for i in _items.size():
 		_items[i].modulate.a = 1.0
 		_progress(1.0, i)
+
+
+## The height the list takes.
+func get_height() -> float:
+	return get_combined_minimum_size().y
 
 
 func is_finished() -> bool:
@@ -165,6 +224,11 @@ func get_portraits() -> Array:
 	return find_children("*", "MonsterPortrait", true, false)
 
 
+## The stars or the score shown over the scene, and every other item.
+func get_items() -> Array[Control]:
+	return _items
+
+
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and not event.pressed:
 		finish()
@@ -180,44 +244,47 @@ func _add_to(box: Control, item: Control) -> void:
 	box.show()
 
 
-## An icon, a big number and at most a word under it. Returns [tile, finisher].
-func _tile(entry: Dictionary) -> Array:
+## An icon, a big number beside it (over it in a `narrow` tile) and at most a word under them.
+## Returns [tile, finisher].
+func _tile(entry: Dictionary, narrow := false) -> Array:
 	var tile := PanelContainer.new()
 	tile.theme_type_variation = &"Card"
 	tile.custom_minimum_size = TILE_SIZE
 	var box := _column(tile)
+	var top := BoxContainer.new()
+	top.vertical = narrow
+	top.alignment = BoxContainer.ALIGNMENT_CENTER
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(top)
 	var value := _label(box, "", &"SectionLabel")
 	var finisher := Callable()
 	var amount := ""  # the key of the number that counts up
 	var caption := ""
 	match entry["kind"]:
 		"currency":
-			_icon(box, UiIcons.texture("currency_" + entry["id"], 24))
+			_icon(top, UiIcons.texture("currency_" + entry["id"], 24))
 			tile.tooltip_text = tr(Glossary.title_key(entry["id"]))
+			caption = tile.tooltip_text
 			amount = "amount"
 		"essence":
 			var badge := ElementBadge.new()
 			badge.custom_minimum_size = ICON_SIZE
 			badge.element_id = entry["element"]
 			badge.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-			box.add_child(badge)
+			badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			top.add_child(badge)
 			tile.tooltip_text = tr("element.%s.name" % entry["element"])
 			amount = "amount"
 		"fragments":
-			_portrait(box, entry["monster_id"], SMALL_PORTRAIT)
-			_icon(box, UiIcons.texture("currency_fragments"))
+			_portrait(top, entry["monster_id"], SMALL_PORTRAIT)
+			_icon(top, UiIcons.texture("currency_fragments"))
 			amount = "amount"
 		"storyteller":
-			_icon(box, UiIcons.texture("xp_storyteller", 24))
+			_icon(top, UiIcons.texture("xp_storyteller", 24))
 			amount = "amount"
 			caption = tr("ui.reward.storyteller")
 			if entry["rank_up"] > 0:
 				caption = tr("ui.reward.rank_up") % entry["rank"]
-		"thread":
-			_portrait(box, entry["monster_id"], SMALL_PORTRAIT)
-			value.text = tr("ui.reward.missed")
-			caption = tr("ui.reward.thread") % [entry["thread"], entry["guaranteed_at"]]
-			tile.tooltip_text = _name_of(entry["monster_id"])
 		"floor":
 			value.text = str(entry["value"])
 			caption = tr("ui.reward.floor")
@@ -232,19 +299,48 @@ func _tile(entry: Dictionary) -> Array:
 			"fragments": "fragments", "storyteller": "xp_storyteller"}.get(entry["kind"], "")
 	if IconTap.term_of(term) != "":
 		IconTap.attach(tile, func() -> String: return IconTap.term_of(term))
-	# The number goes under the icon.
-	box.move_child(value, -1)
+	# The number goes beside the icon.
+	box.remove_child(value)
+	top.add_child(value)
 	if caption != "":
 		var under := _label(box, caption, &"SmallLabel")
-		if entry["kind"] == "storyteller" and entry["rank_up"] > 0 				or entry["kind"] == "thread" and is_near_miss(entry):
+		if entry["kind"] == "storyteller" and entry["rank_up"] > 0:
 			under.add_theme_color_override("font_color", UiPalette.GOLD)
-	if entry["kind"] == "thread":
-		_thread_bar(box, entry)
 	if amount != "":
 		var total: int = entry[amount]
 		finisher = func(share: float) -> void:
 			value.text = "+" + NumberFormat.compact(roundi(total * share))
 	return [tile, finisher]
+
+
+## A monster that escaped: its silhouette, its name and its Fil du Destin.
+func _miss_card(entry: Dictionary, narrow := false) -> Control:
+	var card := PanelContainer.new()
+	card.theme_type_variation = &"Card"
+	card.custom_minimum_size.x = NARROW_MISS if narrow else MISS_WIDTH
+	card.tooltip_text = tr("ui.reward.missed")
+	var row := BoxContainer.new()
+	row.vertical = narrow
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(row)
+	var portrait := MonsterPortrait.new()
+	portrait.custom_minimum_size = Vector2(28, 28) if narrow else MISS_PORTRAIT
+	portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(portrait)
+	portrait.show_monster(entry["monster_id"], _catalog.get_def(entry["monster_id"]).element, false)
+	var box := _column(row)
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var name_label := _label(box, _name_of(entry["monster_id"]), &"SmallLabel")
+	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var thread := _label(box, tr("ui.reward.thread") % [entry["thread"], entry["guaranteed_at"]],
+			&"SmallLabel")
+	for label: Label in [name_label, thread]:
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if narrow \
+				else HORIZONTAL_ALIGNMENT_LEFT
+	if is_near_miss(entry):
+		thread.add_theme_color_override("font_color", UiPalette.GOLD)
+	_thread_bar(box, entry)
+	return card
 
 
 ## True when a missed capture's Fil du Destin is close to its sure capture.

@@ -6,6 +6,29 @@ extends RefCounted
 ## (affix, phase) goes to "other".
 
 
+## The share of the enemies' life left at the end of the fight, in percent, rounded up: 0 only
+## when none is left.
+static func enemy_life_left(combat_log: Dictionary) -> int:
+	var hp := {}
+	var full := {}
+	for event: Dictionary in combat_log.get("events", []):
+		var targets: Array = event.get("targets", [])
+		match event["type"]:
+			"spawn":
+				if event["actor"]["side"] == "enemy":
+					hp[event["actor"]["uid"]] = int(event["hp"])
+					full[event["actor"]["uid"]] = int(event["max_hp"])
+			"damage", "heal":
+				if hp.has(targets[0]["uid"]):
+					hp[targets[0]["uid"]] = int(event["hp"])
+	var total := 0
+	var left := 0
+	for uid: String in full:
+		total += full[uid]
+		left += maxi(hp[uid], 0)
+	return ceili(100.0 * left / total) if total > 0 else 0
+
+
 ## `combat_log` is a valid C1 log. Returns {units: [{uid, monster_id, damage, healing, shielding,
 ## taken, alive}], in uid order, other: int}; `healing` and `shielding` are what the unit gave.
 static func of(combat_log: Dictionary) -> Dictionary:
