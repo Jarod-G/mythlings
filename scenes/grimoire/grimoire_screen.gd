@@ -67,7 +67,7 @@ var _empty := EmptyState.new("nav_grimoire", "ui.grimoire.empty", "ui.grimoire.s
 func _ready() -> void:
 	_title.text = tr("ui.nav.grimoire")
 	ScreenTemplate.apply(_title.get_parent(), _title)
-	var banner := ScreenBanner.new(BANNER, -40.0)
+	var banner := ScreenBanner.new(BANNER)
 	add_child(banner)
 	move_child(banner, 0)
 	_grid.columns = COLUMNS
@@ -86,6 +86,9 @@ func _ready() -> void:
 	_count.get_parent().move_child(_tabs, _count.get_index())
 	_discovery.custom_minimum_size = Vector2(0, 8)
 	_discovery.show_percentage = false
+	# Read over the shelves of the banner.
+	_count.add_theme_constant_override("outline_size", 6)
+	_count.add_theme_color_override("font_outline_color", ScreenBanner.BACKGROUND)
 	_count.add_sibling(_discovery)
 	var tools := HBoxContainer.new()
 	tools.alignment = BoxContainer.ALIGNMENT_CENTER
