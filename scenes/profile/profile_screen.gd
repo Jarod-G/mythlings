@@ -23,7 +23,7 @@ const BANNER := "res://assets/sprites/ambiance/%s.png"
 const FIRE := Vector2(180, 130)
 const GROW_SECONDS := 1.4
 ## Room under the header for the camp.
-const CAMP_GAP := 90
+const CAMP_GAP := 74
 ## Fireflies over the camp: where each starts, in screen pixels.
 const FIREFLIES: Array[Vector2] = [Vector2(58, 92), Vector2(262, 118), Vector2(318, 76)]
 const BIG_AVATAR := IdentityCard.AVATAR
@@ -52,6 +52,7 @@ const TILES := {
 	}
 
 var _identity := IdentityCard.new()
+var _body: VBoxContainer
 var _avatar_button := Button.new()
 var _pencil := Button.new()
 var _picker := VBoxContainer.new()
@@ -114,6 +115,7 @@ func _ready() -> void:
 	gap.custom_minimum_size.y = CAMP_GAP
 	gap.mouse_filter = MOUSE_FILTER_IGNORE
 	body.add_child(gap)
+	_body = body
 	_build_card(body)
 	_build_tiles(body)
 	_build_team(body)
@@ -433,6 +435,11 @@ func show_profile(state: PlayerState, profile: PlayerProfile, progress: Dictiona
 	show()
 	move_to_front()
 	_show_camp(rank)
+
+
+## The scrolled content.
+func get_body() -> Control:
+	return _body
 
 
 ## The camp of `rank`; a stage never seen grows out of the one before, once.

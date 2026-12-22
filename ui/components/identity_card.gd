@@ -15,7 +15,7 @@ var body := VBoxContainer.new()
 func _init() -> void:
 	var card := _box(UiPalette.PANEL, UiPalette.PRIMARY, 6)
 	# As much room under the last line as the name takes above its text.
-	card.content_margin_bottom = 12
+	card.content_margin_bottom = 8
 	add_theme_stylebox_override(&"panel", card)
 	body.add_theme_constant_override("separation", 8)
 	add_child(body)
