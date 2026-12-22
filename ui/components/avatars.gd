@@ -26,8 +26,9 @@ static func is_available(state: PlayerState, index: int) -> bool:
 
 
 static func texture(index: int) -> Texture2D:
-	return MonsterSprites.portrait_texture(monsters()[clampi(index, 0, monsters().size() - 1)],
-			MonsterSprites.SPRITES_DIR, true)
+	var id: String = monsters()[clampi(index, 0, monsters().size() - 1)]
+	return MonsterSprites.portrait_texture(id, MonsterSprites.SPRITES_DIR, true,
+			MonsterSprites.shows_rare(id))
 
 
 ## Puts avatar `index` in a round button.

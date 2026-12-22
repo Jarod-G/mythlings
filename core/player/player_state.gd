@@ -291,6 +291,23 @@ func get_grimoire_rewards() -> Dictionary:
 	return _data["grimoire_rewards"].duplicate(true)
 
 
+## Records a region step of the Grimoire as claimed and pays it (#739; the rules belong to
+## `GrimoireRewards`). False, with no change, when already claimed or a value is out of range.
+func claim_grimoire_reward(region: String, percent: int, scales: int, shards: int,
+		now: int) -> bool:
+	var errors: PackedStringArray = []
+	_check_id(errors, "region", region)
+	var claimed: Array = _data["grimoire_rewards"].get(region, [])
+	if not errors.is_empty() or percent < 1 or percent > 100 or scales < 0 or shards < 0 \
+			or claimed.any(func(step: Variant) -> bool: return int(step) == percent):
+		return false
+	_data["grimoire_rewards"][region] = claimed + [percent]
+	_data["currencies"]["scales"] += scales
+	_data["currencies"]["awakening_shards"] += shards
+	_commit(now)
+	return true
+
+
 func get_thread_of_fate(monster_id: String) -> int:
 	return _data["thread_of_fate"].get(monster_id, 0)
 

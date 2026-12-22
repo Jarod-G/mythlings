@@ -147,6 +147,7 @@ var _auto_wanted := false
 var _auto_restarting := false
 var _summary: ProfileSummary
 var _titles: Titles
+var _region_rewards: GrimoireRewards
 ## The monsters owned at the last visit of the Grimoire (or at launch): a new one gets a dot.
 var _seen_monsters := PackedStringArray()
 var _catalog: MonsterCatalog
@@ -226,7 +227,13 @@ var _seasons: Season
 @onready var _audio := AudioDirector.of(self)
 
 
+## See `MonsterSprites.rare_shown`: the colours the player picked for `id`.
+func _shows_rare(id: String) -> bool:
+	return player != null and player.get_monster(id).get("rare_shown", false)
+
+
 func _ready() -> void:
+	MonsterSprites.rare_shown = _shows_rare
 	# Android back is handled here instead of closing the app.
 	get_tree().quit_on_go_back = false
 	# The engine holds the screen on by default: only an auto run does (#672).
@@ -284,6 +291,7 @@ func _ready() -> void:
 	_insight = TeamInsight.load_from(loader)
 	_summary = ProfileSummary.load_from(loader)
 	_titles = Titles.load_from(loader)
+	_region_rewards = GrimoireRewards.load_from(loader)
 	_seen_monsters = player.get_monster_ids()
 	_dialogue = DIALOGUE_SCENE.instantiate()
 	add_child(_dialogue)
@@ -452,6 +460,8 @@ func show_tab(tab: String) -> void:
 	if tab in ["catch_up", "unique_relics"]:
 		nav_tab = "shop"
 	_close_fight()
+	if _profile_screen:
+		_profile_screen.hide()
 	if _placement:
 		_placement.hide()
 	if _campaign_screen:
@@ -845,7 +855,9 @@ func go_back() -> void:
 		show_tab(_leaderboard_tab)
 	elif _storyteller and _storyteller.visible and _storyteller.is_sheet_open():
 		_storyteller.close_sheet()
-	elif _grimoire and _grimoire.visible and _grimoire.is_sheet_open():
+	elif _grimoire and _grimoire.visible \
+			and (_grimoire.is_sheet_open() or _grimoire.is_sort_menu_open()
+					or _grimoire.is_completion_shown()):
 		_grimoire.go_back()
 	elif _catch_up and _catch_up.visible and _catch_up.get_popup().visible:
 		_catch_up.get_popup().close()
@@ -889,12 +901,16 @@ func show_profile() -> void:
 		_profile_screen.hide()
 		add_child(_profile_screen)
 		_profile_screen.setup(DataLoader.new())
+		_profile_screen.seen = story_seen
 		_profile_screen.name_requested.connect(func() -> void: _name_popup.open(profile))
 		_profile_screen.avatar_chosen.connect(_on_avatar_chosen)
 		_profile_screen.title_chosen.connect(_wear_title)
 		_profile_screen.settings_requested.connect(_home.open_settings)
 		_profile_screen.account_requested.connect(show_account)
+		_profile_screen.team_requested.connect(show_team_editor)
 		_audio.attach_buttons(_profile_screen)
+	# The navigation bar stays under the sheet.
+	_profile_screen.offset_bottom = _nav.get_global_rect().position.y - get_global_rect().end.y
 	_summary.refresh(player, clock.call())
 	_profile_screen.show_account(link)
 	_profile_screen.show_profile(player, profile, _summary.progress(player),
@@ -1791,7 +1807,7 @@ func _refresh_badges() -> void:
 	_home.set_tutorial_skippable(tutorial != null and Array(tutorial.rules().ids()).any(
 			func(id: String) -> bool:
 				return tutorial.rules().is_forced_tutorial(id) and not tutorial.is_done(id)))
-	_nav.set_badge("grimoire", Array(player.get_monster_ids()).any(
+	_nav.set_badge("grimoire", _region_rewards.has_ready(player) or Array(player.get_monster_ids()).any(
 			func(id: String) -> bool:
 				return not id in _seen_monsters \
 						or _insight.is_upgradable(player, id, _level_cap())))
@@ -1854,6 +1870,9 @@ func _open_grimoire() -> void:
 		_grimoire.setup(DataLoader.new())
 		_grimoire.book_requested.connect(show_book)
 		_grimoire.sheet_closed.connect(_refresh_badges)
+		_grimoire.reward_claimed.connect(func() -> void:
+			_unlock_titles()
+			_refresh_badges())
 		# A new monster keeps its "!" on its card, and the tab's, until its sheet was opened once.
 		_grimoire.is_new = func(id: String) -> bool: return not id in _seen_monsters
 		_grimoire.sheet_shown.connect(func(id: String) -> void:

@@ -9,6 +9,8 @@ extends Control
 signal book_requested(chapter: String)
 ## The sheet closed: what the player upgraded may change the badges of the bar.
 signal sheet_closed
+## A region step was paid: titles and badges may follow (#739).
+signal reward_claimed
 ## A monster's sheet was shown: its card no longer carries the "new" mark.
 signal sheet_shown(monster_id: String)
 
@@ -26,7 +28,7 @@ const FAINT_MOTIF := 0.16
 ## The dark strip around the tabs and the filters.
 const STRIP := Color("2b211c")
 ## The orders of the sort button, the first one by default.
-const SORTS: Array[String] = ["rarity", "level", "name"]
+const SORTS: Array[String] = ["rarity", "level", "power", "name"]
 ## The two tabs; "" shows every monster.
 const TAB_OWNED := Grimoire.OWNED
 const TAB_ALL := ""
@@ -53,12 +55,21 @@ var _sequence: Array = []
 var _info: Grimoire
 var _insight: TeamInsight
 var _regions := Label.new()
+var _region_page := RegionRewards.new()
+var _rewards: GrimoireRewards
+var _regions_alert: Badge
 ## Shows the completion per region.
 var _regions_button := Button.new()
 var _element_filter := FilterChips.new()
 var _sort_button := Button.new()
 var _sort := SORTS[0]
+## #785: the orders, above the button; anything outside the panel closes it.
+var _sort_menu := Control.new()
+var _sort_panel := PanelContainer.new()
+var _sort_rows := {}  # order -> Button
 var _discovery := ProgressBar.new()
+## E4 #736: monsters whose rare colours are unlocked.
+var _rare_count := Label.new()
 var _tabs := FilterChips.new()
 ## The elements offered, in filter order after "all".
 var _elements := PackedStringArray()
@@ -84,14 +95,17 @@ func _ready() -> void:
 	_regions.theme_type_variation = &"SmallLabel"
 	_regions.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_regions.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_regions.hide()
 	_regions_button.text = tr("ui.grimoire.regions")
-	_regions_button.toggle_mode = true
 	_regions_button.custom_minimum_size = Vector2(0, 48)
 	_sort_button.custom_minimum_size = Vector2(0, 48)
-	_sort_button.pressed.connect(func() -> void:
-		set_sort(SORTS[(SORTS.find(_sort) + 1) % SORTS.size()]))
-	_regions_button.toggled.connect(func(on: bool) -> void: _regions.visible = on)
+	_sort_button.pressed.connect(open_sort_menu)
+	_build_sort_menu()
+	_regions_button.pressed.connect(open_regions)
+	_regions_alert = Badge.attach_alert(_regions_button)
+	# On the corner, clear of the word.
+	_regions_alert.offset_left = -14.0
+	_regions_alert.offset_right = 10.0
+	_regions_alert.offset_top = -10.0
 	_count.get_parent().add_child(_tabs)
 	_count.get_parent().move_child(_tabs, _count.get_index())
 	var gap := Control.new()
@@ -114,6 +128,8 @@ func _ready() -> void:
 	bar.add_child(_discovery)
 	_count.reparent(bar)
 	_count.owner = self
+	_rare_count.theme_type_variation = &"SmallLabel"
+	bar.add_child(_rare_count)
 	var tools := HBoxContainer.new()
 	tools.alignment = BoxContainer.ALIGNMENT_CENTER
 	tools.add_theme_constant_override("separation", 8)
@@ -124,7 +140,11 @@ func _ready() -> void:
 	# The two buttons sit under the grid: the cards come first.
 	var scroll := _grid.get_parent()
 	scroll.add_sibling(tools)
-	strip.add_sibling(_regions)
+	_region_page.hide()
+	add_child(_region_page)
+	_region_page.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_region_page.close_requested.connect(_region_page.hide)
+	_region_page.claim_requested.connect(_claim_reward)
 	for filter: FilterChips in [_element_filter, _tabs]:
 		filter.chosen.connect(func(_id: String) -> void: _apply_filters())
 	_tabs.add_chip(TAB_OWNED, tr("ui.grimoire.tab.owned"))
@@ -138,6 +158,7 @@ func _ready() -> void:
 		_apply_filters())
 	_grid.get_parent().add_sibling(_empty)
 	_sheet.cap_source = func() -> int: return cap_source.call()
+	_sheet.colours_chosen.connect(_choose_colours)
 	_sheet.upgrade_requested.connect(open_upgrade)
 	_sheet.close_requested.connect(close_sheet)
 	# Hiding the sheet closes the progression screen too.
@@ -171,6 +192,7 @@ func setup(loader: DataLoader) -> void:
 	_upgrade.owner = self
 	_upgrade.embed(self)
 	_info = Grimoire.load_from(loader)
+	_rewards = GrimoireRewards.load_from(loader)
 	_insight = TeamInsight.load_from(loader)
 	for id in _catalog.ids():
 		var cell := _make_cell(id)
@@ -209,16 +231,18 @@ func show_state(state: PlayerState) -> void:
 	_count.text = tr("ui.grimoire.discovered") % [discovered, _cells.size()]
 	_discovery.max_value = _cells.size()
 	_discovery.value = discovered
+	_rare_count.text = tr("ui.grimoire.rare_count") % [_cells.keys().filter(
+			func(id: String) -> bool:
+				return state.get_monster(id).get("rare_colours", false)).size(), _cells.size()]
 	_tabs.set_chip_text(TAB_OWNED, tr("ui.grimoire.tab_count") % [tr("ui.grimoire.tab.owned"), owned])
 	_tabs.set_chip_text(TAB_ALL, tr("ui.grimoire.tab_count") % [tr("ui.team.filter_all"), _cells.size()])
 	var shares := PackedStringArray()
-	for region: String in _info.regions():
-		shares.append(tr("ui.grimoire.completion") % [
-				tr("region.%s.name" % region), _info.region_completion(state, region)])
 	for element in _elements:
 		shares.append(tr("ui.grimoire.completion") % [
 				tr("element.%s.name" % element), _info.element_completion(state, element)])
 	_regions.text = " · ".join(shares)
+	_regions_alert.visible = _rewards.has_ready(state)
+	_region_page.hide()
 	set_sort(_sort)
 	_apply_filters()
 	close_sheet()
@@ -289,12 +313,45 @@ func get_shown_ids() -> Array:
 	return get_cell_ids().filter(func(id: String) -> bool: return _cells[id].visible)
 
 
+func get_rare_count_text() -> String:
+	return _rare_count.text
+
+
+func _choose_colours(monster_id: String, rare: bool) -> void:
+	if not _state.set_rare_shown(monster_id, rare, clock.call()):
+		return
+	var definition := _catalog.get_def(monster_id)
+	(_cells[monster_id] as MonsterCard).show_monster(monster_id, definition.element,
+			definition.rarity, _state.get_monster(monster_id))
+	_show_sheet(monster_id)
+
+
 func get_regions_button() -> Button:
 	return _regions_button
 
 
 func is_completion_shown() -> bool:
-	return _regions.visible
+	return _region_page.visible
+
+
+func open_regions() -> void:
+	_region_page.show_regions(_rewards, _state, _regions)
+	_regions.show()
+	_region_page.move_to_front()
+	_region_page.show()
+
+
+func get_region_page() -> RegionRewards:
+	return _region_page
+
+
+func _claim_reward(region: String, percent: int) -> void:
+	if not _rewards.claim(_state, region, percent, clock.call()):
+		return
+	_region_page.show_regions(_rewards, _state, _regions)
+	_region_page.celebrate(region, percent)
+	_regions_alert.visible = _rewards.has_ready(_state)
+	reward_claimed.emit()
 
 
 
@@ -318,6 +375,12 @@ func open_upgrade(monster_id: String) -> void:
 
 ## Closes what is on top: a relic or talent panel or the recap, otherwise the sheet.
 func go_back() -> void:
+	if _sort_menu.visible:
+		_sort_menu.hide()
+		return
+	if _region_page.visible:
+		_region_page.hide()
+		return
 	if _sheet.close_recap():
 		return
 	if _upgrade.visible and _upgrade.has_open_panel():
@@ -368,8 +431,6 @@ func get_count_text() -> String:
 func _apply_filters() -> void:
 	var element := _element_filter.get_selected()
 	var all := _tabs.get_selected() == TAB_ALL
-	_regions_button.visible = all
-	_regions.visible = all and _regions_button.button_pressed
 	for id: String in _cells:
 		_cells[id].visible = element in ["", _catalog.get_def(id).element] \
 				and (all or _state.owns(id))
@@ -392,12 +453,62 @@ func get_empty_state() -> EmptyState:
 
 ## Reorders the grid: "rarity" (rarest first, then element), "level" (highest first) or "name"; the
 ## monsters never met always come last.
+func _build_sort_menu() -> void:
+	_sort_menu.hide()
+	_sort_menu.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed:
+			_sort_menu.hide())
+	add_child(_sort_menu)
+	_sort_menu.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_sort_panel.theme_type_variation = &"Card"
+	_sort_menu.add_child(_sort_panel)
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 4)
+	_sort_panel.add_child(rows)
+	for order in SORTS:
+		var row := Button.new()
+		row.custom_minimum_size = Vector2(180, 48)
+		row.pressed.connect(func() -> void:
+			set_sort(order)
+			_sort_menu.hide())
+		rows.add_child(row)
+		_sort_rows[order] = row
+
+
+func open_sort_menu() -> void:
+	for order: String in _sort_rows:
+		var row: Button = _sort_rows[order]
+		var current := order == _sort
+		row.text = ("• %s" if current else "%s") % tr("ui.grimoire.sort.%s" % order)
+		row.theme_type_variation = &"PrimaryButton" if current else &""
+	_sort_menu.move_to_front()
+	_sort_menu.show()
+	_sort_panel.reset_size()
+	var button := _sort_button.get_global_rect()
+	var size_needed := _sort_panel.get_combined_minimum_size()
+	_sort_panel.position = Vector2(button.get_center().x - size_needed.x / 2.0,
+			button.position.y - size_needed.y - 4.0) - _sort_menu.global_position
+
+
+func is_sort_menu_open() -> bool:
+	return _sort_menu.visible
+
+
+func get_sort_row(order: String) -> Button:
+	return _sort_rows[order]
+
+
 func set_sort(order: String) -> void:
 	_sort = order
 	_sort_button.text = tr("ui.grimoire.sort") % tr("ui.grimoire.sort.%s" % order)
 	var keys := {}
 	for id: String in _cells:
 		keys[id] = _sort_key(id)
+		var card: MonsterCard = _cells[id]
+		if _state.owns(id):
+			# The figure of the order takes the place of the level.
+			card.set_level_line(tr("ui.grimoire.card_power") % -keys[id][1] if order == "power"
+					else tr("ui.team.level") % _state.get_monster(id)["level"])
 	var ids := _cells.keys()
 	ids.sort_custom(func(a: String, b: String) -> bool: return keys[a] < keys[b])
 	for i in ids.size():
@@ -418,6 +529,9 @@ func _sort_key(id: String) -> Array:
 	var element := MonsterDef.ELEMENTS.find(definition.element)
 	var unknown := int(Grimoire.status(_state, id) == Grimoire.UNKNOWN)
 	match _sort:
+		"power":
+			var owned := _state.owns(id)
+			return [int(not owned), -_insight.power(_state, id) if owned else 0, rarity, element, id]
 		"level":
 			var level: int = _state.get_monster(id)["level"] if _state.owns(id) else 0
 			return [unknown, -level, rarity, element, id]

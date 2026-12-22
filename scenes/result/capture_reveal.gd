@@ -4,7 +4,8 @@ extends ColorRect
 ## wobbles and grows, bursts in a glow of its own and sparkles, then shows in close-up with its name, its
 ## rarity and "Nouveau !", with its cry; "Suivant" fades in last. Several captures play in a row;
 ## a tap skips to the end of the one shown. With reduced motion it is a plain fade. Display only:
-## the captures come from the core result.
+## the captures come from the core result. Rare colours unlocked (E4, #736), by a new monster or a
+## duplicate, show the same way under their own title, with gold sparkles and a second sound.
 
 ## Played once everything has been shown and "Suivant" was pressed.
 signal finished
@@ -88,7 +89,7 @@ func _ready() -> void:
 func play(captures: Array) -> bool:
 	_monsters.clear()
 	for entry: Dictionary in captures:
-		if entry.get("kind", "capture") == "capture" and entry.get("new", false):
+		if _is_shown(entry):
 			_monsters.append(entry)
 	if _monsters.is_empty():
 		return false
@@ -102,8 +103,12 @@ func play(captures: Array) -> bool:
 
 ## How many reveals this result holds.
 static func count_new(captures: Array) -> int:
-	return captures.filter(func(entry: Dictionary) -> bool:
-		return entry.get("kind", "capture") == "capture" and entry.get("new", false)).size()
+	return captures.filter(_is_shown).size()
+
+
+static func _is_shown(entry: Dictionary) -> bool:
+	return entry.get("kind", "capture") == "capture" \
+			and (entry.get("new", false) or entry.get("rare_unlocked", false))
 
 
 func get_next_button() -> Button:
@@ -121,6 +126,10 @@ func get_index_shown() -> int:
 ## True once the monster shown is complete and "Suivant" can be pressed.
 func is_done() -> bool:
 	return _done
+
+
+func get_title_text() -> String:
+	return _new.text
 
 
 func get_name_text() -> String:
@@ -153,6 +162,7 @@ func _start_monster(entry: Dictionary) -> void:
 	_done = false
 	_kill_tweens()
 	var definition := _catalog.get_def(entry["monster_id"])
+	_new.text = tr("ui.reveal.rare" if entry.get("rare_unlocked", false) else "ui.reward.new")
 	_name.text = tr("monster.%s.name" % definition.id)
 	_rarity.text = tr("rarity.%s.name" % definition.rarity)
 	_banner.modulate.a = 0.0
@@ -193,9 +203,13 @@ func _finish_monster(animated: bool) -> void:
 	_done = true
 	if animated:
 		_burst()
+	elif entry.get("rare_unlocked", false):
+		Motion.sparkle(_portrait)
 	var audio := AudioDirector.of(self)
 	if audio:
 		audio.play_cry(definition.id)
+		if entry.get("rare_unlocked", false):
+			audio.play_sfx(&"level_up")
 	_tween = create_tween().set_parallel()
 	_tween.tween_property(_banner, "modulate:a", 1.0, FADE_SECONDS)
 	_tween.tween_property(_next, "modulate:a", 1.0, FADE_SECONDS).set_delay(FADE_SECONDS)

@@ -5,15 +5,21 @@ extends GamePopup
 
 signal edit_requested
 
-const AVATAR_SIZE := Vector2(96, 96)
 const PORTRAIT_SIZE := Vector2(52, 52)
 ## The islet of the Conteur tab at half size.
 const ISLET_SCALE := 0.5
 const STAGE_HEIGHT := 160.0
 const ROW_ICON := 30.0
+## The height of the strip of their camp (#780).
+const CAMP_HEIGHT := 130.0
 
+var _identity := IdentityCard.new()
+var _camp := TextureRect.new()
+## Shows the top of the picture: the roofs stay whole, the ground is cut.
+var _camp_strip := Control.new()
+var _camps: CampStages
 var _avatar := TextureRect.new()
-var _name := GamePopup.make_line(&"TitleLabel")
+var _name := GamePopup.make_line(&"SectionLabel")
 ## The worn title (E6-42), hidden without one.
 var _title_line := GamePopup.make_line(&"SmallLabel")
 var _info := GamePopup.make_line()
@@ -31,16 +37,29 @@ func _init() -> void:
 	super()
 	# The name under the avatar is the heading.
 	_title.hide()
-	_avatar.custom_minimum_size = AVATAR_SIZE
-	_avatar.size_flags_horizontal = SIZE_SHRINK_CENTER
+	_avatar.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_avatar.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_avatar.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_avatar.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_identity.avatar.add_child(_avatar)
 	_team.alignment = BoxContainer.ALIGNMENT_CENTER
 	_team.add_theme_constant_override("separation", 4)
 	# A name is the player's own text: never translated.
 	_name.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_build_stage()
-	for control: Control in [_avatar, _name, _title_line, _info, _stage, _team]:
+	for line: Label in [_name, _title_line, _info]:
+		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		_identity.column.add_child(line)
+	_camp_strip.custom_minimum_size.y = CAMP_HEIGHT
+	_camp_strip.clip_contents = true
+	_camp_strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_camp_strip.resized.connect(func() -> void:
+		_camp.size = Vector2(_camp_strip.size.x, roundf(_camp_strip.size.x / 1.5)))
+	_camp_strip.add_child(_camp)
+	_camp.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_camp.stretch_mode = TextureRect.STRETCH_SCALE
+	_camp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	for control: Control in [_camp_strip, _identity, _stage, _team]:
 		add_content(control)
 	_edit = add_button("", true)
 	_edit.pressed.connect(func() -> void:
@@ -53,6 +72,7 @@ func _init() -> void:
 func _ready() -> void:
 	_catalog = MonsterCatalog.load_from(DataLoader.new())
 	_gear = StorytellerGear.load_from(DataLoader.new())
+	_camps = CampStages.load_from(DataLoader.new())
 	_edit.text = tr("ui.player.edit")
 	get_button(1).text = tr("ui.player.close")
 
@@ -80,6 +100,8 @@ func show_profile(profile: Dictionary) -> void:
 	TitleTag.apply(_title_line, profile.get("title_id", ""))
 	_avatar.texture = Avatars.texture(profile["avatar"])
 	_avatar.show()
+	_camp.texture = load(ProfileScreen.BANNER % _camps.stage_of(int(profile["rank"])))
+	_camp_strip.show()
 	_info.text = "%s\n%s" % [tr("ui.home.rank") % profile["rank"],
 			tr("ui.player.captured") % [profile["captured"], Avatars.monsters().size()]]
 	for unit: Dictionary in profile["team"]:
@@ -87,6 +109,7 @@ func show_profile(profile: Dictionary) -> void:
 			continue
 		var column := VBoxContainer.new()
 		var portrait := MonsterPortrait.new()
+		portrait.usual_colours = true
 		portrait.custom_minimum_size = PORTRAIT_SIZE
 		column.add_child(portrait)
 		var level := GamePopup.make_line(&"SmallLabel")
@@ -173,6 +196,11 @@ func get_gear_lines() -> PackedStringArray:
 	return lines
 
 
+## The picture of their camp, "" while none shows.
+func get_camp_art() -> String:
+	return _camp.texture.resource_path if _camp_strip.visible and _camp.texture else ""
+
+
 func get_title_text() -> String:
 	return _title_line.text if _title_line.visible else ""
 
@@ -197,6 +225,7 @@ func _clear(pseudo: String, own: bool) -> void:
 	_name.text = pseudo
 	_title_line.visible = false
 	_avatar.hide()
+	_camp_strip.hide()
 	_edit.visible = own
 	_stage.hide()
 	_islet.show()
