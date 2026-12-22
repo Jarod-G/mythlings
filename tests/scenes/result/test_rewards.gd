@@ -67,10 +67,12 @@ func test_the_rows_come_one_after_another_and_a_tap_shows_all() -> void:
 	assert_true(list.is_finished())
 
 
-func test_a_defeat_gives_a_hint_and_no_rewards() -> void:
+func test_a_defeat_gives_the_power_gap_and_no_rewards() -> void:
 	var result := await _fight("archipelago_19", 1)
 	assert_eq(result.get_rewards().get_texts().size(), 0)
-	assert_eq(result.get_hint_text(), tr("ui.reward.defeat_hint"))
+	assert_eq(result.get_hint_text(), "", "the summary replaces the generic hint")
+	assert_string_contains("|".join(result.get_defeat_texts()), "Puissance conseillée")
+	assert_true(result.get_retry_button().visible)
 
 
 func test_the_screen_fits_with_every_row() -> void:

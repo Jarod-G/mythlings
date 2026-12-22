@@ -28,3 +28,4 @@
 | C3 version 4 adds a Balanced Titan section and, in both, the damage tiers paid this week and the last week whose rank reward was paid; a version 3 save migrates with them empty. | #45 |
 | C3 version 5 adds `legends`: the monsters exhausted for one Titan week (2 per leaderboard) and the week of the first top 100 entry; a version 4 save migrates with them empty. | #46, #189 |
 | C3 version 6 adds `profile_snapshot` (team ids, power, date) for the profile screen; a version 5 save migrates with it empty. | #274 |
+| Defeat result (campaign only): "recommended power" is the team power of the level's enemies; tips are the lowest team monster that can level, a craft for a slot with no item, an owned counter-element left out. "Rejouer" fights the level again with the same team; "Revoir" stays. | #703 |

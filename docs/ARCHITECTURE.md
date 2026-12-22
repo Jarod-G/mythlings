@@ -41,6 +41,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `progression/team_power.gd` | `TeamPower` | Power of a team for the leaderboards. |
 | `progression/profile_summary.gd` | `ProfileSummary` | Progress shown on the profile and its daily team snapshot. |
 | `progression/catch_up.gd` | `CatchUp` | Wind of the Ancients from the reference rank. |
+| `progression/defeat_tips.gd` | `DefeatTips` | Power gap and up to three tips after a lost campaign level. |
 | `progression/reward_summary.gd` | `RewardSummary` | What a fight gave, for the result screen. |
 | `capture/capture_rules.gd` | `CaptureRules` | Capture rates, guarantees, duplicate fragments. |
 | `season.gd` | `Season` | The season running on a date, from `seasons.csv` (E10-70). |
