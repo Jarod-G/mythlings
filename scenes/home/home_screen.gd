@@ -156,14 +156,14 @@ func show_next_level(region: String, number: int, stars: int, max_stars: int) ->
 
 ## "Niv. n · region · stars", with the short region name when the full one would be cut.
 func _next_level_line(region: String, number: int) -> String:
-	var line := "%s · %s" % [tr("ui.home.next_level") % [number, tr("region.%s.name" % region)],
+	var line := "%s · %s" % [tr("ui.home.next_level") % [number, tr(Campaign.region_key(region, true))],
 			_stars]
 	var box := _play_button.get_theme_stylebox(&"normal")
 	var room := _play_button.size.x - box.get_margin(SIDE_LEFT) - box.get_margin(SIDE_RIGHT)
 	var width := _play_button.get_theme_font(&"font").get_string_size(line,
 			HORIZONTAL_ALIGNMENT_LEFT, -1, _play_button.get_theme_font_size(&"font_size")).x
 	return line if width <= room else "%s · %s" % [
-			tr("ui.home.next_level") % [number, tr("region.%s.short" % region)], _stars]
+			tr("ui.home.next_level") % [number, tr(Campaign.region_key(region, true, true))], _stars]
 
 
 ## A badge on the quests button: quests are waiting to be claimed, `count` of them ("!" when 0).

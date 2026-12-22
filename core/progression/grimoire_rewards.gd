@@ -50,9 +50,9 @@ func is_ready(state: PlayerState, region: String, percent: int) -> bool:
 			and completion(state, region) >= percent
 
 
-## True when a step of any region waits to be claimed.
-func has_ready(state: PlayerState) -> bool:
-	return Array(regions()).any(func(region: String) -> bool:
+## True when a step of one of `among` (every region by default) waits to be claimed.
+func has_ready(state: PlayerState, among: PackedStringArray = regions()) -> bool:
+	return Array(among).any(func(region: String) -> bool:
 		return STEPS.any(func(percent: int) -> bool: return is_ready(state, region, percent)))
 
 

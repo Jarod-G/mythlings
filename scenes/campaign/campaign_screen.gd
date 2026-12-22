@@ -64,7 +64,6 @@ func setup(loader: DataLoader) -> void:
 	for region in _campaign.regions():
 		var button := Button.new()
 		# Four regions share the line: the short name here, the full one in the title below.
-		button.text = tr("region.%s.short" % region)
 		button.toggle_mode = true
 		button.button_group = group
 		button.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -206,6 +205,8 @@ func _has_unread_story(level_id: String) -> bool:
 
 
 func _refresh_cells() -> void:
+	for region: String in _region_buttons:
+		_region_buttons[region].text = _region_name_of(region, true)
 	var current := _campaign.current_level(_state)
 	var ids := _campaign.region_level_ids(_region)
 	var won := 0
@@ -216,7 +217,7 @@ func _refresh_cells() -> void:
 		_cells[id].show_level(level["number"], stars, _campaign.is_unlocked(id, _state),
 				id == current and stars == 0, level["guardian"], _has_unread_story(id))
 	_path.queue_redraw()
-	_region_title.set_title(tr("ui.campaign.region_title") % [tr("region.%s.name" % _region),
+	_region_title.set_title(tr("ui.campaign.region_title") % [_region_name_of(_region),
 			won, ids.size() * Campaign.STARS_MAX])
 
 
@@ -251,6 +252,10 @@ func _build_map() -> void:
 	add_child(_notice_timer)
 
 
+func _region_name_of(region: String, short := false) -> String:
+	return tr(Campaign.region_key(region, _campaign.is_region_open(region, _state), short))
+
+
 func _on_cell_pressed(level_id: String) -> void:
 	if not _cells[level_id].locked:
 		_notice.hide()
@@ -259,7 +264,7 @@ func _on_cell_pressed(level_id: String) -> void:
 	var before := _campaign.level(_campaign.previous_level(level_id))
 	_notice_label.text = tr("ui.campaign.locked_level") % before["number"] \
 			if before["region"] == _region else tr("ui.campaign.locked_region") \
-			% [before["number"], tr("region.%s.name" % before["region"])]
+			% [before["number"], _region_name_of(before["region"])]
 	_notice.show()
 	_notice_timer.start()
 

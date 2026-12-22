@@ -37,6 +37,13 @@ func _chest(percent: int) -> Button:
 
 func test_the_four_regions_fit_on_one_screen() -> void:
 	var rewards := GrimoireRewards.load_from(DataLoader.new())
+	assert_null(screen.get_region_page().get_step_button("granite_forges", 25), "in the Mist (#808)")
+	var data := state.to_dict()
+	for id: String in Campaign.load_from(DataLoader.new()).level_ids():
+		data["campaign"]["stars"][id] = 1
+	screen.show_state(PlayerState.from_dict(data))
+	screen.open_regions()
+	await wait_process_frames(3)
 	for region in rewards.regions():
 		for percent in GrimoireRewards.STEPS:
 			var rect := screen.get_region_page().get_step_button(region, percent).get_global_rect()

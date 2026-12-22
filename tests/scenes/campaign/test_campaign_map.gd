@@ -90,7 +90,7 @@ func test_the_region_shown_is_named_with_its_stars() -> void:
 	assert_eq(_screen.get_region_title(), "Dunes d'Ambre · Étoiles 6 / 60")
 	assert_eq(_screen.get_backdrop().get_place(), "amber_dunes")
 	_screen.show_region("deep_archipelago")
-	assert_eq(_screen.get_region_title(), "Archipel Profond · Étoiles 0 / 60")
+	assert_eq(_screen.get_region_title(), "? ? ? · Étoiles 0 / 60", "still in the Mist (#808)")
 	assert_eq(_screen.get_backdrop().get_place(), "deep_archipelago")
 	assert_eq(_screen.get_notice_text(), "")
 

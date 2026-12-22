@@ -55,6 +55,7 @@ var _pencil := Button.new()
 var _picker := VBoxContainer.new()
 var _avatars := GridContainer.new()
 var _locked := Label.new()
+var _campaign: Campaign
 var _state: PlayerState
 var _profile: PlayerProfile
 var _name_button := Button.new()
@@ -391,6 +392,7 @@ func _build_tiles(body: VBoxContainer) -> void:
 
 ## Call once, in the tree.
 func setup(loader: DataLoader) -> void:
+	_campaign = Campaign.load_from(loader)
 	_camps = CampStages.load_from(loader)
 	_catalog = MonsterCatalog.load_from(loader)
 
@@ -614,16 +616,20 @@ func _add_row(text: String, is_worn: bool, color: Color, on_press: Callable) -> 
 
 
 func _add_locked_row(id: String, state: PlayerState, now: int) -> void:
-	var goal := TitleTag.condition_of(id)
+	# The title of a region still in the Mist keeps its name and its goal secret (#808).
+	var hidden := id.begins_with(Titles.REGION_PREFIX) \
+			and not _campaign.is_region_open(id.trim_prefix(Titles.REGION_PREFIX), state)
+	var goal := tr("ui.region.hidden_place") if hidden else TitleTag.condition_of(id)
 	var progress := TitleTag.titles().progress(state, id, now)
-	if progress["need"] > 1:
+	if progress["need"] > 1 and not hidden:
 		goal += "  (%s)" % (tr("ui.title.progress") % [progress["have"], progress["need"]])
 	var button := Button.new()
 	button.custom_minimum_size = Vector2(0, 56)
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
 	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	button.text = "%s\n%s" % [TitleTag.name_of(id), goal]
+	button.text = "%s\n%s" % [tr(Campaign.HIDDEN_REGION_KEY) if hidden
+			else TitleTag.name_of(id), goal]
 	button.icon = UiIcons.texture("lock", 16)
 	button.add_theme_color_override("font_color", UiPalette.TEXT_DIM)
 	button.modulate.a = 0.75
