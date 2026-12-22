@@ -44,6 +44,9 @@ var _mist := MistView.new()
 var _reveal := MistReveal.new()
 ## The region being revealed, "" when none.
 var _revealing := ""
+## The header lines and the bar, out of the way while a region is revealed.
+var _around_map: Array[Control] = []
+var _shown_before: Array[bool] = []
 var _stars_bar := ProgressBar.new()
 var _stars_text := Label.new()
 var _title_text := ""
@@ -107,6 +110,7 @@ func show_state(state: PlayerState) -> void:
 		if _campaign.is_unlocked(id, state):
 			current = _campaign.level(id)["region"]
 	_reveal.hide()
+	_show_around_map()
 	_revealing = ""
 	show_region(current)
 	_offer_reveal()
@@ -371,6 +375,8 @@ func _build_header() -> void:
 	_wind.theme_type_variation = &"SmallLabel"
 	_wind.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	margin.add_sibling(_wind)
+	_around_map.append(margin)
+	_around_map.append(_wind)
 	var line := HBoxContainer.new()
 	line.add_theme_constant_override("separation", 8)
 	var inset := MarginContainer.new()
@@ -378,6 +384,7 @@ func _build_header() -> void:
 		inset.add_theme_constant_override("margin_%s" % side, 16)
 	inset.add_child(line)
 	_wind.add_sibling(inset)
+	_around_map.append(inset)
 	_stars_bar.show_percentage = false
 	_stars_bar.custom_minimum_size.y = 8
 	_stars_bar.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -562,11 +569,28 @@ func _offer_reveal() -> void:
 		if _campaign.is_region_open(region, _state) and not region in seen:
 			_revealing = region
 			show_region(region)
+			_hide_around_map()
 			_reveal.play(_region_name_of(region), tr("ui.region.line.%s" % region))
 			return
 
 
+## The map takes the whole screen.
+func _hide_around_map() -> void:
+	_shown_before.clear()
+	for control: Control in _around_map + [_bar]:
+		_shown_before.append(control.visible)
+		control.hide()
+
+
+func _show_around_map() -> void:
+	for i in _shown_before.size():
+		(_around_map + [_bar])[i].visible = _shown_before[i]
+	_shown_before.clear()
+	_centre_later()
+
+
 func _on_revealed() -> void:
+	_show_around_map()
 	reveals.mark(_revealing)
 	_revealing = ""
 	_offer_reveal()

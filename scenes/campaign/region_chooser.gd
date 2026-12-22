@@ -94,7 +94,10 @@ func _card(region: String) -> Button:
 	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_fill(button, art, 3)
 	var shade := Gradient.new()
-	shade.colors = PackedColorArray([Color(0, 0, 0, 0.82), Color(0, 0, 0, 0.35)])
+	# Dark up to the end of the stars text: the pictures hold bright sand (contrast 4.5:1).
+	shade.offsets = PackedFloat32Array([0.0, 0.75, 1.0])
+	shade.colors = PackedColorArray([Color(0, 0, 0, 0.75), Color(0, 0, 0, 0.62),
+			Color(0, 0, 0, 0.15)])
 	var shade_texture := GradientTexture2D.new()
 	shade_texture.gradient = shade
 	var shadow := TextureRect.new()

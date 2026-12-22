@@ -7,6 +7,7 @@ extends Control
 signal finished
 
 const SECONDS := 2.0
+const DITHER_WIDTH := 90.0
 const DITHER := """shader_type canvas_item;
 uniform float radius = 0.0;
 uniform vec2 middle = vec2(180.0, 320.0);
@@ -93,7 +94,8 @@ func play(region_name: String, line: String) -> void:
 	_fog.modulate.a = 1.0
 	_fog.material = _material
 	_material.set_shader_parameter(&"middle", size / 2.0)
-	_tween.tween_method(_open_to, 0.0, size.length() * 0.42, SECONDS) \
+	# Past the corners, dithered edge included.
+	_tween.tween_method(_open_to, 0.0, size.length() / 2.0 + DITHER_WIDTH, SECONDS) \
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 
