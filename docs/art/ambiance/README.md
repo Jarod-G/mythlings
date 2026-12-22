@@ -11,12 +11,14 @@ Source pictures for the stories of the Design canvas "Mythlings — ambiance et 
 | `plant_<seed>_<1..3>.png` | 54x52 | 2x | sprout, growing, ripe; drawn at the bed's place minus (2,14) |
 | `plot_brambles.png` | 54x52 | 2x | locked bed, same place |
 | `library` `forge` `market` `gate` | 180x120 | 2x | top banner of Grimoire, Atelier, Marché, Événements; they fade into `1c1714` |
+| `camp` `board` `desk` `tune` | 180x120 | 2x | top banner of Profil, Quêtes du jour, Livre du Conteur, Réglages; same fade |
 | `sky.png`, `island.png` | 120x150, 120x114 | 3x | Conteur tab; island at (0,36) in the sky, feet at (60,67) of the island |
 | `race_<element>.png` | 180x320 | 2x | La Grande Course, one ground per course element; six lanes 21 px high from y=78, start line x=38, finish x=154 |
 | `tower_sky.png` | 180x320 | 2x | Les Échos perdus, still background |
 | `tower_floor.png`, `tower_top.png` | 180x44, 180x72 | 2x | one floor, repeated (balcony where the feet stand at y=36), and the summit with its chest |
 | `*_24.png` | 24x24 | 1x | eight redrawn icons |
 | `relic_<id>.png` | 32x32 | whole only | the six unique relics, by id of `unique_relics.csv` |
+| `mockups/profile` `quests` `book` `book_page` `settings` `collection` | 360x640 | | the screen of the same name |
 | `mockups/shop_*.png` | 360x640 | | the shops of the Marché: Comptoir, purchase sheet, Reliques. The shop banner is `market.png` at 3x, cut on one stall |
 | `AlagardFR.ttf` | | | Alagard plus 39 French glyphs (accents, ç, œ, ’, «», …) |
 
