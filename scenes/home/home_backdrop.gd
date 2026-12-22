@@ -52,7 +52,6 @@ var _drops: Array[Dictionary] = []  # {from, age (negative before it leaves), co
 var _team := PackedStringArray()
 var _bodies: Array[Control] = []
 var _motions: Array[UnitMotion] = []
-var _popups := CombatPopups.new()
 var _reduce_motion := false
 var _app_paused := false
 var _previous_fps := -1
@@ -72,8 +71,6 @@ func _init() -> void:
 	_conteur.visible = false
 	add_child(_conteur)
 	add_child(_conteur.fx)
-	_popups.set_anchors_preset(PRESET_FULL_RECT)
-	add_child(_popups)
 
 
 func _ready() -> void:
@@ -172,7 +169,6 @@ func set_reduce_motion(reduce: bool) -> void:
 			_wild[i]["x"] = FRONT_X + i * WILD_GAP
 		for motion in _motions:
 			motion.settle()
-		_popups.clear()
 		queue_redraw()
 	_update_running()
 
@@ -216,9 +212,6 @@ func _attack() -> void:
 	var attacker := _rng.int_range(0, _bodies.size() - 1)
 	var target := Vector2(_wild[0]["x"], _path_y(_wild[0]["x"]) - 16.0)
 	_motions[attacker].lunge(target - _bodies[attacker].position, 1.0)
-	if is_inside_tree():
-		_popups.pop(str(attacker), tr("ui.combat.attack"), get_global_transform()
-				* (_bodies[attacker].position + Vector2(0, -56)), CombatPopups.Style.ATTACK, 1.0)
 	_wild[0]["hits"] -= 1
 	_wild[0]["hit_at"] = _time
 	if _wild[0]["hits"] <= 0:
@@ -266,7 +259,6 @@ func _place_team() -> void:
 	for body: Control in ordered:
 		move_child(body, -1)
 	move_child(_conteur.fx, -1)
-	move_child(_popups, -1)
 	_place_conteur()
 	queue_redraw()
 
