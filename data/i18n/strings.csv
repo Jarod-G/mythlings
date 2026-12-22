@@ -255,6 +255,7 @@ notes.challenge_screen,"Défi du Conteur · un casse-tête de combat chaque jour
 notes.conteur_polish,"Onglet Conteur : plus grand, sur son îlot de livres, avec une aura quand tout son équipement dépasse Commun. Objets en tuiles, bonus en pastilles."
 notes.defeat_tips,"Défaite · comparez votre puissance et suivez jusqu'à trois conseils pour gagner."
 notes.events_tabs,"Événements · trois onglets, Jour, Semaine et Mois, avec une carte par événement."
+notes.gear_showcase,"La Collection de l'Atelier devient une vitrine : ce que vous avez trouvé, les récompenses et les silhouettes qui manquent."
 notes.rare_hunt,"Chasse chromatique · chaque semaine, un monstre montre ses couleurs rares bien plus souvent. Voir Événements."
 notes.region_grounds,"Combats · chaque région a maintenant son propre terrain illustré."
 notes.saved_teams,"Mes équipes · gardez trois équipes sous leurs étendards et rechargez-les d'un toucher avant un combat."
@@ -745,7 +746,6 @@ ui.account.title,Compte et sauvegarde
 ui.account.unlinked,Votre progression n'est sauvegardée que sur ce téléphone.
 ui.atelier.all,Tous
 ui.atelier.cancel,Annuler
-ui.atelier.collection_count,Collection : %d / %d. La récompense tombe au premier exemplaire.
 ui.atelier.confirm,Valider
 ui.atelier.confirm.craft,Fabriquer ?
 ui.atelier.confirm.forge,Forger ?
@@ -761,18 +761,28 @@ ui.atelier.done.forge,Objet forgé !
 ui.atelier.done.fuse,Fusion réussie !
 ui.atelier.empty,Aucun objet pour l'instant. Fabriquez-en un !
 ui.atelier.empty_fuse,Rien à fusionner. Fabriquez plusieurs fois le même objet !
+ui.atelier.first_reward,Récompense au premier de chaque rareté
 ui.atelier.forge,Forger
 ui.atelier.forge_max,Forge au maximum.
+ui.atelier.found,Objets trouvés
 ui.atelier.fuse,Fusionner
 ui.atelier.fuse_all,Fusionner tout
 ui.atelier.fused_count,Fusions réalisées : %d
 ui.atelier.fusion_line,"%d / %d exemplaires, pour 1 %s"
+ui.atelier.get_by_craft,Fabriquez-le à l'Atelier.
+ui.atelier.get_by_fusion,Fusionnez %d objets de rareté %s à l'Atelier.
 ui.atelier.gives,Rend : %s
 ui.atelier.look_reward,tenue %s
 ui.atelier.milestones,Paliers bonus à venir : %s
 ui.atelier.missing,Pas assez de : %s
 ui.atelier.need_copies,Il manque des exemplaires libres : %d
+ui.atelier.outfit,Tenue
 ui.atelier.power,Puissance de l'équipe : %s
+ui.atelier.rarity_short.common,Commun
+ui.atelier.rarity_short.epic,Épique
+ui.atelier.rarity_short.legendary,Légend.
+ui.atelier.rarity_short.mythic,Mythique
+ui.atelier.rarity_short.rare,Rare
 ui.atelier.recycle,Recycler
 ui.atelier.slot.boots,Bottes
 ui.atelier.slot.cape,Capes

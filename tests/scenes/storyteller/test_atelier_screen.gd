@@ -116,8 +116,35 @@ func test_collection_marks_what_was_made() -> void:
 	await _confirm()
 	_screen.open_tab("collection")
 	var row := _screen.get_row("scholar_hat")
-	assert_string_starts_with(row.find_child("common", true, false).text, "•")
-	assert_string_starts_with(row.find_child("rare", true, false).text, "–")
+	var found: Button = row.find_child("common", true, false)
+	var missing: Button = row.find_child("rare", true, false)
+	assert_true(found.get_meta(&"found"))
+	assert_false(missing.get_meta(&"found"))
+	assert_eq((row.find_child("Count", true, false) as Label).text, "1 / 5")
+	for cell: Button in [found, missing]:
+		assert_gte(cell.size.y, 44.0)
+		cell.pressed.emit()
+		assert_true(InfoTooltip.is_open())
+		InfoTooltip.close_open()
+
+
+## #776: the count, one reward per rarity, the slot filter and back to the Atelier.
+func test_collection_counts_rewards_and_filters() -> void:
+	_screen.open_tab("collection")
+	var found: Control = _screen.get_rows()[0]
+	assert_eq((found.find_child("Count", true, false) as Label).text, "0 / 75")
+	for rarity: String in PlayerState.GEAR_RARITIES:
+		var column: Button = _screen.get_rows()[1].find_child(rarity, true, false)
+		assert_gte(column.size.y, 44.0)
+		assert_lte(column.get_global_rect().end.x, 360.0)
+	assert_eq(_screen.get_rows().size(), 17)
+	_screen.get_slot_filter().get_chip("cape").pressed.emit()
+	assert_eq(_screen.get_rows().size(), 5)
+	var header := ScreenTemplate.get_header(
+			_screen.find_children("*", "VBoxContainer", false, false)[0])
+	(header.get_child(0) as Button).pressed.emit()
+	assert_true(_screen.visible)
+	assert_eq(_screen.get_tabs().get_selected(), "craft")
 
 
 func test_the_button_warns_of_a_possible_fusion() -> void:
@@ -161,8 +188,7 @@ func test_the_collection_opens_from_the_header() -> void:
 	book.pressed.emit()
 	assert_eq(_screen.get_tabs().get_selected(), "collection")
 	assert_false(_screen.get_action_button().visible)
-	book.pressed.emit()
-	assert_eq(_screen.get_tabs().get_selected(), "craft")
+	assert_true(book.disabled)
 
 
 func test_tabs_filter_and_button_stay_on_screen() -> void:

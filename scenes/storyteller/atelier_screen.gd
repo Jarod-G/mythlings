@@ -37,6 +37,9 @@ var _picked := ""  # key of the picked row
 var _actions := {}  # key -> {action, why, cost, verb}
 var _frames := {}  # key -> StyleBoxFlat of the row
 var _popup: GamePopup
+var _title := Label.new()
+var _owned := HBoxContainer.new()
+var _book := Button.new()
 
 
 func setup(loader: DataLoader) -> void:
@@ -57,15 +60,14 @@ func setup(loader: DataLoader) -> void:
 	column.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, int(ScreenTemplate.MARGIN))
 	column.add_theme_constant_override(&"separation", 8)
 	add_child(column)
-	var title := Label.new()
-	title.text = tr("ui.atelier.title")
+	var title := _title
 	title.theme_type_variation = &"TitleLabel"
 	title.add_theme_font_size_override(&"font_size", TITLE_SIZE)
 	var gap := Control.new()
 	gap.custom_minimum_size.y = HEARTH_GAP
 	gap.mouse_filter = MOUSE_FILTER_IGNORE
 	column.add_child(gap)
-	var owned := HBoxContainer.new()
+	var owned := _owned
 	owned.alignment = BoxContainer.ALIGNMENT_CENTER
 	owned.add_theme_constant_override(&"separation", 8)
 	column.add_child(owned)
@@ -107,18 +109,21 @@ func setup(loader: DataLoader) -> void:
 	_action.pressed.connect(_act)
 	column.add_child(_action)
 	var back := Button.new()
+	# From the collection, back returns to the Atelier.
 	back.pressed.connect(func() -> void:
+		if _tabs.get_selected() == "collection":
+			open_tab("craft")
+			return
 		hide()
 		closed.emit())
-	var book := Button.new()
+	var book := _book
 	book.name = "Book"
 	book.custom_minimum_size = Vector2(48, 48)
 	book.icon = UiIcons.texture("nav_grimoire", 24)
 	book.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	book.tooltip_text = tr("ui.atelier.tab.collection")
 	book.accessibility_name = tr("ui.atelier.tab.collection")
-	book.pressed.connect(func() -> void:
-		open_tab("craft" if _tabs.get_selected() == "collection" else "collection"))
+	book.pressed.connect(open_tab.bind("collection"))
 	ScreenTemplate.add_header(column, title, back, book)
 
 
@@ -208,7 +213,14 @@ func _refresh() -> void:
 		child.queue_free()
 	_actions.clear()
 	_frames.clear()
-	_slots.visible = _tabs.get_selected() != "collection"
+	var collection := _tabs.get_selected() == "collection"
+	_title.text = tr("ui.atelier.tab.collection" if collection else "ui.atelier.title")
+	_owned.visible = not collection
+	_tabs.visible = not collection
+	# Hidden but keeping its room, so the title stays centred.
+	_book.modulate.a = 0.0 if collection else 1.0
+	_book.disabled = collection
+	_scroll.scroll_vertical = 0 if collection else _scroll.scroll_vertical
 	match _tabs.get_selected():
 		"craft":
 			_show_craft()
@@ -351,31 +363,12 @@ func _act() -> void:
 
 
 func _show_collection() -> void:
-	var done := _state.get_gear_collection()
-	var total := _rules.models().size() * PlayerState.GEAR_RARITIES.size()
-	_list.add_child(_note(tr("ui.atelier.collection_count") % [done.size(), total]))
-	for rarity: String in PlayerState.GEAR_RARITIES:
-		var reward := _rules.collection_reward(rarity)
-		var text := _amounts(reward)
-		if reward.get("look", "") != "":
-			var look := tr("ui.atelier.look_reward") % tr("ui.conteur.look.%s" % reward["look"])
-			text = look if text == "" else "%s, %s" % [text, look]
-		var line := _note("%s : %s" % [tr("gear.rarity.%s" % rarity), text])
-		line.add_theme_color_override(&"font_color", StorytellerScreen.RARITY_COLORS[rarity])
-		_list.add_child(line)
+	var view := GearCollectionView.new(_rules, _state)
+	_list.add_child(view.found_card())
+	_list.add_child(view.reward_card())
 	for model: String in _rules.models():
-		var card := _card(model, tr("gear.%s.name" % model), "common")
-		var marks := HFlowContainer.new()
-		for rarity: String in PlayerState.GEAR_RARITIES:
-			var got := "%s:%s" % [model, rarity] in done
-			var mark := Label.new()
-			mark.name = rarity
-			mark.theme_type_variation = &"SmallLabel"
-			mark.text = ("• " if got else "– ") + tr("gear.rarity.%s" % rarity)
-			mark.add_theme_color_override(&"font_color",
-					StorytellerScreen.RARITY_COLORS[rarity] if got else UiPalette.TEXT_DIM)
-			marks.add_child(mark)
-		card.add_child(marks)
+		if _wanted(model):
+			_list.add_child(view.model_card(model))
 
 
 ## The stats before and after and the team power gain, then the action on a second tap.
@@ -513,13 +506,12 @@ func _card(key: String, heading: String, rarity: String) -> VBoxContainer:
 	card.custom_minimum_size.y = ROW_HEIGHT
 	card.mouse_filter = MOUSE_FILTER_PASS
 	card.set_meta(&"key", key)
-	if _tabs.get_selected() != "collection":
-		_frames[key] = frame
-		var tap := IconTap.guard(card)
-		card.gui_input.connect(func(event: InputEvent) -> void:
-			var click := event as InputEventMouseButton
-			if click and not click.pressed and click.button_index == MOUSE_BUTTON_LEFT and tap.call():
-				pick(key))
+	_frames[key] = frame
+	var tap := IconTap.guard(card)
+	card.gui_input.connect(func(event: InputEvent) -> void:
+		var click := event as InputEventMouseButton
+		if click and not click.pressed and click.button_index == MOUSE_BUTTON_LEFT and tap.call():
+			pick(key))
 	var row := HBoxContainer.new()
 	row.mouse_filter = MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override(&"separation", 8)
