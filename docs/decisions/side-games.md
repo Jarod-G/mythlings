@@ -27,3 +27,4 @@
 - Race odds (#733): 500 / 250 / 100 %; simulated average return of the best owned monster stays 2.5 to 3 times the bet, as before.
 - Race chances (#733): computed over every possible luck instead of a separate seed, so they cannot reveal the result. A race run before the update keeps its placing.
 | La Grande Course scene (#731): the picture is 24 px up; overtakes are drawn from the day and the runner picked, the winner holding back and gaps opening near the line; 4 s for the winner, 0.25 s a placing; runner and start share a row. | #731 |
+| Le Jardin scene (#718): beds sit on the picture, anchored top and centred; the message bubble is hidden until there is something to say and cleared on reopening. | #718 |
