@@ -1,14 +1,17 @@
 class_name LevelCell
 extends Button
-## One level of the campaign map: its number, then its stars (drawn, the font has no star glyph)
-## or a padlock while it is closed. The level to play is amber; a Guardian is bigger, in a gold
-## frame. Display only.
+## One level of the campaign map (#805): a round point with its number, its stars under it (drawn,
+## the font has no star glyph) or a padlock while it is closed. The level to play is amber in a
+## soft ring; a Guardian is bigger, its monster over it. Display only.
 
-const SIZE := Vector2(68, 64)
-const GUARDIAN_SIZE := Vector2(84, 72)
+const SIZE := Vector2(56, 62)
+const GUARDIAN_SIZE := Vector2(72, 78)
+## Under the circle, the room the stars take past it.
+const STAR_ROOM := 6.0
+const PORTRAIT := Vector2(64, 64)
+const RING := Color(1.0, 0.95, 0.75, 0.45)
 const STAR_RADIUS := 6.0
-const STAR_GAP := 16.0
-const LOCKED_TINT := Color(0.75, 0.75, 0.75)
+const STAR_GAP := 14.0
 
 var stars := 0
 ## A locked level still takes taps, to tell its condition.
@@ -16,6 +19,8 @@ var locked := false
 ## A story scene of this level is still to be read: a small scroll in the corner.
 var story := false
 var _guardian := false
+var _monster: MonsterPortrait
+var _back := RID()
 
 
 func _init() -> void:
@@ -23,19 +28,50 @@ func _init() -> void:
 	focus_mode = Control.FOCUS_NONE
 	# Lets a finger drag scroll the map.
 	mouse_filter = Control.MOUSE_FILTER_PASS
+	add_theme_font_size_override("font_size", 18)
+
+
+## The middle of its round point, in the cell.
+func centre() -> Vector2:
+	return Vector2(custom_minimum_size.x / 2.0, (custom_minimum_size.y - STAR_ROOM) / 2.0)
+
+
+## The monster of a Guardian, standing on its point.
+func show_guardian(monster_id: String, element: String, owned: bool) -> void:
+	if _monster == null:
+		_monster = MonsterPortrait.new()
+		_monster.usual_colours = true
+		_monster.size = PORTRAIT
+		add_child(_monster)
+	_monster.position = Vector2((custom_minimum_size.x - PORTRAIT.x) / 2.0, 4.0 - PORTRAIT.y)
+	_monster.show_monster(monster_id, element, owned)
+
+
+func get_guardian_portrait() -> MonsterPortrait:
+	return _monster
 
 
 func show_level(number: int, won_stars: int, unlocked: bool, current := false,
 		guardian := false, unread_story := false) -> void:
-	# The empty second line leaves room for the drawing.
-	text = "%d\n " % number
+	text = str(number)
 	stars = won_stars
 	locked = not unlocked
 	_guardian = guardian
 	story = unread_story and not locked
 	custom_minimum_size = GUARDIAN_SIZE if guardian else SIZE
 	theme_type_variation = &"PrimaryButton" if current else &""
-	self_modulate = LOCKED_TINT if locked else Color.WHITE
+	size = custom_minimum_size
+	# The circle is drawn here; the number sits in it, a little lower under a padlock.
+	var box := StyleBoxEmpty.new()
+	box.content_margin_bottom = STAR_ROOM
+	box.content_margin_top = 14.0 if locked else 0.0
+	for state: StringName in [&"normal", &"hover", &"pressed", &"disabled", &"focus"]:
+		add_theme_stylebox_override(state, box)
+	var ink := UiPalette.PRIMARY_TEXT if current else UiPalette.TEXT_DIM if locked \
+			else UiPalette.TEXT
+	for state: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color"]:
+		add_theme_color_override(state, ink)
+	add_theme_constant_override("outline_size", 0)
 	queue_redraw()
 
 
@@ -44,22 +80,46 @@ func is_current() -> bool:
 
 
 func _draw() -> void:
-	if _guardian:
-		draw_rect(Rect2(Vector2.ZERO, size).grow(1.0), UiPalette.GOLD, false, 2.0)
+	var middle := centre()
+	var radius := custom_minimum_size.x / 2.0 - 2.0
+	# Behind the text of the button.
+	var back := RenderingServer.canvas_item_create()
+	_clear_back()
+	_back = back
+	RenderingServer.canvas_item_set_parent(back, get_canvas_item())
+	RenderingServer.canvas_item_set_draw_behind_parent(back, true)
+	if is_current():
+		RenderingServer.canvas_item_add_circle(back, middle, radius + 6.0, RING)
+	RenderingServer.canvas_item_add_circle(back, middle, radius + 2.0, UiPalette.OUTLINE)
+	RenderingServer.canvas_item_add_circle(back, middle, radius,
+			UiPalette.GOLD if _guardian or not locked else UiPalette.MUTED)
+	RenderingServer.canvas_item_add_circle(back, middle, radius - 3.0,
+			UiPalette.PRIMARY if is_current() else UiPalette.BACKGROUND)
 	if story:
-		_draw_scroll(Vector2(size.x - 22.0, 3.0))
-	var center := Vector2(size.x / 2.0, size.y - 16.0)
+		_draw_scroll(Vector2(size.x - 16.0, 0.0))
 	if locked:
-		draw_rect(Rect2(center + Vector2(-6, -2), Vector2(12, 9)), UiPalette.TEXT_DIM)
-		draw_arc(center + Vector2(0, -2), 4.0, PI, TAU, 8, UiPalette.TEXT_DIM, 2.0)
+		var at := middle + Vector2(0, -10)
+		draw_rect(Rect2(at + Vector2(-5, -1), Vector2(10, 8)), UiPalette.TEXT_DIM)
+		draw_arc(at + Vector2(0, -1), 3.5, PI, TAU, 8, UiPalette.TEXT_DIM, 2.0)
 		return
-	var edge := UiPalette.PRIMARY_TEXT if is_current() else UiPalette.TEXT
+	if stars <= 0 and is_current():
+		return
+	var line := Vector2(middle.x, size.y - STAR_RADIUS - 1.0)
+	draw_rect(Rect2(line - Vector2(24, 8), Vector2(48, 16)), UiPalette.BACKGROUND)
 	for i in Campaign.STARS_MAX:
-		var points := _star(center + Vector2((i - 1) * STAR_GAP, 0))
-		if i < stars:
-			draw_colored_polygon(points, UiPalette.GOLD)
-		points.append(points[0])
-		draw_polyline(points, edge, 1.0)
+		var points := _star(line + Vector2((i - 1) * STAR_GAP, 0))
+		draw_colored_polygon(points, UiPalette.GOLD if i < stars else UiPalette.MUTED)
+
+
+func _clear_back() -> void:
+	if _back.is_valid():
+		RenderingServer.free_rid(_back)
+		_back = RID()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		_clear_back()
 
 
 ## A little scroll, 16 x 16: paper a little narrower than its two rolled ends, in an outline, with a

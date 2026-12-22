@@ -7,7 +7,9 @@ set -eu
 HASH=$({
   find plugins/android_installer/src plugins/android_installer/build.gradle.kts \
     plugins/android_installer/settings.gradle.kts plugins/android_installer/gradle.properties \
-    addons/mythlings_installer -type f ! -path '*/bin/*' ! -name '*.uid' ! -name '*.import' \
+    plugins/android_reminders/src plugins/android_reminders/build.gradle.kts \
+    plugins/android_reminders/settings.gradle.kts plugins/android_reminders/gradle.properties \
+    addons/mythlings_installer addons/mythlings_reminders -type f ! -path '*/bin/*' ! -name '*.uid' ! -name '*.import' \
     | LC_ALL=C sort | xargs cat
   grep -v '^version/' export_presets.cfg
   cat project.godot
