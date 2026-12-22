@@ -20,3 +20,6 @@
 | Challenge screen: card order 2 in Jour (art `nav_team`); tap an enemy to read its skills; placement holds only the imposed five; the result shows turns vs target, Continue returns to the screen. The Jour tab now scrolls (5 cards). | #658 |
 - Race screen (#666): card in Jour, order 6, open to every player; slider by steps of 10 up to the cap and the gold owned; the rivals show on the starting lanes with their speed; "speed" shown is the course score; reduced motion shows the arrival at once.
 - Race screen (#666): player-facing name "La Grande Course" (the game never says "Mythling", `test_vocabulary.gd`).
+
+- Lost echoes screen (#664): the placement starts from the saved team; forbidden monsters are greyed with "Trop rare" or "Rôle interdit". The "distinct elements" rule is checked at "Combattre", with a notice on the placement.
+- Lost echoes screen (#664): the card is open to every player, like the Défi du Conteur; the "+" sheet and Auto follow the same greying.

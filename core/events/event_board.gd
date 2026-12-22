@@ -23,6 +23,7 @@ var _garden: Garden
 var _fishing: Fishing
 var _challenge: Challenge
 var _race: Race
+var _lost: LostEchoes
 
 
 ## `table` is the DataLoader "events" table. Invalid rows go to `loader.errors`. The other rules
@@ -30,7 +31,7 @@ var _race: Race
 func _init(loader: DataLoader, table: Dictionary, unlocks: UnlockRules, echo: Echo = null,
 		titan: Titan = null, well: Well = null, campaign: Campaign = null, mine: Mine = null,
 		garden: Garden = null, fishing: Fishing = null, challenge: Challenge = null,
-		race: Race = null) -> void:
+		race: Race = null, lost: LostEchoes = null) -> void:
 	_unlocks = unlocks
 	_echo = echo
 	_titan = titan
@@ -41,6 +42,7 @@ func _init(loader: DataLoader, table: Dictionary, unlocks: UnlockRules, echo: Ec
 	_fishing = fishing
 	_challenge = challenge
 	_race = race
+	_lost = lost
 	for id: String in table:
 		var row: Dictionary = table[id]
 		if not row["reset"] in RESETS:
@@ -60,7 +62,8 @@ static func load_from(loader: DataLoader, data_dir: String = DataLoader.DATA_DIR
 			Titan.load_from(loader, data_dir), Well.load_from(loader, data_dir),
 			Campaign.load_from(loader, data_dir), Mine.load_from(loader, data_dir),
 			Garden.load_from(loader, data_dir), Fishing.load_from(loader, data_dir),
-			Challenge.load_from(loader, data_dir), Race.load_from(loader, data_dir))
+			Challenge.load_from(loader, data_dir), Race.load_from(loader, data_dir),
+			LostEchoes.load_from(loader, data_dir))
 
 
 ## Every event at the Unix time `now`, by `order`: {id, screen, unlock, period, art, locked, open
@@ -146,6 +149,15 @@ func _fill(entry: Dictionary, state: PlayerState, day: String, now: int) -> void
 			entry["placing"] = run["placing"]
 			entry["affix"] = _race.of_day(run["day"])["course"]["id"]
 			entry["alert"] = run["entry"] == null
+			entry["status"] = "playable" if entry["alert"] else "done"
+		"lost_echoes":
+			if _lost == null:
+				return
+			var climb := _lost.view(state, day)
+			entry["progress"] = climb["floor"]
+			entry["total"] = _lost.floor_count()
+			entry["affix"] = _lost.modifier_of(climb["week"])["id"]
+			entry["alert"] = climb["floor"] < entry["total"]
 			entry["status"] = "playable" if entry["alert"] else "done"
 		"well":
 			var number := _well.next_floor(state)

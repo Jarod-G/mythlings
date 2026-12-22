@@ -37,6 +37,7 @@ var _chips := HFlowContainer.new()
 var _team_title := Label.new()
 var _insight: TeamInsight
 
+var _block_reasons := {}
 var _elements := {}
 var _cells := {}  # Vector2i(row, col) -> PlacementSlot
 var _selected := -1  # roster index of the monster whose panel is open, or -1
@@ -113,6 +114,7 @@ func setup(roster: Array[Dictionary], elements: Dictionary = {},
 	var everyone: Array[Dictionary] = roster.duplicate()
 	everyone.append_array(others)
 	board = PlacementBoard.new(everyone, exhausted)
+	_block_reasons = {}
 	_elements = elements
 	_powers = powers
 	_stats = stats
@@ -124,6 +126,23 @@ func setup(roster: Array[Dictionary], elements: Dictionary = {},
 	%Notice.text = tr("ui.placement.exhausted") if tired else ""
 	_fit()
 	_refresh()
+
+
+## Blocked monsters for another reason than tiredness: `notice` above the grid ("" hides it) and
+## `reasons` (monster id -> text of its row in the "+" sheet). Call after `setup`.
+func set_block_reasons(notice: String, reasons: Dictionary) -> void:
+	_block_reasons = reasons
+	set_notice(notice)
+
+
+## The line telling why a monster or the team is refused, "" for none.
+func set_notice(text: String) -> void:
+	%Notice.text = text
+	%Notice.visible = text != ""
+
+
+func get_notice() -> String:
+	return %Notice.text if %Notice.visible else ""
 
 
 ## The line above the chips, "" for none.
@@ -359,7 +378,7 @@ func _picker_row(index: int) -> Button:
 	level.theme_type_variation = &"SmallLabel"
 	level.text = tr("ui.placement.level") % entry.get("level", 1)
 	if tired:
-		level.text += " · " + tr("ui.placement.tired")
+		level.text += " · " + _block_reasons.get(id, tr("ui.placement.tired"))
 	words.add_child(level)
 	return button
 
