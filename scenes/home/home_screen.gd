@@ -85,6 +85,7 @@ var _news_button := Button.new()
 var _prologue_button := Button.new()
 var _book_button := Button.new()
 var _backdrop := HomeBackdrop.new()
+var _petting := HomePetting.new(_backdrop)
 var _chest := AfkChest.new()
 var _season := ""
 var _winter: WinterDecor  # null outside Christmas
@@ -266,6 +267,10 @@ func get_winter() -> WinterDecor:
 ## The AFK gains waiting (`Expeditions.pending`).
 func show_afk(gains: Dictionary) -> void:
 	_chest.show_gains(gains)
+
+
+func get_petting() -> HomePetting:
+	return _petting
 
 
 func get_backdrop() -> HomeBackdrop:
@@ -515,6 +520,8 @@ func _build_scene() -> void:
 	_backdrop.set_anchors_preset(PRESET_FULL_RECT)
 	add_child(_backdrop)
 	move_child(_backdrop, 0)
+	add_child(_petting)
+	move_child(_petting, 1)
 	for top: bool in [true, false]:
 		var band := ColorRect.new()
 		band.color = BAND_COLOR
