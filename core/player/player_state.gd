@@ -11,7 +11,7 @@ extends RefCounted
 signal changed
 
 ## Current version of the state shape. Bump it, with a migration, in a contract PR (C3 §4).
-const VERSION := 16
+const VERSION := 17
 
 const CURRENCIES: Array[String] = ["gold", "scales", "mist_shards", "awakening_shards", "souls",
 		"cloth", "mist_thread"]
@@ -91,6 +91,7 @@ static func new_game(now: int) -> PlayerState:
 		"mode_teams": {},
 		"side_games": {},
 		"grimoire_rewards": {},
+		"region_chests": {},
 		"saved_teams": _new_saved_teams(),
 	})
 
@@ -226,6 +227,7 @@ static func validate(data: Dictionary) -> PackedStringArray:
 	_check_mode_teams(errors, _section(errors, data, "mode_teams", TYPE_DICTIONARY), monsters)
 	_check_side_games(errors, _section(errors, data, "side_games", TYPE_DICTIONARY))
 	_check_grimoire_rewards(errors, _section(errors, data, "grimoire_rewards", TYPE_DICTIONARY))
+	_check_region_chests(errors, _section(errors, data, "region_chests", TYPE_DICTIONARY))
 	_check_saved_teams(errors, _section(errors, data, "saved_teams", TYPE_ARRAY), monsters)
 	var snapshot: Dictionary = _section(errors, data, "profile_snapshot", TYPE_DICTIONARY)
 	if data.get("profile_snapshot") is Dictionary:
@@ -307,6 +309,29 @@ func claim_grimoire_reward(region: String, percent: int, scales: int, shards: in
 	_data["grimoire_rewards"][region] = claimed + [percent]
 	_data["currencies"]["scales"] += scales
 	_data["currencies"]["awakening_shards"] += shards
+	_commit(now)
+	return true
+
+
+## Copy of the star chests opened: region id -> star thresholds.
+func get_region_chests() -> Dictionary:
+	return _data["region_chests"].duplicate(true)
+
+
+## Records a star chest of a region as opened and pays it (#806; the rules belong to
+## `RegionChests`). False, with no change, when already opened or a value is out of range.
+func open_region_chest(region: String, stars: int, scales: int, shards: int, cloth: int,
+		now: int) -> bool:
+	var errors: PackedStringArray = []
+	_check_id(errors, "region", region)
+	var opened: Array = _data["region_chests"].get(region, [])
+	if not errors.is_empty() or stars < 1 or scales < 0 or shards < 0 or cloth < 0 \
+			or opened.any(func(step: Variant) -> bool: return int(step) == stars):
+		return false
+	_data["region_chests"][region] = opened + [stars]
+	_data["currencies"]["scales"] += scales
+	_data["currencies"]["awakening_shards"] += shards
+	_data["currencies"]["cloth"] += cloth
 	_commit(now)
 	return true
 
@@ -1358,6 +1383,9 @@ static func _migrate_step(data: Dictionary) -> Dictionary:
 			if data.get("dailies") is Dictionary and not data["dailies"].is_empty():
 				data["dailies"]["chest"] = false
 			data["version"] = 16
+		16:
+			data["region_chests"] = {}
+			data["version"] = 17
 		_:
 			push_error("PlayerState: no migration from version %d" % data["version"])
 			data["version"] = VERSION
@@ -1736,6 +1764,18 @@ static func _check_grimoire_rewards(errors: PackedStringArray, rewards: Dictiona
 		if rewards[region] is Array:
 			for step: Variant in rewards[region]:
 				_check_range(errors, where, step, 1, 100)
+
+
+## Region ids -> star thresholds (>= 1), each once.
+static func _check_region_chests(errors: PackedStringArray, chests: Dictionary) -> void:
+	for region: Variant in chests:
+		var where := "region_chests.%s" % str(region)
+		_check_id(errors, "region_chests", region)
+		_check_list(errors, where, chests[region], true, true)
+		if chests[region] is Array:
+			for stars: Variant in chests[region]:
+				if stars is int and stars < 1:
+					errors.append("%s: a threshold is at least 1" % where)
 
 
 ## A list of ints >= 0 (`numbers`) or of snake_case ids, without duplicates when `unique`.
