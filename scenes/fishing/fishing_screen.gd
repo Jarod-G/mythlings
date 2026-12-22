@@ -8,7 +8,8 @@ extends Control
 signal back_requested
 
 const CURRENCIES: Array[String] = ["gold", "cloth", "mist_thread", "awakening_shards"]
-const FISH_SIDE := Vector2(20, 20)
+const FISH_SIDE := Vector2(24, 24)
+const HINT_HEIGHT := 22.0
 const RISE_PIXELS := 40.0
 const RISE_SECONDS := 0.7
 const HAPTIC_MS := 30
@@ -62,18 +63,21 @@ func _init() -> void:
 		chips.add_child(chip)
 		_chips[currency] = chip
 	# The pond shows between the chips and the panel; the catch bubble floats in it.
-	var water := CenterContainer.new()
+	# At the top of the water, above the Conteur's head.
+	var water := VBoxContainer.new()
 	water.size_flags_vertical = SIZE_EXPAND_FILL
 	water.mouse_filter = MOUSE_FILTER_IGNORE
 	layout.add_child(water)
 	_bubble.add_theme_stylebox_override(&"panel", _parchment())
 	_bubble.mouse_filter = MOUSE_FILTER_IGNORE
 	_bubble.custom_minimum_size.x = 240
+	_bubble.size_flags_horizontal = SIZE_SHRINK_CENTER
 	water.add_child(_bubble)
 	_reveal.alignment = BoxContainer.ALIGNMENT_CENTER
+	_reveal.add_theme_constant_override(&"separation", 0)
 	_reveal.mouse_filter = MOUSE_FILTER_IGNORE
 	_bubble.add_child(_reveal)
-	_reveal_icon.custom_minimum_size = Vector2(48, 48)
+	_reveal_icon.custom_minimum_size = Vector2(32, 32)
 	_reveal_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_reveal_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_reveal_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -82,6 +86,9 @@ func _init() -> void:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		label.add_theme_color_override(&"font_color", UiPalette.EDGE)
+		# Dark ink on parchment: the theme's dark outline and shadow would smear it.
+		label.add_theme_constant_override(&"outline_size", 0)
+		label.add_theme_color_override(&"font_shadow_color", Color.TRANSPARENT)
 		_reveal.add_child(label)
 	_reveal_title.theme_type_variation = &"SectionLabel"
 	_reveal_page.theme_type_variation = &"SmallLabel"
@@ -103,6 +110,8 @@ func _init() -> void:
 	_hint.theme_type_variation = &"SmallLabel"
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# Its room is kept even when it says nothing, so the gauge never moves.
+	_hint.custom_minimum_size = Vector2(0, HINT_HEIGHT)
 	controls.add_child(_hint)
 	_hold.custom_minimum_size = Vector2(0, 56)
 	_hold.theme_type_variation = &"PrimaryButton"
@@ -199,10 +208,10 @@ func release(hold_ms: int) -> void:
 	_show_catch(result)
 
 
-## The hint takes no room while it only repeats the button.
+## The hint is not shown while it only repeats the button.
 func _say(text: String) -> void:
 	_hint.text = text
-	_hint.visible = text != "" and text != _hold.text
+	_hint.modulate.a = 0.0 if text == _hold.text else 1.0
 
 
 static func _parchment() -> StyleBoxFlat:
@@ -211,7 +220,7 @@ static func _parchment() -> StyleBoxFlat:
 	box.border_color = UiPalette.FRAME
 	box.set_border_width_all(3)
 	box.set_corner_radius_all(12)
-	box.set_content_margin_all(12)
+	box.set_content_margin_all(6)
 	return box
 
 
@@ -258,7 +267,7 @@ func _refresh() -> void:
 	_casts.text = tr("ui.fishing.casts") % [left, _fishing.casts_per_day()]
 	while _fish.get_child_count() < _fishing.casts_per_day():
 		var fish := TextureRect.new()
-		fish.texture = UiIcons.texture("mode_fishing", 16)
+		fish.texture = UiIcons.texture("mode_fishing", 24)
 		fish.custom_minimum_size = FISH_SIDE
 		fish.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 		fish.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -291,7 +300,8 @@ func _show_catch(result: Dictionary) -> void:
 		_reveal_title.text = tr("ui.fishing.tier_" + result["tier"])
 		_reveal_name.text = "%s +%d" % [tr("fishing.%s.name" % caught["id"]), caught["amount"]]
 		_reveal_page.text = tr("ui.fishing.page") if result["page"] != "" else ""
-		Motion.sparkle(_reveal_icon)
+		# Once the bubble has its place.
+		Motion.sparkle.call_deferred(_reveal_icon)
 	_say(tr("ui.fishing.hold") if _view["casts_left"] > 0 else tr("ui.fishing.no_casts"))
 	_reveal_icon.visible = _reveal_icon.texture != null
 	_reveal_name.visible = _reveal_name.text != ""

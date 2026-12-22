@@ -163,3 +163,14 @@ func test_a_miss_does_not_splash_with_reduced_motion() -> void:
 	Motion.set_reduced(false)
 	_screen.release(0 if _screen.get_gauge().get_zones()["target"] > 250 else 900)
 	assert_true(_screen.get_pond().is_splashing())
+
+
+func test_the_gauge_stays_put_while_the_player_aims() -> void:
+	var before := _screen.get_gauge().get_global_rect()
+	_ticks = 1000
+	_screen.get_hold_button().button_down.emit()
+	await wait_process_frames(2)
+	assert_eq(_screen.get_gauge().get_global_rect(), before)
+	_screen.get_hold_button().button_up.emit()
+	await wait_process_frames(2)
+	assert_eq(_screen.get_gauge().get_global_rect(), before)
