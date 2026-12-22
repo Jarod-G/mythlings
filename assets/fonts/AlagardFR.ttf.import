@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://cmbi4libm6yrq"
-path="res://.godot/imported/Alagard.ttf-936add7239376301675e956b7a9a5b41.fontdata"
+uid="uid://dt4wqpwdnrtvy"
+path="res://.godot/imported/AlagardFR.ttf-fcbae1a171600469492cc40976109343.fontdata"
 
 [deps]
 
-source_file="res://assets/fonts/Alagard.ttf"
-dest_files=["res://.godot/imported/Alagard.ttf-936add7239376301675e956b7a9a5b41.fontdata"]
+source_file="res://assets/fonts/AlagardFR.ttf"
+dest_files=["res://.godot/imported/AlagardFR.ttf-fcbae1a171600469492cc40976109343.fontdata"]
 
 [params]
 

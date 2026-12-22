@@ -7,7 +7,7 @@ extends RefCounted
 ## Body, buttons and numbers: a rounded vector font (OFL), with tabular digits (#214).
 const FONT_PATH := "res://assets/fonts/Nunito.ttf"
 const FONT_WEIGHT := 700
-const TITLE_FONT_PATH := "res://assets/fonts/Alagard.ttf"
+const TITLE_FONT_PATH := "res://assets/fonts/AlagardFR.ttf"
 
 ## Font sizes, in virtual pixels (360×640 viewport ≈ dp on a phone). Never below 12.
 const FONT_SIZE_SMALL := 13

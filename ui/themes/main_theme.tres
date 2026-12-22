@@ -2,7 +2,7 @@
 
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/icons/menu_mark_on_16.png" id="1_36xj7"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/icons/menu_mark_off_16.png" id="2_g5ror"]
-[ext_resource type="FontFile" path="res://assets/fonts/Alagard.ttf" id="3_d4osj"]
+[ext_resource type="FontFile" path="res://assets/fonts/AlagardFR.ttf" id="3_d4osj"]
 [ext_resource type="FontFile" path="res://assets/fonts/Nunito.ttf" id="4_gbib7"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_krtx0"]
