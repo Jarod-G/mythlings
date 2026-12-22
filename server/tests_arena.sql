@@ -44,7 +44,9 @@ select public.arena_defense_set((select value from body));
 
 do $$
 begin
-	assert public.arena_defense_set((select value || '{"storyteller": {"main": {"atk": 70}}}' from body))
+	-- A C1 v6 defense with its Storyteller bonus (#600); player 2 keeps a v5 one.
+	assert public.arena_defense_set((select value
+		|| '{"c1_version": 6, "storyteller": {"main": {"atk": 70}}}' from body))
 		->> 'status' = 'ok', 'bonus';
 	assert public.arena_defense_set((select value || '{"storyteller": {"main": {"atk": 1001}}}' from body))
 		->> 'detail' = 'storyteller', 'bonus too large';
@@ -66,6 +68,11 @@ begin
 	assert (select jsonb_array_length(value) from offer) = 2, 'both opponents';
 	assert not v_first ? 'seed', 'no seed before the start';
 	assert v_first -> 'storyteller' is not null, 'the owner bonus is offered';
+	assert (select count(*) from offer, jsonb_array_elements(offer.value) o
+		where (o ->> 'c1_version')::int = 6 and o -> 'storyteller' = '{"main": {"atk": 70}}') = 1,
+		'the v6 defense is offered with its bonus';
+	assert (select count(*) from offer, jsonb_array_elements(offer.value) o
+		where (o ->> 'c1_version')::int = 5) = 1, 'an old v5 defense is still served';
 
 	v_start := public.arena_start((select value from body) || jsonb_build_object(
 		'fight_id', v_first ->> 'fight_id'));
