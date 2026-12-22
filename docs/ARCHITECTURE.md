@@ -163,7 +163,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/grimoire/grimoire_screen` | Grimoire tab (#702): library banner, tabs with counts, discovery bar, element icon filter, sort button, every monster in a grid of 3 (silhouettes if not owned, the "!" of upgradable monsters from `TeamInsight`); `monster_sheet` is one monster: header (arrows, recap) and the tabs stats (with the upgrades), skills, story. |
 | `scenes/grimoire/region_rewards.gd` | Region view: progress bar, steps, "Récupérer" (#739). |
 | `scenes/storyteller/storyteller_screen` | Conteur tab (E16-9, polish): `StorytellerIslet` stage with the 5 `GearTile`s, team bonus as stat chips, item sheet with comparison, looks, "Équipe", "Atelier". |
-| `ui/components/storyteller_islet` | `StorytellerIslet`: the Conteur at x4 on his islet of books (`assets/sprites/ui/islets/islet_storyteller.png`, `tools/icons/build_islets.gd`), floating, Mist wisps and pages, rarity aura from `StorytellerGear.aura_rarity()`. |
+| `ui/components/storyteller_islet` | `StorytellerIslet`: the Conteur at x3 on his floating island (#714, `assets/sprites/ambiance/island.png`), lantern and candle glow, fireflies, rarity aura from `StorytellerGear.aura_rarity()`; the sky is `storyteller_screen`'s. |
 | `ui/components/item_icon` | `ItemIcon`: a gear item's icon (art, cropped layer or slot glyph) in a rarity frame with the "+N" badge, left of the item name (Atelier, Conteur sheet). |
 | `ui/components/gear_tile` | `GearTile`: a gear slot as an item tile (rarity frame, "+N" forge badge, placeholder glyph, slot name). |
 | `core/offline/reminders` | Which local reminders to plan and when (quiet hours, one a day); `reminder_service` plans on leaving and cancels on opening (#749). |

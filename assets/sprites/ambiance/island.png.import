@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c0gc04rsedlym"
-path="res://.godot/imported/islet_storyteller.png-ab57b4387a87cf93de53e047dcd388d7.ctex"
+uid="uid://dre7xhqc3tl3v"
+path="res://.godot/imported/island.png-0cc643df2620407f112acbdd658588f3.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/ui/islets/islet_storyteller.png"
-dest_files=["res://.godot/imported/islet_storyteller.png-ab57b4387a87cf93de53e047dcd388d7.ctex"]
+source_file="res://assets/sprites/ambiance/island.png"
+dest_files=["res://.godot/imported/island.png-0cc643df2620407f112acbdd658588f3.ctex"]
 
 [params]
 
