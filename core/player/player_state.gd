@@ -799,8 +799,9 @@ func choose_talent(monster: MonsterDef, tier: int, talent_id: String, talents: T
 ## The capture roll of one win against `monster` (E4-3). The Thread of Fate counts the win, and the
 ## capture is sure when it reaches the rarity's threshold; any capture resets it. A new monster
 ## starts at level 1, a duplicate gives fragments. Returns {monster_id, captured, guaranteed, new,
-## fragments, thread}, or {} with no change when this win cannot capture it (an enemy without a
-## rarity, a legendary outside a Guardian).
+## fragments, thread, rare_unlocked}, or {} with no change when this win cannot capture it (an enemy without a
+## rarity, a legendary outside a Guardian). A capture can also unlock the rare colours and show
+## them at once; that roll has its own seed and leaves `rng` untouched.
 func roll_capture(monster: MonsterDef, rules: CaptureRules, on_guardian: bool, rng: Rng,
 		now: int) -> Dictionary:
 	if not rules.can_drop(monster.rarity, on_guardian):
@@ -809,7 +810,7 @@ func roll_capture(monster: MonsterDef, rules: CaptureRules, on_guardian: bool, r
 	var guaranteed := thread >= rules.guaranteed_at(monster.rarity)
 	var captured := guaranteed or rng.chance(rules.chance(monster.rarity))
 	var result := {"monster_id": monster.id, "captured": captured, "guaranteed": guaranteed,
-			"new": false, "fragments": 0, "thread": 0 if captured else thread}
+			"new": false, "fragments": 0, "thread": 0 if captured else thread, "rare_unlocked": false}
 	_data["thread_of_fate"][monster.id] = result["thread"]
 	if captured:
 		if owns(monster.id):
@@ -818,8 +819,33 @@ func roll_capture(monster: MonsterDef, rules: CaptureRules, on_guardian: bool, r
 		else:
 			result["new"] = true
 			_data["monsters"][monster.id] = _new_monster(now)
+		result["rare_unlocked"] = _roll_rare_colours(monster, rules, rng)
 	_commit(now)
 	return result
+
+
+## Shows the rare colours of an owned monster, or its usual ones. False, with no change, when the
+## monster is not owned or `shown` asks for colours not unlocked.
+func set_rare_shown(monster_id: String, shown: bool, now: int) -> bool:
+	var monster := get_monster(monster_id)
+	if monster.is_empty() or (shown and not monster["rare_colours"]):
+		return false
+	_data["monsters"][monster_id]["rare_colours"] = monster["rare_colours"]
+	_data["monsters"][monster_id]["rare_shown"] = shown
+	_commit(now)
+	return true
+
+
+## True when this capture unlocks the rare colours of an owned monster.
+func _roll_rare_colours(monster: MonsterDef, rules: CaptureRules, rng: Rng) -> bool:
+	if get_monster(monster.id)["rare_colours"]:
+		return false
+	var own := Rng.new(hash("rare|%d|%s|%d" % [rng.get_state(), monster.id, get_fragments(monster.id)]))
+	if not own.chance(rules.rare_chance(monster.rarity)):
+		return false
+	_data["monsters"][monster.id]["rare_colours"] = true
+	_data["monsters"][monster.id]["rare_shown"] = true
+	return true
 
 
 ## Keeps the best stars (1 to 3) of a won campaign level (E5-1). False, with no change, for a bad

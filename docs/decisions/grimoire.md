@@ -9,3 +9,4 @@
 | A skill's description shows when its button is held; a monster without a Grimoire text yet shows a blank page line. | #37 |
 | Numbers are exact below 10 000, then rounded to one decimal with k, M, B. | #37 |
 | The sheet shows the description as a subtitle under the name and the Grimoire entry in the body, both only once owned. | #156 || Rare colours and claimed region rewards are saved in the player state (C3 v14, §8). The two monster keys may be missing in a save and read as `false`; unknown regions or percent steps are kept and ignored. | #734 |
+| The rare colours roll has its own seed (generator state, monster, fragments), so capture results and fight seeds are the same as before. A capture that unlocks them shows them; `set_rare_shown` switches back. | #735 |

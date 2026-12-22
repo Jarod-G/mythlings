@@ -43,7 +43,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `progression/catch_up.gd` | `CatchUp` | Wind of the Ancients from the reference rank. |
 | `progression/defeat_tips.gd` | `DefeatTips` | Power gap and up to three tips after a lost campaign level. |
 | `progression/reward_summary.gd` | `RewardSummary` | What a fight gave, for the result screen. |
-| `capture/capture_rules.gd` | `CaptureRules` | Capture rates, guarantees, duplicate fragments. |
+| `capture/capture_rules.gd` | `CaptureRules` | Capture rates, guarantees, duplicate fragments, rare colours chance. |
 | `season.gd` | `Season` | The season running on a date, from `seasons.csv` (E10-70). |
 | `story/dialogues.gd` | `Dialogues` | Story lines before and after campaign levels. |
 | `team/team_insight.gd` | `TeamInsight` | Current stats, whether a monster can be upgraded, and a team's elements, lineage bonuses and links. |
@@ -115,7 +115,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `side_lost_echoes.csv`, `side_lost_echoes_modifiers.csv` | The 10 floors with their rewards, and the weekly modifiers (E17-11). |
 | `side_fishing.csv`, `side_fishing_catches.csv` | Casts, gauge and zones; catches of each tier (E17-7). |
 | `side_garden.csv`, `side_garden_plots.csv` | Seeds (time, cost, harvest) and the rank opening each plot (E17-9). |
-| `capture.csv` | Capture rate, guarantee and duplicate fragments per rarity. |
+| `capture.csv` | Capture rate, guarantee, duplicate fragments and rare colours chance per rarity. |
 | `awakening.csv` | Cost, stat bonus and shard-replaceable fragments of each awakening star. |
 | `relic_stats.csv` | Stat bonus of a relic, per stat and plus level. |
 | `talents.csv`, `talent_tiers.csv` | Talent options per role and tier; unlock level and essence cost of each tier. |
