@@ -4,8 +4,8 @@
 | --- | --- |
 | Owner | `jarod` (core) |
 | Consumers | `quentin` (local save E4-1, expeditions E4-6, monster screen E7-4, Grimoire E7-3, dailies screen E5-6, home E7-2) |
-| Version | 15 (adds `saved_teams`, §9; 14 the rare colours of a monster and `grimoire_rewards`, §8; 13 added `side_games`, §7; 12 added `mode_teams`, the saved team of the Titan and of the daily Echo; 11 added the Storyteller gear: `storyteller.appearance`, `.equipped`, `gear`, `gear_collection`, `arena_defense`, the materials `cloth` and `mist_thread`; 10 added `titles`; 9 added `uniques` and unique relic slot entries; 8 added `shop`; 7 added `currencies.souls`, removes per-monster `xp`; 6 added `profile_snapshot`; 5 added `legends`; 4 `titan_balanced` and the paid Titan rewards; 3 added `echo` and `titan`; 2 `campaign` and `well`) |
-| Status | Version 15 frozen once this contract PR is approved (see `docs/AGENTS.md`) |
+| Version | 16 (adds `dailies.chest`, §10; 15 `saved_teams`, §9; 14 the rare colours of a monster and `grimoire_rewards`, §8; 13 added `side_games`, §7; 12 added `mode_teams`, the saved team of the Titan and of the daily Echo; 11 added the Storyteller gear: `storyteller.appearance`, `.equipped`, `gear`, `gear_collection`, `arena_defense`, the materials `cloth` and `mist_thread`; 10 added `titles`; 9 added `uniques` and unique relic slot entries; 8 added `shop`; 7 added `currencies.souls`, removes per-monster `xp`; 6 added `profile_snapshot`; 5 added `legends`; 4 `titan_balanced` and the paid Titan rewards; 3 added `echo` and `titan`; 2 `campaign` and `well`) |
+| Status | Version 16 frozen once this contract PR is approved (see `docs/AGENTS.md`) |
 
 `PlayerState` (`core/player/player_state.gd`) holds the player's whole progress. The core changes it; the
 screens and the save read it. This contract fixes its shape, its read API, its versioning and the format the
@@ -377,3 +377,20 @@ with none is freed. `team` and `mode_teams` keep their meaning.
 
 **API.** `get_saved_teams()` returns a copy. `set_saved_team(slot, name, team, now)` saves the trimmed name and the
 team; an empty team frees the slot.
+
+## 10. Version 16: the daily quest chest (#779)
+
+Additive. Migration 15 to 16 adds `"chest": false` to `dailies`.
+
+| Key | Where | Type | Meaning |
+| --- | --- | --- | --- |
+| `chest` | `dailies` | bool | The chest of the drawn day was paid: the player opened it, or it was given at the day change. |
+
+**Rules (core).** The chest is earned when every quest of the drawn day is claimed. Drawing a new day first pays an
+earned chest still closed, then sets `chest` back to `false`. Its contents are data (`economy.csv`), never in the
+state.
+
+**Validation.** `chest` may be missing and then reads as `false`.
+
+**API.** `get_dailies()` always returns `chest`. One mutation pays the contents and sets `chest` in one change; it is
+refused while a quest of the day is unclaimed, or once `chest` is `true`.
