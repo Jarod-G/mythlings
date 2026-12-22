@@ -842,7 +842,9 @@ func go_back() -> void:
 		if not _fight.back():
 			_edit_team()
 	elif _placement and _placement.visible:
-		if _placement.get_selected() >= 0 or _placement.is_picking():
+		if _placement.close_saved_teams():
+			pass
+		elif _placement.get_selected() >= 0 or _placement.is_picking():
 			_placement.deselect()
 		else:
 			_leave_placement()
@@ -1377,7 +1379,8 @@ func _go_online() -> void:
 			_game_version(), ScoreService.DEFAULT_PATH,
 			server.now)
 	cloud = CloudSave.new(config["url"], config["anon_key"], account, _send(),
-			func() -> Dictionary: return player.to_dict(), _game_version())
+			func() -> Dictionary: return CloudSave.without_team_names(player.to_dict()),
+			_game_version())
 	public_profiles = PublicProfiles.new(config["url"], config["anon_key"], account, _send(),
 			PublicProfiles.DEFAULT_PATH)
 	link = AccountLink.new(config["url"], config["anon_key"], account, _send())
@@ -2259,6 +2262,7 @@ func _open_placement(roster: Array[Dictionary], keep: bool,
 		add_child(_placement)
 		_placement.team_confirmed.connect(_on_team_confirmed)
 		_placement.back_requested.connect(_leave_placement)
+		_placement.saved_team_changed.connect(_on_saved_team_changed)
 		_fade_when_shown(_placement)
 	if not keep:
 		# Saved-team units carry no level (C3): show the one of the player state.
@@ -2282,6 +2286,7 @@ func _open_placement(roster: Array[Dictionary], keep: bool,
 		_placement.setup(roster, FightScreen.load_elements(), exhausted, others, powers, stats)
 		_set_placement_place()
 	_placement.set_save_mode(_saving_team)
+	_placement.set_saved_teams(player.get_saved_teams(), _target != CHALLENGE_TARGET)
 	_placement.set_team_title(tr("ui.placement.team_%s" % _target)
 			if _is_boss_target() and not _saving_team else "")
 	if _target == CHALLENGE_TARGET:
@@ -2294,6 +2299,11 @@ func _open_placement(roster: Array[Dictionary], keep: bool,
 		_campaign_screen.hide()
 	_placement.show()
 	_audio.play_music(&"menu")
+
+
+func _on_saved_team_changed(slot: int, team_name: String, units: Array) -> void:
+	_save_together(func() -> void: player.set_saved_team(slot, team_name, units, clock.call()))
+	_placement.set_saved_teams(player.get_saved_teams())
 
 
 func _on_team_confirmed(team: Array[Dictionary]) -> void:

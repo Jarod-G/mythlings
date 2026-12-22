@@ -167,7 +167,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `core/offline/reminders` | Which local reminders to plan and when (quiet hours, one a day); `reminder_service` plans on leaving and cancels on opening (#749). |
 | `core/save/reminder_store`, `core/net/reminder_plugin` | The reminder switches on the device; the wrapper of the `plugins/android_reminders` notifications. |
 | `scenes/home/reminders_box` | The "Rappels" section of the settings. |
-| `scenes/placement/placement_screen` (save mode) | The main team is edited here too (E16-11): Home "Équipe" and the Conteur button call `Main.show_team_editor(origin)`; "Enregistrer" saves with `PlayerState.set_team`, "Retour" saves nothing. The Team tab and `scenes/team/` are gone. |
+| `scenes/placement/placement_screen` (save mode) | The main team is edited here too (E16-11): Home "Équipe" and the Conteur button call `Main.show_team_editor(origin)`; "Enregistrer" saves with `PlayerState.set_team`, "Retour" saves nothing. The Team tab and `scenes/team/` are gone. `saved_teams_sheet` ("Mes équipes", full screen: the three saved teams to load, replace, rename or free, #748). |
 | `scenes/storyteller/atelier_screen` | Atelier (E16-10, #701), over the Conteur tab: forge banner, craft, fusion, forge, recycle (one bottom button acts on the picked row), slot filter, collection from the header; previews through `StorytellerGear.preview`. |
 | `scenes/monster/progression_show` | `ProgressionShow`: overlay of the forge (anvil, three hammer hits, result card) and star / max awakening shows; created by `ProgressionPanel.progression_show()`, tap to skip, instant under reduce motion. |
 | `scenes/monster/monster_screen` | Progression of an owned monster (level, awakening), embedded in the sheet's stats tab; `relic_panel` and `talent_panel` open over it. All three extend `progression_panel`; every action is a `PlayerState` call. |
@@ -251,7 +251,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 
 ## Server (`server/`, owner: quentin)
 
-Supabase config, SQL migrations (`players`, `scores`, `config`, `saves`, `leaderboard` view, `my_rank`, `server_state`, player names, `weekly_maintenance`, run by `.github/workflows/weekly.yml`) with their checks (`tests_*.sql`), and the `submit_score` Edge Function (`supabase/functions/submit_score/`: `rules.ts` payload and plausibility, `handler.ts` request, node tests); usage in `server/README.md`. `server/perf/` and `docs/PERF_DB.md`: the database audit (seed, plans before and after, candidate rewrites); migration `20261204000000_perf.sql` (`score_rank`, cheaper `leaderboard` view and `my_rank`, purge of answered submissions) with `tests_perf.sql`.
+Supabase config, SQL migrations (`players`, `scores`, `config`, `saves`, `leaderboard` view, `my_rank`, `server_state`, player names, `weekly_maintenance`, run by `.github/workflows/weekly.yml`) with their checks (`tests_*.sql`); the Arena (C5, migration `20261211180000_arena.sql`, `tests_arena.sql`, Edge Function `supabase/functions/arena_submit/`); and the `submit_score` Edge Function (`supabase/functions/submit_score/`: `rules.ts` payload and plausibility, `handler.ts` request, node tests); usage in `server/README.md`. `server/perf/` and `docs/PERF_DB.md`: the database audit (seed, plans before and after, candidate rewrites); migration `20261204000000_perf.sql` (`score_rank`, cheaper `leaderboard` view and `my_rank`, purge of answered submissions) with `tests_perf.sql`.
 
 ## Contracts (`docs/contracts/`)
 
