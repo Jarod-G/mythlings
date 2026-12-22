@@ -11,6 +11,8 @@ extends Control
 signal team_confirmed(team: Array[Dictionary])
 ## The player tapped "Retour".
 signal back_requested
+## "Équipes" (#748): store `units` under `team_name` in saved slot `slot`; no unit frees it.
+signal saved_team_changed(slot: int, team_name: String, units: Array)
 
 ## Touch targets (GDD §8: ≥ 48 × 48 dp, ≥ 8 dp apart).
 const CELL_SIZE := Vector2(96, 100)
@@ -56,6 +58,12 @@ var _picker_cell := Vector2i(-1, -1)
 ## The element chips of the "+" sheet; "" is every element.
 var _picker_filter: FilterChips
 var _picker_column: VBoxContainer
+var _teams_button := Button.new()
+var _teams := SavedTeamsSheet.new()
+## The saved teams as the player state holds them.
+var _saved_teams: Array = []
+## False where the team is imposed: no "Équipes".
+var _teams_offered := true
 
 @onready var _front_row: HBoxContainer = %FrontRow
 @onready var _back_row: HBoxContainer = %BackRow
@@ -96,6 +104,10 @@ func _ready() -> void:
 			_cells[Vector2i(row, col)] = cell
 	_build_panel()
 	_build_picker()
+	add_child(_teams)
+	_teams.slot_changed.connect(func(slot: int, team_name: String, units: Array) -> void:
+		saved_team_changed.emit(slot, team_name, units))
+	_teams.load_requested.connect(load_saved_team)
 	_orders.order_chosen.connect(set_order)
 	_auto_button.pressed.connect(auto)
 	_confirm_button.pressed.connect(confirm)
@@ -120,6 +132,7 @@ func setup(roster: Array[Dictionary], elements: Dictionary = {},
 	_stats = stats
 	_selected = -1
 	_picker.hide()
+	_teams.hide()
 	_build_filter()
 	var tired := range(everyone.size()).any(board.is_blocked)
 	%Notice.visible = tired
@@ -133,6 +146,39 @@ func setup(roster: Array[Dictionary], elements: Dictionary = {},
 func set_block_reasons(notice: String, reasons: Dictionary) -> void:
 	_block_reasons = reasons
 	set_notice(notice)
+
+
+## The saved slots (`PlayerState.get_saved_teams`); `shown` false where the team is imposed.
+## The open sheet follows.
+func set_saved_teams(slots: Array, shown := true) -> void:
+	_saved_teams = slots
+	_teams_offered = shown
+	_teams_button.visible = shown and _selected < 0
+	if _teams.visible:
+		open_saved_teams()
+
+
+func open_saved_teams() -> void:
+	deselect()
+	_teams.show_slots(_saved_teams, board.to_saved_units(), _elements, _powers)
+
+
+func get_saved_teams_button() -> Button:
+	return _teams_button
+
+
+func get_saved_teams_sheet() -> SavedTeamsSheet:
+	return _teams
+
+
+## Puts a saved team on the grid; the monsters that may not fight here stay out, and are named.
+func load_saved_team(units: Array) -> void:
+	_selected = -1
+	var left_out := board.load_team(units)
+	var names := PackedStringArray(Array(left_out).map(
+			func(id: String) -> String: return tr("monster.%s.name" % id)))
+	set_notice("" if names.is_empty() else tr("ui.teams.left_out") % ", ".join(names))
+	_refresh()
 
 
 ## The line telling why a monster or the team is refused, "" for none.
@@ -219,7 +265,10 @@ func get_order_panel() -> OrderPanel:
 ## Everything a first placement uses: the grid, the panel of a monster tapped, the "+" sheet, Retour,
 ## Auto and Combattre (the guide leaves all of them reachable).
 func get_play_area() -> Array[Control]:
-	var area: Array[Control] = [_front_row, _back_row, _confirm_button, %BackButton, _auto_button]
+	var area: Array[Control] = [_front_row, _back_row, _confirm_button, %BackButton, _auto_button,
+			_teams_button]
+	if _teams.visible:
+		area.append(_teams)
 	if _orders.visible:
 		area.append(%OrdersArea)
 	if _picker.visible:
@@ -486,6 +535,7 @@ func _refresh() -> void:
 		var index := board.monster_at(cell.x, cell.y)
 		_show(_cells[cell], index)
 	_orders.visible = _selected >= 0
+	_teams_button.visible = _teams_offered and _selected < 0
 	_panel_name.visible = _selected >= 0
 	_stats_label.visible = _selected >= 0 and _stats_label.text != ""
 	_remove_button.visible = _selected >= 0
@@ -552,6 +602,12 @@ func _build_panel() -> void:
 	_remove_button.custom_minimum_size = Vector2(112, 48)
 	_remove_button.pressed.connect(remove_selected)
 	actions.add_child(_remove_button)
+	# Where the panel of a monster opens: "Équipes" while none is open.
+	_teams_button.text = tr("ui.teams.button")
+	_teams_button.custom_minimum_size = Vector2(160, 48)
+	_teams_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_teams_button.pressed.connect(open_saved_teams)
+	box.add_child(_teams_button)
 
 
 ## The "+" sheet: a dim layer over the screen with the choices in a card.
