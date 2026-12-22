@@ -2335,6 +2335,7 @@ func _show_fight(input: Dictionary) -> void:
 		_placement.hide()
 	var elements := FightScreen.load_elements()
 	_set_fight_place(input, elements)
+	_fight.get_replay().quiet_moments = _auto.is_on()
 	if not _fight.start(input, FightScreen.load_engine(), elements):
 		_edit_team()
 
