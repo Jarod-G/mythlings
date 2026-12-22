@@ -20,6 +20,11 @@ const FEET := 36.0
 const FROM_X := 46.0
 const TO_X := 322.0
 const STEP_X := 14.0
+## Every other lane starts this much further, so that neighbours do not hide each other; the lead
+## fades along the way.
+const STAGGER_X := 40.0
+## The tallest a runner is drawn, so that a big one hides no lane: taller ones are shrunk.
+const MAX_TALL := 68.0
 ## Animation time of the winner, then the gap between two placings (display choice).
 const FIRST_SECONDS := 4.0
 const GAP_SECONDS := 0.25
@@ -62,21 +67,23 @@ func set_runners(runners: Array, race_seed := 0) -> void:
 		portrait.size = box
 		add_child(portrait)
 		portrait.show_monster(data["monster_id"], data["element"], true)
+		var tall := _visible_height(data["monster_id"])
+		if tall > MAX_TALL:
+			portrait.custom_minimum_size = box * (MAX_TALL / tall)
+			portrait.size = portrait.custom_minimum_size
 		var score := Label.new()
 		score.theme_type_variation = &"SmallLabel"
 		score.text = str(data["score"])
 		score.position = Vector2(SIZE.x - 28.0, _runners.size() * LANE_HEIGHT + 12)
 		add_child(score)
-		# The winner holds back and the last one sets off fast: nothing is settled before the end.
-		var surge := SURGE * (0.3 + 0.7 * rng.next_float())
-		if data["rank"] == 1:
-			surge = -SURGE
-		elif data["rank"] == runners.size():
-			surge = SURGE
-		elif rng.chance(0.5):
-			surge = -surge
+		# Anyone may lead for a while or come back late: the seed says, not the placing.
+		var surge := SURGE * (0.3 + 0.7 * rng.next_float()) * (1.0 if rng.chance(0.5) else -1.0)
 		_runners.append({"portrait": portrait, "score": score, "rank": data["rank"],
 				"mine": data["mine"], "surge": surge})
+	# The player's runner is never hidden.
+	for runner in _runners:
+		if runner["mine"]:
+			move_child(runner["portrait"], -1)
 	_place()
 
 
@@ -123,10 +130,10 @@ func progress_of(lane: int) -> float:
 func current_place() -> int:
 	for lane in _runners.size():
 		if _runners[lane]["mine"]:
-			var mine := _center_x(lane)
+			var mine := _run_x(lane)
 			var ahead := 0
 			for other in _runners.size():
-				ahead += 1 if _center_x(other) > mine else 0
+				ahead += 1 if _run_x(other) > mine else 0
 			return ahead + 1
 	return 0
 
@@ -142,10 +149,22 @@ func _process(delta: float) -> void:
 	advance(delta)
 
 
+## Where the runner of `lane` is drawn.
 func _center_x(lane: int) -> float:
+	return _run_x(lane) + STAGGER_X * (lane % 2) * (1.0 - progress_of(lane))
+
+
+## How far it has run, the stagger of the start aside.
+func _run_x(lane: int) -> float:
 	var share := progress_of(lane)
 	# The gaps between the placings only open near the line.
 	return lerpf(FROM_X, TO_X, share) - STEP_X * (_runners[lane]["rank"] - 1) * pow(share, 4.0)
+
+
+## Screen pixels from the top to the bottom of the visible sprite, drawn at 2x.
+static func _visible_height(monster_id: String) -> float:
+	var texture := MonsterSprites.portrait_texture(monster_id)
+	return 0.0 if texture == null else texture.get_image().get_used_rect().size.y * 2.0
 
 
 func _feet(lane: int) -> float:
