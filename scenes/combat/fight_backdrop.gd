@@ -1,9 +1,9 @@
 class_name FightBackdrop
 extends Control
-## The ground a fight stands on (E10-20), seen from above like the grids and drawn in code like the
-## Home backdrop: one ground per place with its own props (`FightProps`) and slow ambient motion. Muted, dark and low in contrast,
-## so that the monsters and the numbers stand out (GDD §8). A picture only; seeded, so it always
-## looks the same.
+## The ground a fight stands on (E10-20), seen from above like the grids. A campaign region shows
+## its picture, twice its size and mirrored below on a taller screen (#810); the other places are
+## drawn in code with their own props (`FightProps`). Slow motion in the air, the same every time.
+## A picture only.
 
 ## The campaign regions and the modes; any other place is the forest.
 const PLACES: Array[String] = ["amber_dunes", "deep_archipelago", "forest_lanterns", "granite_forges",
@@ -20,12 +20,18 @@ const MAX_PARTICLES := 24
 const BUBBLES := 12
 const FIREFLIES := 14
 const EMBERS := 20
-## Where the stone lanterns of the forest stand (`FightProps`), as shares of the screen.
-const LANTERNS: Array[Vector2] = [Vector2(0.06, 0.5), Vector2(0.94, 0.6), Vector2(0.07, 0.88)]
+## The ground pictures of the campaign regions, drawn at `ART_SCALE`.
+const GROUNDS := {"amber_dunes": "res://assets/sprites/ambiance/ground_dunes.png",
+		"deep_archipelago": "res://assets/sprites/ambiance/ground_isles.png",
+		"forest_lanterns": "res://assets/sprites/ambiance/ground_forest.png",
+		"granite_forges": "res://assets/sprites/ambiance/ground_forges.png"}
+const ART_SIZE := Vector2(180, 320)
+const ART_SCALE := 2.0
+## Where the stone lanterns stand on the forest picture, in its own pixels.
+const LANTERNS: Array[Vector2] = [Vector2(170, 162), Vector2(12, 234), Vector2(168, 248)]
 const SPOTS := 64
 ## The floor tile of each stone place, wider than tall (the 3/4 view): cobbles, slabs, blocks.
-const TILES := {"well": Vector2(36, 28), "echo": Vector2(72, 54), "titan": Vector2(60, 44),
-		"granite_forges": Vector2(84, 40)}
+const TILES := {"well": Vector2(36, 28), "echo": Vector2(72, 54), "titan": Vector2(60, 44)}
 const VIGNETTE_SIZE := 72.0
 const VIGNETTE := Color(0, 0, 0, 0.35)
 const FOREST := "forest"
@@ -65,6 +71,7 @@ var _motes: Array[Vector3] = []
 func _init() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	clip_contents = true
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var rng := Rng.new(SCENE_SEED)
 	for i in SPOTS:
 		_spots.append(Vector3(rng.next_float(), rng.next_float(), rng.next_float()))
@@ -121,12 +128,12 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var tint := colors()
 	draw_rect(Rect2(Vector2.ZERO, size), tint["ground"])
+	if _place in GROUNDS:
+		_draw_ground()
+		_draw_particles()
+		return
 	match _place:
-		"amber_dunes":
-			_draw_sand(tint)
-		"deep_archipelago":
-			_draw_shallows(tint)
-		"well", "echo", "titan", "granite_forges":
+		"well", "echo", "titan":
 			_draw_stone_floor(tint)
 		_:
 			_draw_forest_floor(tint)
@@ -137,34 +144,21 @@ func _draw() -> void:
 	_draw_vignette()
 
 
-## Ripples in the sand, with pebbles, bones and dry tufts.
-func _draw_sand(tint: Dictionary) -> void:
-	_draw_patches(tint["shade"], tint["light"])
-	var row := 0
-	var y := 14.0
-	while y < size.y:
-		var x := fposmod(row * 47.0, 90.0) - 90.0
-		while x < size.x:
-			_draw_ripple(Vector2(x, y), 46.0, 3.0, Color(tint["shade"], 0.8))
-			_draw_ripple(Vector2(x, y + 2.0), 46.0, 3.0, Color(tint["light"], 0.7))
-			x += 90.0
-		y += 30.0
-		row += 1
-	for spot in _slice(14, 18):
-		_draw_stone(spot, tint["shade"], tint["detail"])
-	for spot in _slice(32, 3):
-		_draw_bone(_at(spot), spot.z * TAU, Color(tint["detail"].lightened(0.15), 0.8))
-	for spot in _slice(37, 10):
-		_draw_tuft(_at(spot), 8.0, tint["shade"].darkened(0.2))
+## The picture of the region, centred; mirrored under itself where the screen is taller.
+func _draw_ground() -> void:
+	var picture: Texture2D = load(GROUNDS[_place])
+	var shown := Rect2(Vector2(roundf((size.x - ART_SIZE.x * ART_SCALE) / 2.0), 0),
+			ART_SIZE * ART_SCALE)
+	draw_texture_rect(picture, shown, false)
+	if size.y > shown.size.y:
+		draw_set_transform(Vector2(0, shown.size.y * 2.0), 0.0, Vector2(1, -1))
+		draw_texture_rect(picture, shown, false)
+		draw_set_transform(Vector2.ZERO)
 
 
-## Open water: darker channels and moving glints; the banks are props.
-func _draw_shallows(tint: Dictionary) -> void:
-	_draw_patches(tint["shade"], tint["ground"].lightened(0.08))
-	for spot in _slice(24, 34):
-		var at := _at(spot)
-		at.x += sin(_time * 0.5 + spot.z * TAU) * 7.0
-		_draw_ripple(at, 22.0, 2.0, Color(tint["mist"], 0.3))
+## Where a point of the region's picture shows.
+func art_point(at: Vector2) -> Vector2:
+	return Vector2(roundf((size.x - ART_SIZE.x * ART_SCALE) / 2.0), 0) + at * ART_SCALE
 
 
 ## Flagstones with a few runes.
@@ -221,26 +215,10 @@ func _draw_patches(dark: Color, light: Color) -> void:
 				Color(dark if i % 2 == 0 else light, 0.35))
 
 
-func _draw_ripple(from: Vector2, length: float, height: float, color: Color) -> void:
-	var points := PackedVector2Array()
-	for i in 7:
-		points.append(from + Vector2(length * i / 6.0, -height * sin(PI * i / 6.0)))
-	draw_polyline(points, color, 2.0)
-
-
 func _draw_stone(spot: Vector3, shadow: Color, top: Color) -> void:
 	var radius := 2.0 + spot.z * 3.0
 	_ellipse(_at(spot) + Vector2(1, 2), radius, 0.6, shadow)
 	_ellipse(_at(spot), radius, 0.6, top)
-
-
-func _draw_bone(center: Vector2, angle: float, color: Color) -> void:
-	var half := Vector2(9, 0).rotated(angle) * Vector2(1.0, 0.6)
-	draw_line(center - half, center + half, color, 2.0)
-	for end: Vector2 in [center - half, center + half]:
-		var side := half.orthogonal().normalized() * 2.0
-		draw_circle(end + side, 2.0, color)
-		draw_circle(end - side, 2.0, color)
 
 
 ## Blades swaying a little at the tip.
@@ -303,7 +281,7 @@ func particles() -> Array[Dictionary]:
 			# The lanterns flicker, and fireflies blink as they wander.
 			for i in LANTERNS.size():
 				var flicker := 0.5 + 0.3 * sin(_time * 2.3 + i * 1.7) + 0.2 * sin(_time * 5.1 + i)
-				result.append(_particle("glow", LANTERNS[i] * size, 18.0,
+				result.append(_particle("glow", art_point(LANTERNS[i]), 18.0,
 						Color(color, 0.03 + 0.04 * flicker)))
 			for i in FIREFLIES:
 				var mote := _mote(i)
