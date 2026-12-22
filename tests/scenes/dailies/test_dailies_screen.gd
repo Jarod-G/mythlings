@@ -112,7 +112,7 @@ func test_claim_all_shows_from_two_finished_quests() -> void:
 	assert_false(_screen.get_claim_all_button().visible)
 	_finish(2)
 	assert_true(_screen.get_claim_all_button().visible)
-	assert_eq(_screen.get_claim_all_button().text, "Tout récupérer")
+	assert_eq(_screen.get_claim_all_button().text, "Tout récupérer (2)")
 
 
 func test_claim_all_pays_once_and_sums_up() -> void:
@@ -191,3 +191,35 @@ func test_a_claimable_quest_shows_the_bang_on_its_claim_button() -> void:
 	assert_true(_screen.has_claim_badge(claimable[0]))
 	_screen.get_claim_button(claimable[0]).pressed.emit()
 	assert_false(_screen.has_claim_badge(claimable[0]) if _screen.get_quest_ids().has(claimable[0]) else false)
+
+
+## #773: ready first, claimed last, the time before the next ones, a line when all is done.
+func test_cards_are_ordered_and_all_claimed_says_so() -> void:
+	await _open()
+	await _tap_card()
+	assert_string_starts_with(_screen.get_next_text(), "Dans ")
+	var last: String = _screen.get_quest_ids()[4]
+	_state.add_quest_progress(last, 100, Dailies.load_from(DataLoader.new()).quest(last)["goal"], NOW)
+	_screen.show_state(_state)
+	assert_eq(_screen.get_quest_ids()[0], last, "the ready one comes first")
+	_screen.get_claim_button(last).pressed.emit()
+	assert_eq(_screen.get_quest_ids()[4], last, "then goes last")
+	assert_eq(_screen.get_done_text(), "")
+	_finish(4)
+	_screen.get_claim_all_button().pressed.emit()
+	assert_ne(_screen.get_done_text(), "")
+
+
+func test_the_board_fits_with_big_touch_targets() -> void:
+	await _open()
+	await _tap_card()
+	_finish(2)
+	await wait_process_frames(2)
+	var area := Rect2(_main.global_position, Vector2(360, 640))
+	var bar: float = _main.get_nav_bar().get_global_rect().position.y
+	for button: Button in [_screen.get_claim_all_button(), _screen.get_help_button(),
+			_screen.get_claim_button(_screen.get_quest_ids()[0])]:
+		assert_true(area.encloses(button.get_global_rect()), button.text)
+		assert_gte(button.size.y, 44.0, button.text)
+	assert_lte(_screen.get_claim_all_button().get_global_rect().end.y, bar)
+

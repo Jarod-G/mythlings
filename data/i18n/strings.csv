@@ -482,6 +482,7 @@ notes.mine_screen,"Galeries oubliées · creusez la mine de la semaine depuis le
 notes.pet_monsters,Caresses · touchez vos monstres sur l'Accueil : ils sautent de joie.
 notes.new_icons,"Icônes · monnaies, Équipe et Puits de l'Oubli redessinés, plus faciles à reconnaître."
 notes.profile_conteur,Profils du classement · découvrez le Conteur des autres joueurs et son équipement.
+notes.quest_board,"Quêtes du jour · un tableau d’affichage, une carte par quête et le temps avant les suivantes."
 notes.race_luck,La Grande Course · la chance s'en mêle : vos chances de podium s'affichent avant la mise.
 notes.readable_fights,"Combats plus lisibles · fini le texte « Attaque » : les dégâts s'additionnent et ne se chevauchent plus."
 notes.race_screen,"La Grande Course · une course par jour, avec une mise en or."
@@ -811,10 +812,15 @@ ui.conteur.team,Équipe
 ui.conteur.team_bonus,Bonus de l'équipe : %s
 ui.conteur.title,Conteur
 ui.conteur.unequip,Retirer
+ui.dailies.all_done,"Toutes les quêtes sont faites. Beau travail, Conteur !"
 ui.dailies.claim,Récupérer
 ui.dailies.claimed,Récupéré
-ui.dailies.claim_all,Tout récupérer
+ui.dailies.claim_all,Tout récupérer (%d)
 ui.dailies.claimed_all,Récupéré : {scales} %d · {awakening_shards} %d · {cloth} %d · {xp} %d
+ui.dailies.help,"De nouvelles quêtes chaque jour. Réussissez-les en combattant, puis récupérez la récompense."
+ui.dailies.next_hours,Dans %d h
+ui.dailies.next_minutes,Dans %d min
+ui.dailies.per_quest,Par quête  %s
 ui.dailies.progress,%d / %d
 ui.dailies.xp,{xp} %d
 ui.defeat.go,Voir
