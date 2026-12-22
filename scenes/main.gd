@@ -633,6 +633,8 @@ func show_leaderboard(mode: String, from: String) -> void:
 		_leaderboard.clock = clock
 		_leaderboard.service = scores
 		_leaderboard.profiles = public_profiles
+		_leaderboard.grades = func(player_id: String) -> Dictionary:
+			return await _arena_session().standing_of(player_id)
 		_leaderboard.edit_requested.connect(show_profile)
 		_leaderboard.back_requested.connect(func() -> void: show_tab(_leaderboard_tab))
 		_fade_when_shown(_leaderboard)
@@ -951,6 +953,14 @@ func show_profile() -> void:
 	_profile_screen.show_account(link)
 	_profile_screen.show_profile(player, profile, _summary.progress(player),
 			_leveling.rank_xp_to_next(player.get_storyteller_rank()), clock.call())
+	_tell_profile_grade()
+
+
+## What the save knows at once, then this season once the server has answered.
+func _tell_profile_grade() -> void:
+	_profile_screen.show_arena({}, player.get_arena_seasons())
+	var standing := await _arena_session().standing()
+	_profile_screen.show_arena(standing, player.get_arena_seasons())
 
 
 ## The profile screen, or null before the first visit.

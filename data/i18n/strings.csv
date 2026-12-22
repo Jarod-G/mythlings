@@ -254,6 +254,7 @@ notes.big_fighters,Combats · les monstres sont dessinés deux fois plus grands.
 notes.book_tiles,Livre du Conteur · des chapitres en tuiles et des pages illustrées.
 notes.card_spacing,"Profil et Quêtes du jour mieux alignés : titre, bouton « Récupérer » et dernière quête."
 notes.challenge_screen,"Défi du Conteur · un casse-tête de combat chaque jour, avec une équipe imposée."
+notes.arena_grade,Votre grade d'Arène s'affiche sur votre profil et sur le profil public des autres Conteurs.
 notes.arena_screen,L'Arène ouvre dans les événements du mois : préparez votre défense et affrontez celles des autres Conteurs. Ouverture très bientôt.
 notes.conteur_island,"Votre Conteur a une nouvelle île : un arbre à lanterne sous la pleine lune, et ses objets rangés juste en dessous."
 notes.conteur_polish,"Onglet Conteur : plus grand, sur son îlot de livres, avec une aura quand tout son équipement dépasse Commun. Objets en tuiles, bonus en pastilles."
@@ -968,6 +969,8 @@ ui.events.arena_standing,Cote %d · Combats : %d / %d
 ui.events.arena_closed,Pas encore ouverte
 ui.events.arena_offline,Hors connexion
 ui.arena.title,Arène
+ui.arena.profile_line,Grade %s · Cote %d
+ui.arena.past_grade,Saison passée (%s) : %s
 ui.arena.tab_fight,Combat
 ui.arena.tab_ranking,Classement
 ui.arena.loading,Un instant…

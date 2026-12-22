@@ -14,9 +14,6 @@ const PAGES: Array[String] = ["fight", "ranking"]
 const BOARD_CELL := Vector2(64, 64)
 const AVATAR := Vector2(56, 56)
 const PIP := 14.0
-const GRADE_COLORS := {"bronze": Color("be7b4a"), "silver": Color("c0cbdc"),
-		"gold": Color("feae34"), "platinum": Color("8fd3d0"), "diamond": Color("5fb4ff"),
-		"mythic": Color("d77bba")}
 
 ## Current Unix time in seconds, given by the owner.
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
@@ -316,7 +313,7 @@ func _standing_card() -> Control:
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override(&"separation", 8)
 	box.add_child(top)
-	top.add_child(_emblem(grade, 40.0))
+	top.add_child(GradeEmblem.new(grade, 40.0))
 	var words := VBoxContainer.new()
 	words.size_flags_horizontal = SIZE_EXPAND_FILL
 	words.add_theme_constant_override(&"separation", 0)
@@ -400,7 +397,7 @@ func _opponent_card(offer: Dictionary) -> Control:
 	words.add_child(_label("%s · %d" % [tr("ui.arena.grade.%s" % grade), rating], &"SmallLabel"))
 	words.add_child(_label(tr("ui.arena.power") % NumberFormat.compact(
 			int(offer.get("team_power", 0))), &"SmallLabel"))
-	top.add_child(_emblem(grade, 24.0))
+	top.add_child(GradeEmblem.new(grade, 24.0))
 	var mine := int(_me.get("rating", _session.rules().start_rating()))
 	var preview := _session.rules().preview(mine, rating)
 	box.add_child(_label(tr("ui.arena.preview") % [preview["win"], -preview["loss"]],
@@ -429,7 +426,7 @@ func _ranking_row(row: Dictionary, mine: bool) -> Control:
 	name_label.clip_text = true
 	line.add_child(name_label)
 	var rating := int(row.get("rating", 0))
-	line.add_child(_emblem(_session.rules().grade_of(rating), 20.0))
+	line.add_child(GradeEmblem.new(_session.rules().grade_of(rating), 20.0))
 	line.add_child(_label("%d" % rating, &"SmallLabel"))
 	return card
 
@@ -464,24 +461,6 @@ func _card(highlighted := false) -> PanelContainer:
 	box.add_theme_constant_override(&"separation", 4)
 	card.add_child(box)
 	return card
-
-
-## The colored diamond of a grade.
-func _emblem(grade: String, side: float) -> Control:
-	var emblem := Control.new()
-	emblem.custom_minimum_size = Vector2(side, side)
-	emblem.size_flags_vertical = SIZE_SHRINK_CENTER
-	var color: Color = GRADE_COLORS.get(grade, UiPalette.MUTED)
-	emblem.draw.connect(func() -> void:
-		var half := side / 2.0
-		var points := PackedVector2Array([Vector2(half, 0), Vector2(side, half),
-				Vector2(half, side), Vector2(0, half)])
-		emblem.draw_colored_polygon(points, color)
-		points.append(points[0])
-		emblem.draw_polyline(points, UiPalette.OUTLINE, 2.0)
-		emblem.draw_colored_polygon(PackedVector2Array([Vector2(half, side * 0.2),
-				Vector2(side * 0.8, half), Vector2(half, half)]), color.lightened(0.45)))
-	return emblem
 
 
 func _pip(full: bool) -> Control:
