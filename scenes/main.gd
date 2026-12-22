@@ -660,7 +660,7 @@ func enter_veille() -> void:
 		add_child(_veille)
 	move_child(_veille, -1)
 	var level := _campaign.level(_auto.get_level())
-	_veille.start("%s · %s" % [tr("region.%s.name" % level["region"]),
+	_veille.start("%s · %s" % [tr(Campaign.region_key(level["region"], true)),
 			tr("ui.campaign.level") % level["number"]], _auto.get_runs(), _auto.gains_text())
 	if _fight:
 		_fight.hide()
@@ -2442,7 +2442,7 @@ func _show_defeat(level_id: String, team: Array, result: Dictionary) -> void:
 	var level: Dictionary = _campaign.level(level_id)
 	var info := _defeat_tips.power(player, result["input"])
 	info["line"] = tr("ui.defeat.level_line") % [level["number"],
-			tr("region.%s.name" % level["region"]), roundi(result["log"]["events"][-1]["t"])]
+			tr(Campaign.region_key(level["region"], true)), roundi(result["log"]["events"][-1]["t"])]
 	info["tips"] = _defeat_tips.tips(player, result["input"], _level_cap()).map(_tip_entry)
 	var screen := _fight.get_result_screen()
 	screen.set_defeat(info)

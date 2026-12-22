@@ -57,6 +57,7 @@ var _insight: TeamInsight
 var _regions := Label.new()
 var _region_page := RegionRewards.new()
 var _rewards: GrimoireRewards
+var _campaign: Campaign
 var _regions_alert: Badge
 ## Shows the completion per region.
 var _regions_button := Button.new()
@@ -192,6 +193,7 @@ func setup(loader: DataLoader) -> void:
 	_upgrade.owner = self
 	_upgrade.embed(self)
 	_info = Grimoire.load_from(loader)
+	_campaign = Campaign.load_from(loader)
 	_rewards = GrimoireRewards.load_from(loader)
 	_insight = TeamInsight.load_from(loader)
 	for id in _catalog.ids():
@@ -241,11 +243,17 @@ func show_state(state: PlayerState) -> void:
 		shares.append(tr("ui.grimoire.completion") % [
 				tr("element.%s.name" % element), _info.element_completion(state, element)])
 	_regions.text = " · ".join(shares)
-	_regions_alert.visible = _rewards.has_ready(state)
+	_regions_alert.visible = _rewards.has_ready(state, _open_regions(state))
 	_region_page.hide()
 	set_sort(_sort)
 	_apply_filters()
 	close_sheet()
+
+
+## The regions out of the Mist: the only ones with a chest to claim.
+func _open_regions(state: PlayerState) -> PackedStringArray:
+	return PackedStringArray(Array(_rewards.regions()).filter(
+			func(region: String) -> bool: return _campaign.is_region_open(region, state)))
 
 
 ## Marks the cards of the monsters that can be upgraded, by the rule of the team screen.
@@ -268,8 +276,10 @@ func _show_cell_texts(id: String, status: String) -> void:
 	elif place["region"] == "":
 		source.text = tr("ui.grimoire.cell_source_well") % place["number"]
 	else:
+		var open := _campaign.is_region_open(place["region"], _state)
 		source.text = tr("ui.grimoire.cell_source") % [
-				tr("region.%s.short" % place["region"]), place["number"]]
+				tr(Campaign.region_key(place["region"], open, true)), place["number"]] if open \
+				else tr(Campaign.HIDDEN_REGION_KEY)
 
 
 ## The element of the backdrop of a card, "" for a neutral one.
@@ -335,7 +345,7 @@ func is_completion_shown() -> bool:
 
 
 func open_regions() -> void:
-	_region_page.show_regions(_rewards, _state, _regions)
+	_region_page.show_regions(_rewards, _state, _regions, _open_regions(_state))
 	_regions.show()
 	_region_page.move_to_front()
 	_region_page.show()
@@ -348,9 +358,9 @@ func get_region_page() -> RegionRewards:
 func _claim_reward(region: String, percent: int) -> void:
 	if not _rewards.claim(_state, region, percent, clock.call()):
 		return
-	_region_page.show_regions(_rewards, _state, _regions)
+	_region_page.show_regions(_rewards, _state, _regions, _open_regions(_state))
 	_region_page.celebrate(region, percent)
-	_regions_alert.visible = _rewards.has_ready(_state)
+	_regions_alert.visible = _rewards.has_ready(_state, _open_regions(_state))
 	reward_claimed.emit()
 
 

@@ -86,7 +86,6 @@ func setup(loader: DataLoader) -> void:
 	var group := ButtonGroup.new()
 	for region in _campaign.regions():
 		var button := Button.new()
-		button.text = tr("region.%s.name" % region)
 		button.toggle_mode = true
 		button.button_group = group
 		button.custom_minimum_size = Vector2(240, 48)
@@ -120,7 +119,7 @@ func show_region(region: String) -> void:
 		_region_buttons[other].set_pressed_no_signal(other == region)
 		_region_buttons[other].theme_type_variation = &"PrimaryButton" if other == region else &""
 	_path.set_region(region)
-	_region_name.text = tr("region.%s.name" % region)
+	_region_name.text = _region_name_of(region)
 	_cells.clear()
 	var cells: Array[LevelCell] = []
 	for id in _campaign.region_level_ids(region):
@@ -272,6 +271,8 @@ func _has_unread_story(level_id: String) -> bool:
 
 
 func _refresh_cells() -> void:
+	for region: String in _region_buttons:
+		_region_buttons[region].text = _region_name_of(region)
 	var current := _campaign.current_level(_state)
 	var ids := _campaign.region_level_ids(_region)
 	var won := 0
@@ -283,7 +284,7 @@ func _refresh_cells() -> void:
 				id == current and stars == 0, level["guardian"], _has_unread_story(id))
 	_path.queue_redraw()
 	var most := ids.size() * Campaign.STARS_MAX
-	_title_text = tr("ui.campaign.region_title") % [tr("region.%s.name" % _region), won, most]
+	_title_text = tr("ui.campaign.region_title") % [_region_name_of(_region), won, most]
 	_stars_bar.max_value = most
 	_stars_bar.value = won
 	_stars_text.text = tr("ui.campaign.stars") % [won, most]
@@ -389,6 +390,10 @@ func _build_map() -> void:
 	_notice_timer.wait_time = NOTICE_SECONDS
 	_notice_timer.timeout.connect(_notice.hide)
 	add_child(_notice_timer)
+
+
+func _region_name_of(region: String, short := false) -> String:
+	return tr(Campaign.region_key(region, _campaign.is_region_open(region, _state), short))
 
 
 ## The chosen level: its number and what is left to capture (a tap opens its panel), and "Jouer".
@@ -528,7 +533,7 @@ func _on_cell_pressed(level_id: String) -> void:
 	var before := _campaign.level(_campaign.previous_level(level_id))
 	_notice_label.text = tr("ui.campaign.locked_level") % before["number"] \
 			if before["region"] == _region else tr("ui.campaign.locked_region") \
-			% [before["number"], tr("region.%s.name" % before["region"])]
+			% [before["number"], _region_name_of(before["region"])]
 	_notice.show()
 	_notice_timer.start()
 
