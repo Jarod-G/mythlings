@@ -147,6 +147,11 @@ func get_bodies() -> Array[Control]:
 	return _bodies
 
 
+## True while monster `index` (team order) is out on a lunge.
+func is_lunging(index: int) -> bool:
+	return index >= 0 and index < _motions.size() and _motions[index].is_moving()
+
+
 func get_conteur() -> HomeConteur:
 	return _conteur
 
