@@ -819,7 +819,8 @@ func go_back() -> void:
 		show_tab(_leaderboard_tab)
 	elif _storyteller and _storyteller.visible and _storyteller.is_sheet_open():
 		_storyteller.close_sheet()
-	elif _grimoire and _grimoire.visible and _grimoire.is_sheet_open():
+	elif _grimoire and _grimoire.visible \
+			and (_grimoire.is_sheet_open() or _grimoire.is_sort_menu_open()):
 		_grimoire.go_back()
 	elif _catch_up and _catch_up.visible and _catch_up.get_popup().visible:
 		_catch_up.get_popup().close()

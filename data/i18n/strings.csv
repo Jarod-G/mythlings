@@ -572,6 +572,7 @@ notes.story_reread,Histoire · relisez chaque scène déjà vue dans le Livre du
 notes.swipe_tabs,Navigation · glissez le doigt à gauche ou à droite pour changer d'écran.
 notes.empty_states,Listes vides · un bouton vous remet sur la bonne voie.
 notes.forge_show,Célébrations · forger une relique et éveiller un monstre ont leur animation.
+notes.grimoire_sort,"Grimoire · le tri s'ouvre en menu, avec la puissance pour composer votre équipe."
 notes.team_lesson,"Conseil d'équipe · à cinq monstres, le Conteur explique lignes, éléments et lignées."
 notes.progression_lessons,Leçons · le Conteur explique l'éveil et les reliques à la première occasion.
 notes.leaderboard_lesson,Classements · le Conteur les explique à votre première visite.
@@ -897,6 +898,7 @@ ui.grimoire.seen_not_captured,"Rencontré, pas encore capturé."
 ui.grimoire.cell_source,%s %d
 ui.grimoire.cell_source_well,Puits %d
 ui.grimoire.blank_page,Cette page est encore vierge.
+ui.grimoire.card_power,Puiss. %d
 ui.grimoire.tab.skills,Compétences
 ui.grimoire.tab.stats,Stats
 ui.grimoire.tab.story,Histoire
@@ -924,6 +926,7 @@ ui.grimoire.discovered,%d / %d
 ui.grimoire.sort,Tri : %s
 ui.grimoire.sort.level,Niveau
 ui.grimoire.sort.name,Nom
+ui.grimoire.sort.power,Puissance
 ui.grimoire.sort.rarity,Rareté
 ui.grimoire.tab_count,%s · %d
 ui.home.book,Livre

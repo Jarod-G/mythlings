@@ -26,7 +26,7 @@ const FAINT_MOTIF := 0.16
 ## The dark strip around the tabs and the filters.
 const STRIP := Color("2b211c")
 ## The orders of the sort button, the first one by default.
-const SORTS: Array[String] = ["rarity", "level", "name"]
+const SORTS: Array[String] = ["rarity", "level", "power", "name"]
 ## The two tabs; "" shows every monster.
 const TAB_OWNED := Grimoire.OWNED
 const TAB_ALL := ""
@@ -58,6 +58,10 @@ var _regions_button := Button.new()
 var _element_filter := FilterChips.new()
 var _sort_button := Button.new()
 var _sort := SORTS[0]
+## #785: the orders, above the button; anything outside the panel closes it.
+var _sort_menu := Control.new()
+var _sort_panel := PanelContainer.new()
+var _sort_rows := {}  # order -> Button
 var _discovery := ProgressBar.new()
 var _tabs := FilterChips.new()
 ## The elements offered, in filter order after "all".
@@ -89,8 +93,8 @@ func _ready() -> void:
 	_regions_button.toggle_mode = true
 	_regions_button.custom_minimum_size = Vector2(0, 48)
 	_sort_button.custom_minimum_size = Vector2(0, 48)
-	_sort_button.pressed.connect(func() -> void:
-		set_sort(SORTS[(SORTS.find(_sort) + 1) % SORTS.size()]))
+	_sort_button.pressed.connect(open_sort_menu)
+	_build_sort_menu()
 	_regions_button.toggled.connect(func(on: bool) -> void: _regions.visible = on)
 	_count.get_parent().add_child(_tabs)
 	_count.get_parent().move_child(_tabs, _count.get_index())
@@ -318,6 +322,9 @@ func open_upgrade(monster_id: String) -> void:
 
 ## Closes what is on top: a relic or talent panel or the recap, otherwise the sheet.
 func go_back() -> void:
+	if _sort_menu.visible:
+		_sort_menu.hide()
+		return
 	if _sheet.close_recap():
 		return
 	if _upgrade.visible and _upgrade.has_open_panel():
@@ -392,12 +399,62 @@ func get_empty_state() -> EmptyState:
 
 ## Reorders the grid: "rarity" (rarest first, then element), "level" (highest first) or "name"; the
 ## monsters never met always come last.
+func _build_sort_menu() -> void:
+	_sort_menu.hide()
+	_sort_menu.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed:
+			_sort_menu.hide())
+	add_child(_sort_menu)
+	_sort_menu.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_sort_panel.theme_type_variation = &"Card"
+	_sort_menu.add_child(_sort_panel)
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 4)
+	_sort_panel.add_child(rows)
+	for order in SORTS:
+		var row := Button.new()
+		row.custom_minimum_size = Vector2(180, 48)
+		row.pressed.connect(func() -> void:
+			set_sort(order)
+			_sort_menu.hide())
+		rows.add_child(row)
+		_sort_rows[order] = row
+
+
+func open_sort_menu() -> void:
+	for order: String in _sort_rows:
+		var row: Button = _sort_rows[order]
+		var current := order == _sort
+		row.text = ("• %s" if current else "%s") % tr("ui.grimoire.sort.%s" % order)
+		row.theme_type_variation = &"PrimaryButton" if current else &""
+	_sort_menu.move_to_front()
+	_sort_menu.show()
+	_sort_panel.reset_size()
+	var button := _sort_button.get_global_rect()
+	var size_needed := _sort_panel.get_combined_minimum_size()
+	_sort_panel.position = Vector2(button.get_center().x - size_needed.x / 2.0,
+			button.position.y - size_needed.y - 4.0) - _sort_menu.global_position
+
+
+func is_sort_menu_open() -> bool:
+	return _sort_menu.visible
+
+
+func get_sort_row(order: String) -> Button:
+	return _sort_rows[order]
+
+
 func set_sort(order: String) -> void:
 	_sort = order
 	_sort_button.text = tr("ui.grimoire.sort") % tr("ui.grimoire.sort.%s" % order)
 	var keys := {}
 	for id: String in _cells:
 		keys[id] = _sort_key(id)
+		var card: MonsterCard = _cells[id]
+		if _state.owns(id):
+			# The figure of the order takes the place of the level.
+			card.set_level_line(tr("ui.grimoire.card_power") % -keys[id][1] if order == "power"
+					else tr("ui.team.level") % _state.get_monster(id)["level"])
 	var ids := _cells.keys()
 	ids.sort_custom(func(a: String, b: String) -> bool: return keys[a] < keys[b])
 	for i in ids.size():
@@ -418,6 +475,9 @@ func _sort_key(id: String) -> Array:
 	var element := MonsterDef.ELEMENTS.find(definition.element)
 	var unknown := int(Grimoire.status(_state, id) == Grimoire.UNKNOWN)
 	match _sort:
+		"power":
+			var owned := _state.owns(id)
+			return [int(not owned), -_insight.power(_state, id) if owned else 0, rarity, element, id]
 		"level":
 			var level: int = _state.get_monster(id)["level"] if _state.owns(id) else 0
 			return [unknown, -level, rarity, element, id]
