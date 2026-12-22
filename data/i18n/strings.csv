@@ -208,6 +208,7 @@ notes.conteur_polish,"Onglet Conteur : plus grand, sur son îlot de livres, avec
 notes.defeat_tips,"Défaite · comparez votre puissance et suivez jusqu'à trois conseils pour gagner."
 notes.events_tabs,"Événements · trois onglets, Jour, Semaine et Mois, avec une carte par événement."
 notes.rare_hunt,"Chasse chromatique · chaque semaine, un monstre montre ses couleurs rares bien plus souvent. Voir Événements."
+notes.region_grounds,"Combats · chaque région a maintenant son propre terrain illustré."
 notes.saved_teams,"Mes équipes · gardez trois équipes sous leurs étendards et rechargez-les d'un toucher avant un combat."
 notes.reminders,"Rappels · à activer dans les réglages : coffre plein, jardin prêt, dernier soir du Titan."
 rarity.common.name,Commun
@@ -516,17 +517,17 @@ notes.capture_reveal,"Nouvelle capture · silhouette, éclat, cri et nom du mons
 notes.chapter3_dialogues,Histoire · la Jorōgumo et la Yuki-onna parlent de la Brume et d'un nom oublié.
 notes.christmas_home,"Hiver · l'Accueil se couvre de neige, avec sapin, bonnets et bonhomme à toucher, jusqu'au 1er janvier."
 notes.conteur_tab,"Onglet Conteur · son équipement, le bonus donné à votre équipe et le réglage de l'équipe."
-notes.forges_story,"Forges de Granit · de nouvelles scènes aux niveaux 5, 10 et 15."
+notes.forges_story,"Quatrième chapitre · de nouvelles scènes aux niveaux 5, 10 et 15."
 notes.composition,"Placement · glissez les monstres, touchez-en un pour ses ordres ; Auto range l'équipe."
 notes.currency_icons,Ressources · les coûts et les gains montrent leur icône.
 notes.cloud_save,Sauvegarde · votre partie est désormais gardée en ligne.
 notes.element_chart,"Éléments · deux triangles montrent qui bat qui, dans le Livre et sur la page des monstres."
 notes.element_style,Décors · chaque élément a le sien dans le Grimoire et sur la page des monstres.
 notes.forced_update,Mises à jour · le jeu s'actualise tout seul au lancement.
-notes.forges_home,"Accueil · dans les Forges de Granit, roche sombre, braises et ciel rouge."
+notes.forges_home,"Accueil · dans la quatrième région, roche sombre, braises et ciel rouge."
 notes.gear_materials,"Étoffe et Fil de Brume · gagnez-les en jouant, pour l'équipement du Conteur."
 notes.item_art,"Équipement du Conteur · quinze objets ont leur dessin dans les emplacements et les listes."
-notes.granite_forges,"Forges de Granit · nouvelle région, avec six créatures nordiques dont une légendaire."
+notes.granite_forges,"Nouvelle région · six créatures nordiques dont une légendaire."
 notes.grimoire_tabs,Grimoire · il s'ouvre sur vos monstres capturés ; « Tous » montre aussi les autres.
 notes.home_conteur,Accueil · le Conteur veille derrière votre équipe et salue chaque monstre d'un sort.
 notes.inline_relics,Fiche de monstre · reliques et talents y sont visibles directement.
@@ -566,7 +567,7 @@ notes.monster_cards,"Cartes de monstres · mêmes cadres, niveaux et étoiles da
 notes.near_miss,Fil du Destin · affiché après une capture ratée ; en or quand la capture assurée approche.
 notes.popups,Fenêtres · elles ont toutes la même allure.
 notes.profile_card,"Profil · grand avatar à changer, XP en chiffres et records en tuiles."
-notes.region_3,Forêt des Mille Lanternes · six nouveaux yōkai à capturer.
+notes.region_3,"Nouvelle région · six nouveaux yōkai à capturer."
 notes.result_buttons,Résultat · les boutons secondaires sont plus discrets.
 notes.settings_account,Réglages · choisissez la vitesse des combats et copiez votre identifiant d'un geste.
 notes.sheet_no_bar,"Fiche de monstre · seul le coût du niveau reste, en vert ou en rouge."
@@ -582,6 +583,7 @@ notes.swipe_tabs,Navigation · glissez le doigt à gauche ou à droite pour chan
 notes.empty_states,Listes vides · un bouton vous remet sur la bonne voie.
 notes.forge_show,Célébrations · forger une relique et éveiller un monstre ont leur animation.
 notes.grimoire_sort,"Grimoire · le tri s'ouvre en menu, avec la puissance pour composer votre équipe."
+notes.hidden_regions,Les régions encore dans la Brume gardent leur nom secret.
 notes.team_lesson,"Conseil d'équipe · à cinq monstres, le Conteur explique lignes, éléments et lignées."
 notes.progression_lessons,Leçons · le Conteur explique l'éveil et les reliques à la première occasion.
 notes.leaderboard_lesson,Classements · le Conteur les explique à votre première visite.
@@ -1169,6 +1171,8 @@ ui.race.speed,Vitesse %d
 ui.race.start,Lancer la course
 ui.race.title,La Grande Course
 ui.race.won,Vous gagnez %d or.
+ui.region.hidden,? ? ?
+ui.region.hidden_place,Dans une région cachée par la Brume
 ui.reminder.section,Rappels
 ui.reminder.on,Activer les rappels
 ui.reminder.titan.switch,Dernier soir du Titan
