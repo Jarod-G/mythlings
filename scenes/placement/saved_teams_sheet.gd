@@ -22,6 +22,8 @@ const PORTRAIT := Vector2(48, 48)
 const NAME_FONT_SIZES: Array[int] = [24, 16]
 ## Room for a name on a card, between the standard and "...".
 const NAME_WIDTH := 216.0
+## Red text of "Libérer l'étendard" on its dark row (contrast above 4.5:1).
+const DANGER_TEXT := Color("f6757a")
 
 var _slots: Array = []
 var _current: Array = []
@@ -187,7 +189,7 @@ func open_options(slot: int) -> void:
 	_add_option(column, "rename", tr("ui.teams.rename"),
 			tr("ui.teams.rename_hint") % PlayerState.SAVED_TEAM_NAME_MAX, _rename.bind(slot))
 	_add_option(column, "empty", tr("ui.teams.empty"), tr("ui.teams.empty_hint"),
-			_empty.bind(slot), &"DangerButton")
+			_empty.bind(slot), &"", DANGER_TEXT)
 
 
 func close_options() -> void:
@@ -361,7 +363,7 @@ func _shadow_box() -> StyleBoxFlat:
 
 
 func _add_option(parent: Control, action: String, text: String, hint: String, call: Callable,
-		variation := &"") -> Button:
+		variation := &"", ink := Color.TRANSPARENT) -> Button:
 	var button := Button.new()
 	button.name = action
 	button.theme_type_variation = variation
@@ -380,6 +382,8 @@ func _add_option(parent: Control, action: String, text: String, hint: String, ca
 		if variation == &"PrimaryButton":
 			label.add_theme_color_override("font_color", UiPalette.PRIMARY_TEXT)
 			label.add_theme_constant_override("outline_size", 0)
+		elif ink.a > 0.0:
+			label.add_theme_color_override("font_color", ink)
 		column.add_child(label)
 	button.add_child(column)
 	button.pressed.connect(call)
