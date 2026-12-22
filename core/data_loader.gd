@@ -371,6 +371,7 @@ const SCHEMAS := {
 	"capture": {
 		"id": TYPE_STRING,
 		"chance": TYPE_FLOAT,
+		"rare_chance": TYPE_FLOAT,
 		"guaranteed_at": TYPE_INT,
 		"duplicate_fragments": TYPE_INT,
 	},
