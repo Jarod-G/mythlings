@@ -161,3 +161,15 @@ func test_a_unit_keeps_its_size_whatever_the_text() -> void:
 	assert_eq(view.size, size)
 	assert_eq(bar.size.x, bar_width)
 	assert_eq(bar_width, CombatUnitView.BAR_WIDTH, "the bars keep their width")
+
+
+## #843: a light fill over a dark outline, whatever the ground behind.
+func test_every_number_is_light_over_a_dark_outline() -> void:
+	var popups := CombatPopups.new()
+	add_child_autofree(popups)
+	for style: int in CombatPopups.Style.values():
+		var label := popups.pop_amount("u%d" % style, 10, Vector2(100, 100), style, 1.0)
+		var outline := label.get_theme_color("font_outline_color")
+		assert_gte((label.get_theme_color("font_color").get_luminance() + 0.05)
+				/ (outline.get_luminance() + 0.05), 4.5, str(style))
+		assert_lt(outline.get_luminance(), 0.1, str(style))

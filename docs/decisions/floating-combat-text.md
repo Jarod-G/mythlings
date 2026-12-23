@@ -8,3 +8,4 @@
 | "Reduce motion": numbers stay in place and only fade. | #710 |
 | The red "!" under a unit was the taunt status: its icon is now a red target. | #710 |
 | Popups live in a layer over the replay, rise and fade in 1 s at x1; unit views are 96 px wide and cut a long status text. | #183 |
+| Every number is a light fill over a dark outline; emptying a saved team is a red button. | #843 |

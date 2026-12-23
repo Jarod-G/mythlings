@@ -428,7 +428,11 @@ func _confirm(slot: int, question_key: String, yes_key: String, action: Callable
 	var line := GamePopup.make_line()
 	line.text = tr(question_key)
 	_ask.add_content(line)
-	_ask.add_button(tr(yes_key), true).pressed.connect(func() -> void:
+	var yes := _ask.add_button(tr(yes_key), true)
+	# Emptying destroys a saved team: red, as in the sheet.
+	if yes_key == "ui.teams.empty_yes":
+		yes.theme_type_variation = &"DangerButton"
+	yes.pressed.connect(func() -> void:
 		_close_ask()
 		action.call())
 	_ask.add_button(tr("ui.teams.cancel")).pressed.connect(_close_ask)
