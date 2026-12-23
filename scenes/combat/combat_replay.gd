@@ -440,7 +440,8 @@ func _show_ultimates(events: Array[Dictionary]) -> void:
 			_effects.shake(speed, UltimateMoment.LANDS, BOSS_SHAKE_PIXELS)
 		elif full:
 			_effects.shake(speed, UltimateMoment.LANDS)
-		_moment.play({"caster": _center(actor), "targets": _ultimate_targets(event, events),
+		_moment.play({"caster": _center(actor),
+				"rect": actor.get_picture().get_global_rect(), "targets": _ultimate_targets(event, events),
 				"element": _element_of(actor), "side": _timeline.units[uid]["side"], "speed": speed,
 				"full": full, "still": still, "boss": actor.is_boss(), "texture": _stills.get(uid),
 				"name": tr("skill.%s.name" % event.get("skill_id", ""))})

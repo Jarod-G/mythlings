@@ -1,5 +1,5 @@
 extends GutTest
-## #750: the moment of an ultimate: ribbon, slowdown, one full cast per 3 s, the player first.
+## #750, #855: the moment of an ultimate: label, slowdown, one full cast per 3 s, the player first.
 
 const SCENE := "res://scenes/combat/combat_replay.tscn"
 const LOG_PATH := "res://tests/fixtures/combat/c1_example_log.json"
@@ -29,10 +29,11 @@ func _ultimate(actor: String, t := 0.1) -> Dictionary:
 func test_the_fight_slows_during_a_full_cast_then_goes_on() -> void:
 	_replay._show_events([_ultimate("p0")], true)
 	assert_eq(_moment.time_scale(), UltimateMoment.SLOW)
-	assert_eq(_moment.get_ribbon_text("player"), "Vague de braises")
-	_moment.step(UltimateMoment.LENGTH)
+	assert_eq(_moment.get_label_texts(), ["Vague de braises"])
+	_moment.step(UltimateMoment.LABEL_SECONDS)
+	assert_eq(_moment.get_label_texts(), [], "leaves once the hit has shown")
+	_moment.step(UltimateMoment.LENGTH - UltimateMoment.LABEL_SECONDS)
 	assert_eq(_moment.time_scale(), 1.0)
-	assert_eq(_moment.get_ribbon_text("player"), "")
 	assert_lt(UltimateMoment.LENGTH, 1.0)
 
 
@@ -44,6 +45,21 @@ func test_one_full_cast_per_three_seconds_the_players_first() -> void:
 			[["player", true], ["enemy", false]])
 	assert_false(_moment.claim_full(2.9))
 	assert_true(_moment.claim_full(3.1))
+
+
+func test_the_label_sits_above_its_caster_inside_the_screen() -> void:
+	_replay._show_events([_ultimate("p0")], true)
+	var box: Control = _moment.get_labels()[0]
+	var picture := _replay.get_unit_view("p0").get_picture().get_global_rect()
+	assert_lte(box.get_global_rect().end.y, picture.position.y)
+	assert_true(_replay.get_global_rect().grow(0.5).encloses(box.get_global_rect()))
+
+
+func test_two_casts_at_once_do_not_overlap() -> void:
+	_replay._show_events([_ultimate("p0"), _ultimate("p0")], true)
+	var boxes := _moment.get_labels()
+	assert_eq(boxes.size(), 2)
+	assert_false(boxes[0].get_rect().intersects(boxes[1].get_rect()))
 
 
 func test_every_element_has_its_strips_before_the_fight() -> void:
@@ -63,7 +79,7 @@ func test_x3_and_the_auto_mode_keep_the_effect_without_slowdown() -> void:
 		_replay._show_events([_ultimate("p0")], true)
 		assert_false(_moment.get_casts()[0]["full"])
 		assert_eq(_moment.time_scale(), 1.0)
-		assert_eq(_moment.get_ribbon_text("player"), "Vague de braises")
+		assert_eq(_moment.get_label_texts(), ["Vague de braises"])
 
 
 func test_a_hidden_fight_has_no_moment() -> void:

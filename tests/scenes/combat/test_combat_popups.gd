@@ -40,17 +40,15 @@ func _size_of(text: String) -> int:
 func test_only_an_ultimate_pops_its_name() -> void:
 	_play([_event("action", "p0", "e0"),
 			_event("ultimate", "p1", "e0", {"skill_id": "ember_fox_ultimate"})])
-	assert_eq(_texts(), [], "the name is on the ribbon, not loose")
-	assert_eq(_replay.get_ultimate_moment().get_ribbon_text("player"), "Vague de braises")
+	assert_eq(_texts(), [], "the name is on the label, not loose")
+	assert_eq(_replay.get_ultimate_moment().get_label_texts(), ["Vague de braises"])
 
 
 func test_a_long_name_stays_on_the_screen() -> void:
 	_play([_event("ultimate", "p2", "e0", {"skill_id": "storm_hare_ultimate"})])
 	await wait_process_frames(2)
-	var ribbon := _replay.get_ultimate_moment().get_ribbon("player")
-	for label: Label in ribbon.find_children("*", "Label", true, false):
-		assert_true(ribbon.get_global_rect().encloses(label.get_global_rect()))
-	assert_lte(ribbon.get_global_rect().end.x, _replay.get_global_rect().end.x + 0.5)
+	var box: Control = _replay.get_ultimate_moment().get_labels()[0]
+	assert_true(_replay.get_global_rect().grow(0.5).encloses(box.get_global_rect()))
 
 
 func test_amounts_pop_with_their_sign() -> void:
