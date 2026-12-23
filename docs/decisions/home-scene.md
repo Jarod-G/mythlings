@@ -8,3 +8,8 @@
 | Home is capped at 30 fps and the loop stops off Home or in the background; `set_reduce_motion` freezes it, the setting itself comes with #242. | #243 |- Petting (#711): sound is `ui_toggle` (Kenney, CC0) at pitch 1.5, vibration 20 ms; 48 px touch square; a tap during a reaction queues one; with "Réduire les animations" the hearts stay still and fade, no hop or nod.
 | Home is capped at 30 fps and the loop stops off Home or in the background; `set_reduce_motion` freezes it, the setting itself comes with #242. | #243 |- Home polish (#712): approved art kept as JSON in `tools/icons/home_art.json`, drawn by `build_icons.gd`; wild monsters at x1, slime on the path, wisp and bat flying; a hit squashes them.
 | Home is capped at 30 fps and the loop stops off Home or in the background; `set_reduce_motion` freezes it, the setting itself comes with #242. | #243 |- Eight icons (#715): approved 24 px art in `tools/icons/icon_art.json`; 16 px versions redrawn there by hand.
+| Home is the druid's camp (#857): no idle battle, path or region colours any more; the gold pops from the chest while there is something to collect. | #857 |
+| The picture is 2x at the top of the screen; a taller phone puts 60 % of the extra height above it (flat sky colour) and the rest below (grass). | #857 |
+| "Jouer" names only the level ("Niveau 9"), like the mockup; region and stars stay on the map. | #857 |
+| The house sentence stands over the fire for 6 s; a stage is marked seen on Home (`home_camp`) apart from the profile. The first stage says nothing. | #857 |
+| `camp.png` stays for the Book's chapter pictures; `camp_cabin` and `camp_tower` are gone. | #857 |

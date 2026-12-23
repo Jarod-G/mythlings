@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ckmxs28k51hji"
-path="res://.godot/imported/camp_tower.png-3af6b4e698744bee51ef916542c5064a.ctex"
+uid="uid://dhkoximqkwfll"
+path="res://.godot/imported/home_house_night.png-e2df93425440b46e869c7ff641d7e6b4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/ambiance/camp_tower.png"
-dest_files=["res://.godot/imported/camp_tower.png-3af6b4e698744bee51ef916542c5064a.ctex"]
+source_file="res://assets/sprites/ambiance/home_house_night.png"
+dest_files=["res://.godot/imported/home_house_night.png-e2df93425440b46e869c7ff641d7e6b4.ctex"]
 
 [params]
 

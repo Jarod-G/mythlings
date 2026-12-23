@@ -1,10 +1,11 @@
 class_name HomeScreen
 extends Control
-## Home (E7-2, E10-3, layout #699): the idle battle of the team, under a top bar (avatar that opens
-## the profile, name, Storyteller Rank and XP, currencies, a tap defines each), "Quêtes", "Livre" and
-## "Équipe" on the left, "Nouveautés" and "Réglages" on the right, and at the bottom the AFK chest
-## (E10-13) beside the big "Jouer" button naming the next campaign level and the stars of its region.
-## The modes are in the navigation bar. Display only: what is unlocked comes from `UnlockRules`.
+## Home (E7-2, E10-3, #857): the druid's camp. Its objects are the menu, each with a wood tag (board:
+## "Quêtes", house: "Équipe", book: "Livre", chest: "Coffre", mailbox: "Courrier"), over a top panel
+## (avatar and name that open the profile, Storyteller Rank and XP, "Réglages", the currencies) and
+## around the big "Jouer" button naming the next campaign level. The team rests around the fire and
+## the house grows with the rank. The modes are in the navigation bar. Display only: what is unlocked
+## comes from `UnlockRules`.
 
 signal play_requested
 ## The player tapped the open daily quests button.
@@ -39,19 +40,25 @@ const BANNER_GAP := 122.0
 const CURRENCIES: Array[String] = ["gold", "scales", "mist_shards"]
 ## Where each top-bar currency is earned: the campaign, the daily quests, the Événements tab.
 const EARN_PLACES := {"gold": "campaign", "scales": "quests", "mist_shards": "events"}
-## Dims the scene behind the title and under the Play button.
-const BAND_COLOR := Color(0, 0, 0, 0.45)
-const TOP_BAND := 112.0
-const BOTTOM_BAND := 104.0
 const ROUND_SIZE := Vector2(52, 52)
-## The text buttons on the left.
-const MENU_BUTTON := Vector2(112, 48)
-const MENU_MARGIN := 8.0
 const NOTICE_SECONDS := 2.5
-const CHEST_RECT := Rect2(8, -100, 64, 72)  # from the bottom left corner
-const PLAY_HEIGHT := 72.0
+const GROWTH_SECONDS := 6.0
+## The sentence of a new house stands over the fire, so the house stays in sight.
+const GROWTH_TOP := 398.0
+## The objects of the camp and their tags, in picture screen pixels (the art at twice its size).
+## The tags go by pairs: "Quêtes" with "Livre", "Coffre" with "Courrier".
+const PLACES := {
+	"quests": [Rect2(10, 308, 84, 104), Rect2(8, 386, 96, 44)],
+	"book": [Rect2(280, 332, 60, 80), Rect2(256, 386, 96, 44)],
+	"team": [Rect2(120, 220, 120, 108), Rect2(132, 323, 96, 44)],
+	"chest": [Rect2(32, 472, 52, 40), Rect2(8, 510, 96, 44)],
+	"letter": [Rect2(304, 428, 50, 84), Rect2(256, 510, 96, 44)],
+}
+const PLAY_RECT := Rect2(112, 476, 136, 66)
 ## Height kept under "Jouer" for the next level.
-const PLAY_DETAIL_ROOM := 32
+const PLAY_DETAIL_ROOM := 28
+## Which house stages were already shown: kind of `StorySeen`.
+const SEEN_KIND := "home_camp"
 
 @onready var _play_button: Button = %PlayButton
 @onready var _settings_button: Button = %SettingsButton
@@ -63,9 +70,9 @@ var _name := Label.new()
 var _rank := Label.new()
 var _xp := ProgressBar.new()
 var _chips := {}  # currency -> CurrencyChip
-var _quests_button := Button.new()
-var _team_button := Button.new()
-var _letter_button := Button.new()
+var _quests_button := CampEntry.new()
+var _team_button := CampEntry.new()
+var _letter_button := CampEntry.new()
 var _letter_badge := Badge.new()
 var _quests_badge := Badge.new()
 var _quests_status := ""
@@ -94,11 +101,18 @@ var _credits_button := Button.new()
 var _account_button := Button.new()
 var _news_button := Button.new()
 var _prologue_button := Button.new()
-var _book_button := Button.new()
+var _book_button := CampEntry.new()
 var _backdrop := HomeBackdrop.new()
 var _petting := HomePetting.new(_backdrop)
 var _chest := AfkChest.new()
 var _season := ""
+## Which house stages were already shown growing; `Main` gives the device's.
+var seen := StorySeen.new()
+var _camps: CampStages
+var _rank_shown := 1
+var _growth := PanelContainer.new()
+var _growth_label := Label.new()
+var _growth_timer := Timer.new()
 var _winter: WinterDecor  # null outside Christmas
 
 
@@ -110,15 +124,20 @@ func _ready() -> void:
 	_settings_button.pressed.connect(open_settings)
 	_close_button.pressed.connect(close_settings)
 	_quests_button.pressed.connect(_on_menu.bind(_quests_button, quests_requested))
+	_camps = CampStages.load_from(DataLoader.new())
 	_build_settings()
 	_build_motion_toggle()
 	_build_scene()
 	_backdrop.set_reduce_motion(Motion.is_reduced())
 	Motion.pulse(_play_button)
-	_build_top_bar()
 	_build_menu()
+	_build_top_bar()
+	_build_growth()
 	move_child(_settings, -1)
 	close_settings()
+	resized.connect(_place_camp)
+	visibility_changed.connect(_show_house)
+	_place_camp()
 
 
 ## Call once, before `show_progress`.
@@ -131,10 +150,9 @@ func show_progress(rank: int, chapters_done: int) -> void:
 	_quests_locked = not _rules.is_unlocked("quests", rank, chapters_done)
 	_quests_status = lock_text(_rules, "quests", rank, chapters_done) if _quests_locked else ""
 	_quests_button.tooltip_text = _quests_status
-	_quests_button.icon = UiIcons.texture("lock" if _quests_locked else "mode_quests", 24)
 	# A locked entry shows how far the player is, a tap tells the whole condition.
-	_quests_button.text = "%d/%d" % [rank, _rules.required_rank("quests")] if _quests_locked \
-			else tr("ui.home.quests")
+	_quests_button.set_caption("%d/%d" % [rank, _rules.required_rank("quests")] if _quests_locked
+			else tr("ui.home.quests"), UiIcons.texture("lock", 16) if _quests_locked else null)
 	_notice.hide()
 	if _quests_locked:
 		_quests_badge.hide()
@@ -152,6 +170,8 @@ static func lock_text(rules: UnlockRules, mode: String, rank: int, chapters_done
 ## The Storyteller's rank, XP toward the next one, and the balances of CURRENCIES.
 func show_storyteller(rank: int, xp: int, xp_next: int, balances: Dictionary) -> void:
 	_rank.text = tr("ui.home.rank") % rank
+	_rank_shown = rank
+	_show_house()
 	_xp.max_value = maxi(xp_next, 1)
 	_xp.value = xp
 	for currency in CURRENCIES:
@@ -159,22 +179,48 @@ func show_storyteller(rank: int, xp: int, xp_next: int, balances: Dictionary) ->
 
 
 ## The level "Play" leads to, and the stars won in its region.
-func show_next_level(region: String, number: int, stars: int, max_stars: int) -> void:
-	_backdrop.set_place(region)
+func show_next_level(_region: String, number: int, stars: int, max_stars: int) -> void:
 	_stars = tr("ui.home.stars_short") % [stars, max_stars]
-	_play_detail.text = _next_level_line(region, number)
+	_play_detail.text = tr("ui.campaign.level") % number
 
 
-## "Niv. n · region · stars", with the short region name when the full one would be cut.
-func _next_level_line(region: String, number: int) -> String:
-	var line := "%s · %s" % [tr("ui.home.next_level") % [number, tr(Campaign.region_key(region, true))],
-			_stars]
-	var box := _play_button.get_theme_stylebox(&"normal")
-	var room := _play_button.size.x - box.get_margin(SIDE_LEFT) - box.get_margin(SIDE_RIGHT)
-	var width := _play_detail.get_theme_font(&"font").get_string_size(line,
-			HORIZONTAL_ALIGNMENT_LEFT, -1, _play_detail.get_theme_font_size(&"font_size")).x
-	return line if width <= room else "%s · %s" % [
-			tr("ui.home.next_level") % [number, tr(Campaign.region_key(region, true, true))], _stars]
+## The house of the Storyteller's stage. A stage reached since the last time grows out of the one
+## before, with one sentence naming what is new; only the last of several shows.
+func _show_house() -> void:
+	if not is_node_ready() or _camps == null:
+		return
+	var at := _camps.index_of(_rank_shown)
+	_backdrop.set_house(at)
+	var stage := _camps.stage_of(_rank_shown)
+	if at == 0 or not is_visible_in_tree() or seen.is_seen(SEEN_KIND, stage):
+		return
+	seen.mark_seen(SEEN_KIND, stage)
+	_backdrop.grow_from(at - 1)
+	_growth_label.text = tr("ui.camp.new.%s" % stage)
+	_growth.show()
+	_growth_timer.start()
+
+
+## The sentence of a new house stage, "" while none shows.
+func get_growth_text() -> String:
+	return _growth_label.text if _growth.visible else ""
+
+
+func _build_growth() -> void:
+	_growth.theme_type_variation = &"Card"
+	_growth.mouse_filter = MOUSE_FILTER_IGNORE
+	_growth.set_anchors_preset(PRESET_TOP_WIDE)
+	_growth.offset_left = 24.0
+	_growth.offset_right = -24.0
+	_growth_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_growth_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_growth.add_child(_growth_label)
+	_growth.hide()
+	add_child(_growth)
+	_growth_timer.one_shot = true
+	_growth_timer.wait_time = GROWTH_SECONDS
+	_growth_timer.timeout.connect(_growth.hide)
+	add_child(_growth_timer)
 
 
 ## "Jouer" alone in the title font; where it leads under it, in the body font.
@@ -192,8 +238,8 @@ func _build_play_detail() -> void:
 	_play_detail.set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE)
 	_play_detail.offset_left = box.get_margin(SIDE_LEFT)
 	_play_detail.offset_right = -box.get_margin(SIDE_RIGHT)
-	_play_detail.offset_top = -PLAY_DETAIL_ROOM - 2
-	_play_detail.offset_bottom = -12
+	_play_detail.offset_top = -PLAY_DETAIL_ROOM - 4
+	_play_detail.offset_bottom = -10
 	_play_button.add_child(_play_detail)
 
 
@@ -220,15 +266,15 @@ func has_letter_alert() -> bool:
 	return _letter_badge.visible
 
 
-func get_letter_button() -> Button:
+func get_letter_button() -> CampEntry:
 	return _letter_button
 
 
-func get_team_button() -> Button:
+func get_team_button() -> CampEntry:
 	return _team_button
 
 
-func get_quests_button() -> Button:
+func get_quests_button() -> CampEntry:
 	return _quests_button
 
 
@@ -241,10 +287,10 @@ func get_quests_status() -> String:
 
 
 func get_quests_name_text() -> String:
-	return _quests_button.text
+	return _quests_button.get_caption()
 
 
-## The message shown beside the left side menu, "" when none is.
+## The message shown over a locked entry, "" when none is.
 func get_notice_text() -> String:
 	return _notice_label.text if _notice.visible else ""
 
@@ -303,6 +349,7 @@ func get_winter() -> WinterDecor:
 ## The AFK gains waiting (`Expeditions.pending`).
 func show_afk(gains: Dictionary) -> void:
 	_chest.show_gains(gains)
+	_backdrop.chest_full = _chest.is_claimable()
 
 
 func get_petting() -> HomePetting:
@@ -334,7 +381,7 @@ func get_motion_toggle() -> CheckButton:
 	return _motion_toggle
 
 
-func get_book_button() -> Button:
+func get_book_button() -> CampEntry:
 	return _book_button
 
 
@@ -389,7 +436,7 @@ func get_close_button() -> Button:
 	return _close_button
 
 
-## The avatar, then name and rank over the XP bar; the currency chips below.
+## The panel with the avatar, name and rank over the XP bar and "Réglages"; the currency chips below.
 func _build_top_bar() -> void:
 	var box := VBoxContainer.new()
 	box.set_anchors_preset(PRESET_TOP_WIDE)
@@ -399,9 +446,13 @@ func _build_top_bar() -> void:
 	box.add_theme_constant_override("separation", 4)
 	box.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(box)
+	var panel := PanelContainer.new()
+	panel.theme_type_variation = &"Card"
+	panel.mouse_filter = MOUSE_FILTER_IGNORE
+	box.add_child(panel)
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 8)
-	box.add_child(head)
+	panel.add_child(head)
 	_profile_button.theme_type_variation = &"RoundButton"
 	_profile_button.custom_minimum_size = Vector2(MIN_TOUCH, MIN_TOUCH)
 	_profile_button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -441,6 +492,17 @@ func _build_top_bar() -> void:
 	_xp.custom_minimum_size = Vector2(0, 8)
 	_xp.theme_type_variation = &"EnergyBar"
 	who.add_child(_xp)
+	_settings_button.get_parent().remove_child(_settings_button)
+	_settings_button.text = ""
+	_settings_button.theme_type_variation = &"RoundButton"
+	_settings_button.custom_minimum_size = ROUND_SIZE
+	_settings_button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_settings_button.icon = UiIcons.texture("menu_settings", 24)
+	_settings_button.tooltip_text = tr("ui.home.settings")
+	head.add_child(_settings_button)
+	_settings_button.owner = self
+	_settings_button.unique_name_in_owner = true
+	show_avatar(0)
 	var chips := HBoxContainer.new()
 	chips.add_theme_constant_override("separation", 8)
 	box.add_child(chips)
@@ -466,36 +528,30 @@ func _build_top_bar() -> void:
 		chip.set_meta(&"info", info)
 
 
-## Under the top bar: text buttons on the left (quests, book, team), two small icon buttons on the
-## right (letter, settings).
+## The objects of the camp with their tags, and the notice of a locked one.
 func _build_menu() -> void:
-	var menu := _side_menu(false)
-	var right_menu := _side_menu(true)
-	_text_entry(menu, _quests_button, "", "")
-	_text_entry(menu, _book_button, tr("ui.home.book"), "menu_help")
+	var entries := {"quests": _quests_button, "book": _book_button, "team": _team_button,
+			"chest": _chest, "letter": _letter_button}
+	for place: String in entries:
+		var entry: CampEntry = entries[place]
+		entry.set_places(PLACES[place][0], PLACES[place][1])
+		add_child(entry)
+	_book_button.set_caption(tr("ui.home.book"))
 	_book_button.tooltip_text = tr("ui.book.title")
 	_book_button.pressed.connect(func() -> void: book_requested.emit())
-	_text_entry(menu, _team_button, tr("ui.home.team"), "nav_team")
+	_team_button.set_caption(tr("ui.home.team"))
 	_team_button.pressed.connect(func() -> void: team_requested.emit())
-	show_avatar(0)
-	_icon_entry(right_menu, _letter_button, "ui.home.letter", "menu_letter")
+	_chest.set_caption(tr("ui.home.chest"))
+	_chest.pressed.connect(func() -> void: collect_requested.emit())
+	_letter_button.set_caption(tr("ui.home.mail"))
+	_letter_button.tooltip_text = tr("ui.home.letter")
 	_letter_button.pressed.connect(func() -> void: letter_requested.emit())
 	_letter_badge.show_dot()
 	_letter_badge.hide()
-	_letter_badge.set_anchors_preset(PRESET_TOP_RIGHT)
-	_letter_badge.offset_left = -12.0
-	_letter_button.add_child(_letter_badge)
-	_settings_button.get_parent().remove_child(_settings_button)
-	_settings_button.text = ""
-	_icon_entry(right_menu, _settings_button, "ui.home.settings", "menu_settings")
-	_settings_button.owner = self
-	_settings_button.unique_name_in_owner = true
+	_letter_button.pin_badge(_letter_badge)
 	_quests_badge.show_alert()
 	_quests_badge.hide()
-	_quests_badge.set_anchors_preset(PRESET_TOP_RIGHT)
-	_quests_badge.offset_left = -20.0
-	_quests_badge.offset_top = -4.0
-	_quests_button.add_child(_quests_badge)
+	_quests_button.pin_badge(_quests_badge)
 	_notice.theme_type_variation = &"Card"
 	_notice.mouse_filter = MOUSE_FILTER_IGNORE
 	_notice.add_child(_notice_label)
@@ -505,38 +561,9 @@ func _build_menu() -> void:
 	_notice_timer.wait_time = NOTICE_SECONDS
 	_notice_timer.timeout.connect(_notice.hide)
 	add_child(_notice_timer)
-
-
-## An empty column of buttons under the top bar, on one edge of the screen.
-func _side_menu(right: bool) -> VBoxContainer:
-	var menu := VBoxContainer.new()
-	menu.set_anchors_preset(PRESET_TOP_RIGHT if right else PRESET_TOP_LEFT)
-	var width := ROUND_SIZE.x if right else MENU_BUTTON.x
-	menu.offset_left = -width - MENU_MARGIN if right else MENU_MARGIN
-	menu.offset_right = menu.offset_left + width
-	menu.offset_top = TOP_BAND + 6.0
-	menu.add_theme_constant_override("separation", 8)
-	menu.mouse_filter = MOUSE_FILTER_IGNORE
-	add_child(menu)
-	return menu
-
-
-func _text_entry(menu: VBoxContainer, button: Button, text: String, icon: String) -> void:
-	button.text = text
-	button.custom_minimum_size = MENU_BUTTON
-	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	if icon != "":
-		button.icon = UiIcons.texture(icon, 24)
-	menu.add_child(button)
-
-
-func _icon_entry(menu: VBoxContainer, button: Button, name_key: String, icon: String) -> void:
-	button.theme_type_variation = &"RoundButton"
-	button.custom_minimum_size = ROUND_SIZE
-	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	button.icon = UiIcons.texture(icon, 24)
-	button.tooltip_text = tr(name_key)
-	menu.add_child(button)
+	# Over the entries: it only takes the taps on the monsters.
+	move_child(_petting, -1)
+	_chest.item_rect_changed.connect(_aim_coins)
 
 
 ## A locked entry tells its condition beside it; an open one asks for its screen.
@@ -547,56 +574,37 @@ func _on_menu(button: Button, requested: Signal) -> void:
 	_notice_label.text = _quests_status
 	_notice.show()
 	_notice.reset_size()
-	_notice.global_position = button.global_position + Vector2(button.size.x + 16.0, 8.0)
+	var tag := _quests_button.get_tag()
+	_notice.global_position = Vector2(maxf(button.global_position.x, global_position.x + 8.0),
+			tag.global_position.y - _notice.size.y - 8.0)
 	_notice_timer.start()
 
 
-## The backdrop and its dimmed bands go under everything; the chest under the settings.
+## The camp goes under everything.
 func _build_scene() -> void:
 	_backdrop.set_anchors_preset(PRESET_FULL_RECT)
 	add_child(_backdrop)
 	move_child(_backdrop, 0)
 	add_child(_petting)
-	move_child(_petting, 1)
-	for top: bool in [true, false]:
-		var band := ColorRect.new()
-		band.color = BAND_COLOR
-		band.mouse_filter = MOUSE_FILTER_IGNORE
-		band.set_anchors_preset(PRESET_TOP_WIDE if top else PRESET_BOTTOM_WIDE)
-		if top:
-			band.offset_bottom = TOP_BAND
-		else:
-			band.offset_top = -BOTTOM_BAND
-		add_child(band)
-		move_child(band, 1)
-	_chest.set_anchors_preset(PRESET_BOTTOM_LEFT)
-	_chest.offset_left = CHEST_RECT.position.x
-	_chest.offset_top = CHEST_RECT.position.y
-	_chest.offset_right = CHEST_RECT.end.x
-	_chest.offset_bottom = CHEST_RECT.end.y
-	_chest.pressed.connect(func() -> void: collect_requested.emit())
-	add_child(_chest)
-	move_child(_chest, %Settings.get_index())
 	_backdrop.coin_landed.connect(_chest.bounce)
-	var chest_name := Label.new()
-	chest_name.text = tr("ui.home.chest")
-	chest_name.theme_type_variation = &"SmallLabel"
-	chest_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	chest_name.mouse_filter = MOUSE_FILTER_IGNORE
-	chest_name.set_anchors_preset(PRESET_BOTTOM_LEFT)
-	chest_name.offset_left = CHEST_RECT.position.x
-	chest_name.offset_right = CHEST_RECT.end.x
-	chest_name.offset_top = CHEST_RECT.end.y
-	chest_name.offset_bottom = CHEST_RECT.end.y + 20.0
-	add_child(chest_name)
-	move_child(chest_name, %Settings.get_index())
-	# The coins aim at where the chest really is, from the first layout on.
-	_chest.item_rect_changed.connect(_aim_coins)
-	_aim_coins.call_deferred()
+
+
+## Everything follows the picture, which sits lower on a taller screen.
+func _place_camp() -> void:
+	var origin := HomeBackdrop.offset_for(size.y)
+	for entry: CampEntry in [_quests_button, _book_button, _team_button, _chest, _letter_button]:
+		entry.move_to(origin)
+	_play_button.set_anchors_preset(PRESET_TOP_LEFT)
+	_play_button.position = PLAY_RECT.position + origin
+	_play_button.size = PLAY_RECT.size
+	_growth.offset_top = GROWTH_TOP + origin.y
+	_growth.offset_bottom = _growth.offset_top
+	_aim_coins()
 
 
 func _aim_coins() -> void:
-	_backdrop.chest_point = _chest.position + AfkChest.MOUTH
+	var object := _chest.object_rect()
+	_backdrop.chest_point = _chest.position + Vector2(object.get_center().x, object.position.y + 8.0)
 
 
 ## The "reduce motion" switch, under the audio ones.

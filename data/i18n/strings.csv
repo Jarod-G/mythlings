@@ -267,6 +267,7 @@ notes.echo_tower,"Les Échos perdus sont désormais une tour dans la brume : les
 notes.events_tabs,"Événements · trois onglets, Jour, Semaine et Mois, avec une carte par événement."
 notes.garden_scene,"Le Jardin se cultive de nuit : vos plantes grandissent dans les plates-bandes et se balancent quand elles sont mûres."
 notes.gear_showcase,"La Collection de l'Atelier devient une vitrine : ce que vous avez trouvé, les récompenses et les silhouettes qui manquent."
+notes.home_camp,"Accueil · le campement du druide remplace les menus, et sa maison grandit avec votre rang."
 notes.icons_redrawn,"Icônes · toutes redessinées, plus nettes et aux couleurs de vos monstres."
 notes.monster_sheet_kit,"Fiche du monstre · tout sur un écran : stats, reliques, talents et le prix de chaque progression."
 notes.placement_on_ground,"Placement · vos monstres se tiennent sur le terrain du combat, face aux ennemis."
@@ -868,8 +869,28 @@ ui.book.story_read,%d scène lue
 ui.book.story_read_many,%d scènes lues
 ui.book.story_titan_intro,Le Titan
 ui.book.title,Livre du Conteur
-ui.camp.next.camp_cabin,Cabane au rang %d
-ui.camp.next.camp_tower,Tour au rang %d
+ui.camp.new.house_01,Un terrier sous les branches. Deux yeux vous observent.
+ui.camp.new.house_02,Des racines et des herbes folles encadrent le terrier.
+ui.camp.new.house_03,Une lanterne veille à l'entrée.
+ui.camp.new.house_04,Une vraie porte et un toit de verdure.
+ui.camp.new.house_05,Une première fenêtre s'éclaire.
+ui.camp.new.house_06,Une cheminée fume : la maison vit.
+ui.camp.new.house_07,Un chêne a poussé : voici votre maison dans le tronc.
+ui.camp.new.house_08,Le chêne s'élargit et prend racine.
+ui.camp.new.house_09,Des pots de semis poussent près de la porte.
+ui.camp.new.house_10,Une fenêtre s'ouvre à l'étage.
+ui.camp.new.house_11,Des lueurs bleues courent sur l'écorce.
+ui.camp.new.house_12,Une maisonnette champignon s'installe à côté.
+ui.camp.new.house_13,Un balcon de bois ceinture le tronc.
+ui.camp.new.house_14,Des lanternes pendent aux branches.
+ui.camp.new.house_15,Une cabane se niche dans le feuillage.
+ui.camp.new.house_16,Une échelle monte jusqu'à la cabane.
+ui.camp.new.house_17,Des cristaux percent entre les racines.
+ui.camp.new.house_18,L'arbre se couvre de fleurs.
+ui.camp.new.house_19,Une rosace enchantée s'allume.
+ui.camp.new.house_20,Des esprits de lumière dansent autour de l'arbre.
+ui.camp.new.house_21,Le feuillage devient d'or. La maison du druide est complète.
+ui.camp.next,Prochaine maison au rang %d
 ui.capture.chance,%s %% par victoire
 ui.capture.status.owned,Capturé
 ui.capture.status.seen,Rencontré
@@ -1127,13 +1148,13 @@ ui.grimoire.tab_count,%s · %d
 ui.home.book,Livre
 ui.home.chest,Coffre
 ui.home.earn,Où en gagner
+ui.home.mail,Courrier
 ui.home.play,Jouer
 ui.home.settings,Réglages
 ui.home.close,Fermer
 ui.home.stars_short,%d/%d étoiles
 ui.home.team,Équipe
 ui.home.letter,Nouveautés
-ui.home.next_level,Niv. %d · %s
 ui.home.quests,Quêtes
 ui.home.rank,Rang %d
 ui.home.stars,Étoiles : %d / %d

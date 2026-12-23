@@ -18,18 +18,12 @@ layout_mode = 0
 
 [node name="PlayButton" type="Button" parent="."]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(200, 72)
-layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 84.0
-offset_top = -88.0
-offset_right = -12.0
-offset_bottom = -16.0
-grow_horizontal = 2
-grow_vertical = 0
+custom_minimum_size = Vector2(136, 66)
+layout_mode = 0
+offset_left = 112.0
+offset_top = 476.0
+offset_right = 248.0
+offset_bottom = 542.0
 theme_type_variation = &"PrimaryButton"
 clip_text = true
 text_overrun_behavior = 3

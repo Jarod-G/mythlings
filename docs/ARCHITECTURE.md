@@ -39,7 +39,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `progression/titles.gd` | `Titles` | The player titles of `titles.csv` (E6-42): goal kinds, which are met, unlock of the new ones in `PlayerState` (C3 v10). |
 | `progression/grimoire_rewards.gd` | `GrimoireRewards` | Region steps of the Grimoire: ready, claimed, pays once (#739). |
 | `progression/region_chests.gd` | `RegionChests` | Star chests of each region (`region_chests.csv`): ready, opened once, `has_ready` (#806). |
-| `progression/camp_stages.gd` | `CampStages` | The camp stage of a rank and the next one (#780). |
+| `progression/camp_stages.gd` | `CampStages` | The house stage of a rank (21, `camp_stages.csv` row order = picture frame) and the next one (#780, #857). |
 | `progression/talents.gd` | `Talents` | Talent options per role, tier unlocks and costs, their stat and unit bonuses. |
 | `progression/unlock_rules.gd` | `UnlockRules` | Rank and chapter that open each game mode. |
 | `progression/team_power.gd` | `TeamPower` | Power of a team for the leaderboards. |
@@ -127,7 +127,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `capture.csv` | Capture rate, guarantee, duplicate fragments and rare colours chance per rarity. |
 | `rare_colours.csv` | Hue shift, saturation and brightness of each monster's rare colours (#736), applied at runtime by `MonsterSprites`. |
 | `grimoire_rewards.csv` | Reward of each completion step (25/50/75/100 %) of each region (#739). |
-| `camp_stages.csv` | Storyteller Rank of each stage of the profile camp (#780). |
+| `camp_stages.csv` | Storyteller Rank of each stage of the druid's house (Home and profiles). |
 | `awakening.csv` | Cost, stat bonus and shard-replaceable fragments of each awakening star. |
 | `relic_stats.csv` | Stat bonus of a relic, per stat and plus level. |
 | `talents.csv`, `talent_tiers.csv` | Talent options per role and tier; unlock level and essence cost of each tier. |
@@ -198,7 +198,8 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/net/cloud_popup` | "A newer cloud save exists": load it or keep the phone's; opened by `main` over Home. |
 | `scenes/net/account_popup` | The account screens (E14-11), from Réglages, the Profile and the rank 10 reminder. |
 | `scenes/home/letter_popup` | "Nouveautés": a mailbox on a letter with a wax seal (one message per update, each opens its devlog by kind); opened by the letter button of Home, by itself once after an update. |
-| `scenes/home/home_screen` | Home: top bar (name, rank, XP, currencies), quests button (left) and settings button (right), "Play" naming the next level; settings sheet (sections Son / Affichage / Compte: audio switches and volume sliders, `fight_speed_row` (default fight speed), `player_id_row` (short id + copy), Nouveautés, prologue, credits, version); `home_backdrop` (idle battle of the team, seeded, display only) on the path drawn by `home_scenery` behind it and `afk_chest` (gains waiting). |
+| `scenes/home/home_screen` | Home, the druid's camp (#857): top panel (avatar, name, rank, XP, settings), currencies, menu objects with wood tags (`camp_entry`: quests board, house = team, book, `afk_chest`, mailbox), "Play" naming the next level, house growth once; settings sheet (sections Son / Affichage / Compte: audio switches and volume sliders, `fight_speed_row`, `player_id_row`, Nouveautés, prologue, credits, version). `home_backdrop` draws the camp (`camp_art`), the resting team and its light life. |
+| `ui/components/camp_picture` | `CampPicture`: the house of a rank, a cut of the Home picture, on the profile and the public profile. |
 | `scenes/home/home_petting` | `HomePetting`: taps on the Home team and Conteur (#711): hop, hearts, sparkles; no reward. |
 | `scenes/home/home_conteur` | The Storyteller behind the Home team (E16-15): default sprite, cast loop on each monster in the best gear rarity colour. |
 | `scenes/home/winter_*` | Christmas theme of Home (E10-70): `WinterDecor` puts and removes `WinterGround` (snow caps, fir, snowman), `WinterSnow`, `WinterTrim` and the `WinterHat` of each team monster. |
