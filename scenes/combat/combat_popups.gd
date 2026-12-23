@@ -23,7 +23,7 @@ const FONT_SIZE := {Style.ULTIMATE: 16, Style.DAMAGE: UiThemeBuilder.FONT_SIZE_S
 		Style.HARD_HIT: 20, Style.HEAL: 16, Style.SHIELD: 16,
 		Style.BLOCKED: UiThemeBuilder.FONT_SIZE_SMALL}
 const PUNCHED: Array[Style] = [Style.ULTIMATE, Style.HARD_HIT]
-const OUTLINE := 4
+const OUTLINE := 6
 const SHIELD_ICON := "stat_def"
 const ICON_SIZE := 16.0
 ## The numbers over a boss: bigger, from its sides, drifting outwards.
@@ -163,9 +163,7 @@ func _add(uid: String, lane: String, style: Style, speed: float, delay: float,
 	label.add_theme_font_size_override("font_size",
 			roundi(FONT_SIZE[style] * (BIG_SCALE if big else 1.0)))
 	label.add_theme_color_override("font_color", _color(style))
-	# Dark text gets a light edge, light text a dark one.
-	label.add_theme_color_override("font_outline_color",
-			UiPalette.TEXT if style in [Style.HEAL, Style.SHIELD] else UiPalette.BACKGROUND)
+	label.add_theme_color_override("font_outline_color", UiPalette.OUTLINE)
 	label.add_theme_constant_override("outline_size", OUTLINE)
 	add_child(label)
 	popup.label = label
@@ -250,9 +248,9 @@ static func _color(style: Style) -> Color:
 		Style.HARD_HIT:
 			return UiPalette.POPUP_HARD_HIT
 		Style.HEAL:
-			return UiPalette.HP
+			return UiPalette.POPUP_HEAL
 		Style.SHIELD:
 			return UiPalette.POPUP_SHIELD
 		Style.BLOCKED:
-			return UiPalette.TEXT_DIM
+			return UiPalette.POPUP_BLOCKED
 	return UiPalette.TEXT
