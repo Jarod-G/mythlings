@@ -48,6 +48,12 @@ func setup(loader: DataLoader, campaign: Campaign) -> void:
 	_catalog = MonsterCatalog.load_from(loader)
 	_capture = CaptureRules.load_from(loader)
 	_sweep_limit = int(loader.load_table("economy")[Campaign.SWEEP_LIMIT_ID]["value"])
+	_leveling = Leveling.load_from(loader)
+
+
+## The server's level cap, 0 while unknown; set by the owner.
+var cap_source: Callable = func() -> int: return 0
+var _leveling: Leveling
 
 
 ## Shows `level_id` for `state`; `day` is today's game day, for the sweeps left.
@@ -57,8 +63,13 @@ func show_level(level_id: String, state: PlayerState, day: String) -> void:
 	_title.text = tr("ui.campaign.level") % level["number"]
 	if level["guardian"]:
 		_title.text += " · " + tr("ui.campaign.guardian")
-	_info.show_cost("%s\n%s" % [tr("ui.campaign.enemy_level") % level["enemy_level"],
+	var lines := PackedStringArray([tr("ui.campaign.enemy_level") % level["enemy_level"],
 			tr("ui.campaign.rewards") % [level["gold"], level["souls"]]])
+	# A Titan not yet beaten tells what its defeat brings.
+	if _leveling.raising_titan(state, cap_source.call()) == level_id:
+		lines.append(tr("ui.level_cap.promise")
+				% _leveling.titan_cap(_leveling.titans_beaten(state) + 1))
+	_info.show_cost("\n".join(lines))
 	_show_captures(level["captures"], state)
 	var team_size := state.get_team().size()
 	var complete := team_size == CombatLogValidator.PLAYER_TEAM_SIZE
@@ -84,6 +95,10 @@ func show_rewards(result: Dictionary) -> void:
 			lines.append(tr("ui.campaign.new_monster") % monster if capture["new"]
 					else tr("ui.campaign.fragments") % [monster, capture["fragments"]])
 	_result.show_cost("\n".join(lines))
+
+
+func get_info_text() -> String:
+	return _info.get_plain()
 
 
 func get_level_id() -> String:

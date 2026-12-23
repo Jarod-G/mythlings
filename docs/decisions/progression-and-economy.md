@@ -7,6 +7,8 @@
 | Credits and spends refuse amounts <= 0 and unknown ids; a spend above the balance changes nothing. | #25 |
 | Storyteller XP = team XP earned on each win + quest rewards; XP from expeditions or fragments gives none. Rank r needs 200 × 1.10^r. | Human, #22; #86 |
 | Max monster level = min(weekly cap, 10 + rank). The rank cap is a safety net, kept as is. | Human, #22 |
+| Level cap (#890) = max(server or launch cap, 30 + `level_cap_titan_step` × region Titans beaten), at most 60, read from campaign stars on each region's level 20 (`Leveling.cap_for`); 10 + rank still applies. The catch-up level discount follows this cap. The balance audit buys the levels its Titan wins open; the pacing check does not (optional levels: a player who spends everything on them reaches 95 % power later). | Human, #890 |
+| The "Niveau max" button now says why: the Titan to beat (tap: that level, or its map while locked), the Rank needed, next Monday's cap, or the top. | #890 |
 | Win XP counts for the Storyteller even for a monster at its level cap. | #86 |
 | Capture: the Thread of Fate counts the current win (30th / 75th / 200th / 600th win captures for sure); any capture resets it; owned monsters keep rolling. | #91 |
 | A legendary outside a Guardian neither rolls nor moves its thread. | #91 |

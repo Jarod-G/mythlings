@@ -33,7 +33,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `player/player_state.gd` | `PlayerState` | Whole player progress (contract C3 v15): collection, levels (paid in Souls), currencies, Thread of Fate, captures. Read API returns copies. |
 | `storyteller/storyteller_gear.gd` | `StorytellerGear` | Storyteller gear (E16): craft, fusion, forge, recycle, equip, looks, C1 v6 bonus and action preview, from the gear CSVs. |
 | `player/starter_team.gd` | `StarterTeam` | Grants the five starting monsters to a player who owns none. |
-| `progression/leveling.gd` | `Leveling` | Souls (`souls_*` keys) and gold curves, weekly cap, rank cap, Storyteller XP. |
+| `progression/leveling.gd` | `Leveling` | Souls (`souls_*` keys) and gold curves, level cap (weekly, region Titans: `cap_for`), rank cap, Storyteller XP. |
 | `progression/upgrades.gd` | `Upgrades` | Awakening and relic costs; a monster's stats with level, stars and relics. |
 | `progression/unique_relics.gd` | `UniqueRelics` | The unique relics of `unique_relics.csv`: items, effects in a fight, purchase with Mist Shards (E13-8). |
 | `progression/titles.gd` | `Titles` | The player titles of `titles.csv` (E6-42): goal kinds, which are met, unlock of the new ones in `PlayerState` (C3 v10). |

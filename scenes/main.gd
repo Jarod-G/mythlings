@@ -606,6 +606,7 @@ func show_campaign() -> void:
 		_campaign_screen.setup(DataLoader.new())
 		if server:
 			_campaign_screen.rank_source = server.reference_rank
+			_campaign_screen.cap_source = server.level_cap
 		_campaign_screen.home_requested.connect(show_home)
 		_fade_when_shown(_campaign_screen)
 		_campaign_screen.fight_requested.connect(_on_level_fight_requested)
@@ -1889,6 +1890,14 @@ func _refresh_badges() -> void:
 			or (_titan.is_open(player) and _titan.attempts_left(player, day) > 0)))
 
 
+## The Titan that would raise the level cap, shown on the map.
+func _show_titan(level_id: String) -> void:
+	show_campaign()
+	_campaign_screen.show_region(_campaign.level(level_id)["region"])
+	if _campaign.is_unlocked(level_id, player):
+		_campaign_screen.open_level(level_id)
+
+
 ## The level cap of the week the server gave, 0 if unknown.
 func _level_cap() -> int:
 	return server.level_cap() if server else 0
@@ -1940,6 +1949,7 @@ func _open_grimoire() -> void:
 			_grimoire.cap_source = server.level_cap
 		_grimoire.setup(DataLoader.new())
 		_grimoire.book_requested.connect(show_book)
+		_grimoire.titan_requested.connect(_show_titan)
 		_grimoire.sheet_closed.connect(_refresh_badges)
 		_grimoire.reward_claimed.connect(func() -> void:
 			_unlock_titles()
@@ -2642,6 +2652,10 @@ func _on_team_confirmed(team: Array[Dictionary]) -> void:
 			_won_level = _target
 		if result["stars"] > 0:
 			_offer_next(_target)
+			# A region Titan beaten for the first time raises the level cap (#890).
+			var cap := _insight.level_cap(player, _level_cap())
+			if cap > _insight.level_cap(before, _level_cap()):
+				_fight.get_result_screen().set_goal(tr("ui.level_cap.result") % cap)
 		else:
 			_show_defeat(_target, team, result)
 	else:

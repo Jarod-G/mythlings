@@ -11,6 +11,8 @@ signal book_requested(chapter: String)
 signal sheet_closed
 ## A region step was paid: titles and badges may follow (#739).
 signal reward_claimed
+## A level cap tapped that a region Titan would raise (#890).
+signal titan_requested(level_id: String)
 ## A monster's sheet was shown: its card no longer carries the "new" mark.
 signal sheet_shown(monster_id: String)
 
@@ -165,6 +167,7 @@ func _ready() -> void:
 	_sheet.book_requested.connect(func(chapter: String) -> void: book_requested.emit(chapter))
 	# The sheet under the progression screen shows the new level and stats at once.
 	_upgrade.upgraded.connect(func() -> void: _show_sheet(_upgrade_id))
+	_upgrade.titan_requested.connect(func(level_id: String) -> void: titan_requested.emit(level_id))
 
 
 ## A dark panel at `index` of the layout, for one line of choices.
