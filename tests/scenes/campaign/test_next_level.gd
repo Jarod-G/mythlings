@@ -93,6 +93,7 @@ func test_the_map_button_opens_the_map() -> void:
 
 func test_the_last_level_of_a_region_leads_to_the_next_region() -> void:
 	var result := await _fight("dunes_20")
+	assert_eq(result.get_goal_text(), tr("ui.level_cap.result") % 35, "the Titan raises the cap")
 	assert_true(result.get_next_button().visible)
 	result.get_next_button().pressed.emit()
 	assert_eq(_main.get_placement_level(), "archipelago_01")

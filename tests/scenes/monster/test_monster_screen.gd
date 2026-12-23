@@ -53,6 +53,14 @@ func _open(level := 11, stars := 1, xp := 100000, gold := 100000, fragments := 5
 	await wait_process_frames(3)
 
 
+## What the capped level button says: its title, then the line in place of the price.
+func _reason() -> String:
+	var parts := PackedStringArray([_screen.get_level_button().text])
+	if _screen.get_level_cost_text() != "":
+		parts.append(_screen.get_level_cost_text())
+	return " : ".join(parts)
+
+
 func _back() -> void:
 	_main.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 
@@ -118,8 +126,7 @@ func test_what_the_core_refuses_is_disabled() -> void:
 
 func test_the_maximums_are_announced() -> void:
 	await _open(30, 5)
-	assert_eq(_screen.get_level_cost_text(), "", "the button says it")
-	assert_eq(_screen.get_level_button().text, "Niveau max")
+	assert_eq(_reason(), tr("ui.level_cap.titan") % [tr("region.amber_dunes.of"), 5])
 	assert_eq(_screen.get_stars_cost_text(), "Éveil maximal.")
 	assert_true(_screen.get_level_button().disabled)
 	assert_true(_screen.get_awaken_button().disabled)
@@ -230,3 +237,39 @@ func test_holding_awaken_with_shards_shows_and_pays_them() -> void:
 	assert_eq(_state.get_monster("ember_fox")["stars"], 2)
 	assert_eq(_state.get_currency("awakening_shards"), 2)
 
+
+
+func test_at_the_cap_the_button_says_why_and_leads_to_the_titan() -> void:
+	await _open(30)
+	var button := _screen.get_level_button()
+	assert_eq(_reason(), tr("ui.level_cap.titan") % [tr("region.amber_dunes.of"), 5])
+	assert_true(button.disabled)
+	var tap := InputEventMouseButton.new()
+	tap.button_index = MOUSE_BUTTON_LEFT
+	tap.pressed = false
+	button.gui_input.emit(tap)
+	await wait_process_frames(3)
+	var map: Control = _main.get_campaign()
+	assert_true(map.visible)
+	assert_string_contains(map.get_region_title(), tr("region.amber_dunes.name"))
+
+
+func test_a_rank_that_blocks_is_named() -> void:
+	await _open(30)
+	var data := _state.to_dict()
+	data["storyteller"]["rank"] = 2
+	data["monsters"]["ember_fox"]["level"] = 12
+	_state = PlayerState.from_dict(data)
+	_screen.show_monster(MonsterCatalog.load_from(DataLoader.new()).get_def("ember_fox"), _state)
+	assert_eq(_reason(), tr("ui.level_cap.rank") % 3)
+
+
+func test_with_no_titan_left_the_button_waits_for_monday() -> void:
+	await _open(30)
+	var data := _state.to_dict()
+	for id in _leveling.titans:
+		data["campaign"]["stars"][id] = 1
+	data["monsters"]["ember_fox"]["level"] = 50
+	_screen.show_monster(MonsterCatalog.load_from(DataLoader.new()).get_def("ember_fox"),
+			PlayerState.from_dict(data))
+	assert_eq(_reason(), tr("ui.level_cap.wait") % 50)

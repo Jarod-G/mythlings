@@ -98,7 +98,7 @@ book.progression.stars_title,L'éveil
 book.progression.talents_title,Les talents
 book.progression.title,Progression
 book.progression.level,"Un niveau coûte de l'or et des âmes. Il ajoute %d %% de PV, d'ATQ et de DÉF."
-book.progression.cap,"Niveau maximum : %d au départ, +%d par semaine, et jamais plus que votre rang de Conteur +%d."
+book.progression.cap,"Niveau maximum : %d au départ, +%d par semaine, +%d par Titan de région vaincu (le plus haut des deux compte), et jamais plus que votre rang de Conteur +%d."
 book.progression.stars,"L'éveil monte jusqu'à %d étoiles, pour +%d %% de PV, d'ATQ et de DÉF."
 book.progression.relics,"%d emplacements de reliques par monstre. En forger une coûte %d or."
 book.progression.talents,"Les talents s'ouvrent aux niveaux %d, %d et %d : un choix sur trois à chaque fois."
@@ -647,6 +647,7 @@ notes.region_3,"Nouvelle région · six nouveaux yōkai à capturer."
 notes.result_buttons,Résultat · les boutons secondaires sont plus discrets.
 notes.settings_account,Réglages · choisissez la vitesse des combats et copiez votre identifiant d'un geste.
 notes.sheet_no_bar,"Fiche de monstre · seul le coût du niveau reste, en vert ou en rouge."
+notes.titan_cap,Niveau max · chaque Titan de région vaincu le monte de 5.
 notes.title_font,"Titres · les accents français s'affichent dans la même police que le reste."
 notes.titles,"Titres · réussissez des objectifs, puis affichez votre préféré sous votre nom."
 notes.sheet_scroll,Fiche de monstre · vous pouvez de nouveau défiler jusqu'aux reliques et aux talents.
@@ -720,12 +721,16 @@ skill.storm_hare_passive.description,Chaque attaque frappe une seconde fois.
 skill.storm_hare_ultimate.name,Foudre bondissante
 skill.storm_hare_ultimate.description,Frappe très fort un seul ennemi.
 region.amber_dunes.name,Dunes d'Ambre
+region.amber_dunes.of,des Dunes d'Ambre
 region.amber_dunes.short,Dunes
 region.deep_archipelago.name,Archipel Profond
+region.deep_archipelago.of,de l'Archipel Profond
 region.deep_archipelago.short,Archipel
 region.forest_lanterns.name,Forêt des Mille Lanternes
+region.forest_lanterns.of,de la Forêt
 region.forest_lanterns.short,Forêt
 region.granite_forges.name,Forges de Granit
+region.granite_forges.of,des Forges
 region.granite_forges.short,Forges
 shop.catch_up.name,Comptoir des Écailles
 shop.catch_up.teaser,"Des paquets de ressources contre vos écailles, chaque semaine."
@@ -1180,6 +1185,13 @@ ui.letter.month.11,novembre
 ui.letter.month.12,décembre
 ui.letter.see,Voir
 ui.letter.title,Nouveautés
+ui.level_cap.monday,Niveau max %d lundi
+ui.level_cap.promise,Titan vaincu : niveau max %d
+ui.level_cap.rank,Rang de Conteur %d requis
+ui.level_cap.result,Vos esprits peuvent grandir : niveau max %d
+ui.level_cap.titan,Battez le Titan %s : niveau max +%d
+ui.level_cap.top,Niveau %d : le sommet
+ui.level_cap.wait,Niveau max %d pour le moment
 ui.lost_echoes.banner,Cette semaine : %s
 ui.lost_echoes.chest,Coffre au sommet
 ui.lost_echoes.chest_taken,Coffre ouvert
@@ -1215,8 +1227,6 @@ ui.mode.well,Puits de l'Oubli
 ui.monster.level,Niveau %d / %d
 ui.monster.level_up,Niveau +1
 ui.monster.next_star,Prochaine étoile : %s
-ui.monster.level_max,Niveau maximum pour le moment.
-ui.monster.level_max_short,Niveau max
 ui.monster.stars,Éveil %d / %d
 ui.monster.awaken,Éveiller
 ui.monster.awaken_short,Éveil

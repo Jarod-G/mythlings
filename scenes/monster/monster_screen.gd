@@ -22,6 +22,9 @@ const SLOT := 44.0
 ## Text on the amber face of the main button (docs/art/ui_kit).
 const ON_AMBER := Color("3a1d0c")
 
+## The player tapped a level cap that a region Titan would raise: their campaign level.
+signal titan_requested(level_id: String)
+
 ## The level cap of the week given by the server, 0 if unknown; set by the owner.
 var cap_source: Callable = func() -> int: return 0
 
@@ -396,8 +399,39 @@ func _is_capped() -> bool:
 ## A disabled button still hears the tap.
 func _on_capped_level_input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
-	if click and not click.pressed and _embedded and _is_capped():
-		InfoTooltip.show_text(self, tr("ui.monster.level_max_short"), tr("ui.monster.level_max"))
+	if not click or click.pressed or not _is_capped():
+		return
+	var titan: String = _cap_reason()["titan"]
+	if titan != "":
+		titan_requested.emit(titan)
+	elif _embedded:
+		InfoTooltip.show_text(self, _level.text, _cap_reason()["text"])
+
+
+## Why the level of the monster shown is capped and what to do about it: {text, titan (the level of
+## the Titan that would raise the cap, "" otherwise)}.
+func _cap_reason() -> Dictionary:
+	var level: int = _state.get_monster(_definition.id)["level"]
+	var cap := _weekly_cap()
+	var reason := {"text": "", "titan": ""}
+	if level < cap:
+		reason["text"] = tr("ui.level_cap.rank") % _leveling.rank_for_level(level + 1)
+		return reason
+	if level >= PlayerState.LEVEL_MAX:
+		reason["text"] = tr("ui.level_cap.top") % level
+		return reason
+	reason["titan"] = _leveling.raising_titan(_state, cap_source.call())
+	if reason["titan"] != "":
+		reason["text"] = tr("ui.level_cap.titan") % [
+				tr("region.%s.of" % _leveling.titan_region(reason["titan"])),
+				roundi(_leveling.cap_titan_step)]
+		return reason
+	# What the next week brings, when it passes what the Titans already give.
+	var monday := mini(_leveling.effective_cap(cap_source.call())
+			+ roundi(_leveling.cap_weekly_step), PlayerState.LEVEL_MAX)
+	reason["text"] = tr("ui.level_cap.monday") % monday if monday > cap \
+			else tr("ui.level_cap.wait") % cap
+	return reason
 
 
 ## One more level while the button is held, until the core refuses.
@@ -505,9 +539,20 @@ func _show_pinned(owned: Dictionary) -> void:
 		return
 	var cap := _leveling.max_level(_weekly_cap(), _state.get_storyteller_rank())
 	var level: int = owned["level"]
-	_level_button.text = tr("ui.monster.level_max_short") if level >= cap \
+	var capped := level >= cap
+	# At the cap the button says why, on two small lines, and what it brings where the price was.
+	var reason: PackedStringArray = _cap_reason()["text"].split(" : ") if capped \
+			else PackedStringArray()
+	_level_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if capped \
+			else TextServer.AUTOWRAP_OFF
+	if capped:
+		_level_button.add_theme_font_size_override(&"font_size", UiThemeBuilder.FONT_SIZE_SMALL)
+		_level_button.add_theme_constant_override(&"line_spacing", -4)
+	else:
+		_level_button.remove_theme_font_size_override(&"font_size")
+	_level_button.text = reason[0] if capped \
 			else tr("ui.monster.level_next") % (level + 1)
-	_level_cost.show_cost("" if level >= cap else "%s   %s" % [
+	_level_cost.show_cost((reason[1] if reason.size() > 1 else "") if capped else "%s   %s" % [
 			_price("souls", _state.get_currency("souls"), _leveling.souls_to_next(level, _weekly_cap())),
 			_price("gold", _state.get_currency("gold"), _leveling.gold_to_next(level, _weekly_cap()))])
 	var stars: int = owned["stars"]
@@ -577,7 +622,7 @@ func _show_level(owned: Dictionary) -> void:
 	_level.text = tr("ui.monster.level") % [level, cap]
 	var maxed := level >= cap
 	if maxed:
-		_level_text = tr("ui.monster.level_max")
+		_level_text = _cap_reason()["text"]
 	else:
 		_level_text = "\n".join([
 				_have_need("souls", _state.get_currency("souls"), _leveling.souls_to_next(level, _weekly_cap())),
@@ -623,7 +668,6 @@ func _have_need(currency: String, have: int, need: int) -> String:
 			NumberFormat.compact(need)], have < need)
 
 
+## The server's cap (the launch one while unknown), raised by the Titans beaten.
 func _weekly_cap() -> int:
-	var server_cap: int = cap_source.call()
-	# Never given by the server: the cap of the launch week.
-	return server_cap if server_cap > 0 else _leveling.level_cap(0)
+	return _leveling.cap_for(_state, cap_source.call())

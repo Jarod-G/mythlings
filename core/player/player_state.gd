@@ -777,14 +777,16 @@ func grant_win_souls(amount: int, leveling: Leveling, now: int) -> PackedStringA
 	return PackedStringArray()
 
 
-## Raises an owned monster by one level, paying the Souls and gold of `leveling` (E4-2). `weekly_cap`
-## comes from `Leveling.level_cap`; the Storyteller Rank may cap lower (`Leveling.max_level`).
+## Raises an owned monster by one level, paying the Souls and gold of `leveling` (E4-2). `server_cap`
+## is the weekly cap (0 while unknown); the Titans beaten may raise it (`Leveling.cap_for`) and the
+## Storyteller Rank may cap lower (`Leveling.max_level`).
 ## Returns the reasons it was refused; nothing changes unless the list is empty.
-func level_up(monster_id: String, leveling: Leveling, weekly_cap: int, now: int) -> PackedStringArray:
+func level_up(monster_id: String, leveling: Leveling, server_cap: int, now: int) -> PackedStringArray:
 	if not owns(monster_id):
 		return PackedStringArray(["unknown monster \"%s\"" % monster_id])
 	var monster: Dictionary = _data["monsters"][monster_id]
 	var level: int = monster["level"]
+	var weekly_cap := leveling.cap_for(self, server_cap)
 	var cap := leveling.max_level(weekly_cap, get_storyteller_rank())
 	if level >= cap:
 		return PackedStringArray(["level %d is at the level cap %d" % [level, cap]])

@@ -212,3 +212,46 @@ func test_an_invalid_win_changes_nothing() -> void:
 	assert_eq(state.get_currency("souls"), 340)
 	assert_eq(state.get_storyteller_xp(), 140)
 	assert_signal_not_emitted(state, "changed")
+
+
+## A state of rank `rank` that beat the first `titans` region Titans.
+func _titan_state(titans: int, rank := 100) -> PlayerState:
+	var data := state.to_dict()
+	data["storyteller"]["rank"] = rank
+	for i in titans:
+		data["campaign"]["stars"][leveling.titans[i]] = 1
+	return PlayerState.from_dict(data)
+
+
+func test_each_region_titan_beaten_raises_the_cap() -> void:
+	assert_eq(leveling.titans.size(), 4)
+	for expected: Array in [[0, 30], [1, 35], [2, 40], [3, 45], [4, 50]]:
+		assert_eq(leveling.cap_for(_titan_state(expected[0]), 0), expected[1],
+				"%d titans" % expected[0])
+	for beaten: Array in [[5, 55], [6, 60], [7, 60]]:
+		assert_eq(leveling.titan_cap(beaten[0]), beaten[1])
+
+
+func test_the_higher_of_the_server_and_the_titans_wins() -> void:
+	assert_eq(leveling.cap_for(_titan_state(1), 44), 44, "server above")
+	assert_eq(leveling.cap_for(_titan_state(3), 32), 45, "server below")
+	assert_eq(leveling.cap_for(_titan_state(2), 0), 40, "unknown server")
+	assert_eq(leveling.max_level(leveling.cap_for(_titan_state(4, 5), 0), 5), 15, "rank lower")
+	assert_eq(leveling.cap_for(_titan_state(4), leveling.cap_for(_titan_state(4), 0)), 50)
+
+
+func test_the_next_titan_that_raises_the_cap() -> void:
+	assert_eq(leveling.raising_titan(_titan_state(0), 0), leveling.titans[0])
+	assert_eq(leveling.raising_titan(_titan_state(2), 0), leveling.titans[2])
+	assert_eq(leveling.raising_titan(_titan_state(0), 40), "", "35 would not pass 40")
+	assert_eq(leveling.raising_titan(_titan_state(4), 0), "", "none left")
+
+
+func test_a_titan_beaten_lets_a_level_be_bought() -> void:
+	var data := _titan_state(1).to_dict()
+	data["monsters"]["ember_fox"]["level"] = 30
+	data["currencies"]["souls"] = 100000000
+	data["currencies"]["gold"] = 100000000
+	var rich := PlayerState.from_dict(data)
+	assert_eq(rich.level_up("ember_fox", leveling, 30, NOW), PackedStringArray())
+	assert_eq(rich.get_monster("ember_fox")["level"], 31)
