@@ -38,7 +38,7 @@ func test_front_and_back_rows_are_on_two_bands() -> void:
 func test_there_is_no_bench_and_no_undo() -> void:
 	assert_null(_screen.find_child("BenchRow", true, false))
 	assert_null(_screen.find_child("UndoButton", true, false))
-	assert_eq(_screen.get_back_button().text, "Retour")
+	assert_eq(_screen.get_back_button().tooltip_text, "Retour")
 	assert_eq(_screen.get_auto_button().text, "Auto")
 
 
@@ -358,5 +358,54 @@ func test_the_level_the_element_and_the_feet_of_a_cell_do_not_overlap() -> void:
 		var feet := portrait.position.y + PlacementSlot.FEET
 		assert_lte(feet, cell.size.y - PlacementSlot.LEVEL_ROW + 0.5, "%s" % height)
 		var icon := cell.get_element_icon()
-		assert_eq(icon.position, PlacementSlot.ELEMENT_AT)
-		assert_lt(icon.position.y + icon.size.y, cell.size.y - PlacementSlot.LEVEL_ROW, "%s" % height)
+		assert_gte(icon.get_global_rect().position.y,
+				cell.global_position.y + cell.size.y - PlacementSlot.LEVEL_ROW - 1.0, "beside the level %s" % height)
+
+
+## #874: the enemies of the fight to come stand opposite, and a tap shows their skills.
+func test_the_enemies_stand_above_the_grid_and_a_tap_shows_their_skills() -> void:
+	_screen.set_enemies([{"monster_id": "ember_fox", "row": 0, "col": 0, "level": 7},
+			{"monster_id": "hollow_slime", "row": 1, "col": 2, "level": 7}])
+	await wait_process_frames(3)
+	var foes := _screen.get_enemy_slots()
+	assert_eq(foes.size(), 2)
+	assert_eq(foes[0].get_level_text(), "Niv. 7")
+	assert_null(foes[0].drag_data(), "an enemy is not dragged")
+	var grid := _screen.get_cell(0, 0).get_global_rect()
+	for foe in foes:
+		assert_lte(foe.get_global_rect().end.y, grid.position.y)
+		assert_true(_screen.get_global_rect().encloses(foe.get_global_rect()))
+	assert_gt(foes[0].global_position.y, foes[1].global_position.y, "their front row faces ours")
+	foes[0].pressed.emit()
+	var sheet := _screen.get_enemy_sheet()
+	assert_true(sheet.visible)
+	assert_string_contains(sheet.get_title_text(), "Niv. 7")
+	assert_eq(sheet.get_cards().size(), 2, "passive and ultimate")
+	foes[1].pressed.emit()
+	assert_eq(sheet.get_cards().size(), 1, "a wild monster only hits")
+
+
+func test_an_active_link_has_a_thread_and_a_card() -> void:
+	var roster: Array[Dictionary] = [{"monster_id": "sun_cobra"}, {"monster_id": "bennu_phoenix"}]
+	_screen.setup(roster)
+	_put(0, 0, 0)
+	_put(1, 0, 1)
+	assert_eq(_screen.get_link_layer().get_threads().size(), 1)
+	assert_false(_screen.get_link_layer().get_threads()[0]["hint"])
+	var card := _screen.get_link_card()
+	assert_eq(card.get_title_text(), "La cour du soleil")
+	assert_eq(card.get_line_texts(), PackedStringArray(["Bouclier de 8 % au départ",
+			"Duo après leurs ultimes : soigne l'équipe"]))
+
+
+func test_linked_monsters_apart_get_a_hint_that_names_nothing() -> void:
+	var roster: Array[Dictionary] = [{"monster_id": "sun_cobra"}, {"monster_id": "bennu_phoenix"}]
+	_screen.setup(roster)
+	_put(0, 0, 0)
+	assert_eq(_screen.get_link_card().get_title_text(), "", "the other is not in the team")
+	_put(1, 0, 2)
+	assert_true(_screen.get_link_layer().get_threads()[0]["hint"])
+	var card := _screen.get_link_card()
+	assert_eq(card.get_title_text(), "Ces deux-là se cherchent…")
+	var text := " ".join(card.get_line_texts())
+	assert_false("soleil" in text or "%" in text, text)

@@ -268,6 +268,7 @@ notes.garden_scene,"Le Jardin se cultive de nuit : vos plantes grandissent dans 
 notes.gear_showcase,"La Collection de l'Atelier devient une vitrine : ce que vous avez trouvé, les récompenses et les silhouettes qui manquent."
 notes.icons_redrawn,"Icônes · toutes redessinées, plus nettes et aux couleurs de vos monstres."
 notes.monster_sheet_kit,"Fiche du monstre · tout sur un écran : stats, reliques, talents et le prix de chaque progression."
+notes.placement_on_ground,Placement · vos monstres se tiennent sur le terrain du combat, face aux ennemis.
 notes.pond_scene,"La Pêche se fait au clair de lune, au bout du ponton, avec la canne qui plie et le flotteur qui danse."
 notes.quest_chest,Quêtes du jour · récupérez les cinq quêtes pour ouvrir un coffre bonus.
 notes.race_scene,"La Grande Course se court de nuit sur sa piste, devant la foule : les dépassements tiennent en haleine jusqu’à l’arrivée."
@@ -1295,6 +1296,15 @@ ui.placement.tired,Épuisé
 ui.placement.confirm,Combattre
 ui.placement.save,Enregistrer
 ui.placement.exhausted,Monstre épuisé : remplacez-le avec « + ».
+ui.placement.link,Lien
+ui.placement.link_shield,Bouclier de %d %% au départ
+ui.placement.duo_heal,Duo après leurs ultimes : soigne l'équipe
+ui.placement.duo_damage,Duo après leurs ultimes : frappe les ennemis
+ui.placement.duo_shield,Duo après leurs ultimes : protège l'équipe
+ui.placement.hint_title,Ces deux-là se cherchent…
+ui.placement.hint,%s et %s se regardent. Et s'ils étaient côte à côte ?
+ui.placement.power_you,Vous %s
+ui.placement.power_enemy,Ennemis %s
 ui.order.closest.detail,"Cible : l'ennemi le plus proche."
 ui.order.weakest.detail,"Cible : l'ennemi qui a le moins de PV."
 ui.order.back_row.detail,"Cible : la ligne arrière ennemie."
@@ -1302,6 +1312,15 @@ ui.order.support.detail,"Cible : le Soutien ennemi."
 ui.order.asap.detail,"Ultime : dès que possible."
 ui.order.boss_below_50.detail,"Ultime : quand le boss passe sous %d %% de PV."
 ui.order.ally_below_30.detail,"Ultime : quand un allié passe sous %d %% de PV."
+ui.order.target,Il vise
+ui.order.ultimate,Son ultime
+ui.order.closest.short,Proche
+ui.order.weakest.short,Faible
+ui.order.back_row.short,Arrière
+ui.order.support.short,Soutien
+ui.order.asap.short,Dès prêt
+ui.order.boss_below_50.short,Boss blessé
+ui.order.ally_below_30.short,Allié blessé
 ui.player.captured,%d / %d monstres
 ui.player.close,Fermer
 ui.player.edit,Modifier

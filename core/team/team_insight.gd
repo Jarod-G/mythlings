@@ -11,6 +11,7 @@ var _lineages: Lineages
 var _links: HiddenLinks
 var _power: TeamPower
 var _growth := 0.0
+var _duos := {}  # duo_effects rows
 
 
 static func load_from(loader: DataLoader, data_dir: String = DataLoader.DATA_DIR) -> TeamInsight:
@@ -22,6 +23,7 @@ static func load_from(loader: DataLoader, data_dir: String = DataLoader.DATA_DIR
 	insight._lineages = Lineages.new(loader, loader.load_table("lineages", data_dir))
 	insight._links = HiddenLinks.load_from(loader, data_dir)
 	insight._growth = loader.load_table("balance", data_dir)["stat_growth_per_level"]["value"]
+	insight._duos = loader.load_table("duo_effects", data_dir)
 	var tables := {}
 	for table: String in ["monsters", "skills", "balance", "awakening", "relic_stats"]:
 		tables[table] = loader.load_table(table, data_dir)
@@ -111,6 +113,23 @@ func is_upgradable(state: PlayerState, monster_id: String, server_cap := 0) -> b
 	var options := _talents.options(definition.role, tier)
 	return not options.is_empty() \
 			and copy.choose_talent(definition, tier, options[0], _talents, now).is_empty()
+
+
+## The hidden links of `team` (C3 units): {active: [{id, shield, units}], separated: [{id, units}]},
+## `units` being indexes in `team`.
+func links(team: Array) -> Dictionary:
+	return {"active": _links.active(team), "separated": _links.separated(team)}
+
+
+## What link `id` does: {shield (share of max HP), type, shape} of its duo, "" without one.
+func link_effect(id: String) -> Dictionary:
+	var result := {"shield": _links.shield(id), "type": "", "shape": ""}
+	for row: Dictionary in _duos.values():
+		if row["skill_id"] == id:
+			result["type"] = row["type"]
+			result["shape"] = row["shape"]
+			break
+	return result
 
 
 ## What `team` (C3 units) brings: {elements (ids, in the order of C2), strong_against (the

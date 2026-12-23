@@ -34,7 +34,7 @@ func before_each() -> void:
 func _press_back(before: Dictionary) -> PlacementScreen:
 	var placement: PlacementScreen = _main.get_placement()
 	assert_true(placement.visible)
-	assert_eq(placement.get_back_button().text, "Retour")
+	assert_eq(placement.get_back_button().tooltip_text, "Retour")
 	placement.get_back_button().pressed.emit()
 	assert_false(placement.visible)
 	assert_null(_main.get_fight())

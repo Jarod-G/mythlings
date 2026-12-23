@@ -57,6 +57,29 @@ func pair(id: String) -> PackedStringArray:
 	return PackedStringArray([_rows[id]["monster_a"], _rows[id]["monster_b"]])
 
 
+## The share of max HP each monster of link `id` starts with as a shield.
+func shield(id: String) -> float:
+	return _rows[id]["shield"]
+
+
+## The links whose two monsters are both in `team` but not side by side: [{id, units}], shaped like
+## `active`.
+func separated(team: Array) -> Array:
+	var side_by_side := active(team).map(func(link: Dictionary) -> String: return link["id"])
+	var result := []
+	for id: String in _rows:
+		if id in side_by_side:
+			continue
+		var units := [-1, -1]
+		for i in team.size():
+			for side in 2:
+				if team[i]["monster_id"] == _rows[id]["monster_a" if side == 0 else "monster_b"]:
+					units[side] = i
+		if not -1 in units:
+			result.append({"id": id, "units": units})
+	return result
+
+
 ## The active links of one side's `team` ([{monster_id, row, col}], C1 or C3 units):
 ## [{id, shield (share of max HP), units: [index of monster_a, index of monster_b]}].
 func active(team: Array) -> Array:

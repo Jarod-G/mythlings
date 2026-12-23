@@ -233,6 +233,7 @@ func test_the_forced_placement_step_takes_real_taps_on_auto_the_panel_and_retour
 	var placement: PlacementScreen = _main.get_placement()
 	await _expect("first_placement")
 	assert_true(_guide.is_blocking())
+	assert_gt(placement.get_enemy_slots().size(), 0, "the enemies of the level stand opposite")
 	# Auto, a cell, an order of the panel, then Retour: all by real taps.
 	await _tap(placement.get_auto_button().get_global_rect().get_center())
 	assert_true(placement.board.is_complete(), "Auto answered a real tap")
