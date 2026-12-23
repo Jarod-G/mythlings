@@ -20,3 +20,4 @@
 | Region steps pay écailles and awakening shards, 110 and 8 per region in all; one-time and not in the pacing simulation. | #739 |
 | "Régions" (both tabs) opens one card per region: a bar with a chest on each step (`mine_chest`), claimed by a tap, described otherwise; element completion under the cards. The 100 % title `keeper_<region>` is met once that step is claimed. | #739 |
 | Weekly hunt (#793): weeks start Monday 04:00 Paris; a round shuffles every monster the campaign gives; the card opens the furthest open level giving it; done once the colours are unlocked; no "À faire" badge. | #793 |
+| #850 sheet: the next level gain and the awakening card (bars, next star) are under Compétences, with the rare colours switch; element, role, lineage and rarity chips at the top of Histoire; slot words are tooltips; only the price (not the purse) on the buttons. | #850 |

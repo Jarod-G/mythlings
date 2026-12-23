@@ -1,11 +1,12 @@
 class_name MonsterSheet
 extends PanelContainer
-## One monster (E10-23, #797), from the Grimoire or the team: a header that stays (the landscape of
-## its element behind, its name, the monster at three times its size on its islet with a glow of its
-## rarity, arrows or a swipe to the neighbours, chips, level, stars and power, a "?" recap leading to
-## the Book) over three tabs: stats with the upgrades under them (the progression screen, put there
-## by the owner, E10-31), skills and story. The level and awakening buttons of an owned monster are
-## pinned at the bottom. A monster not owned keeps its skills and lore hidden and says where to find
+## One monster (E10-23, #797, #850), from the Grimoire or the team: a header that stays (the landscape
+## of its element behind, its name plate in the rarity's colour, the monster at three times its size on
+## its islet with a glow of its rarity, arrows or a swipe to the neighbours, a "?" recap leading to the
+## Book) over a wood panel with its star plate astride: level, element, role and power on one line, then
+## three tabs: stats with the relic and talent slots (the progression screen, put there by the owner,
+## E10-31), skills with the next level and star, story with the traits. The level and awakening buttons
+## of an owned monster are pinned at the bottom. A monster not owned keeps its skills and lore hidden and says where to find
 ## it, one never met its name too. Every value comes from the core.
 
 ## The stats tab shows an owned monster: the owner fills its upgrades.
@@ -37,11 +38,12 @@ const FRAME_BORDER := 4
 const LANDSCAPE := "res://assets/sprites/ambiance/el_%s.png"
 ## The islet and its monster, at three times their pixels.
 const STAGE_SCALE := 1.5
-const STAGE_HEIGHT := 162.0
-const STAGE_LIFT := -28.0
+const STAGE_HEIGHT := 128.0
+const STAGE_LIFT := -44.0
+const STAT_TILE_HEIGHT := 72.0
 const NAME_SIZE := 20
 ## A longer name gets a smaller font, down to `NAME_MIN_SIZE`, to stay on one line.
-const NAME_WIDTH := 216.0
+const NAME_WIDTH := 200.0
 const NAME_MIN_SIZE := 14
 const GLOW_ALPHA := 0.08
 const GLOW_RADIUS := 86.0
@@ -59,6 +61,9 @@ var _skill_cards: Array[SkillCard] = []
 var _monster_id := ""
 var _owned := false
 var _upgrades := VBoxContainer.new()
+## Under the skills: what the next level and star give, put there by the owner.
+var _details := VBoxContainer.new()
+var _star_plate := PanelContainer.new()
 ## The level cap the server gave, 0 if unknown (see `MonsterScreen.cap_source`).
 var cap_source: Callable = func() -> int: return 0
 var _tab := TABS[0]
@@ -90,7 +95,7 @@ var _role := TextureRect.new()
 ## Element, rarity, lineage and role, one chip each.
 var _trait_labels := {}  # "element" | "rarity" | "lineage" | "role" -> Label
 ## Level pill, awakening stars and power, of an owned monster.
-var _progress := HFlowContainer.new()
+var _progress := HBoxContainer.new()
 var _level := Label.new()
 var _stars := HBoxContainer.new()
 var _power := Label.new()
@@ -133,14 +138,29 @@ func _ready() -> void:
 	margin.add_child(layout)
 	_build_title(layout)
 	_build_header(layout)
-	_build_tabs(layout)
+	# The star plate sits astride the top of the panel.
+	var bottom := VBoxContainer.new()
+	bottom.add_theme_constant_override(&"separation", -8)
+	bottom.size_flags_vertical = SIZE_EXPAND_FILL
+	layout.add_child(bottom)
+	_build_star_plate(bottom)
+	var panel := PanelContainer.new()
+	panel.size_flags_vertical = SIZE_EXPAND_FILL
+	bottom.add_child(panel)
+	var inner := VBoxContainer.new()
+	inner.add_theme_constant_override(&"separation", 4)
+	panel.add_child(inner)
+	_build_level_line(inner)
+	_build_tabs(inner)
 	_build_stats()
-	_pages["stats"].add_child(_colours)
 	_pages["stats"].add_child(_upgrades)
+	_pages["skills"].add_child(_colours)
+	_pages["skills"].add_child(_details)
+	_build_traits()
 	_build_story()
 	_pinned.add_theme_constant_override(&"separation", 8)
 	_pinned.hide()
-	layout.add_child(_pinned)
+	inner.add_child(_pinned)
 	_build_recap()
 
 
@@ -176,6 +196,8 @@ func show_monster(definition: MonsterDef, state: PlayerState) -> void:
 	var known := Grimoire.status(state, id) != Grimoire.UNKNOWN
 	_name.text = tr("monster.%s.name" % id) if known else tr(UNKNOWN_NAME_KEY)
 	_fit_name()
+	_name.add_theme_color_override("font_color", RARITY_COLORS.get(definition.rarity,
+			UiPalette.MUTED).lightened(0.45) if known else UiPalette.TEXT)
 	_stage.show_monster(id, definition.element, owned)
 	_landscape.set_art(LANDSCAPE % definition.element)
 	_max_awakened = owned and int(state.get_monster(id)["stars"]) >= PlayerState.STARS_MAX
@@ -191,7 +213,9 @@ func show_monster(definition: MonsterDef, state: PlayerState) -> void:
 		_trait_labels[kind].text = tr("%s.%s.name" % [kind, definition.get(kind)])
 	_trait_labels["rarity"].add_theme_color_override("font_color",
 			RARITY_COLORS.get(definition.rarity, UiPalette.TEXT).lightened(0.45))
-	_progress.visible = owned
+	_level.visible = owned
+	_power.visible = owned
+	_star_plate.visible = owned
 	var monster := state.get_monster(id)
 	_colours.visible = owned and monster.get("rare_colours", false)
 	if _colours.visible:
@@ -207,6 +231,7 @@ func show_monster(definition: MonsterDef, state: PlayerState) -> void:
 	for stat in STATS:
 		_stat_cells[stat].visible = owned
 		_stat_cells[stat].get_parent().visible = owned
+	_details.visible = owned
 	_texts["stats"].visible = not owned
 	_texts["stats"].text = tr("ui.grimoire.seen_not_captured"
 			if Grimoire.status(state, definition.id) == Grimoire.SEEN else "ui.grimoire.not_captured")
@@ -249,6 +274,11 @@ func get_pinned_box() -> HBoxContainer:
 
 func get_landscape() -> String:
 	return _landscape.get_art()
+
+
+## Where the owner puts what the next level and star give, under the skills.
+func get_details_box() -> VBoxContainer:
+	return _details
 
 
 ## Where the owner puts the progression screen, under the stats.
@@ -445,6 +475,17 @@ func _build_title(layout: VBoxContainer) -> void:
 	_close_button.pressed.connect(close_requested.emit)
 	_close_button.text = "‹"
 	_close_button.tooltip_text = tr("ui.grimoire.close")
+	# The name on its plate, over the landscape.
+	var plate := PanelContainer.new()
+	plate.theme_type_variation = &"Card"
+	plate.size_flags_horizontal = SIZE_EXPAND_FILL
+	plate.size_flags_vertical = SIZE_SHRINK_CENTER
+	var header := _name.get_parent()
+	var index := _name.get_index()
+	header.remove_child(_name)
+	header.add_child(plate)
+	header.move_child(plate, index)
+	plate.add_child(_name)
 
 
 ## The arrows around the islet and its glow, then the trait chips and the progress.
@@ -486,15 +527,49 @@ func _build_header(layout: VBoxContainer) -> void:
 	_colours.size_flags_horizontal = SIZE_SHRINK_CENTER
 	_colours.hide()
 	_colours.toggled.connect(func(on: bool) -> void: colours_chosen.emit(_monster_id, on))
+
+
+func _build_star_plate(layout: VBoxContainer) -> void:
+	_star_plate.theme_type_variation = &"Card"
+	_star_plate.size_flags_horizontal = SIZE_SHRINK_CENTER
+	_star_plate.z_index = 1
+	layout.add_child(_star_plate)
+	_stars.add_theme_constant_override(&"separation", 8)
+	for i in PlayerState.STARS_MAX:
+		var star := TextureRect.new()
+		star.texture = UiIcons.texture("currency_awakening_shards", 24)
+		star.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		_stars.add_child(star)
+	_star_plate.add_child(_stars)
+
+
+## Level, element, role and power.
+func _build_level_line(layout: VBoxContainer) -> void:
+	_progress.add_theme_constant_override(&"separation", 8)
+	layout.add_child(_progress)
+	_level.theme_type_variation = &"TitleLabel"
+	_level.add_theme_font_size_override(&"font_size", NAME_SIZE)
+	_level.add_theme_color_override("font_color", UiPalette.GOLD)
+	_progress.add_child(_level)
+	_badge.custom_minimum_size = Vector2(24, 24)
+	_badge.size_flags_vertical = SIZE_SHRINK_CENTER
+	_progress.add_child(_badge)
+	_role.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	_progress.add_child(_role)
+	_power.theme_type_variation = &"SmallLabel"
+	_power.size_flags_horizontal = SIZE_EXPAND_FILL
+	_power.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_progress.add_child(_power)
+
+
+## Element, role, lineage and rarity, at the top of the story.
+func _build_traits() -> void:
 	var traits := HFlowContainer.new()
 	traits.alignment = FlowContainer.ALIGNMENT_CENTER
 	traits.add_theme_constant_override(&"h_separation", 4)
 	traits.add_theme_constant_override(&"v_separation", 2)
-	column.add_child(traits)
-	_badge.custom_minimum_size = Vector2(20, 20)
-	_badge.size_flags_vertical = SIZE_SHRINK_CENTER
-	_role.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-	var icons := {"element": _badge, "role": _role}
+	_pages["story"].add_child(traits)
+	_pages["story"].move_child(traits, 0)
 	for kind: String in ["element", "role", "lineage", "rarity"]:
 		var label := Label.new()
 		label.theme_type_variation = &"SmallLabel"
@@ -502,24 +577,9 @@ func _build_header(layout: VBoxContainer) -> void:
 		if kind == "lineage":
 			traits.add_child(_lineage_chip(label))
 			continue
-		var chip := _chip([icons[kind], label] if icons.has(kind) else [label])
+		var chip := _chip([label])
 		chip.size_flags_vertical = SIZE_SHRINK_CENTER
 		traits.add_child(chip)
-	_progress.alignment = FlowContainer.ALIGNMENT_CENTER
-	_progress.add_theme_constant_override(&"h_separation", 8)
-	column.add_child(_progress)
-	_level.theme_type_variation = &"SectionLabel"
-	_level.add_theme_color_override("font_color", UiPalette.GOLD)
-	_progress.add_child(_level)
-	_stars.add_theme_constant_override(&"separation", 2)
-	for i in PlayerState.STARS_MAX:
-		var star := TextureRect.new()
-		star.texture = UiIcons.texture("currency_awakening_shards")
-		star.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-		_stars.add_child(star)
-	_progress.add_child(_stars)
-	_power.theme_type_variation = &"SmallLabel"
-	_progress.add_child(_power)
 
 
 ## The lineage is a chip that opens its page of the Book.
@@ -680,55 +740,39 @@ func _label(variation: StringName) -> Label:
 	return label
 
 
-## Two columns of stats, each its icon, name, value and a bar against the best of the game at this
+## Four tiles in a row, each the stat's icon, value and a bar against the best of the game at this
 ## level; a tap tells what it means.
 func _build_stats() -> void:
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override(&"h_separation", 8)
-	grid.add_theme_constant_override(&"v_separation", 2)
-	_sections["stats"].add_child(grid)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 4)
+	_sections["stats"].add_child(row)
 	for stat in STATS:
 		var cell := Button.new()
 		cell.theme_type_variation = &"CardButton"
 		cell.tooltip_text = tr("ui.monster.stat_%s" % stat)
-		cell.custom_minimum_size = Vector2(0, 48)
+		cell.custom_minimum_size = Vector2(0, STAT_TILE_HEIGHT)
 		cell.size_flags_horizontal = SIZE_EXPAND_FILL
 		cell.mouse_filter = Control.MOUSE_FILTER_PASS
 		cell.pressed.connect(func() -> void: InfoTooltip.show_term(cell, stat))
-		grid.add_child(cell)
+		row.add_child(cell)
 		_stat_cells[stat] = cell
 		_fill_stat(cell, stat)
 
 
 func _fill_stat(cell: Button, stat: String) -> void:
-	var row := HBoxContainer.new()
-	row.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, 6)
-	row.add_theme_constant_override(&"separation", 4)
-	row.mouse_filter = MOUSE_FILTER_IGNORE
-	cell.add_child(row)
-	var icon := TextureRect.new()
-	icon.texture = UiIcons.texture("stat_%s" % stat, 24)
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-	row.add_child(icon)
 	var column := VBoxContainer.new()
-	column.size_flags_horizontal = SIZE_EXPAND_FILL
+	column.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, 6)
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_theme_constant_override(&"separation", 2)
 	column.mouse_filter = MOUSE_FILTER_IGNORE
-	row.add_child(column)
-	var line := HBoxContainer.new()
-	line.mouse_filter = MOUSE_FILTER_IGNORE
-	column.add_child(line)
-	var name_label := _label(&"SmallLabel")
-	name_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	name_label.size_flags_horizontal = SIZE_EXPAND_FILL
-	name_label.text = tr("ui.monster.stat_%s" % stat)
-	line.add_child(name_label)
+	cell.add_child(column)
+	var icon := TextureRect.new()
+	icon.texture = UiIcons.texture("stat_%s" % stat, 24)
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	column.add_child(icon)
 	var value := _label(&"SmallLabel")
 	value.autowrap_mode = TextServer.AUTOWRAP_OFF
-	line.add_child(value)
+	column.add_child(value)
 	_stat_values[stat] = value
 	var bar := ProgressBar.new()
 	bar.show_percentage = false
