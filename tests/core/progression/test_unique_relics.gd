@@ -139,5 +139,5 @@ func test_the_input_is_checked() -> void:
 	for input: Dictionary in [_fight_input([worn, null], 4), _fight_input([worn, worn]),
 			_fight_input([{"unique": "nothing"}, null])]:
 		assert_eq(engine.simulate(input), {})
-	assert_eq(CombatLogValidator.input_version(_fight_input([worn, null])["teams"]["player"], 3), 5)
-	assert_eq(CombatLogValidator.input_version(_fight_input([null, null])["teams"]["player"], 3), 3)
+	assert_eq(CombatLogValidator.input_version(_fight_input([worn, null])["teams"]["player"], 3), CombatLogValidator.DUO_VERSION)
+	assert_eq(CombatLogValidator.input_version(_fight_input([null, null])["teams"]["player"], 3), CombatLogValidator.DUO_VERSION)
