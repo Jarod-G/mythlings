@@ -364,13 +364,28 @@ func level_up() -> void:
 
 
 func awaken() -> void:
+	var before := _current_stats()
+	var from := _awaken_button.get_global_rect().get_center()
 	var errors := _state.awaken(_definition, _upgrades, clock.call())
 	_celebrate(errors)
-	if errors.is_empty():
-		var stars: int = _state.get_monster(_definition.id)["stars"]
-		var gain := _upgrades.awakening_bonus(stars) - _upgrades.awakening_bonus(stars - 1)
-		progression_show().play_awaken(_definition.id, _definition.element, stars,
-				PlayerState.STARS_MAX, tr("ui.show.awaken_gain") % NumberFormat.percent(gain))
+	if not errors.is_empty():
+		return
+	var stars: int = _state.get_monster(_definition.id)["stars"]
+	var next := ""
+	if stars < PlayerState.STARS_MAX:
+		var cost := _upgrades.awakening_cost(stars + 1)
+		next = tr("ui.show.next_cost") % "{fragments} %s   {element:%s} %s" % [
+				NumberFormat.compact(cost["fragments"]), _definition.element,
+				NumberFormat.compact(cost["essences"])]
+	progression_show().play_awaken(_definition.id, _definition.element, stars,
+			PlayerState.STARS_MAX, {
+		"name": tr("monster.%s.name" % _definition.id),
+		"before": before,
+		"after": _current_stats(),
+		"bonus": tr("ui.show.awaken_gain") % NumberFormat.percent(_upgrades.awakening_bonus(stars)),
+		"next_cost": next,
+		"from": from,
+	})
 
 
 func _is_capped() -> bool:
@@ -537,13 +552,22 @@ func has_action_badge(action: String) -> bool:
 	return _action_badges[action].visible
 
 
-func _show_stats(owned: Dictionary) -> void:
-	# Same order as in a fight: level, awakening and relics, then stat talents.
-	var current := _talents.boosted(
+## The stats as in a fight: level, awakening and relics, then stat talents.
+func _current_stats() -> Dictionary:
+	var owned := _state.get_monster(_definition.id)
+	var boosted := _talents.boosted(
 			_upgrades.combat_definition(_definition, owned, _level_growth), owned["talents"])
+	var stats := {}
+	for stat in STATS:
+		stats[stat] = boosted.get(stat)
+	return stats
+
+
+func _show_stats(_owned: Dictionary) -> void:
+	var current := _current_stats()
 	var lines: PackedStringArray = []
 	for stat in STATS:
-		lines.append(tr("ui.grimoire.%s" % stat) % NumberFormat.compact(current.get(stat)))
+		lines.append(tr("ui.grimoire.%s" % stat) % NumberFormat.compact(current[stat]))
 	_stats.text = "\n".join(lines)
 
 

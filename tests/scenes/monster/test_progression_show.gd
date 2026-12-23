@@ -48,22 +48,65 @@ func test_reduced_motion_shows_the_card_at_once() -> void:
 	_show.skip()
 
 
-func test_a_star_shows_the_row_and_the_gain() -> void:
-	_show.play_awaken(ID, "flame", 3, 5, "PV +5 %")
-	assert_eq(_show.get_star_icons().size(), 5)
-	assert_eq(_show.get_filled_stars(), 3)
-	for icon in _show.get_star_icons():
-		assert_not_null(icon.texture)
-	assert_eq(_show.get_banner_text(), "", "no banner before the last star")
+const INFO := {"name": "Renard", "before": {"hp": 100, "atk": 10, "def": 10, "spd": 10},
+		"after": {"hp": 105, "atk": 11, "def": 11, "spd": 10}, "next_cost": "Étoile suivante : 40"}
+
+
+func _lit() -> int:
+	return _show.get_awaken().get_star_icons().filter(
+			func(icon: TextureRect) -> bool: return icon.modulate == Color.WHITE).size()
+
+
+func test_a_tap_goes_to_the_result_then_closes() -> void:
+	watch_signals(_show)
+	_show.play_awaken(ID, "flame", 3, 5, INFO)
+	assert_false(_show.get_awaken().is_showing_result(), "the animation first")
+	_show.skip()
+	assert_true(_show.is_playing(), "the result stays")
+	assert_true(_show.get_awaken().is_showing_result())
+	assert_eq(_show.get_awaken().get_star_icons().size(), 5)
+	assert_eq(_lit(), 3)
+	assert_eq(_show.get_awaken().get_title(), "Renard s'éveille !")
+	assert_eq(_show.get_awaken().get_stat_texts("hp"), PackedStringArray(["100", "105"]))
+	assert_string_contains(_show.get_awaken().get_next_text(), "40")
+	_show.get_awaken().get_continue_button().pressed.emit()
+	assert_false(_show.is_playing())
+	assert_signal_emitted(_show, "finished")
+
+
+func test_the_animation_ends_on_the_result() -> void:
+	_show.play_awaken(ID, "flame", 2, 5, INFO)
+	await wait_seconds(4.6)
+	assert_true(_show.get_awaken().is_showing_result())
+	assert_eq(_lit(), 2)
 	_show.skip()
 
 
-func test_the_last_star_adds_the_max_banner() -> void:
-	_show.play_awaken(ID, "flame", 5, 5, "PV +5 %")
-	assert_eq(_show.get_filled_stars(), 5)
-	assert_eq(_show.get_banner_text(), "Éveil maximal !")
+func test_reduced_motion_goes_straight_to_the_result() -> void:
+	Motion.set_reduced(true)
+	_show.play_awaken(ID, "flame", 1, 5, INFO)
+	assert_true(_show.get_awaken().is_showing_result())
+	assert_eq(_lit(), 1)
 	_show.skip()
-	assert_eq(_show.get_banner_text(), "")
+
+
+func test_the_last_star_says_the_awakening_is_complete() -> void:
+	_show.play_awaken(ID, "flame", 5, 5, INFO)
+	_show.skip()
+	assert_eq(_lit(), 5)
+	assert_eq(_show.get_awaken().get_title(), "Éveil maximal !")
+	_show.skip()
+	assert_false(_show.is_playing())
+
+
+func test_the_result_fits_the_screen() -> void:
+	Motion.set_reduced(true)
+	_show.play_awaken(ID, "flame", 1, 5, INFO)
+	await wait_process_frames(3)
+	var button := _show.get_awaken().get_continue_button()
+	assert_gte(button.size.y, 48.0)
+	assert_lte(button.get_global_rect().end.y, _show.get_global_rect().end.y)
+	_show.skip()
 
 
 func test_awakening_on_the_sheet_plays_the_show_with_the_core_result() -> void:
@@ -93,6 +136,21 @@ func test_awakening_on_the_sheet_plays_the_show_with_the_core_result() -> void:
 	assert_eq(state.get_monster(ID)["stars"], 1)
 	var show := screen.progression_show()
 	assert_true(show.is_playing())
-	assert_eq(show.get_star_icons().size(), PlayerState.STARS_MAX)
-	assert_eq(show.get_filled_stars(), 1)
 	show.skip()
+	var awaken := show.get_awaken()
+	assert_eq(awaken.get_star_icons().size(), PlayerState.STARS_MAX)
+	assert_eq(awaken.get_title(), "Renard de Braise s'éveille !")
+	var stats := awaken.get_stat_texts("hp")
+	assert_ne(stats[0], stats[1], "the new bonus shows")
+	show.skip()
+
+
+func test_notices_wait_until_the_awakening_is_closed() -> void:
+	var host: Control = add_child_autofree(Control.new())
+	var early := Toast.show_on(host, "avant", "reward")
+	Toast.hold(get_tree())
+	assert_false(early.visible)
+	var during := Toast.show_on(host, "pendant", "reward")
+	assert_false(during.visible)
+	Toast.release(get_tree())
+	assert_true(during.visible)
