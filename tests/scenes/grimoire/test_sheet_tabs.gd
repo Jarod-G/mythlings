@@ -163,6 +163,7 @@ func test_an_unowned_monster_says_where_to_find_it() -> void:
 	var shown := _sheet.find_children("*", "Label", true, false).filter(
 			func(label: Label) -> bool: return label.is_visible_in_tree()).map(
 			func(label: Label) -> String: return label.text)
-	assert_string_contains("|".join(PackedStringArray(shown)), tr("region.deep_archipelago.name"))
+	# #808: a region still in the Mist keeps its name.
+	assert_string_contains("|".join(PackedStringArray(shown)), tr("ui.region.hidden_place"))
 	assert_false(_sheet.get_pinned_box().visible)
 	assert_string_ends_with(_sheet.get_landscape(), "el_storm.png")

@@ -39,9 +39,11 @@ const LANDSCAPE := "res://assets/sprites/ambiance/el_%s.png"
 const STAGE_SCALE := 1.5
 const STAGE_HEIGHT := 162.0
 const STAGE_LIFT := -28.0
-## Small enough for the longest name to stay on one line.
 const NAME_SIZE := 20
-const GLOW_ALPHA := 0.2
+## A longer name gets a smaller font, down to `NAME_MIN_SIZE`, to stay on one line.
+const NAME_WIDTH := 216.0
+const NAME_MIN_SIZE := 14
+const GLOW_ALPHA := 0.08
 const GLOW_RADIUS := 86.0
 const STAT_COLORS := {"hp": Color("d9544d"), "atk": Color("ef8a3c"), "def": Color("4d8fd1"),
 		"spd": Color("e8c94a")}
@@ -173,11 +175,14 @@ func show_monster(definition: MonsterDef, state: PlayerState) -> void:
 	_recap.hide()
 	var known := Grimoire.status(state, id) != Grimoire.UNKNOWN
 	_name.text = tr("monster.%s.name" % id) if known else tr(UNKNOWN_NAME_KEY)
+	_fit_name()
 	_stage.show_monster(id, definition.element, owned)
 	_landscape.set_art(LANDSCAPE % definition.element)
 	_max_awakened = owned and int(state.get_monster(id)["stars"]) >= PlayerState.STARS_MAX
 	_glow_color = UiPalette.GLOW if _max_awakened \
 			else RARITY_COLORS.get(definition.rarity, UiPalette.MUTED)
+	# A common has no glow: its grey read as a disc behind the monster.
+	_glow.visible = _max_awakened or definition.rarity != "common"
 	_glow.queue_redraw()
 	_badge.element_id = definition.element
 	_stage.element_id = definition.element if known else ""
@@ -416,6 +421,15 @@ func close_recap() -> bool:
 	var open := _recap.visible
 	_recap.hide()
 	return open
+
+
+func _fit_name() -> void:
+	var font := _name.get_theme_font(&"font")
+	var font_size := NAME_SIZE
+	while font_size > NAME_MIN_SIZE and font.get_string_size(_name.text,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > NAME_WIDTH:
+		font_size -= 1
+	_name.add_theme_font_size_override(&"font_size", font_size)
 
 
 ## Back at the top left, the name, the recap at the top right.

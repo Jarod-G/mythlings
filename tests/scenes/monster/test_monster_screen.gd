@@ -117,7 +117,8 @@ func test_what_the_core_refuses_is_disabled() -> void:
 
 func test_the_maximums_are_announced() -> void:
 	await _open(30, 5)
-	assert_eq(_screen.get_level_cost_text(), "Niveau maximum pour le moment.")
+	assert_eq(_screen.get_level_cost_text(), "", "the button says it")
+	assert_eq(_screen.get_level_button().text, "Niveau max")
 	assert_eq(_screen.get_stars_cost_text(), "Éveil maximal.")
 	assert_true(_screen.get_level_button().disabled)
 	assert_true(_screen.get_awaken_button().disabled)

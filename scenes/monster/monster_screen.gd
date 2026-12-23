@@ -64,6 +64,7 @@ func _ready() -> void:
 	_relics_button.text = tr("ui.monster.relics")
 	_talents_button.text = tr("ui.monster.talents")
 	_hold_to_confirm(_level_button, level_up)
+	_level_button.gui_input.connect(_on_capped_level_input)
 	_repeat.wait_time = REPEAT_SECONDS
 	_repeat.timeout.connect(_repeat_level)
 	add_child(_repeat, false, Node.INTERNAL_MODE_BACK)
@@ -328,6 +329,18 @@ func awaken() -> void:
 				PlayerState.STARS_MAX, tr("ui.show.awaken_gain") % NumberFormat.percent(gain))
 
 
+func _is_capped() -> bool:
+	return _state.get_monster(_definition.id)["level"] \
+			>= _leveling.max_level(_weekly_cap(), _state.get_storyteller_rank())
+
+
+## A disabled button still hears the tap.
+func _on_capped_level_input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if click and not click.pressed and _embedded and _is_capped():
+		InfoTooltip.show_text(self, tr("ui.monster.level_max_short"), tr("ui.monster.level_max"))
+
+
 ## One more level while the button is held, until the core refuses.
 func _repeat_level() -> void:
 	if _level_button.disabled or not is_visible_in_tree():
@@ -417,7 +430,8 @@ func _refresh() -> void:
 		_show_pinned(owned)
 		_show_inline(owned)
 		_message.visible = _message.text != ""
-		_level_cost.show_cost(_level_text.replace("\n", "  ·  "))
+		# At the cap the button says it, and gives the reason on a tap.
+		_level_cost.show_cost("" if _is_capped() else _level_text.replace("\n", "  ·  "))
 		_stars_cost.show_cost(_stars_text.replace("\n", "  ·  "))
 	else:
 		_level_cost.show_cost(_level_text)
@@ -429,7 +443,7 @@ func _show_pinned(owned: Dictionary) -> void:
 	if _awaken_short == null:
 		return
 	var cap := _leveling.max_level(_weekly_cap(), _state.get_storyteller_rank())
-	_level_button.text = tr("ui.monster.level_up") if owned["level"] >= cap \
+	_level_button.text = tr("ui.monster.level_max_short") if owned["level"] >= cap \
 			else tr("ui.monster.level_next") % (owned["level"] + 1)
 	var stars: int = owned["stars"]
 	_awaken_short.show_cost(tr("ui.monster.stars_max") if stars >= PlayerState.STARS_MAX

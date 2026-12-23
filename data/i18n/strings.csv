@@ -1195,6 +1195,7 @@ ui.monster.level,Niveau %d / %d
 ui.monster.level_up,Niveau +1
 ui.monster.next_star,Prochaine étoile : %s
 ui.monster.level_max,Niveau maximum pour le moment.
+ui.monster.level_max_short,Niveau max
 ui.monster.stars,Éveil %d / %d
 ui.monster.awaken,Éveiller
 ui.monster.stars_max,Éveil maximal.
