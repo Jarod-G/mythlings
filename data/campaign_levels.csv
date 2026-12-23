@@ -38,7 +38,7 @@ archipelago_16,deep_archipelago,16,false,29,reef_hippocamp:0:0;abyss_scylla:0:2;
 archipelago_17,deep_archipelago,17,false,29,reef_hippocamp:0:1;abyss_scylla:0:0;storm_hare:0:2;aurora_spirit:1:1;stribog_gust:1:0,abyss_scylla;storm_hare,120,850
 archipelago_18,deep_archipelago,18,false,29,reef_hippocamp:0:0;reef_hippocamp:0:1;storm_hare:0:2;aurora_spirit:1:0;tide_sprite:1:2,aurora_spirit;abyss_scylla,124,880
 archipelago_19,deep_archipelago,19,false,29,reef_hippocamp:0:1;abyss_scylla:0:0;storm_hare:0:2;aurora_spirit:1:1;tide_sprite:1:0,abyss_scylla;storm_hare;aurora_spirit,132,940
-archipelago_20,deep_archipelago,20,true,29,lerna_hydra:0:1;tornit_giant:0:0;abyss_scylla:0:2;aurora_spirit:1:1;tide_sprite:1:0,lerna_hydra;tornit_giant;aurora_spirit,140,1000
+archipelago_20,deep_archipelago,20,true,33,lerna_hydra:0:1;tornit_giant:0:0;abyss_scylla:0:2;aurora_spirit:1:1;tide_sprite:1:0,lerna_hydra;tornit_giant;aurora_spirit,140,1000
 forest_01,forest_lanterns,1,false,37,moss_toad:0:0;pond_kappa:0:2;lantern_wisp:1:1,pond_kappa;moss_toad,92,640
 forest_02,forest_lanterns,2,false,37,pond_kappa:0:0;moss_toad:0:1;pond_kappa:0:2;lantern_wisp:1:1,pond_kappa;lantern_wisp,93,650
 forest_03,forest_lanterns,3,false,37,pond_kappa:0:0;jorogumo_weaver:0:1;moss_toad:1:0;lantern_wisp:1:2,jorogumo_weaver;pond_kappa,94,660
@@ -68,14 +68,14 @@ forges_06,granite_forges,6,false,54,dvergr_smith:0:0;sleipnir_steed:0:1;stone_tr
 forges_07,granite_forges,7,false,54,stone_troll:0:0;sleipnir_steed:0:1;draugr_warrior:0:2;huginn_raven:1:0;surtr_ember:1:2,sleipnir_steed;draugr_warrior,124,319
 forges_08,granite_forges,8,false,54,draugr_warrior:0:0;sleipnir_steed:0:1;stone_troll:0:2;surtr_ember:1:1;huginn_raven:1:0,draugr_warrior;sleipnir_steed;surtr_ember,125,322
 forges_09,granite_forges,9,false,55,draugr_warrior:0:0;stone_troll:0:1;sleipnir_steed:0:2;surtr_ember:1:0;huginn_raven:1:2,stone_troll;draugr_warrior;huginn_raven,126,326
-forges_10,granite_forges,10,true,55,draugr_warrior:0:0;stone_troll:0:1;draugr_warrior:0:2;surtr_ember:1:0;sleipnir_steed:1:2,surtr_ember;draugr_warrior;sleipnir_steed,127,329
+forges_10,granite_forges,10,true,59,draugr_warrior:0:0;stone_troll:0:1;draugr_warrior:0:2;surtr_ember:1:0;sleipnir_steed:1:2,surtr_ember;draugr_warrior;sleipnir_steed,127,329
 forges_11,granite_forges,11,false,55,stone_troll:0:0;draugr_warrior:0:1;sleipnir_steed:0:2;ratatoskr:1:1;surtr_ember:1:0,ratatoskr;draugr_warrior,128,333
 forges_12,granite_forges,12,false,55,draugr_warrior:0:0;stone_troll:0:1;stone_troll:0:2;ratatoskr:1:0;huginn_raven:1:2,ratatoskr;huginn_raven,129,336
 forges_13,granite_forges,13,false,56,stone_troll:0:0;draugr_warrior:0:1;sleipnir_steed:0:2;ratatoskr:1:0;surtr_ember:1:2,ratatoskr;sleipnir_steed;surtr_ember,130,340
 forges_14,granite_forges,14,false,56,draugr_warrior:0:0;stone_troll:0:1;dvergr_smith:0:2;ratatoskr:1:0;huginn_raven:1:1,ratatoskr;dvergr_smith,131,343
 forges_15,granite_forges,15,false,56,stone_troll:0:0;sleipnir_steed:0:1;draugr_warrior:0:2;ratatoskr:1:0;surtr_ember:1:1,ratatoskr;stone_troll;surtr_ember,132,347
 forges_16,granite_forges,16,false,57,draugr_warrior:0:0;stone_troll:0:1;draugr_warrior:0:2;ratatoskr:1:0;huginn_raven:1:1,ratatoskr;draugr_warrior,133,350
-forges_17,granite_forges,17,false,57,stone_troll:0:0;sleipnir_steed:0:1;dvergr_smith:0:2;ratatoskr:1:0;surtr_ember:1:2,ratatoskr;sleipnir_steed;dvergr_smith,134,354
+forges_17,granite_forges,17,false,53,stone_troll:0:0;sleipnir_steed:0:1;dvergr_smith:0:2;ratatoskr:1:0;surtr_ember:1:2,ratatoskr;sleipnir_steed;dvergr_smith,134,354
 forges_18,granite_forges,18,false,57,draugr_warrior:0:0;stone_troll:0:1;sleipnir_steed:0:2;ratatoskr:1:0;huginn_raven:1:1,ratatoskr;huginn_raven;sleipnir_steed,135,357
 forges_19,granite_forges,19,false,58,draugr_warrior:0:0;stone_troll:0:1;stone_troll:0:2;ratatoskr:1:0;surtr_ember:1:1,ratatoskr;surtr_ember;draugr_warrior,136,361
-forges_20,granite_forges,20,true,58,stone_troll:0:0;stone_troll:0:2;jormungandr_coil:0:1;ratatoskr:1:0;surtr_ember:1:1,jormungandr_coil;stone_troll;ratatoskr,137,364
+forges_20,granite_forges,20,true,62,stone_troll:0:0;stone_troll:0:2;jormungandr_coil:0:1;ratatoskr:1:0;surtr_ember:1:1,jormungandr_coil;stone_troll;ratatoskr,137,364
