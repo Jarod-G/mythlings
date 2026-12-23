@@ -1436,7 +1436,6 @@ ui.shop.greeting,Tout est frais de la semaine !
 ui.shop.help,"Les Écailles se gagnent au classement du Titan. Chaque semaine, le comptoir propose des paquets en quantité limitée.
 Touchez un paquet pour l'acheter."
 ui.shop.left_after,Il vous restera %d %s
-ui.shop.missing,il manque %d
 ui.shop.one_per_monster,Une seule par monstre
 ui.shop.pick_element,Pour quel élément ?
 ui.shop.pick_monster,Pour quel monstre ?

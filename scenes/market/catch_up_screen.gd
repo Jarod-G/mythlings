@@ -107,12 +107,11 @@ func show_state(state: PlayerState) -> void:
 		var text := tr("ui.shop.price") % item["price"]
 		if left <= 0:
 			text = tr("ui.shop.stamp")
-		elif poor:
-			text = "%s · %s" % [text, tr("ui.shop.missing") % (item["price"] - scales)]
 		tile["price"].show_cost(text)
 		var open: bool = left > 0 and not poor and not no_target
 		tile["price"].add_theme_color_override(&"default_color",
-				UiPalette.PRIMARY_TEXT if open else UiPalette.TEXT_DIM)
+				UiPalette.PRIMARY_TEXT if open \
+				else (UiPalette.DANGER if poor and left > 0 else UiPalette.TEXT_DIM))
 		tile["plate"].theme_type_variation = &"AmberPlate" if open else &"Plate"
 		tile["button"].disabled = not open
 

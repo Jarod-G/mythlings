@@ -16,7 +16,7 @@ const STARS_SECONDS := 0.6
 const TILE_SIZE := Vector2(104, 60)
 const NARROW_TILE := 74.0
 ## Two misses fill a row; with three or more they stand narrow, the silhouette over the words.
-const MISS_WIDTH := 156.0
+const MISS_WIDTH := 150.0
 const NARROW_MISS := 100.0
 const MISS_PORTRAIT := Vector2(48, 48)
 const NARROW_MISS_PORTRAIT := Vector2(40, 40)

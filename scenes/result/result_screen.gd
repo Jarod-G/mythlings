@@ -568,7 +568,6 @@ func _fit_row() -> void:
 	var shown := row.get_children().filter(
 			func(button: Button) -> bool: return button.visible)
 	var crowded := shown.size() > ROW_ICONS
-	row.add_theme_constant_override("separation", 4 if crowded else 8)
 	for button: Button in shown:
 		button.add_theme_font_size_override("font_size", UiThemeBuilder.FONT_SIZE_SMALL)
 		if crowded:
