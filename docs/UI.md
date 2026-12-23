@@ -15,12 +15,12 @@ Interface colors (E10-14, human choice); sprites, icons and elements stay on End
 | Background `#1c1714` | `BACKGROUND` | Screen background. |
 | Panel `#2b211c`, inset `#3a2c24` | `PANEL`, `PANEL_LIGHT` | Panels, cards, secondary buttons. |
 | Antique gold `#c9a35b` | `FRAME`, `PARCHMENT` | Ornate frames and their glow, section titles, badge text. |
-| Amber `#e8a33d` | `PRIMARY`, `PRIMARY_TEXT` `#3a2417` | The one main button of a screen, banners, current tab. |
+| Amber `#e8a33d` | `PRIMARY`, `PRIMARY_TEXT` `#3a1d0c` | The one main button of a screen, banners, current tab. |
 | Moss `#6f9a5b`, rose `#d4566a` | `SECONDARY`, `CONFIRM`, `DANGER` | Other buttons and confirming; dangerous actions. |
 | Gold `#f3d08a` | `GOLD` | Titles, rewards, highlights. |
 | Stroke | `OUTLINE` | Around buttons and text. |
 | Shade | `DEEP`, `EDGE`, `MUTED` | Button depth, thin borders. |
-| Text `#f6ead2`, muted `#c9b89a` | `TEXT`, `TEXT_DIM` | Text, secondary text. |
+| Text `#f6ead2`, muted `#d8bd94` | `TEXT`, `TEXT_DIM` | Text, secondary text. |
 | Alert | `DANGER` | Alert and count badges. |
 
 Element colors are reserved for elements (`ui/themes/README.md`).
@@ -34,19 +34,22 @@ Element colors are reserved for elements (`ui/themes/README.md`).
 | Small | 13 (never below 12) | `SmallLabel`, `BadgeLabel`, `NavButton` |
 
 
-## Spacing and shape
+## Material and shape (#848)
 
-8 px grid (4 px inside chips and badges). Radius 8 for panels and buttons, 12 for chips and badges.
-Touch targets at least 48 x 48. A button has a 2 px dark stroke and a 5 px lower edge; pressed, the
-edge disappears and the label moves down. Text is outlined (4 px titles and buttons, 2-3 px body).
+Wood and brass (`docs/art/ui_kit/`): `tools/art/build_ui_kit.gd` writes the pictures of
+`assets/sprites/ui/kit/`, the nine-slices at 2x (nearest), margins 20 px, edges and centre tiled.
+Buttons stand on an 8 px lower edge: the label sits on the face and goes down 6 px when pressed.
+Panels, cards, buttons, switches, sliders and bars come from the theme; chips and badges stay flat.
+The main button (`PrimaryButton`) is labelled in Alagard, like the screen titles; no other text.
+8 px grid. Touch targets at least 48 x 48. Text is outlined (4 px titles and buttons, 2-3 px body).
 
 ## Components (`ui/components/`)
 
 | Component | How |
 | --- | --- |
 | Panels | `PanelContainer` with `OrnatePanel` (framed, glowing: one focal window), default, or `Card`. |
-| Buttons | `PrimaryButton` (one per screen), default (brown inset, gold trim when selected), `ConfirmButton` (green), `DangerButton`, `GhostButton`, `CardButton` (list rows), `RoundButton` (side menu icons). |
-| Tab bar | `NavBar`: `set_lock`, `set_badge`, `show_notice`. |
+| Buttons | `PrimaryButton` (one per screen), default (wood), `ConfirmButton` (green tint), `DangerButton`, `GhostButton` (tab wood), `CardButton` (list rows), `RoundButton` (side menu icons). |
+| Tab bar | `NavBar`: `set_badge`, `show_notice`; 32 px kit icons, the current entry raised. |
 | Badge | `Badge.show_lock()`, `show_new()`, `show_count(n)`. |
 | Currency chip | `CurrencyChip.show_amount(currency, amount)`. |
 | Section header | `SectionHeader.set_title(text)`. |

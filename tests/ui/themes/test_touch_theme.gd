@@ -36,11 +36,12 @@ func test_selected_states_keep_their_highlight() -> void:
 	TouchTheme.flatten_hover(theme)
 	for type: String in _types_with_hover(theme):
 		if theme.has_stylebox("pressed", type):
-			var before := original.get_stylebox("pressed", type) as StyleBoxFlat
-			var after := theme.get_stylebox("pressed", type) as StyleBoxFlat
+			var before := original.get_stylebox("pressed", type) as StyleBoxTexture
+			var after := theme.get_stylebox("pressed", type) as StyleBoxTexture
 			if before:
-				assert_eq(after.bg_color, before.bg_color, type)
-				assert_eq(after.border_color, before.border_color, type)
+				assert_eq(after.texture, theme.get_stylebox("hover_pressed", type).texture \
+						if theme.has_stylebox("hover_pressed", type) else before.texture, type)
+				assert_eq(after.modulate_color, before.modulate_color, type)
 
 
 func test_flattening_twice_changes_nothing() -> void:

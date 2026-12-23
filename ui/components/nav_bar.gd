@@ -8,12 +8,15 @@ extends Control
 signal tab_selected(tab: String)
 
 const TABS: Array[String] = ["storyteller", "grimoire", "home", "events", "shop"]
-const ICONS := {"storyteller": "nav_storyteller", "grimoire": "nav_grimoire", "home": "nav_adventure",
-		"events": "nav_events", "shop": "nav_shop"}
+## The 32 px icons of the interface kit (#848).
+const ICON := "res://assets/sprites/ui/kit/nav_%s.png"
+const ICONS := {"storyteller": "storyteller", "grimoire": "grimoire", "home": "adventure",
+		"events": "events", "shop": "shop"}
 const CENTRE := "home"
 const TAB_SIZE := Vector2(48, 56)
 const CENTRE_SIZE := Vector2(56, 64)
-const CENTRE_ICON_WIDTH := 48
+## The current entry stands this much higher.
+const RAISE := 8.0
 const SPACING := 2
 const CAPTION_HEIGHT := 16.0
 const BADGE_SIZE := 12.0
@@ -109,11 +112,8 @@ func _add_tab(tab: String) -> void:
 	button.size_flags_horizontal = SIZE_EXPAND_FILL
 	button.size_flags_vertical = SIZE_SHRINK_END
 	button.toggle_mode = true
-	button.icon = UiIcons.texture(ICONS[tab], 24)
+	button.icon = load(ICON % ICONS[tab])
 	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	if tab == CENTRE:
-		button.expand_icon = true
-		button.add_theme_constant_override("icon_max_width", CENTRE_ICON_WIDTH)
 	button.pressed.connect(_on_pressed.bind(tab))
 	_row.add_child(button)
 	_buttons[tab] = button
@@ -138,6 +138,10 @@ func _on_pressed(tab: String) -> void:
 func _press_current() -> void:
 	for tab in TABS:
 		_buttons[tab].set_pressed_no_signal(tab == _current)
+		var size_of_tab := CENTRE_SIZE if tab == CENTRE else TAB_SIZE
+		if tab == _current and tab != CENTRE:
+			size_of_tab.y += RAISE
+		_buttons[tab].custom_minimum_size = size_of_tab
 
 
 func _add_caption(tab: String) -> void:

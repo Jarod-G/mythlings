@@ -15,7 +15,7 @@ const LONG_PRESS_SECONDS := 0.4
 const DRAIN_PER_SECOND := 6.0
 const FLASH_SECONDS := 0.2
 ## The two fills; each button takes the one standing out more from its own color.
-const FILLS: Array[Color] = [UiPalette.PRIMARY, UiPalette.PRIMARY_EDGE]
+const FILLS: Array[Color] = [UiPalette.PRIMARY, UiPalette.OUTLINE]
 ## The boxes a held button can show.
 const BOXES: Array[String] = ["normal", "hover", "pressed", "hover_pressed"]
 ## The label colors overridden while it fills, to stay readable on both parts.
@@ -68,6 +68,12 @@ static func fill_for(button_color: Color) -> Color:
 			else FILLS[1]
 
 
+## The colour of a button's face, whether its box is flat or a picture of the kit.
+static func face_of(box: StyleBox) -> Color:
+	var flat_box := box as StyleBoxFlat
+	return flat_box.bg_color if flat_box else box.get_meta(&"face", UiPalette.BACKGROUND)
+
+
 ## The WCAG contrast ratio of two opaque colors, 1 to 21.
 static func contrast(a: Color, b: Color) -> float:
 	var first := a.srgb_to_linear().get_luminance()
@@ -100,8 +106,7 @@ func _draw() -> void:
 func _start_fill() -> void:
 	_end_fill()
 	var box := get_theme_stylebox("pressed")
-	var flat_box := box as StyleBoxFlat
-	var color := flat_box.bg_color if flat_box else UiPalette.BACKGROUND
+	var color := face_of(box)
 	# A see-through button shows the screen behind it.
 	_hold_box = HoldFillBox.new(box, fill_for(UiPalette.BACKGROUND.blend(color)))
 	for state in BOXES:
