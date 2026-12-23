@@ -2177,7 +2177,7 @@ func _fight_lost_echoes(team: Array[Dictionary]) -> void:
 	_show_fight(result["input"])
 	_show_rewards(before, result)
 	if not _lost_won:
-		_offer_refight(team)
+		_offer_refight()
 	if _lost_won:
 		var next: int = result["floor"] + 1
 		_fight.get_result_screen().offer_well(
@@ -2211,7 +2211,7 @@ func _fight_challenge(team: Array[Dictionary]) -> void:
 	_show_fight(result["input"])
 	_show_rewards(before, result)
 	if not result["won"]:
-		_offer_refight(team)
+		_offer_refight()
 	_fight.get_result_screen().set_goal(tr("ui.challenge.result") % [result["turns"],
 			rules.of_day(result["day"])["target_turns"]] if result["won"] else tr("ui.challenge.failed"))
 
@@ -2572,7 +2572,7 @@ func _on_team_confirmed(team: Array[Dictionary]) -> void:
 				_offer_next_floor()
 			else:
 				_fight.get_result_screen().offer_well("")
-				_offer_refight(team, true)
+				_offer_refight(true)
 		else:
 			push_warning("well: %s" % "; ".join(floor_result["errors"]))
 			show_tab("well")
@@ -2677,11 +2677,12 @@ func _show_rewards(before: PlayerState, result: Dictionary) -> void:
 		_fight.get_result_screen().set_rewards(_reward_summary.of(before, player, result))
 
 
-## A lost fight that costs nothing to try again: "Réessayer" on its result.
-func _offer_refight(team: Array[Dictionary], leave := false) -> void:
+## A lost fight that costs nothing to try again: "Réessayer" on its result. Its seed is fixed, so
+## it opens the placement: the same team would replay the same defeat.
+func _offer_refight(leave := false) -> void:
 	var screen := _fight.get_result_screen()
 	screen.offer_retry(leave)
-	screen.retry_requested.connect(func() -> void: _on_team_confirmed(team))
+	screen.retry_requested.connect(_edit_team)
 
 
 ## A lost level shows the power gap and what to do about it (`DefeatTips`).
@@ -2711,6 +2712,19 @@ func _tip_entry(tip: Dictionary) -> Dictionary:
 			tip["text"] = tr("ui.defeat.tip_craft") % tr("gear.%s.name" % tip["model"])
 			tip["icon"] = "currency_cloth"
 			tip["sub"] = tr("ui.defeat.sub_craft")
+		DefeatTips.TRAIN:
+			tip["text"] = tr("ui.defeat.tip_level") % [tr("monster.%s.name" % tip["monster_id"]),
+					tip["level"]]
+			tip["icon"] = "currency_souls"
+			tip["sub"] = tr("ui.defeat.sub_train")
+		DefeatTips.FRONT:
+			tip["text"] = tr("ui.defeat.tip_front")
+			tip["icon"] = "nav_team"
+			tip["sub"] = tr("ui.defeat.sub_front")
+		DefeatTips.REPLAY:
+			tip["text"] = tr("ui.defeat.tip_replay")
+			tip["icon"] = "mode_campaign"
+			tip["sub"] = tr("ui.defeat.sub_replay")
 		_:
 			tip["text"] = tr("ui.defeat.tip_element") % [tr("monster.%s.name" % tip["monster_id"]),
 					tr("element.%s.name" % tip["element"])]
@@ -2720,12 +2734,14 @@ func _tip_entry(tip: Dictionary) -> Dictionary:
 
 func _follow_tip(tip: Dictionary) -> void:
 	match tip["kind"]:
-		DefeatTips.LEVEL:
+		DefeatTips.LEVEL, DefeatTips.TRAIN:
 			show_tab("grimoire")
 			_grimoire.open_upgrade(tip["monster_id"])
 		DefeatTips.CRAFT:
 			show_tab("storyteller")
 			_storyteller.open_atelier()
+		DefeatTips.REPLAY:
+			show_campaign()
 		_:
 			_edit_team()
 

@@ -18,7 +18,12 @@ const NARROW_TILE := 74.0
 ## Two misses fill a row; with three or more they stand narrow, the silhouette over the words.
 const MISS_WIDTH := 156.0
 const NARROW_MISS := 100.0
-const MISS_PORTRAIT := Vector2(28, 40)
+const MISS_PORTRAIT := Vector2(48, 48)
+const NARROW_MISS_PORTRAIT := Vector2(40, 40)
+## Lightens the grey silhouette of a miss on its dark card.
+const MISS_LIGHT := Color(1.6, 1.6, 1.6)
+## Under this share the Fil du Destin bar stays empty: a sliver of fill draws as stray dots.
+const MIN_BAR_SHARE := 0.05
 ## Gold, souls and XP come first; the misses last.
 const FIRST_TILES: Array[String] = ["gold", "souls", "storyteller"]
 const MEMBER_WIDTH := 60.0
@@ -324,14 +329,14 @@ func _miss_card(entry: Dictionary, narrow := false) -> Control:
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(row)
 	var portrait := MonsterPortrait.new()
-	portrait.custom_minimum_size = Vector2(28, 28) if narrow else MISS_PORTRAIT
+	portrait.custom_minimum_size = NARROW_MISS_PORTRAIT if narrow else MISS_PORTRAIT
+	portrait.modulate = MISS_LIGHT
 	portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(portrait)
 	portrait.show_monster(entry["monster_id"], _catalog.get_def(entry["monster_id"]).element, false)
 	var box := _column(row)
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var name_label := _label(box, _name_of(entry["monster_id"]), &"SmallLabel")
-	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var name_label := _label(box, _short_name_of(entry["monster_id"]), &"SmallLabel")
 	var thread := _label(box, tr("ui.reward.thread") % [entry["thread"], entry["guaranteed_at"]],
 			&"SmallLabel")
 	for label: Label in [name_label, thread]:
@@ -356,7 +361,7 @@ func _thread_bar(box: Container, entry: Dictionary) -> void:
 	bar.custom_minimum_size = Vector2(0, 4)
 	bar.theme_type_variation = &"EnergyBar"
 	bar.max_value = maxi(int(entry["guaranteed_at"]), 1)
-	bar.value = entry["thread"]
+	bar.value = entry["thread"] if entry["thread"] >= bar.max_value * MIN_BAR_SHARE else 0.0
 	if is_near_miss(entry):
 		var fill := StyleBoxFlat.new()
 		fill.bg_color = UiPalette.GOLD
@@ -471,6 +476,13 @@ func _portrait(parent: Control, monster_id: String, portrait_size: Vector2) -> v
 	portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	parent.add_child(portrait)
 	portrait.show_monster(monster_id, _catalog.get_def(monster_id).element, true)
+
+
+## `monster.<id>.short` where the name is too long for one line of a card.
+func _short_name_of(monster_id: String) -> String:
+	var key := "monster.%s.short" % monster_id
+	var short := tr(key)
+	return _name_of(monster_id) if short == key else short
 
 
 func _name_of(monster_id: String) -> String:

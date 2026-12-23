@@ -158,7 +158,7 @@ func test_a_capture_a_duplicate_and_a_miss_are_told_apart() -> void:
 	assert_string_contains(texts[0], "Capturé !")
 	assert_string_contains(texts[1], "+5")
 	assert_false(texts[1].contains("Capturé !"), "side by side, the gain alone says it was owned")
-	assert_eq(texts[2], tr("monster.granite_ram.name") + " Fil 7/30")
+	assert_eq(texts[2], tr("monster.granite_ram.short") + " Fil 7/30")
 
 
 ## E11-4: a capture shows the shared card, with the frame of its rarity.

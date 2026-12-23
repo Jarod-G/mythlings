@@ -71,3 +71,11 @@ func test_the_element_tip_picks_a_counter_left_out() -> void:
 	_own("tide_sprite", 1)
 	assert_eq(_of(DefeatTips.ELEMENT),
 			{"kind": DefeatTips.ELEMENT, "monster_id": "tide_sprite", "element": "tide"})
+
+
+## #796: with nothing to buy, a defeat still gives two tips.
+func test_a_defeat_always_gives_two_tips() -> void:
+	var kinds := _tips.tips(_state, _fight_input()).map(
+			func(tip: Dictionary) -> String: return tip["kind"])
+	assert_eq(kinds.size(), 2)
+	assert_has(kinds, DefeatTips.TRAIN)

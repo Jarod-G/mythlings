@@ -13,8 +13,8 @@ const HILL_TOP := 150.0
 const HILL_SLOPE := 0.07
 const SPACING := 66.0
 ## Around the fire of a defeat: closer to each other, and clear of the flames.
-const CAMP_SPACING := 56.0
-const FIRE_ROOM := 40.0
+const CAMP_SPACING := 52.0
+const FIRE_ROOM := 54.0
 const DIMMED := Color(0.62, 0.6, 0.72)
 
 var _sky := ColorRect.new()
@@ -40,7 +40,7 @@ func show_team(ids: Array, elements: Dictionary, victory: bool) -> void:
 	var art := ART % ("win" if victory else "lose")
 	_banner.set_art(art)
 	# The sky goes on above the picture.
-	_sky.color = (load(art) as Texture2D).get_image().get_pixel(0, 0)
+	_sky.color = _sky_colour((load(art) as Texture2D).get_image())
 	for child in _team.get_children():
 		_team.remove_child(child)
 		child.queue_free()
@@ -59,6 +59,18 @@ func show_team(ids: Array, elements: Dictionary, victory: bool) -> void:
 		portrait.modulate = Color.WHITE if victory else DIMMED
 		_team.add_child(portrait)
 		portrait.show_monster(spot["id"], elements.get(spot["id"], ""), true)
+
+
+## The commonest colour of the top row: a single pixel may fall on a ray of the dawn.
+static func _sky_colour(image: Image) -> Color:
+	var counts := {}
+	var best := image.get_pixel(0, 0)
+	for x in image.get_width():
+		var colour := image.get_pixel(x, 0)
+		counts[colour] = counts.get(colour, 0) + 1
+		if counts[colour] > counts.get(best, 0):
+			best = colour
+	return best
 
 
 ## The middle of the `index`th of `count` monsters.

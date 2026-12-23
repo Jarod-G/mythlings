@@ -223,6 +223,14 @@ func test_the_team_stands_on_its_hill() -> void:
 			assert_string_contains(screen.get_best_text(), tr("monster.granite_ram.name"))
 			assert_string_contains(screen.get_best_text(), "30")
 		else:
-			assert_eq(screen.get_best_text(), "", "Bilan moves to the bottom row")
-			assert_eq(screen.get_summary_button().get_parent(),
-					screen.get_replay_button().get_parent())
+			assert_string_contains(screen.get_best_text(), "30")
+
+
+## #796: after a defeat, the tips take the place of the best fighter.
+func test_tips_move_the_summary_to_the_bottom_row() -> void:
+	_screen.set_summary({"units": [{"uid": "p0", "monster_id": "ember_fox", "damage": 10,
+			"healing": 0, "shielding": 0, "taken": 5, "alive": 3.0}], "other": 0}, false, {})
+	_defeat()
+	assert_eq(_screen.get_best_text(), "")
+	assert_eq(_screen.get_summary_button().get_parent(),
+			_screen.get_replay_button().get_parent())

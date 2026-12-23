@@ -548,7 +548,8 @@ func _show_scene() -> void:
 			_summary.get("elements", {}), _victory)
 	if _summary.is_empty():
 		return
-	_move_summary(not _victory)
+	# After a defeat with tips, the room goes to them.
+	_move_summary(_defeat_box.visible)
 	_fit_row()
 
 
@@ -559,6 +560,8 @@ func _move_summary(to_row: bool) -> void:
 	if to_row:
 		row.move_child(_summary_button, 0)
 		_summary_button.size_flags_horizontal = SIZE_EXPAND_FILL
+	else:
+		_summary_button.size_flags_horizontal = SIZE_FILL
 	_best.visible = not to_row and _best_text.text != ""
 
 
