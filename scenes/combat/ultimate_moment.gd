@@ -1,9 +1,9 @@
 class_name UltimateMoment
 extends Control
 ## The short big moment of an ultimate (#750): the caster's aura in its element's colour, its
-## element's pixel art strip flying or falling to the targets, an impact strip on each and the name on
-## a dark ribbon. A `full` cast also darkens the ground, draws the caster in close-up and slows the
-## fight. `ground` goes under the units, this node over them; the effects pass behind the ribbons.
+## element's pixel art strip flying or falling to the targets, an impact strip on each and a small
+## label with the name just above the caster (#855). A `full` cast also darkens the ground, draws the caster in close-up and slows the
+## fight. `ground` goes under the units, this node over them; the effects pass behind the labels.
 ## Durations are real seconds at x1, divided by the replay speed. Display only: the log is untouched.
 
 const LENGTH := 0.9
@@ -37,21 +37,19 @@ const FALLING: PackedStringArray = ["rock", "storm", "frost"]
 const GROUNDED: PackedStringArray = ["tide", "rock"]
 ## How far above its target a falling effect starts.
 const FALL_PIXELS := 220.0
-const RIBBON_HEIGHT := 52.0
-const PORTRAIT := 44
-## Height of each side's ribbon, as a share of the screen: never over its own caster.
-const RIBBON_AT := {"player": 0.46, "enemy": 0.36}
-const SEED := 750
+## The name leaves once the hit has shown.
+const LABEL_SECONDS := 0.8
+const LABEL_FONT := 14
+const LABEL_ICON := 16
+const LABEL_GAP := 2.0
 
 ## Under the units: the darkened ground and the auras.
 var ground := Control.new()
 
 ## element -> {cast, impact}: loaded with the replay, so that the fight loads nothing.
 var _strips := {}
-var _casts: Array[Dictionary] = []  # {caster, targets, element, side, age, speed, full, still, seeds}
-var _ribbons := {}  # side -> {panel, portrait, name}
+var _casts: Array[Dictionary] = []  # {caster, targets, element, side, age, speed, full, still, label}
 var _last_full := -INF
-var _rng := Rng.new(SEED)
 
 
 func _init() -> void:
@@ -59,8 +57,6 @@ func _init() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	ground.mouse_filter = MOUSE_FILTER_IGNORE
 	ground.draw.connect(_draw_ground)
-	for side: String in RIBBON_AT:
-		_ribbons[side] = _build_ribbon(side)
 	for element: String in FightEffects.STYLES:
 		_strips[element] = {"cast": load(STRIPS % [element, "cast"]),
 				"impact": load(STRIPS % [element, "impact"])}
@@ -75,7 +71,7 @@ func claim_full(fight_time: float) -> bool:
 	return true
 
 
-## `cast`: {caster (global point of its picture's centre), targets ({center, feet (global points),
+## `cast`: {caster (global point of its picture's centre), rect (global rect of its picture), targets ({center, feet (global points),
 ## boss}), element, side, speed, full, still (reduced motion), name, texture (may be null), boss}.
 func play(cast: Dictionary) -> void:
 	var entry := cast.duplicate()
@@ -86,17 +82,9 @@ func play(cast: Dictionary) -> void:
 				"feet": target["feet"] - global_position, "boss": target["boss"]})
 	entry["targets"] = targets
 	entry["age"] = 0.0
-	var seeds: Array[Vector2] = []
-	for i in 14:
-		seeds.append(Vector2(_rng.next_float(), _rng.next_float()))
-	entry["seeds"] = seeds
+	entry["label"] = _build_label(entry["name"], entry["element"])
+	_place_label(entry["label"], Rect2(cast["rect"].position - global_position, cast["rect"].size))
 	_casts.append(entry)
-	var ribbon: Dictionary = _ribbons[entry["side"]]
-	ribbon["name"].text = entry["name"]
-	ribbon["portrait"].texture = entry["texture"]
-	ribbon["portrait"].visible = entry["texture"] != null
-	ribbon["panel"].show()
-	_place_ribbons()
 	set_process(true)
 	_redraw()
 
@@ -114,20 +102,23 @@ func get_casts() -> Array[Dictionary]:
 	return _casts
 
 
-## The name on the ribbon of `side`, "" when hidden.
-func get_ribbon_text(side: String) -> String:
-	return _ribbons[side]["name"].text if _ribbons[side]["panel"].visible else ""
+## The names shown now, in the order of the casts.
+func get_label_texts() -> Array:
+	return get_labels().map(func(label: Control) -> String:
+		return label.find_children("*", "Label", true, false)[0].text)
 
 
-func get_ribbon(side: String) -> Control:
-	return _ribbons[side]["panel"]
+func get_labels() -> Array:
+	return _casts.filter(func(cast: Dictionary) -> bool: return cast["label"] != null) \
+			.map(func(cast: Dictionary) -> Control: return cast["label"])
 
 
 ## Ends every cast at once (skip to result, new fight).
 func clear() -> void:
+	for cast in _casts:
+		_drop_label(cast)
 	_casts.clear()
 	_last_full = -INF
-	_end_ribbons()
 	set_process(false)
 	_redraw()
 
@@ -135,12 +126,11 @@ func clear() -> void:
 func step(delta: float) -> void:
 	for cast in _casts:
 		cast["age"] += delta * cast["speed"]
+		if cast["age"] >= LABEL_SECONDS:
+			_drop_label(cast)
 	_casts = _casts.filter(func(cast: Dictionary) -> bool: return cast["age"] < LENGTH)
-	_end_ribbons()
 	if _casts.is_empty():
 		set_process(false)
-	else:
-		_place_ribbons()
 	_redraw()
 
 
@@ -153,55 +143,56 @@ func _redraw() -> void:
 	ground.queue_redraw()
 
 
-func _end_ribbons() -> void:
-	for side: String in _ribbons:
-		if not _casts.any(func(cast: Dictionary) -> bool: return cast["side"] == side):
-			_ribbons[side]["panel"].hide()
+func _drop_label(cast: Dictionary) -> void:
+	var label: Control = cast["label"]
+	if label != null:
+		cast["label"] = null
+		remove_child(label)
+		label.queue_free()
 
 
-func _place_ribbons() -> void:
-	for side: String in _ribbons:
-		var panel: Control = _ribbons[side]["panel"]
-		panel.position = Vector2(0, roundf(size.y * RIBBON_AT[side]))
-		panel.size = Vector2(size.x, RIBBON_HEIGHT)
+## Just above the caster and inside the screen; under it when another label is already there.
+func _place_label(label: Control, caster: Rect2) -> void:
+	label.reset_size()
+	var box := Rect2(Vector2(caster.get_center().x - label.size.x / 2.0,
+			caster.position.y - label.size.y - LABEL_GAP), label.size)
+	box.position.x = clampf(box.position.x, 0.0, maxf(size.x - box.size.x, 0.0))
+	box.position.y = maxf(box.position.y, 0.0)
+	for other: Control in get_labels():
+		if other != label and box.intersects(other.get_rect()):
+			box.position.y = caster.end.y + LABEL_GAP
+	label.position = box.position.round()
 
 
-func _build_ribbon(side: String) -> Dictionary:
+func _build_label(text: String, element: String) -> Control:
 	var panel := PanelContainer.new()
 	panel.mouse_filter = MOUSE_FILTER_IGNORE
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(UiPalette.OUTLINE, 0.9)
-	style.border_color = UiPalette.FRAME
-	style.border_width_top = 2
-	style.border_width_bottom = 2
-	style.content_margin_left = 8
-	style.content_margin_right = 8
+	style.border_color = _color(element)
+	style.set_border_width_all(1)
+	style.set_content_margin_all(2)
+	style.content_margin_left = 4
+	style.content_margin_right = 4
 	panel.add_theme_stylebox_override(&"panel", style)
 	var row := HBoxContainer.new()
 	row.mouse_filter = MOUSE_FILTER_IGNORE
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 8)
+	row.add_theme_constant_override("separation", 4)
 	panel.add_child(row)
-	var portrait := TextureRect.new()
-	portrait.custom_minimum_size = Vector2(PORTRAIT, PORTRAIT)
-	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	portrait.mouse_filter = MOUSE_FILTER_IGNORE
-	row.add_child(portrait)
+	var icon := TextureRect.new()
+	icon.texture = ElementBadge.icon(element, LABEL_ICON)
+	icon.visible = icon.texture != null
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	icon.mouse_filter = MOUSE_FILTER_IGNORE
+	row.add_child(icon)
 	var title := Label.new()
-	title.theme_type_variation = &"TitleLabel"
-	title.add_theme_font_size_override(&"font_size", 22)
+	title.text = text
+	title.add_theme_font_size_override(&"font_size", LABEL_FONT)
 	title.add_theme_color_override(&"font_color", UiPalette.GLOW)
-	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	title.custom_minimum_size.x = 240.0
 	title.mouse_filter = MOUSE_FILTER_IGNORE
 	row.add_child(title)
-	panel.name = "Ribbon_" + side
-	panel.hide()
 	add_child(panel)
-	return {"panel": panel, "portrait": portrait, "name": title}
+	return panel
 
 
 static func _color(element: String) -> Color:
