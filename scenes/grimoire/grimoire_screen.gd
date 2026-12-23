@@ -160,7 +160,7 @@ func _ready() -> void:
 	_grid.get_parent().add_sibling(_empty)
 	_sheet.cap_source = func() -> int: return cap_source.call()
 	_sheet.colours_chosen.connect(_choose_colours)
-	_sheet.upgrade_requested.connect(open_upgrade)
+	_sheet.upgrade_requested.connect(_fill_upgrades)
 	_sheet.close_requested.connect(close_sheet)
 	# Hiding the sheet closes the progression screen too.
 	_sheet.hidden.connect(func() -> void: _upgrade.hide())
@@ -191,7 +191,7 @@ func setup(loader: DataLoader) -> void:
 	_upgrade.setup(loader)
 	_upgrade.reparent(_sheet.get_upgrade_box())
 	_upgrade.owner = self
-	_upgrade.embed(self)
+	_upgrade.embed(self, _sheet.get_pinned_box())
 	_info = Grimoire.load_from(loader)
 	_campaign = Campaign.load_from(loader)
 	_rewards = GrimoireRewards.load_from(loader)
@@ -374,6 +374,11 @@ func open_upgrade(monster_id: String) -> void:
 	if _sheet.get_tab() != "stats":
 		_sheet.show_tab("stats")
 		return
+	_fill_upgrades(monster_id)
+
+
+## The same without changing tab: the pinned buttons follow the sheet's monster on every tab.
+func _fill_upgrades(monster_id: String) -> void:
 	# Refreshed after an upgrade: an open relic or talent panel stays.
 	if _upgrade.visible and _upgrade_id == monster_id:
 		return

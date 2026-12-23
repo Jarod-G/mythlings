@@ -9,6 +9,8 @@ const LEVEL_GROWTH_ID := "stat_growth_per_level"
 const STATS: Array[String] = ["hp", "atk", "def", "spd"]
 ## Seconds between two levels while the button stays held.
 const REPEAT_SECONDS := 0.25
+## Room for the cost under the title of a pinned button.
+const COST_ROOM := 22
 
 ## The level cap of the week given by the server, 0 if unknown; set by the owner.
 var cap_source: Callable = func() -> int: return 0
@@ -26,6 +28,8 @@ var _level_text := ""
 var _stars_text := ""
 var _repeat := Timer.new()
 var _embedded := false
+## Pinned only: the cost of the next star in fragments, on its button.
+var _awaken_short: CostLabel
 ## Embedded only: the relic slots and talent tiers shown inline, with the "!" of each tier.
 var _relic_slots: Array[Button] = []
 var _talent_nodes: Array[Button] = []
@@ -60,6 +64,7 @@ func _ready() -> void:
 	_relics_button.text = tr("ui.monster.relics")
 	_talents_button.text = tr("ui.monster.talents")
 	_hold_to_confirm(_level_button, level_up)
+	_level_button.gui_input.connect(_on_capped_level_input)
 	_repeat.wait_time = REPEAT_SECONDS
 	_repeat.timeout.connect(_repeat_level)
 	add_child(_repeat, false, Node.INTERNAL_MODE_BACK)
@@ -91,8 +96,9 @@ func setup(loader: DataLoader) -> void:
 
 ## Lays the screen out for the sheet's stats tab: no name, portrait, glossary or back button (the
 ## sheet has them), each action under what it costs. The relic and talent panels, too tall for the
-## tab, open over `host`.
-func embed(host: Control) -> void:
+## tab, open over `host`. With `pinned`, the level and awakening buttons go there, their cost on
+## them.
+func embed(host: Control, pinned: Container = null) -> void:
 	quiet = true
 	get_relics_button().get_parent().get_parent().add_theme_constant_override("separation", 4)
 	_level.get_parent().add_theme_constant_override("separation", 4)
@@ -136,6 +142,37 @@ func embed(host: Control) -> void:
 		bars.add_child(bar)
 	_add_card(progress, [_awaken_title, _stars_cost, bars, _next_star, _awaken_button])
 	_build_inline()
+	if pinned:
+		_pin(pinned)
+
+
+func _pin(pinned: Container) -> void:
+	var theme_file: Theme = load("res://ui/themes/main_theme.tres")
+	for button: Button in [_level_button, _awaken_button]:
+		button.reparent(pinned, false)
+		button.custom_minimum_size = Vector2(0, 56)
+		button.size_flags_horizontal = SIZE_EXPAND_FILL
+		button.theme = theme_file
+		var variation := &"PrimaryButton" if button == _level_button else &"Button"
+		button.theme_type_variation = &"PrimaryButton" if button == _level_button else &""
+		for state: StringName in [&"normal", &"hover", &"pressed", &"disabled"]:
+			var box: StyleBox = theme_file.get_stylebox(state, variation).duplicate()
+			box.content_margin_bottom = COST_ROOM
+			box.content_margin_top = 2
+			button.add_theme_stylebox_override(state, box)
+	_level_button.size_flags_stretch_ratio = 1.6
+	_awaken_short = CostLabel.new()
+	for pair: Array in [[_level_button, _level_cost], [_awaken_button, _awaken_short]]:
+		var cost: CostLabel = pair[1]
+		if cost.get_parent():
+			cost.reparent(pair[0], false)
+		else:
+			pair[0].add_child(cost)
+		cost.set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE)
+		cost.offset_top = -COST_ROOM - 2
+		cost.offset_bottom = -2
+		cost.mouse_filter = MOUSE_FILTER_IGNORE
+		cost.add_theme_font_size_override(&"normal_font_size", UiThemeBuilder.FONT_SIZE_SMALL)
 
 
 ## One block of the sheet: `parts` stacked in a card.
@@ -292,6 +329,18 @@ func awaken() -> void:
 				PlayerState.STARS_MAX, tr("ui.show.awaken_gain") % NumberFormat.percent(gain))
 
 
+func _is_capped() -> bool:
+	return _state.get_monster(_definition.id)["level"] \
+			>= _leveling.max_level(_weekly_cap(), _state.get_storyteller_rank())
+
+
+## A disabled button still hears the tap.
+func _on_capped_level_input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if click and not click.pressed and _embedded and _is_capped():
+		InfoTooltip.show_text(self, tr("ui.monster.level_max_short"), tr("ui.monster.level_max"))
+
+
 ## One more level while the button is held, until the core refuses.
 func _repeat_level() -> void:
 	if _level_button.disabled or not is_visible_in_tree():
@@ -378,13 +427,31 @@ func _refresh() -> void:
 	_show_action_badges()
 	if _embedded:
 		_show_awaken_card(owned["stars"])
+		_show_pinned(owned)
 		_show_inline(owned)
 		_message.visible = _message.text != ""
-		_level_cost.show_cost(_level_text.replace("\n", "  ·  "))
+		# At the cap the button says it, and gives the reason on a tap.
+		_level_cost.show_cost("" if _is_capped() else _level_text.replace("\n", "  ·  "))
 		_stars_cost.show_cost(_stars_text.replace("\n", "  ·  "))
 	else:
 		_level_cost.show_cost(_level_text)
 		_stars_cost.show_cost(_stars_text)
+
+
+## Pinned: the level to come on its button, the fragments of the next star under "Éveil".
+func _show_pinned(owned: Dictionary) -> void:
+	if _awaken_short == null:
+		return
+	var cap := _leveling.max_level(_weekly_cap(), _state.get_storyteller_rank())
+	_level_button.text = tr("ui.monster.level_max_short") if owned["level"] >= cap \
+			else tr("ui.monster.level_next") % (owned["level"] + 1)
+	var stars: int = owned["stars"]
+	_awaken_short.show_cost(tr("ui.monster.stars_max") if stars >= PlayerState.STARS_MAX
+			else _fragment_line(stars + 1, _upgrades.awakening_cost(stars + 1)["fragments"]))
+
+
+func get_awaken_short_text() -> String:
+	return _awaken_short.get_plain() if _awaken_short else ""
 
 
 func _show_action_badges() -> void:

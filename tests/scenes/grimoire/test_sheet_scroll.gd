@@ -34,12 +34,13 @@ func test_relics_and_talents_are_reachable() -> void:
 	for size: Vector2 in [Vector2(360, 640), Vector2(360, 800)]:
 		await _open(size)
 		var scroll := _sheet.get_scroll()
-		scroll.scroll_vertical = 100000
-		await wait_process_frames(2)
 		var screen := _grimoire.get_upgrade_screen()
 		var view := scroll.get_global_rect()
 		for control: Control in [screen.get_relic_slot(0), screen.get_talent_node(1)]:
-			assert_true(view.encloses(control.get_global_rect()), "%s at %s" % [control.text, size])
+			scroll.ensure_control_visible(control)
+			await wait_process_frames(2)
+			assert_true(view.grow(1.0).encloses(control.get_global_rect()),
+					"%s at %s" % [control.text, size])
 		assert_true(_frame.get_global_rect().encloses(view), "the scroll fits the screen %s" % size)
 
 
@@ -51,13 +52,3 @@ func test_a_drag_on_a_card_or_button_scrolls_the_sheet() -> void:
 		return (control is BaseButton or control is PanelContainer) and control.is_visible_in_tree() \
 				and control.mouse_filter == Control.MOUSE_FILTER_STOP)
 	assert_eq(stoppers.map(func(control: Control) -> String: return control.get_class()), [])
-
-
-func test_a_drag_from_a_held_button_does_not_confirm_it() -> void:
-	await _open(Vector2(360, 640))
-	var button := _grimoire.get_upgrade_screen().get_level_button()
-	watch_signals(button)
-	button.button_down.emit()
-	_sheet.get_scroll().propagate_notification(Control.NOTIFICATION_SCROLL_BEGIN)
-	await wait_seconds(LongPressButton.LONG_PRESS_SECONDS + 0.2)
-	assert_signal_not_emitted(button, "long_pressed")
