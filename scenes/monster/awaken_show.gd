@@ -124,7 +124,7 @@ func play(monster_id: String, element_id: String, stars: int, max_stars: int,
 		return
 	_from = info.get("from", global_position + Vector2(size.x / 2.0, size.y - 80.0)) - global_position
 	modulate.a = 0.0
-	_play_sfx(StringName("ult_%s" % element_id))
+	_play_sfx(&"awaken_rise")
 	_tween = create_tween()
 	_tween.tween_property(self, "modulate:a", 1.0, 0.2)
 	_tween.tween_method(_set_fragments, 0.0, 1.0, GATHER_SECONDS + ORBIT_SECONDS + ENTER_SECONDS)
@@ -133,6 +133,9 @@ func play(monster_id: String, element_id: String, stars: int, max_stars: int,
 	_tween.tween_method(_set_column, 0.0, 1.0, RISE_SECONDS * 0.6)
 	_tween.parallel().tween_property(_stage.get_portrait(), "modulate", PALE, RISE_SECONDS * 0.6)
 	_tween.parallel().tween_property(_stage, "position:y", feet - RISE_PIXELS, RISE_SECONDS)
+	# Started early so that the burst's loudest moment is the burst.
+	_tween.parallel().tween_callback(_play_burst).set_delay(
+			maxf(RISE_SECONDS - AudioCues.PEAKS[&"awaken_burst"], 0.0))
 	_tween.tween_callback(_burst_out)
 	_tween.tween_method(_set_burst, 0.0, 1.0, BURST_SECONDS)
 	_tween.parallel().tween_method(_set_column, 1.0, 0.0, BURST_SECONDS)
@@ -140,6 +143,9 @@ func play(monster_id: String, element_id: String, stars: int, max_stars: int,
 	_tween.parallel().tween_property(_stage, "position:y", feet, 0.2)
 	_tween.tween_callback(_show_panel)
 	_tween.tween_method(_set_flying, 0.0, 1.0, STAR_SECONDS)
+	if _star_count > 0:
+		_tween.parallel().tween_callback(_play_sfx.bind(&"awaken_star")).set_delay(
+				maxf(STAR_SECONDS - AudioCues.PEAKS[&"awaken_star"], 0.0))
 	_tween.tween_callback(_land_star)
 	_tween.tween_method(_count, 0.0, 1.0, COUNT_SECONDS)
 	_tween.tween_callback(func() -> void: _showing_result = true)
@@ -147,7 +153,12 @@ func play(monster_id: String, element_id: String, stars: int, max_stars: int,
 
 ## The end of the show at once: the star in place, the new stats.
 func show_result() -> void:
+	var skipped := _tween != null and _tween.is_running()
 	_stop()
+	if skipped and _audio:
+		_audio.stop_sfx(&"awaken_rise")
+		if _star_count > 0:
+			_play_sfx(&"awaken_star")
 	modulate.a = 1.0
 	_fragments = -1.0
 	_burst = -1.0
@@ -243,9 +254,14 @@ func _draw_column() -> void:
 				Vector2(middle - foot, height)]), Color(UiPalette.GOLD, COLUMN_ALPHA))
 
 
+func _play_burst() -> void:
+	_play_sfx(&"awaken_burst")
+	if _audio:
+		_audio.stop_sfx(&"awaken_rise", AudioCues.PEAKS[&"awaken_burst"])
+
+
 func _burst_out() -> void:
 	_fragments = -1.0
-	_play_sfx(&"capture")
 	if _audio:
 		_audio.vibrate(60 if _maxed else 30)
 
@@ -279,7 +295,6 @@ func _land_star() -> void:
 	_light_stars(_star_count)
 	_fx.queue_redraw()
 	if _star_count > 0 and not Motion.is_reduced():
-		_play_sfx(&"level_up")
 		var gained: Control = _stars.get_child(_star_count - 1)
 		Motion.pop_in(gained)
 		Motion.sparkle(gained)
