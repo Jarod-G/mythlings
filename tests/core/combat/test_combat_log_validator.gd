@@ -43,7 +43,7 @@ func test_example_uses_all_ten_event_types() -> void:
 	for event: Dictionary in combat_log["events"]:
 		seen[event["type"]] = true
 	for type: String in CombatLogValidator.EVENT_TYPES:
-		if type != "phase":  # version 4 only; the example is version 1
+		if not type in ["phase", "duo"]:  # versions 4 and 7; the example is version 1
 			assert_true(seen.has(type), "example log has no %s event" % type)
 
 

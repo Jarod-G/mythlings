@@ -126,6 +126,16 @@ const SCHEMAS := {
 		"level": TYPE_INT,
 		"essences": TYPE_INT,
 	},
+	"duo_effects": {
+		"id": TYPE_STRING,
+		"skill_id": TYPE_STRING,
+		"trigger": TYPE_STRING,
+		"type": TYPE_STRING,
+		"side": TYPE_STRING,
+		"shape": TYPE_STRING,
+		"value": TYPE_FLOAT,
+		"duration": TYPE_FLOAT,
+	},
 	"hidden_links": {
 		"id": TYPE_STRING,
 		"monster_a": TYPE_STRING,

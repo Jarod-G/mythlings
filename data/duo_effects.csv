@@ -1,0 +1,11 @@
+id,skill_id,trigger,type,side,shape,value,duration
+solar_court_heal,solar_court,cast,heal,ally,all,0.7,0
+sea_chariot_damage,sea_chariot,cast,damage,enemy,column,0.9,0
+forest_night_shield,forest_night,cast,shield,ally,all,0.8,0
+cursed_gold_damage,cursed_gold,cast,damage,enemy,line,0.8,0
+old_misfortunes_damage,old_misfortunes,cast,damage,enemy,all,0.5,0
+lonely_hunt_damage,lonely_hunt,cast,damage,enemy,column,1.0,0
+mountain_feud_damage,mountain_feud,cast,damage,enemy,single,1.0,0
+mountain_feud_stun,mountain_feud,cast,stun,enemy,single,0,0.8
+world_tree_news_damage,world_tree_news,cast,damage,enemy,single,1.0,0
+world_tree_news_drain,world_tree_news,cast,energy_drain,enemy,all,10,0

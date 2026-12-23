@@ -26,7 +26,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `combat/skill_info.gd` | `SkillInfo` | What a skill card shows: kind, target, energy cost and effect numbers. |
 | `combat/lineages.gd` | `Lineages` | Lineage synergy bonuses at 2 and 4, from `lineages.csv`. |
 | `combat/boss_rules.gd` | `BossRules` | Titan phases and weekly Mist affixes (C1 version 4). |
-| `combat/hidden_links.gd` | `HiddenLinks` | Pairs of the same myth, active when adjacent; their start shield. |
+| `combat/hidden_links.gd` | `HiddenLinks` | Pairs of the same myth, active when adjacent; their start shield and their duo rows (#799). `seen_in(log)` feeds `PlayerState.record_duos`. |
 | `combat/combat_engine.gd` | `CombatEngine` | The deterministic fight loop: C1 input → C1 log. |
 | `combat/combat_log_validator.gd` | `CombatLogValidator` | Checks a C1 input and log. |
 | `player/mode_team.gd` | `ModeTeam` | The team a mode with its own saved team (Titan, daily Echo) opens with and remembers. |
@@ -148,6 +148,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `seasons.csv`, `season_hats.csv` | Seasons (MM-DD to MM-DD); per monster, the winter hat moved or hidden. |
 | `echo_bosses.csv` | The Daily Echo bosses in rotation order: level, essences per attempt. |
 | `hidden_links.csv` | Hidden link pairs and their shield. |
+| `duo_effects.csv` | Duo effect rows of each link (columns of `skill_effects.csv`, `skill_id` = link id). |
 | `quests.csv` | Daily quest pool and rewards. |
 | `starter_team.csv` | The new player's monsters and their cells. |
 | `sim_profiles.csv` | Play profiles and catch-up targets of the economy simulator. |
