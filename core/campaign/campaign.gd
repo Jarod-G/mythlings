@@ -11,7 +11,7 @@ extends RefCounted
 ## DataLoader tables the campaign needs on top of the engine's.
 const OWN_TABLES: Array[String] = ["campaign_levels", "capture", "economy", "quests",
 		"catchup_wind",
-		"mode_unlocks"]
+		"mode_unlocks", "friendship"]
 const SWEEP_LIMIT_ID := "campaign_sweep_daily_limit"
 ## balance.csv ids: the most KO of the player team for each star count.
 const TWO_STAR_KO_ID := "campaign_two_star_max_ko"
@@ -20,6 +20,7 @@ const STARS_MAX := PlayerState.LEVEL_STARS_MAX
 
 var _engine: CombatEngine
 var _dailies: Dailies  # null without the quest tables
+var _friendship: Friendship  # null without its table
 var _catch_up: CatchUp
 ## The server's reference rank, 0 while unknown: it drives the Wind of the Ancients.
 var reference_rank := 0
@@ -43,6 +44,8 @@ func _init(loader: DataLoader, tables: Dictionary) -> void:
 	_catch_up = CatchUp.new(loader, tables.get("catchup_wind", {}))
 	if tables.has("quests"):
 		_dailies = Dailies.new(loader, tables)
+	if tables.has("friendship"):
+		_friendship = Friendship.new(loader, tables)
 	_catalog = MonsterCatalog.new(loader, tables.get("monsters", {}), tables.get("skills", {}), balance)
 	_capture = CaptureRules.new(loader, tables.get("capture", {}))
 	_leveling = Leveling.new(loader, balance)
@@ -204,7 +207,8 @@ func combat_input(level_id: String, state: PlayerState, fight_seed: int) -> Dict
 
 ## Fights an open level with the saved team and applies the outcome in one change of `state`. The
 ## fight seed and the capture rolls come from `rng`. Returns {errors, input, log, stars, gold, souls,
-## captures}; `errors` non-empty means nothing was fought. A defeat changes nothing.
+## captures, hearts (friendship gained)}; `errors` non-empty means nothing was fought. A defeat
+## changes only the friendship and the duos seen.
 func fight(state: PlayerState, level_id: String, rng: Rng, now: int) -> Dictionary:
 	var result := _empty_result()
 	result["input"] = {}
@@ -221,6 +225,8 @@ func fight(state: PlayerState, level_id: String, rng: Rng, now: int) -> Dictiona
 	result["log"] = combat_log
 	state.record_duos(HiddenLinks.seen_in(combat_log), now)
 	result["stars"] = stars_for(combat_log)
+	if result["stars"] == 0 and _friendship:
+		result["hearts"] = _friendship.after_log(state, input, combat_log, now)
 	if result["stars"] > 0:
 		var first := state.get_level_stars(level_id) == 0
 		state.batch(func() -> void:
@@ -228,7 +234,9 @@ func fight(state: PlayerState, level_id: String, rng: Rng, now: int) -> Dictiona
 			state.record_level_stars(level_id, result["stars"], now)
 			_reward(state, _levels[level_id], result, rng, now)
 			if _dailies:
-				_dailies.record_fight(state, input, combat_log, now))
+				_dailies.record_fight(state, input, combat_log, now)
+			if _friendship:
+				result["hearts"] = _friendship.after_log(state, input, combat_log, now))
 	return result
 
 
@@ -257,7 +265,10 @@ func sweep(state: PlayerState, level_id: String, day: String, rng: Rng, now: int
 		state.add_currency("cloth", _cloth_win, now)
 		_reward(state, _levels[level_id], result, rng, now)
 		if _dailies:
-			_dailies.record_sweep(state, state.get_team(), now))
+			_dailies.record_sweep(state, state.get_team(), now)
+		if _friendship:
+			result["hearts"] = _friendship.after_fight(state, state.get_team().map(
+					func(unit: Dictionary) -> String: return unit["monster_id"]), true, 1, now))
 	return result
 
 
