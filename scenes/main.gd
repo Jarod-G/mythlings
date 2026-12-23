@@ -1149,6 +1149,8 @@ func _start_tutorial() -> void:
 	_guide.free_source = func(_step: String) -> Array[Control]:
 		return [_home.get_settings_button()] if _home.visible else []
 	_guide.slot_source = func(step: String) -> Control:
+		if step == "first_placement" and _placement:
+			return _placement.get_guide_slot()
 		return _fight.get_result_screen().get_guide_slot() if step == "first_result" else null
 	add_child(_guide)
 	_audio.attach_buttons(_guide)
@@ -2483,6 +2485,37 @@ func _set_placement_place() -> void:
 		_placement.set_place(_campaign.level(_target)["region"])
 
 
+## The team of the fight to come in its places, each unit with its `level`; [] if none is known.
+func _placement_enemies() -> Array:
+	var loader := DataLoader.new()
+	var day := GameDay.of(clock.call())
+	var units: Array = []
+	var level := 0
+	if _is_boss_target():
+		var boss: Dictionary = Echo.load_from(loader).of_day(day) if _target == BossScreen.ECHO \
+				else Titan.load_from(loader).of_day(day)
+		return [] if boss.is_empty() else [{"monster_id": boss["boss_id"], "row": 0, "col": 1,
+				"level": boss["level"]}]
+	if _target == ARENA_TARGET:
+		var defense: Variant = Arena.whole(_arena_offer.get("defense"))
+		return defense if defense is Array else []
+	var data := {}
+	if _target == WELL_TARGET:
+		data = Well.load_from(loader).get_floor(_well.next_floor())
+	elif _target == CHALLENGE_TARGET:
+		data = Challenge.load_from(loader).of_day(day)
+	elif _target == LOST_TARGET:
+		var rules := LostEchoes.load_from(loader)
+		data = rules.floor_at(int(rules.view(player, day).get("floor", 0)) + 1)
+	elif _campaign:
+		data = _campaign.level(_target)
+	for spec: Dictionary in data.get("enemies", []):
+		var unit := spec.duplicate()
+		unit["level"] = data["enemy_level"]
+		units.append(unit)
+	return units
+
+
 ## Places `roster` on a new board, or shows the board as it was when `keep`.
 func _open_placement(roster: Array[Dictionary], keep: bool,
 		exhausted := PackedStringArray()) -> void:
@@ -2515,6 +2548,7 @@ func _open_placement(roster: Array[Dictionary], keep: bool,
 				others.append({"monster_id": id, "level": player.get_monster(id)["level"]})
 		_placement.setup(roster, FightScreen.load_elements(), exhausted, others, powers, stats)
 		_set_placement_place()
+		_placement.set_enemies([] if _saving_team else _placement_enemies())
 	_placement.set_save_mode(_saving_team)
 	_placement.set_saved_teams(player.get_saved_teams(), _target != CHALLENGE_TARGET)
 	_placement.set_team_title(tr("ui.placement.team_%s" % _target)

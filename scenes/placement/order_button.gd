@@ -1,15 +1,17 @@
 class_name OrderButton
 extends Button
-## One order of the orders panel (E2-5): an icon, no text. A tap chooses it; holding it shows its
+## One order of the orders sheet (E2-5): an icon with a word under it. A tap chooses it; holding it shows its
 ## detail without choosing it (GDD §8: icons, details on long press). Display only.
 
 signal chosen(button: OrderButton)
 signal long_pressed(button: OrderButton)
 
 const ICON_PATH := "res://assets/sprites/icon_order_%s.png"
-const SIZE := Vector2(56, 48)
+const SIZE := Vector2(70, 72)
 ## 16 px icons drawn at an integer scale.
 const ICON_WIDTH := 32
+const FONT_SIZE := 12
+const THEME := "res://ui/themes/main_theme.tres"
 const LONG_PRESS_SECONDS := 0.4
 
 ## C1 order key ("target" or "ultimate") and value.
@@ -29,6 +31,13 @@ func _init(order_key: String = "", order_value: String = "") -> void:
 	icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_theme_constant_override("icon_max_width", ICON_WIDTH)
 	expand_icon = true
+	vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+	text = "ui.order.%s.short" % order_value
+	add_theme_font_size_override("font_size", FONT_SIZE)
+	autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	size_flags_horizontal = SIZE_EXPAND_FILL
+	# The selected order keeps the reading font: the pixel one of PrimaryButton is too wide.
+	add_theme_font_override("font", (load(THEME) as Theme).default_font)
 	_timer.one_shot = true
 	_timer.wait_time = LONG_PRESS_SECONDS
 	_timer.timeout.connect(_on_held)

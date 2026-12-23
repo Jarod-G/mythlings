@@ -14,7 +14,11 @@ const BOTTOM := 96.0
 const WIDTH := 240.0
 const GROUP := &"toast"
 
+## True while something must not be covered: the toasts wait, then play.
+static var _held := false
+
 var kind := "saved"
+var _tween: Tween
 var _label := Label.new()
 var _on_tap := Callable()
 
@@ -37,6 +41,20 @@ static func show_on(host: Control, text: String, toast_kind := "saved",
 
 
 ## The screen `node` sits in: its highest Control ancestor.
+static func hold(tree: SceneTree) -> void:
+	_held = true
+	for toast: Toast in tree.get_nodes_in_group(GROUP):
+		toast.hide()
+		if toast._tween:
+			toast._tween.kill()
+
+
+static func release(tree: SceneTree) -> void:
+	_held = false
+	for toast: Toast in tree.get_nodes_in_group(GROUP):
+		toast._play()
+
+
 static func host_of(node: Node) -> Control:
 	var host: Control = node as Control
 	while host.get_parent() is Control:
@@ -61,13 +79,21 @@ func _ready() -> void:
 	grow_vertical = GROW_DIRECTION_BEGIN
 	set_anchors_and_offsets_preset(PRESET_CENTER_BOTTOM, PRESET_MODE_MINSIZE, int(BOTTOM))
 	move_to_front()
+	if _held:
+		hide()
+		return
+	_play()
+
+
+func _play() -> void:
+	show()
 	modulate.a = 0.0
-	var tween := create_tween()
+	_tween = create_tween()
 	var fade := 0.0 if Motion.is_reduced() else FADE
-	tween.tween_property(self, "modulate:a", 1.0, fade)
-	tween.tween_interval(DURATION - 2.0 * FADE)
-	tween.tween_property(self, "modulate:a", 0.0, fade)
-	tween.tween_callback(queue_free)
+	_tween.tween_property(self, "modulate:a", 1.0, fade)
+	_tween.tween_interval(DURATION - 2.0 * FADE)
+	_tween.tween_property(self, "modulate:a", 0.0, fade)
+	_tween.tween_callback(queue_free)
 
 
 func _gui_input(event: InputEvent) -> void:

@@ -9,6 +9,9 @@ game earns money. Cut into clean loops, set to the loudness of the menu track.
 - Effects: `sfx/attack.ogg`, `hit.ogg`, `crit.ogg`, `ultimate.ogg`, `ko.ogg`, `victory.ogg`, `defeat.ogg`,
   `capture.wav`, `heal.ogg`, `shield.ogg`, `level_up.ogg`, `coins.ogg`,
   `ult_<element>.ogg` (8), `shield_block.ogg`, `shield_break.ogg`.
+- 2026-12-23, same terms. Music: `music/fox.ogg`, `mist_lullaby.ogg` (story scenes, clean loops of 43 s).
+  Effects: `sfx/story_fire.ogg` (loop of 20 s), `story_mist.ogg`, `story_notch.ogg`, `story_fire_out.ogg`,
+  `awaken_rise.ogg`, `awaken_burst.ogg`, `awaken_star.ogg`.
 
 ## CC0
 
