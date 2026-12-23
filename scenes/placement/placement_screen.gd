@@ -681,6 +681,8 @@ func _refresh() -> void:
 		_show_stats(_stats.get(id, {}))
 		_orders.show_orders(board.order_of(_selected, "target"), board.order_of(_selected, "ultimate"))
 	_confirm_button.disabled = not board.is_complete()
+	# The sprite of the front middle cell reaches over "Avant".
+	%FrontLabel.self_modulate.a = 0.0 if board.monster_at(0, 1) >= 0 else 1.0
 	_refresh_chips()
 	_refresh_links()
 

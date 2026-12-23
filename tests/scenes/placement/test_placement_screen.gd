@@ -423,3 +423,10 @@ func test_two_enemy_rows_and_a_link_fit_a_short_phone() -> void:
 	_put(1, 0, 1)
 	await wait_physics_frames(2)
 	assert_lte(_screen.get_node("Margin").get_combined_minimum_size().y, 640.0)
+
+
+func test_avant_hides_under_the_front_middle_monster() -> void:
+	var label: Label = _screen.get_node("%FrontLabel")
+	assert_eq(label.self_modulate.a, 1.0)
+	_put(0, 0, 1)
+	assert_eq(label.self_modulate.a, 0.0)
