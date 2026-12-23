@@ -15,7 +15,7 @@ const SOURCE: PackedStringArray = [
 
 ## The interface colors of palette A (human choice, E10-14), outside Endesga 32.
 const PALETTE_A: PackedStringArray = [
-	"1c1714", "2b211c", "3a2c24", "6b5646", "c9b89a", "f6ead2", "e8a33d", "3a2417", "6f9a5b",
+	"1c1714", "2b211c", "3a2c24", "6b5646", "d8bd94", "f6ead2", "e8a33d", "3a1d0c", "3a2417", "6f9a5b",
 	"24331d", "f3d08a", "120e0c", "d4566a", "c9a35b", "4a1a22",
 ]
 
@@ -36,11 +36,11 @@ const BACKGROUND := Color("1c1714")
 const PANEL := Color("2b211c")
 const PANEL_LIGHT := Color("3a2c24")
 const MUTED := Color("6b5646")
-const TEXT_DIM := Color("c9b89a")
+const TEXT_DIM := Color("d8bd94")
 const TEXT := Color("f6ead2")
 ## Palette A "Candle and moss" (E10-14): amber primary, moss secondary and confirm, rose danger.
 const PRIMARY := Color("e8a33d")
-const PRIMARY_TEXT := Color("3a2417")
+const PRIMARY_TEXT := Color("3a1d0c")
 const SECONDARY := Color("6f9a5b")
 const CONFIRM := Color("6f9a5b")
 const DEEP := Color("24331d")

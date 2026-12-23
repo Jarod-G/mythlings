@@ -54,14 +54,8 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	var box := StyleBoxFlat.new()
-	box.bg_color = UiPalette.PANEL
-	box.border_color = COLORS[kind]
-	box.set_border_width_all(2)
-	box.set_corner_radius_all(8)
-	box.set_content_margin_all(10)
-	add_theme_stylebox_override(&"panel", box)
-	_label.add_theme_color_override("font_color", UiPalette.TEXT)
+	theme_type_variation = &"Card"
+	_label.add_theme_color_override("font_color", COLORS[kind].lightened(0.35))
 	custom_minimum_size.x = WIDTH
 	grow_horizontal = GROW_DIRECTION_BOTH
 	grow_vertical = GROW_DIRECTION_BEGIN

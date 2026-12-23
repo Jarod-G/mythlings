@@ -62,8 +62,7 @@ func test_the_fill_stands_out_on_every_button_style() -> void:
 	for style: String in ["Button", "PrimaryButton", "ConfirmButton", "DangerButton", "CardButton",
 			"GhostButton", "RoundButton", "NavButton"]:
 		for state: String in ["normal", "pressed"]:
-			var box: StyleBoxFlat = theme.get_stylebox(state, style)
-			var color := UiPalette.BACKGROUND.blend(box.bg_color)
+			var color := LongPressButton.face_of(theme.get_stylebox(state, style))
 			assert_gte(LongPressButton.contrast(LongPressButton.fill_for(color), color), 3.0,
 					"%s %s" % [style, state])
 
@@ -77,7 +76,7 @@ func test_the_fill_is_the_style_under_the_label_while_held() -> void:
 	var held := _button.get_theme_stylebox("pressed") as HoldFillBox
 	assert_not_null(held)
 	assert_between(held.share, 0.1, 0.9)
-	assert_eq(held.fill.bg_color, UiPalette.PRIMARY_EDGE, "dark on a light button")
+	assert_eq(held.fill.bg_color, UiPalette.OUTLINE, "dark on a light button")
 	assert_eq(_button.get_theme_color("font_pressed_color"), UiPalette.TEXT)
 	_button.button_up.emit()
 	_button.pressed.emit()

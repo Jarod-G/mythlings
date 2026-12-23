@@ -54,7 +54,6 @@ func _add_volume_row(key: String, button: CheckButton) -> void:
 			audio.play_sfx(&"hit")
 		else:
 			audio.set_music_volume(int(percent)))
-	dress_slider(slider)
 	row.add_child(slider)
 	button.tooltip_text = label.text
 	row.add_child(button)

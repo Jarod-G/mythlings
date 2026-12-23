@@ -113,9 +113,9 @@ func test_saved_theme_matches_the_builder() -> void:
 			saved_items.sort()
 			built_items.sort()
 			assert_eq(saved_items, built_items, "%s items differ, regenerate main_theme.tres" % type)
-	var saved_button: StyleBoxFlat = saved.get_stylebox("normal", "PrimaryButton")
-	var built_button: StyleBoxFlat = built.get_stylebox("normal", "PrimaryButton")
-	assert_eq(saved_button.bg_color, built_button.bg_color)
+	var saved_button: StyleBoxTexture = saved.get_stylebox("normal", "PrimaryButton")
+	var built_button: StyleBoxTexture = built.get_stylebox("normal", "PrimaryButton")
+	assert_eq(saved_button.texture.resource_path, built_button.texture.resource_path)
 
 
 ## E10-32: no default scrollbar or dropdown left.
@@ -133,9 +133,8 @@ func test_dropdowns_are_chunky_with_tall_marked_rows() -> void:
 	var saved: Theme = load(THEME_PATH)
 	for state: String in ["normal", "hover", "pressed", "disabled"]:
 		assert_true(saved.has_stylebox(state, "OptionButton"), state)
-	var panel := saved.get_stylebox("panel", "PopupMenu") as StyleBoxFlat
-	assert_eq(panel.bg_color, UiPalette.PANEL)
-	assert_gt(panel.corner_radius_top_left, 0)
+	var panel := saved.get_stylebox("panel", "PopupMenu") as StyleBoxTexture
+	assert_string_ends_with(panel.texture.resource_path, "panel.png")
 	var line := saved.default_font.get_height(saved.default_font_size)
 	assert_gte(line + saved.get_constant("v_separation", "PopupMenu"),
 			float(UiThemeBuilder.MENU_ROW))

@@ -29,21 +29,28 @@ func _luminance(color: Color) -> float:
 	return 0.2126 * linear.r + 0.7152 * linear.g + 0.0722 * linear.b
 
 
+## #848: every button is a wood nine-slice, tiled, its content going down when pressed.
 func test_every_button_is_chunky_and_readable() -> void:
-	var fills := {}
+	var looks := {}
 	for type in BUTTONS:
-		var normal: StyleBoxFlat = _theme.get_stylebox("normal", type)
-		var pressed: StyleBoxFlat = _theme.get_stylebox("pressed", type)
-		assert_gt(normal.shadow_size, 0, type + " outline")
-		assert_gt(normal.border_width_bottom, pressed.border_width_bottom, type + " depth")
-		assert_gt(pressed.content_margin_top, normal.content_margin_top, type + " shifts down")
-		# A light label reads against its dark stroke, a dark one against its fill.
+		var normal: StyleBoxTexture = _theme.get_stylebox("normal", type)
+		var pressed: StyleBoxTexture = _theme.get_stylebox("pressed", type)
+		assert_eq(normal.axis_stretch_horizontal, StyleBoxTexture.AXIS_STRETCH_MODE_TILE, type)
+		assert_eq(normal.texture_margin_left, float(UiThemeBuilder.KIT_MARGIN), type)
+		# The pressed tab of a NavButton is the current one: it stays up.
+		if type != "NavButton":
+			assert_eq(pressed.content_margin_top - normal.content_margin_top,
+					float(UiThemeBuilder.PRESS_OFFSET), type + " shifts down")
+		assert_true(_theme.get_stylebox("disabled", type) is StyleBoxTexture, type)
+		assert_false(_theme.get_stylebox("focus", type) is StyleBoxEmpty, type + " focus")
+		# A light label reads against its dark stroke, a dark one against the face.
 		var text := _theme.get_color("font_color", type)
 		var stroke := _theme.get_constant("outline_size", type)
-		var behind := _theme.get_color("font_outline_color", type) if stroke > 0 else normal.bg_color
+		var behind := _theme.get_color("font_outline_color", type) if stroke > 0 \
+				else LongPressButton.face_of(normal)
 		assert_gte(_contrast(text, behind), 4.5, type)
-		fills[normal.bg_color.to_html(false)] = true
-	assert_gte(fills.size(), 4, "primary, confirm, danger and tabs differ")
+		looks[normal.texture.resource_path + str(normal.modulate_color)] = true
+	assert_gte(looks.size(), 4, "primary, confirm, danger and tabs differ")
 
 
 func test_labels_are_outlined_and_contrast_with_panels() -> void:
@@ -95,20 +102,14 @@ func test_the_settings_hold_game_settings_only() -> void:
 
 ## A list row keeps its dim second line and its gold status readable.
 func test_card_buttons_keep_dim_and_gold_text_readable() -> void:
-	var normal: StyleBoxFlat = _theme.get_stylebox("normal", "CardButton")
+	var face := LongPressButton.face_of(_theme.get_stylebox("normal", "CardButton"))
 	for color: Color in [UiPalette.TEXT, UiPalette.TEXT_DIM, UiPalette.GOLD]:
-		assert_gte(_contrast(color, normal.bg_color), 4.5, color.to_html(false))
+		assert_gte(_contrast(color, face), 4.5, color.to_html(false))
 
 
-func test_green_is_only_for_confirming_and_toggles_on() -> void:
-	for type: String in ["Button", "CardButton"]:
-		var normal: StyleBoxFlat = _theme.get_stylebox("normal", type)
-		assert_eq(normal.bg_color, UiPalette.PANEL_LIGHT, type)
-		for state: String in ["hover", "pressed"]:
-			var selected: StyleBoxFlat = _theme.get_stylebox(state, type)
-			assert_eq(selected.bg_color, UiPalette.PANEL_LIGHT, "%s %s" % [type, state])
-			assert_eq(selected.border_color, UiPalette.FRAME, "%s %s" % [type, state])
-	var on: StyleBoxFlat = _theme.get_stylebox("pressed", "CheckButton")
-	assert_eq(on.bg_color, UiPalette.CONFIRM)
-	var confirm: StyleBoxFlat = _theme.get_stylebox("normal", "ConfirmButton")
-	assert_eq(confirm.bg_color, UiPalette.CONFIRM)
+func test_toggles_and_confirming_have_their_own_look() -> void:
+	assert_ne(_theme.get_icon("checked", "CheckButton"),
+			_theme.get_icon("unchecked", "CheckButton"))
+	var plain: StyleBoxTexture = _theme.get_stylebox("normal", "Button")
+	var confirm: StyleBoxTexture = _theme.get_stylebox("normal", "ConfirmButton")
+	assert_ne(confirm.modulate_color, plain.modulate_color)
