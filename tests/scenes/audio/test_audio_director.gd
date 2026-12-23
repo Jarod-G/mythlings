@@ -87,7 +87,7 @@ func test_toggles_component_drives_the_settings() -> void:
 	for key in AudioSettings.KEYS:
 		assert_true(toggles.get_toggle(key).button_pressed, key)
 		assert_gte(toggles.get_toggle(key).size.y, 48.0, key)
-	assert_eq(toggles.get_toggle("music").text, "Musique")
+	assert_eq(toggles.get_toggle("music").tooltip_text, "Musique")
 	toggles.get_toggle("vibration").button_pressed = false
 	assert_false(_audio.settings.vibration)
 	assert_true(_audio.settings.sound)

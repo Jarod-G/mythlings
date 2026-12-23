@@ -50,7 +50,14 @@ func _init() -> void:
 	_main_button.theme_type_variation = &"PrimaryButton"
 	_main_button.custom_minimum_size = Vector2(0, PRIMARY_HEIGHT)
 	_links.add_theme_constant_override("separation", 0)
-	for control: Control in [_check, _info, _email, _code, _password, _error, _main_button, _links]:
+	# What the step says and asks sits in a card, as in the settings (#775).
+	var card := SettingsCard.new()
+	var fields := VBoxContainer.new()
+	fields.add_theme_constant_override("separation", 8)
+	for control: Control in [_check, _info, _email, _code, _password, _error]:
+		fields.add_child(control)
+	card.add_row(fields)
+	for control: Control in [card, _main_button, _links]:
 		add_content(control)
 	_other_button = add_button("")
 	_other_button.theme_type_variation = &"GhostButton"

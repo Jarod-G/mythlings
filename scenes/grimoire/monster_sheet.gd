@@ -48,6 +48,8 @@ const STAT_COLORS := {"hp": Color("d9544d"), "atk": Color("ef8a3c"), "def": Colo
 const BAR_SECONDS := 0.5
 const SIDE_MARGIN := 12
 var _capture: CaptureRules
+var _campaign: Campaign
+var _shown_state: PlayerState
 var _info: Grimoire
 var _insight: TeamInsight
 var _skill_info: SkillInfo
@@ -143,6 +145,7 @@ func _ready() -> void:
 func setup(loader: DataLoader) -> void:
 	_capture = CaptureRules.load_from(loader)
 	_info = Grimoire.load_from(loader)
+	_campaign = Campaign.load_from(loader)
 	_insight = TeamInsight.load_from(loader)
 	_skill_info = SkillInfo.load_from(loader)
 	_chart.setup(loader)
@@ -150,6 +153,7 @@ func setup(loader: DataLoader) -> void:
 
 ## Shows `definition`; the tab is kept while the sheet stays open.
 func show_monster(definition: MonsterDef, state: PlayerState) -> void:
+	_shown_state = state
 	var id := definition.id
 	var owned := state.owns(id)
 	if not visible:
@@ -863,9 +867,15 @@ func _elements_line(key: String, elements: PackedStringArray) -> String:
 func _sources_text(id: String) -> String:
 	var sources := _info.sources(id)
 	var lines: PackedStringArray = []
+	var in_the_mist := false
 	for region: String in sources["campaign"]:
-		lines.append(tr("ui.grimoire.source_levels") % [tr("region.%s.name" % region),
-				_numbers(sources["campaign"][region])])
+		if _campaign.is_region_open(region, _shown_state):
+			lines.append(tr("ui.grimoire.source_levels") % [tr(Campaign.region_key(region, true)),
+					_numbers(sources["campaign"][region])])
+		else:
+			in_the_mist = true
+	if in_the_mist:
+		lines.append(tr("ui.region.hidden_place"))
 	if not sources["well"].is_empty():
 		lines.append(tr("ui.grimoire.source_well") % _numbers(sources["well"]))
 	return tr("ui.grimoire.source_none") if lines.is_empty() else "\n".join(lines)

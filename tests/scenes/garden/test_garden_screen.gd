@@ -93,7 +93,8 @@ func test_the_plant_grows_then_is_ripe_and_harvested() -> void:
 	_screen.get_plot(1).pressed.emit()
 	assert_eq(_state.get_currency("gold"), 950 + 120)
 	assert_eq(_screen.get_plot(1).get_stage(), GardenPlot.Stage.EMPTY)
-	assert_eq(_screen.get_hint_text(), "Récolte faite !")
+	assert_eq(_screen.get_hint_text(), "Récolte faite ! +120")
+	assert_not_null(_screen.get_reward_icon())
 
 
 func test_back_asks_for_the_events_tab() -> void:
@@ -132,3 +133,19 @@ func test_the_events_card_follows_the_garden_and_opens_it() -> void:
 	await wait_process_frames(2)
 	assert_true(events.visible)
 	assert_false(main.get_garden().visible)
+
+
+## #718: each seed grows its own plant; the beds and the chips fit the screen.
+func test_each_seed_shows_its_own_plant() -> void:
+	_plant(0, "sun_bulb")
+	_plant(1, "mist_lily")
+	var first := _screen.get_plot(0).get_picture().texture.resource_path
+	assert_string_contains(first, "plant_sun_bulb_1")
+	assert_string_contains(_screen.get_plot(1).get_picture().texture.resource_path, "plant_mist_lily_1")
+	assert_string_contains(_screen.get_plot(3).get_picture().texture.resource_path, "brambles")
+	assert_null(_screen.get_plot(2).get_picture().texture)
+	await wait_process_frames(2)
+	var area := Rect2(0, 0, 360, 640)
+	for plot in _screen.get_plots():
+		assert_true(area.encloses(plot.get_global_rect()), str(plot.index))
+		assert_gte(plot.size.y, 44.0)

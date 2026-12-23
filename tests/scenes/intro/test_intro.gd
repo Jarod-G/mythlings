@@ -87,7 +87,7 @@ func test_the_book_prologue_replays_it_and_returns_to_the_book() -> void:
 	await _start()
 	_main.show_book()
 	var book: BookScreen = _main.get_book()
-	assert_eq(book.get_prologue_button().text, "Prologue")
+	assert_eq(book.get_prologue_button().text, "Prologue\nRevoir l'intro")
 	book.get_prologue_button().pressed.emit()
 	assert_true(_main.get_intro().is_playing())
 	_main.get_intro().skip()

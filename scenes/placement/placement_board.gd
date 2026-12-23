@@ -92,6 +92,41 @@ func arrange(placements: Array[Dictionary]) -> void:
 			_cells[entry["index"]] = Vector2i(entry["row"], entry["col"])
 
 
+## Loads a saved team (#748): the grid holds its monsters on their cells with their orders, and no
+## other. Returns the ids left out: blocked, or not in the roster.
+func load_team(units: Array) -> PackedStringArray:
+	var placements: Array[Dictionary] = []
+	var left_out := PackedStringArray()
+	for unit: Dictionary in units:
+		var index := _index_of(unit["monster_id"])
+		if index == -1 or is_blocked(index):
+			left_out.append(unit["monster_id"])
+			continue
+		if unit.has("orders"):
+			roster[index]["orders"] = unit["orders"].duplicate()
+		else:
+			roster[index].erase("orders")
+		placements.append({"index": index, "row": unit["row"], "col": unit["col"]})
+	arrange(placements)
+	return left_out
+
+
+## The placed monsters as they are saved (C3 team units): id, cell and orders.
+func to_saved_units() -> Array:
+	return to_team().map(func(unit: Dictionary) -> Dictionary:
+		var saved := {"monster_id": unit["monster_id"], "row": unit["row"], "col": unit["col"]}
+		if unit.has("orders"):
+			saved["orders"] = unit["orders"]
+		return saved)
+
+
+func _index_of(monster_id: String) -> int:
+	for i in roster.size():
+		if roster[i].get("monster_id", "") == monster_id:
+			return i
+	return -1
+
+
 ## Reverts the last `place` or `remove`. Returns false when there is nothing to undo.
 func undo() -> bool:
 	if _history.is_empty():

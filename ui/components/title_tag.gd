@@ -33,7 +33,8 @@ static func condition_of(id: String) -> String:
 	var title := titles().get_title(id)
 	var text := TranslationServer.translate("ui.title.cond.%s" % title["kind"])
 	if title["kind"] == "region_complete":
-		return text % TranslationServer.translate("region.%s.name" % id.trim_prefix(Titles.REGION_PREFIX))
+		return text % TranslationServer.translate(
+				Campaign.region_key(id.trim_prefix(Titles.REGION_PREFIX), true))
 	return text % title["value"] if "%d" in text else text
 
 

@@ -10,7 +10,48 @@ signal prologue_requested
 ## The player wants to read a story scene again: its lines, for the `DialoguePanel`.
 signal story_requested(lines: Array)
 
-const DIM := Color(0, 0, 0, 0.7)
+const BANNER := "res://assets/sprites/ambiance/desk.png"
+## The list starts under the desk; a page leaves the shelves only.
+const DESK_HEIGHT := 136.0
+const PAGE_BANNER_HEIGHT := 140.0
+## Tall enough for a name on two lines under its icon.
+const TILE_SIZE := Vector2(0, 104)
+const GROUP_SIZE := 22
+const TILE_ICON := 48
+const CARD_HEIGHT := 60.0
+const PARCHMENT := Color("f0dfb6")
+const PARCHMENT_EDGE := Color("c9a35b")
+const PAGE_TITLE := Color("7a2f1c")
+const PAGE_NUMBER := "9c3a22"
+const PAGE_NOTE := Color("6b4a2c")
+const PAGE_TEXT_SIZE := 18
+const HEADING_SIZE := 26
+const TURN_SIZE := Vector2(64, 48)
+## The chapters in four groups, three tiles a row.
+const GROUPS := {
+	"start": ["goal", "fight", "placement"],
+	"monsters": ["elements", "roles", "lineages", "skills", "progression", "captures"],
+	"modes": ["campaign", "well", "echo", "titan", "events", "expeditions"],
+	"economy": ["quests", "currencies", "market"],
+}
+## The picture of each chapter: [ambiance art, monsters standing on it]. Only the first region's
+## art, the later ones are kept secret (#808); a chapter without one keeps its own drawing.
+const PICTURES := {
+	"goal": ["gate", ["ember_fox", "reef_hippocamp"]],
+	"fight": ["ground_dunes", ["ember_fox", "moss_toad"]],
+	"placement": ["ground_dunes", ["ember_fox", "granite_ram", "tupilaq"]],
+	"skills": ["camp", ["moss_toad"]],
+	"progression": ["camp", ["granite_ram"]],
+	"captures": ["map_dunes", ["tupilaq"]],
+	"campaign": ["map_dunes", []],
+	"well": ["gate", []],
+	"echo": ["war", []],
+	"titan": ["war", []],
+	"events": ["gate", []],
+	"expeditions": ["camp", []],
+	"quests": ["board", []],
+	"market": ["market", []],
+}
 const SWIPE_DISTANCE := 48.0
 const BUTTON_SIZE := Vector2(48, 48)
 const ICON_SIDE := 48
@@ -34,7 +75,10 @@ var _index := 0
 ## Opened straight on a chapter: back closes the book instead of showing the list.
 var _direct := false
 var _drag_from := NAN
-var _banner := HeaderBanner.new()
+var _banner := ScreenBanner.new(BANNER)
+var _heading := Label.new()
+var _desk := Control.new()
+var _catalog: MonsterCatalog
 var _list := ScrollContainer.new()
 var _prologue := Button.new()
 var _chapter_buttons := {}  # chapter -> Button
@@ -46,13 +90,18 @@ var _replay_buttons := {}  # tutorial id -> Button
 ## Opens the list of story scenes read (E12-9), hidden before the first one.
 var _story_button := Button.new()
 var _stories := VBoxContainer.new()
-var _page := VBoxContainer.new()
+var _page := PanelContainer.new()
+var _picture := BookPicture.new()
+var _scroll := ScrollContainer.new()
+var _dots := PageDots.new()
+## The text of the page without its colours.
+var _plain := ""
 var _element := ElementBadge.new()
 var _skill := SkillCard.new()
 var _chart := ElementChart.new()
 var _icon := TextureRect.new()
 var _title := Label.new()
-var _text := Label.new()
+var _text := RichTextLabel.new()
 var _turn := HBoxContainer.new()
 var _previous := Button.new()
 var _next := Button.new()
@@ -61,18 +110,22 @@ var _back := Button.new()
 
 
 func _ready() -> void:
-	color = DIM
+	color = ScreenBanner.BACKGROUND
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	var panel := PanelContainer.new()
-	panel.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE,
-			int(ScreenTemplate.MARGIN))
-	add_child(panel)
+	add_child(_banner)
 	var layout := VBoxContainer.new()
-	layout.add_theme_constant_override("separation", 8)
-	panel.add_child(layout)
-	layout.add_child(_banner)
+	add_child(layout)
+	_heading.theme_type_variation = &"TitleLabel"
+	# "Livre du Conteur" holds on one line between the two sides of the header.
+	_heading.add_theme_font_size_override("font_size", HEADING_SIZE)
+	ScreenTemplate.apply(layout, _heading, _back)
+	_back.pressed.connect(go_back)
+	_desk.custom_minimum_size.y = DESK_HEIGHT
+	_desk.mouse_filter = MOUSE_FILTER_IGNORE
+	layout.add_child(_desk)
 	_list.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_list.size_flags_vertical = SIZE_EXPAND_FILL
+	ScrollFade.attach(_list)
 	layout.add_child(_list)
 	var entries := VBoxContainer.new()
 	entries.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -81,29 +134,50 @@ func _ready() -> void:
 	for box: VBoxContainer in [_chapters, _replays, _stories]:
 		box.add_theme_constant_override("separation", 8)
 		entries.add_child(box)
-	_prologue.text = tr("ui.book.prologue")
-	_prologue.custom_minimum_size = BUTTON_SIZE
-	_prologue.theme_type_variation = &"CardButton"
-	_prologue.mouse_filter = MOUSE_FILTER_PASS
+	_build_list()
+	_build_page(layout)
+
+
+func _build_list() -> void:
+	var cards := HBoxContainer.new()
+	cards.add_theme_constant_override("separation", 8)
+	_chapters.add_child(cards)
+	_dress_card(_prologue, "result_replay")
+	_prologue.text = "%s\n%s" % [tr("ui.book.prologue"), tr("ui.book.prologue_hint")]
 	_prologue.pressed.connect(prologue_requested.emit)
-	_chapters.add_child(_prologue)
-	_story_button.text = tr("ui.book.story")
-	_story_button.icon = UiIcons.texture("mode_campaign", 24)
-	_story_button.custom_minimum_size = BUTTON_SIZE
-	_story_button.theme_type_variation = &"CardButton"
-	_story_button.mouse_filter = MOUSE_FILTER_PASS
+	cards.add_child(_prologue)
+	_dress_card(_story_button, "menu_letter")
 	_story_button.pressed.connect(show_stories)
 	_story_button.hide()
-	_chapters.add_child(_story_button)
-	for chapter in StorytellerBook.CHAPTERS:
-		var button := Button.new()
-		button.custom_minimum_size = BUTTON_SIZE
-		button.theme_type_variation = &"CardButton"
-		button.mouse_filter = MOUSE_FILTER_PASS
-		button.text = tr("book.%s.title" % chapter)
-		button.pressed.connect(_show_chapter.bind(chapter))
-		_chapters.add_child(button)
-		_chapter_buttons[chapter] = button
+	cards.add_child(_story_button)
+	for group: String in GROUPS:
+		var header := Label.new()
+		header.theme_type_variation = &"TitleLabel"
+		header.add_theme_font_size_override("font_size", GROUP_SIZE)
+		header.text = tr("ui.book.group_%s" % group)
+		_chapters.add_child(header)
+		var grid := GridContainer.new()
+		grid.columns = 3
+		for side: String in ["h_separation", "v_separation"]:
+			grid.add_theme_constant_override(side, 8)
+		_chapters.add_child(grid)
+		for chapter: String in GROUPS[group]:
+			var tile := Button.new()
+			tile.custom_minimum_size = TILE_SIZE
+			tile.size_flags_horizontal = SIZE_EXPAND_FILL
+			tile.theme_type_variation = &"CardButton"
+			tile.mouse_filter = MOUSE_FILTER_PASS
+			tile.text = tr("book.%s.title" % chapter)
+			tile.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			tile.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			tile.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+			tile.expand_icon = true
+			tile.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			tile.add_theme_constant_override("icon_max_width", TILE_ICON)
+			tile.add_theme_font_size_override("font_size", 13)
+			tile.pressed.connect(_show_chapter.bind(chapter))
+			grid.add_child(tile)
+			_chapter_buttons[chapter] = tile
 	_replays_button.text = tr("ui.tutorial.replays")
 	_replays_button.custom_minimum_size = BUTTON_SIZE
 	_replays_button.theme_type_variation = &"CardButton"
@@ -111,15 +185,24 @@ func _ready() -> void:
 	_replays_button.pressed.connect(show_replays)
 	_replays_button.hide()
 	_chapters.add_child(_replays_button)
-	_build_page(layout)
-	_back.pressed.connect(go_back)
-	ScreenTemplate.add_header(layout, _banner, _back)
+
+
+## One of the two wide cards: an icon, a name and a line under it.
+func _dress_card(card: Button, icon: String) -> void:
+	card.custom_minimum_size.y = CARD_HEIGHT
+	card.size_flags_horizontal = SIZE_EXPAND_FILL
+	card.theme_type_variation = &"CardButton"
+	card.mouse_filter = MOUSE_FILTER_PASS
+	card.icon = UiIcons.texture(icon, 24)
+	card.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	card.add_theme_font_size_override("font_size", 14)
 
 
 ## Call once, in the tree.
 func setup(loader: DataLoader) -> void:
 	_book = StorytellerBook.load_from(loader)
 	_chart.setup(loader)
+	_catalog = MonsterCatalog.load_from(loader)
 
 
 ## The tutorials the list offers to see again. Call once, in the tree.
@@ -146,7 +229,7 @@ func set_stories(scenes: Array[Dictionary]) -> void:
 			chapter = scene["chapter"]
 			var header := SectionHeader.new()
 			header.set_title(tr("ui.book.story_chapter") % [chapter,
-					tr("region.%s.name" % scene["region"])])
+					tr(Campaign.region_key(scene["region"], true))])
 			_stories.add_child(header)
 		var button := Button.new()
 		button.text = story_title(scene)
@@ -156,6 +239,9 @@ func set_stories(scenes: Array[Dictionary]) -> void:
 		var lines: Array = scene["lines"]
 		button.pressed.connect(func() -> void: story_requested.emit(lines))
 		_stories.add_child(button)
+	_story_button.text = "%s\n%s" % [tr("ui.book.story"),
+			tr("ui.book.story_read" if scenes.size() == 1 else "ui.book.story_read_many")
+			% scenes.size()]
 	_story_button.visible = not scenes.is_empty()
 
 
@@ -170,7 +256,7 @@ func story_title(scene: Dictionary) -> String:
 
 ## The list of story scenes read, one tap to read one again.
 func show_stories() -> void:
-	_banner.set_title(tr("ui.book.story"))
+	_heading.text = tr("ui.book.story")
 	_chapters.hide()
 	_stories.show()
 	_list.scroll_vertical = 0
@@ -194,7 +280,7 @@ func get_story_headers() -> Array[Node]:
 
 ## The list of tutorials, one tap to see one again.
 func show_replays() -> void:
-	_banner.set_title(tr("ui.tutorial.replays"))
+	_heading.text = tr("ui.tutorial.replays")
 	_chapters.hide()
 	_replays.show()
 	_list.scroll_vertical = 0
@@ -256,7 +342,7 @@ func get_title_text() -> String:
 
 
 func get_page_text() -> String:
-	return _text.text
+	return _plain
 
 
 func get_indicator_text() -> String:
@@ -280,6 +366,8 @@ func get_skill_card() -> SkillCard:
 	return _skill
 
 
+func get_picture() -> BookPicture:
+	return _picture
 
 func get_previous_button() -> Button:
 	return _previous
@@ -299,42 +387,96 @@ func get_page_area() -> Control:
 
 func _build_page(layout: VBoxContainer) -> void:
 	_page.size_flags_vertical = SIZE_EXPAND_FILL
-	_page.alignment = BoxContainer.ALIGNMENT_CENTER
-	_page.add_theme_constant_override("separation", 16)
 	_page.mouse_filter = MOUSE_FILTER_STOP
 	_page.gui_input.connect(_on_page_input)
+	_page.add_theme_stylebox_override("panel", _box(PARCHMENT, PARCHMENT_EDGE, 12.0))
 	layout.add_child(_page)
-	_element.custom_minimum_size = Vector2.ONE * ICON_SIDE
-	_element.size_flags_horizontal = SIZE_SHRINK_CENTER
-	_icon.custom_minimum_size = Vector2.ONE * ICON_SIDE
-	_icon.size_flags_horizontal = SIZE_SHRINK_CENTER
+	var sheet := VBoxContainer.new()
+	sheet.add_theme_constant_override("separation", 8)
+	sheet.mouse_filter = MOUSE_FILTER_IGNORE
+	_page.add_child(sheet)
+
+	var frame := PanelContainer.new()
+	frame.mouse_filter = MOUSE_FILTER_IGNORE
+	frame.add_theme_stylebox_override("panel",
+			_box(UiPalette.BACKGROUND, PARCHMENT_EDGE, 3.0))
+	sheet.add_child(frame)
+	frame.add_child(_picture)
+	for drawing: Control in [_element, _icon]:
+		drawing.custom_minimum_size = Vector2.ONE * ICON_SIDE * 2
+		drawing.size_flags_horizontal = SIZE_SHRINK_CENTER
+		drawing.size_flags_vertical = SIZE_SHRINK_CENTER
+		drawing.mouse_filter = MOUSE_FILTER_IGNORE
+		frame.add_child(drawing)
 	_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_title.theme_type_variation = &"SectionLabel"
-	for label: Label in [_title, _text]:
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	for child: Control in [_element, _icon, _title, _text]:
-		child.mouse_filter = MOUSE_FILTER_IGNORE
-		_page.add_child(child)
-	_page.add_child(_skill)
-	_page.add_child(_chart)
-	_turn.alignment = BoxContainer.ALIGNMENT_CENTER
-	_turn.add_theme_constant_override("separation", 24)
+	_chart.mouse_filter = MOUSE_FILTER_IGNORE
+	frame.add_child(_chart)
+
+	_title.theme_type_variation = &"TitleLabel"
+	_title.add_theme_font_size_override("font_size", HEADING_SIZE)
+	_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_title.mouse_filter = MOUSE_FILTER_IGNORE
+	_title.add_theme_color_override("font_color", PAGE_TITLE)
+	_title.add_theme_constant_override("outline_size", 0)
+	_title.add_theme_constant_override("shadow_offset_x", 0)
+	_title.add_theme_constant_override("shadow_offset_y", 0)
+	sheet.add_child(_title)
+
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.size_flags_vertical = SIZE_EXPAND_FILL
+	_scroll.mouse_filter = MOUSE_FILTER_PASS
+	ScrollFade.attach(_scroll)
+	sheet.add_child(_scroll)
+	var words := VBoxContainer.new()
+	words.size_flags_horizontal = SIZE_EXPAND_FILL
+	words.mouse_filter = MOUSE_FILTER_PASS
+	_scroll.add_child(words)
+	_text.bbcode_enabled = true
+	_text.fit_content = true
+	_text.scroll_active = false
+	_text.mouse_filter = MOUSE_FILTER_PASS
+	_text.add_theme_color_override("default_color", UiPalette.PRIMARY_TEXT)
+	_text.add_theme_font_size_override("normal_font_size", PAGE_TEXT_SIZE)
+	_text.add_theme_constant_override("outline_size", 0)
+	words.add_child(_text)
+	words.add_child(_skill)
+
+	_indicator.theme_type_variation = &"SmallLabel"
+	_indicator.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_indicator.add_theme_color_override("font_color", PAGE_NOTE)
+	_indicator.add_theme_constant_override("outline_size", 0)
+	sheet.add_child(_indicator)
+
+	_turn.add_theme_constant_override("separation", 8)
 	layout.add_child(_turn)
-	for entry: Array in [[_previous, "<", -1], [_next, ">", 1]]:
+	for entry: Array in [[_previous, "‹", -1], [_next, "›", 1]]:
 		var button: Button = entry[0]
 		button.text = entry[1]
-		button.custom_minimum_size = BUTTON_SIZE
+		button.custom_minimum_size = TURN_SIZE
+		button.add_theme_font_size_override("font_size", ScreenTemplate.BACK_FONT_SIZE)
 		button.pressed.connect(turn.bind(entry[2]))
+	_next.theme_type_variation = &"PrimaryButton"
 	_turn.add_child(_previous)
-	_turn.add_child(_indicator)
+	_turn.add_child(_dots)
 	_turn.add_child(_next)
+
+
+static func _box(fill: Color, edge: Color, margin: float) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = fill
+	box.border_color = edge
+	box.set_border_width_all(3)
+	box.set_corner_radius_all(8)
+	box.set_content_margin_all(margin)
+	return box
 
 
 func _show_list() -> void:
 	_chapter = ""
-	_banner.set_title(tr("ui.book.title"))
+	_heading.text = tr("ui.book.title")
+	_banner.crop(ScreenBanner.SIZE.y, 0.0)
+	_desk.show()
 	_chapters.show()
 	_replays.hide()
 	_stories.hide()
@@ -343,15 +485,22 @@ func _show_list() -> void:
 	_turn.hide()
 	for chapter: String in _chapter_buttons:
 		var button: Button = _chapter_buttons[chapter]
-		button.icon = UiIcons.texture(
-				"lock" if _book.is_locked(chapter, _state) else CHAPTER_ICONS[chapter], 24)
+		var locked := _book.is_locked(chapter, _state)
+		button.icon = UiIcons.texture("lock" if locked else CHAPTER_ICONS[chapter], 24)
+		for ink: StringName in [&"font_color", &"font_hover_color"]:
+			if locked:
+				button.add_theme_color_override(ink, UiPalette.TEXT_DIM)
+			else:
+				button.remove_theme_color_override(ink)
 
 
 func _show_chapter(chapter: String) -> void:
 	_chapter = chapter
 	_pages = _book.pages(chapter, _state)
 	_index = 0
-	_banner.set_title(tr("book.%s.title" % chapter))
+	_heading.text = tr("book.%s.title" % chapter)
+	_banner.crop(PAGE_BANNER_HEIGHT, 0.0)
+	_desk.hide()
 	_list.hide()
 	_replays.hide()
 	_stories.hide()
@@ -382,9 +531,11 @@ func _show_page() -> void:
 		pass  # The card says it all.
 	elif page.has("locked_mode"):
 		icon = "lock"
+		title = tr("ui.book.locked")
 		text = HomeScreen.lock_text(_book.unlock_rules(), page["locked_mode"],
 				_state.get_storyteller_rank(), _chapters_done)
 	else:
+		title = tr(title_key(page["key"]))
 		text = tr(page["key"])
 		if not page["args"].is_empty():
 			text = text % page["args"]
@@ -394,15 +545,37 @@ func _show_page() -> void:
 	_element.element_id = element
 	_element.visible = element != ""
 	_chart.visible = page.get("key", "") == "book.elements.intro"
-	_icon.visible = element == "" and not _skill.visible and not _chart.visible
+	var picture: Array = PICTURES.get(_chapter, ["", []])
+	var locked: bool = page.has("locked_mode")
+	var monsters: Array = [] if locked or page.has("term") else picture[1].map(
+			func(id: String) -> MonsterDef: return _catalog.get_def(id))
+	_picture.show_picture("" if locked or page.has("term") else picture[0], monsters)
+	_picture.visible = not _chart.visible
+	# The chapter's drawing, unless monsters already fill the picture.
+	_icon.visible = element == "" and not _chart.visible and monsters.is_empty()
 	_text.visible = not _skill.visible
 	_icon.texture = UiIcons.texture(icon, 24)
 	_title.text = title
 	_title.visible = title != ""
-	_text.text = text
-	_indicator.text = "%d / %d" % [_index + 1, _pages.size()]
+	_plain = text
+	_text.text = _colour_numbers(text)
+	_scroll.scroll_vertical = 0
+	_indicator.text = tr("ui.book.page") % [_index + 1, _pages.size()]
+	_dots.show_page(_index, _pages.size())
 	_previous.disabled = _index == 0
 	_next.disabled = _index == _pages.size() - 1
+
+
+## The key of the title of a page of text.
+static func title_key(page_key: String) -> String:
+	return "%s_title" % page_key
+
+
+static func _colour_numbers(text: String) -> String:
+	var numbers := RegEx.create_from_string("\\d+(?:\u00a0%)?")
+	# A percentage never breaks before its sign.
+	return numbers.sub(text.replace(" %", "\u00a0%"),
+			"[b][color=#%s]$0[/color][/b]" % PAGE_NUMBER, true)
 
 
 ## A swipe to the left turns to the next page, to the right to the one before.

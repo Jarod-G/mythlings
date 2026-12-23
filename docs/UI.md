@@ -58,8 +58,8 @@ edge disappears and the label moves down. Text is outlined (4 px titles and butt
 
 ## Icons
 
-12 x 12 masks in `tools/icons/build_icons.gd`, dark outline, palette colors; written at 16 px
-(padded) and 24 px (doubled). Edit a mask, rerun the script.
+Drawn pixel by pixel in `tools/icons/icon_art.json`, once at 24 px and once at 16 px: dark outline,
+light from the top left, three tones, Endesga 32 only. Edit the rows, run `tools/icons/build_icons.gd`.
 
 ## Do / don't
 

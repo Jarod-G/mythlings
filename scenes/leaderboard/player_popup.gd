@@ -6,9 +6,9 @@ extends GamePopup
 signal edit_requested
 
 const PORTRAIT_SIZE := Vector2(52, 52)
-## The islet of the Conteur tab at half size.
-const ISLET_SCALE := 0.5
-const STAGE_HEIGHT := 160.0
+## The island at 2x: two thirds of its 3x.
+const ISLET_SCALE := 2.0 / 3.0
+const STAGE_HEIGHT := 188.0
 const ROW_ICON := 30.0
 ## The height of the strip of their camp (#780).
 const CAMP_HEIGHT := 130.0
@@ -23,6 +23,10 @@ var _name := GamePopup.make_line(&"SectionLabel")
 ## The worn title (E6-42), hidden without one.
 var _title_line := GamePopup.make_line(&"SmallLabel")
 var _info := GamePopup.make_line()
+## The Arena grade of this season, hidden when unknown.
+var _grade_row := HBoxContainer.new()
+var _grade_emblem := GradeEmblem.new("", 20.0)
+var _grade_line := GamePopup.make_line(&"SmallLabel")
 var _team := HBoxContainer.new()
 var _stage := Control.new()
 var _islet := StorytellerIslet.new()
@@ -50,6 +54,12 @@ func _init() -> void:
 	for line: Label in [_name, _title_line, _info]:
 		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		_identity.column.add_child(line)
+	_grade_row.add_theme_constant_override("separation", 6)
+	_grade_row.add_child(_grade_emblem)
+	_grade_line.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_grade_row.add_child(_grade_line)
+	_grade_row.hide()
+	_identity.column.add_child(_grade_row)
 	_camp_strip.custom_minimum_size.y = CAMP_HEIGHT
 	_camp_strip.clip_contents = true
 	_camp_strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -119,6 +129,19 @@ func show_profile(profile: Dictionary) -> void:
 		_team.add_child(column)
 		portrait.show_monster(unit["id"], _catalog.get_def(unit["id"]).element, true)
 	_show_storyteller(profile.get("storyteller", {}))
+
+
+## `standing` is `ArenaSession.standing_of`, {} to show nothing.
+func show_grade(standing: Dictionary) -> void:
+	_grade_row.visible = not standing.is_empty()
+	if _grade_row.visible:
+		_grade_emblem.show_grade(standing["grade"])
+		_grade_line.text = tr("ui.arena.profile_line") % [
+				tr("ui.arena.grade.%s" % standing["grade"]), standing["rating"]]
+
+
+func get_grade_text() -> String:
+	return _grade_line.text if _grade_row.visible else ""
 
 
 func _build_stage() -> void:
@@ -222,6 +245,7 @@ func get_edit_button() -> Button:
 
 
 func _clear(pseudo: String, own: bool) -> void:
+	_grade_row.hide()
 	_name.text = pseudo
 	_title_line.visible = false
 	_avatar.hide()

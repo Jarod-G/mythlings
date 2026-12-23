@@ -11,7 +11,7 @@ extends RefCounted
 signal changed
 
 ## Current version of the state shape. Bump it, with a migration, in a contract PR (C3 §4).
-const VERSION := 15
+const VERSION := 18
 
 const CURRENCIES: Array[String] = ["gold", "scales", "mist_shards", "awakening_shards", "souls",
 		"cloth", "mist_thread"]
@@ -72,7 +72,7 @@ static func new_game(now: int) -> PlayerState:
 		"monsters": {},
 		"thread_of_fate": {},
 		"team": [],
-		"dailies": {"day": "", "quests": []},
+		"dailies": {"day": "", "quests": [], "chest": false},
 		"calendar": {"days": 0, "last_login_day": ""},
 		"expeditions": {"last_collected_at": now},
 		"campaign": _new_campaign(),
@@ -91,6 +91,8 @@ static func new_game(now: int) -> PlayerState:
 		"mode_teams": {},
 		"side_games": {},
 		"grimoire_rewards": {},
+		"region_chests": {},
+		"arena_seasons": {},
 		"saved_teams": _new_saved_teams(),
 	})
 
@@ -182,6 +184,9 @@ static func validate(data: Dictionary) -> PackedStringArray:
 				if not quest.get("claimed") is bool:
 					errors.append("%s.claimed must be a bool" % where)
 
+		if not dailies.get("chest", false) is bool:
+			errors.append("dailies.chest must be a bool")
+
 	var calendar: Dictionary = _section(errors, data, "calendar", TYPE_DICTIONARY)
 	if not calendar.is_empty():
 		_check_count(errors, "calendar.days", calendar.get("days"))
@@ -223,6 +228,8 @@ static func validate(data: Dictionary) -> PackedStringArray:
 	_check_mode_teams(errors, _section(errors, data, "mode_teams", TYPE_DICTIONARY), monsters)
 	_check_side_games(errors, _section(errors, data, "side_games", TYPE_DICTIONARY))
 	_check_grimoire_rewards(errors, _section(errors, data, "grimoire_rewards", TYPE_DICTIONARY))
+	_check_region_chests(errors, _section(errors, data, "region_chests", TYPE_DICTIONARY))
+	_check_arena_seasons(errors, _section(errors, data, "arena_seasons", TYPE_DICTIONARY))
 	_check_saved_teams(errors, _section(errors, data, "saved_teams", TYPE_ARRAY), monsters)
 	var snapshot: Dictionary = _section(errors, data, "profile_snapshot", TYPE_DICTIONARY)
 	if data.get("profile_snapshot") is Dictionary:
@@ -308,6 +315,29 @@ func claim_grimoire_reward(region: String, percent: int, scales: int, shards: in
 	return true
 
 
+## Copy of the star chests opened: region id -> star thresholds.
+func get_region_chests() -> Dictionary:
+	return _data["region_chests"].duplicate(true)
+
+
+## Records a star chest of a region as opened and pays it (#806; the rules belong to
+## `RegionChests`). False, with no change, when already opened or a value is out of range.
+func open_region_chest(region: String, stars: int, scales: int, shards: int, cloth: int,
+		now: int) -> bool:
+	var errors: PackedStringArray = []
+	_check_id(errors, "region", region)
+	var opened: Array = _data["region_chests"].get(region, [])
+	if not errors.is_empty() or stars < 1 or scales < 0 or shards < 0 or cloth < 0 \
+			or opened.any(func(step: Variant) -> bool: return int(step) == stars):
+		return false
+	_data["region_chests"][region] = opened + [stars]
+	_data["currencies"]["scales"] += scales
+	_data["currencies"]["awakening_shards"] += shards
+	_data["currencies"]["cloth"] += cloth
+	_commit(now)
+	return true
+
+
 func get_thread_of_fate(monster_id: String) -> int:
 	return _data["thread_of_fate"].get(monster_id, 0)
 
@@ -318,7 +348,9 @@ func get_team() -> Array:
 
 
 func get_dailies() -> Dictionary:
-	return _data["dailies"].duplicate(true)
+	var dailies: Dictionary = _data["dailies"].duplicate(true)
+	dailies["chest"] = dailies.get("chest", false)
+	return dailies
 
 
 func get_calendar() -> Dictionary:
@@ -374,6 +406,30 @@ func get_titan(balanced := false) -> Dictionary:
 ## any other week.
 func get_shop_bought(week: String) -> Dictionary:
 	return _data["shop"]["bought"].duplicate() if _data["shop"]["week"] == week else {}
+
+
+## Ended Arena seasons whose reward was paid: season ("YYYY-MM") -> final grade (C3 v18).
+func get_arena_seasons() -> Dictionary:
+	return _data["arena_seasons"].duplicate()
+
+
+## Records the ended Arena season and pays it, `title` added when not "". False, with no change,
+## when already recorded or a value is out of range.
+func record_arena_season(season: String, grade: String, shards: int, title: String,
+		now: int) -> bool:
+	var errors: PackedStringArray = []
+	_check_id(errors, "grade", grade)
+	if title != "":
+		_check_id(errors, "title", title)
+	if not errors.is_empty() or not _is_month(season) or shards < 0 \
+			or _data["arena_seasons"].has(season):
+		return false
+	_data["arena_seasons"][season] = grade
+	_data["currencies"]["mist_shards"] += shards
+	if title != "" and not owns_title(title):
+		_data["titles"]["owned"].append(title)
+	_commit(now)
+	return true
 
 
 ## Copy of the owned unique relic ids (E13-8).
@@ -864,7 +920,7 @@ func roll_capture(monster: MonsterDef, rules: CaptureRules, on_guardian: bool, r
 		else:
 			result["new"] = true
 			_data["monsters"][monster.id] = _new_monster(now)
-		result["rare_unlocked"] = _roll_rare_colours(monster, rules, rng)
+		result["rare_unlocked"] = _roll_rare_colours(monster, rules, rng, now)
 	_commit(now)
 	return result
 
@@ -882,11 +938,11 @@ func set_rare_shown(monster_id: String, shown: bool, now: int) -> bool:
 
 
 ## True when this capture unlocks the rare colours of an owned monster.
-func _roll_rare_colours(monster: MonsterDef, rules: CaptureRules, rng: Rng) -> bool:
+func _roll_rare_colours(monster: MonsterDef, rules: CaptureRules, rng: Rng, now: int) -> bool:
 	if get_monster(monster.id)["rare_colours"]:
 		return false
 	var own := Rng.new(hash("rare|%d|%s|%d" % [rng.get_state(), monster.id, get_fragments(monster.id)]))
-	if not own.chance(rules.rare_chance(monster.rarity)):
+	if not own.chance(rules.rare_chance_of(monster.id, monster.rarity, now)):
 		return false
 	_data["monsters"][monster.id]["rare_colours"] = true
 	_data["monsters"][monster.id]["rare_shown"] = true
@@ -985,7 +1041,24 @@ func set_daily_quests(day: String, quest_ids: PackedStringArray, now: int) -> bo
 		if not _is_snake_case(id):
 			return false
 		quests.append({"id": id, "progress": 0, "claimed": false})
-	_data["dailies"] = {"day": day, "quests": quests}
+	_data["dailies"] = {"day": day, "quests": quests, "chest": false}
+	_commit(now)
+	return true
+
+
+## Pays the chest of the drawn day and marks it paid, in one change (#779; the contents belong to
+## `Dailies`). False, with no change, while a quest of the day is unclaimed, once it is paid or for
+## a negative amount.
+func pay_quest_chest(scales: int, shards: int, cloth: int, now: int) -> bool:
+	var dailies: Dictionary = _data["dailies"]
+	var quests: Array = dailies["quests"]
+	if dailies.get("chest", false) or quests.is_empty() or scales < 0 or shards < 0 or cloth < 0 \
+			or quests.any(func(quest: Dictionary) -> bool: return not quest["claimed"]):
+		return false
+	dailies["chest"] = true
+	_data["currencies"]["scales"] += scales
+	_data["currencies"]["awakening_shards"] += shards
+	_data["currencies"]["cloth"] += cloth
 	_commit(now)
 	return true
 
@@ -1331,6 +1404,17 @@ static func _migrate_step(data: Dictionary) -> Dictionary:
 		14:
 			data["saved_teams"] = _new_saved_teams()
 			data["version"] = 15
+		15:
+			# A damaged section is left for validate() to refuse.
+			if data.get("dailies") is Dictionary and not data["dailies"].is_empty():
+				data["dailies"]["chest"] = false
+			data["version"] = 16
+		16:
+			data["region_chests"] = {}
+			data["version"] = 17
+		17:
+			data["arena_seasons"] = {}
+			data["version"] = 18
 		_:
 			push_error("PlayerState: no migration from version %d" % data["version"])
 			data["version"] = VERSION
@@ -1709,6 +1793,31 @@ static func _check_grimoire_rewards(errors: PackedStringArray, rewards: Dictiona
 		if rewards[region] is Array:
 			for step: Variant in rewards[region]:
 				_check_range(errors, where, step, 1, 100)
+
+
+static func _is_month(text: String) -> bool:
+	return text.length() == 7 and text[4] == "-" and text.substr(0, 4).is_valid_int() \
+			and text.substr(5).is_valid_int() and int(text.substr(5)) >= 1 and int(text.substr(5)) <= 12
+
+
+## Season ids -> grade ids.
+static func _check_arena_seasons(errors: PackedStringArray, seasons: Dictionary) -> void:
+	for season: Variant in seasons:
+		if not season is String or not _is_month(season):
+			errors.append("arena_seasons: \"%s\" is not a month" % str(season))
+		_check_id(errors, "arena_seasons", seasons[season])
+
+
+## Region ids -> star thresholds (>= 1), each once.
+static func _check_region_chests(errors: PackedStringArray, chests: Dictionary) -> void:
+	for region: Variant in chests:
+		var where := "region_chests.%s" % str(region)
+		_check_id(errors, "region_chests", region)
+		_check_list(errors, where, chests[region], true, true)
+		if chests[region] is Array:
+			for stars: Variant in chests[region]:
+				if stars is int and stars < 1:
+					errors.append("%s: a threshold is at least 1" % where)
 
 
 ## A list of ints >= 0 (`numbers`) or of snake_case ids, without duplicates when `unique`.

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c0gc04rsedlym"
-path="res://.godot/imported/islet_storyteller.png-ab57b4387a87cf93de53e047dcd388d7.ctex"
+uid="uid://bhmwdimtpv600"
+path="res://.godot/imported/race_rock.png-aed026b08bffa3623eb61eee5a45c352.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/ui/islets/islet_storyteller.png"
-dest_files=["res://.godot/imported/islet_storyteller.png-ab57b4387a87cf93de53e047dcd388d7.ctex"]
+source_file="res://assets/sprites/ambiance/race_rock.png"
+dest_files=["res://.godot/imported/race_rock.png-aed026b08bffa3623eb61eee5a45c352.ctex"]
 
 [params]
 

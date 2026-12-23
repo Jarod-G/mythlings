@@ -25,6 +25,10 @@ var _mode := ""
 var _request := 0
 var _buttons := {}  # mode -> Button
 var _popup := PlayerPopup.new()
+## `ArenaSession.standing_of`, for the popup; no grade without it.
+var grades: Callable
+## The player the popup is about.
+var _opened := ""
 ## Where the row being pressed was touched.
 var _pressed_at := Vector2.INF
 ## Player ids of the rows shown, in order.
@@ -131,11 +135,16 @@ func open_player(index: int) -> void:
 		return
 	var row := _row_players[index]
 	_popup.show_loading(row["name"], row["own"])
+	_opened = row["id"]
 	var request := _request
 	var profile: Dictionary = await profiles.fetch(row["id"])
 	# Closed, or another mode meanwhile: nothing to fill.
 	if request == _request and _popup.visible:
 		_popup.show_profile(profile)
+		if grades.is_valid() and profile["ok"]:
+			var standing: Dictionary = await grades.call(row["id"])
+			if request == _request and _opened == row["id"] and _popup.visible:
+				_popup.show_grade(standing)
 
 
 func _on_row_input(event: InputEvent, index: int) -> void:

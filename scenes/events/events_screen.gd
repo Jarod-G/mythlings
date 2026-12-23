@@ -7,6 +7,8 @@ extends Control
 ## The player wants the screen `screen` of an event ("well", "echo", "titan", "mine", "garden", "fishing" or
 ## "challenge").
 signal screen_requested(screen: String)
+## The hunt card asks for this campaign level.
+signal level_requested(level_id: String)
 
 const TAB_HEIGHT := 48
 const BANNER := "res://assets/sprites/ambiance/gate.png"
@@ -19,6 +21,8 @@ const GLOWS := [{"at": Vector2(90, 58), "radius": 30, "color": Color("f6757a")},
 ## Seconds between two redraws of the countdowns.
 const REFRESH_SECONDS := 20.0
 
+## What the Arena card says, from the server's answer; "" before one.
+var arena_line := ""
 ## Current Unix time in seconds, given by the owner.
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
 
@@ -32,6 +36,8 @@ var _list := VBoxContainer.new()
 var _cards := {}  # event id -> EventCard
 var _periods := {}  # event id -> period
 var _tab := ""
+## The level the hunt card leads to.
+var _hunt_level := ""
 var _refresh := Timer.new()
 var _banner := ScreenBanner.new(BANNER, 0.0, GLOWS)
 
@@ -90,7 +96,10 @@ func setup(loader: DataLoader) -> void:
 	_campaign = Campaign.load_from(loader)
 	for entry in _board.entries(0, 0, 0):
 		var card := EventCard.new()
-		card.pressed.connect(screen_requested.emit.bind(entry["screen"]))
+		if entry["screen"] == "rare_hunt":
+			card.pressed.connect(func() -> void: level_requested.emit(_hunt_level))
+		else:
+			card.pressed.connect(screen_requested.emit.bind(entry["screen"]))
 		_list.add_child(card)
 		_cards[entry["id"]] = card
 		_periods[entry["id"]] = entry["period"]
@@ -199,6 +208,23 @@ func _info(entry: Dictionary, rank: int, chapters: int) -> Dictionary:
 	info["subject"] = ""
 	info["line"] = ""
 	match entry["screen"]:
+		"rare_hunt":
+			_hunt_level = entry["level_id"]
+			info["rare"] = true
+			info["disabled"] = _hunt_level == ""
+			info["subject"] = tr("monster.%s.name" % entry["boss_id"])
+			var minutes := ceili(entry["reset_in"] / 60.0)
+			if entry["status"] == "done":
+				info["line"] = tr("ui.events.hunt_done")
+			elif _hunt_level == "":
+				info["line"] = tr("ui.events.hunt_region") % tr(entry["region"])
+			else:
+				info["line"] = "%s\n%s · %s" % [
+						tr("ui.events.hunt_chance") % roundi(entry["rare_chance"] * 100.0),
+						tr("ui.events.hunt_left") % [minutes / 1440, minutes / 60 % 24],
+						tr("ui.events.hunt_go")]
+		"arena":
+			info["line"] = arena_line if arena_line != "" else tr("ui.events.arena")
 		"challenge":
 			info["line"] = tr("ui.challenge.done") % entry["best_turns"] if entry["status"] == "done" \
 					else tr("ui.challenge.not_tried")

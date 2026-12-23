@@ -11,7 +11,10 @@ const BANNER := "res://assets/sprites/ambiance/board.png"
 ## The board starts a little lower, its papers clear of the title.
 const BANNER_DROP := 22.0
 ## Room left under the header for the board.
-const BOARD_GAP := 50
+const BOARD_GAP := 34
+## Less of it while "Tout récupérer" takes its room under the list: the last card stays whole.
+const BOARD_GAP_WITH_CLAIM_ALL := 0
+const CLAIM_SIZE := Vector2(116, 44)
 const CARD_HEIGHT := 56
 const ICON_BOX := 40
 const SLIDE_SECONDS := 0.3
@@ -33,6 +36,8 @@ var _all_done := false
 var _summary := CostLabel.new()
 var _claim_all_button := Button.new()
 var _help := Button.new()
+var _gap := Control.new()
+var _chest := QuestChestRow.new()
 
 @onready var _title: Label = %Title
 @onready var _quests: VBoxContainer = %Quests
@@ -46,12 +51,11 @@ func _ready() -> void:
 	_title.add_theme_font_size_override(&"font_size", 26)
 	%BackButton.pressed.connect(func() -> void: back_requested.emit())
 	var layout: VBoxContainer = _title.get_parent()
-	var gap := Control.new()
-	gap.custom_minimum_size.y = BOARD_GAP
-	gap.mouse_filter = MOUSE_FILTER_IGNORE
-	_title.add_sibling(gap)
+	_gap.custom_minimum_size.y = BOARD_GAP
+	_gap.mouse_filter = MOUSE_FILTER_IGNORE
+	_title.add_sibling(_gap)
 	_build_reward_line()
-	gap.add_sibling(_shared)
+	_gap.add_sibling(_shared)
 	_summary.add_theme_font_size_override(&"normal_font_size", get_theme_font_size(&"font_size", &"SmallLabel"))
 	_summary.hide()
 	_claim_all_button.custom_minimum_size = Vector2(0, 52)
@@ -82,10 +86,12 @@ func setup(loader: DataLoader) -> void:
 	_dailies = Dailies.load_from(loader)
 
 
-## Draws today's quests, once a day; nothing before the rank.
-func open_day(state: PlayerState) -> void:
+## Draws today's quests, once a day; nothing before the rank. Returns what a chest left closed the
+## day before gave, {} if none.
+func open_day(state: PlayerState) -> Dictionary:
 	var now: int = clock.call()
 	_dailies.refresh(state, GameDay.of(now), Rng.new(seed_source.call()), now)
+	return _dailies.chest_given
 
 
 func show_state(state: PlayerState) -> void:
@@ -94,9 +100,11 @@ func show_state(state: PlayerState) -> void:
 	_next.text = tr("ui.dailies.next_hours") % ceili(seconds / float(HOUR)) if seconds > HOUR \
 			else tr("ui.dailies.next_minutes") % ceili(seconds / 60.0)
 	_show_quests()
+	_show_chest()
 	var ready := _dailies.claimable_ids(state).size()
 	_claim_all_button.text = tr("ui.dailies.claim_all") % ready
 	_claim_all_button.visible = ready >= 2
+	_gap.custom_minimum_size.y = BOARD_GAP_WITH_CLAIM_ALL if ready >= 2 else BOARD_GAP
 
 
 func get_quest_ids() -> Array:
@@ -112,6 +120,10 @@ func get_quest_text(id: String) -> String:
 
 func get_claim_button(id: String) -> Button:
 	return _rows[id]["button"]
+
+
+func get_chest_row() -> QuestChestRow:
+	return _chest
 
 
 func get_claim_all_button() -> Button:
@@ -134,6 +146,28 @@ func get_next_text() -> String:
 ## What the last "claim all" paid, "" when it is not shown.
 func get_summary_text() -> String:
 	return _summary.get_plain() if _summary.visible else ""
+
+
+func _show_chest() -> void:
+	var dailies := _state.get_dailies()
+	var quests: Array = dailies["quests"]
+	var claimed := quests.filter(func(entry: Dictionary) -> bool: return entry["claimed"]).size()
+	var inside := _dailies.chest()
+	_chest.show_chest(claimed, quests.size(), dailies["chest"], tr("ui.dailies.chest_holds")
+			% [inside["scales"], inside["awakening_shards"], inside["cloth"]])
+
+
+func _open_chest() -> void:
+	var paid := _dailies.open_chest(_state, clock.call())
+	if paid.is_empty():
+		return
+	var from := _chest.get_chest_button().global_position
+	show_state(_state)
+	_chest.play_opening()
+	AudioDirector.of(self).play_sfx(&"coins")
+	for icon: String in ["currency_scales", "currency_awakening_shards", "currency_cloth"]:
+		Motion.fly(UiIcons.texture(icon, 24), from, _shared_rewards)
+	Toast.show_on(Toast.host_of(self), tr("ui.toast.reward"), "reward")
 
 
 func _claim_all() -> void:
@@ -188,9 +222,14 @@ func _build_reward_line() -> void:
 	box.set_corner_radius_all(10)
 	box.set_content_margin_all(8)
 	_shared.add_theme_stylebox_override(&"panel", box)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override(&"separation", 4)
+	_shared.add_child(column)
 	var line := HBoxContainer.new()
 	line.add_theme_constant_override(&"separation", 8)
-	_shared.add_child(line)
+	column.add_child(line)
+	_chest.open_requested.connect(_open_chest)
+	column.add_child(_chest)
 	_style_rewards(_shared_rewards)
 	_shared_rewards.size_flags_horizontal = SIZE_EXPAND_FILL
 	line.add_child(_shared_rewards)
@@ -259,6 +298,10 @@ func _add_card(entry: Dictionary, data: Dictionary, rank: int, shared: bool) -> 
 	frame.set_content_margin_all(4)
 	frame.content_margin_left = 8
 	frame.content_margin_right = 8
+	# A raised button shows its face above a dark lower edge: two pixels down centre it by eye.
+	if rank == 0:
+		frame.content_margin_top = 6
+		frame.content_margin_bottom = 2
 	card.add_theme_stylebox_override(&"panel", frame)
 	card.custom_minimum_size.y = CARD_HEIGHT
 	card.mouse_filter = MOUSE_FILTER_PASS
@@ -301,7 +344,7 @@ func _add_card(entry: Dictionary, data: Dictionary, rank: int, shared: bool) -> 
 	count.visible = rank == 1
 	row.add_child(count)
 	var button := Button.new()
-	button.custom_minimum_size = Vector2(132, 44)
+	button.custom_minimum_size = CLAIM_SIZE
 	button.size_flags_vertical = SIZE_SHRINK_CENTER
 	# Lets a finger drag scroll the screen.
 	button.mouse_filter = Control.MOUSE_FILTER_PASS

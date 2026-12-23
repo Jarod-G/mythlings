@@ -10,6 +10,8 @@ const PROFILES := [
 	{"id": "45 min", "minutes_per_day": 45, "collections_per_day": 3},
 ]
 const DAYS := 60
+## A share of winning placements this high (or as low as its complement) makes the placement moot.
+const MOOT_SHARE := 0.9
 
 
 func _init() -> void:
@@ -31,9 +33,10 @@ func _main(args: PackedStringArray) -> int:
 			printerr(error)
 		return 1
 	var days := int(options["--days"])
+	audit.placement_test = true
 	var reports := PROFILES.map(func(profile: Dictionary) -> Dictionary:
 		return audit.audit(profile, days))
-	var text := _markdown(reports, days)
+	var text := _markdown(reports, days) + _regions(reports, Campaign.load_from(loader))
 	if options["--out"] == "":
 		print(text)
 		return 0
@@ -104,6 +107,35 @@ func _markdown(reports: Array, days: int) -> String:
 	for key: int in floors:
 		_row(lines, str(key), reports, func(r: Dictionary) -> String:
 			return str(r["well"].get(key, "-")))
+	return "\n".join(lines) + "\n"
+
+
+## Per region the levels lost at the first try, then each Guardian: win rate at the first try and
+## share of the placements that win (#737). Nearly all or nearly none: the placement is moot.
+func _regions(reports: Array, campaign: Campaign) -> String:
+	var lines: PackedStringArray = []
+	var names: Array = reports.map(func(report: Dictionary) -> String: return report["profile"])
+	_table(lines, "Regions: levels lost at the first try (tried)", "Region", names)
+	for region in campaign.regions():
+		_row(lines, region, reports, func(r: Dictionary) -> String:
+			var tried := 0
+			var lost := 0
+			for level_id: String in r["levels"]:
+				if campaign.level(level_id)["region"] == region:
+					tried += 1
+					lost += int(r["levels"][level_id]["losses"] > 0)
+			return "%d (%d)" % [lost, tried] if tried > 0 else "-")
+	_table(lines, "Guardians: win rate at the first try / placements that win", "Level", names)
+	for level_id in campaign.level_ids():
+		if not campaign.level(level_id)["guardian"]:
+			continue
+		_row(lines, level_id, reports, func(r: Dictionary) -> String:
+			if not r["placement"].has(level_id):
+				return "-"
+			var share: float = r["placement"][level_id]
+			var moot := share >= MOOT_SHARE or share <= 1.0 - MOOT_SHARE
+			return "%d %% / %d %%%s" % [roundi(r["levels"][level_id]["win_rate"] * 100),
+					roundi(share * 100), " (placement does not matter)" if moot else ""])
 	return "\n".join(lines) + "\n"
 
 

@@ -8,6 +8,8 @@ const OWN_TABLES: Array[String] = ["quests", "monsters", "skills", "balance", "m
 		"economy"]
 const MODE := "quests"
 const COUNT_ID := "daily_quest_count"
+## The rewards of the chest of the day, each an economy.csv row "quest_chest_<reward>".
+const CHEST_REWARDS: Array[String] = ["scales", "awakening_shards", "cloth"]
 const KINDS: Array[String] = ["win", "win_element", "win_role", "ultimates", "flawless"]
 const MAX_PER_KIND := 2
 
@@ -18,6 +20,9 @@ var _quests := {}  # id -> row
 ## Cloth each claimed quest adds to its own reward.
 var _cloth := 0
 var _count := 0
+var _chest := {}  # reward -> amount
+## What the last draw of a new day gave from a chest left closed, {} if none.
+var chest_given := {}
 
 
 ## `tables` holds the DataLoader tables OWN_TABLES. Invalid rows go to `loader.errors`.
@@ -29,6 +34,12 @@ func _init(loader: DataLoader, tables: Dictionary) -> void:
 	_leveling = Leveling.new(loader, balance)
 	_count = int(tables.get("economy", {}).get(COUNT_ID, {}).get("value", 0))
 	_cloth = int(tables.get("economy", {}).get("cloth_quest", {}).get("value", 0))
+	for reward in CHEST_REWARDS:
+		var id := "quest_chest_%s" % reward
+		var row: Dictionary = tables.get("economy", {}).get(id, {})
+		if row.is_empty() or row["value"] < 0:
+			loader.errors.append("economy: missing value \"%s\"" % id)
+		_chest[reward] = int(row.get("value", 0))
 	if _count <= 0:
 		loader.errors.append("economy: missing value \"%s\"" % COUNT_ID)
 	for row: Dictionary in tables.get("quests", {}).values():
@@ -67,8 +78,11 @@ func is_open(state: PlayerState) -> bool:
 
 ## Draws the quests of the game day `day` if it is later than the drawn one. True if it drew.
 func refresh(state: PlayerState, day: String, rng: Rng, now: int) -> bool:
+	chest_given = {}
 	if not is_open(state) or day <= state.get_dailies()["day"]:
 		return false
+	# A chest earned and left closed is given before the day it belongs to goes.
+	chest_given = open_chest(state, now)
 	var pool := Array(quest_ids()).filter(func(id: String) -> bool:
 		return _can_do(state, _quests[id]))
 	rng.shuffle(pool)
@@ -84,6 +98,26 @@ func refresh(state: PlayerState, day: String, rng: Rng, now: int) -> bool:
 		if picked.size() < _count and not id in picked:
 			picked.append(id)
 	return state.set_daily_quests(day, picked, now)
+
+
+## What the chest of the day holds: {scales, awakening_shards, cloth}.
+func chest() -> Dictionary:
+	return _chest.duplicate()
+
+
+## True when every quest of the drawn day is claimed and its chest is still closed.
+func chest_ready(state: PlayerState) -> bool:
+	var dailies := state.get_dailies()
+	return not dailies["chest"] and not dailies["quests"].is_empty() and dailies["quests"].all(
+			func(entry: Dictionary) -> bool: return entry["claimed"])
+
+
+## Opens the chest of the day. Returns what it paid, {} when it was not ready.
+func open_chest(state: PlayerState, now: int) -> Dictionary:
+	if not chest_ready(state) or not state.pay_quest_chest(_chest["scales"],
+			_chest["awakening_shards"], _chest["cloth"], now):
+		return {}
+	return chest()
 
 
 ## Counts a fight (C1 input and log) in the quests, if they are the ones of the game day of `now`.

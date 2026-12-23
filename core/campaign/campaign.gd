@@ -79,6 +79,23 @@ func regions() -> PackedStringArray:
 	return PackedStringArray(_regions.keys())
 
 
+## The key of a region name never shown while the Mist hides it (#808).
+const HIDDEN_REGION_KEY := "ui.region.hidden"
+
+
+## Whether the player has reached `region`: its first level is open.
+func is_region_open(region: String, state: PlayerState) -> bool:
+	var ids: PackedStringArray = _regions.get(region, PackedStringArray())
+	return not ids.is_empty() and is_unlocked(ids[0], state)
+
+
+## The translation key of the name of `region`: the only way a screen names one (#808).
+static func region_key(region: String, open: bool, short := false) -> String:
+	if not open:
+		return HIDDEN_REGION_KEY
+	return "region.%s.%s" % [region, "short" if short else "name"]
+
+
 ## Level ids of `region`, in play order.
 func region_level_ids(region: String) -> PackedStringArray:
 	return _regions.get(region, PackedStringArray()).duplicate()
