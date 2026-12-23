@@ -47,13 +47,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	var sheet := PanelContainer.new()
 	sheet.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, 16)
-	var paper := StyleBoxFlat.new()
-	paper.bg_color = PAPER
-	paper.border_color = UiPalette.FRAME
-	paper.set_border_width_all(4)
-	paper.set_corner_radius_all(6)
-	paper.set_content_margin_all(16)
-	sheet.add_theme_stylebox_override(&"panel", paper)
+	sheet.theme_type_variation = &"Parchment"
 	add_child(sheet)
 	var layout := VBoxContainer.new()
 	layout.add_theme_constant_override("separation", 8)

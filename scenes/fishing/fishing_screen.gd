@@ -68,7 +68,7 @@ func _init() -> void:
 	water.size_flags_vertical = SIZE_EXPAND_FILL
 	water.mouse_filter = MOUSE_FILTER_IGNORE
 	layout.add_child(water)
-	_bubble.add_theme_stylebox_override(&"panel", _parchment())
+	_bubble.theme_type_variation = &"Card"
 	_bubble.mouse_filter = MOUSE_FILTER_IGNORE
 	_bubble.custom_minimum_size.x = 240
 	_bubble.size_flags_horizontal = SIZE_SHRINK_CENTER
@@ -85,10 +85,6 @@ func _init() -> void:
 	for label: Label in [_reveal_title, _reveal_name, _reveal_page]:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		label.add_theme_color_override(&"font_color", UiPalette.EDGE)
-		# Dark ink on parchment: the theme's dark outline and shadow would smear it.
-		label.add_theme_constant_override(&"outline_size", 0)
-		label.add_theme_color_override(&"font_shadow_color", Color.TRANSPARENT)
 		_reveal.add_child(label)
 	_reveal_title.theme_type_variation = &"SectionLabel"
 	_reveal_page.theme_type_variation = &"SmallLabel"
@@ -212,16 +208,6 @@ func release(hold_ms: int) -> void:
 func _say(text: String) -> void:
 	_hint.text = text
 	_hint.modulate.a = 0.0 if text == _hold.text else 1.0
-
-
-static func _parchment() -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = UiPalette.PARCHMENT
-	box.border_color = UiPalette.FRAME
-	box.set_border_width_all(3)
-	box.set_corner_radius_all(12)
-	box.set_content_margin_all(6)
-	return box
 
 
 func _process(_delta: float) -> void:

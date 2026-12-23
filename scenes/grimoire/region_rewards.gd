@@ -23,10 +23,7 @@ var _shares := {}  # region -> the percent label
 
 
 func _init() -> void:
-	var back := StyleBoxFlat.new()
-	back.bg_color = UiPalette.BACKGROUND
-	back.set_content_margin_all(8)
-	add_theme_stylebox_override("panel", back)
+	theme_type_variation = &"PageBackdrop"
 	mouse_filter = MOUSE_FILTER_STOP
 	var page := VBoxContainer.new()
 	add_child(page)
@@ -121,18 +118,15 @@ func holds(rewards: GrimoireRewards, region: String, percent: int, chest: Chest)
 
 func _card(rewards: GrimoireRewards, state: PlayerState, region: String, open: bool) -> Control:
 	var card := PanelContainer.new()
-	var box_style := StyleBoxFlat.new()
-	box_style.bg_color = UiPalette.PANEL
-	box_style.set_corner_radius_all(10)
-	box_style.set_content_margin_all(6)
-	box_style.content_margin_left = 10
-	# The ground of the region, as a band on its card.
-	box_style.border_color = FightBackdrop.COLORS[region]["light"] if open else UiPalette.MUTED
-	box_style.border_width_left = BAND_WIDTH
-	card.add_theme_stylebox_override("panel", box_style)
+	card.theme_type_variation = &"Card" if open else &"StoneCard"
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 0)
 	card.add_child(box)
+	# The ground of the region, as a band over its card.
+	var band := ColorRect.new()
+	band.color = FightBackdrop.COLORS[region]["light"] if open else UiPalette.MUTED
+	band.custom_minimum_size.y = BAND_WIDTH
+	box.add_child(band)
 	var head := HBoxContainer.new()
 	box.add_child(head)
 	if not open:
@@ -169,10 +163,7 @@ func _track(rewards: GrimoireRewards, state: PlayerState, region: String, comple
 	var bar := ProgressBar.new()
 	bar.show_percentage = false
 	bar.value = completion
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = UiPalette.PRIMARY
-	fill.set_corner_radius_all(4)
-	bar.add_theme_stylebox_override("fill", fill)
+	bar.theme_type_variation = &"AmberBar"
 	bar.anchor_right = 1.0
 	bar.offset_right = -CHEST_SIDE / 2.0
 	bar.offset_top = (CHEST_SIDE - BAR_HEIGHT) / 2.0

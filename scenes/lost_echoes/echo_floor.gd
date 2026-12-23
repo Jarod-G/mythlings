@@ -97,17 +97,14 @@ func get_plate_text() -> String:
 
 func _build_plate(title: String) -> void:
 	_plate.mouse_filter = MOUSE_FILTER_IGNORE
-	var box := StyleBoxFlat.new()
-	box.bg_color = {Kind.CURRENT: UiPalette.PRIMARY, Kind.CLEARED: UiPalette.DEEP}.get(
-			_kind, UiPalette.PANEL)
-	box.border_color = UiPalette.PRIMARY_EDGE if _kind == Kind.CURRENT else UiPalette.OUTLINE
-	box.set_border_width_all(2)
-	box.set_corner_radius_all(8)
-	box.content_margin_left = 8.0
-	box.content_margin_right = 8.0
-	box.content_margin_top = 0.0
-	box.content_margin_bottom = 0.0
-	_plate.add_theme_stylebox_override(&"panel", box)
+	_plate.theme_type_variation = &"AmberPlate" if _kind == Kind.CURRENT else &"StoneCard"
+	var thin: StyleBox = (load("res://ui/themes/main_theme.tres") as Theme) \
+			.get_stylebox(&"panel", _plate.theme_type_variation).duplicate()
+	thin.content_margin_left = 8.0
+	thin.content_margin_right = 8.0
+	thin.content_margin_top = 0.0
+	thin.content_margin_bottom = 0.0
+	_plate.add_theme_stylebox_override(&"panel", thin)
 	var line := HBoxContainer.new()
 	line.alignment = BoxContainer.ALIGNMENT_CENTER
 	line.add_theme_constant_override(&"separation", 4)

@@ -38,7 +38,7 @@ const FRAME_BORDER := 4
 const LANDSCAPE := "res://assets/sprites/ambiance/el_%s.png"
 ## The islet and its monster, at three times their pixels.
 const STAGE_SCALE := 1.5
-const STAGE_HEIGHT := 128.0
+const STAGE_HEIGHT := 120.0
 const STAGE_LIFT := -44.0
 const STAT_TILE_HEIGHT := 72.0
 const NAME_SIZE := 20
@@ -117,9 +117,7 @@ var _scroll := ScrollContainer.new()
 
 
 func _ready() -> void:
-	var back := StyleBoxFlat.new()
-	back.bg_color = UiPalette.BACKGROUND
-	add_theme_stylebox_override(&"panel", back)
+	theme_type_variation = &"Backdrop"
 	# The landscape runs from edge to edge, behind everything.
 	var art := Control.new()
 	art.mouse_filter = MOUSE_FILTER_IGNORE

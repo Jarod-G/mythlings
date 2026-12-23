@@ -35,7 +35,7 @@ var _reason_line := Label.new()
 var _scroll := ScrollContainer.new()
 var _picked := ""  # key of the picked row
 var _actions := {}  # key -> {action, why, cost, verb}
-var _frames := {}  # key -> StyleBoxFlat of the row
+var _frames := {}  # key -> the card of the row
 var _popup: GamePopup
 var _title := Label.new()
 var _owned := HBoxContainer.new()
@@ -347,7 +347,7 @@ func _offer(key: String, verb: String, model: String, action: Dictionary, cost: 
 
 func _paint_picked() -> void:
 	for key: String in _frames:
-		_frames[key].border_color = UiPalette.PRIMARY if key == _picked else UiPalette.PANEL_LIGHT
+		_frames[key].theme_type_variation = &"HighlightCard" if key == _picked else &"Card"
 	var offered: Dictionary = _actions.get(_picked, {})
 	_action.visible = not offered.is_empty()
 	_reason_line.visible = offered.get("why", "") != ""
@@ -502,17 +502,11 @@ func _close_popup() -> void:
 ## A row of the list, picked by a tap; returns the column to fill.
 func _card(key: String, heading: String, rarity: String) -> VBoxContainer:
 	var card := PanelContainer.new()
-	var frame := StyleBoxFlat.new()
-	frame.bg_color = UiPalette.PANEL
-	frame.border_color = UiPalette.PANEL_LIGHT
-	frame.set_border_width_all(3)
-	frame.set_corner_radius_all(12)
-	frame.set_content_margin_all(8)
-	card.add_theme_stylebox_override(&"panel", frame)
+	card.theme_type_variation = &"Card"
 	card.custom_minimum_size.y = ROW_HEIGHT
 	card.mouse_filter = MOUSE_FILTER_PASS
 	card.set_meta(&"key", key)
-	_frames[key] = frame
+	_frames[key] = card
 	var tap := IconTap.guard(card)
 	card.gui_input.connect(func(event: InputEvent) -> void:
 		var click := event as InputEventMouseButton

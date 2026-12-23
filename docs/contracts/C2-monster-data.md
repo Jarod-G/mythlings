@@ -178,3 +178,41 @@ heart_3,700,page
 heart_4,1600,camp_near
 heart_5,3000,pose
 ```
+
+## 9. `data/dialogues.csv`: scene steps (#878)
+
+A scene is every row with the same `level_id` and `moment` (the moments of today), in file order. Its
+**scene id** is `<level_id>_<moment>`. Columns: `id`, `level_id`, `moment`, `speaker`, then three new
+ones, all empty on the rows written before this section, which keep their meaning (a plain line):
+
+| Column | Content |
+|---|---|
+| `kind` | `line` (or empty), `stage` (a direction, no text) or `choice` (a button of the player). |
+| `action`, `value` | Only on `stage` rows: one action of the table below and its value. |
+| `answer` | `1` or `2` on the rows that answer the first or second button of the choice above; empty otherwise. |
+
+- `speaker` is an actor: `storyteller`, `unknown` (plate "???"), or a monster or enemy id. On a `stage`
+  row it names who acts; it is empty for actions on the scene itself.
+- A `line` and a `choice` show `dialogue.<id>.text`: two lines at most at 17 px.
+- `choice` rows are consecutive: one (a single button, the player's line, nothing saved) or two. A scene
+  has at most one two-button choice. After the answer rows the scene goes on with the rows without
+  `answer`. A choice never gives or costs anything.
+
+| `action` | Actor | `value` |
+|---|---|---|
+| `backdrop` | no | `ground_<region>`, `camp`, `camp_low`, `camp_out`, `picture:<sprite name>`, `black` |
+| `enter` | yes | `<spot>:<gait>`, spot `left` / `center` / `right`, gait `jump` / `steps` / `slow` / `fast` |
+| `move` | yes | `<spot>:<gait>` |
+| `leave` | yes | a gait |
+| `turn`, `bow`, `lean`, `shake`, `close_up` | yes | empty |
+| `grow`, `shrink` | yes | final scale, a whole number from 1 to 8 (actors stand at 3) |
+| `bubble` | yes | `alert`, `dots`, `heart`, `drop` |
+| `fire` | no | `normal`, `low`, `out` |
+| `eyes` | no | `open`, `closed` |
+| `mist`, `quake`, `light` | no | empty (the Mist one step closer, the ground shakes, a flash of light) |
+| `silence` | no | seconds without a button, above 0 and at most 2 |
+| `write` | no | empty; the next `line` is written letter by letter in the title font |
+
+`DataLoader` (through `Dialogues`) refuses an unknown kind, action, actor or value, an `answer` without
+a two-button choice above, and a second two-button choice in a scene. The display looks up backdrops and
+pictures; no new monster sprite.

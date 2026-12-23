@@ -450,13 +450,7 @@ func _avatar(row: Dictionary, box := AVATAR) -> Control:
 ## A panel holding one column.
 func _card(highlighted := false) -> PanelContainer:
 	var card := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = UiPalette.PANEL_LIGHT if highlighted else UiPalette.PANEL
-	style.border_color = UiPalette.PRIMARY if highlighted else UiPalette.MUTED
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(8)
-	style.set_content_margin_all(8)
-	card.add_theme_stylebox_override(&"panel", style)
+	card.theme_type_variation = &"HighlightCard" if highlighted else &"Card"
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override(&"separation", 4)
 	card.add_child(box)

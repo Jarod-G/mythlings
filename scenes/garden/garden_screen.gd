@@ -69,16 +69,12 @@ func _init() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	ScreenTemplate.apply(layout, title, _back)
 	_back.pressed.connect(func() -> void: back_requested.emit())
-	_bubble.add_theme_stylebox_override(&"panel", _parchment())
+	_bubble.theme_type_variation = &"Card"
 	_bubble.size_flags_horizontal = SIZE_SHRINK_CENTER
 	_bubble.mouse_filter = MOUSE_FILTER_IGNORE
 	layout.add_child(_bubble)
 	_hint.theme_type_variation = &"SmallLabel"
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	# Dark ink on parchment.
-	_hint.add_theme_color_override(&"font_color", UiPalette.EDGE)
-	_hint.add_theme_constant_override(&"outline_size", 0)
-	_hint.add_theme_color_override(&"font_shadow_color", Color.TRANSPARENT)
 	var said := HBoxContainer.new()
 	said.alignment = BoxContainer.ALIGNMENT_CENTER
 	said.add_theme_constant_override(&"separation", 4)
@@ -304,13 +300,3 @@ func _say(text: String, icon_id := "") -> void:
 	_reward.texture = UiIcons.texture(icon_id, 24) if icon_id != "" else null
 	_reward.visible = icon_id != ""
 	_bubble.visible = text != ""
-
-
-static func _parchment() -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = UiPalette.PARCHMENT
-	box.border_color = UiPalette.FRAME
-	box.set_border_width_all(3)
-	box.set_corner_radius_all(12)
-	box.set_content_margin_all(8)
-	return box

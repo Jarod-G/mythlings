@@ -1437,7 +1437,6 @@ ui.shop.greeting,Tout est frais de la semaine !
 ui.shop.help,"Les Écailles se gagnent au classement du Titan. Chaque semaine, le comptoir propose des paquets en quantité limitée.
 Touchez un paquet pour l'acheter."
 ui.shop.left_after,Il vous restera %d %s
-ui.shop.missing,il manque %d
 ui.shop.one_per_monster,Une seule par monstre
 ui.shop.pick_element,Pour quel élément ?
 ui.shop.pick_monster,Pour quel monstre ?
@@ -1894,4 +1893,5 @@ title.star_forger.name,Forgeur d'étoiles
 title.mist_keeper.name,Gardien de la Brume
 title.titan_slayer.name,Terreur des Titans
 ui.wind,Vent des Anciens : XP et or x%s
+notes.wood_everywhere,"Nouvelle interface · bois sur tous les écrans, parchemin pour les récits, pierre pour la Brume."
 notes.wood_kit,Interface · des boutons et des panneaux de bois et de laiton.

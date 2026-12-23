@@ -47,6 +47,9 @@ func _ready() -> void:
 	for boss: String in _buttons:
 		var card := BossCard.new()
 		_cards[boss] = card
+		# The Titan is a place of the Mist: its name on stone.
+		if boss == TITAN:
+			card.banner.theme_type_variation = &"Stone"
 		_rewards_label.add_sibling(card)
 		# The fight button stays in sight under the scrolling card, last of the screen.
 		var below: Node = ranking.get_parent()
