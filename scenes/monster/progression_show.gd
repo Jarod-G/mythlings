@@ -62,6 +62,10 @@ func _ready() -> void:
 	hide()
 
 
+func _exit_tree() -> void:
+	Toast.release(get_tree())
+
+
 ## Forges a relic of `stat`; `bonus_text` is what it now gives ("ATQ +12 %"), `old_text` the value it
 ## replaces ("" for a new relic).
 func play_forge(stat: String, bonus_text: String, old_text := "") -> void:
@@ -93,6 +97,7 @@ func play_forge(stat: String, bonus_text: String, old_text := "") -> void:
 func play_awaken(monster_id: String, element_id: String, stars: int, max_stars: int,
 		info := {}) -> void:
 	_begin()
+	Toast.hold(get_tree())
 	_awaken.play(monster_id, element_id, stars, max_stars, info)
 
 
@@ -184,6 +189,7 @@ func _finish() -> void:
 		_tween.kill()
 	_hide_all()
 	hide()
+	Toast.release(get_tree())
 	finished.emit()
 
 

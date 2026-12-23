@@ -143,3 +143,14 @@ func test_awakening_on_the_sheet_plays_the_show_with_the_core_result() -> void:
 	var stats := awaken.get_stat_texts("hp")
 	assert_ne(stats[0], stats[1], "the new bonus shows")
 	show.skip()
+
+
+func test_notices_wait_until_the_awakening_is_closed() -> void:
+	var host: Control = add_child_autofree(Control.new())
+	var early := Toast.show_on(host, "avant", "reward")
+	Toast.hold(get_tree())
+	assert_false(early.visible)
+	var during := Toast.show_on(host, "pendant", "reward")
+	assert_false(during.visible)
+	Toast.release(get_tree())
+	assert_true(during.visible)

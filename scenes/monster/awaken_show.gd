@@ -23,6 +23,12 @@ const STAR_SECONDS := 0.45
 const COUNT_SECONDS := 0.8
 const RISE_PIXELS := 20.0
 const COLUMN_WIDTH := 72.0
+## The column is wider at its foot, and fades to its sides in steps.
+const COLUMN_FOOT := 1.5
+const COLUMN_BANDS: Array[float] = [1.0, 0.76, 0.52, 0.28]
+const COLUMN_ALPHA := 0.26
+## The ground behind the result cards.
+const RESULT_SHADE := 0.6
 ## Over 1: the sprite's colours wash out to a pale shape.
 const PALE := Color(2.2, 2.2, 1.9)
 const PLATE_STAR := Vector2(40, 40)
@@ -37,7 +43,8 @@ var _fragment_icon: Texture2D = UiIcons.texture("currency_fragments", 24)
 var _star_icon: Texture2D = UiIcons.texture("currency_awakening_shards", 24)
 var _landscape := TextureRect.new()
 var _shade := ColorRect.new()
-var _column := ColorRect.new()
+var _column := Control.new()
+var _result_shade := ColorRect.new()
 var _stage := ElementIslet.new()
 var _fx := Control.new()
 var _result := VBoxContainer.new()
@@ -71,10 +78,13 @@ func _ready() -> void:
 	_landscape.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	_landscape.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_shade.color = Color(0, 0, 0, 0.35)
-	_column.color = Color(UiPalette.GOLD, 0.0)
+	_column.modulate.a = 0.0
+	_column.draw.connect(_draw_column)
+	_result_shade.color = Color(0, 0, 0, RESULT_SHADE)
+	_result_shade.hide()
 	_stage.scale = Vector2.ONE * STAGE_SCALE
 	_stage.size = ElementIslet.SIZE
-	for node: Control in [_landscape, _shade, _column, _stage, _fx, _result]:
+	for node: Control in [_landscape, _shade, _column, _result_shade, _stage, _fx, _result]:
 		node.mouse_filter = MOUSE_FILTER_IGNORE
 		add_child(node)
 	_landscape.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -101,11 +111,12 @@ func play(monster_id: String, element_id: String, stars: int, max_stars: int,
 	_stage.get_portrait().modulate = Color.WHITE
 	_fill_result(max_stars)
 	_result.hide()
+	_result_shade.hide()
 	_fragments = -1.0
 	_burst = -1.0
 	_flying = -1.0
 	_ring = 0.0
-	_column.color.a = 0.0
+	_column.modulate.a = 0.0
 	_stage.position = _stage_place(size.y * 0.36)
 	show()
 	if Motion.is_reduced():
@@ -140,7 +151,7 @@ func show_result() -> void:
 	modulate.a = 1.0
 	_fragments = -1.0
 	_burst = -1.0
-	_column.color.a = 0.0
+	_column.modulate.a = 0.0
 	_ring = 1.0
 	_stage.get_portrait().modulate = Color.WHITE
 	_show_panel()
@@ -213,10 +224,23 @@ func _set_ring(value: float) -> void:
 
 
 func _set_column(value: float) -> void:
-	_column.color.a = 0.8 * value
-	_column.size = Vector2(COLUMN_WIDTH * (0.35 + 0.65 * value), _ground().y)
+	_column.modulate.a = value
+	_column.size = Vector2(COLUMN_WIDTH * COLUMN_FOOT * (0.35 + 0.65 * value), _ground().y)
 	_column.position = Vector2((size.x - _column.size.x) / 2.0, 0.0)
+	_column.queue_redraw()
 	_fx.queue_redraw()
+
+
+## Bands of light, one inside the other: soft steps on the sides, wider at the foot.
+func _draw_column() -> void:
+	var middle := _column.size.x / 2.0
+	var height := _column.size.y
+	for band in COLUMN_BANDS:
+		var foot := middle * band
+		var head := foot / COLUMN_FOOT
+		_column.draw_colored_polygon(PackedVector2Array([Vector2(middle - head, 0),
+				Vector2(middle + head, 0), Vector2(middle + foot, height),
+				Vector2(middle - foot, height)]), Color(UiPalette.GOLD, COLUMN_ALPHA))
 
 
 func _burst_out() -> void:
@@ -236,6 +260,9 @@ func _show_panel() -> void:
 	_result.show()
 	_result.position = Vector2(12.0, size.y - RESULT_HEIGHT - 8.0)
 	_result.size = Vector2(size.x - 24.0, RESULT_HEIGHT)
+	_result_shade.position = Vector2(0.0, _result.position.y - 8.0)
+	_result_shade.size = Vector2(size.x, size.y - _result_shade.position.y)
+	_result_shade.show()
 	_stage.position = _stage_place((size.y - RESULT_HEIGHT) / 2.0 + 8.0)
 	_light_stars(_star_count - 1)
 	_count(0.0)
