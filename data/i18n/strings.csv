@@ -517,21 +517,26 @@ monster.echo_storm.name,Écho de l'Orage
 monster.echo_sylve.name,Écho de la Forêt
 monster.echo_tide.name,Écho des Marées
 monster.ember_fox.name,Renard de Braise
+monster.ember_fox.short,Renard
 monster.ember_fox.description,Un renard dont la queue garde la chaleur des vieux contes.
 monster.ember_fox.grimoire,Les anciens lui confiaient leurs braises avant de dormir. Plus personne ne veille ; il garde pourtant le feu allumé.
 monster.tide_sprite.name,Ondine des Marées
+monster.tide_sprite.short,Ondine
 monster.tide_sprite.description,Un esprit des vagues qui veille sur les siens.
 monster.tide_sprite.grimoire,"Née d'une prière de marin, elle suit encore les barques vides. Elle ne sait pas que personne ne reviendra au port."
 monster.granite_ram.name,Bélier de Granit
+monster.granite_ram.short,Bélier
 monster.granite_ram.description,"Têtu comme la pierre, il attire les coups à lui."
 monster.granite_ram.grimoire,"Il tirait jadis le char d'un dieu du tonnerre. Le char s'est brisé, le dieu s'est tu ; le bélier attend toujours l'attelage."
 monster.lantern_wisp.name,Feu follet des Lanternes
+monster.lantern_wisp.short,Feu follet
 monster.lantern_wisp.description,Une lueur errante dont les éclats se propagent.
 monster.lantern_wisp.grimoire,"On disait qu'il égarait les voyageurs. En vérité, il cherche quelqu'un qui se souvienne du chemin de sa maison."
 monster.moss_toad.name,Crapaud Moussu
 monster.moss_toad.description,Un vieux crapaud qui coupe l'élan de ses ennemis.
 monster.moss_toad.grimoire,Il a avalé tant de silences que la mousse l'a pris pour une pierre. Dérangez-le : il vous rendra votre élan en moins.
 monster.storm_hare.name,Lièvre d'Orage
+monster.storm_hare.short,Lièvre
 monster.storm_hare.description,Il bondit sur l'arrière-garde plus vite que le tonnerre.
 monster.storm_hare.grimoire,"Il court entre deux éclairs pour que son nom ne retombe pas à terre. Le jour où il s'arrêtera, l'orage l'oubliera."
 monster.hollow_slime.name,Gelée Creuse
@@ -646,6 +651,7 @@ notes.story_chapters,"Chapitres · le Conteur les ouvre, présente leur Titan et
 notes.story_reread,Histoire · relisez chaque scène déjà vue dans le Livre du Conteur.
 notes.swipe_tabs,Navigation · glissez le doigt à gauche ou à droite pour changer d'écran.
 notes.empty_states,Listes vides · un bouton vous remet sur la bonne voie.
+notes.fight_end,"Fin de combat · votre équipe sur la colline, gains plus clairs, deux conseils après une défaite."
 notes.forge_show,Célébrations · forger une relique et éveiller un monstre ont leur animation.
 notes.grimoire_sort,"Grimoire · le tri s'ouvre en menu, avec la puissance pour composer votre équipe."
 notes.hidden_regions,Les régions encore dans la Brume gardent leur nom secret.
@@ -940,11 +946,19 @@ ui.dailies.progress,%d / %d
 ui.dailies.xp,{xp} %d
 ui.defeat.go,Voir
 ui.defeat.level_line,Niveau %d · %s · %d s
-ui.defeat.recommended,Puissance conseillée : %s
-ui.defeat.team_power,Votre puissance : %s
+ui.defeat.life_left,Il restait %d %% de vie aux ennemis
+ui.defeat.recommended,Conseillée %s
+ui.defeat.sub_craft,"À l'Atelier, avec vos matières"
+ui.defeat.sub_front,Il protège ceux de derrière
+ui.defeat.sub_level,Vous avez assez d'Âmes
+ui.defeat.sub_replay,Pour gagner de l'or et des Âmes
+ui.defeat.sub_train,Votre monstre le plus faible
+ui.defeat.team_power,Puissance %s
 ui.defeat.tip_craft,Fabriquez : %s
 ui.defeat.tip_element,"Alignez %s : l'élément %s est fort ici"
+ui.defeat.tip_front,Placez un Gardien devant
 ui.defeat.tip_level,Montez %s au niveau %d
+ui.defeat.tip_replay,Rejouez un niveau précédent
 ui.defeat.tips,Pour gagner
 ui.events.fishing_casts,%d / %d lancers
 ui.events.fishing_done,Lancers terminés
@@ -1351,16 +1365,16 @@ ui.result.replay,Revoir
 ui.result.retry,Nouvel essai · %d restants
 ui.result.retry_one,Nouvel essai · 1 restant
 ui.result.home,Accueil
-ui.result.again,Rejouer
-ui.result.edit_team_long,Modifier l'équipe
+ui.result.again,Réessayer
+ui.result.best_damage,%s · %s dégâts
+ui.result.best_fighter,Meilleur combattant
+ui.result.chapter,Chapitre %d
 ui.result.back,Retour
 ui.result.continue,Continuer
 ui.result.map,Carte
 ui.result.next_floor,Étage suivant : %d
 ui.result.next_level,Niveau suivant : %d
 ui.result.edit_team,Équipe
-ui.result.goal,Encore %d niveaux pour terminer le chapitre %d
-ui.result.goal_one,Plus qu'un niveau pour terminer le chapitre %d !
 ui.reveal.next,Suivant
 ui.reveal.rare,Chromatique !
 ui.reward.best,Record %s
@@ -1600,30 +1614,38 @@ ui.well.here,Vous êtes ici
 ui.well.need_team,Équipe de %d monstres requise
 ui.well.reward,{gold} %d · {mist_shards} %d
 monster.scarab_ward.name,Scarabée Solaire
+monster.scarab_ward.short,Scarabée
 monster.scarab_ward.description,Il pousse un petit soleil et ne recule jamais.
 monster.scarab_ward.grimoire,"Il roulait l'astre hors de la nuit, chaque matin, sous les chants. Les chants ont cessé ; il continue, de peur que le jour ne vienne plus."
 monster.sun_cobra.name,Uræus Ardent
+monster.sun_cobra.short,Uræus
 monster.sun_cobra.description,"Dressé et brûlant, il fige ceux qu'il fixe."
 monster.sun_cobra.grimoire,"Il se tenait au front des rois pour mordre leurs ennemis. Les couronnes dorment sous le sable, et il garde un front qui n'est plus là."
 monster.bennu_phoenix.name,Phénix Bénou
+monster.bennu_phoenix.short,Phénix
 monster.bennu_phoenix.description,Un grand héron de feu qui rallume ses amis.
 monster.bennu_phoenix.grimoire,"Il renaît de ses cendres tant qu'une voix le raconte. À chaque retour, la voix est plus faible et ses plumes un peu plus pâles."
 monster.reef_hippocamp.name,Hippocampe des Récifs
+monster.reef_hippocamp.short,Hippocampe
 monster.reef_hippocamp.description,"Un cheval des mers, vif et fidèle à sa meute."
 monster.reef_hippocamp.grimoire,Il menait l'attelage du maître des océans. Il tire encore sur des rênes de corail que plus aucune main ne tient.
 monster.abyss_scylla.name,Scylla des Abysses
+monster.abyss_scylla.short,Scylla
 monster.abyss_scylla.description,Des crocs sous l'eau qui visent les plus cachés.
 monster.abyss_scylla.grimoire,Elle fut une jeune fille avant que la jalousie d'une autre n'en fasse un monstre. Seuls les monstres sont restés dans les récits.
 monster.lerna_hydra.name,Hydre de Lerne
+monster.lerna_hydra.short,Hydre
 monster.lerna_hydra.description,Chaque tête coupée la rend plus tenace.
 monster.lerna_hydra.grimoire,"On raconte sans fin le héros qui l'a vaincue. Elle, tapie dans son marais, repousse chaque fois que l'on dit son nom."
 monster.tanuki_drummer.name,Tanuki Tambour
+monster.tanuki_drummer.short,Tanuki
 monster.tanuki_drummer.description,Il bat son ventre comme un tambour de fête.
 monster.tanuki_drummer.grimoire,"Ses nuits de tambour réveillaient tout un village. Le village est devenu forêt ; il joue plus fort, au cas où quelqu'un danserait encore."
 monster.kodama_sprout.name,Kodama
 monster.kodama_sprout.description,Un petit esprit d'arbre qui soigne tout bas.
 monster.kodama_sprout.grimoire,"Quand la hache frappait son arbre, les bûcherons demandaient pardon. Ils n'en demandent plus, et son écho répond de moins en moins."
 monster.dvergr_smith.name,Forgeron Dvergr
+monster.dvergr_smith.short,Dvergr
 monster.dvergr_smith.description,Il martèle des boucliers pour ses compagnons.
 monster.dvergr_smith.grimoire,"Il a forgé des merveilles pour des dieux ingrats. Son enclume sonne encore sous la montagne, pour des commandes que nul ne viendra prendre."
 monster.draugr_warrior.name,Draugr
@@ -1636,9 +1658,11 @@ monster.likho_one_eye.name,Likho Borgne
 monster.likho_one_eye.description,"Un œil unique, et la malchance dans le regard."
 monster.likho_one_eye.grimoire,"On la nommait tout bas pour qu'elle passe son chemin. À force de ne plus la nommer, on l'a presque effacée : voilà son seul malheur."
 monster.stribog_gust.name,Souffle de Stribog
+monster.stribog_gust.short,Stribog
 monster.stribog_gust.description,Un vent ancien qui emporte la force adverse.
 monster.stribog_gust.grimoire,Les vents étaient ses petits-enfants. Il souffle sur les champs où l'on priait son nom et n'y soulève plus que de la poussière.
 monster.zmey_gorynych.name,Zmeï Gorynytch
+monster.zmey_gorynych.short,Gorynytch
 monster.zmey_gorynych.description,"Trois têtes, trois feux, jamais d'accord."
 monster.zmey_gorynych.grimoire,"Chaque tête se souvient d'une fin différente à son histoire. Elles se disputent la vraie, car il n'y a plus personne pour trancher."
 monster.tupilaq.name,Tupilaq
@@ -1648,6 +1672,7 @@ monster.amarok_wolf.name,Loup Amarok
 monster.amarok_wolf.description,Un loup immense qui chasse les isolés.
 monster.amarok_wolf.grimoire,"Il emportait ceux qui chassaient seuls la nuit. Les villages se sont tus ; le plus solitaire, désormais, c'est lui."
 monster.aurora_spirit.name,Esprit des Aurores
+monster.aurora_spirit.short,Aurore
 monster.aurora_spirit.description,Des lumières dansantes qui glacent au loin.
 monster.aurora_spirit.grimoire,"On disait que les morts jouaient dans le ciel du Nord. Elle danse encore, et plus personne ne lève la tête pour les reconnaître."
 monster.titan_frost.name,Titan des Neiges
@@ -1656,6 +1681,7 @@ monster.titan_storm.name,Titan des Pics
 monster.titan_sylve.name,Titan des Lanternes
 monster.titan_tide.name,Titan des Marées
 monster.tornit_giant.name,Géant Tornit
+monster.tornit_giant.short,Tornit
 monster.tornit_giant.description,Un géant des glaces qui frappe sans hâte.
 monster.tornit_giant.grimoire,"Son peuple vivait près des hommes avant la brouille et le départ. Il revient la nuit regarder les lumières, trop grand pour frapper à la porte."
 monster.pond_kappa.name,Kappa
@@ -1674,15 +1700,18 @@ monster.yuki_onna.name,Yuki-onna
 monster.yuki_onna.description,Une dame de neige dont le souffle endort.
 monster.yuki_onna.grimoire,"Elle a laissé un bûcheron repartir, à condition qu'il ne dise rien. Il n'a pas parlé ; elle a espéré qu'il le fasse."
 monster.kyubi_kitsune.name,Kitsune à neuf queues
+monster.kyubi_kitsune.short,Kitsune
 monster.kyubi_kitsune.description,Un renard mille fois centenaire dont chaque queue porte une flamme.
 monster.kyubi_kitsune.grimoire,"Il a pris cent visages pour se faire aimer et n'a gardé que celui du renard. Chaque queue brûle d'un récit qu'on ne lui a jamais demandé."
 monster.stone_troll.name,Troll de pierre
+monster.stone_troll.short,Troll
 monster.stone_troll.description,Il dort le jour pour que personne ne voie qu'il est de granit.
 monster.stone_troll.grimoire,"On disait que le soleil le changeait en roche. Il a préféré rester roche, et veiller sur les ponts que plus personne ne traverse."
 monster.huginn_raven.name,Huginn
 monster.huginn_raven.description,Un corbeau qui rapporte les secrets du monde à son maître.
 monster.huginn_raven.grimoire,"Chaque matin il volait vers le monde et revenait avec une histoire. À force de les raconter, il en a oublié le chemin du retour."
 monster.surtr_ember.name,Braise de Surtr
+monster.surtr_ember.short,Surtr
 monster.surtr_ember.description,Une étincelle tombée de l'épée du géant de feu.
 monster.surtr_ember.grimoire,"Elle devait embraser le monde à la fin des temps. En attendant, elle réchauffe ceux qui restent, et fait semblant que c'est un entraînement."
 monster.sleipnir_steed.name,Sleipnir

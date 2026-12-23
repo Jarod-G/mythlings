@@ -2176,6 +2176,8 @@ func _fight_lost_echoes(team: Array[Dictionary]) -> void:
 	_lost_won = result["won"]
 	_show_fight(result["input"])
 	_show_rewards(before, result)
+	if not _lost_won:
+		_offer_refight()
 	if _lost_won:
 		var next: int = result["floor"] + 1
 		_fight.get_result_screen().offer_well(
@@ -2208,6 +2210,8 @@ func _fight_challenge(team: Array[Dictionary]) -> void:
 		return
 	_show_fight(result["input"])
 	_show_rewards(before, result)
+	if not result["won"]:
+		_offer_refight()
 	_fight.get_result_screen().set_goal(tr("ui.challenge.result") % [result["turns"],
 			rules.of_day(result["day"])["target_turns"]] if result["won"] else tr("ui.challenge.failed"))
 
@@ -2566,6 +2570,9 @@ func _on_team_confirmed(team: Array[Dictionary]) -> void:
 			_show_rewards(before, floor_result)
 			if _floor_cleared:
 				_offer_next_floor()
+			else:
+				_fight.get_result_screen().offer_well("")
+				_offer_refight(true)
 		else:
 			push_warning("well: %s" % "; ".join(floor_result["errors"]))
 			show_tab("well")
@@ -2670,6 +2677,14 @@ func _show_rewards(before: PlayerState, result: Dictionary) -> void:
 		_fight.get_result_screen().set_rewards(_reward_summary.of(before, player, result))
 
 
+## A lost fight that costs nothing to try again: "Réessayer" on its result. Its seed is fixed, so
+## it opens the placement: the same team would replay the same defeat.
+func _offer_refight(leave := false) -> void:
+	var screen := _fight.get_result_screen()
+	screen.offer_retry(leave)
+	screen.retry_requested.connect(_edit_team)
+
+
 ## A lost level shows the power gap and what to do about it (`DefeatTips`).
 func _show_defeat(level_id: String, team: Array, result: Dictionary) -> void:
 	if _defeat_tips == null:
@@ -2678,6 +2693,7 @@ func _show_defeat(level_id: String, team: Array, result: Dictionary) -> void:
 	var info := _defeat_tips.power(player, result["input"])
 	info["line"] = tr("ui.defeat.level_line") % [level["number"],
 			tr(Campaign.region_key(level["region"], true)), roundi(result["log"]["events"][-1]["t"])]
+	info["life"] = FightSummary.enemy_life_left(result["log"])
 	info["tips"] = _defeat_tips.tips(player, result["input"], _level_cap()).map(_tip_entry)
 	var screen := _fight.get_result_screen()
 	screen.set_defeat(info)
@@ -2691,9 +2707,24 @@ func _tip_entry(tip: Dictionary) -> Dictionary:
 			tip["text"] = tr("ui.defeat.tip_level") % [tr("monster.%s.name" % tip["monster_id"]),
 					tip["level"]]
 			tip["icon"] = "currency_souls"
+			tip["sub"] = tr("ui.defeat.sub_level")
 		DefeatTips.CRAFT:
 			tip["text"] = tr("ui.defeat.tip_craft") % tr("gear.%s.name" % tip["model"])
 			tip["icon"] = "currency_cloth"
+			tip["sub"] = tr("ui.defeat.sub_craft")
+		DefeatTips.TRAIN:
+			tip["text"] = tr("ui.defeat.tip_level") % [tr("monster.%s.name" % tip["monster_id"]),
+					tip["level"]]
+			tip["icon"] = "currency_souls"
+			tip["sub"] = tr("ui.defeat.sub_train")
+		DefeatTips.FRONT:
+			tip["text"] = tr("ui.defeat.tip_front")
+			tip["icon"] = "nav_team"
+			tip["sub"] = tr("ui.defeat.sub_front")
+		DefeatTips.REPLAY:
+			tip["text"] = tr("ui.defeat.tip_replay")
+			tip["icon"] = "mode_campaign"
+			tip["sub"] = tr("ui.defeat.sub_replay")
 		_:
 			tip["text"] = tr("ui.defeat.tip_element") % [tr("monster.%s.name" % tip["monster_id"]),
 					tr("element.%s.name" % tip["element"])]
@@ -2703,12 +2734,14 @@ func _tip_entry(tip: Dictionary) -> Dictionary:
 
 func _follow_tip(tip: Dictionary) -> void:
 	match tip["kind"]:
-		DefeatTips.LEVEL:
+		DefeatTips.LEVEL, DefeatTips.TRAIN:
 			show_tab("grimoire")
 			_grimoire.open_upgrade(tip["monster_id"])
 		DefeatTips.CRAFT:
 			show_tab("storyteller")
 			_storyteller.open_atelier()
+		DefeatTips.REPLAY:
+			show_campaign()
 		_:
 			_edit_team()
 
@@ -2720,16 +2753,18 @@ func _offer_next(level_id: String) -> void:
 			else tr("ui.result.next_level") % _campaign.level(next)["number"]
 	_to_map = true
 	_fight.get_result_screen().offer_campaign(label)
-	_fight.get_result_screen().set_goal(_next_goal(_campaign.level(level_id)["region"]))
+	_show_chapter(_campaign.level(level_id)["region"])
 
 
-## What is left to finish the chapter of `region`, "" once finished.
-func _next_goal(region: String) -> String:
+## The progress of the chapter of `region`, nothing once finished.
+func _show_chapter(region: String) -> void:
 	var left := _campaign.levels_left(region, player)
 	if left == 0:
-		return ""
-	var chapter := _campaign.regions().find(region) + 1
-	return tr("ui.result.goal_one") % chapter if left == 1 			else tr("ui.result.goal") % [left, chapter]
+		return
+	var total := Array(_campaign.level_ids()).filter(
+			func(id: String) -> bool: return _campaign.level(id)["region"] == region).size()
+	_fight.get_result_screen().set_progress(_campaign.regions().find(region) + 1, total - left,
+			total)
 
 
 ## The result of a cleared Well floor offers the next one and the way back to the Well.

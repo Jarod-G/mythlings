@@ -138,21 +138,23 @@ func _defeat() -> void:
 func test_a_defeat_compares_the_powers_and_gives_tips() -> void:
 	_defeat()
 	var texts := _screen.get_defeat_texts()
-	for text: String in ["Niveau 3 · Dunes d'ambre · 23 s", "Votre puissance : 800",
-			"Puissance conseillée : 1200", "Fabriquez : Chapeau de l'Érudit"]:
+	for text: String in ["Niveau 3 · Dunes d'ambre · 23 s", "Puissance 800",
+			"Conseillée 1200", "Fabriquez : Chapeau de l'Érudit"]:
 		assert_has(Array(texts), text)
 	watch_signals(_screen)
 	_screen.get_tip_buttons()[0].pressed.emit()
 	assert_signal_emitted(_screen, "tip_requested")
 
 
-func test_a_defeat_puts_the_team_edit_first() -> void:
+func test_a_defeat_puts_retrying_first() -> void:
 	_defeat()
-	var edit := _screen.get_edit_team_button()
-	assert_eq(edit.text, "Modifier l'équipe")
-	assert_eq(edit.theme_type_variation, &"PrimaryButton")
+	var retry := _screen.get_retry_button()
+	assert_eq(retry.text, "Réessayer")
+	assert_eq(retry.theme_type_variation, &"PrimaryButton")
 	assert_false(_screen.get_continue_button().visible)
-	assert_eq(_screen.get_retry_button().text, "Rejouer")
+	assert_eq(_screen.get_leave_button().text, "Carte")
+	assert_true(_screen.get_leave_button().visible)
+	assert_eq(_screen.get_edit_team_button().theme_type_variation, &"GhostButton")
 	assert_true(_screen.get_home_button().visible)
 	watch_signals(_screen)
 	_screen.get_retry_button().pressed.emit()
@@ -201,3 +203,34 @@ func test_only_one_tab_of_the_summary_is_pressed() -> void:
 	panel.close()
 	panel.open({"units": [], "other": 0}, false)
 	assert_eq(pressed.call(), ["damage"])
+
+
+## #796: the team stands on its hill, dimmed around the fire after a defeat.
+func test_the_team_stands_on_its_hill() -> void:
+	var unit := {"uid": "p0", "monster_id": "ember_fox", "damage": 10, "healing": 0,
+			"shielding": 0, "taken": 5, "alive": 3.0}
+	var second := unit.merged({"uid": "p1", "monster_id": "granite_ram", "damage": 30}, true)
+	for winner: String in ["player", "enemy"]:
+		var screen: ResultScreen = load(SCENE).instantiate()
+		add_child_autofree(screen)
+		screen.set_summary({"units": [unit, second], "other": 0}, false, {})
+		screen.show_result({"type": "end", "winner": winner})
+		var scene := screen.get_scene()
+		assert_eq(scene.get_portraits().size(), 2, winner)
+		assert_string_ends_with(scene.get_art(), "win.png" if winner == "player" else "lose.png")
+		assert_eq(scene.get_portraits()[0].modulate == Color.WHITE, winner == "player")
+		if winner == "player":
+			assert_string_contains(screen.get_best_text(), tr("monster.granite_ram.name"))
+			assert_string_contains(screen.get_best_text(), "30")
+		else:
+			assert_string_contains(screen.get_best_text(), "30")
+
+
+## #796: after a defeat, the tips take the place of the best fighter.
+func test_tips_move_the_summary_to_the_bottom_row() -> void:
+	_screen.set_summary({"units": [{"uid": "p0", "monster_id": "ember_fox", "damage": 10,
+			"healing": 0, "shielding": 0, "taken": 5, "alive": 3.0}], "other": 0}, false, {})
+	_defeat()
+	assert_eq(_screen.get_best_text(), "")
+	assert_eq(_screen.get_summary_button().get_parent(),
+			_screen.get_replay_button().get_parent())

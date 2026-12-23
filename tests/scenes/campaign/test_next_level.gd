@@ -115,21 +115,22 @@ func test_a_defeat_offers_neither() -> void:
 	var result := await _fight("archipelago_19", 1)
 	assert_true(result.visible)
 	assert_false(result.get_next_button().visible)
-	assert_false(result.get_leave_button().visible, "Continue leaves")
+	assert_eq(result.get_leave_button().text, tr("ui.result.map"))
+	assert_true(result.get_retry_button().is_visible_in_tree())
 	assert_true(result.get_home_button().visible)
 
 
 ## E13-5: a win says what is left to finish the chapter.
 func test_a_win_shows_the_next_goal() -> void:
 	var result := await _fight("dunes_02")
-	assert_eq(result.get_goal_text(), "Encore 18 niveaux pour terminer le chapitre 1")
+	assert_eq(result.get_progress_text(), "Chapitre 1 · 2 / 20")
 
 
 func test_one_level_from_the_end_of_a_chapter() -> void:
 	var result := await _fight("archipelago_19")
-	assert_eq(result.get_goal_text(), "Plus qu'un niveau pour terminer le chapitre 2 !")
+	assert_eq(result.get_progress_text(), "Chapitre 2 · 19 / 20")
 
 
 func test_a_finished_chapter_has_no_goal() -> void:
 	var result := await _fight("dunes_20")
-	assert_eq(result.get_goal_text(), "")
+	assert_eq(result.get_progress_text(), "")

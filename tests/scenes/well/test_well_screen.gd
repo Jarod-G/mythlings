@@ -175,6 +175,18 @@ func test_after_a_defeat_the_board_is_kept() -> void:
 	assert_eq(_state.get_well_floor(), 48)
 
 
+## #796: a floor has a fixed seed, so "Réessayer" opens the placement.
+func test_retrying_a_lost_floor_opens_the_placement() -> void:
+	await _open(48, 1)
+	var placement := _start()
+	placement.confirm()
+	_main.get_fight().get_replay().skip_to_result()
+	_main.get_fight().get_result_screen().get_retry_button().pressed.emit()
+	await wait_process_frames(2)
+	assert_true(placement.visible)
+	assert_null(_main.get_fight())
+
+
 func test_back_goes_up_one_screen() -> void:
 	await _open()
 	_start()

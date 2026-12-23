@@ -1,12 +1,18 @@
 class_name DefeatTips
 extends RefCounted
 ## What the defeat result shows (E10): the power of the team against the power of the enemies,
-## and up to three things the player can do now. Reads the C1 input of the lost fight and never
+## and two or three things the player can do. Reads the C1 input of the lost fight and never
 ## changes the state.
 
 const LEVEL := "level"
 const CRAFT := "craft"
 const ELEMENT := "element"
+## Fallbacks: advice that needs no resource, so that a defeat always has tips.
+const TRAIN := "train"
+const FRONT := "front"
+const REPLAY := "replay"
+const MIN_TIPS := 2
+const GUARDIAN := "guardian"
 
 var _insight: TeamInsight
 var _gear: StorytellerGear
@@ -32,15 +38,44 @@ func power(state: PlayerState, input: Dictionary) -> Dictionary:
 			"recommended": _insight.team_power().of_units(enemies)}
 
 
-## Each {kind, ...}: LEVEL {monster_id, level (the next one)}, CRAFT {model}, ELEMENT
-## {monster_id, element}. `level_cap` is the server's, 0 if unknown.
+## Each {kind, ...}: LEVEL and TRAIN {monster_id, level (the next one)}, CRAFT {model}, ELEMENT
+## {monster_id, element}, FRONT, REPLAY. Fallbacks complete the list to two. `level_cap` is the server's, 0 if unknown.
 func tips(state: PlayerState, input: Dictionary, level_cap := 0) -> Array:
 	var result := []
 	for tip: Dictionary in [_level_tip(state, input, level_cap), _craft_tip(state),
 			_element_tip(state, input)]:
 		if not tip.is_empty():
 			result.append(tip)
+	var fallbacks := [_front_tip(input), {"kind": REPLAY}]
+	if result.all(func(tip: Dictionary) -> bool: return tip["kind"] != LEVEL):
+		fallbacks.push_front(_train_tip(state, input, level_cap))
+	for tip: Dictionary in fallbacks:
+		if result.size() >= MIN_TIPS:
+			break
+		if not tip.is_empty():
+			result.append(tip)
 	return result
+
+
+## The lowest of the team, even when its next level cannot be paid yet.
+func _train_tip(state: PlayerState, input: Dictionary, level_cap: int) -> Dictionary:
+	var best := {}
+	for unit: Dictionary in input["teams"]["player"]:
+		var id: String = unit["monster_id"]
+		var level: int = state.get_monster(id).get("level", 0)
+		if level == 0 or (level_cap > 0 and level >= level_cap):
+			continue
+		if best.is_empty() or level + 1 < best["level"]:
+			best = {"kind": TRAIN, "monster_id": id, "level": level + 1}
+	return best
+
+
+## When no guardian stands in the front row.
+func _front_tip(input: Dictionary) -> Dictionary:
+	for unit: Dictionary in input["teams"]["player"]:
+		if unit["row"] == Grid.FRONT and _catalog.get_def(unit["monster_id"]).role == GUARDIAN:
+			return {}
+	return {"kind": FRONT}
 
 
 ## The lowest of the team that can level now.
