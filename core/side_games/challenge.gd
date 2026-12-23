@@ -15,6 +15,7 @@ const MODE := "tower"
 const REWARD_COLUMNS: Array[String] = ["cloth", "awakening_shards"]
 const BONUS_CURRENCY := "mist_thread"
 
+var _friendship: Friendship  # null without its table
 var _engine: CombatEngine
 var _challenges: Array[Dictionary] = []
 
@@ -22,6 +23,8 @@ var _challenges: Array[Dictionary] = []
 ## `tables` holds the CombatEngine tables and "side_challenges".
 func _init(loader: DataLoader, tables: Dictionary) -> void:
 	_engine = CombatEngine.new(loader, tables)
+	if tables.has("friendship"):
+		_friendship = Friendship.new(loader, tables)
 	var catalog := MonsterCatalog.new(loader, tables.get("monsters", {}),
 			tables.get("skills", {}), tables.get("balance", {}))
 	for row: Dictionary in tables.get("side_challenges", {}).values():
@@ -46,7 +49,7 @@ func _init(loader: DataLoader, tables: Dictionary) -> void:
 
 static func load_from(loader: DataLoader, data_dir: String = DataLoader.DATA_DIR) -> Challenge:
 	var tables := {}
-	for table: String in CombatEngine.TABLES + ["side_challenges"]:
+	for table: String in CombatEngine.TABLES + ["side_challenges"] + Friendship.OWN_TABLES:
 		tables[table] = loader.load_table(table, data_dir)
 	return Challenge.new(loader, tables)
 
@@ -138,6 +141,9 @@ func fight(state: PlayerState, placement: Array, now: int) -> Dictionary:
 	var result := simulate(day, placement)
 	result["day"] = day
 	result["rewards"] = {}
+	# The preset team of the day: only the monsters the player owns grow closer.
+	if _friendship and result["errors"].is_empty():
+		result["hearts"] = _friendship.after_log(state, result["input"], result["log"], now)
 	if not result["errors"].is_empty() or not result["won"]:
 		return result
 	var entry := view(state, day)

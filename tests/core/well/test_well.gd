@@ -141,7 +141,12 @@ func test_a_defeat_changes_nothing() -> void:
 	var result := well.fight(state, _team(units), Rng.new(1), NOW)
 	assert_eq(result["errors"], PackedStringArray())
 	assert_false(result["won"])
-	assert_eq(state.to_dict(), before)
+	var after := state.to_dict()
+	# Only the friendship grows on a defeat (#860).
+	for key: String in ["friendship", "updated_at"]:
+		after.erase(key)
+		before.erase(key)
+	assert_eq(after, before)
 
 
 func test_a_guardian_floor_pays_its_reward_and_rolls_its_legendary() -> void:

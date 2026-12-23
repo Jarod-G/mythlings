@@ -4,7 +4,7 @@ extends RefCounted
 ## an offered defense. The server owns the rating and the day's attempts; this is what the game
 ## shows of them and fights with. A fight's reward is the server's answer.
 
-const OWN_TABLES: Array[String] = ["arena", "arena_grades"]
+const OWN_TABLES: Array[String] = ["arena", "arena_grades", "friendship"]
 ## The currency of every Arena reward (Éclats de Brume).
 const CURRENCY := "mist_shards"
 const TEAM_SIZE := 5
@@ -14,6 +14,7 @@ const UNIT_KEYS: Array[String] = ["level", "stars", "relics", "talents"]
 var _engine: CombatEngine
 var _power: TeamPower
 var _dailies: Dailies
+var _friendship: Friendship  # null without its table
 var _grades: Array[Dictionary] = []  # rows, rising
 var _values := {}  # id -> int
 
@@ -23,6 +24,8 @@ func _init(loader: DataLoader, tables: Dictionary) -> void:
 	_engine = CombatEngine.new(loader, tables)
 	_power = TeamPower.new(loader, tables)
 	_dailies = Dailies.new(loader, tables)
+	if tables.has("friendship"):
+		_friendship = Friendship.new(loader, tables)
 	for id: String in ["start_rating", "elo_k", "fights_per_day"]:
 		if not tables.get("arena", {}).has(id):
 			loader.errors.append("arena: missing value \"%s\"" % id)
@@ -139,6 +142,8 @@ func fight(state: PlayerState, team: Array, offer: Dictionary, fight_seed: int,
 	result["digest"] = JSON.stringify(combat_log).sha256_text()
 	state.record_duos(HiddenLinks.seen_in(combat_log), now)
 	_dailies.record_fight(state, input, combat_log, now)
+	if _friendship:
+		result["hearts"] = _friendship.after_log(state, input, combat_log, now)
 	return result
 
 

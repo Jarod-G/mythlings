@@ -7,7 +7,7 @@ extends RefCounted
 
 ## DataLoader tables the Well needs on top of the engine's.
 const OWN_TABLES: Array[String] = ["well_floors", "capture", "mode_unlocks", "quests",
-		"economy", "catchup_wind"]
+		"economy", "catchup_wind", "friendship"]
 const MODE := "well"
 const GUARDIAN_EVERY := 10
 ## The one leaderboard period of the Well (C4 §1).
@@ -16,6 +16,7 @@ const TEAM_SIZE := 5
 
 var _engine: CombatEngine
 var _dailies: Dailies  # null without the quest tables
+var _friendship: Friendship  # null without its table
 var _catch_up: CatchUp
 ## The server's reference rank, 0 while unknown: it drives the Wind of the Ancients (gold).
 var reference_rank := 0
@@ -38,6 +39,8 @@ func _init(loader: DataLoader, tables: Dictionary) -> void:
 	_catch_up = CatchUp.new(loader, tables.get("catchup_wind", {}))
 	if tables.has("quests"):
 		_dailies = Dailies.new(loader, tables)
+	if tables.has("friendship"):
+		_friendship = Friendship.new(loader, tables)
 	_catalog = MonsterCatalog.new(loader, tables.get("monsters", {}), tables.get("skills", {}),
 			tables.get("balance", {}))
 	_capture = CaptureRules.new(loader, tables.get("capture", {}))
@@ -134,6 +137,8 @@ func fight(state: PlayerState, team: Array, rng: Rng, now: int) -> Dictionary:
 	state.record_duos(HiddenLinks.seen_in(combat_log), now)
 	result["won"] = combat_log["events"][-1]["winner"] == "player"
 	if not result["won"]:
+		if _friendship:
+			result["hearts"] = _friendship.after_log(state, input, combat_log, now)
 		return result
 	var data: Dictionary = _floors[number - 1]
 	result["gold"] = _catch_up.boost(data["gold"], state.get_storyteller_rank(), reference_rank)
@@ -145,7 +150,9 @@ func fight(state: PlayerState, team: Array, rng: Rng, now: int) -> Dictionary:
 			result["capture"] = state.roll_capture(_catalog.get_def(data["capture"]), _capture,
 					true, rng, now)
 		if _dailies:
-			_dailies.record_fight(state, input, combat_log, now))
+			_dailies.record_fight(state, input, combat_log, now)
+		if _friendship:
+			result["hearts"] = _friendship.after_log(state, input, combat_log, now))
 	result["submission"] = _submission(input, state)
 	return result
 

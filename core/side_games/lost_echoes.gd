@@ -12,6 +12,7 @@ const TABLES: Array[String] = ["side_lost_echoes", "side_lost_echoes_modifiers"]
 ## What a floor may pay, by the PlayerState currency id.
 const REWARD_COLUMNS: Array[String] = ["gold", "cloth", "mist_thread", "awakening_shards"]
 
+var _friendship: Friendship  # null without its table
 var _engine: CombatEngine
 var _catalog: MonsterCatalog
 var _floors: Array[Dictionary] = []
@@ -21,6 +22,8 @@ var _modifiers: Array[Dictionary] = []
 ## `tables` holds the CombatEngine tables and TABLES.
 func _init(loader: DataLoader, tables: Dictionary) -> void:
 	_engine = CombatEngine.new(loader, tables)
+	if tables.has("friendship"):
+		_friendship = Friendship.new(loader, tables)
 	_catalog = MonsterCatalog.new(loader, tables.get("monsters", {}), tables.get("skills", {}),
 			tables.get("balance", {}))
 	for row: Dictionary in tables.get("side_lost_echoes", {}).values():
@@ -49,7 +52,7 @@ func _init(loader: DataLoader, tables: Dictionary) -> void:
 
 static func load_from(loader: DataLoader, data_dir: String = DataLoader.DATA_DIR) -> LostEchoes:
 	var tables := {}
-	for table: String in CombatEngine.TABLES + TABLES:
+	for table: String in CombatEngine.TABLES + TABLES + Friendship.OWN_TABLES:
 		tables[table] = loader.load_table(table, data_dir)
 	return LostEchoes.new(loader, tables)
 
@@ -140,6 +143,8 @@ func fight(state: PlayerState, team: Array, now: int) -> Dictionary:
 	result["input"] = input
 	result["log"] = combat_log
 	state.record_duos(HiddenLinks.seen_in(combat_log), now)
+	if _friendship:
+		result["hearts"] = _friendship.after_log(state, input, combat_log, now)
 	if combat_log["events"][-1]["winner"] != "player":
 		return result
 	entry["floor"] = number
