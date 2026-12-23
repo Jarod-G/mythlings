@@ -26,6 +26,9 @@ func _ready() -> void:
 ## The middle of the top row of the visible pixels, in the sprite's centred coordinates.
 func _follow() -> void:
 	var sprite := get_parent() as AnimatedSprite2D
+	# Taken off, not yet freed: the sprite still calls.
+	if sprite == null:
+		return
 	var frame := sprite.frame
 	if not _tops.has(frame):
 		var image := sprite.sprite_frames.get_frame_texture(sprite.animation, frame).get_image()

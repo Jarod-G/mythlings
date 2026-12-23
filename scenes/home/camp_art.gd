@@ -1,0 +1,31 @@
+class_name CampArt
+extends RefCounted
+## The pictures of the camp (#857): the ground by night and the druid's house, 21 stages in a 7 x 3
+## sheet, drawn at twice their size. Positions are in picture pixels. Display only.
+
+const SCALE := 2.0
+const GROUND := "res://assets/sprites/ambiance/home_camp_night.png"
+const HOUSE := "res://assets/sprites/ambiance/home_house_night.png"
+const GROUND_SIZE := Vector2(180, 320)
+const FRAME := Vector2(180, 136)
+const COLUMNS := 7
+## Where the house frame goes on the ground picture.
+const HOUSE_AT := Vector2(0, 38)
+
+
+## The part of the house sheet of stage `frame` (from 0).
+static func frame_rect(frame: int) -> Rect2:
+	return Rect2(Vector2(frame % COLUMNS, frame / COLUMNS) * FRAME, FRAME)
+
+
+## Draws the ground with the house of `frame` on `canvas`, the picture's top left at `at`.
+static func draw(canvas: CanvasItem, ground: Texture2D, house: Texture2D, frame: int,
+		at := Vector2.ZERO) -> void:
+	canvas.draw_texture_rect(ground, Rect2(at, GROUND_SIZE * SCALE), false)
+	draw_house(canvas, house, frame, at)
+
+
+static func draw_house(canvas: CanvasItem, house: Texture2D, frame: int, at := Vector2.ZERO,
+		alpha := 1.0) -> void:
+	canvas.draw_texture_rect_region(house, Rect2(at + HOUSE_AT * SCALE, FRAME * SCALE),
+			frame_rect(frame), Color(1, 1, 1, alpha))

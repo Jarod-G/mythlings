@@ -1,6 +1,6 @@
 class_name WinterGround
 extends Control
-## The Christmas dressing of the Home clearing (E10-70), between `HomeScenery` and the team: a
+## The Christmas dressing of the Home camp (E10-70), between the picture and the team: a
 ## frosty sky, snow caps, ribbons and holly on the lanterns, a decorated fir and a snowman that
 ## waves when tapped. Display only.
 
@@ -17,6 +17,12 @@ const TRUNK := Color("3a2a2c")
 const BAUBLES: Array[Color] = [Color("e43b44"), Color("feae34"), Color("2ce8f5"), Color("f6757a")]
 const WAVE_SECONDS := 1.2
 const SNOWMAN_TOUCH := Vector2(48, 64)
+const SEED := 318
+const PATCHES := 46
+## The band of the grass, in picture screen pixels.
+const GRASS := Vector2(320, 560)
+const FIR_FOOT := Vector2(312, 318)
+const SNOWMAN_FOOT := Vector2(46, 306)
 
 var _time := 0.0
 var _wave := 0.0
@@ -66,13 +72,18 @@ func _on_snowman_input(event: InputEvent) -> void:
 		wave()
 
 
-## Where the fir stands, in the clearing above the path; the snowman beside it.
+## The picture starts here: everything follows it on a taller screen.
+func _origin() -> Vector2:
+	return HomeBackdrop.offset_for(size.y)
+
+
+## Where the fir stands, right of the house; the snowman left of it, above the board.
 func _fir_foot() -> Vector2:
-	return Vector2(size.x * 0.5, HomeScenery.path_y(size, size.x * 0.5) - HomeScenery.PATH_HALF - 62.0)
+	return FIR_FOOT + _origin()
 
 
 func _snowman_foot() -> Vector2:
-	return _fir_foot() + Vector2(52, 8)
+	return SNOWMAN_FOOT + _origin()
 
 
 func _place_snowman() -> void:
@@ -82,28 +93,20 @@ func _place_snowman() -> void:
 
 func _draw() -> void:
 	draw_rect(Rect2(0, 0, size.x, size.y * 0.36), FROST)
-	_draw_path_snow()
-	for spot in HomeScenery.BUSHES:
-		var at := HomeScenery.beside(size, spot)
-		_cap(at + Vector2(0, -19), Vector2(15, 5))
-		_cap(at + Vector2(-16, -8), Vector2(10, 4))
-		_cap(at + Vector2(15, -6), Vector2(9, 4))
-	for spot in HomeScenery.ROCKS:
-		_cap(HomeScenery.beside(size, spot) + Vector2(-2, -9), Vector2(13, 5))
-	for spot in HomeScenery.LANTERNS:
-		_dress_lantern(HomeScenery.beside(size, spot))
+	_draw_ground_snow()
+	for spot in HomeBackdrop.LANTERNS:
+		_dress_lantern(spot + _origin() + Vector2(0, 30))
 	_draw_fir(_fir_foot())
 	_draw_snowman(_snowman_foot())
 
 
-func _draw_path_snow() -> void:
-	var rng := Rng.new(HomeScenery.SEED)
-	for i in 70:
+## Patches of snow on the grass around the camp.
+func _draw_ground_snow() -> void:
+	var rng := Rng.new(SEED)
+	for i in PATCHES:
 		var x := rng.next_float() * size.x
-		var side := -1.0 if i % 2 == 0 else 1.0
-		var y := HomeScenery.path_y(size, x) \
-				+ side * (HomeScenery.PATH_HALF + rng.float_range(1.0, 9.0))
-		_cap(Vector2(x, y), Vector2(rng.float_range(5.0, 11.0), 3.0))
+		var y := rng.float_range(GRASS.x, GRASS.y) + _origin().y
+		_cap(Vector2(x, y), Vector2(rng.float_range(4.0, 10.0), 2.5))
 
 
 func _cap(at: Vector2, radii: Vector2) -> void:

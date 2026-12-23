@@ -1,7 +1,7 @@
 class_name CampStages
 extends RefCounted
 ## E10 #780: the camp of a Storyteller grows with their rank (`camp_stages.csv`): the stage of a
-## rank and the one to come. Each id names the picture of its stage.
+## rank and the one to come. The row order is the frame of the house picture.
 
 var _stages: Array[Dictionary] = []  # {id, rank}, lowest rank first
 
@@ -34,6 +34,11 @@ func stage_of(rank: int) -> String:
 		if result == "" or rank >= stage["rank"]:
 			result = stage["id"]
 	return result
+
+
+## The place of the stage of `rank`, from 0: the frame of the house.
+func index_of(rank: int) -> int:
+	return maxi(ids().find(stage_of(rank)), 0)
 
 
 ## The next stage after `rank`: {id, rank}, {} at the last one.

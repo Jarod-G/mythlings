@@ -1,66 +1,68 @@
 class_name HomeBackdrop
 extends Control
-## The idle auto-battle behind Home (E10-13), on the path of a twilight forest (`HomeScenery`):
-## the team on the left and little wild monsters coming from the right, hit, popped into sparkles
-## and dropping coins and sparkles that fly into the chest. A picture only: no combat, nothing is won here. Seeded,
-## so a seed always plays the same loop. It runs only while shown, capped at `MAX_FPS`.
+## The camp behind Home (#857): the night picture with the druid's house of the stage, the team
+## resting around the fire (it breathes, looks at the fire and hops now and then), the Storyteller by
+## the house, and a light life over it: flames, sparks, fireflies, lantern glow, and gold popping from
+## the chest while there is something to collect. A picture only: nothing is won here. Seeded, so a
+## seed always plays the same loop. It runs only while shown, capped at `MAX_FPS`.
 
-## A coin or a sparkle reached the chest.
+## A coin fell back into the chest.
 signal coin_landed
 
 const MAX_FPS := 30
 const SCENE_SEED := 243
-## Feet of the five team monsters: x from the left, y from the middle of the path. A shallow arc
-## in front of the Storyteller.
-const TEAM_SPOTS: Array[Vector2] = [Vector2(28, -6), Vector2(58, 10), Vector2(89, 18),
-		Vector2(120, 10), Vector2(150, -6)]
-## The spots a team of N takes, centred on the arc.
-const TEAM_PLACES := {1: [2], 2: [1, 3], 3: [1, 2, 3], 4: [0, 1, 3, 4], 5: [0, 1, 2, 3, 4]}
-const FRONT_X := 188.0
-## Feet of the Storyteller, behind the team.
-const CONTEUR_X := 89.0
-const CONTEUR_Y := -24.0
-const WILD_GAP := 34.0
-const WILD_SPEED := 60.0
-const WILD_KINDS: Array[String] = ["slime", "wisp", "bat"]
-const WILD_HITS := 2
-const WAVE_SIZE := Vector2i(2, 4)
-const ATTACK_SECONDS := 0.7
-const SPARK_SECONDS := 0.5
-const DROP_SECONDS := 0.8
-const SPARKS := 6
-## Sparkles following each coin into the chest, one after the other.
-const TRAIL := 3
-const TRAIL_GAP := 0.08
-const WILD_SHADOW := 14.0
+## The screen the picture was drawn for: what a taller phone adds is mostly sky.
+const BASE_HEIGHT := 554.0
+const SKY_SHARE := 0.6
+## Screen pixels of the picture, before its offset.
+const FIRE := Vector2(180, 412)
+const CHEST_MOUTH := Vector2(58, 482)
+const CONTEUR_FEET := Vector2(118, 320)
+const LANTERNS: Array[Vector2] = [Vector2(12, 300), Vector2(348, 300)]
+## Feet of the five monsters around the fire, clear of the tags and of "Jouer".
+const TEAM_SPOTS: Array[Vector2] = [Vector2(102, 372), Vector2(258, 372), Vector2(130, 452),
+		Vector2(230, 452), Vector2(180, 470)]
+## The spots a team of N takes.
+const TEAM_PLACES := {1: [2], 2: [2, 3], 3: [0, 1, 4], 4: [0, 1, 2, 3], 5: [0, 1, 2, 3, 4]}
 const TEAM_SHADOW := 17.0
-const WILD_STRIP := "res://assets/sprites/home_%s.png"
-const WILD_FPS := 6.0
-const HIT_SECONDS := 0.15
-const HIT_SQUASH := 0.25
-const SPARK := Color("f4ecd0")
+const HOP_EVERY := Vector2(3.0, 7.0)
+const HOP_SECONDS := 0.4
+const HOP_PIXELS := 8.0
+const COIN_EVERY := 1.4
+const COIN_SECONDS := 0.7
+const SPARKS := 9
+const SPARK_SECONDS := 1.6
+const FIREFLIES := 14
+const FADE_SECONDS := 1.4
+const SPARK := Color("ffd27a")
+const FLAME := Color("ff9a3c")
+const FIREFLY := Color("e8f08a")
+const GLOW := Color("f3b45a")
+const SHADOW := Color(0, 0, 0, 0.3)
 
-## Where the drops fly to, in local coordinates.
+## Where the coins pop from and fall back, in local coordinates.
 var chest_point := Vector2.ZERO
+## True while the chest has something to collect: its gold pops out.
+var chest_full := false
 
 var _rng := Rng.new(SCENE_SEED)
 var _time := 0.0
-var _cooldown := ATTACK_SECONDS
-var _wild: Array[Dictionary] = []  # {kind, x, hits}
-var _sparks: Array[Dictionary] = []  # {at, age}
-var _drops: Array[Dictionary] = []  # {from, age (negative before it leaves), coin}
+var _coin_in := COIN_EVERY
+var _coins: Array[float] = []  # age of each coin in the air
 var _team := PackedStringArray()
 var _colours_drawn: Array = []
 var _bodies: Array[Control] = []
-var _motions: Array[UnitMotion] = []
+## Per monster: seconds until the next hop, seconds into the hop (-1 on the ground).
+var _hops: Array[Vector2] = []
 var _reduce_motion := false
 var _app_paused := false
 var _previous_fps := -1
-
-
-var _place := ""
-## kind -> strip: a texture drawn must be kept, or the canvas shows a white square.
-var _strips := {}
+var _frame := 0
+## The house fading away when the stage changes, -1 without one.
+var _old_frame := -1
+var _fade := 0.0
+var _ground: Texture2D
+var _house: Texture2D
 ## Behind the team, casting on each monster (E16-15).
 var _conteur := HomeConteur.new()
 
@@ -75,7 +77,10 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	_ground = load(CampArt.GROUND)
+	_house = load(CampArt.HOUSE)
 	resized.connect(_place_team)
+	_place_team()
 	_update_running()
 
 
@@ -100,17 +105,42 @@ func _process(delta: float) -> void:
 	step(delta)
 
 
-## The monsters of the saved team, at most five.
-## The region of the next level: its colours, if it has its own.
-func set_place(place: String) -> void:
-	_place = place
+## Where the picture starts on this screen.
+func picture_offset() -> Vector2:
+	return offset_for(size.y)
+
+
+## Where the picture starts on a screen `height` high: whole pixels of the art.
+static func offset_for(height: float) -> Vector2:
+	var extra := maxf(height - BASE_HEIGHT, 0.0)
+	return Vector2(0, floorf(extra * SKY_SHARE / CampArt.SCALE) * CampArt.SCALE)
+
+
+## The house of stage `frame` (from 0).
+func set_house(frame: int) -> void:
+	_frame = frame
+	_old_frame = -1
 	queue_redraw()
 
 
-func get_place() -> String:
-	return _place
+func get_house() -> int:
+	return _frame
 
 
+## The house of `old_frame` fades into the one shown. At once with "reduce motion".
+func grow_from(old_frame: int) -> void:
+	if _reduce_motion:
+		return
+	_old_frame = old_frame
+	_fade = 0.0
+	queue_redraw()
+
+
+func is_growing() -> bool:
+	return _old_frame >= 0
+
+
+## The monsters of the saved team, at most five.
 func set_team(monster_ids: PackedStringArray) -> void:
 	# Another colour of the same monsters draws them again too (#736).
 	var colours := Array(monster_ids).map(MonsterSprites.shows_rare)
@@ -122,7 +152,7 @@ func set_team(monster_ids: PackedStringArray) -> void:
 		remove_child(body)
 		body.queue_free()
 	_bodies.clear()
-	_motions.clear()
+	_hops.clear()
 	for id in _team.slice(0, TEAM_SPOTS.size()):
 		var body := Control.new()
 		body.mouse_filter = MOUSE_FILTER_IGNORE
@@ -140,7 +170,7 @@ func set_team(monster_ids: PackedStringArray) -> void:
 			body.add_child(sprite)
 		add_child(body)
 		_bodies.append(body)
-		_motions.append(UnitMotion.new(body))
+		_hops.append(Vector2(_rng.float_range(HOP_EVERY.x, HOP_EVERY.y), -1.0))
 	_place_team()
 	_update_running()
 
@@ -154,27 +184,33 @@ func get_bodies() -> Array[Control]:
 	return _bodies
 
 
-## True while monster `index` (team order) is out on a lunge.
-func is_lunging(index: int) -> bool:
-	return index >= 0 and index < _motions.size() and _motions[index].is_moving()
+## True while monster `index` (team order) is in the air.
+func is_hopping(index: int) -> bool:
+	return index >= 0 and index < _hops.size() and _hops[index].y >= 0.0
 
 
 func get_conteur() -> HomeConteur:
 	return _conteur
 
 
-## Freezes the loop on a still picture with a wave in sight.
+## Where each team monster stands, in the order of the team.
+func get_team_feet() -> PackedVector2Array:
+	var feet := PackedVector2Array()
+	for i in _bodies.size():
+		feet.append(_spot(i))
+	return feet
+
+
+## A still picture.
 func set_reduce_motion(reduce: bool) -> void:
 	_reduce_motion = reduce
 	_conteur.set_still(reduce)
 	if reduce:
-		if _wild.is_empty():
-			step(0.0)
-		for i in _wild.size():
-			_wild[i]["x"] = FRONT_X + i * WILD_GAP
-		for motion in _motions:
-			motion.settle()
-		queue_redraw()
+		_old_frame = -1
+		_coins.clear()
+		for i in _hops.size():
+			_hops[i].y = -1.0
+		_place_team()
 	_update_running()
 
 
@@ -186,46 +222,41 @@ func is_running() -> bool:
 func step(delta: float) -> void:
 	_time += delta
 	_conteur.step(delta)
-	if _wild.is_empty():
-		for i in _rng.int_range(WAVE_SIZE.x, WAVE_SIZE.y):
-			_wild.append({"kind": _rng.pick(WILD_KINDS), "x": size.x + 20.0 + i * WILD_GAP,
-					"hits": WILD_HITS})
-	for i in _wild.size():
-		_wild[i]["x"] = maxf(_wild[i]["x"] - WILD_SPEED * delta, FRONT_X + i * WILD_GAP)
-	for list: Array[Dictionary] in [_sparks, _drops]:
-		for item in list:
-			item["age"] += delta
-	_sparks = _sparks.filter(func(s: Dictionary) -> bool: return s["age"] < SPARK_SECONDS)
-	var flying := _drops.filter(func(d: Dictionary) -> bool: return d["age"] < DROP_SECONDS)
-	var landed := _drops.size() - flying.size()
-	_drops = flying
+	if _old_frame >= 0:
+		_fade += delta / FADE_SECONDS
+		if _fade >= 1.0:
+			_old_frame = -1
+	for i in _bodies.size():
+		var hop := _hops[i]
+		if hop.y >= 0.0:
+			hop.y += delta
+			if hop.y >= HOP_SECONDS:
+				hop = Vector2(_rng.float_range(HOP_EVERY.x, HOP_EVERY.y), -1.0)
+		else:
+			hop.x -= delta
+			if hop.x <= 0.0:
+				hop.y = 0.0
+		_hops[i] = hop
+		var lift := sin(PI * hop.y / HOP_SECONDS) * HOP_PIXELS if hop.y >= 0.0 else 0.0
+		_bodies[i].position = _spot(i) - Vector2(0, lift)
+	for i in _coins.size():
+		_coins[i] += delta
+	var flying := _coins.filter(func(age: float) -> bool: return age < COIN_SECONDS)
+	var landed := _coins.size() - flying.size()
+	_coins.assign(flying)
 	for i in landed:
 		coin_landed.emit()
-	_cooldown -= delta
-	if _cooldown <= 0.0 and _wild[0]["x"] <= FRONT_X and not _bodies.is_empty():
-		_cooldown = ATTACK_SECONDS
-		_attack()
+	if chest_full:
+		_coin_in -= delta
+		if _coin_in <= 0.0:
+			_coin_in = COIN_EVERY
+			_coins.append(0.0)
 	queue_redraw()
 
 
 ## What the loop holds, for tests.
 func snapshot() -> Dictionary:
-	return {"time": _time, "wild": _wild.duplicate(true), "drops": _drops.size()}
-
-
-func _attack() -> void:
-	var attacker := _rng.int_range(0, _bodies.size() - 1)
-	var target := Vector2(_wild[0]["x"], _path_y(_wild[0]["x"]) - 16.0)
-	_motions[attacker].lunge(target - _bodies[attacker].position, 1.0)
-	_wild[0]["hits"] -= 1
-	_wild[0]["hit_at"] = _time
-	if _wild[0]["hits"] <= 0:
-		_wild.remove_at(0)
-		_sparks.append({"at": target, "age": 0.0})
-		_drops.append({"from": target, "age": 0.0, "coin": true})
-		for i in TRAIL:
-			var from := target + Vector2.from_angle(TAU * i / TRAIL) * 16.0
-			_drops.append({"from": from, "age": -TRAIL_GAP * (i + 1), "coin": false})
+	return {"time": _time, "coins": _coins.duplicate(), "hops": _hops.duplicate()}
 
 
 func _update_running() -> void:
@@ -250,87 +281,83 @@ func _cap_fps(capped: bool) -> void:
 		_previous_fps = -1
 
 
-func _path_y(x: float) -> float:
-	return HomeScenery.path_y(size, x)
+func _spot(index: int) -> Vector2:
+	return TEAM_SPOTS[TEAM_PLACES[_bodies.size()][index]] + picture_offset()
 
 
-## The team on its spots along the path, the lowest in front.
+## The team around the fire, each one looking at it, the lowest in front.
 func _place_team() -> void:
 	for i in _bodies.size():
-		var spot := TEAM_SPOTS[TEAM_PLACES[_bodies.size()][i]]
-		_bodies[i].position = Vector2(spot.x, _path_y(spot.x) + spot.y)
+		_bodies[i].position = _spot(i)
+		if _bodies[i].get_child_count() > 0:
+			(_bodies[i].get_child(0) as AnimatedSprite2D).flip_h = _spot(i).x > FIRE.x
 	var ordered := _bodies.duplicate()
 	ordered.sort_custom(func(a: Control, b: Control) -> bool: return a.position.y < b.position.y)
 	for body: Control in ordered:
 		move_child(body, -1)
 	move_child(_conteur.fx, -1)
-	_place_conteur()
+	_conteur.visible = not _bodies.is_empty()
+	_conteur.put(CONTEUR_FEET + picture_offset(), _bodies)
 	queue_redraw()
 
 
-## Above the middle of the team; hidden without one.
-func _place_conteur() -> void:
-	_conteur.visible = not _bodies.is_empty()
-	_conteur.put(Vector2(CONTEUR_X, _path_y(CONTEUR_X) + CONTEUR_Y), _bodies)
-
-
-## Where each team monster stands, in the order of the team.
-func get_team_feet() -> PackedVector2Array:
-	var feet := PackedVector2Array()
-	for body in _bodies:
-		feet.append(body.position)
-	return feet
-
-
 func _draw() -> void:
-	HomeScenery.draw(self, size, _time, _place)
-	for body in _bodies:
-		HomeScenery.draw_shadow(self, body.position, TEAM_SHADOW)
-	for i in _wild.size():
-		_draw_wild(_wild[i], i)
-	for spark in _sparks:
-		var share: float = spark["age"] / SPARK_SECONDS
-		for i in SPARKS:
-			var at: Vector2 = spark["at"] + Vector2.from_angle(TAU * i / SPARKS) * 24.0 * share
-			draw_rect(Rect2(at - Vector2(2, 2), Vector2(4, 4)), Color(SPARK, 1.0 - share))
-	for drop in _drops:
-		if drop["age"] < 0.0:
-			continue
-		var share: float = drop["age"] / DROP_SECONDS
-		var at: Vector2 = (drop["from"] as Vector2).lerp(chest_point, share * share)
-		at.y -= sin(share * PI) * 40.0
-		if drop["coin"]:
-			draw_circle(at, 5.0, UiPalette.OUTLINE)
-			draw_circle(at, 4.0, UiPalette.GOLD)
-		else:
-			draw_rect(Rect2(at - Vector2(1, 3), Vector2(2, 6)), SPARK)
-			draw_rect(Rect2(at - Vector2(3, 1), Vector2(6, 2)), SPARK)
+	if _ground == null:
+		return
+	var at := picture_offset()
+	var picture := CampArt.GROUND_SIZE * CampArt.SCALE
+	# A taller phone: the sky goes on above and the grass below, never stretched art.
+	draw_rect(Rect2(0, 0, size.x, at.y), _edge_colour(0))
+	draw_rect(Rect2(0, at.y + picture.y, size.x, maxf(size.y - at.y - picture.y, 0.0)),
+			_edge_colour(int(CampArt.GROUND_SIZE.y) - 1))
+	CampArt.draw(self, _ground, _house, _frame, at)
+	if _old_frame >= 0:
+		CampArt.draw_house(self, _house, _old_frame, at, 1.0 - _fade)
+	_draw_life(at)
+	for i in _bodies.size():
+		_shadow(_spot(i))
+	for age in _coins:
+		var share := age / COIN_SECONDS
+		var from := chest_point - Vector2(sin(share * PI) * 10.0, sin(share * PI) * 34.0)
+		draw_circle(from, 5.0, UiPalette.OUTLINE)
+		draw_circle(from, 4.0, UiPalette.GOLD)
 
 
-## A little wild monster hopping or flying over its shadow, squashed for a moment when hit.
-func _draw_wild(wild: Dictionary, index: int) -> void:
-	var kind: String = wild["kind"]
-	var hop := 0.0 if _reduce_motion else absf(sin(_time * 6.0 + index)) * 4.0
-	var feet := Vector2(wild["x"], _path_y(wild["x"]))
-	HomeScenery.draw_shadow(self, feet, WILD_SHADOW)
-	if not _strips.has(kind):
-		_strips[kind] = load(wild_strip(kind))
-	var texture: Texture2D = _strips[kind]
-	var side := texture.get_height()
-	var frame := 0 if _reduce_motion \
-			else int(_time * WILD_FPS + index) % (texture.get_width() / side)
-	var size_shown := Vector2(side, side)
-	if not _reduce_motion and _time - float(wild.get("hit_at", -HIT_SECONDS)) < HIT_SECONDS:
-		size_shown *= Vector2(1.0 + HIT_SQUASH, 1.0 - HIT_SQUASH)
-	# The slime stands on the path, the others fly over it.
-	var bottom := feet + Vector2(0, -hop + MonsterSprites.FEET_GAP) if kind == "slime" \
-			else feet + Vector2(0, -31.0 - hop + size_shown.y / 2.0)
-	draw_texture_rect_region(texture,
-			Rect2((bottom - Vector2(size_shown.x / 2.0, size_shown.y)).round(), size_shown),
-			Rect2(frame * side, 0, side, side))
+var _edges := {}  # picture row -> colour
 
 
-## The strip of a wild monster kind.
-static func wild_strip(kind: String) -> String:
-	return MonsterSprites.strip_path("hollow_slime", "idle") if kind == "slime" \
-			else WILD_STRIP % kind
+func _edge_colour(row: int) -> Color:
+	if not _edges.has(row):
+		_edges[row] = _ground.get_image().get_pixel(0, row)
+	return _edges[row]
+
+
+func _shadow(feet: Vector2) -> void:
+	draw_set_transform(feet, 0.0, Vector2(1.0, 0.3))
+	draw_circle(Vector2.ZERO, TEAM_SHADOW, SHADOW)
+	draw_set_transform(Vector2.ZERO)
+
+
+## Flames, sparks, fireflies and lantern glow; still with "reduce motion".
+func _draw_life(at: Vector2) -> void:
+	var time := 0.0 if _reduce_motion else _time
+	var pulse := 0.5 + 0.5 * sin(time * 3.0)
+	for lantern in LANTERNS:
+		draw_circle(lantern + at, 18.0 + 3.0 * pulse, Color(GLOW, 0.10))
+	var fire := FIRE + at
+	draw_circle(fire, 30.0 + 4.0 * pulse, Color(FLAME, 0.10))
+	for i in 3:
+		var sway := sin(time * 7.0 + i * 2.1)
+		var tip := fire + Vector2((i - 1) * 8.0 + sway * 2.0, -14.0 - 5.0 * absf(sway))
+		draw_rect(Rect2(tip.round(), Vector2(4, 6)), Color(SPARK, 0.8))
+	var rng := Rng.new(SCENE_SEED)
+	for i in SPARKS:
+		var share := fposmod(time / SPARK_SECONDS + rng.next_float(), 1.0)
+		var from := fire + Vector2(rng.float_range(-12.0, 12.0) + sin(time * 2.0 + i) * 4.0,
+				-16.0 - share * 56.0)
+		draw_rect(Rect2(from.round(), Vector2(2, 2)), Color(SPARK, 1.0 - share))
+	for i in FIREFLIES:
+		var home := Vector2(rng.next_float() * size.x, at.y + rng.float_range(220.0, 520.0))
+		var drift := Vector2(sin(time * 0.6 + i), cos(time * 0.8 + i * 1.7)) * 9.0
+		var light := 0.35 + 0.65 * absf(sin(time * 1.3 + i * 2.0))
+		draw_rect(Rect2((home + drift).round(), Vector2(2, 2)), Color(FIREFLY, light))

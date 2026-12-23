@@ -29,7 +29,7 @@ const CUE := &"ui_toggle"
 const CUE_PITCH := 1.5
 
 var _backdrop: HomeBackdrop
-## target -> {age, queued, waiting (for the lunge to end), sprite, position, scale}
+## target -> {age, queued, waiting (for its own hop to end), sprite, position, scale}
 var _reactions := {}
 
 
@@ -98,7 +98,7 @@ func advance(delta: float) -> void:
 	for target: int in _reactions.keys():
 		var reaction: Dictionary = _reactions[target]
 		if reaction["waiting"]:
-			if not _backdrop.is_lunging(target):
+			if not _backdrop.is_hopping(target):
 				_start(target, reaction)
 			continue
 		reaction["age"] += delta

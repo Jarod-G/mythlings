@@ -1,5 +1,5 @@
 extends GutTest
-## E10-13: the idle battle behind Home and the AFK chest.
+## E10-13, #857: the camp behind Home, its menu objects and the AFK chest.
 
 const MAIN := "res://scenes/main.tscn"
 const NOW := 1796083200
@@ -57,14 +57,85 @@ func test_the_chest_is_apart_from_the_play_button_and_on_screen() -> void:
 	assert_lte(chest.end.y, _main.get_home().get_global_rect().end.y)
 
 
-## #496: the longest region name and a two-digit level still leave the chest alone.
-func test_a_long_region_name_does_not_push_the_play_button_under_the_chest() -> void:
+func test_play_names_the_next_level_only() -> void:
 	_main.get_home().show_next_level("forest_lanterns", 20, 0, 60)
 	await wait_process_frames(2)
-	var button: Button = _main.get_play_button()
-	var chest: Rect2 = _main.get_home().get_chest().get_global_rect()
-	assert_false(chest.grow(7.9).intersects(button.get_global_rect()))
-	assert_string_contains(_main.get_home().get_play_detail(), "Niv. 20")
+	assert_eq(_main.get_home().get_play_detail(), "Niveau 20")
+
+
+## The tags go by pairs: same size and margin, 44 high.
+func test_the_tags_go_by_pairs() -> void:
+	var home: HomeScreen = _main.get_home()
+	var screen := home.get_global_rect()
+	var quests := home.get_quests_button().get_tag().get_global_rect()
+	var book := home.get_book_button().get_tag().get_global_rect()
+	var chest := home.get_chest().get_tag().get_global_rect()
+	var letter := home.get_letter_button().get_tag().get_global_rect()
+	for tag: Rect2 in [quests, book, chest, letter, home.get_team_button().get_tag().get_global_rect()]:
+		assert_eq(tag.size.y, CampEntry.TAG_HEIGHT)
+		assert_eq(tag.size.x, quests.size.x)
+	for pair: Array in [[quests, book], [chest, letter]]:
+		assert_eq(pair[0].position.y, pair[1].position.y)
+		assert_eq(pair[0].position.x - screen.position.x, screen.end.x - pair[1].end.x)
+	for place: String in HomeScreen.PLACES:
+		assert_true(HomeScreen.PLACES[place][0].merge(HomeScreen.PLACES[place][1]).size.y >= 48.0,
+				place)
+
+
+func test_each_object_and_its_tag_are_one_touch_area() -> void:
+	var home: HomeScreen = _main.get_home()
+	for entry: CampEntry in [home.get_quests_button(), home.get_book_button(),
+			home.get_team_button(), home.get_chest(), home.get_letter_button()]:
+		var area := entry.get_global_rect()
+		assert_true(area.encloses(entry.get_tag().get_global_rect()), entry.get_caption())
+		assert_true(area.encloses(Rect2(entry.get_global_transform() * entry.object_rect().position,
+				entry.object_rect().size)), entry.get_caption())
+		assert_true(home.get_global_rect().encloses(area), entry.get_caption())
+
+
+## Alone or five, the team stays clear of the tags and of "Jouer".
+func test_the_team_is_never_under_a_tag() -> void:
+	var home: HomeScreen = _main.get_home()
+	var scene := _backdrop()
+	var tags: Array[Rect2] = [_main.get_play_button().get_global_rect()]
+	for entry: CampEntry in [home.get_quests_button(), home.get_book_button(),
+			home.get_team_button(), home.get_chest(), home.get_letter_button()]:
+		tags.append(entry.get_tag().get_global_rect())
+	var five := ["ember_fox", "tide_sprite", "granite_ram", "lantern_wisp", "storm_hare"]
+	for count in [1, 2, 3, 4, 5]:
+		scene.set_team(PackedStringArray(five.slice(0, count)))
+		for foot in scene.get_team_feet():
+			var body := Rect2(scene.global_position + foot + Vector2(-20, -40), Vector2(40, 40))
+			for tag in tags:
+				assert_false(tag.intersects(body), "team of %d at %s" % [count, foot])
+
+
+func test_the_house_is_the_one_of_the_rank() -> void:
+	var home: HomeScreen = _main.get_home()
+	assert_eq(_backdrop().get_house(), 0)
+	assert_eq(home.get_growth_text(), "", "nothing new at the first stage")
+	home.show_storyteller(32, 0, 100, {})
+	assert_eq(_backdrop().get_house(), 6)
+	assert_eq(home.get_growth_text(), tr("ui.camp.new.house_07"), "only the last of several")
+	assert_true(_backdrop().is_growing())
+	_backdrop().step(HomeBackdrop.FADE_SECONDS + 0.1)
+	assert_false(_backdrop().is_growing())
+	home.hide()
+	home.show()
+	assert_false(_backdrop().is_growing(), "once")
+
+
+func test_a_tall_phone_puts_more_sky_over_the_picture() -> void:
+	assert_eq(HomeBackdrop.offset_for(HomeBackdrop.BASE_HEIGHT), Vector2.ZERO)
+	var tall := HomeBackdrop.offset_for(HomeBackdrop.BASE_HEIGHT + 160.0)
+	assert_eq(tall, Vector2(0, 96))
+	var frame: Control = _main.get_parent()
+	frame.size = Vector2(360, 800)
+	_main.size = frame.size
+	await wait_process_frames(3)
+	var home: HomeScreen = _main.get_home()
+	assert_eq(_main.get_play_button().position, HomeScreen.PLAY_RECT.position + tall)
+	assert_eq(home.get_chest().position.y, HomeScreen.PLACES["chest"][0].position.y + tall.y)
 
 
 func test_the_scene_pauses_off_screen_and_in_the_background() -> void:
@@ -82,13 +153,14 @@ func test_the_scene_pauses_off_screen_and_in_the_background() -> void:
 	assert_true(_backdrop().is_running())
 
 
-func test_the_coins_fly_into_the_chest_and_bounce_it() -> void:
+func test_the_gold_pops_from_the_chest_and_bounces_it() -> void:
 	var home: HomeScreen = _main.get_home()
+	_main.get_expedition_popup().hide()
 	var chest := home.get_chest()
 	var mouth := _backdrop().get_global_transform() * _backdrop().chest_point
 	assert_true(chest.get_global_rect().has_point(mouth), "aimed at the chest, not a corner")
 	watch_signals(_backdrop())
-	for i in 300:
+	for i in 90:
 		_backdrop().step(1.0 / 30.0)
 	assert_signal_emitted(_backdrop(), "coin_landed")
 	assert_true(chest.is_bouncing())
@@ -100,58 +172,20 @@ func test_reduce_motion_freezes_a_still_picture() -> void:
 	await wait_process_frames(5)
 	assert_false(_backdrop().is_running())
 	assert_eq(_backdrop().snapshot(), still)
-	assert_false(still["wild"].is_empty())
 
 
-func test_the_loop_is_deterministic_and_drops_coins() -> void:
+func test_the_loop_is_deterministic_and_the_team_hops() -> void:
 	var runs := []
 	for run in 2:
 		var scene := HomeBackdrop.new()
-		scene.size = Vector2(360, 568)
+		scene.size = Vector2(360, 554)
 		add_child_autofree(scene)
-		scene.set_process(false)
 		scene.set_team(PackedStringArray(TEAM))
 		scene.set_process(false)
-		var dropped := false
+		var hopped := false
 		for i in 300:
 			scene.step(1.0 / 30.0)
-			dropped = dropped or scene.snapshot()["drops"] > 0
-		assert_true(dropped)
+			hopped = hopped or scene.is_hopping(0)
+		assert_true(hopped)
 		runs.append(scene.snapshot())
 	assert_eq(runs[0], runs[1])
-
-
-func test_the_team_stands_on_the_path() -> void:
-	var scene := _backdrop()
-	var feet := scene.get_team_feet()
-	assert_eq(feet.size(), TEAM.size())
-	for foot in feet:
-		assert_lt(absf(foot.y - HomeScenery.path_y(scene.size, foot.x)), HomeScenery.PATH_HALF)
-
-
-func test_the_path_runs_between_the_top_bar_and_the_play_button() -> void:
-	var scene := _backdrop()
-	var origin := scene.global_position.y
-	var play: float = _main.get_play_button().get_global_rect().position.y
-	for x in range(0, int(scene.size.x) + 1, 20):
-		var middle := origin + HomeScenery.path_y(scene.size, x)
-		assert_gt(middle - HomeScenery.PATH_HALF, _main.global_position.y + 640.0 * 0.4)
-		assert_lt(middle + HomeScenery.PATH_HALF, play)
-
-
-## E15-5: Home takes the colours of the Granite Forges once the player is there.
-func test_the_forges_have_their_own_home_ground() -> void:
-	var backdrop := HomeBackdrop.new()
-	add_child_autofree(backdrop)
-	backdrop.set_place("granite_forges")
-	assert_eq(backdrop.get_place(), "granite_forges")
-	var colors: Dictionary = HomeScenery.PLACES["granite_forges"]
-	for name: String in colors:
-		assert_true(name.begins_with("CANOPY") or (HomeScenery as Script)
-				.get_script_constant_map().has(name), "%s is a forest colour" % name)
-
-
-func test_every_wild_monster_has_its_strip() -> void:
-	for kind: String in HomeBackdrop.WILD_KINDS:
-		var texture: Texture2D = load(HomeBackdrop.wild_strip(kind))
-		assert_eq(texture.get_width() % texture.get_height(), 0, kind)
