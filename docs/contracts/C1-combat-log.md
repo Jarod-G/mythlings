@@ -4,7 +4,7 @@
 | --- | --- |
 | Owner | `jarod` (core) |
 | Consumers | `quentin` (placement E2-2, orders UI E2-5, replay scene E2-1, simulator E9-1, server re-simulation later) |
-| Version | 6 (input: 6 adds the Storyteller bonus; 2 added `stars` and `relics`, 3 `talents`, 4 `affix`, 5 unique relics; 4 also adds the `phase` event; the log stays version 1) |
+| Version | 7 (input: 7 turns duos on and the log gains the `duo` event; 6 adds the Storyteller bonus; 2 added `stars` and `relics`, 3 `talents`, 4 `affix`, 5 unique relics; 4 also adds the `phase` event; the log stays version 1) |
 | Status | Version 4 frozen once its contract PR is approved; changes go through a contract PR (see `docs/AGENTS.md`) |
 
 The core takes a **combat input**, simulates the fight, and returns a **combat log**. The display never
@@ -48,7 +48,7 @@ document. The fixture files are the canonical copy.
 
 | Key | Type | Values |
 | --- | --- | --- |
-| `version` | int | `1` to `6`. Version 6 adds the optional top-level key `storyteller`. Version 5 allows `{"unique": <id>}` in `relics`. Version 2 adds the optional unit keys `stars` and `relics`, version 3 adds `talents`. Lower versions stay valid and never carry the later keys. Version 4 adds `affix` and boss phases. |
+| `version` | int | `1` to `7`. Version 7 turns duos on (§3.5); lower versions have none. Version 6 adds the optional top-level key `storyteller`. Version 5 allows `{"unique": <id>}` in `relics`. Version 2 adds the optional unit keys `stars` and `relics`, version 3 adds `talents`. Lower versions stay valid and never carry the later keys. Version 4 adds `affix` and boss phases. |
 | `mode` | string | `"tower"`: reaching the time limit is a defeat. `"boss"`: reaching the time limit ends scoring and the `end` event carries a `score`. Which game mode uses which rule is decided on the core side, not by this contract. |
 | `affix` | string, optional | Version 4, `"boss"` mode only: id of the week's Mist affix, from the affix data (E6-7). |
 | `storyteller` | object, optional | Version 6. The Storyteller gear bonus of each side, below. Absent = no bonus (Balanced modes, PvE enemies). |
@@ -151,7 +151,7 @@ Every event has these four keys, always present:
 | Key | Type | Meaning |
 | --- | --- | --- |
 | `t` | float | Simulated time in seconds, from `0` to the time limit (60 s, read from `data/`). |
-| `type` | string | One of the 10 types below. |
+| `type` | string | One of the 11 types below. |
 | `actor` | `<ref>` or `null` | Who does it (see each type). `null` for effects with no source unit and for `end`. |
 | `targets` | array of `<ref>` | Who it applies to. Empty when the type has no target. |
 
@@ -193,6 +193,7 @@ The replay scene can group events by `t` and animate each group as one beat.
 | `death` | the KO unit | `[]` | `by`: uid of the unit that dealt the final blow, or `null` |
 | `phase` | the boss | `[]` | `phase`: `2` or `3` (version 4) |
 | `end` | `null` | `[]` | `winner`, `reason`, `duration`, `score` (boss mode only) |
+| `duo` | `monster_a` of the link | chosen target(s) | version 7: a **duo** starts, its effects follow: `link_id`, `partner` (`<ref>` of `monster_b`) |
 
 An area effect produces one effect event per unit hit, all at the same `t`. For `energy`, `actor` is the
 unit whose action caused the change (the attacker for both `basic_attack` and `hit_taken`) and the target is
@@ -213,7 +214,7 @@ Closed value sets (version 1):
 
 | Key | Values |
 | --- | --- |
-| `cause` | `"basic"`, `"ultimate"`, `"passive"`, `"lineage"`, `"link"` (hidden link), `"affix"`, `"phase"`, `"relic"` (version 5) |
+| `cause` | `"basic"`, `"ultimate"`, `"passive"`, `"lineage"`, `"link"` (hidden link), `"affix"`, `"phase"`, `"relic"` (version 5), `"duo"` (version 7) |
 | `effectiveness` | `"advantage"`, `"neutral"`, `"disadvantage"` (type chart, for the display) |
 | `status` | `"stun"`, `"slow"`, `"taunt"` |
 | `op` | `"apply"`, `"remove"` |
@@ -238,6 +239,21 @@ New statuses are added by a contract PR.
 ```json
 {"t": 60.0, "type": "end", "actor": null, "targets": [], "winner": "none", "reason": "scoring_end", "duration": 60.0, "score": 18240}
 ```
+
+### 3.5 Duos (version 7)
+
+An active hidden link (`data/hidden_links.csv`, same adjacency rule as its start shield) launches its duo
+**once per fight**, at the `t` of the ultimate that makes the second of the two monsters have cast one,
+after all the effect events of that ultimate. Both must be alive then, otherwise the duo waits for nothing
+and never fires. Enemy links fire too.
+
+- One `duo` event, then its effect events (`damage`, `heal`, `shield`, `status`, `energy`, `death`) with the
+  cause or energy reason `"duo"`, at the same `t`. A duo gives no energy to its two monsters for casting.
+- Two duos due at the same `t` fire in `hidden_links.csv` order, the player's side first.
+- Which effect each link has is core data, not this contract.
+- `version` of the `<log>` stays `1`: old logs are unchanged and stay readable, and a replay that does not
+  know `duo` still shows its effects. An input of version 6 or lower gives the same log as before, so
+  replays and server score checks of past fights are unchanged.
 
 ## 4. Complete example
 

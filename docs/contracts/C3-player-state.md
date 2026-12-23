@@ -4,8 +4,8 @@
 | --- | --- |
 | Owner | `jarod` (core) |
 | Consumers | `quentin` (local save E4-1, expeditions E4-6, monster screen E7-4, Grimoire E7-3, dailies screen E5-6, home E7-2) |
-| Version | 18 (adds `arena_seasons`, §12; 17 `region_chests`, §11; 16 `dailies.chest`, §10; 15 `saved_teams`, §9; 14 the rare colours of a monster and `grimoire_rewards`, §8; 13 added `side_games`, §7; 12 added `mode_teams`, the saved team of the Titan and of the daily Echo; 11 added the Storyteller gear: `storyteller.appearance`, `.equipped`, `gear`, `gear_collection`, `arena_defense`, the materials `cloth` and `mist_thread`; 10 added `titles`; 9 added `uniques` and unique relic slot entries; 8 added `shop`; 7 added `currencies.souls`, removes per-monster `xp`; 6 added `profile_snapshot`; 5 added `legends`; 4 `titan_balanced` and the paid Titan rewards; 3 added `echo` and `titan`; 2 `campaign` and `well`) |
-| Status | Version 18 frozen once this contract PR is approved (see `docs/AGENTS.md`) |
+| Version | 19 (adds `duos_seen`, §13; 18 `arena_seasons`, §12; 17 `region_chests`, §11; 16 `dailies.chest`, §10; 15 `saved_teams`, §9; 14 the rare colours of a monster and `grimoire_rewards`, §8; 13 added `side_games`, §7; 12 added `mode_teams`, the saved team of the Titan and of the daily Echo; 11 added the Storyteller gear: `storyteller.appearance`, `.equipped`, `gear`, `gear_collection`, `arena_defense`, the materials `cloth` and `mist_thread`; 10 added `titles`; 9 added `uniques` and unique relic slot entries; 8 added `shop`; 7 added `currencies.souls`, removes per-monster `xp`; 6 added `profile_snapshot`; 5 added `legends`; 4 `titan_balanced` and the paid Titan rewards; 3 added `echo` and `titan`; 2 `campaign` and `well`) |
+| Status | Version 19 frozen once this contract PR is approved (see `docs/AGENTS.md`) |
 
 `PlayerState` (`core/player/player_state.gd`) holds the player's whole progress. The core changes it; the
 screens and the save read it. This contract fixes its shape, its read API, its versioning and the format the
@@ -426,3 +426,19 @@ last recorded grade is the past grade shown on the profile. The server keeps the
 
 **API.** `get_arena_seasons()` returns a copy. One mutation records the season, credits the Éclats de Brume and,
 when the season gives a title, adds it, in one change; it is refused once the season is recorded.
+
+## 13. Version 19: duos seen (#798)
+
+Additive. Migration 18 to 19 adds `"duos_seen": []`.
+
+| Key | Where | Type | Meaning |
+| --- | --- | --- | --- |
+| `duos_seen` | top level | array of link ids | Links whose duo has fought for the player's side at least once. |
+
+**Rules (core).** After a fight, the links of the `duo` events (C1 §3.5) whose `actor` is on the `player` side
+are added. Sorted as added, no duplicate. A link only met on the enemy side is not recorded.
+
+**Validation.** Strings in snake_case, no duplicate; an unknown link id is kept and ignored.
+
+**API.** `get_duos_seen()` returns a copy. `record_duos(ids, now)` adds the new ones and returns them, so the
+screen can say "new duo". The Grimoire count is `duos_seen` against the links of the data ("2 / 8").
