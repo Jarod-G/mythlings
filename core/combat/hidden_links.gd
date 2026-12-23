@@ -3,6 +3,8 @@ extends RefCounted
 ## Hidden links (E3-5, GDD §4), from `hidden_links.csv`: two monsters of the same myth standing
 ## adjacent (same row, next column) each start the fight with a shield. Their texts are
 ## `link.<id>.name` and `.lore`. The game never lists them: only the active ones of a team come out.
+## Since C1 version 7 (#799) an active link also launches a duo (C1 §3.5); its effect rows are
+## `duo_effects.csv` (columns of `skill_effects.csv`, `skill_id` = link id).
 
 const CAP_ID := "link_bonus_cap"
 
@@ -30,6 +32,24 @@ static func load_from(loader: DataLoader, data_dir: String = DataLoader.DATA_DIR
 
 func ids() -> PackedStringArray:
 	return PackedStringArray(_rows.keys())
+
+
+## The links whose duo the player's side launched in `combat_log` (C3 §13).
+static func seen_in(combat_log: Dictionary) -> Array:
+	var result := []
+	for event: Dictionary in combat_log.get("events", []):
+		if event["type"] == "duo" and event["actor"]["side"] == "player" \
+				and not event["link_id"] in result:
+			result.append(event["link_id"])
+	return result
+
+
+## The duo effect rows of every link, read like the ultimate of a skill named after the link.
+func duo_effects(loader: DataLoader, table: Dictionary) -> SkillEffects:
+	var skills := {}
+	for id: String in _rows:
+		skills[id] = {"kind": "ultimate", "side": "", "shape": ""}
+	return SkillEffects.new(loader, table, skills)
 
 
 ## [monster_a, monster_b] of a link of `ids()`.

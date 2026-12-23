@@ -10,9 +10,11 @@ extends RefCounted
 ## Version of the log.
 const VERSION := 1
 ## Accepted input versions, and the version that adds each optional unit key.
-const INPUT_VERSIONS: Array[int] = [1, 2, 3, 4, 5, 6]
+const INPUT_VERSIONS: Array[int] = [1, 2, 3, 4, 5, 6, 7]
 ## Input version that adds the `storyteller` key (the gear bonus of each side).
 const STORYTELLER_VERSION := 6
+## Turns duos on (C1 §3.5).
+const DUO_VERSION := 7
 const STORYTELLER_STATS: Array[String] = ["atk", "hp", "def", "spd", "skill_power"]
 ## Unique effects of the gear, per mille except start_energy (points, at most 100).
 const STORYTELLER_EFFECTS: Array[String] = ["crit_chance", "armor_pierce", "boss_damage",
@@ -37,12 +39,12 @@ const PLAYER_TEAM_SIZE := 5
 const TIME_EPSILON := 0.0001
 
 const EVENT_TYPES: Array[String] = [
-	"spawn", "action", "damage", "heal", "shield", "status", "energy", "ultimate", "death", "phase", "end",
+	"spawn", "action", "damage", "heal", "shield", "status", "energy", "ultimate", "death", "phase", "end", "duo",
 ]
-const CAUSES: Array[String] = ["basic", "ultimate", "passive", "lineage", "link", "affix", "phase", "relic", "gear"]
+const CAUSES: Array[String] = ["basic", "ultimate", "passive", "lineage", "link", "affix", "phase", "relic", "gear", "duo"]
 const ENERGY_REASONS: Array[String] = [
 	"basic_attack", "hit_taken", "ultimate_cast", "drain", "skill", "passive", "lineage",
-	"affix", "phase", "relic", "gear",
+	"affix", "phase", "relic", "gear", "duo",
 ]
 const EFFECTIVENESS: Array[String] = ["advantage", "neutral", "disadvantage"]
 const STATUSES: Array[String] = ["stun", "slow", "taunt"]
@@ -63,24 +65,21 @@ const REQUIRED_KEYS := {
 	"death": ["by"],
 	"phase": ["phase"],
 	"end": ["winner", "reason", "duration"],
+	"duo": ["link_id", "partner"],
 }
 
 
-## The version of an input whose player units are `team`: `base`, or the unique relic one when a
-## unit wears a unique relic.
-static func input_version(team: Array, base: int) -> int:
-	for unit: Dictionary in team:
-		for relic: Variant in unit.get("relics", []):
-			if relic is Dictionary and relic.has("unique"):
-				return UNIQUE_VERSION
-	return base
+## The version of a new game input: the latest rules (duos). `_team` and `_base` are the lowest
+## version its keys need, all below it.
+static func input_version(_team: Array, _base: int) -> int:
+	return DUO_VERSION
 
 
 ## Puts the player's `bonus` (PlayerState.get_storyteller_bonus) in `input`; nothing when empty.
 static func add_storyteller(input: Dictionary, bonus: Dictionary) -> void:
 	if not bonus.is_empty():
 		input["storyteller"] = {"player": bonus}
-		input["version"] = STORYTELLER_VERSION
+		input["version"] = maxi(input["version"], STORYTELLER_VERSION)
 
 
 func validate_input(input: Dictionary) -> PackedStringArray:
@@ -315,7 +314,7 @@ func _check_shape(errors: PackedStringArray, where: String, event: Variant) -> b
 			if not has_actor or target_count != 0:
 				errors.append("%s: %s needs an actor and no targets" % [where, event["type"]])
 				return false
-		"action", "ultimate":
+		"action", "ultimate", "duo":
 			if not has_actor or target_count == 0:
 				errors.append("%s: %s needs an actor and targets" % [where, event["type"]])
 				return false

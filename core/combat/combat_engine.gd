@@ -42,7 +42,7 @@ const BALANCE_IDS := {
 }
 ## The DataLoader tables of a full engine.
 const TABLES: Array[String] = ["monsters", "skills", "skill_effects", "enemies", "lineages",
-		"balance", "awakening", "relic_stats", "talents", "talent_tiers", "hidden_links", "titans",
+		"balance", "awakening", "relic_stats", "talents", "talent_tiers", "hidden_links", "duo_effects", "titans",
 		"boss_phases", "affixes", "unique_relics"]
 const OFFENSIVE_SIDE := "enemy"
 const TIME_DECIMALS := 0.0001
@@ -79,6 +79,11 @@ var _enemies: Dictionary
 var _types: TypeChart
 var _lineages: Lineages
 var _links: HiddenLinks
+var _duo_effects: SkillEffects
+# Duos (C1 version 7): the active links not yet due, those waiting to fire, and who has cast.
+var _duos: Array[Dictionary] = []  # {link_id, order, a, b}
+var _due_duos: Array[Dictionary] = []
+var _cast_uids := {}
 var _boss_rules: BossRules
 var _player_mods := {}  # affix effect on the player team -> value
 var _upgrades: Upgrades  # null without the upgrade tables
@@ -112,6 +117,7 @@ func _init(loader: DataLoader, tables: Dictionary) -> void:
 	_types = TypeChart.new(loader, balance)
 	_lineages = Lineages.new(loader, tables.get("lineages", {}))
 	_links = HiddenLinks.new(loader, tables.get("hidden_links", {}), _catalog, balance)
+	_duo_effects = _links.duo_effects(loader, tables.get("duo_effects", {}))
 	_boss_rules = BossRules.new(loader, tables)
 	_crit_multiplier = balance.get("crit_damage_multiplier", {}).get("value", 1.0)
 	_gear_regen_seconds = balance.get("gear_regen_seconds", {}).get("value", 0.0)
@@ -170,6 +176,7 @@ func simulate(input: Dictionary) -> Dictionary:
 	_start_bonuses()
 	_start_links(input)
 	_start_affix_shields()
+	_setup_duos(input)
 	_run()
 	return {"version": CombatLogValidator.VERSION, "events": _events}
 
@@ -271,6 +278,66 @@ func _start_links(input: Dictionary) -> void:
 				for unit in _units:
 					if unit.uid == uid:
 						_start_shield(unit, roundi(unit.max_hp * link["shield"]), "link")
+
+
+func _setup_duos(input: Dictionary) -> void:
+	_duos = []
+	_due_duos = []
+	_cast_uids = {}
+	if int(input["version"]) < CombatLogValidator.DUO_VERSION:
+		return
+	for side: String in CombatLogValidator.SIDES:
+		for link: Dictionary in _links.active(input["teams"][side]):
+			var pair: Array = []
+			for index: int in link["units"]:
+				var uid := "%s%d" % [CombatLogValidator.UID_PREFIX[side], index]
+				pair.append(_units.filter(func(unit: CombatUnit) -> bool: return unit.uid == uid)[0])
+			_duos.append({"link_id": link["id"], "a": pair[0], "b": pair[1],
+					"order": _links.ids().find(link["id"]) * 2 + CombatLogValidator.SIDES.find(side)})
+
+
+## The links both monsters of which have now cast: due if both are alive, else lost.
+func _queue_duos() -> void:
+	for duo: Dictionary in _duos.duplicate():
+		var a: CombatUnit = duo["a"]
+		var b: CombatUnit = duo["b"]
+		if _cast_uids.has(a.uid) and _cast_uids.has(b.uid):
+			_duos.erase(duo)
+			if a.is_alive() and b.is_alive():
+				_due_duos.append(duo)
+	_due_duos.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return x["order"] < y["order"])
+
+
+## `monster_a` leads: its ATK and place aim the effects. Its two monsters gain no energy for casting.
+func _duo(duo: Dictionary) -> void:
+	var leader: CombatUnit = duo["a"]
+	if _living(_other(leader.side)).is_empty() or _living(leader.side).is_empty():
+		return
+	var focus := _basic_target(leader).cell
+	var rows := _duo_effects.rows(duo["link_id"], "cast")
+	var targets_by_row: Array = []
+	var all: Array[CombatUnit] = []
+	for row: Dictionary in rows:
+		var targets := _effect_targets(leader, row, focus)
+		targets_by_row.append(targets)
+		for target in targets:
+			if not target in all:
+				all.append(target)
+	if all.is_empty():
+		all.append(leader)
+	_emit("duo", leader, all, {"link_id": duo["link_id"], "partner": (duo["b"] as CombatUnit).ref()})
+	var outcome := Outcome.new()
+	for i in rows.size():
+		_apply(leader, rows[i], targets_by_row[i], "duo", outcome)
+	for target in outcome.damaged:
+		if target.is_alive():
+			_gain_energy(leader, target, energy_hit, "duo")
+	for drain: Array in outcome.drains:
+		if (drain[0] as CombatUnit).is_alive():
+			_gain_energy(leader, drain[0], -drain[1], "duo")
+	for target in outcome.killed:
+		_death(target, leader)
+	_check_phases()
 
 
 ## Refills the lineage shield of the units whose recharge time is this tick.
@@ -380,10 +447,15 @@ func _cast_ready_ultimates() -> bool:
 			if unit.definition.has_ultimate() and unit.energy >= unit.ultimate_cost \
 					and not unit.has_status(SkillEffects.STUN) and _order_allows_ultimate(unit):
 				ready.append(unit)
-		if ready.is_empty():
+		if not ready.is_empty():
+			ready.sort_custom(_acts_before)
+			_ultimate(ready[0])
+			_cast_uids[ready[0].uid] = true
+			_queue_duos()
+		elif not _due_duos.is_empty():
+			_duo(_due_duos.pop_front())
+		else:
 			return false
-		ready.sort_custom(_acts_before)
-		_ultimate(ready[0])
 		if _ended_by_ko():
 			return true
 	return false

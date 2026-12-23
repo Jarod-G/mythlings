@@ -1,5 +1,5 @@
 {
-	"version": 18,
+	"version": 19,
 	"created_at": 1795651200,
 	"updated_at": 1796083200,
 	"storyteller": {"rank": 3, "xp": 140, "appearance": "default",
@@ -71,6 +71,7 @@
 	},
 	"region_chests": {"amber_dunes": [20]},
 	"arena_seasons": {"2026-11": "gold"},
+	"duos_seen": ["solar_court"],
 	"grimoire_rewards": {"dunes": [25]},
 	"saved_teams": [{"name": "Boss", "units": [{"monster_id": "ember_fox", "row": 0, "col": 0}]}, null, null]
 }

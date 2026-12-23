@@ -118,7 +118,7 @@ func fight(state: PlayerState, team: Array, offer: Dictionary, fight_seed: int,
 		result["errors"].append("no defense to fight")
 	if not result["errors"].is_empty():
 		return result
-	var input := {"version": CombatLogValidator.STORYTELLER_VERSION, "mode": MODE,
+	var input := {"version": CombatLogValidator.DUO_VERSION, "mode": MODE,
 			"seed": fight_seed,
 			"teams": {"player": result["team"].duplicate(true), "enemy": defense}}
 	var bonuses := {}
@@ -137,6 +137,7 @@ func fight(state: PlayerState, team: Array, offer: Dictionary, fight_seed: int,
 	result["log"] = combat_log
 	result["won"] = combat_log["events"][-1]["winner"] == "player"
 	result["digest"] = JSON.stringify(combat_log).sha256_text()
+	state.record_duos(HiddenLinks.seen_in(combat_log), now)
 	_dailies.record_fight(state, input, combat_log, now)
 	return result
 
