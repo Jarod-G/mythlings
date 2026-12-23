@@ -93,21 +93,19 @@ func test_a_long_region_name_is_not_cut_on_play() -> void:
 	await _open()
 	var home: HomeScreen = _main.get_home()
 	home.show_next_level("granite_forges", 3, 6, 60)
-	assert_eq(home.get_play_button().text, "Jouer
-Niv. 3 · Forges · 6/60 étoiles")
+	assert_eq(home.get_play_detail(), "Niv. 3 · Forges de Granit · 6/60 étoiles")
 	home.show_next_level("amber_dunes", 1, 0, 60)
-	assert_eq(home.get_play_button().text, "Jouer
-Niv. 1 · Dunes · 0/60 étoiles")
+	assert_eq(home.get_play_detail(), "Niv. 1 · Dunes d'Ambre · 0/60 étoiles")
 
 
 func test_play_names_the_next_level_and_shows_it_on_the_map() -> void:
 	await _open(1, 0, ["ember_fox"])
 	var home: HomeScreen = _main.get_home()
-	assert_eq(home.get_play_button().text, "Jouer\nNiv. 1 · Dunes · 0/60 étoiles")
+	assert_eq(home.get_play_detail(), "Niv. 1 · Dunes d'Ambre · 0/60 étoiles")
 	assert_eq(home.get_stars_text(), "0/60 étoiles")
 	_main.player.record_level_stars("dunes_01", 2, NOW)
 	_main.show_home()
-	assert_string_contains(home.get_play_button().text, "Niv. 2 ·")
+	assert_string_contains(home.get_play_detail(), "Niv. 2 ·")
 	assert_eq(home.get_stars_text(), "2/60 étoiles")
 	home.get_play_button().pressed.emit()
 	assert_true(_main.get_campaign().visible)

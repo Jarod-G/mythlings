@@ -42,15 +42,9 @@ func _init(kind: String) -> void:
 	column.add_theme_constant_override("separation", 8)
 	add_child(column)
 	var panel := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = UiPalette.PARCHMENT
-	style.set_corner_radius_all(10)
-	style.set_content_margin_all(8)
-	panel.add_theme_stylebox_override(&"panel", style)
+	panel.theme_type_variation = &"Card"
 	_bubble.theme_type_variation = &"SmallLabel"
 	_bubble.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_bubble.add_theme_color_override(&"font_color", UiPalette.EDGE)
-	_bubble.add_theme_constant_override(&"outline_size", 0)
 	panel.add_child(_bubble)
 	column.add_child(panel)
 	side.add_theme_constant_override("separation", 4)

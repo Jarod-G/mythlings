@@ -135,11 +135,7 @@ func embed(host: Control, pinned: Container = null) -> void:
 	for bar: ProgressBar in [_fragment_bar, _essence_bar]:
 		bar.custom_minimum_size = Vector2(0, 6)
 		bar.show_percentage = false
-		for part: Array in [["background", Color(0, 0, 0, 0.55)], ["fill", UiPalette.GOLD]]:
-			var box := StyleBoxFlat.new()
-			box.bg_color = part[1]
-			box.set_corner_radius_all(3)
-			bar.add_theme_stylebox_override(part[0], box)
+		bar.theme_type_variation = &"ReadyBar"
 	_next_star.theme_type_variation = &"SmallLabel"
 	_next_star.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_next_star.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

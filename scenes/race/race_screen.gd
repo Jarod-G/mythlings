@@ -68,11 +68,7 @@ func _init() -> void:
 	_bet_label.theme_type_variation = &"SmallLabel"
 	var backing := PanelContainer.new()
 	backing.size_flags_horizontal = SIZE_EXPAND_FILL
-	var dim := StyleBoxFlat.new()
-	dim.bg_color = Color(UiPalette.PANEL, 0.9)
-	dim.set_corner_radius_all(8)
-	dim.set_content_margin_all(4)
-	backing.add_theme_stylebox_override(&"panel", dim)
+	backing.theme_type_variation = &"Strip"
 	backing.add_child(_course)
 	top.add_child(backing)
 	top.add_child(_gold)

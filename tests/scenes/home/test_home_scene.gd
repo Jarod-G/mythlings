@@ -64,7 +64,7 @@ func test_a_long_region_name_does_not_push_the_play_button_under_the_chest() -> 
 	var button: Button = _main.get_play_button()
 	var chest: Rect2 = _main.get_home().get_chest().get_global_rect()
 	assert_false(chest.grow(7.9).intersects(button.get_global_rect()))
-	assert_true(button.text.contains("Niv. 20"))
+	assert_string_contains(_main.get_home().get_play_detail(), "Niv. 20")
 
 
 func test_the_scene_pauses_off_screen_and_in_the_background() -> void:

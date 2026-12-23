@@ -13,17 +13,14 @@ var body := VBoxContainer.new()
 
 
 func _init() -> void:
-	var card := _box(UiPalette.PANEL, UiPalette.PRIMARY, 6)
-	# As much room under the last line as the name takes above its text.
-	card.content_margin_bottom = 8
-	add_theme_stylebox_override(&"panel", card)
+	theme_type_variation = &"TightCard"
 	body.add_theme_constant_override("separation", 8)
 	add_child(body)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	body.add_child(row)
 	var frame := PanelContainer.new()
-	frame.add_theme_stylebox_override(&"panel", _box(UiPalette.PANEL_LIGHT, UiPalette.PRIMARY, 0))
+	frame.theme_type_variation = &"Plate"
 	frame.size_flags_vertical = SIZE_SHRINK_CENTER
 	row.add_child(frame)
 	avatar.custom_minimum_size = AVATAR
@@ -32,13 +29,3 @@ func _init() -> void:
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_theme_constant_override("separation", 6)
 	row.add_child(column)
-
-
-static func _box(fill: Color, border: Color, margin: int) -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = fill
-	box.border_color = border
-	box.set_border_width_all(2)
-	box.set_corner_radius_all(14)
-	box.set_content_margin_all(margin)
-	return box

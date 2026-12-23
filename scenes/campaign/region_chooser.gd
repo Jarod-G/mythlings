@@ -18,10 +18,7 @@ var _back := Button.new()
 
 func _init() -> void:
 	mouse_filter = MOUSE_FILTER_STOP
-	var background := StyleBoxFlat.new()
-	background.bg_color = UiPalette.BACKGROUND
-	background.set_content_margin_all(12)
-	add_theme_stylebox_override(&"panel", background)
+	theme_type_variation = &"PageBackdrop"
 	set_anchors_preset(PRESET_FULL_RECT)
 	_column.add_theme_constant_override(&"separation", 10)
 	add_child(_column)
@@ -71,7 +68,7 @@ func show_hidden(region: String, condition: String) -> void:
 	card["line"].hide()
 	card["lock"].show()
 	card["chest"].hide()
-	_frame(card["button"], UiPalette.PANEL_LIGHT)
+	_frame(card["button"], UiPalette.PANEL_LIGHT, true)
 
 
 ## A dot on the card of a region whose star chest waits.
@@ -164,11 +161,20 @@ static func _fill(parent: Control, child: Control, margin: int) -> void:
 	parent.add_child(child)
 
 
-static func _frame(button: Button, border: Color) -> void:
-	var box := StyleBoxFlat.new()
-	box.bg_color = UiPalette.PANEL
-	box.border_color = border
-	box.set_border_width_all(3)
-	box.set_corner_radius_all(12)
-	for state: StringName in [&"normal", &"hover", &"pressed", &"focus"]:
-		button.add_theme_stylebox_override(state, box)
+## Wood for an open region, with a line of `border` under its face; stone for one in the Mist.
+static func _frame(button: Button, border: Color, hidden := false) -> void:
+	button.theme_type_variation = &"StoneButton" if hidden else &"CardButton"
+	var band := button.get_node_or_null(^"Band") as ColorRect
+	if band == null:
+		band = ColorRect.new()
+		band.name = "Band"
+		band.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		band.set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE)
+		band.offset_left = 8
+		band.offset_right = -8
+		band.offset_top = -12
+		band.offset_bottom = -8
+		button.add_child(band)
+	band.color = border
+	band.visible = not hidden
+

@@ -264,23 +264,9 @@ static func _bare(button: Button) -> void:
 
 
 ## The card of the screen with less padding: everything holds without scrolling.
-static func _tight_card() -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = UiPalette.PANEL
-	box.border_color = UiPalette.PANEL_LIGHT
-	box.set_border_width_all(2)
-	box.set_corner_radius_all(12)
-	box.set_content_margin_all(4)
-	box.content_margin_left = 10
-	box.content_margin_right = 10
-	return box
-
-
-## The team of the daily snapshot: its power, the five monsters and their level, or a button to
-## make one.
 func _build_team(body: VBoxContainer) -> void:
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", _tight_card())
+	card.theme_type_variation = &"TightCard"
 	body.add_child(card)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 0)
@@ -426,7 +412,7 @@ func _build_tiles(body: VBoxContainer) -> void:
 	body.add_child(grid)
 	for id: String in TILES:
 		var tile := PanelContainer.new()
-		tile.add_theme_stylebox_override("panel", _tight_card())
+		tile.theme_type_variation = &"TightCard"
 		tile.size_flags_horizontal = SIZE_EXPAND_FILL
 		grid.add_child(tile)
 		var row := HBoxContainer.new()
@@ -629,15 +615,6 @@ func _show_titles(state: PlayerState, now: int) -> void:
 			else tr("ui.title.choose")
 	var colour: Color = TitleTag.color_of(worn) if has_title else UiPalette.GOLD
 	_title_button.add_theme_color_override("font_color", colour)
-	var chip := StyleBoxFlat.new()
-	chip.bg_color = UiPalette.BACKGROUND
-	chip.border_color = colour
-	chip.set_border_width_all(2)
-	chip.set_corner_radius_all(10)
-	chip.content_margin_left = 10
-	chip.content_margin_right = 10
-	for look: StringName in [&"normal", &"hover", &"pressed"]:
-		_title_button.add_theme_stylebox_override(look, chip)
 	for child in _sheet_list.get_children():
 		_sheet_list.remove_child(child)
 		child.queue_free()

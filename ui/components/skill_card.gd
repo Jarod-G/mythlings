@@ -81,7 +81,7 @@ func get_chip_texts() -> PackedStringArray:
 
 
 func is_glowing() -> bool:
-	return (get_theme_stylebox("panel") as StyleBoxFlat).shadow_size > 0
+	return theme_type_variation == &"HighlightCard"
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -99,21 +99,8 @@ func _show(kind: String, title: String, line: String) -> void:
 	_name.text = title
 	_line.text = line
 	_line.visible = line != ""
-	add_theme_stylebox_override("panel", _frame(kind == SkillInfo.ULTIMATE))
-
-
-static func _frame(ultimate: bool) -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = UiPalette.PANEL_LIGHT
-	# Flat like the sheet's other blocks; only an ultimate is framed.
-	box.border_color = UiPalette.GOLD
-	box.set_border_width_all(3 if ultimate else 0)
-	box.set_corner_radius_all(RADIUS)
-	box.set_content_margin_all(MARGIN)
-	if ultimate:
-		box.shadow_color = Color(UiPalette.GOLD, 0.35)
-		box.shadow_size = GLOW
-	return box
+	# Only an ultimate stands out.
+	theme_type_variation = &"HighlightCard" if kind == SkillInfo.ULTIMATE else &"Card"
 
 
 func _set_chips(texts: PackedStringArray) -> void:

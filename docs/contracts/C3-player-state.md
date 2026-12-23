@@ -4,7 +4,7 @@
 | --- | --- |
 | Owner | `jarod` (core) |
 | Consumers | `quentin` (local save E4-1, expeditions E4-6, monster screen E7-4, Grimoire E7-3, dailies screen E5-6, home E7-2) |
-| Version | 20 (adds `friendship`, §14; 19 `duos_seen`, §13; 18 `arena_seasons`, §12; 17 `region_chests`, §11; 16 `dailies.chest`, §10; 15 `saved_teams`, §9; 14 the rare colours of a monster and `grimoire_rewards`, §8; 13 added `side_games`, §7; 12 added `mode_teams`, the saved team of the Titan and of the daily Echo; 11 added the Storyteller gear: `storyteller.appearance`, `.equipped`, `gear`, `gear_collection`, `arena_defense`, the materials `cloth` and `mist_thread`; 10 added `titles`; 9 added `uniques` and unique relic slot entries; 8 added `shop`; 7 added `currencies.souls`, removes per-monster `xp`; 6 added `profile_snapshot`; 5 added `legends`; 4 `titan_balanced` and the paid Titan rewards; 3 added `echo` and `titan`; 2 `campaign` and `well`) |
+| Version | 21 (adds `story_choices`, §15; 20 `friendship`, §14; 19 `duos_seen`, §13; 18 `arena_seasons`, §12; 17 `region_chests`, §11; 16 `dailies.chest`, §10; 15 `saved_teams`, §9; 14 the rare colours of a monster and `grimoire_rewards`, §8; 13 added `side_games`, §7; 12 added `mode_teams`, the saved team of the Titan and of the daily Echo; 11 added the Storyteller gear: `storyteller.appearance`, `.equipped`, `gear`, `gear_collection`, `arena_defense`, the materials `cloth` and `mist_thread`; 10 added `titles`; 9 added `uniques` and unique relic slot entries; 8 added `shop`; 7 added `currencies.souls`, removes per-monster `xp`; 6 added `profile_snapshot`; 5 added `legends`; 4 `titan_balanced` and the paid Titan rewards; 3 added `echo` and `titan`; 2 `campaign` and `well`) |
 | Status | Version 20 frozen once this contract PR is approved (see `docs/AGENTS.md`) |
 
 `PlayerState` (`core/player/player_state.gd`) holds the player's whole progress. The core changes it; the
@@ -478,3 +478,15 @@ and ignored.
 `opened(state, id)` (the `opens` ids reached), `has_new_page(state, id)` (page opened and not read). Changes:
 `after_fight(state, team_ids, won, count, now)` and `pet(state, id, now)` return the hearts gained as
 `[{monster_id, heart, opens}]`; `read_page(state, id, now)` records the page.
+
+## 15. Version 21: story choices (#878)
+
+Additive. Migration 20 to 21 adds `"story_choices": {}`.
+
+| Field | Place | Value | Meaning |
+|---|---|---|---|
+| `story_choices` | top level | object, scene id (C2 §9) to `1` or `2` | The button picked in a scene with two, so that a later scene can react. |
+
+**API.** `get_story_choice(scene_id)` returns `0` when none. `record_story_choice(scene_id, answer, now)`
+keeps the first answer only: reading a scene again from the Book changes nothing. An answer other than
+`1` or `2`, or an empty scene id, is refused. A choice never gives or costs anything.

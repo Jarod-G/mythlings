@@ -19,11 +19,7 @@ func _ready() -> void:
 	row.add_theme_constant_override("separation", 4)
 	# The three speeds sit in one dark pill.
 	var pill := PanelContainer.new()
-	var box := StyleBoxFlat.new()
-	box.bg_color = UiPalette.OUTLINE
-	box.set_corner_radius_all(10)
-	box.set_content_margin_all(2)
-	pill.add_theme_stylebox_override("panel", box)
+	pill.theme_type_variation = &"Strip"
 	pill.size_flags_vertical = SIZE_SHRINK_CENTER
 	add_child(pill)
 	pill.add_child(row)

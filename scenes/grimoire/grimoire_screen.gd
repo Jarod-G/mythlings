@@ -119,10 +119,7 @@ func _ready() -> void:
 	_discovery.show_percentage = false
 	_discovery.size_flags_horizontal = SIZE_EXPAND_FILL
 	_discovery.size_flags_vertical = SIZE_SHRINK_CENTER
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = UiPalette.PRIMARY
-	fill.set_corner_radius_all(3)
-	_discovery.add_theme_stylebox_override("fill", fill)
+	_discovery.theme_type_variation = &"AmberBar"
 	var bar := HBoxContainer.new()
 	bar.add_theme_constant_override("separation", 8)
 	_tabs.get_parent().add_sibling(bar)
@@ -173,11 +170,7 @@ func _ready() -> void:
 ## A dark panel at `index` of the layout, for one line of choices.
 func _strip(index: int) -> PanelContainer:
 	var panel := PanelContainer.new()
-	var box := StyleBoxFlat.new()
-	box.bg_color = STRIP
-	box.set_corner_radius_all(12)
-	box.set_content_margin_all(2)
-	panel.add_theme_stylebox_override("panel", box)
+	panel.theme_type_variation = &"Strip"
 	var layout: Node = _title.get_parent().get_parent()
 	layout.add_child(panel)
 	layout.move_child(panel, index)
