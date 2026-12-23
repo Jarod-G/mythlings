@@ -17,9 +17,9 @@ Source pictures for the stories of the Design canvas "Mythlings — ambiance et 
 | `pennants` | 72x32 | 2x | one 24x32 standard per saved team: red, blue, green |
 | `win` `lose` | 180x120 | 2x | the hill behind the team at the end of a fight, 18 px from the top |
 | `el_<element>` (8) | 180x120 | 2x | landscape behind the monster on its sheet, by element |
-| `map_dunes` `map_isles` `map_forest` `map_forges` | 180x320 | 2x | campaign map, ten levels a picture (the region uses it twice). Path points, in picture pixels, first level first: (92,286) (136,262) (104,236) (52,220) (44,186) (88,166) (134,150) (128,114) (82,98) (90,56) |
+| `map_dunes` `map_isles` `map_forest` `map_forges` `map_peaks` `map_tundra` | 180x320 | 2x | campaign map, ten levels a picture (the region uses it twice). Path points, in picture pixels, first level first: (92,286) (136,262) (104,236) (52,220) (44,186) (88,166) (134,150) (128,114) (82,98) (90,56) |
 | `fog` | 180x320 | 2x | the Mist over a region not reached yet; opaque |
-| `ground_dunes` `ground_isles` `ground_forest` `ground_forges` | 180x320 | 2x | fight ground of each region, already darkened, middle left clear |
+| `ground_dunes` `ground_isles` `ground_forest` `ground_forges` `ground_peaks` `ground_tundra` | 180x320 | 2x | fight ground of each region, already darkened, middle left clear |
 | `colosseum` | 180x120 | 2x | top banner of the Arena |
 | `grades` | 240x40 | 1x, 2x | six Arena emblems of 40x40: bronze, silver, gold, platinum, diamond, mythic |
 | `home_camp_night` `_morning` `_day` `_evening` | 180x320 | 2x | Home at each hour, without the house. Objects to tap, in picture pixels: board (5,154)-(47,206), book (140,166)-(170,206), chest (16,236)-(42,256), mailbox (152,214)-(177,256), house (60,110)-(120,164); fire at (90,206) |
@@ -33,6 +33,7 @@ Source pictures for the stories of the Design canvas "Mythlings — ambiance et 
 | `story_book_torn` | 180x130 | 2x | The Grimoire open, first page torn |
 | `story_embers` | 180x320 | 2x | A piece of page on embers; text area (28,116)-(150,184) |
 | `mockups/story_*` | 360x640 | | Story scene, close-up with choices, last image of chapter 1, notebook |
+| `mockups/awakened_forms.png` `.gif` | | | Awakened form (5 stars), one monster per element, before and after, still and moving. Drawn by the game from the usual sprite |
 | `sky.png`, `island.png` | 120x150, 120x114 | 3x | Conteur tab; island at (0,36) in the sky, feet at (60,67) of the island |
 | `race_<element>.png` | 180x320 | 2x | La Grande Course, one ground per course element; six lanes 21 px high from y=78, start line x=38, finish x=154 |
 | `tower_sky.png` | 180x320 | 2x | Les Échos perdus, still background |
