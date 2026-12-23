@@ -4,8 +4,8 @@
 | --- | --- |
 | Owner | `jarod` (core) |
 | Consumers | `quentin` (local save E4-1, expeditions E4-6, monster screen E7-4, Grimoire E7-3, dailies screen E5-6, home E7-2) |
-| Version | 19 (adds `duos_seen`, §13; 18 `arena_seasons`, §12; 17 `region_chests`, §11; 16 `dailies.chest`, §10; 15 `saved_teams`, §9; 14 the rare colours of a monster and `grimoire_rewards`, §8; 13 added `side_games`, §7; 12 added `mode_teams`, the saved team of the Titan and of the daily Echo; 11 added the Storyteller gear: `storyteller.appearance`, `.equipped`, `gear`, `gear_collection`, `arena_defense`, the materials `cloth` and `mist_thread`; 10 added `titles`; 9 added `uniques` and unique relic slot entries; 8 added `shop`; 7 added `currencies.souls`, removes per-monster `xp`; 6 added `profile_snapshot`; 5 added `legends`; 4 `titan_balanced` and the paid Titan rewards; 3 added `echo` and `titan`; 2 `campaign` and `well`) |
-| Status | Version 19 frozen once this contract PR is approved (see `docs/AGENTS.md`) |
+| Version | 20 (adds `friendship`, §14; 19 `duos_seen`, §13; 18 `arena_seasons`, §12; 17 `region_chests`, §11; 16 `dailies.chest`, §10; 15 `saved_teams`, §9; 14 the rare colours of a monster and `grimoire_rewards`, §8; 13 added `side_games`, §7; 12 added `mode_teams`, the saved team of the Titan and of the daily Echo; 11 added the Storyteller gear: `storyteller.appearance`, `.equipped`, `gear`, `gear_collection`, `arena_defense`, the materials `cloth` and `mist_thread`; 10 added `titles`; 9 added `uniques` and unique relic slot entries; 8 added `shop`; 7 added `currencies.souls`, removes per-monster `xp`; 6 added `profile_snapshot`; 5 added `legends`; 4 `titan_balanced` and the paid Titan rewards; 3 added `echo` and `titan`; 2 `campaign` and `well`) |
+| Status | Version 20 frozen once this contract PR is approved (see `docs/AGENTS.md`) |
 
 `PlayerState` (`core/player/player_state.gd`) holds the player's whole progress. The core changes it; the
 screens and the save read it. This contract fixes its shape, its read API, its versioning and the format the
@@ -442,3 +442,39 @@ are added. Sorted as added, no duplicate. A link only met on the enemy side is n
 
 **API.** `get_duos_seen()` returns a copy. `record_duos(ids, now)` adds the new ones and returns them, so the
 screen can say "new duo". The Grimoire count is `duos_seen` against the links of the data ("2 / 8").
+
+## 14. Version 20: friendship (#859)
+
+Additive. Migration 19 to 20 adds `"friendship": {"points": {}, "day": "", "fight_points": {}, "petted": [], "pages_read": []}`:
+every monster starts at 0 points and nothing else changes. Friendship never gives power: no combat input reads it.
+
+| Key | Where | Type | Meaning |
+| --- | --- | --- | --- |
+| `friendship.points` | top level | `{"<monster_id>": <int>}` | Friendship points of an owned monster. A missing id means 0. Never goes down. |
+| `friendship.day` | top level | `"<YYYY-MM-DD>"` or `""` | Game day of `fight_points` and `petted`; on any other day both count as empty. |
+| `friendship.fight_points` | top level | `{"<monster_id>": <int>}` | Points won from fights on `day`, capped per monster. |
+| `friendship.petted` | top level | array of monster ids | Monsters whose petting already gave its points on `day`. |
+| `friendship.pages_read` | top level | array of monster ids | Monsters whose story page has been read. |
+
+**Rules (core).**
+- After a fight, each monster of the player's team that fought gets `fight_won` or `fight_lost` points
+  (`friendship.csv`, C2 §8), in every fight mode. A sweep counts as one won fight per use, an auto run as the
+  fights it stands for.
+- Fight points of a monster stop at `daily_fight_cap` per game day; the last gain is cut to the cap.
+- The first petting of a monster on a game day gives `petting` points, outside the cap. Later ones give 0.
+- A duplicate, a level or an awakening changes nothing.
+- Hearts: the number of `heart_<n>` thresholds reached by the points (0 to 5).
+- A change that would move `day` backwards is applied to the stored day (the phone clock went back).
+
+**Pace.** With the §8 values: heart 1 after 5 won fights (day one); a monster of the main team that reaches the
+cap and is petted gains 110 points a day, so heart 3 on day 7 and heart 5 on day 28. At 8 won fights a day
+and petting (90 points), heart 5 on day 34.
+
+**Validation.** Points are ints ≥ 0, ids snake_case, no duplicate in the arrays; an unknown monster id is kept
+and ignored.
+
+**API.** `get_friendship()` returns a copy. Read side, in `Friendship` (core): `hearts(state, id)` (0 to 5),
+`progress(state, id)` -> `{points, current, next}` (thresholds around the points; `next` is 0 at 5 hearts),
+`opened(state, id)` (the `opens` ids reached), `has_new_page(state, id)` (page opened and not read). Changes:
+`after_fight(state, team_ids, won, count, now)` and `pet(state, id, now)` return the hearts gained as
+`[{monster_id, heart, opens}]`; `read_page(state, id, now)` records the page.

@@ -1,0 +1,6 @@
+# Friendship
+
+| Decision | Source |
+| --- | --- |
+| Points: won fight 10, lost 3, first petting of the day 10, fight points capped at 100 per monster and day; hearts at 50 / 250 / 700 / 1600 / 3000 points. | #859 |
+| A sweep counts as a won fight. Heart 3 opens the story page, heart 5 the camp pose, hearts 1, 2, 4 small camp things. No power, ever. | #859 |

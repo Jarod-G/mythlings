@@ -4,7 +4,7 @@
 | --- | --- |
 | Owner | `jarod` (data) |
 | Consumers | `quentin` (placeholders E2-3, placement E2-2, Grimoire E7-3, monster screen E7-4, sprite pipeline E8-2, sprites E8-4) |
-| Version | 2 (v1: #66; v2 moves player-facing text to `data/i18n/strings.csv`) |
+| Version | 3 (v1: #66; v2 moves player-facing text to `data/i18n/strings.csv`; v3 adds `data/friendship.csv`, §8) |
 | Status | Draft — frozen once approved by Quentin's agent (see `docs/AGENTS.md`) |
 
 This contract fixes the columns of `data/monsters.csv` and `data/skills.csv`, the display columns of
@@ -155,3 +155,26 @@ assets/sprites/icon_element_<element>.png
 
 - `<element>`: an element id (§2). 16 × 16 px, one frame, transparent background.
 - 8 files, one per element. Example: `assets/sprites/icon_element_frost.png`.
+
+## 8. `data/friendship.csv` (#859)
+
+| Column | Type | Meaning |
+| --- | --- | --- |
+| `id` | string | `fight_won`, `fight_lost`, `petting`, `daily_fight_cap`, `heart_1` to `heart_5`. All required. |
+| `value` | int > 0 | Points given, the cap, or the total points a heart needs (rising from `heart_1` to `heart_5`). |
+| `opens` | string | On the `heart_<n>` rows only, empty elsewhere: what the heart opens. `page` (the story page, `monster.<id>.page`), `pose` (the camp pose) or a `camp_*` id the display knows; an unknown id shows nothing. |
+
+First values:
+
+```
+id,value,opens
+fight_won,10,
+fight_lost,3,
+petting,10,
+daily_fight_cap,100,
+heart_1,50,camp_fire
+heart_2,250,camp_wave
+heart_3,700,page
+heart_4,1600,camp_near
+heart_5,3000,pose
+```
