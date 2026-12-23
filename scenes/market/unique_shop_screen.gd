@@ -87,8 +87,7 @@ func show_state(state: PlayerState) -> void:
 		card["price"].show_cost(tr("ui.unique.owned") if owned else tr("ui.unique.price") % item["price"])
 		card["price"].add_theme_color_override(&"default_color", UiPalette.TEXT if owned
 				else UiPalette.TEXT_DIM if poor else UiPalette.PRIMARY_TEXT)
-		card["plate"].bg_color = UiPalette.DEEP if owned \
-				else UiPalette.BACKGROUND if poor else UiPalette.PRIMARY
+		card["plate"].theme_type_variation = &"Plate" if owned or poor else &"AmberPlate"
 		card["button"].disabled = owned or poor
 
 
@@ -160,25 +159,28 @@ func _build_card(item: Dictionary) -> Button:
 	button.custom_minimum_size = Vector2(0, ROW_HEIGHT)
 	button.mouse_filter = MOUSE_FILTER_PASS
 	button.pressed.connect(tap.bind(id))
-	var frame := StyleBoxFlat.new()
-	frame.bg_color = UiPalette.PANEL_LIGHT
-	frame.border_color = UiPalette.element(item["element"])
-	frame.set_border_width_all(2)
-	frame.set_corner_radius_all(8)
-	for state: StringName in [&"normal", &"hover", &"pressed", &"disabled"]:
-		button.add_theme_stylebox_override(state, frame)
+	# The colour of the element, as a line down the card.
+	var band := ColorRect.new()
+	band.color = UiPalette.element(item["element"])
+	band.mouse_filter = MOUSE_FILTER_IGNORE
+	band.set_anchors_and_offsets_preset(PRESET_LEFT_WIDE)
+	band.offset_left = 6
+	band.offset_right = 10
+	band.offset_top = 8
+	band.offset_bottom = -12
+	button.add_child(band)
 	var box := HBoxContainer.new()
 	box.mouse_filter = MOUSE_FILTER_IGNORE
 	box.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	box.offset_left = 8.0
-	box.offset_right = -8.0
-	box.offset_top = 8.0
-	box.offset_bottom = -8.0
+	box.offset_left = 14.0
+	box.offset_right = -12.0
+	box.offset_top = 10.0
+	box.offset_bottom = -14.0
 	box.add_theme_constant_override("separation", 8)
 	button.add_child(box)
 	# A Button does not size to its children: the row grows with them.
 	box.minimum_size_changed.connect(func() -> void:
-		button.custom_minimum_size.y = maxf(ROW_HEIGHT, box.get_combined_minimum_size().y + 16))
+		button.custom_minimum_size.y = maxf(ROW_HEIGHT, box.get_combined_minimum_size().y + 24))
 	var icon := TextureRect.new()
 	PurchaseSheet._picture(icon, ICON_SIZE)
 	icon.size_flags_vertical = SIZE_SHRINK_CENTER
@@ -201,20 +203,16 @@ func _build_card(item: Dictionary) -> Button:
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		label.mouse_filter = MOUSE_FILTER_IGNORE
 		texts.add_child(label)
-	var plate := StyleBoxFlat.new()
-	plate.set_corner_radius_all(8)
-	plate.content_margin_left = 8
-	plate.content_margin_right = 8
 	var holder := PanelContainer.new()
 	holder.mouse_filter = MOUSE_FILTER_IGNORE
 	holder.custom_minimum_size = Vector2(72, 44)
 	holder.size_flags_vertical = SIZE_SHRINK_CENTER
-	holder.add_theme_stylebox_override(&"panel", plate)
+	holder.theme_type_variation = &"Plate"
 	box.add_child(holder)
 	var price := CostLabel.new()
 	price.mouse_filter = MOUSE_FILTER_IGNORE
 	price.size_flags_vertical = SIZE_SHRINK_CENTER
 	price.add_theme_constant_override(&"outline_size", 0)
 	holder.add_child(price)
-	_cards[id] = {"button": button, "price": price, "plate": plate, "icon": icon}
+	_cards[id] = {"button": button, "price": price, "plate": holder, "icon": icon}
 	return button

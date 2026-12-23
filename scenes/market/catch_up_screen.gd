@@ -113,7 +113,7 @@ func show_state(state: PlayerState) -> void:
 		var open: bool = left > 0 and not poor and not no_target
 		tile["price"].add_theme_color_override(&"default_color",
 				UiPalette.PRIMARY_TEXT if open else UiPalette.TEXT_DIM)
-		tile["plate"].bg_color = UiPalette.PRIMARY if open else UiPalette.BACKGROUND
+		tile["plate"].theme_type_variation = &"AmberPlate" if open else &"Plate"
 		tile["button"].disabled = not open
 
 
@@ -306,12 +306,10 @@ func _build_tile(item: Dictionary) -> Button:
 	left.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	left.mouse_filter = MOUSE_FILTER_IGNORE
 	stock.add_child(left)
-	var plate := StyleBoxFlat.new()
-	plate.set_corner_radius_all(8)
 	var holder := PanelContainer.new()
 	holder.mouse_filter = MOUSE_FILTER_IGNORE
 	holder.size_flags_vertical = SIZE_EXPAND_FILL
-	holder.add_theme_stylebox_override(&"panel", plate)
+	holder.theme_type_variation = &"Plate"
 	box.add_child(holder)
 	var price := CostLabel.new()
 	price.mouse_filter = MOUSE_FILTER_IGNORE
@@ -319,5 +317,5 @@ func _build_tile(item: Dictionary) -> Button:
 	price.add_theme_constant_override(&"outline_size", 0)
 	holder.add_child(price)
 	_tiles[item["id"]] = {"button": button, "quantity": quantity, "name": item_name, "left": left,
-			"marks": marks, "price": price, "plate": plate}
+			"marks": marks, "price": price, "plate": holder}
 	return button

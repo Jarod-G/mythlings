@@ -217,11 +217,7 @@ func _reward_moment(ids: Array) -> void:
 
 ## The dark line under the board: what one quest pays, and when the next ones come.
 func _build_reward_line() -> void:
-	var box := StyleBoxFlat.new()
-	box.bg_color = Color(ScreenBanner.BACKGROUND, 0.92)
-	box.set_corner_radius_all(10)
-	box.set_content_margin_all(8)
-	_shared.add_theme_stylebox_override(&"panel", box)
+	_shared.theme_type_variation = &"Card"
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override(&"separation", 4)
 	_shared.add_child(column)
@@ -290,19 +286,7 @@ func _show_quests() -> void:
 func _add_card(entry: Dictionary, data: Dictionary, rank: int, shared: bool) -> void:
 	var id: String = entry["id"]
 	var card := PanelContainer.new()
-	var frame := StyleBoxFlat.new()
-	frame.bg_color = UiPalette.PANEL
-	frame.border_color = UiPalette.PRIMARY if rank == 0 else UiPalette.PANEL_LIGHT
-	frame.set_border_width_all(2)
-	frame.set_corner_radius_all(12)
-	frame.set_content_margin_all(4)
-	frame.content_margin_left = 8
-	frame.content_margin_right = 8
-	# A raised button shows its face above a dark lower edge: two pixels down centre it by eye.
-	if rank == 0:
-		frame.content_margin_top = 6
-		frame.content_margin_bottom = 2
-	card.add_theme_stylebox_override(&"panel", frame)
+	card.theme_type_variation = &"HighlightCard" if rank == 0 else &"Card"
 	card.custom_minimum_size.y = CARD_HEIGHT
 	card.mouse_filter = MOUSE_FILTER_PASS
 	_quests.add_child(card)

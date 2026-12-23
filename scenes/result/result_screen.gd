@@ -145,7 +145,7 @@ func get_summary_panel() -> SummaryPanel:
 
 ## The monster that dealt the most damage, with the "Bilan" beside it.
 func _build_best() -> void:
-	_best.theme_type_variation = &"Card"
+	_best.theme_type_variation = &"TightCard"
 	_best.hide()
 	_gains.add_child(_best)
 	var row := HBoxContainer.new()
@@ -280,10 +280,7 @@ func _show_life(percent: int) -> void:
 	bar.custom_minimum_size = Vector2(220, 10)
 	bar.size_flags_horizontal = SIZE_SHRINK_CENTER
 	bar.value = percent
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = LIFE_COLOR
-	fill.set_corner_radius_all(5)
-	bar.add_theme_stylebox_override("fill", fill)
+	bar.theme_type_variation = &"HpBar"
 	_stage.add_child(bar)
 
 

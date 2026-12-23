@@ -41,6 +41,15 @@ const SMALL_TEXT_OUTLINE := 2
 
 const CONTENT_MARGIN_H := 12
 const CONTENT_MARGIN_V := 8
+## The rim of a card is 6 px: its words stay 6 px inside it.
+const CARD_MARGIN := 12
+## Where height is counted (the profile holds without scrolling).
+const TIGHT_MARGIN := 10
+const TIGHT_MARGIN_V := 5
+const NARROW_MARGIN := 6
+## Text on parchment and on stone (docs/art/ui_kit).
+const INK := Color("4a2c1c")
+const STONE_TEXT := Color("e8edff")
 const NAV_MARGIN_H := 2
 ## Scrollbars: a thin grabber, no track.
 const SCROLL_WIDTH := 4
@@ -61,6 +70,7 @@ static func build() -> Theme:
 	_add_panels(theme)
 	_add_bars(theme)
 	_add_kit(theme)
+	_add_materials(theme)
 	_add_scrollbars(theme)
 	_add_dropdowns(theme)
 	return theme
@@ -301,7 +311,7 @@ static func _add_kit(theme: Theme) -> void:
 	theme.set_type_variation("OrnatePanel", "PanelContainer")
 	theme.set_stylebox("panel", "OrnatePanel", _box("panel"))
 	theme.set_type_variation("Card", "PanelContainer")
-	theme.set_stylebox("panel", "Card", _box("card"))
+	theme.set_stylebox("panel", "Card", _card_box("card", CARD_MARGIN))
 	theme.set_stylebox("panel", "TooltipPanel", _box("card"))
 	theme.set_type_variation("Chip", "PanelContainer")
 	var chip := _frame_box(UiPalette.BACKGROUND, UiPalette.MUTED, CHIP_RADIUS)
@@ -322,6 +332,58 @@ static func _add_kit(theme: Theme) -> void:
 	var line := StyleBoxLine.new()
 	line.color = UiPalette.FRAME
 	theme.set_stylebox("separator", "HSeparator", line)
+
+
+## A card of the kit with `margin` around what it holds.
+static func _card_box(art: String, margin: int, tint: Color = Color.WHITE) -> StyleBoxTexture:
+	var box := _box(art, tint)
+	box.set_content_margin_all(margin)
+	return box
+
+
+static func _panel_variation(theme: Theme, type: String, box: StyleBox) -> void:
+	theme.set_type_variation(type, "PanelContainer")
+	theme.set_stylebox("panel", type, box)
+
+
+## The other blocks screens are made of, and the parchment (what is read) and stone (the Mist)
+## materials. Screens pick one of these rather than building a box.
+static func _add_materials(theme: Theme) -> void:
+	var tight := _card_box("card", TIGHT_MARGIN)
+	tight.content_margin_top = TIGHT_MARGIN_V
+	tight.content_margin_bottom = TIGHT_MARGIN_V
+	_panel_variation(theme, "TightCard", tight)
+	# Three captured monsters side by side.
+	_panel_variation(theme, "SlimCard", _card_box("card", NARROW_MARGIN))
+	_panel_variation(theme, "HighlightCard", _card_box("card", CARD_MARGIN, SELECTED_TINT))
+	# A thin band behind one line of choices.
+	_panel_variation(theme, "Strip", _card_box("card", 2))
+	for plate: Array in [["Plate", "slot"], ["AmberPlate", "button_primary"]]:
+		var box := _card_box(plate[1], 4)
+		box.content_margin_left = 1
+		box.content_margin_right = 1
+		_panel_variation(theme, plate[0], box)
+	# The plain ground of a page laid over a screen: not a block, so no rim.
+	var ground := StyleBoxFlat.new()
+	ground.bg_color = UiPalette.BACKGROUND
+	ground.set_content_margin_all(0)
+	_panel_variation(theme, "Backdrop", ground)
+	var page: StyleBoxFlat = ground.duplicate()
+	page.set_content_margin_all(CONTENT_MARGIN_H)
+	_panel_variation(theme, "PageBackdrop", page)
+	for material: Array in [["Parchment", "parchment", INK], ["Stone", "stone", STONE_TEXT]]:
+		_panel_variation(theme, material[0], _card_box(material[1] + "_panel", CARD_MARGIN))
+		_panel_variation(theme, material[0] + "Card", _card_box(material[1] + "_card", CARD_MARGIN))
+		var label: String = material[0] + "Label"
+		theme.set_type_variation(label, "Label")
+		theme.set_color("font_color", label, material[2])
+		theme.set_constant("outline_size", label, 0)
+		_style_button(theme, material[0] + "Button", material[1] + "_button_secondary", material[2])
+		theme.set_type_variation(material[0] + "Button", "Button")
+		theme.set_stylebox("disabled", material[0] + "Button",
+				_button_box(material[1] + "_button_disabled", true))
+	theme.set_type_variation("AmberBar", "ProgressBar")
+	theme.set_stylebox("fill", "AmberBar", _bar("bar_amber"))
 
 
 static func _frame_box(fill: Color, border: Color, radius: int) -> StyleBoxFlat:

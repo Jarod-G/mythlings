@@ -253,7 +253,7 @@ func _add_to(box: Control, item: Control) -> void:
 ## Returns [tile, finisher].
 func _tile(entry: Dictionary, narrow := false) -> Array:
 	var tile := PanelContainer.new()
-	tile.theme_type_variation = &"Card"
+	tile.theme_type_variation = &"TightCard"
 	tile.custom_minimum_size = TILE_SIZE
 	var box := _column(tile)
 	var top := BoxContainer.new()
@@ -321,7 +321,7 @@ func _tile(entry: Dictionary, narrow := false) -> Array:
 ## A monster that escaped: its silhouette, its name and its Fil du Destin.
 func _miss_card(entry: Dictionary, narrow := false) -> Control:
 	var card := PanelContainer.new()
-	card.theme_type_variation = &"Card"
+	card.theme_type_variation = &"TightCard"
 	card.custom_minimum_size.x = NARROW_MISS if narrow else MISS_WIDTH
 	card.tooltip_text = tr("ui.reward.missed")
 	var row := BoxContainer.new()
@@ -363,9 +363,7 @@ func _thread_bar(box: Container, entry: Dictionary) -> void:
 	bar.max_value = maxi(int(entry["guaranteed_at"]), 1)
 	bar.value = entry["thread"] if entry["thread"] >= bar.max_value * MIN_BAR_SHARE else 0.0
 	if is_near_miss(entry):
-		var fill := StyleBoxFlat.new()
-		fill.bg_color = UiPalette.GOLD
-		bar.add_theme_stylebox_override(&"fill", fill)
+		bar.theme_type_variation = &"ReadyBar"
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(bar)
 	box.set_meta(&"thread_bar", bar)
@@ -435,11 +433,7 @@ func _capture_card(entry: Dictionary, narrow := false) -> Control:
 	# Narrow: the frame of the card says the rarity, the gain that it was owned.
 	box.custom_minimum_size.x = NARROW_WIDTH
 	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var tight := StyleBoxFlat.new()
-	tight.bg_color = UiPalette.PANEL
-	tight.set_corner_radius_all(10)
-	tight.set_content_margin_all(NARROW_PADDING)
-	card.add_theme_stylebox_override(&"panel", tight)
+	card.theme_type_variation = &"SlimCard"
 	return card
 
 

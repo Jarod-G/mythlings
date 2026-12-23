@@ -114,9 +114,7 @@ var _scroll := ScrollContainer.new()
 
 
 func _ready() -> void:
-	var back := StyleBoxFlat.new()
-	back.bg_color = UiPalette.BACKGROUND
-	add_theme_stylebox_override(&"panel", back)
+	theme_type_variation = &"Backdrop"
 	# The landscape runs from edge to edge, behind everything.
 	var art := Control.new()
 	art.mouse_filter = MOUSE_FILTER_IGNORE

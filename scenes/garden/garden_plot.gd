@@ -83,12 +83,7 @@ func show_plot(plot: Dictionary, growth: float, text: String) -> void:
 	_icon.visible = _stage == Stage.LOCKED
 	_alert.visible = _stage == Stage.RIPE
 	var ripe := _stage == Stage.RIPE
-	var box := StyleBoxFlat.new()
-	box.bg_color = UiPalette.PRIMARY if ripe else Color(UiPalette.PANEL, 0.92)
-	box.border_color = UiPalette.PRIMARY_EDGE if ripe else UiPalette.OUTLINE
-	box.set_border_width_all(2)
-	box.set_corner_radius_all(8)
-	_plate.add_theme_stylebox_override(&"panel", box)
+	_plate.theme_type_variation = &"AmberPlate" if ripe else &"Plate"
 	# Dark ink on amber: the theme's outline and shadow would smear it.
 	if ripe:
 		_label.add_theme_color_override(&"font_color", UiPalette.PRIMARY_TEXT)

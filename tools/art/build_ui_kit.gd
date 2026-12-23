@@ -9,6 +9,8 @@ const OUTPUT := "res://assets/sprites/ui/kit/%s.png"
 const BOXES: Array[String] = ["button_primary", "button_primary_pressed", "button_secondary",
 		"button_secondary_pressed", "button_danger", "button_danger_pressed", "button_disabled",
 		"tab", "panel", "card", "slot"]
+## The other materials of the kit, saved as `<material>_<box>`.
+const MATERIALS: Array[String] = ["parchment", "stone"]
 const NAV: Array[String] = ["adventure", "events", "grimoire", "shop", "storyteller"]
 const MARGIN := 10
 const SWITCH := Vector2i(56, 32)
@@ -24,6 +26,10 @@ func _init() -> void:
 		var image := _read("wood/%s.png" % box)
 		image.resize(image.get_width() * 2, image.get_height() * 2, Image.INTERPOLATE_NEAREST)
 		image.save_png(OUTPUT % box)
+		for material in MATERIALS:
+			var other := _read("%s/%s.png" % [material, box])
+			other.resize(other.get_width() * 2, other.get_height() * 2, Image.INTERPOLATE_NEAREST)
+			other.save_png(OUTPUT % ("%s_%s" % [material, box]))
 	for icon in NAV:
 		_read("nav_%s_32.png" % icon).save_png(OUTPUT % ("nav_%s" % icon))
 	for state: Array in [["on", "button_primary", SWITCH.x - KNOB.x], ["off", "button_disabled", 0]]:

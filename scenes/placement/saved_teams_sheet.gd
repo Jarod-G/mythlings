@@ -206,17 +206,11 @@ static func _cells_of(units: Array) -> Array:
 	return cells
 
 
-## A card button: a tinted panel whose whole surface is the touch target.
-func _card_button(slot: int, edge: Color, width: int) -> Button:
+## A card button, washed with the colour of its slot; `width` keeps the wash inside the rim.
+func _card_button(slot: int, width: int) -> Button:
 	var button := Button.new()
 	button.custom_minimum_size = Vector2(0, CARD_HEIGHT)
-	var box := StyleBoxFlat.new()
-	box.bg_color = UiPalette.PANEL
-	box.border_color = edge
-	box.set_border_width_all(width)
-	box.set_corner_radius_all(10)
-	for state: String in ["normal", "hover", "pressed", "disabled", "focus"]:
-		button.add_theme_stylebox_override(state, box)
+	button.theme_type_variation = &"CardButton"
 	var wash := TextureRect.new()
 	var gradient := Gradient.new()
 	gradient.colors = PackedColorArray([Color(TINTS[slot % TINTS.size()], 0.55),
@@ -233,7 +227,7 @@ func _card_button(slot: int, edge: Color, width: int) -> Button:
 
 func _card(slot: int) -> Button:
 	var here := is_in_place(slot)
-	var button := _card_button(slot, UiPalette.PRIMARY if here else UiPalette.MUTED, 2)
+	var button := _card_button(slot, 6)
 	button.pressed.connect(func() -> void:
 		hide()
 		load_requested.emit(_slots[slot]["units"].duplicate(true)))
@@ -298,7 +292,7 @@ func _card(slot: int) -> Button:
 
 ## A free slot: dashed, "+" keeps the team on the grid there at once.
 func _free_card(slot: int) -> Button:
-	var button := _card_button(slot, Color.TRANSPARENT, 0)
+	var button := _card_button(slot, 6)
 	button.disabled = _current.is_empty()
 	button.pressed.connect(_save.bind(slot))
 	button.draw.connect(func() -> void:
