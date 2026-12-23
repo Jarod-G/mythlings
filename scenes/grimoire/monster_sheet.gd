@@ -5,8 +5,8 @@ extends PanelContainer
 ## its islet with a glow of its rarity, arrows or a swipe to the neighbours, a "?" recap leading to the
 ## Book) over a wood panel with its star plate astride: level, element, role and power on one line, then
 ## three tabs: stats with the relic and talent slots (the progression screen, put there by the owner,
-## E10-31), skills with the next level and star, story with the traits. The level and awakening buttons
-## of an owned monster are pinned at the bottom. A monster not owned keeps its skills and lore hidden and says where to find
+## E10-31), skills, story with the traits. The level and awakening buttons of an owned monster are
+## pinned at the bottom of the stats tab. A monster not owned keeps its skills and lore hidden and says where to find
 ## it, one never met its name too. Every value comes from the core.
 
 ## The stats tab shows an owned monster: the owner fills its upgrades.
@@ -61,8 +61,6 @@ var _skill_cards: Array[SkillCard] = []
 var _monster_id := ""
 var _owned := false
 var _upgrades := VBoxContainer.new()
-## Under the skills: what the next level and star give, put there by the owner.
-var _details := VBoxContainer.new()
 var _star_plate := PanelContainer.new()
 ## The level cap the server gave, 0 if unknown (see `MonsterScreen.cap_source`).
 var cap_source: Callable = func() -> int: return 0
@@ -155,7 +153,6 @@ func _ready() -> void:
 	_build_stats()
 	_pages["stats"].add_child(_upgrades)
 	_pages["skills"].add_child(_colours)
-	_pages["skills"].add_child(_details)
 	_build_traits()
 	_build_story()
 	_pinned.add_theme_constant_override(&"separation", 8)
@@ -225,13 +222,11 @@ func show_monster(definition: MonsterDef, state: PlayerState) -> void:
 	for section in OWNED_ONLY:
 		_sections[section].visible = owned
 	_tab_buttons["skills"].visible = owned
-	_pinned.visible = owned
 	_stats_badge.visible = owned and not _insight.available_actions(state, id, cap_source.call()).is_empty()
 	_upgrades.visible = owned
 	for stat in STATS:
 		_stat_cells[stat].visible = owned
 		_stat_cells[stat].get_parent().visible = owned
-	_details.visible = owned
 	_texts["stats"].visible = not owned
 	_texts["stats"].text = tr("ui.grimoire.seen_not_captured"
 			if Grimoire.status(state, definition.id) == Grimoire.SEEN else "ui.grimoire.not_captured")
@@ -245,9 +240,6 @@ func show_monster(definition: MonsterDef, state: PlayerState) -> void:
 	_chart.highlight(definition.element)
 	show()
 	show_tab(_tab if owned or _tab != "skills" else TABS[0])
-	# The pinned buttons follow the monster on every tab.
-	if owned and _tab != "stats":
-		upgrade_requested.emit(_monster_id)
 	if leveled:
 		_stage.get_portrait().hop()
 
@@ -257,6 +249,7 @@ func show_tab(tab: String) -> void:
 	for other in TABS:
 		_pages[other].visible = other == tab
 		_tab_buttons[other].set_pressed_no_signal(other == tab)
+	_pinned.visible = tab == "stats" and _owned
 	if tab == "stats" and _owned:
 		upgrade_requested.emit(_monster_id)
 
@@ -274,11 +267,6 @@ func get_pinned_box() -> HBoxContainer:
 
 func get_landscape() -> String:
 	return _landscape.get_art()
-
-
-## Where the owner puts what the next level and star give, under the skills.
-func get_details_box() -> VBoxContainer:
-	return _details
 
 
 ## Where the owner puts the progression screen, under the stats.
@@ -649,6 +637,9 @@ func _build_tabs(layout: VBoxContainer) -> void:
 		button.add_theme_font_size_override(&"font_size", 13)
 		_narrow(button)
 		button.add_theme_stylebox_override(&"normal", StyleBoxEmpty.new())
+		_amber_when_selected(button)
+		# Dark text on amber: an outline would smear it.
+		button.add_theme_constant_override(&"outline_size", 0)
 		button.pressed.connect(func() -> void:
 			_scroll.scroll_vertical = 0
 			show_tab(tab))
@@ -663,6 +654,18 @@ func _build_tabs(layout: VBoxContainer) -> void:
 		_pages[tab] = page
 	for section in SECTIONS:
 		_add_section(section, section if section in ["stats", "skills"] else "story")
+
+
+## The selected tab wears the amber face of the main button.
+static func _amber_when_selected(button: Button) -> void:
+	var shared: Theme = load("res://ui/themes/main_theme.tres")
+	var amber: StyleBox = shared.get_stylebox(&"normal", &"PrimaryButton").duplicate()
+	amber.content_margin_left = 2.0
+	amber.content_margin_right = 2.0
+	for state: StringName in [&"pressed", &"hover_pressed"]:
+		button.add_theme_stylebox_override(state, amber)
+	for color: StringName in [&"font_pressed_color", &"font_hover_pressed_color"]:
+		button.add_theme_color_override(color, UiPalette.PRIMARY_TEXT)
 
 
 ## A tab keeps its whole name: small side margins.

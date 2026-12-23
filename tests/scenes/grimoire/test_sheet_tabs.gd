@@ -142,11 +142,28 @@ func test_the_frame_wears_the_rarity() -> void:
 	assert_eq(_sheet.get_frame_color(), MonsterSheet.RARITY_COLORS["common"])
 
 
-func test_the_stats_tab_needs_no_scroll() -> void:
+func test_the_stats_and_slots_show_without_scroll() -> void:
 	_grimoire.open_sheet("ember_fox")
 	await wait_process_frames(4)
-	var bar: VScrollBar = _sheet.get_scroll().get_v_scroll_bar()
-	assert_lte(bar.max_value, bar.page)
+	var view := _sheet.get_scroll().get_global_rect()
+	var slot := _grimoire.get_upgrade_screen().get_relic_slot(0)
+	assert_lte(slot.get_global_rect().end.y, view.end.y)
+
+
+func test_the_upgrade_buttons_belong_to_the_stats_tab() -> void:
+	_grimoire.open_sheet("ember_fox")
+	await wait_process_frames(4)
+	var screen := _grimoire.get_upgrade_screen()
+	var bottom := _sheet.get_scroll().get_global_rect().end.y
+	for tab: String in ["skills", "story"]:
+		_sheet.show_tab(tab)
+		await wait_process_frames(2)
+		assert_false(screen.get_level_button().is_visible_in_tree(), tab)
+		assert_false(screen.get_awaken_button().is_visible_in_tree(), tab)
+		assert_gt(_sheet.get_scroll().get_global_rect().end.y, bottom, tab)
+	_sheet.show_tab("stats")
+	await wait_process_frames(2)
+	assert_true(screen.get_level_button().is_visible_in_tree())
 
 
 func test_header_and_tabs_fit_the_screen() -> void:

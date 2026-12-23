@@ -9,8 +9,14 @@ const LEVEL_GROWTH_ID := "stat_growth_per_level"
 const STATS: Array[String] = ["hp", "atk", "def", "spd"]
 ## Seconds between two levels while the button stays held.
 const REPEAT_SECONDS := 0.25
-## Room for the cost under the title of a pinned button.
+## Room for the cost under the title of a pinned button, above its lower rim.
 const COST_ROOM := 22
+const RIM := 8
+const PINNED_HEIGHT := 62.0
+## The danger colour, lightened to read on a button face.
+const PINNED_DANGER := Color("ffb0b8")
+## The danger colour on the amber face.
+const AMBER_DANGER := Color("7a0f1e")
 ## Side of a relic or talent slot: the touch minimum.
 const SLOT := 44.0
 ## Text on the amber face of the main button (docs/art/ui_kit).
@@ -101,8 +107,8 @@ func setup(loader: DataLoader) -> void:
 ## Lays the screen out for the sheet's stats tab: no name, portrait, glossary or back button (the
 ## sheet has them), each action under what it costs. The relic and talent panels, too tall for the
 ## tab, open over `host`. With `pinned`, the level and awakening buttons go there, their cost on
-## them. The next level and star go to `details`, else they stay with the screen.
-func embed(host: Control, pinned: Container = null, details: Container = null) -> void:
+## them.
+func embed(host: Control, pinned: Container = null) -> void:
 	quiet = true
 	get_relics_button().get_parent().get_parent().add_theme_constant_override("separation", 4)
 	_level.get_parent().add_theme_constant_override("separation", 4)
@@ -137,16 +143,18 @@ func embed(host: Control, pinned: Container = null, details: Container = null) -
 	_next_star.theme_type_variation = &"SmallLabel"
 	_next_star.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_next_star.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var cards: Container = details if details else progress
-	_add_card(cards, [_level_cost, _gain, _level_button])
+	_add_card(progress, [_level_cost, _gain, _level_button])
 	# Side by side, in the order of the cost line.
 	var bars := HBoxContainer.new()
 	bars.add_theme_constant_override("separation", 12)
 	for bar: ProgressBar in [_fragment_bar, _essence_bar]:
 		bar.size_flags_horizontal = SIZE_EXPAND_FILL
 		bars.add_child(bar)
-	_add_card(cards, [_awaken_title, _stars_cost, bars, _next_star, _awaken_button])
+	_add_card(progress, [_awaken_title, _stars_cost, bars, _next_star, _awaken_button])
 	_build_inline()
+	# The gain of the next level and the awakening card go under the slots.
+	var column := progress.get_parent()
+	column.move_child(progress, _relics_button.get_parent().get_index() + 1)
 	if pinned:
 		_pin(pinned)
 
@@ -154,7 +162,7 @@ func embed(host: Control, pinned: Container = null, details: Container = null) -
 func _pin(pinned: Container) -> void:
 	for button: Button in [_level_button, _awaken_button]:
 		button.reparent(pinned, false)
-		button.custom_minimum_size = Vector2(0, 56)
+		button.custom_minimum_size = Vector2(0, PINNED_HEIGHT)
 		button.size_flags_horizontal = SIZE_EXPAND_FILL
 		button.theme = load("res://ui/themes/main_theme.tres")
 	_awaken_short = CostLabel.new()
@@ -165,8 +173,8 @@ func _pin(pinned: Container) -> void:
 		else:
 			pair[0].add_child(cost)
 		cost.set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE)
-		cost.offset_top = -COST_ROOM - 2
-		cost.offset_bottom = -2
+		cost.offset_top = -COST_ROOM - RIM
+		cost.offset_bottom = -RIM
 		cost.mouse_filter = MOUSE_FILTER_IGNORE
 		cost.add_theme_font_size_override(&"normal_font_size", UiThemeBuilder.FONT_SIZE_SMALL)
 	_awaken_button.text = tr("ui.monster.awaken_short")
@@ -181,7 +189,7 @@ func _style_pinned(button: Button, main: bool) -> void:
 	var theme_file: Theme = load("res://ui/themes/main_theme.tres")
 	for state: StringName in [&"normal", &"hover", &"pressed", &"disabled"]:
 		var box: StyleBox = theme_file.get_stylebox(state, variation).duplicate()
-		box.content_margin_bottom = COST_ROOM
+		box.content_margin_bottom = COST_ROOM + RIM
 		box.content_margin_top = 2
 		button.add_theme_stylebox_override(state, box)
 	var cost: CostLabel = _level_cost if button == _level_button else _awaken_short
@@ -501,6 +509,14 @@ func _show_pinned(owned: Dictionary) -> void:
 				_price("element:%s}{essences" % _definition.element, essences, cost["essences"])])
 	_style_pinned(_awaken_button, not _awaken_button.disabled)
 	_style_pinned(_level_button, _awaken_button.disabled)
+	# The amber face needs a dark red, the wood and grey ones a light red.
+	_recolour_danger(_level_cost, _awaken_button.disabled and not _level_button.disabled)
+	_recolour_danger(_awaken_short, not _awaken_button.disabled)
+
+
+func _recolour_danger(cost: CostLabel, on_amber: bool) -> void:
+	cost.text = cost.text.replace(UiPalette.DANGER.to_html(false),
+			(AMBER_DANGER if on_amber else PINNED_DANGER).to_html(false))
 
 
 func _price(currency: String, have: int, need: int) -> String:

@@ -191,7 +191,7 @@ func setup(loader: DataLoader) -> void:
 	_upgrade.setup(loader)
 	_upgrade.reparent(_sheet.get_upgrade_box())
 	_upgrade.owner = self
-	_upgrade.embed(self, _sheet.get_pinned_box(), _sheet.get_details_box())
+	_upgrade.embed(self, _sheet.get_pinned_box())
 	_info = Grimoire.load_from(loader)
 	_campaign = Campaign.load_from(loader)
 	_rewards = GrimoireRewards.load_from(loader)
