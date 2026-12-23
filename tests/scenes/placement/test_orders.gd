@@ -43,14 +43,15 @@ func test_panel_shows_only_while_a_monster_is_selected() -> void:
 	assert_false(_panel.visible)
 
 
-func test_every_c1_order_has_an_icon_button_without_text() -> void:
+func test_every_c1_order_has_an_icon_button_with_a_word() -> void:
 	var values := ["closest", "weakest", "back_row", "support", "asap", "boss_below_50", "ally_below_30"]
 	assert_eq(_panel.find_children("*", "Button", true, false).size(), values.size())
 	for value: String in values:
 		var button := _panel.get_button(value)
 		assert_not_null(button, value)
 		assert_not_null(button.icon, value)
-		assert_eq(button.text, "", value)
+		assert_eq(button.text, "ui.order.%s.short" % value, value)
+		assert_ne(tr(button.text), button.text, value)
 
 
 func test_defaults_are_highlighted() -> void:
@@ -127,7 +128,7 @@ func test_unknown_orders_are_refused() -> void:
 	assert_false(_screen.board.roster[0].has("orders"))
 
 
-func test_order_targets_are_big_enough_and_do_not_cover_the_grid() -> void:
+func test_order_targets_are_big_enough_and_stay_on_the_screen() -> void:
 	_select(0)
 	await wait_process_frames(3)
 	var buttons := _panel.find_children("*", "Button", true, false)
@@ -135,6 +136,6 @@ func test_order_targets_are_big_enough_and_do_not_cover_the_grid() -> void:
 		var rect: Rect2 = buttons[i].get_global_rect()
 		assert_gte(rect.size.x, 48.0)
 		assert_gte(rect.size.y, 48.0)
-		assert_lt(rect.end.y, _screen.get_cell(0, 0).get_global_rect().position.y)
+		assert_true(_screen.get_global_rect().encloses(rect), buttons[i].value)
 		for j in range(i + 1, buttons.size()):
 			assert_false(rect.grow(7.9).intersects(buttons[j].get_global_rect()), "8 apart")

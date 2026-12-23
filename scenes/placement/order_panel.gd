@@ -25,10 +25,10 @@ func _init() -> void:
 	_detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_detail.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_detail.custom_minimum_size = Vector2(0, 32)
-	add_child(_detail)
 	_add_row("target", CombatLogValidator.TARGET_ORDERS)
 	_add_row("ultimate", CombatLogValidator.ULTIMATE_ORDERS)
+	_detail.hide()
+	add_child(_detail)
 
 
 func _ready() -> void:
@@ -39,7 +39,7 @@ func _ready() -> void:
 func show_orders(target: String, ultimate: String) -> void:
 	for button: OrderButton in _buttons.values():
 		button.set_selected(button.value == (target if button.key == "target" else ultimate))
-	_detail.text = ""
+	_set_detail("")
 
 
 func get_button(value: String) -> OrderButton:
@@ -59,7 +59,16 @@ func detail_of(value: String) -> String:
 	return text % roundi(float(_balance[id]["value"]) * 100.0)
 
 
+func _set_detail(text: String) -> void:
+	_detail.text = text
+	_detail.visible = text != ""
+
+
 func _add_row(key: String, values: Array) -> void:
+	var heading := Label.new()
+	heading.theme_type_variation = &"SmallLabel"
+	heading.text = "ui.order.%s" % key
+	add_child(heading)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", GAP)
@@ -67,6 +76,6 @@ func _add_row(key: String, values: Array) -> void:
 	for value: String in values:
 		var button := OrderButton.new(key, value)
 		button.chosen.connect(func(b: OrderButton) -> void: order_chosen.emit(b.key, b.value))
-		button.long_pressed.connect(func(b: OrderButton) -> void: _detail.text = detail_of(b.value))
+		button.long_pressed.connect(func(b: OrderButton) -> void: _set_detail(detail_of(b.value)))
 		row.add_child(button)
 		_buttons[value] = button

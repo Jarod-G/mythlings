@@ -1,11 +1,12 @@
 class_name PlacementScreen
 extends Control
 ## Placement screen (E2-2, E10-64): the player puts 5 monsters on the 2×3 grid one-handed (GDD §8 Mobile).
-## Front and back rows sit on two bands. Drag & drop moves or swaps (the cells glow while a monster is
-## dragged); a tap on a monster opens its panel (name, orders, "Retirer"); a tap on an empty cell ("+")
-## picks one of the owned monsters in a small sheet. There is no bench. Auto arranges by role and
-## fills the empty cells, never touching orders. "Retour" (bottom left) and "Combattre" close the
-## screen. Display only: the state lives in PlacementBoard, the rules in the core.
+## The ground of the fight to come fills the screen (#874): the enemies stand on red rings at the top,
+## the six cells are rings below them. Drag & drop moves or swaps (the cells glow while a monster is
+## dragged); a tap on a monster opens its orders sheet; a tap on an empty cell ("+") picks one of the
+## owned monsters in a small sheet; a tap on an enemy shows its skills. There is no bench. Auto
+## arranges by role and fills the empty cells, never touching orders. A hidden link between two
+## monsters side by side shows as a thread with a card; apart, as a dotted hint. Display only: the state lives in PlacementBoard, the rules in the core.
 
 ## Emitted on Confirm with the C1 `teams.player` units (5 units, one empty cell).
 signal team_confirmed(team: Array[Dictionary])
@@ -15,11 +16,17 @@ signal back_requested
 signal saved_team_changed(slot: int, team_name: String, units: Array)
 
 ## Touch targets (GDD §8: ≥ 48 × 48 dp, ≥ 8 dp apart).
-const CELL_SIZE := Vector2(96, 100)
+const CELL_WIDTH := 104.0
 const GAP := 8
-## Below this height the screen goes compact (E10-23): lower cells, narrow margins, no bench gap.
+const COMPACT_GAP := 4
+## Below this height the screen goes compact (E10-23): narrow margins and gaps.
 const FULL_HEIGHT := 660.0
-const COMPACT_CELL_SIZE := Vector2(96, 76)
+## A row of the ground at 640 high; a taller screen spreads the four rows over its free height.
+const ROW_HEIGHT := 80.0
+const MAX_ROW_HEIGHT := 128.0
+const BASE_HEIGHT := 640.0
+## Alagard at 4/3 of its grid, for the titles of the card and the sheets.
+const TITLE_SIZE := 21
 const MARGIN := 16
 const COMPACT_MARGIN := 8
 const GLOW := Color(1.35, 1.25, 0.9)
@@ -47,11 +54,15 @@ var _orders := OrderPanel.new()
 var _powers := {}
 ## monster_id -> {hp, atk, def, spd}, for the panel.
 var _stats := {}
-var _stats_label := Label.new()
+var _stats_row := HBoxContainer.new()
+var _stats_text := PackedStringArray()
+var _row_height := ROW_HEIGHT
+var _back_margin := StyleBoxEmpty.new()
 var _replace_button := Button.new()
 var _catalog: MonsterCatalog
 var _panel_name := Label.new()
 var _remove_button := Button.new()
+var _close_button := Button.new()
 var _picker := ColorRect.new()
 var _picker_list := VBoxContainer.new()
 var _picker_cell := Vector2i(-1, -1)
@@ -62,8 +73,21 @@ var _picker_column: VBoxContainer
 var _teams_button := Button.new()
 var _team_standard := Control.new()
 var _team_name := Label.new()
+var _foe_power := Label.new()
+var _foe_area := Control.new()
+## Where the tutorial bubble goes: over the enemies, clear of the top bar and the orders sheet.
+var _guide_slot := Control.new()
+var _foes: Array = []  # {monster_id, row, col, level}
+var _foe_slots: Array[PlacementSlot] = []
+var _foe_sheet := EnemySheet.new()
+var _link_layer := LinkLayer.new()
+var _link_card := LinkCard.new()
+## The link the card shows, "" for none.
+var _link := ""
+var _known_links: Array = []
 var _power_card := PanelContainer.new()
 var _power_value := Label.new()
+var _power_shown := ""
 var _teams := SavedTeamsSheet.new()
 ## The saved teams as the player state holds them.
 var _saved_teams: Array = []
@@ -81,7 +105,6 @@ func _ready() -> void:
 	%BackLabel.text = tr("ui.placement.back")
 	_auto_button.text = tr("ui.placement.auto")
 	_confirm_button.text = tr("ui.placement.confirm")
-	%BackButton.text = tr("ui.campaign.back")
 	%BackButton.pressed.connect(func() -> void: back_requested.emit())
 	_catalog = MonsterCatalog.load_from(DataLoader.new())
 	_insight = TeamInsight.load_from(DataLoader.new())
@@ -105,11 +128,13 @@ func _ready() -> void:
 		row_box.add_theme_constant_override("separation", GAP)
 	for row in CombatLogValidator.ROWS:
 		for col in CombatLogValidator.COLS:
-			var cell := _make_slot(row, col, CELL_SIZE)
+			var cell := _make_slot(row, col, Vector2(CELL_WIDTH, ROW_HEIGHT))
 			(_front_row if row == 0 else _back_row).add_child(cell)
 			_cells[Vector2i(row, col)] = cell
+	_build_stage()
 	_build_panel()
 	_build_picker()
+	add_child(_foe_sheet)
 	add_child(_teams)
 	_teams.slot_changed.connect(func(slot: int, team_name: String, units: Array) -> void:
 		saved_team_changed.emit(slot, team_name, units))
@@ -139,6 +164,10 @@ func setup(roster: Array[Dictionary], elements: Dictionary = {},
 	_selected = -1
 	_picker.hide()
 	_teams.hide()
+	_foe_sheet.hide()
+	_link = ""
+	_known_links = []
+	set_enemies([])
 	_build_filter()
 	var tired := range(everyone.size()).any(board.is_blocked)
 	%Notice.visible = tired
@@ -152,6 +181,73 @@ func setup(roster: Array[Dictionary], elements: Dictionary = {},
 func set_block_reasons(notice: String, reasons: Dictionary) -> void:
 	_block_reasons = reasons
 	set_notice(notice)
+
+
+## The enemy team in its places, C3 units with their `level`; [] shows none.
+func set_enemies(units: Array) -> void:
+	_foes = units
+	for slot in _foe_slots:
+		_foe_area.remove_child(slot)
+		slot.queue_free()
+	_foe_slots.clear()
+	for unit: Dictionary in units:
+		var slot := PlacementSlot.new(int(unit["row"]), int(unit["col"]),
+				Vector2(CELL_WIDTH, _row_height))
+		slot.foe = true
+		var id: String = unit["monster_id"]
+		_foe_area.add_child(slot)
+		slot.show_monster(0, _elements.get(id, ""), id, int(unit.get("level", 1)))
+		slot.pressed.connect(show_enemy.bind(unit))
+		_foe_slots.append(slot)
+	# The front row stands lower: its sprites draw over the back one.
+	for slot in _foe_slots:
+		if slot.row == 0:
+			_foe_area.move_child(slot, -1)
+	var power := _insight.team_power().of_units(units.map(
+			func(unit: Dictionary) -> Dictionary: return unit.merged({"stars": 1, "relics": []}))) if _insight and not units.is_empty() else 0
+	_foe_power.text = tr("ui.placement.power_enemy") % NumberFormat.compact(power)
+	_foe_power.visible = power > 0
+	_place_foes()
+
+
+## The skills of one enemy.
+func show_enemy(unit: Dictionary) -> void:
+	deselect()
+	_foe_sheet.show_enemy(unit["monster_id"], int(unit.get("level", 1)))
+
+
+func get_guide_slot() -> Control:
+	return _guide_slot
+
+
+func get_enemy_slots() -> Array[PlacementSlot]:
+	return _foe_slots
+
+
+func get_enemy_sheet() -> EnemySheet:
+	return _foe_sheet
+
+
+func get_link_card() -> LinkCard:
+	return _link_card
+
+
+func get_link_layer() -> LinkLayer:
+	return _link_layer
+
+
+## The columns of the grid, the enemy back row above its front row; one row takes one line.
+func _place_foes() -> void:
+	var rows := {}
+	for slot in _foe_slots:
+		rows[slot.row] = true
+	_foe_area.custom_minimum_size.y = _row_height * rows.size()
+	for slot in _foe_slots:
+		slot.custom_minimum_size.y = _row_height
+		slot.size = Vector2(CELL_WIDTH, _row_height)
+		slot.position = Vector2(
+				_foe_area.size.x / 2.0 + (slot.col - 1) * (CELL_WIDTH + GAP) - CELL_WIDTH / 2.0,
+				(1 - slot.row) * _row_height if rows.size() > 1 else 0.0)
 
 
 ## The saved slots (`PlayerState.get_saved_teams`); `shown` false where the team is imposed.
@@ -237,7 +333,7 @@ func get_backdrop() -> FightBackdrop:
 
 ## The power of the grid, "" when nothing shows.
 func get_power_text() -> String:
-	return _power_value.text if _power_card.visible else ""
+	return _power_shown if _power_card.visible else ""
 
 
 ## The chips at the top: the texts, in order.
@@ -298,6 +394,8 @@ func get_play_area() -> Array[Control]:
 			_teams_button]
 	if _teams.visible:
 		area.append(_teams)
+	if _foe_sheet.visible:
+		area.append(_foe_sheet)
 	if _orders.visible:
 		area.append(%OrdersArea)
 	if _picker.visible:
@@ -309,6 +407,7 @@ func get_play_area() -> Array[Control]:
 func deselect() -> void:
 	_selected = -1
 	_picker.hide()
+	_foe_sheet.hide()
 	_refresh()
 
 
@@ -540,10 +639,15 @@ func _fit() -> void:
 	if not is_node_ready():
 		return
 	var compact := size.y < FULL_HEIGHT
+	_row_height = clampf(ROW_HEIGHT + (size.y - BASE_HEIGHT) / 4.0, ROW_HEIGHT, MAX_ROW_HEIGHT)
 	for cell: PlacementSlot in _cells.values():
-		cell.custom_minimum_size = COMPACT_CELL_SIZE if compact else CELL_SIZE
+		cell.custom_minimum_size.y = _row_height
+	_place_foes()
 	for side: String in ["margin_top", "margin_bottom"]:
 		$Margin.add_theme_constant_override(side, COMPACT_MARGIN if compact else MARGIN)
+	$Margin/Layout.add_theme_constant_override(&"separation", COMPACT_GAP if compact else GAP)
+	# The two rows of cells stay a full gap apart (GDD §8).
+	_back_margin.content_margin_top = GAP - COMPACT_GAP if compact else 0.0
 
 
 func _make_slot(row: int, col: int, min_size: Vector2) -> PlacementSlot:
@@ -563,9 +667,10 @@ func _refresh() -> void:
 	for cell: Vector2i in _cells:
 		var index := board.monster_at(cell.x, cell.y)
 		_show(_cells[cell], index)
+	%OrdersArea.visible = _selected >= 0
 	_orders.visible = _selected >= 0
 	_panel_name.visible = _selected >= 0
-	_stats_label.visible = _selected >= 0 and _stats_label.text != ""
+	_stats_row.visible = _selected >= 0
 	_remove_button.visible = _selected >= 0
 	_replace_button.visible = _selected >= 0 and not _free_indexes().is_empty()
 	if _selected >= 0:
@@ -573,14 +678,50 @@ func _refresh() -> void:
 		_panel_name.text = "%s · %s" % [tr("monster.%s.name" % entry.get("monster_id", "")),
 				tr("ui.placement.level") % entry.get("level", 1)]
 		var id: String = entry.get("monster_id", "")
-		var stats: Dictionary = _stats.get(id, {})
-		_stats_label.text = "  ".join(PackedStringArray(["hp", "atk", "def", "spd"].filter(
-				func(key: String) -> bool: return stats.has(key)).map(
-				func(key: String) -> String: return tr("ui.grimoire.%s" % key) % NumberFormat.compact(stats[key]))))
-		_stats_label.visible = _stats_label.text != ""
+		_show_stats(_stats.get(id, {}))
 		_orders.show_orders(board.order_of(_selected, "target"), board.order_of(_selected, "ultimate"))
 	_confirm_button.disabled = not board.is_complete()
 	_refresh_chips()
+	_refresh_links()
+
+
+## The thread of each link and hint, and the card: the link of the selected monster, else the one
+## just woken, else the one shown; without any, the first hint.
+func _refresh_links() -> void:
+	var units: Array = []
+	var cells: Array[PlacementSlot] = []
+	var indexes: Array[int] = []
+	for i in board.roster.size():
+		if board.is_placed(i):
+			var cell := board.cell_of(i)
+			units.append({"monster_id": board.roster[i].get("monster_id", ""), "row": cell.x, "col": cell.y})
+			cells.append(_cells[cell])
+			indexes.append(i)
+	var found := _insight.links(units)
+	var threads: Array = []
+	var ids: Array = []
+	var shown := ""
+	for link: Dictionary in found["active"]:
+		ids.append(link["id"])
+		threads.append({"from": cells[link["units"][0]], "to": cells[link["units"][1]], "hint": false})
+		if not link["id"] in _known_links or indexes[link["units"][0]] == _selected \
+				or indexes[link["units"][1]] == _selected:
+			shown = link["id"]
+	for link: Dictionary in found["separated"]:
+		threads.append({"from": cells[link["units"][0]], "to": cells[link["units"][1]], "hint": true})
+	if shown == "":
+		shown = _link if _link in ids else ("" if ids.is_empty() else ids[0])
+	_link = shown
+	_known_links = ids
+	_link_layer.set_threads(threads)
+	if _link != "":
+		_link_card.show_link(_link, _insight.link_effect(_link))
+	elif not found["separated"].is_empty():
+		var pair: Array = found["separated"][0]["units"]
+		_link_card.show_hint(tr("monster.%s.name" % units[pair[0]]["monster_id"]),
+				tr("monster.%s.name" % units[pair[1]]["monster_id"]))
+	else:
+		_link_card.hide()
 
 
 func _show(slot: PlacementSlot, index: int) -> void:
@@ -594,6 +735,39 @@ func _show(slot: PlacementSlot, index: int) -> void:
 		slot.text = "" if board.is_complete() else "+"
 
 
+## The stats of the monster of the sheet, each behind its icon.
+func _show_stats(stats: Dictionary) -> void:
+	for child in _stats_row.get_children():
+		_stats_row.remove_child(child)
+		child.queue_free()
+	_stats_text.clear()
+	for key: String in ["hp", "atk", "def", "spd"]:
+		if not stats.has(key):
+			continue
+		var value := NumberFormat.compact(stats[key])
+		_stats_text.append(tr("ui.grimoire.%s" % key) % value)
+		var pair := HBoxContainer.new()
+		pair.add_theme_constant_override(&"separation", 3)
+		pair.tooltip_text = tr("ui.monster.stat_%s" % key)
+		var icon := TextureRect.new()
+		icon.texture = UiIcons.texture("stat_%s" % key)
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		pair.add_child(icon)
+		var label := Label.new()
+		label.theme_type_variation = &"SmallLabel"
+		label.text = value
+		pair.add_child(label)
+		_stats_row.add_child(pair)
+
+
+func get_stats_text() -> String:
+	return "  ".join(_stats_text)
+
+
+func get_panel_title() -> Label:
+	return _panel_name
+
+
 ## The roster indexes not on the grid and able to fight.
 func _free_indexes() -> Array[int]:
 	var result: Array[int] = []
@@ -603,33 +777,63 @@ func _free_indexes() -> Array[int]:
 	return result
 
 
-## The name, the orders and "Retirer" of the monster tapped, where its orders used to always sit.
+## The sheet of the monster tapped: name, stats, orders, then "Remplacer", "Retirer" and close.
 func _build_panel() -> void:
 	var box := VBoxContainer.new()
-	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	box.alignment = BoxContainer.ALIGNMENT_END
 	box.add_theme_constant_override(&"separation", 6)
 	%OrdersArea.add_child(box)
-	_panel_name.theme_type_variation = &"SectionLabel"
+	_panel_name.theme_type_variation = &"TitleLabel"
+	_panel_name.add_theme_font_size_override(&"font_size", TITLE_SIZE)
 	_panel_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_panel_name)
-	_stats_label.theme_type_variation = &"SmallLabel"
-	_stats_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(_stats_label)
-	# The end of the box: the name, the stats and the orders stay together, just above the grid.
+	_stats_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_stats_row.add_theme_constant_override(&"separation", 12)
+	box.add_child(_stats_row)
 	box.add_child(_orders)
 	var actions := HBoxContainer.new()
 	actions.alignment = BoxContainer.ALIGNMENT_CENTER
 	actions.add_theme_constant_override(&"separation", 8)
 	box.add_child(actions)
 	_replace_button.text = tr("ui.placement.replace")
-	_replace_button.custom_minimum_size = Vector2(112, 48)
 	_replace_button.pressed.connect(replace_selected)
-	actions.add_child(_replace_button)
 	_remove_button.text = tr("ui.placement.remove")
-	_remove_button.custom_minimum_size = Vector2(112, 48)
 	_remove_button.pressed.connect(remove_selected)
-	actions.add_child(_remove_button)
+	_close_button.text = tr("ui.letter.close")
+	_close_button.pressed.connect(deselect)
+	for button: Button in [_replace_button, _remove_button, _close_button]:
+		button.custom_minimum_size = Vector2(96, 48)
+		actions.add_child(button)
+
+
+## The enemies, the "Avant" line and the player's rows from top to bottom, then the link card and
+## the buttons; the threads are drawn over the cells.
+func _build_stage() -> void:
+	var layout: VBoxContainer = $Margin/Layout
+	_foe_area.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_foe_area.resized.connect(_place_foes)
+	_guide_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_foe_area.add_child(_guide_slot)
+	layout.add_child(_foe_area)
+	layout.move_child(_foe_area, %FrontLabel.get_index())
+	%BackLabel.hide()
+	for band: PanelContainer in [_front_row.get_parent(), _back_row.get_parent()]:
+		band.add_theme_stylebox_override(&"panel",
+				_back_margin if band == _back_row.get_parent() else StyleBoxEmpty.new())
+		band.self_modulate = Color.WHITE
+	var spacer := Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layout.add_child(spacer)
+	layout.move_child(spacer, %Notice.get_index())
+	_link_card.hide()
+	layout.add_child(_link_card)
+	layout.move_child(_link_card, %Notice.get_index())
+	_link_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_link_layer)
+	move_child(_link_layer, $Margin.get_index() + 1)
+	for row_box: HBoxContainer in [_front_row, _back_row]:
+		row_box.sort_children.connect(_link_layer.queue_redraw)
+	move_child(%OrdersArea, -1)
 
 
 ## The top row: the "Mes équipes" card and the power of the grid; the bonus chips go under it.
@@ -639,6 +843,11 @@ func _build_team_bar() -> void:
 	bar.add_theme_constant_override(&"separation", GAP)
 	$Margin/Layout.add_child(bar)
 	$Margin/Layout.move_child(bar, 0)
+	%BackButton.reparent(bar, false)
+	%BackButton.text = "‹"
+	%BackButton.add_theme_font_size_override(&"font_size", 28)
+	%BackButton.tooltip_text = tr("ui.campaign.back")
+	%BackButton.custom_minimum_size = Vector2(48, 52)
 	_teams_button.custom_minimum_size = Vector2(0, 52)
 	_teams_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_teams_button.pressed.connect(open_saved_teams)
@@ -670,17 +879,17 @@ func _build_team_bar() -> void:
 	arrow.text = "›"
 	row.add_child(arrow)
 	_power_card.theme_type_variation = &"Card"
-	_power_card.custom_minimum_size = Vector2(88, 52)
+	_power_card.custom_minimum_size = Vector2(104, 52)
 	bar.add_child(_power_card)
 	var column := VBoxContainer.new()
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_theme_constant_override(&"separation", 0)
 	_power_card.add_child(column)
-	var label := Label.new()
-	label.text = tr("ui.teams.power")
-	label.theme_type_variation = &"SmallLabel"
-	column.add_child(label)
+	_power_value.theme_type_variation = &"SmallLabel"
 	column.add_child(_power_value)
+	_foe_power.theme_type_variation = &"SmallLabel"
+	_foe_power.add_theme_color_override(&"font_color", PlacementSlot.RING_FOE)
+	column.add_child(_foe_power)
 
 
 func _refresh_team_bar() -> void:
@@ -741,7 +950,7 @@ func _notification(what: int) -> void:
 			cell.self_modulate = GLOW if what == NOTIFICATION_DRAG_BEGIN else Color.WHITE
 
 
-## Power of the monsters on the grid, then the lineage bonuses and hidden links they wake.
+## Power of the monsters on the grid, then the lineage bonuses they wake.
 func _refresh_chips() -> void:
 	for chip in _chips.get_children():
 		_chips.remove_child(chip)
@@ -754,16 +963,15 @@ func _refresh_chips() -> void:
 			var cell := board.cell_of(i)
 			units.append({"monster_id": id, "row": cell.x, "col": cell.y})
 			power += int(_powers.get(id, 0))
-	_power_card.visible = power > 0
-	_power_value.text = NumberFormat.compact(power)
+	_power_shown = NumberFormat.compact(power)
+	_power_card.visible = power > 0 or _foe_power.visible
+	_power_value.text = tr("ui.placement.power_you") % _power_shown
 	_refresh_team_bar()
 	if units.is_empty():
 		return
 	var synergies := _insight.synergies(units)
 	for entry: Dictionary in synergies["lineages"]:
 		_add_chip("%s ×%d" % [tr("lineage.%s.name" % entry["lineage"]), entry["count"]])
-	for link: String in synergies["links"]:
-		_add_chip(tr("link.%s.name" % link))
 
 
 func _add_chip(text: String) -> void:

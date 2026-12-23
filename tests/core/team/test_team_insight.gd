@@ -94,3 +94,8 @@ func test_power_and_the_gain_of_a_level() -> void:
 	var next := _insight.stats(PlayerState.from_dict(data), "ember_fox")
 	assert_eq(gain["hp"], next.hp - _insight.stats(state, "ember_fox").hp)
 	assert_gt(gain["atk"], 0)
+
+
+func test_link_effect_tells_the_shield_and_the_duo() -> void:
+	var insight := TeamInsight.load_from(DataLoader.new())
+	assert_eq(insight.link_effect("solar_court"), {"shield": 0.08, "type": "heal", "shape": "all"})

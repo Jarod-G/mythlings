@@ -86,3 +86,15 @@ func test_bad_rows_are_reported() -> void:
 		var broken := HiddenLinks.new(errors, {"x": row}, catalog, balance)
 		assert_eq(broken.ids().size(), 0, str(bad))
 		assert_gt(errors.errors.size(), 0, str(bad))
+
+
+## #874: the placement hints at a link whose two monsters are both there but apart.
+func test_separated_lists_linked_monsters_that_are_not_side_by_side() -> void:
+	var links := HiddenLinks.load_from(DataLoader.new())
+	var apart := [{"monster_id": "sun_cobra", "row": 0, "col": 0},
+			{"monster_id": "bennu_phoenix", "row": 0, "col": 2}]
+	assert_eq(links.separated(apart), [{"id": "solar_court", "units": [0, 1]}])
+	apart[1]["col"] = 1
+	assert_eq(links.separated(apart), [], "side by side: active, not separated")
+	assert_eq(links.separated(apart.slice(0, 1)), [], "one of them alone")
+	assert_almost_eq(links.shield("solar_court"), 0.08, 0.0001)
