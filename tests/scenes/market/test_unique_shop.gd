@@ -70,7 +70,7 @@ func test_the_sheet_equips_it_over_a_forged_relic_and_removes_it() -> void:
 	assert_string_contains(panel.get_relic_text(), tr("relic.%s.name" % RELIC))
 	assert_not_null(screen.get_relic_slot(0).icon)
 	assert_false(panel.get_forge_button().visible)
-	assert_eq(screen.get_relic_slot(0).text, tr("relic.%s.name" % RELIC))
+	assert_eq(screen.get_relic_slot(0).tooltip_text, tr("relic.%s.name" % RELIC))
 	panel.get_remove_button().pressed.emit()
 	assert_eq(_state.get_monster(ID)["relics"][0], null)
 	assert_true(panel.get_forge_button().visible)

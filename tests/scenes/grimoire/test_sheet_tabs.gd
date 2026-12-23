@@ -72,9 +72,11 @@ func test_an_upgrade_keeps_the_scroll() -> void:
 	_main.player.add_souls(100000, NOW)
 	_grimoire.open_sheet("ember_fox")
 	await wait_process_frames(2)
+	_sheet.show_tab("skills")
+	await wait_process_frames(2)
 	_sheet.get_scroll().scroll_vertical = 40
 	var before := _sheet.get_scroll().scroll_vertical
-	assert_gt(before, 0, "the stats tab scrolls")
+	assert_gt(before, 0, "the skills tab scrolls")
 	_grimoire.get_upgrade_screen().level_up()
 	await wait_process_frames(2)
 	assert_eq(_sheet.get_scroll().scroll_vertical, before)
@@ -138,6 +140,30 @@ func test_an_unowned_monster_offers_stats_and_story() -> void:
 
 func test_the_frame_wears_the_rarity() -> void:
 	assert_eq(_sheet.get_frame_color(), MonsterSheet.RARITY_COLORS["common"])
+
+
+func test_the_stats_and_slots_show_without_scroll() -> void:
+	_grimoire.open_sheet("ember_fox")
+	await wait_process_frames(4)
+	var view := _sheet.get_scroll().get_global_rect()
+	var slot := _grimoire.get_upgrade_screen().get_relic_slot(0)
+	assert_lte(slot.get_global_rect().end.y, view.end.y)
+
+
+func test_the_upgrade_buttons_belong_to_the_stats_tab() -> void:
+	_grimoire.open_sheet("ember_fox")
+	await wait_process_frames(4)
+	var screen := _grimoire.get_upgrade_screen()
+	var bottom := _sheet.get_scroll().get_global_rect().end.y
+	for tab: String in ["skills", "story"]:
+		_sheet.show_tab(tab)
+		await wait_process_frames(2)
+		assert_false(screen.get_level_button().is_visible_in_tree(), tab)
+		assert_false(screen.get_awaken_button().is_visible_in_tree(), tab)
+		assert_gt(_sheet.get_scroll().get_global_rect().end.y, bottom, tab)
+	_sheet.show_tab("stats")
+	await wait_process_frames(2)
+	assert_true(screen.get_level_button().is_visible_in_tree())
 
 
 func test_header_and_tabs_fit_the_screen() -> void:

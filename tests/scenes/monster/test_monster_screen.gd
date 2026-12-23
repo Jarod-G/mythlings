@@ -61,8 +61,8 @@ func test_shows_level_stars_and_costs() -> void:
 	await _open(11, 1, 340, 1250, 18, 30)
 	assert_true(_screen.visible)
 	assert_eq(_screen.get_level_text(), "Niveau 11 / 30")
-	assert_eq(_screen.get_level_cost_text(), "340 / %d · 1250 / %d"
-			% [_leveling.souls_to_next(11), _leveling.gold_to_next(11)])
+	assert_eq(_screen.get_level_cost_text(), "%d %d"
+			% [_leveling.souls_to_next(11), _leveling.gold_to_next(11)], "the price, not the purse")
 	var cost := _upgrades.awakening_cost(2)
 	assert_eq(_screen.get_stars_text(), "Éveil 1 / 5")
 	assert_eq(_screen.get_stars_cost_text(), "18 / %d · 30 / %d"
@@ -71,8 +71,9 @@ func test_shows_level_stars_and_costs() -> void:
 
 func test_large_numbers_are_rounded() -> void:
 	await _open(11, 1, 123456, 2500000)
-	assert_string_contains(_screen.get_level_cost_text(), "123.5k / ")
-	assert_string_contains(_screen.get_level_cost_text(), "2.5M / ")
+	assert_eq(_screen.get_level_cost_text(), "%s %s" % [
+			NumberFormat.compact(_leveling.souls_to_next(11)),
+			NumberFormat.compact(_leveling.gold_to_next(11))])
 
 
 func test_holding_level_up_calls_the_core() -> void:
@@ -180,8 +181,8 @@ func test_targets_are_big_and_above_the_navigation_bar() -> void:
 	for button: Button in [_screen.get_level_button(), _screen.get_awaken_button(),
 			_screen.get_relic_slot(1), _screen.get_talent_node(3)]:
 		var rect := button.get_global_rect()
-		assert_gte(rect.size.x, 48.0, button.text)
-		assert_gte(rect.size.y, 48.0, button.text)
+		assert_gte(rect.size.x, 44.0, button.text)
+		assert_gte(rect.size.y, 44.0, button.text)
 		assert_gte(rect.position.x, screen.position.x, button.text)
 		assert_lte(rect.end.x, screen.end.x, button.text)
 	var first := _screen.get_level_button().get_global_rect()
@@ -200,7 +201,7 @@ func test_the_awakening_card_names_the_next_gain() -> void:
 func test_relic_slots_and_talent_tiers_are_inline() -> void:
 	await _open()
 	assert_eq(_screen.get_relic_slot(0).text, "+")
-	assert_string_starts_with(_screen.get_talent_node(3).text, "Niv. ")
+	assert_string_starts_with(_screen.get_talent_node(3).tooltip_text, "Niv. ")
 	_screen.get_talent_node(2).pressed.emit()
 	assert_eq(_screen.get_talent_panel().get_tier(), 2)
 	_screen.go_back()

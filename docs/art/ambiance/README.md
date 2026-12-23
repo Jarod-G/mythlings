@@ -26,6 +26,13 @@ Source pictures for the stories of the Design canvas "Mythlings — ambiance et 
 | `home_house_<hour>` | 1260x408, 7 x 3 frames of 180x136 | 2x | The druid's house, 21 stages in reading order (ranks 1, 5, 10 .. 100). Put the frame at (0,38) of the camp of the SAME hour: glows are already mixed with that sky |
 | `home_trophies` | 4 frames of 24x34 | 2x | Phoenix feather, hydra fang, fox mask, serpent ring. Base centre (12,33) of the frame at (17,152) (138,152) (153,152) (168,152) of the camp, over the house |
 | `mockups/home_*` `fight_light` | 360x640 | | Home by rank and hour, trophy, visitor; `home_house_stages`: all stages; fight with one HUD line |
+| `mockups/place_link` `place_hint` `place_orders` | 360x640 | | Placement on the ground of the fight: active link, link to guess, orders |
+| `mockups/home_absence` `home_decor` | 360x640 | | Card at the return; decorating the camp |
+| `home_camp_<hour>_out` `home_house_<hour>_out` | as the pictures without suffix | 2x | The same camp with the fire out |
+| `home_camp_night_low` `home_house_night_low` | same | 2x | The same camp, night, with a small fire (story scenes) |
+| `story_book_torn` | 180x130 | 2x | The Grimoire open, first page torn |
+| `story_embers` | 180x320 | 2x | A piece of page on embers; text area (28,116)-(150,184) |
+| `mockups/story_*` | 360x640 | | Story scene, close-up with choices, last image of chapter 1, notebook |
 | `sky.png`, `island.png` | 120x150, 120x114 | 3x | Conteur tab; island at (0,36) in the sky, feet at (60,67) of the island |
 | `race_<element>.png` | 180x320 | 2x | La Grande Course, one ground per course element; six lanes 21 px high from y=78, start line x=38, finish x=154 |
 | `tower_sky.png` | 180x320 | 2x | Les Échos perdus, still background |
