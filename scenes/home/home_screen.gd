@@ -50,12 +50,15 @@ const MENU_MARGIN := 8.0
 const NOTICE_SECONDS := 2.5
 const CHEST_RECT := Rect2(8, -100, 64, 72)  # from the bottom left corner
 const PLAY_HEIGHT := 72.0
+## Height kept under "Jouer" for the next level.
+const PLAY_DETAIL_ROOM := 32
 
 @onready var _play_button: Button = %PlayButton
 @onready var _settings_button: Button = %SettingsButton
 @onready var _settings: Control = %Settings
 @onready var _close_button: Button = %CloseButton
 
+var _play_detail := Label.new()
 var _name := Label.new()
 var _rank := Label.new()
 var _xp := ProgressBar.new()
@@ -101,6 +104,7 @@ var _winter: WinterDecor  # null outside Christmas
 
 func _ready() -> void:
 	_play_button.text = tr("ui.home.play")
+	_build_play_detail()
 	_settings_button.text = tr("ui.home.settings")
 	_play_button.pressed.connect(func() -> void: play_requested.emit())
 	_settings_button.pressed.connect(open_settings)
@@ -158,8 +162,7 @@ func show_storyteller(rank: int, xp: int, xp_next: int, balances: Dictionary) ->
 func show_next_level(region: String, number: int, stars: int, max_stars: int) -> void:
 	_backdrop.set_place(region)
 	_stars = tr("ui.home.stars_short") % [stars, max_stars]
-	_play_button.text = "%s\n%s" % [tr("ui.home.play"),
-			_next_level_line(region, number)]
+	_play_detail.text = _next_level_line(region, number)
 
 
 ## "Niv. n · region · stars", with the short region name when the full one would be cut.
@@ -168,10 +171,35 @@ func _next_level_line(region: String, number: int) -> String:
 			_stars]
 	var box := _play_button.get_theme_stylebox(&"normal")
 	var room := _play_button.size.x - box.get_margin(SIDE_LEFT) - box.get_margin(SIDE_RIGHT)
-	var width := _play_button.get_theme_font(&"font").get_string_size(line,
-			HORIZONTAL_ALIGNMENT_LEFT, -1, _play_button.get_theme_font_size(&"font_size")).x
+	var width := _play_detail.get_theme_font(&"font").get_string_size(line,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, _play_detail.get_theme_font_size(&"font_size")).x
 	return line if width <= room else "%s · %s" % [
 			tr("ui.home.next_level") % [number, tr(Campaign.region_key(region, true, true))], _stars]
+
+
+## "Jouer" alone in the title font; where it leads under it, in the body font.
+func _build_play_detail() -> void:
+	var box := _play_button.get_theme_stylebox(&"normal")
+	for state: StringName in [&"normal", &"hover", &"pressed", &"disabled"]:
+		var raised: StyleBox = _play_button.get_theme_stylebox(state).duplicate()
+		raised.content_margin_bottom = PLAY_DETAIL_ROOM
+		_play_button.add_theme_stylebox_override(state, raised)
+	_play_detail.theme_type_variation = &"SmallLabel"
+	_play_detail.add_theme_color_override(&"font_color", UiPalette.PRIMARY_TEXT)
+	_play_detail.add_theme_constant_override(&"outline_size", 0)
+	_play_detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_play_detail.mouse_filter = MOUSE_FILTER_IGNORE
+	_play_detail.set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE)
+	_play_detail.offset_left = box.get_margin(SIDE_LEFT)
+	_play_detail.offset_right = -box.get_margin(SIDE_RIGHT)
+	_play_detail.offset_top = -PLAY_DETAIL_ROOM - 2
+	_play_detail.offset_bottom = -12
+	_play_button.add_child(_play_detail)
+
+
+## The line under "Jouer".
+func get_play_detail() -> String:
+	return _play_detail.text
 
 
 ## A badge on the quests button: quests are waiting to be claimed, `count` of them ("!" when 0).

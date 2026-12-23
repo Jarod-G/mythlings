@@ -41,13 +41,7 @@ func _init() -> void:
 	ScreenTemplate.apply(layout, title, _back)
 	_back.pressed.connect(func() -> void: back_requested.emit())
 	var parchment := PanelContainer.new()
-	var box := StyleBoxFlat.new()
-	box.bg_color = UiPalette.PARCHMENT
-	box.border_color = UiPalette.FRAME
-	box.set_border_width_all(3)
-	box.set_corner_radius_all(12)
-	box.set_content_margin_all(6)
-	parchment.add_theme_stylebox_override(&"panel", box)
+	parchment.theme_type_variation = &"Stone"
 	layout.add_child(parchment)
 	var words := VBoxContainer.new()
 	words.add_theme_constant_override(&"separation", 2)
@@ -190,10 +184,8 @@ func _summit() -> TextureRect:
 
 ## Dark ink on parchment: the theme's outline and shadow would smear it.
 static func _ink(label: Label) -> void:
-	label.theme_type_variation = &"SmallLabel"
-	label.add_theme_color_override(&"font_color", UiPalette.EDGE)
-	label.add_theme_constant_override(&"outline_size", 0)
-	label.add_theme_color_override(&"font_shadow_color", Color.TRANSPARENT)
+	label.theme_type_variation = &"StoneLabel"
+	label.add_theme_font_size_override(&"font_size", UiThemeBuilder.FONT_SIZE_SMALL)
 
 
 static func _clear(box: Container) -> void:

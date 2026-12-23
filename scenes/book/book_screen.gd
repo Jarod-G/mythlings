@@ -389,7 +389,7 @@ func _build_page(layout: VBoxContainer) -> void:
 	_page.size_flags_vertical = SIZE_EXPAND_FILL
 	_page.mouse_filter = MOUSE_FILTER_STOP
 	_page.gui_input.connect(_on_page_input)
-	_page.add_theme_stylebox_override("panel", _box(PARCHMENT, PARCHMENT_EDGE, 12.0))
+	_page.theme_type_variation = &"Parchment"
 	layout.add_child(_page)
 	var sheet := VBoxContainer.new()
 	sheet.add_theme_constant_override("separation", 8)
@@ -398,8 +398,7 @@ func _build_page(layout: VBoxContainer) -> void:
 
 	var frame := PanelContainer.new()
 	frame.mouse_filter = MOUSE_FILTER_IGNORE
-	frame.add_theme_stylebox_override("panel",
-			_box(UiPalette.BACKGROUND, PARCHMENT_EDGE, 3.0))
+	frame.theme_type_variation = &"Plate"
 	sheet.add_child(frame)
 	frame.add_child(_picture)
 	for drawing: Control in [_element, _icon]:
@@ -460,16 +459,6 @@ func _build_page(layout: VBoxContainer) -> void:
 	_turn.add_child(_previous)
 	_turn.add_child(_dots)
 	_turn.add_child(_next)
-
-
-static func _box(fill: Color, edge: Color, margin: float) -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = fill
-	box.border_color = edge
-	box.set_border_width_all(3)
-	box.set_corner_radius_all(8)
-	box.set_content_margin_all(margin)
-	return box
 
 
 func _show_list() -> void:

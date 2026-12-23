@@ -19,7 +19,7 @@ func _init(rules: StorytellerGear, state: PlayerState) -> void:
 
 ## "Objets trouvés 13 / 75" and its bar.
 func found_card() -> PanelContainer:
-	var card := _panel(UiPalette.PANEL_LIGHT)
+	var card := _panel()
 	card.name = "Found"
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override(&"separation", 4)
@@ -45,7 +45,7 @@ func found_card() -> PanelContainer:
 
 ## One column per rarity, its amounts; a tap gives the whole reward.
 func reward_card() -> PanelContainer:
-	var card := _panel(UiPalette.PANEL_LIGHT)
+	var card := _panel()
 	card.name = "Rewards"
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override(&"separation", 4)
@@ -110,7 +110,7 @@ func model_card(model: String) -> PanelContainer:
 	var got := PlayerState.GEAR_RARITIES.filter(
 			func(rarity: String) -> bool: return "%s:%s" % [model, rarity] in _done).size()
 	var complete := got == PlayerState.GEAR_RARITIES.size()
-	var card := _panel(UiPalette.SECONDARY if complete else UiPalette.PANEL_LIGHT)
+	var card := _panel(complete)
 	card.set_meta(&"key", model)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override(&"separation", 4)
@@ -189,15 +189,9 @@ func _cell_text(from: Control, model: String, rarity: String, found: bool) -> St
 			from.tr("gear.rarity.%s" % below)]
 
 
-static func _panel(border: Color) -> PanelContainer:
+static func _panel(complete := false) -> PanelContainer:
 	var card := PanelContainer.new()
-	var frame := StyleBoxFlat.new()
-	frame.bg_color = UiPalette.PANEL
-	frame.border_color = border
-	frame.set_border_width_all(2)
-	frame.set_corner_radius_all(12)
-	frame.set_content_margin_all(8)
-	card.add_theme_stylebox_override(&"panel", frame)
+	card.theme_type_variation = &"HighlightCard" if complete else &"Card"
 	card.mouse_filter = Control.MOUSE_FILTER_PASS
 	return card
 

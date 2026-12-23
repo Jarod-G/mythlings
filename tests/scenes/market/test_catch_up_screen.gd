@@ -92,7 +92,8 @@ func test_the_packs_stop_at_the_stock_and_closing_changes_nothing() -> void:
 func test_too_poor_and_sold_out_tiles_cannot_be_bought() -> void:
 	await _open(0)
 	assert_true(_screen.get_tile("gold_pack").disabled)
-	assert_string_contains(_screen.get_tile_text("gold_pack"), "il manque 25")
+	var price: Control = _screen._tiles["gold_pack"]["price"]
+	assert_eq(price.get_theme_color(&"default_color"), UiPalette.DANGER, "the missing price is red")
 	_screen.tap("gold_pack")
 	assert_false(_screen.get_popup().visible)
 	await _open(500)
