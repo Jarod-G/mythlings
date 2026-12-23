@@ -131,7 +131,7 @@ func test_campaign_fights_and_team_power_use_the_worn_gear() -> void:
 	state.change_gear("scholar_hat", "mythic", 10, 1, 1)
 	state.set_equipped("hat", "scholar_hat:mythic:10", 1)
 	var input := campaign.combat_input("dunes_01", state, 1)
-	assert_eq(input["version"], 6)
+	assert_eq(input["version"], CombatLogValidator.DUO_VERSION)
 	assert_eq(input["storyteller"], {"player": state.get_storyteller_bonus()})
 	assert_gt(power.of(state, state.get_team()), bare)
 	assert_eq(power.of(state, state.get_team(), {}), bare)

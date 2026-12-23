@@ -26,7 +26,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `combat/skill_info.gd` | `SkillInfo` | What a skill card shows: kind, target, energy cost and effect numbers. |
 | `combat/lineages.gd` | `Lineages` | Lineage synergy bonuses at 2 and 4, from `lineages.csv`. |
 | `combat/boss_rules.gd` | `BossRules` | Titan phases and weekly Mist affixes (C1 version 4). |
-| `combat/hidden_links.gd` | `HiddenLinks` | Pairs of the same myth, active when adjacent; their start shield. |
+| `combat/hidden_links.gd` | `HiddenLinks` | Pairs of the same myth, active when adjacent; their start shield and their duo rows (#799). `seen_in(log)` feeds `PlayerState.record_duos`. |
 | `combat/combat_engine.gd` | `CombatEngine` | The deterministic fight loop: C1 input → C1 log. |
 | `combat/combat_log_validator.gd` | `CombatLogValidator` | Checks a C1 input and log. |
 | `player/mode_team.gd` | `ModeTeam` | The team a mode with its own saved team (Titan, daily Echo) opens with and remembers. |
@@ -148,6 +148,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `seasons.csv`, `season_hats.csv` | Seasons (MM-DD to MM-DD); per monster, the winter hat moved or hidden. |
 | `echo_bosses.csv` | The Daily Echo bosses in rotation order: level, essences per attempt. |
 | `hidden_links.csv` | Hidden link pairs and their shield. |
+| `duo_effects.csv` | Duo effect rows of each link (columns of `skill_effects.csv`, `skill_id` = link id). |
 | `quests.csv` | Daily quest pool and rewards. |
 | `starter_team.csv` | The new player's monsters and their cells. |
 | `sim_profiles.csv` | Play profiles and catch-up targets of the economy simulator. |
@@ -229,7 +230,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/placement/placement_screen` | Puts 5 monsters on the 2×3 grid (drag and drop, a tap opens the monster panel, "+" cells open a sheet of owned monsters, Auto, no bench) and hands over the C1 `teams.player`. a `FightBackdrop` stage, level chips on the cells, power and synergy chips at the top, a ghost on the hovered cell while dragging. `placement_board` holds the state, `order_panel` / `order_button` set the pre-combat orders. |
 | `scenes/combat/fight_shields` | `FightShields` (#760): the pixel art shield of each unit (rise, outline hold, block, break, fade), strips of `assets/sprites/fx/`. |
 | `scenes/combat/combat_replay` | Replays a C1 log (x1, x2, skip) with a fight clock. `fight_backdrop.gd` shows the region's ground picture (`assets/sprites/ambiance/ground_*`) or draws the ground of a mode, with `fight_props.gd` its objects, `boss_bar.gd` the Echo / Titan boss bar, `boss_show.gd` the boss aura, entrance and phase ring, `replay_timeline.gd` orders events in time, `combat_unit_view.gd` shows one unit (plate, bars, status icons), `unit_motion.gd` moves its monster, `combat_popups.gd` floats ultimate names and merged, stacked numbers, `fight_effects.gd` draws trails, impacts, ultimate charges and the shake, `flash_budget.gd` limits flashes, `scenes/fight/pause_popup.gd` is the pause menu, `unit_looks.gd` says which pulse with a synergy and which are Hollows. |
-| `scenes/combat/ultimate_moment` | `UltimateMoment` (#750): aura, element pixel art strips (`assets/sprites/fx/`), name ribbon; full cast dims, draws a close-up and slows the replay. |
+| `scenes/combat/ultimate_moment` | `UltimateMoment` (#750): aura, element pixel art strips (`assets/sprites/fx/`), name label above the caster (#855); full cast dims, draws a close-up and slows the replay. |
 | `scenes/combat/replay_demo` | Demo scene feeding a sample log to the replay. |
 | `scenes/fight/fight_screen` | One fight end to end: `CombatEngine` on a C1 input → replay → result; replays the same input. `fight_demo` runs it with real data. |
 | `scenes/result/capture_reveal` | A new capture as a moment over the result: black shape wobbling and growing, burst, close-up, cry, "Suivant"; one reveal per new monster, shown before the gains. |

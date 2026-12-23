@@ -110,6 +110,7 @@ func fight(state: PlayerState, team: Array, now: int) -> Dictionary:
 	if combat_log.is_empty():
 		result["errors"].append_array(_engine.errors)
 		return result
+	state.record_duos(HiddenLinks.seen_in(combat_log), now)
 	var score: int = combat_log["events"][-1]["score"]
 	var power := team_power(state, team)
 	state.batch(func() -> void:

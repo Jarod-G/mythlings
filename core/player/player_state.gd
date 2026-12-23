@@ -11,7 +11,7 @@ extends RefCounted
 signal changed
 
 ## Current version of the state shape. Bump it, with a migration, in a contract PR (C3 §4).
-const VERSION := 18
+const VERSION := 19
 
 const CURRENCIES: Array[String] = ["gold", "scales", "mist_shards", "awakening_shards", "souls",
 		"cloth", "mist_thread"]
@@ -93,6 +93,7 @@ static func new_game(now: int) -> PlayerState:
 		"grimoire_rewards": {},
 		"region_chests": {},
 		"arena_seasons": {},
+		"duos_seen": [],
 		"saved_teams": _new_saved_teams(),
 	})
 
@@ -230,6 +231,7 @@ static func validate(data: Dictionary) -> PackedStringArray:
 	_check_grimoire_rewards(errors, _section(errors, data, "grimoire_rewards", TYPE_DICTIONARY))
 	_check_region_chests(errors, _section(errors, data, "region_chests", TYPE_DICTIONARY))
 	_check_arena_seasons(errors, _section(errors, data, "arena_seasons", TYPE_DICTIONARY))
+	_check_duos_seen(errors, _section(errors, data, "duos_seen", TYPE_ARRAY))
 	_check_saved_teams(errors, _section(errors, data, "saved_teams", TYPE_ARRAY), monsters)
 	var snapshot: Dictionary = _section(errors, data, "profile_snapshot", TYPE_DICTIONARY)
 	if data.get("profile_snapshot") is Dictionary:
@@ -409,6 +411,24 @@ func get_shop_bought(week: String) -> Dictionary:
 
 
 ## Ended Arena seasons whose reward was paid: season ("YYYY-MM") -> final grade (C3 v18).
+func get_duos_seen() -> Array:
+	return _data["duos_seen"].duplicate()
+
+
+## Adds the links of `ids` not seen yet (C3 §13) and returns them.
+func record_duos(ids: Array, now: int) -> Array:
+	var added := []
+	var errors: PackedStringArray = []
+	for id: String in ids:
+		_check_id(errors, "duos_seen", id)
+		if errors.is_empty() and not id in _data["duos_seen"]:
+			_data["duos_seen"].append(id)
+			added.append(id)
+	if not added.is_empty():
+		_commit(now)
+	return added
+
+
 func get_arena_seasons() -> Dictionary:
 	return _data["arena_seasons"].duplicate()
 
@@ -1415,6 +1435,9 @@ static func _migrate_step(data: Dictionary) -> Dictionary:
 		17:
 			data["arena_seasons"] = {}
 			data["version"] = 18
+		18:
+			data["duos_seen"] = []
+			data["version"] = 19
 		_:
 			push_error("PlayerState: no migration from version %d" % data["version"])
 			data["version"] = VERSION
@@ -1801,6 +1824,18 @@ static func _is_month(text: String) -> bool:
 
 
 ## Season ids -> grade ids.
+static func _check_duos_seen(errors: PackedStringArray, seen: Array) -> void:
+	var found := {}
+	for id: Variant in seen:
+		if not id is String:
+			errors.append("duos_seen: \"%s\" is not a link id" % str(id))
+			continue
+		_check_id(errors, "duos_seen", id)
+		if found.has(id):
+			errors.append("duos_seen: \"%s\" is there twice" % id)
+		found[id] = true
+
+
 static func _check_arena_seasons(errors: PackedStringArray, seasons: Dictionary) -> void:
 	for season: Variant in seasons:
 		if not season is String or not _is_month(season):

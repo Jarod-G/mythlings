@@ -131,6 +131,7 @@ func fight(state: PlayerState, team: Array, rng: Rng, now: int) -> Dictionary:
 		return result
 	result["input"] = input
 	result["log"] = combat_log
+	state.record_duos(HiddenLinks.seen_in(combat_log), now)
 	result["won"] = combat_log["events"][-1]["winner"] == "player"
 	if not result["won"]:
 		return result

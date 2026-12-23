@@ -219,6 +219,7 @@ func fight(state: PlayerState, level_id: String, rng: Rng, now: int) -> Dictiona
 		return result
 	result["input"] = input
 	result["log"] = combat_log
+	state.record_duos(HiddenLinks.seen_in(combat_log), now)
 	result["stars"] = stars_for(combat_log)
 	if result["stars"] > 0:
 		var first := state.get_level_stars(level_id) == 0

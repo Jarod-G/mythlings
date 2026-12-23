@@ -21,6 +21,7 @@ Every design decision that `docs/GDD.md` does not state, so agents don't have to
 - [Daily Echo](decisions/daily-echo.md)
 - [Well screen](decisions/well-screen.md)
 - [Catch-up shop](decisions/catch-up-shop.md)
+- [Friendship](decisions/friendship.md)
 - [Hidden links](decisions/hidden-links.md)
 - [Dailies](decisions/dailies.md)
 - [Story](decisions/story.md)

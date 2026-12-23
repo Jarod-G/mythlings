@@ -22,8 +22,10 @@ Source pictures for the stories of the Design canvas "Mythlings — ambiance et 
 | `ground_dunes` `ground_isles` `ground_forest` `ground_forges` | 180x320 | 2x | fight ground of each region, already darkened, middle left clear |
 | `colosseum` | 180x120 | 2x | top banner of the Arena |
 | `grades` | 240x40 | 1x, 2x | six Arena emblems of 40x40: bronze, silver, gold, platinum, diamond, mythic |
-| `home_camp` `home_camp_cabin` `home_camp_tower` | 180x320 | 2x | Home, one per row of `camp_stages.csv`. Objects to tap, in picture pixels: shelter (48,104)-(120,172), board (5,154)-(47,206), book (140,166)-(170,206), chest (16,236)-(42,256), mailbox (152,214)-(177,256); fire at (90,206) |
-| `mockups/home_*` `fight_light` | 360x640 | | Home at each stage; fight with one HUD line and the spell label |
+| `home_camp_night` `_morning` `_day` `_evening` | 180x320 | 2x | Home at each hour, without the house. Objects to tap, in picture pixels: board (5,154)-(47,206), book (140,166)-(170,206), chest (16,236)-(42,256), mailbox (152,214)-(177,256), house (60,110)-(120,164); fire at (90,206) |
+| `home_house_<hour>` | 1260x408, 7 x 3 frames of 180x136 | 2x | The druid's house, 21 stages in reading order (ranks 1, 5, 10 .. 100). Put the frame at (0,38) of the camp of the SAME hour: glows are already mixed with that sky |
+| `home_trophies` | 4 frames of 24x34 | 2x | Phoenix feather, hydra fang, fox mask, serpent ring. Base centre (12,33) of the frame at (17,152) (138,152) (153,152) (168,152) of the camp, over the house |
+| `mockups/home_*` `fight_light` | 360x640 | | Home by rank and hour, trophy, visitor; `home_house_stages`: all stages; fight with one HUD line |
 | `sky.png`, `island.png` | 120x150, 120x114 | 3x | Conteur tab; island at (0,36) in the sky, feet at (60,67) of the island |
 | `race_<element>.png` | 180x320 | 2x | La Grande Course, one ground per course element; six lanes 21 px high from y=78, start line x=38, finish x=154 |
 | `tower_sky.png` | 180x320 | 2x | Les Échos perdus, still background |

@@ -167,6 +167,7 @@ func fight(state: PlayerState, team: Array, now: int, balanced := false) -> Dict
 		result["errors"].append_array(_engine.errors)
 		return result
 	var score: int = combat_log["events"][-1]["score"]
+	state.record_duos(HiddenLinks.seen_in(combat_log), now)
 	var power := _power.of_units(input["teams"]["player"],
 			input.get("storyteller", {}).get("player", {}))
 	state.batch(func() -> void:

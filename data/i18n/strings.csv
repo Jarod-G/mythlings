@@ -252,6 +252,7 @@ race.tide_shore.name,Rivage des Marées
 notes.atelier_layout,Atelier · nouvelle mise en page : filtre par emplacement et un seul bouton qui nomme l’objet.
 notes.big_fighters,Combats · les monstres sont dessinés deux fois plus grands.
 notes.book_tiles,Livre du Conteur · des chapitres en tuiles et des pages illustrées.
+notes.campaign_tuning,"Campagne · certains Gardiens demandent un meilleur placement, et des niveaux bloquants sont plus doux."
 notes.card_spacing,"Profil et Quêtes du jour mieux alignés : titre, bouton « Récupérer » et dernière quête."
 notes.challenge_screen,"Défi du Conteur · un casse-tête de combat chaque jour, avec une équipe imposée."
 notes.arena_grade,Votre grade d'Arène s'affiche sur votre profil et sur le profil public des autres Conteurs.
@@ -260,6 +261,7 @@ notes.conteur_island,"Votre Conteur a une nouvelle île : un arbre à lanterne s
 notes.conteur_polish,"Onglet Conteur : plus grand, sur son îlot de livres, avec une aura quand tout son équipement dépasse Commun. Objets en tuiles, bonus en pastilles."
 notes.damage_numbers,Combats · les nombres de dégâts se lisent sur tous les terrains.
 notes.defeat_tips,"Défaite · comparez votre puissance et suivez jusqu'à trois conseils pour gagner."
+notes.duo_attack,"Liens · deux compagnons liés qui ont lancé leur ultime déclenchent une attaque commune."
 notes.echo_tower,"Les Échos perdus sont désormais une tour dans la brume : les ennemis attendent sur leur balcon, le coffre tout en haut."
 notes.events_tabs,"Événements · trois onglets, Jour, Semaine et Mois, avec une carte par événement."
 notes.garden_scene,"Le Jardin se cultive de nuit : vos plantes grandissent dans les plates-bandes et se balancent quand elles sont mûres."
@@ -668,6 +670,7 @@ notes.toasts,Confirmations · un petit message confirme votre nom enregistré ou
 notes.transitions,"Écrans · ils apparaissent en douceur, et un message confirme les récompenses de quête."
 notes.team_editor,"Équipe · le bouton de l'Accueil ouvre la mise en place, pour enregistrer sans combattre."
 notes.ui_kit,Menus plus clairs · chaque onglet et chaque monnaie affiche désormais son nom.
+notes.ultimate_label,"Combats · le nom d'un ultime s'affiche en petit au-dessus du monstre, sans bandeau au milieu de l'écran."
 notes.ultimate_moment,"Ultimes · aura, grand effet et nom en bandeau : on ne les manque plus."
 notes.unique_relics,"Reliques uniques · six effets au Marché, contre des éclats de Brume."
 notes.upgrade_badges,Pastille « ! » · elle marque les monstres que vous pouvez améliorer.
