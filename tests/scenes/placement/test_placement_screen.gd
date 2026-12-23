@@ -221,8 +221,8 @@ func test_the_panel_shows_name_stats_and_orders_together() -> void:
 	await wait_process_frames(2)
 	var name_label: Label = _screen._panel_name
 	assert_string_contains(name_label.text, "Renard de Braise")
-	assert_string_contains(_screen._stats_label.text, "PV 3000")
-	assert_string_contains(_screen._stats_label.text, "ATQ 250")
+	assert_string_contains(_screen.get_stats_text(), "PV 3000")
+	assert_string_contains(_screen.get_stats_text(), "ATQ 250")
 	var orders := _screen.get_order_panel().get_global_rect()
 	var name_rect := name_label.get_global_rect()
 	assert_lt(name_rect.end.y, orders.position.y + 1.0, "the name is above its orders")
@@ -409,3 +409,17 @@ func test_linked_monsters_apart_get_a_hint_that_names_nothing() -> void:
 	assert_eq(card.get_title_text(), "Ces deux-là se cherchent…")
 	var text := " ".join(card.get_line_texts())
 	assert_false("soleil" in text or "%" in text, text)
+
+
+func test_two_enemy_rows_and_a_link_fit_a_short_phone() -> void:
+	_screen.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_screen.size = Vector2(360, 640)
+	var roster: Array[Dictionary] = [{"monster_id": "sun_cobra"}, {"monster_id": "bennu_phoenix"}]
+	_screen.setup(roster)
+	_screen.set_team_title("Équipe")
+	_screen.set_enemies([{"monster_id": "ember_fox", "row": 0, "col": 0, "level": 1},
+			{"monster_id": "ember_fox", "row": 1, "col": 0, "level": 1}])
+	_put(0, 0, 0)
+	_put(1, 0, 1)
+	await wait_physics_frames(2)
+	assert_lte(_screen.get_node("Margin").get_combined_minimum_size().y, 640.0)

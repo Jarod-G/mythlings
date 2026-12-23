@@ -1,8 +1,9 @@
 class_name EnemySheet
-extends ColorRect
-## What a tap on an enemy of the placement opens: its name, level and skills. Display only.
+extends PanelContainer
+## What a tap on an enemy of the placement opens: its name, level and skills, in the same bottom
+## sheet as the orders. Display only.
 
-const MARGIN := 16
+const MARGIN := 8.0
 
 var _name := Label.new()
 var _cards := VBoxContainer.new()
@@ -12,18 +13,19 @@ var _rows := {}
 
 
 func _init() -> void:
-	color = Color(0, 0, 0, 0.6)
-	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	theme_type_variation = &"Card"
+	set_anchors_preset(PRESET_BOTTOM_WIDE)
+	offset_left = MARGIN
+	offset_right = -MARGIN
+	offset_bottom = -MARGIN
+	grow_vertical = GROW_DIRECTION_BEGIN
 	hide()
-	var card := PanelContainer.new()
-	card.theme_type_variation = &"Card"
-	card.set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE, PRESET_MODE_MINSIZE, MARGIN)
-	card.grow_vertical = GROW_DIRECTION_BEGIN
-	add_child(card)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override(&"separation", 8)
-	card.add_child(box)
-	_name.theme_type_variation = &"SectionLabel"
+	add_child(box)
+	_name.theme_type_variation = &"TitleLabel"
+	_name.add_theme_font_size_override(&"font_size", PlacementScreen.TITLE_SIZE)
+	_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_name)
 	_cards.add_theme_constant_override(&"separation", 6)

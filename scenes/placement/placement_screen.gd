@@ -16,12 +16,17 @@ signal back_requested
 signal saved_team_changed(slot: int, team_name: String, units: Array)
 
 ## Touch targets (GDD §8: ≥ 48 × 48 dp, ≥ 8 dp apart).
-const CELL_SIZE := Vector2(104, 100)
+const CELL_WIDTH := 104.0
 const GAP := 8
-## Below this height the screen goes compact (E10-23): lower cells, narrow margins, no bench gap.
+const COMPACT_GAP := 4
+## Below this height the screen goes compact (E10-23): narrow margins and gaps.
 const FULL_HEIGHT := 660.0
-const COMPACT_CELL_SIZE := Vector2(104, 90)
-const FOE_SIZE := Vector2(104, 76)
+## A row of the ground at 640 high; a taller screen spreads the four rows over its free height.
+const ROW_HEIGHT := 80.0
+const MAX_ROW_HEIGHT := 128.0
+const BASE_HEIGHT := 640.0
+## Alagard at 4/3 of its grid, for the titles of the card and the sheets.
+const TITLE_SIZE := 21
 const MARGIN := 16
 const COMPACT_MARGIN := 8
 const GLOW := Color(1.35, 1.25, 0.9)
@@ -49,7 +54,10 @@ var _orders := OrderPanel.new()
 var _powers := {}
 ## monster_id -> {hp, atk, def, spd}, for the panel.
 var _stats := {}
-var _stats_label := Label.new()
+var _stats_row := HBoxContainer.new()
+var _stats_text := PackedStringArray()
+var _row_height := ROW_HEIGHT
+var _back_margin := StyleBoxEmpty.new()
 var _replace_button := Button.new()
 var _catalog: MonsterCatalog
 var _panel_name := Label.new()
@@ -120,7 +128,7 @@ func _ready() -> void:
 		row_box.add_theme_constant_override("separation", GAP)
 	for row in CombatLogValidator.ROWS:
 		for col in CombatLogValidator.COLS:
-			var cell := _make_slot(row, col, CELL_SIZE)
+			var cell := _make_slot(row, col, Vector2(CELL_WIDTH, ROW_HEIGHT))
 			(_front_row if row == 0 else _back_row).add_child(cell)
 			_cells[Vector2i(row, col)] = cell
 	_build_stage()
@@ -183,13 +191,18 @@ func set_enemies(units: Array) -> void:
 		slot.queue_free()
 	_foe_slots.clear()
 	for unit: Dictionary in units:
-		var slot := PlacementSlot.new(int(unit["row"]), int(unit["col"]), FOE_SIZE)
+		var slot := PlacementSlot.new(int(unit["row"]), int(unit["col"]),
+				Vector2(CELL_WIDTH, _row_height))
 		slot.foe = true
 		var id: String = unit["monster_id"]
 		_foe_area.add_child(slot)
 		slot.show_monster(0, _elements.get(id, ""), id, int(unit.get("level", 1)))
 		slot.pressed.connect(show_enemy.bind(unit))
 		_foe_slots.append(slot)
+	# The front row stands lower: its sprites draw over the back one.
+	for slot in _foe_slots:
+		if slot.row == 0:
+			_foe_area.move_child(slot, -1)
 	var power := _insight.team_power().of_units(units.map(
 			func(unit: Dictionary) -> Dictionary: return unit.merged({"stars": 1, "relics": []}))) if _insight and not units.is_empty() else 0
 	_foe_power.text = tr("ui.placement.power_enemy") % NumberFormat.compact(power)
@@ -228,12 +241,13 @@ func _place_foes() -> void:
 	var rows := {}
 	for slot in _foe_slots:
 		rows[slot.row] = true
-	_foe_area.custom_minimum_size.y = FOE_SIZE.y * rows.size()
+	_foe_area.custom_minimum_size.y = _row_height * rows.size()
 	for slot in _foe_slots:
-		slot.size = FOE_SIZE
+		slot.custom_minimum_size.y = _row_height
+		slot.size = Vector2(CELL_WIDTH, _row_height)
 		slot.position = Vector2(
-				_foe_area.size.x / 2.0 + (slot.col - 1) * (FOE_SIZE.x + GAP) - FOE_SIZE.x / 2.0,
-				(1 - slot.row) * FOE_SIZE.y if rows.size() > 1 else 0.0)
+				_foe_area.size.x / 2.0 + (slot.col - 1) * (CELL_WIDTH + GAP) - CELL_WIDTH / 2.0,
+				(1 - slot.row) * _row_height if rows.size() > 1 else 0.0)
 
 
 ## The saved slots (`PlayerState.get_saved_teams`); `shown` false where the team is imposed.
@@ -625,10 +639,15 @@ func _fit() -> void:
 	if not is_node_ready():
 		return
 	var compact := size.y < FULL_HEIGHT
+	_row_height = clampf(ROW_HEIGHT + (size.y - BASE_HEIGHT) / 4.0, ROW_HEIGHT, MAX_ROW_HEIGHT)
 	for cell: PlacementSlot in _cells.values():
-		cell.custom_minimum_size = COMPACT_CELL_SIZE if compact else CELL_SIZE
+		cell.custom_minimum_size.y = _row_height
+	_place_foes()
 	for side: String in ["margin_top", "margin_bottom"]:
 		$Margin.add_theme_constant_override(side, COMPACT_MARGIN if compact else MARGIN)
+	$Margin/Layout.add_theme_constant_override(&"separation", COMPACT_GAP if compact else GAP)
+	# The two rows of cells stay a full gap apart (GDD §8).
+	_back_margin.content_margin_top = GAP - COMPACT_GAP if compact else 0.0
 
 
 func _make_slot(row: int, col: int, min_size: Vector2) -> PlacementSlot:
@@ -651,7 +670,7 @@ func _refresh() -> void:
 	%OrdersArea.visible = _selected >= 0
 	_orders.visible = _selected >= 0
 	_panel_name.visible = _selected >= 0
-	_stats_label.visible = _selected >= 0 and _stats_label.text != ""
+	_stats_row.visible = _selected >= 0
 	_remove_button.visible = _selected >= 0
 	_replace_button.visible = _selected >= 0 and not _free_indexes().is_empty()
 	if _selected >= 0:
@@ -659,11 +678,7 @@ func _refresh() -> void:
 		_panel_name.text = "%s · %s" % [tr("monster.%s.name" % entry.get("monster_id", "")),
 				tr("ui.placement.level") % entry.get("level", 1)]
 		var id: String = entry.get("monster_id", "")
-		var stats: Dictionary = _stats.get(id, {})
-		_stats_label.text = "  ".join(PackedStringArray(["hp", "atk", "def", "spd"].filter(
-				func(key: String) -> bool: return stats.has(key)).map(
-				func(key: String) -> String: return tr("ui.grimoire.%s" % key) % NumberFormat.compact(stats[key]))))
-		_stats_label.visible = _stats_label.text != ""
+		_show_stats(_stats.get(id, {}))
 		_orders.show_orders(board.order_of(_selected, "target"), board.order_of(_selected, "ultimate"))
 	_confirm_button.disabled = not board.is_complete()
 	_refresh_chips()
@@ -720,6 +735,39 @@ func _show(slot: PlacementSlot, index: int) -> void:
 		slot.text = "" if board.is_complete() else "+"
 
 
+## The stats of the monster of the sheet, each behind its icon.
+func _show_stats(stats: Dictionary) -> void:
+	for child in _stats_row.get_children():
+		_stats_row.remove_child(child)
+		child.queue_free()
+	_stats_text.clear()
+	for key: String in ["hp", "atk", "def", "spd"]:
+		if not stats.has(key):
+			continue
+		var value := NumberFormat.compact(stats[key])
+		_stats_text.append(tr("ui.grimoire.%s" % key) % value)
+		var pair := HBoxContainer.new()
+		pair.add_theme_constant_override(&"separation", 3)
+		pair.tooltip_text = tr("ui.monster.stat_%s" % key)
+		var icon := TextureRect.new()
+		icon.texture = UiIcons.texture("stat_%s" % key)
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		pair.add_child(icon)
+		var label := Label.new()
+		label.theme_type_variation = &"SmallLabel"
+		label.text = value
+		pair.add_child(label)
+		_stats_row.add_child(pair)
+
+
+func get_stats_text() -> String:
+	return "  ".join(_stats_text)
+
+
+func get_panel_title() -> Label:
+	return _panel_name
+
+
 ## The roster indexes not on the grid and able to fight.
 func _free_indexes() -> Array[int]:
 	var result: Array[int] = []
@@ -734,12 +782,13 @@ func _build_panel() -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override(&"separation", 6)
 	%OrdersArea.add_child(box)
-	_panel_name.theme_type_variation = &"SectionLabel"
+	_panel_name.theme_type_variation = &"TitleLabel"
+	_panel_name.add_theme_font_size_override(&"font_size", TITLE_SIZE)
 	_panel_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_panel_name)
-	_stats_label.theme_type_variation = &"SmallLabel"
-	_stats_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(_stats_label)
+	_stats_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_stats_row.add_theme_constant_override(&"separation", 12)
+	box.add_child(_stats_row)
 	box.add_child(_orders)
 	var actions := HBoxContainer.new()
 	actions.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -760,7 +809,6 @@ func _build_panel() -> void:
 ## the buttons; the threads are drawn over the cells.
 func _build_stage() -> void:
 	var layout: VBoxContainer = $Margin/Layout
-	layout.add_theme_constant_override(&"separation", GAP)
 	_foe_area.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_foe_area.resized.connect(_place_foes)
 	_guide_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -769,7 +817,8 @@ func _build_stage() -> void:
 	layout.move_child(_foe_area, %FrontLabel.get_index())
 	%BackLabel.hide()
 	for band: PanelContainer in [_front_row.get_parent(), _back_row.get_parent()]:
-		band.add_theme_stylebox_override(&"panel", StyleBoxEmpty.new())
+		band.add_theme_stylebox_override(&"panel",
+				_back_margin if band == _back_row.get_parent() else StyleBoxEmpty.new())
 		band.self_modulate = Color.WHITE
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL

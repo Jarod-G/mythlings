@@ -13,12 +13,14 @@ signal ghost_shown(slot: PlacementSlot)
 ## The drag preview is drawn this far above the touch point, so the finger does not hide it.
 const DRAG_LIFT := 56.0
 const BADGE_SIZE := Vector2(64, 64)
+## The 48 px sprite at twice its size, as in the fight.
+const SPRITE_SIZE := MonsterPortrait.LARGE
 ## The ghost of the monster being dragged, on the cell it hovers.
 const GHOST_ALPHA := 0.45
 ## The bottom strip of a cell, kept for "Niv. 12": the sprite stands above it.
 const LEVEL_ROW := 17.0
 ## Feet of a monster from the top of its portrait (`MonsterSprites.GROUND`).
-const FEET := BADGE_SIZE.y * MonsterSprites.GROUND / MonsterSprites.FRAME_SIZE
+const FEET := SPRITE_SIZE.y * MonsterSprites.GROUND / MonsterSprites.FRAME_SIZE
 const CHIP_BACK := Color(0.08, 0.06, 0.05, 0.85)
 ## The ring on the ground the monster stands on.
 const RING_WIDTH := 104.0
@@ -123,7 +125,7 @@ func set_selected(selected: bool) -> void:
 
 func _draw() -> void:
 	var centre := Vector2(size.x / 2.0, size.y - LEVEL_ROW - 3.0)
-	var radius := Vector2(minf(size.x, RING_WIDTH) - 4.0, RING_DEPTH) / 2.0
+	var radius := Vector2(minf(size.x, RING_WIDTH), RING_DEPTH) / 2.0
 	var points := PackedVector2Array()
 	for i in 33:
 		points.append(centre + Vector2(cos(TAU * i / 32.0), sin(TAU * i / 32.0)) * radius)
@@ -220,16 +222,17 @@ static func make_drag_preview(element: String, id: String = "") -> Control:
 		badge.element_id = element
 		picture = badge
 	picture.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	picture.custom_minimum_size = BADGE_SIZE
-	picture.size = BADGE_SIZE
-	picture.position = Vector2(-BADGE_SIZE.x / 2.0, -BADGE_SIZE.y / 2.0 - DRAG_LIFT)
+	var box := SPRITE_SIZE if picture is MonsterPortrait else BADGE_SIZE
+	picture.custom_minimum_size = box
+	picture.size = box
+	picture.position = Vector2(-box.x / 2.0, -box.y / 2.0 - DRAG_LIFT)
 	root.add_child(picture)
 	return root
 
 
 static func _centered_portrait() -> MonsterPortrait:
 	var portrait := MonsterPortrait.new()
-	portrait.size = BADGE_SIZE
+	portrait.size = SPRITE_SIZE
 	portrait.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_KEEP_SIZE)
 	return portrait
 
@@ -238,10 +241,10 @@ static func _centered_portrait() -> MonsterPortrait:
 static func _standing_portrait() -> MonsterPortrait:
 	var portrait := MonsterPortrait.new()
 	portrait.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	portrait.offset_left = -BADGE_SIZE.x / 2.0
-	portrait.offset_right = BADGE_SIZE.x / 2.0
+	portrait.offset_left = -SPRITE_SIZE.x / 2.0
+	portrait.offset_right = SPRITE_SIZE.x / 2.0
 	portrait.offset_top = -LEVEL_ROW - FEET
-	portrait.offset_bottom = portrait.offset_top + BADGE_SIZE.y
+	portrait.offset_bottom = portrait.offset_top + SPRITE_SIZE.y
 	return portrait
 
 
