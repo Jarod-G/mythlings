@@ -9,8 +9,18 @@ const LEVEL_GROWTH_ID := "stat_growth_per_level"
 const STATS: Array[String] = ["hp", "atk", "def", "spd"]
 ## Seconds between two levels while the button stays held.
 const REPEAT_SECONDS := 0.25
-## Room for the cost under the title of a pinned button.
+## Room for the cost under the title of a pinned button, above its lower rim.
 const COST_ROOM := 22
+const RIM := 8
+const PINNED_HEIGHT := 62.0
+## The danger colour, lightened to read on a button face.
+const PINNED_DANGER := Color("ffb0b8")
+## The danger colour on the amber face.
+const AMBER_DANGER := Color("7a0f1e")
+## Side of a relic or talent slot: the touch minimum.
+const SLOT := 44.0
+## Text on the amber face of the main button (docs/art/ui_kit).
+const ON_AMBER := Color("3a1d0c")
 
 ## The level cap of the week given by the server, 0 if unknown; set by the owner.
 var cap_source: Callable = func() -> int: return 0
@@ -142,25 +152,19 @@ func embed(host: Control, pinned: Container = null) -> void:
 		bars.add_child(bar)
 	_add_card(progress, [_awaken_title, _stars_cost, bars, _next_star, _awaken_button])
 	_build_inline()
+	# The gain of the next level and the awakening card go under the slots.
+	var column := progress.get_parent()
+	column.move_child(progress, _relics_button.get_parent().get_index() + 1)
 	if pinned:
 		_pin(pinned)
 
 
 func _pin(pinned: Container) -> void:
-	var theme_file: Theme = load("res://ui/themes/main_theme.tres")
 	for button: Button in [_level_button, _awaken_button]:
 		button.reparent(pinned, false)
-		button.custom_minimum_size = Vector2(0, 56)
+		button.custom_minimum_size = Vector2(0, PINNED_HEIGHT)
 		button.size_flags_horizontal = SIZE_EXPAND_FILL
-		button.theme = theme_file
-		var variation := &"PrimaryButton" if button == _level_button else &"Button"
-		button.theme_type_variation = &"PrimaryButton" if button == _level_button else &""
-		for state: StringName in [&"normal", &"hover", &"pressed", &"disabled"]:
-			var box: StyleBox = theme_file.get_stylebox(state, variation).duplicate()
-			box.content_margin_bottom = COST_ROOM
-			box.content_margin_top = 2
-			button.add_theme_stylebox_override(state, box)
-	_level_button.size_flags_stretch_ratio = 1.6
+		button.theme = load("res://ui/themes/main_theme.tres")
 	_awaken_short = CostLabel.new()
 	for pair: Array in [[_level_button, _level_cost], [_awaken_button, _awaken_short]]:
 		var cost: CostLabel = pair[1]
@@ -169,10 +173,28 @@ func _pin(pinned: Container) -> void:
 		else:
 			pair[0].add_child(cost)
 		cost.set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE)
-		cost.offset_top = -COST_ROOM - 2
-		cost.offset_bottom = -2
+		cost.offset_top = -COST_ROOM - RIM
+		cost.offset_bottom = -RIM
 		cost.mouse_filter = MOUSE_FILTER_IGNORE
 		cost.add_theme_font_size_override(&"normal_font_size", UiThemeBuilder.FONT_SIZE_SMALL)
+	_awaken_button.text = tr("ui.monster.awaken_short")
+	_style_pinned(_level_button, true)
+	_style_pinned(_awaken_button, false)
+
+
+## Amber for the main action, wood for the other, with room for the cost under the title.
+func _style_pinned(button: Button, main: bool) -> void:
+	var variation := &"PrimaryButton" if main else &"Button"
+	button.theme_type_variation = &"PrimaryButton" if main else &""
+	var theme_file: Theme = load("res://ui/themes/main_theme.tres")
+	for state: StringName in [&"normal", &"hover", &"pressed", &"disabled"]:
+		var box: StyleBox = theme_file.get_stylebox(state, variation).duplicate()
+		box.content_margin_bottom = COST_ROOM + RIM
+		box.content_margin_top = 2
+		button.add_theme_stylebox_override(state, box)
+	var cost: CostLabel = _level_cost if button == _level_button else _awaken_short
+	cost.add_theme_color_override(&"default_color",
+			ON_AMBER if main and not button.disabled else UiPalette.TEXT)
 
 
 ## One block of the sheet: `parts` stacked in a card.
@@ -216,13 +238,14 @@ func get_next_star_text() -> String:
 	return _next_star.text if _next_star.visible else ""
 
 
-## The relic slots and the talent tiers in the place of their two buttons; a tap opens the panel
-## on that slot or tier.
+## The relic slots and the talent tiers on one line, in the place of their two buttons; a tap opens
+## the panel on that slot or tier.
 func _build_inline() -> void:
 	var links: Control = _relics_button.get_parent()
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 4)
-	links.add_sibling(box)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 8)
+	links.add_sibling(row)
 	links.hide()
 	for i in PlayerState.RELIC_SLOTS:
 		_relic_slots.append(Button.new())
@@ -235,43 +258,68 @@ func _build_inline() -> void:
 		_talent_nodes[i].pressed.connect(func() -> void:
 			open_panel(_talent_panel)
 			_talent_panel.select_tier(i + 1))
+	var card: StyleBox = (load("res://ui/themes/main_theme.tres") as Theme) \
+			.get_stylebox(&"normal", &"CardButton")
 	for entry: Array in [["ui.monster.relics", _relic_slots], ["ui.monster.talents", _talent_nodes]]:
-		box.add_child(SectionHeader.new(entry[0]))
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 8)
-		box.add_child(row)
+		if row.get_child_count() > 0:
+			row.add_child(VSeparator.new())
+		var group := VBoxContainer.new()
+		group.add_theme_constant_override("separation", 0)
+		row.add_child(group)
+		var title := Label.new()
+		title.theme_type_variation = &"SmallLabel"
+		title.text = tr(entry[0])
+		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		group.add_child(title)
+		var slots := HBoxContainer.new()
+		slots.add_theme_constant_override("separation", 4)
+		group.add_child(slots)
 		for button: Button in entry[1]:
 			button.theme_type_variation = &"CardButton"
-			button.custom_minimum_size = Vector2(0, 56)
-			button.size_flags_horizontal = SIZE_EXPAND_FILL
-			button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			button.add_theme_font_size_override("font_size", 13)
+			button.custom_minimum_size = Vector2(SLOT, SLOT)
+			button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			button.add_theme_constant_override(&"icon_max_width", 32)
+			for state: StringName in [&"normal", &"hover", &"pressed", &"disabled"]:
+				var box: StyleBox = card.duplicate()
+				box.set_content_margin_all(2)
+				button.add_theme_stylebox_override(state, box)
 			button.mouse_filter = MOUSE_FILTER_PASS
-			row.add_child(button)
+			slots.add_child(button)
 
 
-## An empty relic slot is a "+"; a tier reads its talent, that it can be chosen, or its level.
+## A slot is an icon, its words on a long look (tooltip): an empty one a "+", a locked tier the lock.
 func _show_inline(owned: Dictionary) -> void:
 	for i in _relic_slots.size():
 		var relic: Variant = owned["relics"][i]
-		_relic_slots[i].icon = null
-		if relic != null and relic.has("unique"):
-			_relic_slots[i].text = tr("relic.%s.name" % relic["unique"])
-			_relic_slots[i].icon = load(UniqueShopScreen.ICON % relic["unique"])
-			_relic_slots[i].add_theme_constant_override(&"icon_max_width", 32)
+		var slot := _relic_slots[i]
+		slot.icon = null
+		slot.text = ""
+		if relic == null:
+			slot.text = "+"
+			slot.tooltip_text = tr("ui.monster.relics")
+		elif relic.has("unique"):
+			slot.tooltip_text = tr("relic.%s.name" % relic["unique"])
+			slot.icon = load(UniqueShopScreen.ICON % relic["unique"])
 		else:
-			_relic_slots[i].text = "+" if relic == null else tr("ui.show.relic_bonus") % [
-					tr("ui.monster.stat_%s" % relic["stat"]),
+			slot.tooltip_text = tr("ui.show.relic_bonus") % [tr("ui.monster.stat_%s" % relic["stat"]),
 					NumberFormat.percent(_upgrades.relic_bonus(relic["stat"], relic["plus"]))]
+			slot.icon = UiIcons.texture("stat_%s" % relic["stat"], 24)
 	for i in _talent_nodes.size():
 		var talent: Variant = owned["talents"][i]
 		var level: int = _talents.tier_cost(i + 1)["min_level"]
 		var locked: bool = talent == null and owned["level"] < level
+		var node := _talent_nodes[i]
+		node.icon = null
+		node.text = ""
 		if talent != null:
-			_talent_nodes[i].text = tr("talent.%s.name" % _talents.talent(talent)["effect"])
+			node.tooltip_text = tr("talent.%s.name" % _talents.talent(talent)["effect"])
+			node.icon = UiIcons.texture("currency_awakening_shards", 24)
+		elif locked:
+			node.tooltip_text = tr("ui.monster.talent_locked") % level
+			node.icon = UiIcons.texture("lock", 24)
 		else:
-			_talent_nodes[i].text = tr("ui.monster.talent_locked") % level if locked 					else tr("ui.monster.talent_open")
-		_talent_nodes[i].modulate.a = 0.55 if locked else 1.0
+			node.tooltip_text = tr("ui.monster.talent_open")
+			node.text = "+"
 
 
 func get_relic_slot(slot: int) -> Button:
@@ -430,24 +478,49 @@ func _refresh() -> void:
 		_show_pinned(owned)
 		_show_inline(owned)
 		_message.visible = _message.text != ""
-		# At the cap the button says it, and gives the reason on a tap.
-		_level_cost.show_cost("" if _is_capped() else _level_text.replace("\n", "  ·  "))
+		# The pinned buttons carry their own price; without them the line stays in its card.
+		if _awaken_short == null:
+			_level_cost.show_cost("" if _is_capped() else _level_text.replace("\n", "  ·  "))
 		_stars_cost.show_cost(_stars_text.replace("\n", "  ·  "))
 	else:
 		_level_cost.show_cost(_level_text)
 		_stars_cost.show_cost(_stars_text)
 
 
-## Pinned: the level to come on its button, the fragments of the next star under "Éveil".
+## Pinned: the level to come and the next star on their buttons, each with its whole price, what is
+## missing in red. The awakening turns amber when it can be done.
 func _show_pinned(owned: Dictionary) -> void:
 	if _awaken_short == null:
 		return
 	var cap := _leveling.max_level(_weekly_cap(), _state.get_storyteller_rank())
-	_level_button.text = tr("ui.monster.level_max_short") if owned["level"] >= cap \
-			else tr("ui.monster.level_next") % (owned["level"] + 1)
+	var level: int = owned["level"]
+	_level_button.text = tr("ui.monster.level_max_short") if level >= cap \
+			else tr("ui.monster.level_next") % (level + 1)
+	_level_cost.show_cost("" if level >= cap else "%s   %s" % [
+			_price("souls", _state.get_currency("souls"), _leveling.souls_to_next(level, _weekly_cap())),
+			_price("gold", _state.get_currency("gold"), _leveling.gold_to_next(level, _weekly_cap()))])
 	var stars: int = owned["stars"]
-	_awaken_short.show_cost(tr("ui.monster.stars_max") if stars >= PlayerState.STARS_MAX
-			else _fragment_line(stars + 1, _upgrades.awakening_cost(stars + 1)["fragments"]))
+	if stars >= PlayerState.STARS_MAX:
+		_awaken_short.show_cost(tr("ui.monster.stars_max"))
+	else:
+		var cost := _upgrades.awakening_cost(stars + 1)
+		var essences := _state.get_essence(_definition.element)
+		_awaken_short.show_cost("%s   %s" % [_fragment_line(stars + 1, cost["fragments"]),
+				_price("element:%s}{essences" % _definition.element, essences, cost["essences"])])
+	_style_pinned(_awaken_button, not _awaken_button.disabled)
+	_style_pinned(_level_button, _awaken_button.disabled)
+	# The amber face needs a dark red, the wood and grey ones a light red.
+	_recolour_danger(_level_cost, _awaken_button.disabled and not _level_button.disabled)
+	_recolour_danger(_awaken_short, not _awaken_button.disabled)
+
+
+func _recolour_danger(cost: CostLabel, on_amber: bool) -> void:
+	cost.text = cost.text.replace(UiPalette.DANGER.to_html(false),
+			(AMBER_DANGER if on_amber else PINNED_DANGER).to_html(false))
+
+
+func _price(currency: String, have: int, need: int) -> String:
+	return CostLabel.danger("{%s} %s" % [currency, NumberFormat.compact(need)], have < need)
 
 
 func get_awaken_short_text() -> String:
