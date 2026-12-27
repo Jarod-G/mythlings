@@ -102,6 +102,22 @@ func play_sfx(cue: StringName, pitch := 1.0) -> void:
 	voice.play()
 
 
+## Silences `cue` if it is heard, over `fade` seconds (at once by default).
+func stop_sfx(cue: StringName, fade := 0.0) -> void:
+	if not is_inside_tree() or not AudioCues.SFX.has(cue):
+		return
+	var stream := _stream(AudioCues.SFX[cue])
+	for voice in _voices:
+		if not voice.playing or voice.stream != stream:
+			continue
+		if fade <= 0.0:
+			voice.stop()
+		else:
+			var tween := create_tween()
+			tween.tween_property(voice, "volume_db", -40.0, fade)
+			tween.tween_callback(voice.stop)
+
+
 ## Plays `cue` so that its loudest moment falls `impact` seconds from now.
 func play_sfx_on(cue: StringName, impact: float) -> void:
 	var wait := AudioCues.lead_of(cue, impact)

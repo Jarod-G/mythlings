@@ -29,16 +29,21 @@ const SFX := {
 	&"shield": "res://assets/audio/sfx/shield.ogg",
 	&"level_up": "res://assets/audio/sfx/level_up.ogg",
 	&"coins": "res://assets/audio/sfx/coins.ogg",
+	# The awakening show (#891).
+	&"awaken_rise": "res://assets/audio/sfx/awaken_rise.ogg",
+	&"awaken_burst": "res://assets/audio/sfx/awaken_burst.ogg",
+	&"awaken_star": "res://assets/audio/sfx/awaken_star.ogg",
 }
 
 ## Loudness of a cue against the others, in decibels (mix, not balance): a critical stands out,
 ## heals and shields stay under the hits.
-const GAIN_DB := {&"crit": 3.0, &"heal": -8.0, &"shield": -8.0}
+const GAIN_DB := {&"crit": 3.0, &"heal": -8.0, &"shield": -8.0,
+		&"awaken_burst": -4.0}
 
 ## Seconds from the start of a file to its loudest moment, to line it up with the impact (#781).
 const PEAKS := {&"ult_flame": 0.23, &"ult_tide": 0.03, &"ult_sylve": 0.02, &"ult_rock": 0.11,
 		&"ult_storm": 0.21, &"ult_frost": 0.03, &"ult_light": 0.84, &"ult_mist": 0.72,
-		&"shield_block": 0.03, &"shield_break": 0.04}
+		&"shield_block": 0.03, &"shield_break": 0.04, &"awaken_burst": 0.12, &"awaken_star": 0.08}
 
 const MUSIC := {
 	&"menu": "res://assets/audio/music/menu.ogg",

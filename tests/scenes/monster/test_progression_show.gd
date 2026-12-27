@@ -154,3 +154,8 @@ func test_notices_wait_until_the_awakening_is_closed() -> void:
 	assert_false(during.visible)
 	Toast.release(get_tree())
 	assert_true(during.visible)
+
+
+func test_the_awakening_has_its_own_sounds() -> void:
+	for cue: StringName in [&"awaken_rise", &"awaken_burst", &"awaken_star"]:
+		assert_true(ResourceLoader.exists(AudioCues.SFX[cue]), String(cue))
