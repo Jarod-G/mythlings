@@ -176,6 +176,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/storyteller/storyteller_screen` | Conteur tab (E16-9, polish): `StorytellerIslet` stage with the 5 `GearTile`s, team bonus as stat chips, item sheet with comparison, looks, "Équipe", "Atelier". |
 | `ui/components/ambiance_picture` | `AmbiancePicture`: a 2x ambiance picture covering every screen size, mirrored past its edges. |
 | `ui/components/storyteller_islet` | `StorytellerIslet`: the Conteur at x3 on his floating island (#714, `assets/sprites/ambiance/island.png`), lantern and candle glow, fireflies, rarity aura from `StorytellerGear.aura_rarity()`; the sky is `storyteller_screen`'s. |
+| `ui/components/owned_plate` | `OwnedPlate` (#902): a currency total on a small plate (sheet, Grimoire header), exact value and "Où en gagner" on tap, red edge when short. |
 | `ui/components/item_icon` | `ItemIcon`: a gear item's icon (art, cropped layer or slot glyph) in a rarity frame with the "+N" badge, left of the item name (Atelier, Conteur sheet). |
 | `ui/components/gear_tile` | `GearTile`: a gear slot as an item tile (rarity frame, "+N" forge badge, placeholder glyph, slot name). |
 | `ui/components/grade_emblem` | `GradeEmblem`: the colored diamond of an Arena grade (Arena, profile, public popup). |
