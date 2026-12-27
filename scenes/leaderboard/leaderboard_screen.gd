@@ -214,6 +214,7 @@ func _add_row(row: Dictionary, own: bool) -> void:
 	# A name is the player's own text: never translated, cut if too long.
 	player.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	player.clip_text = true
+	player.add_to_group(ReportCapture.PRIVATE_GROUP)
 	names.add_child(player)
 	var under := HBoxContainer.new()
 	under.add_theme_constant_override("separation", 6)

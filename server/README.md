@@ -21,6 +21,7 @@ docker exec -i supabase_db_mythlings psql -U postgres < tests_arena.sql
 docker exec -i supabase_db_mythlings psql -U postgres < tests_saves.sql
 docker exec -i supabase_db_mythlings psql -U postgres < tests_player_public.sql
 docker exec -i supabase_db_mythlings psql -U postgres < tests_account.sql
+docker exec -i supabase_db_mythlings psql -U postgres < tests_reports.sql
 ```
 
 A local database made before the current migrations (tables `team_snapshots`…) needs the `db reset`.
@@ -102,3 +103,16 @@ Never put the `service_role` key in the repository or in the game.
 Contract C5. Players have no write right: the `arena_*` functions and the `arena_submit` Edge Function
 write. A season is closed by the first arena call of the next month (no job). Settings: `config` rows
 `arena` and `arena_grades`. Suspicious results are only listed in `arena_fights.flags`.
+
+## Problem reports
+
+Players send them from the game (C6); only the dashboard reads them. `db push` first.
+
+1. Dashboard → **Table Editor** → `problem_reports`, or **SQL editor**:
+   `select created_at, message, screen, game_version, device_model, android_version, state from public.problem_reports order by created_at desc;`
+2. The picture of one (SQL editor): `select encode(picture, 'base64') from public.problem_reports where report_id = '<id>';`,
+   then paste `data:image/jpeg;base64,<result>` in the browser's address bar.
+3. The repository is public: never copy a report, an id or a picture into an issue, a commit, a log or a CI artifact.
+   Describe the bug in your own words.
+
+The weekly job removes reports after 90 days (`config.report_keep_days`); 5 a day per player (`report_daily_limit`).

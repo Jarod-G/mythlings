@@ -85,6 +85,7 @@ Every design decision that `docs/GDD.md` does not state, so agents don't have to
 - [Screen template](decisions/screen-template.md)
 - [Titles](decisions/titles.md)
 - [Online account](decisions/online-account.md)
+- [Problem reports](decisions/problem-reports.md)
 - [Leaderboards](decisions/leaderboards.md)
 - [Campaign map](decisions/campaign-map.md)
 - [Screens](decisions/screens.md)

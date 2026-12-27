@@ -234,6 +234,7 @@ func get_edit_button() -> Button:
 
 
 func _clear(pseudo: String, own: bool) -> void:
+	_name.add_to_group(ReportCapture.PRIVATE_GROUP)
 	_grade_row.hide()
 	_name.text = pseudo
 	_title_line.visible = false
