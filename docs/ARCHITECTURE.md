@@ -45,6 +45,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `progression/camp_stages.gd` | `CampStages` | The house stage of a rank (21, `camp_stages.csv` row order = picture frame) and the next one (#780, #857). |
 | `progression/talents.gd` | `Talents` | Talent options per role, tier unlocks and costs, their stat and unit bonuses. |
 | `progression/unlock_rules.gd` | `UnlockRules` | Rank and chapter that open each game mode. |
+| `progression/team_leveling.gd` | `TeamLeveling` (#898): levels a team at once, lowest first; `plan` then `apply` in one save. |
 | `progression/team_power.gd` | `TeamPower` | Power of a team for the leaderboards. |
 | `progression/profile_summary.gd` | `ProfileSummary` | Progress shown on the profile and its daily team snapshot. |
 | `progression/catch_up.gd` | `CatchUp` | Wind of the Ancients from the reference rank. |
@@ -183,13 +184,14 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `core/offline/reminders` | Which local reminders to plan and when (quiet hours, one a day); `reminder_service` plans on leaving and cancels on opening (#749). |
 | `core/save/reminder_store`, `core/net/reminder_plugin` | The reminder switches on the device; the wrapper of the `plugins/android_reminders` notifications. |
 | `scenes/home/reminders_box` | The "Rappels" section of the settings. |
+| `scenes/placement/team_level_sheet` | `TeamLevelSheet` (#898): "Monter l'équipe" over the placement: plates, five rows, +1 / +5 / max, one pay button. |
 | `scenes/placement/placement_screen` (save mode) | The main team is edited here too (E16-11): Home "Équipe" and the Conteur button call `Main.show_team_editor(origin)`; "Enregistrer" saves with `PlayerState.set_team`, "Retour" saves nothing. The Team tab and `scenes/team/` are gone. `saved_teams_sheet` ("Mes équipes", full screen: the three saved teams to load, replace, rename or free, #748). |
 | `scenes/storyteller/atelier_screen` | Atelier (E16-10, #701), over the Conteur tab: forge banner, craft, fusion, forge, recycle (one bottom button acts on the picked row), slot filter, collection from the header; previews through `StorytellerGear.preview`. |
 | `scenes/storyteller/gear_collection_view` | `GearCollectionView`: the cards of the Atelier's Collection (#776): found bar, reward per rarity, one card per model with five frames. |
 | `scenes/monster/progression_show` | `ProgressionShow`: overlay of the forge (anvil, three hammer hits, result card) and star / max awakening shows; created by `ProgressionPanel.progression_show()`, tap to skip, instant under reduce motion. |
 | `scenes/monster/awaken_show` | `AwakenShow` (#851): the awakening animation and its result (star plate, stats old to new, next cost, "Continuer"), played inside `ProgressionShow`. |
 | `scenes/monster/monster_screen` | Progression of an owned monster (level, awakening), embedded in the sheet's stats tab; `relic_panel` and `talent_panel` open over it. All three extend `progression_panel`; every action is a `PlayerState` call. |
-| `scenes/campaign/campaign_screen` | Campaign map, opened by "Play": one illustrated map per region (#805): `level_path` draws it and places the round `level_cell` points, the Storyteller by the level to play; region chooser, stars, bottom bar with Jouer, `level_panel` (captures, sweep, auto, fight), `auto_farm` (the auto mode: runs, summed gains, stop reasons; `main.gd` loops). Fights go through `Campaign`. |
+| `scenes/campaign/campaign_screen` | Campaign map, opened by "Play": one illustrated map per region (#805): `level_path` draws it and places the round `level_cell` points, the Storyteller by the level to play; the region Titan medallion on level 20 (`titan_plate` « Niveau max +5 », `titan_panel` bottom panel, #899), region chooser, stars, bottom bar with Jouer, `level_panel` (captures, sweep, auto, fight), `auto_farm` (the auto mode: runs, summed gains, stop reasons; `main.gd` loops). Fights go through `Campaign`. |
 | `scenes/campaign/veille_screen` | Battery saver over the auto mode (#639): black screen, 5 fps, screen kept on; the fight runs hidden. |
 | `scenes/campaign/region_chooser`, `mist_view`, `mist_reveal`, `fog_layers` | The Mist (#807): choice of a region, a hidden region (never its picture), the once-only reveal, the drifting fog. |
 | `scenes/campaign/shadow_row` | `ShadowRow` (#905): a region to come under the chooser's cards: shadow, "? ? ?", one line; display only. |

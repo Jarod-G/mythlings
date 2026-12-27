@@ -8,6 +8,8 @@ signal chosen(region: String)
 signal closed
 
 const CARD := Vector2(336, 112)
+## With the Titan's plate as a fourth line.
+const CARD_WITH_PLATE := 152.0
 const FOG := preload("res://assets/sprites/ambiance/fog.png")
 ## The band of a map picture shown on its card, in picture pixels.
 const BAND := Rect2(0, 24, 180, 60)
@@ -106,7 +108,18 @@ func show_hidden(region: String, condition: String) -> void:
 	card["line"].hide()
 	card["lock"].show()
 	card["chest"].hide()
+	set_titan_plate(region, 0)
 	_frame(card["button"], UiPalette.PANEL_LIGHT, true)
+
+
+## The « Niveau max +n » plate on a region whose Titan would help; 0 takes it away.
+func set_titan_plate(region: String, step: int) -> void:
+	_cards[region]["plate"].show_step(step)
+	_cards[region]["button"].custom_minimum_size.y = CARD_WITH_PLATE if step > 0 else CARD.y
+
+
+func get_titan_plate(region: String) -> TitanPlate:
+	return _cards[region]["plate"]
 
 
 ## A dot on the card of a region whose star chest waits.
@@ -176,10 +189,14 @@ func _card(region: String) -> Button:
 	lock.offset_bottom = 16
 	lock.mouse_filter = MOUSE_FILTER_IGNORE
 	button.add_child(lock)
+	var plate := TitanPlate.new()
+	plate.size_flags_horizontal = SIZE_SHRINK_BEGIN
+	plate.hide()
+	column.add_child(plate)
 	for node: Control in [art, column, title, detail, line, bar, stars]:
 		node.mouse_filter = MOUSE_FILTER_IGNORE
 	_cards[region] = {"button": button, "art": art, "name": title, "detail": detail,
-			"line": line, "bar": bar, "stars": stars, "lock": lock,
+			"line": line, "bar": bar, "stars": stars, "lock": lock, "plate": plate,
 			"chest": Badge.attach_alert(button)}
 	return button
 

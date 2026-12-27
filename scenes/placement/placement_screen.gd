@@ -14,6 +14,8 @@ signal team_confirmed(team: Array[Dictionary])
 signal back_requested
 ## Saved teams (#748): store `units` under `team_name` in saved slot `slot`; no unit frees it.
 signal saved_team_changed(slot: int, team_name: String, units: Array)
+## "Monter l'équipe" (#898) for the monsters on the grid, in team order.
+signal team_level_requested(ids: Array)
 
 ## Touch targets (GDD §8: ≥ 48 × 48 dp, ≥ 8 dp apart).
 const CELL_WIDTH := 104.0
@@ -98,6 +100,10 @@ var _teams_offered := true
 @onready var _back_row: HBoxContainer = %BackRow
 @onready var _auto_button: Button = %AutoButton
 @onready var _confirm_button: Button = %ConfirmButton
+var _level_button := Button.new()
+var _level_badge: Badge
+## Whether a level can be paid for one of `ids`, for the dot of the button; given by the owner.
+var can_level: Callable = func(_ids: Array) -> bool: return false
 
 
 func _ready() -> void:
@@ -142,6 +148,15 @@ func _ready() -> void:
 	_orders.order_chosen.connect(set_order)
 	_auto_button.pressed.connect(auto)
 	_confirm_button.pressed.connect(confirm)
+	_level_button.text = tr("ui.team_level.button")
+	_level_button.custom_minimum_size = Vector2(112, _auto_button.custom_minimum_size.y)
+	_auto_button.custom_minimum_size.x = 72
+	# Two short lines: the three buttons share the width.
+	_level_button.add_theme_font_size_override(&"font_size", UiThemeBuilder.FONT_SIZE_SMALL)
+	_level_button.add_theme_constant_override(&"line_spacing", -4)
+	_level_button.pressed.connect(func() -> void: team_level_requested.emit(placed_ids()))
+	_auto_button.add_sibling(_level_button)
+	_level_badge = Badge.attach_alert(_level_button)
 	resized.connect(_fit)
 	_fit()
 	_refresh()
@@ -623,6 +638,31 @@ func auto() -> void:
 	_refresh()
 
 
+## The monsters on the grid, in team order.
+func placed_ids() -> Array:
+	return board.to_team().map(func(unit: Dictionary) -> String: return unit["monster_id"])
+
+
+## Hidden while the team is imposed.
+func set_level_shown(shown: bool) -> void:
+	_level_button.visible = shown
+
+
+func get_level_button() -> Button:
+	return _level_button
+
+
+## The new levels, powers and stats of monsters already there; the board stays as it is (#898).
+func refresh_levels(levels: Dictionary, powers: Dictionary, stats: Dictionary) -> void:
+	for unit in board.roster:
+		var id: String = unit.get("monster_id", "")
+		if levels.has(id):
+			unit["level"] = levels[id]
+	_powers = powers
+	_stats = stats
+	_refresh()
+
+
 ## "Enregistrer" instead of "Combattre": the main team is edited outside any fight.
 func set_save_mode(on: bool) -> void:
 	save_mode = on
@@ -681,6 +721,9 @@ func _refresh() -> void:
 		_show_stats(_stats.get(id, {}))
 		_orders.show_orders(board.order_of(_selected, "target"), board.order_of(_selected, "ultimate"))
 	_confirm_button.disabled = not board.is_complete()
+	var ids := placed_ids()
+	_level_button.disabled = ids.is_empty()
+	_level_badge.visible = not ids.is_empty() and can_level.call(ids)
 	# The sprite of the front middle cell reaches over "Avant".
 	%FrontLabel.self_modulate.a = 0.0 if board.monster_at(0, 1) >= 0 else 1.0
 	_refresh_chips()
