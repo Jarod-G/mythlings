@@ -43,6 +43,7 @@ Source pictures for the stories of the Design canvas "Mythlings — ambiance et 
 | `mockups/regions_guessed.png` | | | Region chooser with the shadows of the last two regions |
 | `mockups/sheet_owned.png` | | | Souls and gold owned, on the monster sheet |
 | `mockups/team_level.png` | | | Level the whole team at once |
+| `mockups/light_home.png` `light_sheet.png` `light_team.png` | | | Light buttons: camp, monster sheet, level the team (sprites in `docs/art/ui_kit/light/`) |
 | `mockups/map_titan.png` | | | The region Titan on the map and what beating it brings |
 | `mockups/sheet_five_stars.png`, `living_backgrounds.png` `.gif` | | | Sheet at 5 stars: living background, one per element (16 frames of 110 ms) |
 | `sky.png`, `island.png` | 120x150, 120x114 | 3x | Conteur tab; island at (0,36) in the sky, feet at (60,67) of the island |

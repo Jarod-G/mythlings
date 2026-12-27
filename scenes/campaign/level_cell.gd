@@ -20,6 +20,10 @@ var locked := false
 var story := false
 ## The monster of the weekly hunt can be captured here: a small star on the point.
 var hunted := false
+## The region Titan stands here: a framed medallion instead of the round point (#899).
+var titan := false
+var _crown: Control
+var _plate: TitanPlate
 var _guardian := false
 var _monster: MonsterPortrait
 var _back := RID()
@@ -47,6 +51,47 @@ func show_guardian(monster_id: String, element: String, owned: bool) -> void:
 		add_child(_monster)
 	_monster.position = Vector2((custom_minimum_size.x - PORTRAIT.x) / 2.0, 4.0 - PORTRAIT.y)
 	_monster.show_monster(monster_id, element, owned)
+
+
+## The medallion of a region Titan: darkened until the level opens, crowned once beaten.
+## Call after `show_level`.
+func show_titan(monster_id: String, element: String) -> void:
+	titan = true
+	show_guardian(monster_id, element, true)
+	_monster.position = (centre() - PORTRAIT / 2.0).round()
+	_monster.mouse_filter = MOUSE_FILTER_IGNORE
+	_monster.modulate = Color(0.5, 0.5, 0.55) if locked else Color.WHITE
+	text = ""
+	if _crown == null:
+		_crown = Control.new()
+		_crown.mouse_filter = MOUSE_FILTER_IGNORE
+		_crown.draw.connect(_draw_crown)
+		add_child(_crown)
+	_crown.position = Vector2(custom_minimum_size.x / 2.0, 0.0)
+	_crown.visible = stars > 0
+	queue_redraw()
+
+
+func has_crown() -> bool:
+	return _crown != null and _crown.visible
+
+
+func is_darkened() -> bool:
+	return titan and _monster.modulate != Color.WHITE
+
+
+## The « Niveau max +n » plate at the right of the medallion; 0 takes it away.
+func show_plate(step: int) -> void:
+	if _plate == null:
+		_plate = TitanPlate.new()
+		add_child(_plate)
+	_plate.show_step(step)
+	_plate.position = Vector2(custom_minimum_size.x + 4.0,
+			centre().y - _plate.get_combined_minimum_size().y / 2.0).round()
+
+
+func get_plate() -> TitanPlate:
+	return _plate
 
 
 func get_guardian_portrait() -> MonsterPortrait:
@@ -84,6 +129,9 @@ func is_current() -> bool:
 func _draw() -> void:
 	var middle := centre()
 	var radius := custom_minimum_size.x / 2.0 - 2.0
+	if titan:
+		_draw_medallion()
+		return
 	# Behind the text of the button.
 	var back := RenderingServer.canvas_item_create()
 	_clear_back()
@@ -110,6 +158,31 @@ func _draw() -> void:
 		return
 	if stars <= 0 and is_current():
 		return
+	_draw_stars(middle)
+
+
+## A square frame around the Titan, its stars under it.
+func _draw_medallion() -> void:
+	_clear_back()
+	var frame := Rect2(centre() - PORTRAIT / 2.0, PORTRAIT).grow(3.0)
+	if is_current():
+		draw_rect(frame.grow(5.0), RING)
+	draw_rect(frame.grow(2.0), UiPalette.OUTLINE)
+	draw_rect(frame, UiPalette.GOLD if not locked else UiPalette.MUTED)
+	draw_rect(frame.grow(-3.0), UiPalette.BACKGROUND)
+	if stars > 0:
+		_draw_stars(centre())
+
+
+func _draw_crown() -> void:
+	var points := PackedVector2Array([Vector2(-14, 12), Vector2(-16, -2), Vector2(-7, 5),
+			Vector2(0, -6), Vector2(7, 5), Vector2(16, -2), Vector2(14, 12)])
+	_crown.draw_colored_polygon(points, UiPalette.GOLD)
+	points.append(points[0])
+	_crown.draw_polyline(points, UiPalette.OUTLINE, 2.0)
+
+
+func _draw_stars(middle: Vector2) -> void:
 	var line := Vector2(middle.x, size.y - STAR_RADIUS - 1.0)
 	draw_rect(Rect2(line - Vector2(24, 8), Vector2(48, 16)), UiPalette.BACKGROUND)
 	for i in Campaign.STARS_MAX:

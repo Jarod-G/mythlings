@@ -21,6 +21,13 @@ const BESIDE := 6.0
 ## How far up or down he may move to leave the next level clear.
 const NUDGES: Array[float] = [0.0, -12.0, 12.0, -24.0]
 const BAR_PORTRAIT := Vector2(32, 32)
+## The Titan of each region and its element, on its level 20 (#899).
+const TITANS := {
+	"amber_dunes": ["cinder_titan", "flame"],
+	"deep_archipelago": ["titan_tide", "tide"],
+	"forest_lanterns": ["titan_sylve", "sylve"],
+	"granite_forges": ["titan_rock", "rock"],
+}
 const RARITIES: Array[String] = ["common", "rare", "epic", "legendary", "mythic"]
 
 ## Current Unix time in seconds, given by the owner.
@@ -59,6 +66,8 @@ var _around_map: Array[Control] = []
 var _shown_before: Array[bool] = []
 var _chest_bar := RegionChestBar.new()
 var _region_chests: RegionChests
+var _leveling: Leveling
+var _titan_panel := TitanPanel.new()
 var _name_dot: Badge
 var _stars_text := Label.new()
 var _title_text := ""
@@ -94,6 +103,8 @@ func _ready() -> void:
 	_build_map()
 	_build_bar()
 	_build_mist()
+	_titan_panel.fight_requested.connect(_start)
+	add_child(_titan_panel)
 	visibility_changed.connect(_centre_later)
 	visibility_changed.connect(_stand)
 	visibility_changed.connect(_offer_reveal)
@@ -103,6 +114,7 @@ func _ready() -> void:
 func setup(loader: DataLoader) -> void:
 	_campaign = Campaign.load_from(loader)
 	_region_chests = RegionChests.load_from(loader)
+	_leveling = Leveling.load_from(loader)
 	_panel.setup(loader, _campaign)
 	_panel.cap_source = cap_source
 	_catalog = MonsterCatalog.load_from(loader)
@@ -117,6 +129,7 @@ func show_state(state: PlayerState) -> void:
 	_state = state
 	_panel.hide()
 	_chooser.hide()
+	_titan_panel.hide()
 	_conteur.set_look(state.get_appearance())
 	_conteur.set_equipped(state.get_equipped())
 	var current := _campaign.regions()[0]
@@ -134,6 +147,7 @@ func show_state(state: PlayerState) -> void:
 func show_region(region: String) -> void:
 	_region = region
 	_notice.hide()
+	_titan_panel.hide()
 	_region_name.text = _region_name_of(region)
 	_cells.clear()
 	var open := _campaign.is_region_open(region, _state)
@@ -151,7 +165,7 @@ func show_region(region: String) -> void:
 		cell.pressed.connect(_on_cell_pressed.bind(id))
 	_path.show_cells(cells)
 	for id: String in _cells:
-		if _campaign.level(id)["guardian"]:
+		if _campaign.level(id)["guardian"] and _leveling.titan_region(id) == "":
 			_show_guardian(id)
 	_chosen = ""
 	_refresh_cells()
@@ -215,6 +229,8 @@ func back() -> bool:
 			_reveal.close()
 	elif _chooser.visible or _panel.visible:
 		close_level()
+	elif _titan_panel.visible:
+		_titan_panel.hide()
 	elif _mist.visible:
 		show_region(_frontier())
 	else:
@@ -333,6 +349,8 @@ func _refresh_cells() -> void:
 		_cells[id].hunted = _hunt.monster_of(clock.call()) in level["captures"]
 		_cells[id].show_level(level["number"], stars, _campaign.is_unlocked(id, _state),
 				id == current and stars == 0, level["guardian"], _has_unread_story(id))
+		if _leveling.titan_region(id) != "":
+			_show_titan_cell(id)
 	_path.place()
 	var most := ids.size() * Campaign.STARS_MAX
 	_title_text = tr("ui.campaign.region_title") % [_region_name_of(_region), won, most]
@@ -548,8 +566,12 @@ func _show_bar() -> void:
 ## Straight to the placement; the panel says why when the level cannot be played.
 func _on_play() -> void:
 	var complete := _state.get_team().size() == CombatLogValidator.PLAYER_TEAM_SIZE
-	if not complete or not _campaign.is_unlocked(_chosen, _state):
+	if not _campaign.is_unlocked(_chosen, _state):
 		_on_cell_pressed(_chosen)
+		return
+	if not complete:
+		_notice.hide()
+		open_level(_chosen)
 		return
 	_panel.get_auto_button().button_pressed = false
 	fight_requested.emit(_chosen)
@@ -615,6 +637,7 @@ func _show_choices() -> void:
 			_chooser.show_open(region, _region_name_of(region), won, ids.size(), stars,
 					ids.size() * Campaign.STARS_MAX, region == _region)
 			_chooser.set_chest_ready(region, _region_chests.has_ready_in(_state, region))
+			_chooser.set_titan_plate(region, _plate_step(ids[-1]))
 		else:
 			# Only the next one says what lifts its Mist.
 			var next := i > 0 and _campaign.is_region_open(regions[i - 1], _state)
@@ -670,6 +693,46 @@ func _show_guardian(level_id: String) -> void:
 				_state.owns(rarest))
 
 
+## The medallion of the region Titan on its level, with what its defeat brings.
+func _show_titan_cell(level_id: String) -> void:
+	var monster: Array = TITANS[_leveling.titan_region(level_id)]
+	_cells[level_id].show_titan(monster[0], monster[1])
+	_cells[level_id].show_plate(_plate_step(level_id))
+
+
+## The level cap gained by beating the Titan of `level_id` now, 0 when beaten or useless.
+func _plate_step(level_id: String) -> int:
+	if _state.get_level_stars(level_id) > 0 \
+			or not _leveling.titan_would_raise(_state, cap_source.call()):
+		return 0
+	return roundi(_leveling.cap_titan_step)
+
+
+## The bottom panel of a Titan not yet beaten.
+func _open_titan(level_id: String) -> void:
+	var level := _campaign.level(level_id)
+	var monster: String = TITANS[_leveling.titan_region(level_id)][0]
+	var next := _campaign.current_level(_state)
+	var cap := _leveling.cap_for(_state, cap_source.call())
+	var raised := _leveling.titan_cap(_leveling.titans_beaten(_state) + 1) \
+			if _plate_step(level_id) > 0 else 0
+	var left: int = level["number"] - _campaign.level(next)["number"]
+	_titan_panel.show_titan(tr("monster.%s.name" % monster), level["number"], cap, raised, left,
+			next, _campaign.level(next)["number"])
+
+
+## Plays `level_id` as the bar button does.
+func _start(level_id: String) -> void:
+	_titan_panel.hide()
+	_chosen = level_id
+	_show_bar()
+	_on_play()
+
+
+func get_titan_panel() -> TitanPanel:
+	return _titan_panel
+
+
 ## Where the Storyteller stands by the level at `index` (#927): his feet at the bottom of its disc,
 ## at its right when he fits there without covering a level, else at its left, a little higher or
 ## lower when both sides touch one.
@@ -697,8 +760,13 @@ func _is_clear(spot: Vector2) -> bool:
 	var cells := _cells.values()
 	for i in cells.size():
 		var cell: LevelCell = cells[i]
-		if him.intersects(Rect2((_path.centre_of(i) - cell.centre()).round(),
-				cell.custom_minimum_size)):
+		var origin := (_path.centre_of(i) - cell.centre()).round()
+		if him.intersects(Rect2(origin, cell.custom_minimum_size)):
+			return false
+		# The « Niveau max +5 » plate of a Titan sticks out of its cell.
+		var plate := cell.get_plate()
+		if plate != null and plate.visible and him.intersects(
+				Rect2(origin + plate.position, plate.get_combined_minimum_size())):
 			return false
 	return true
 
@@ -742,7 +810,14 @@ func skip_walk() -> void:
 func _on_cell_pressed(level_id: String) -> void:
 	if not _cells[level_id].locked:
 		_notice.hide()
-		open_level(level_id)
+		if _leveling.titan_region(level_id) != "" and _state.get_level_stars(level_id) == 0:
+			_open_titan(level_id)
+		else:
+			open_level(level_id)
+		return
+	if _leveling.titan_region(level_id) != "":
+		_notice.hide()
+		_open_titan(level_id)
 		return
 	var before := _campaign.level(_campaign.previous_level(level_id))
 	_notice_label.text = tr("ui.campaign.locked_level") % before["number"] \

@@ -252,3 +252,7 @@ func test_the_storyteller_is_small_and_covers_no_level() -> void:
 				var cell := _screen.get_cell(id)
 				assert_false(him.intersects(Rect2(cell.position, cell.size)),
 						"beside %s, clear of %s" % [ids[i], id])
+				var plate := cell.get_plate()
+				if plate != null and plate.visible:
+					assert_false(him.intersects(Rect2(cell.position + plate.position, plate.size)),
+							"beside %s, clear of the plate of %s" % [ids[i], id])
