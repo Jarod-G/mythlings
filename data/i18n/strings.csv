@@ -254,6 +254,7 @@ notes.awaken_sounds,Éveil · de nouveaux sons accompagnent la montée d'une ét
 notes.awakening_show,"Éveil · une animation dans le paysage du monstre : l'étoile gagnée vole à sa place, les stats montent."
 notes.big_fighters,Combats · les monstres sont dessinés deux fois plus grands.
 notes.book_tiles,Livre du Conteur · des chapitres en tuiles et des pages illustrées.
+notes.camp_trophies,"Camp · chaque Gardien de région vaincu y laisse un trophée ; touchez-le pour son histoire."
 notes.campaign_tuning,"Campagne · certains Gardiens demandent un meilleur placement, et des niveaux bloquants sont plus doux."
 notes.card_spacing,"Profil et Quêtes du jour mieux alignés : titre, bouton « Récupérer » et dernière quête."
 notes.challenge_screen,"Défi du Conteur · un casse-tête de combat chaque jour, avec une équipe imposée."
@@ -757,6 +758,14 @@ shop.unique_relics.name,Reliques uniques
 shop.unique_relics.teaser,Des reliques d'exception contre des éclats de Brume.
 speaker.storyteller.name,Conteur
 speaker.unknown.name,???
+trophy.amber_dunes.name,Plume de phénix
+trophy.amber_dunes.story,"Prise au Gardien des Dunes. Elle reste chaude, même la nuit."
+trophy.deep_archipelago.name,Croc d'hydre
+trophy.deep_archipelago.story,"Pris au Gardien de l'Archipel. Les marées semblent encore l'appeler."
+trophy.forest_lanterns.name,Masque de Kitsune
+trophy.forest_lanterns.story,"Pris au Gardien de la Forêt. La nuit, ses yeux gardent une petite lueur."
+trophy.granite_forges.name,Anneau du serpent
+trophy.granite_forges.story,"Pris au Gardien des Forges. Il tinte quand les marteaux se taisent."
 ui.account.cancel,Annuler
 ui.account.close,Fermer
 ui.account.code,Code reçu par e-mail

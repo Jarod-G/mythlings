@@ -59,6 +59,8 @@ const PLAY_RECT := Rect2(112, 476, 136, 66)
 const PLAY_DETAIL_ROOM := 28
 ## Which house stages were already shown: kind of `StorySeen`.
 const SEEN_KIND := "home_camp"
+## The trophies already dropped, same store (#870).
+const TROPHY_KIND := "home_trophy"
 
 @onready var _play_button: Button = %PlayButton
 @onready var _settings_button: Button = %SettingsButton
@@ -103,6 +105,10 @@ var _news_button := Button.new()
 var _prologue_button := Button.new()
 var _book_button := CampEntry.new()
 var _backdrop := HomeBackdrop.new()
+var _trophies := CampTrophies.new()
+var _trophy_card := GamePopup.new()
+var _trophy_region := Label.new()
+var _trophy_story := Label.new()
 var _petting := HomePetting.new(_backdrop)
 var _chest := AfkChest.new()
 var _season := ""
@@ -134,10 +140,12 @@ func _ready() -> void:
 	_build_menu()
 	_build_top_bar()
 	_build_growth()
+	_build_trophy_card()
 	move_child(_settings, -1)
 	close_settings()
 	resized.connect(_place_camp)
 	visibility_changed.connect(_show_house)
+	visibility_changed.connect(_drop_trophies)
 	_place_camp()
 
 
@@ -183,6 +191,55 @@ func show_storyteller(rank: int, xp: int, xp_next: int, balances: Dictionary) ->
 func show_next_level(_region: String, number: int, stars: int, max_stars: int) -> void:
 	_stars = tr("ui.home.stars_short") % [stars, max_stars]
 	_play_detail.text = tr("ui.campaign.level") % number
+
+
+## The regions whose last Guardian is beaten; a new one drops on its stump, once.
+func show_trophies(regions: Array) -> void:
+	_trophies.show_regions(regions)
+	_drop_trophies()
+
+
+func get_trophies() -> CampTrophies:
+	return _trophies
+
+
+func open_trophy(region: String) -> void:
+	_trophy_card.set_title(tr("trophy.%s.name" % region))
+	_trophy_region.text = tr("region.%s.name" % region)
+	_trophy_story.text = tr("trophy.%s.story" % region)
+	_trophy_card.show()
+
+
+## False when no card was open.
+func close_trophy() -> bool:
+	var open := _trophy_card.visible
+	_trophy_card.hide()
+	return open
+
+
+func get_trophy_card() -> GamePopup:
+	return _trophy_card
+
+
+func _drop_trophies() -> void:
+	if not is_visible_in_tree():
+		return
+	for region in _trophies.get_regions():
+		if not seen.is_seen(TROPHY_KIND, region):
+			seen.mark_seen(TROPHY_KIND, region)
+			if not Motion.is_reduced():
+				_trophies.drop(region)
+
+
+func _build_trophy_card() -> void:
+	for line: Label in [_trophy_region, _trophy_story]:
+		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_trophy_card.add_content(line)
+	_trophy_region.theme_type_variation = &"SmallLabel"
+	_trophy_card.add_button(tr("ui.home.close")).pressed.connect(close_trophy)
+	_trophy_card.hide()
+	add_child(_trophy_card)
 
 
 ## The house of the Storyteller's stage. A stage reached since the last time grows out of the one
@@ -581,6 +638,9 @@ func _build_scene() -> void:
 	_backdrop.set_anchors_preset(PRESET_FULL_RECT)
 	add_child(_backdrop)
 	move_child(_backdrop, 0)
+	add_child(_trophies)
+	move_child(_trophies, 1)
+	_trophies.picked.connect(open_trophy)
 	add_child(_petting)
 	_backdrop.coin_landed.connect(_chest.bounce)
 
@@ -588,6 +648,7 @@ func _build_scene() -> void:
 ## Everything follows the picture, which sits lower on a taller screen.
 func _place_camp() -> void:
 	var origin := HomeBackdrop.offset_for(size.y)
+	_trophies.set_origin(origin)
 	for entry: CampEntry in [_quests_button, _book_button, _team_button, _chest, _letter_button]:
 		entry.move_to(origin)
 	_play_button.set_anchors_preset(PRESET_TOP_LEFT)
