@@ -50,7 +50,7 @@ const GROWTH_TOP := 398.0
 const PLACES := {
 	"quests": [Rect2(10, 308, 84, 104), Rect2(8, 386, 96, 44)],
 	"book": [Rect2(280, 332, 60, 80), Rect2(256, 386, 96, 44)],
-	"team": [Rect2(120, 220, 120, 108), Rect2(132, 323, 96, 44)],
+	"team": [Rect2(120, 220, 120, 116), Rect2(132, 334, 96, 44)],
 	"chest": [Rect2(32, 472, 52, 40), Rect2(8, 510, 96, 44)],
 	"letter": [Rect2(304, 428, 50, 84), Rect2(256, 510, 96, 44)],
 }
@@ -118,6 +118,7 @@ var _winter: WinterDecor  # null outside Christmas
 
 func _ready() -> void:
 	_play_button.text = tr("ui.home.play")
+	_play_button.add_theme_font_size_override(&"font_size", UiThemeBuilder.FONT_SIZE_TITLE)
 	_build_play_detail()
 	_settings_button.text = tr("ui.home.settings")
 	_play_button.pressed.connect(func() -> void: play_requested.emit())
@@ -229,6 +230,7 @@ func _build_play_detail() -> void:
 	for state: StringName in [&"normal", &"hover", &"pressed", &"disabled"]:
 		var raised: StyleBox = _play_button.get_theme_stylebox(state).duplicate()
 		raised.content_margin_bottom = PLAY_DETAIL_ROOM
+		raised.content_margin_top = 0
 		_play_button.add_theme_stylebox_override(state, raised)
 	_play_detail.theme_type_variation = &"SmallLabel"
 	_play_detail.add_theme_color_override(&"font_color", UiPalette.PRIMARY_TEXT)
@@ -320,11 +322,6 @@ func show_team(monster_ids: PackedStringArray) -> void:
 	_backdrop.set_team(monster_ids)
 	if _winter:
 		_winter.dress(_backdrop)
-
-
-## The gear and look of the Storyteller behind the team.
-func show_conteur(equipped: Dictionary, look: String) -> void:
-	_backdrop.get_conteur().dress(equipped, look)
 
 
 ## The theme of the running season ("" for none, `Season.active`).

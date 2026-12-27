@@ -18,9 +18,11 @@ const BAUBLES: Array[Color] = [Color("e43b44"), Color("feae34"), Color("2ce8f5")
 const WAVE_SECONDS := 1.2
 const SNOWMAN_TOUCH := Vector2(48, 64)
 const SEED := 318
-const PATCHES := 46
+const PATCHES := 140
 ## The band of the grass, in picture screen pixels.
 const GRASS := Vector2(320, 560)
+## The beaten earth around the fire, not grass.
+const CLEARING := Rect2(64, 360, 232, 116)
 const FIR_FOOT := Vector2(312, 318)
 const SNOWMAN_FOOT := Vector2(46, 306)
 
@@ -100,13 +102,26 @@ func _draw() -> void:
 	_draw_snowman(_snowman_foot())
 
 
-## Patches of snow on the grass around the camp.
+## Patches of snow on the grass around the camp, never on an object, a tag or the fire.
 func _draw_ground_snow() -> void:
+	for patch in snow_patches():
+		_cap(patch.get_center(), patch.size / 2.0)
+
+
+func snow_patches() -> Array[Rect2]:
+	var taken: Array[Rect2] = [HomeScreen.PLAY_RECT, CLEARING]
+	for place: Array in HomeScreen.PLACES.values():
+		taken.append_array(place)
 	var rng := Rng.new(SEED)
+	var patches: Array[Rect2] = []
 	for i in PATCHES:
 		var x := rng.next_float() * size.x
-		var y := rng.float_range(GRASS.x, GRASS.y) + _origin().y
-		_cap(Vector2(x, y), Vector2(rng.float_range(4.0, 10.0), 2.5))
+		var y := rng.float_range(GRASS.x, GRASS.y)
+		var radius := rng.float_range(4.0, 10.0)
+		var patch := Rect2(x - radius, y - 2.5, radius * 2.0, 5.0)
+		if not taken.any(func(rect: Rect2) -> bool: return rect.grow(2.0).intersects(patch)):
+			patches.append(Rect2(patch.position + _origin(), patch.size))
+	return patches
 
 
 func _cap(at: Vector2, radii: Vector2) -> void:

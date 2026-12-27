@@ -203,7 +203,6 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/home/home_screen` | Home, the druid's camp (#857): top panel (avatar, name, rank, XP, settings), currencies, menu objects with wood tags (`camp_entry`: quests board, house = team, book, `afk_chest`, mailbox), "Play" naming the next level, house growth once; settings sheet (sections Son / Affichage / Compte: audio switches and volume sliders, `fight_speed_row`, `player_id_row`, Nouveautés, prologue, credits, version). `home_backdrop` draws the camp (`camp_art`), the resting team and its light life. |
 | `ui/components/camp_picture` | `CampPicture`: the house of a rank, a cut of the Home picture, on the profile and the public profile. |
 | `scenes/home/home_petting` | `HomePetting`: taps on the Home team and Conteur (#711): hop, hearts, sparkles; no reward. |
-| `scenes/home/home_conteur` | The Storyteller behind the Home team (E16-15): default sprite, cast loop on each monster in the best gear rarity colour. |
 | `scenes/home/winter_*` | Christmas theme of Home (E10-70): `WinterDecor` puts and removes `WinterGround` (snow caps, fir, snowman), `WinterSnow`, `WinterTrim` and the `WinterHat` of each team monster. |
 | `scenes/story/story_seen` | Which story scenes were read (once each, device setting); `main` skips a scene already read and the campaign map shows a scroll on a level with one still to read. |
 | `scenes/story/dialogue_panel` | Story lines over the screen, one at a time, skippable; `main` plays them around campaign levels. |

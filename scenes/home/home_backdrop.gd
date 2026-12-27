@@ -1,8 +1,8 @@
 class_name HomeBackdrop
 extends Control
 ## The camp behind Home (#857): the night picture with the druid's house of the stage, the team
-## resting around the fire (it breathes, looks at the fire and hops now and then), the Storyteller by
-## the house, and a light life over it: flames, sparks, fireflies, lantern glow, and gold popping from
+## resting around the fire (it breathes, looks at the fire and hops now and then), and a light life
+## over it: flames, sparks, fireflies, lantern glow, and gold popping from
 ## the chest while there is something to collect. A picture only: nothing is won here. Seeded, so a
 ## seed always plays the same loop. It runs only while shown, capped at `MAX_FPS`.
 
@@ -17,14 +17,15 @@ const SKY_SHARE := 0.6
 ## Screen pixels of the picture, before its offset.
 const FIRE := Vector2(180, 412)
 const CHEST_MOUTH := Vector2(58, 482)
-const CONTEUR_FEET := Vector2(118, 320)
 const LANTERNS: Array[Vector2] = [Vector2(12, 300), Vector2(348, 300)]
 ## Feet of the five monsters around the fire, clear of the tags and of "Jouer".
-const TEAM_SPOTS: Array[Vector2] = [Vector2(102, 372), Vector2(258, 372), Vector2(130, 452),
-		Vector2(230, 452), Vector2(180, 470)]
+const TEAM_SPOTS: Array[Vector2] = [Vector2(100, 385), Vector2(260, 385), Vector2(130, 458),
+		Vector2(232, 458), Vector2(180, 471)]
+## Sprites are shown like in a fight and on the placement.
+const TEAM_SCALE := 2.0
 ## The spots a team of N takes.
 const TEAM_PLACES := {1: [2], 2: [2, 3], 3: [0, 1, 4], 4: [0, 1, 2, 3], 5: [0, 1, 2, 3, 4]}
-const TEAM_SHADOW := 17.0
+const TEAM_SHADOW := 28.0
 const HOP_EVERY := Vector2(3.0, 7.0)
 const HOP_SECONDS := 0.4
 const HOP_PIXELS := 8.0
@@ -63,17 +64,12 @@ var _old_frame := -1
 var _fade := 0.0
 var _ground: Texture2D
 var _house: Texture2D
-## Behind the team, casting on each monster (E16-15).
-var _conteur := HomeConteur.new()
 
 
 func _init() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	clip_contents = true
-	_conteur.visible = false
-	add_child(_conteur)
-	add_child(_conteur.fx)
 
 
 func _ready() -> void:
@@ -91,8 +87,6 @@ func _exit_tree() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_VISIBILITY_CHANGED and is_inside_tree():
 		_update_running()
-		if not is_visible_in_tree():
-			_conteur.rewind()
 	elif what == NOTIFICATION_APPLICATION_PAUSED:
 		_app_paused = true
 		_update_running()
@@ -163,7 +157,7 @@ func set_team(monster_ids: PackedStringArray) -> void:
 			sprite.sprite_frames = frames
 			sprite.animation = &"idle"
 			# The body's origin is the monster's feet.
-			var factor := MonsterDisplay.scale_of(id)
+			var factor := MonsterDisplay.scale_of(id) * TEAM_SCALE
 			sprite.scale = Vector2.ONE * factor
 			sprite.position = Vector2(0,
 					-(MonsterSprites.FRAME_SIZE / 2.0 - MonsterSprites.FEET_GAP) * factor)
@@ -189,10 +183,6 @@ func is_hopping(index: int) -> bool:
 	return index >= 0 and index < _hops.size() and _hops[index].y >= 0.0
 
 
-func get_conteur() -> HomeConteur:
-	return _conteur
-
-
 ## Where each team monster stands, in the order of the team.
 func get_team_feet() -> PackedVector2Array:
 	var feet := PackedVector2Array()
@@ -204,7 +194,6 @@ func get_team_feet() -> PackedVector2Array:
 ## A still picture.
 func set_reduce_motion(reduce: bool) -> void:
 	_reduce_motion = reduce
-	_conteur.set_still(reduce)
 	if reduce:
 		_old_frame = -1
 		_coins.clear()
@@ -221,7 +210,6 @@ func is_running() -> bool:
 ## Plays `delta` seconds of the loop.
 func step(delta: float) -> void:
 	_time += delta
-	_conteur.step(delta)
 	if _old_frame >= 0:
 		_fade += delta / FADE_SECONDS
 		if _fade >= 1.0:
@@ -295,9 +283,6 @@ func _place_team() -> void:
 	ordered.sort_custom(func(a: Control, b: Control) -> bool: return a.position.y < b.position.y)
 	for body: Control in ordered:
 		move_child(body, -1)
-	move_child(_conteur.fx, -1)
-	_conteur.visible = not _bodies.is_empty()
-	_conteur.put(CONTEUR_FEET + picture_offset(), _bodies)
 	queue_redraw()
 
 
