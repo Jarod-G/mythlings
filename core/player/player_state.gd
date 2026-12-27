@@ -11,7 +11,7 @@ extends RefCounted
 signal changed
 
 ## Current version of the state shape. Bump it, with a migration, in a contract PR (C3 §4).
-const VERSION := 19
+const VERSION := 20
 
 const CURRENCIES: Array[String] = ["gold", "scales", "mist_shards", "awakening_shards", "souls",
 		"cloth", "mist_thread"]
@@ -94,6 +94,7 @@ static func new_game(now: int) -> PlayerState:
 		"region_chests": {},
 		"arena_seasons": {},
 		"duos_seen": [],
+		"friendship": _new_friendship(),
 		"saved_teams": _new_saved_teams(),
 	})
 
@@ -232,6 +233,9 @@ static func validate(data: Dictionary) -> PackedStringArray:
 	_check_region_chests(errors, _section(errors, data, "region_chests", TYPE_DICTIONARY))
 	_check_arena_seasons(errors, _section(errors, data, "arena_seasons", TYPE_DICTIONARY))
 	_check_duos_seen(errors, _section(errors, data, "duos_seen", TYPE_ARRAY))
+	var friendship: Dictionary = _section(errors, data, "friendship", TYPE_DICTIONARY)
+	if data.get("friendship") is Dictionary:
+		_check_friendship(errors, friendship)
 	_check_saved_teams(errors, _section(errors, data, "saved_teams", TYPE_ARRAY), monsters)
 	var snapshot: Dictionary = _section(errors, data, "profile_snapshot", TYPE_DICTIONARY)
 	if data.get("profile_snapshot") is Dictionary:
@@ -410,7 +414,22 @@ func get_shop_bought(week: String) -> Dictionary:
 	return _data["shop"]["bought"].duplicate() if _data["shop"]["week"] == week else {}
 
 
-## Ended Arena seasons whose reward was paid: season ("YYYY-MM") -> final grade (C3 v18).
+func get_friendship() -> Dictionary:
+	return _data["friendship"].duplicate(true)
+
+
+## Stores the friendship computed by `Friendship` (C3 §14). Nothing changes on an invalid or equal
+## one.
+func save_friendship(friendship: Dictionary, now: int) -> bool:
+	var errors: PackedStringArray = []
+	_check_friendship(errors, friendship)
+	if not errors.is_empty() or friendship == _data["friendship"]:
+		return false
+	_data["friendship"] = friendship.duplicate(true)
+	_commit(now)
+	return true
+
+
 func get_duos_seen() -> Array:
 	return _data["duos_seen"].duplicate()
 
@@ -429,6 +448,7 @@ func record_duos(ids: Array, now: int) -> Array:
 	return added
 
 
+## Ended Arena seasons whose reward was paid: season ("YYYY-MM") -> final grade (C3 v18).
 func get_arena_seasons() -> Dictionary:
 	return _data["arena_seasons"].duplicate()
 
@@ -1438,6 +1458,9 @@ static func _migrate_step(data: Dictionary) -> Dictionary:
 		18:
 			data["duos_seen"] = []
 			data["version"] = 19
+		19:
+			data["friendship"] = _new_friendship()
+			data["version"] = 20
 		_:
 			push_error("PlayerState: no migration from version %d" % data["version"])
 			data["version"] = VERSION
@@ -1824,6 +1847,37 @@ static func _is_month(text: String) -> bool:
 
 
 ## Season ids -> grade ids.
+static func _new_friendship() -> Dictionary:
+	return {"points": {}, "day": "", "fight_points": {}, "petted": [], "pages_read": []}
+
+
+static func _check_friendship(errors: PackedStringArray, friendship: Dictionary) -> void:
+	for key: String in ["points", "fight_points"]:
+		var values: Variant = friendship.get(key)
+		if not values is Dictionary:
+			errors.append("friendship.%s missing or not an object" % key)
+			continue
+		for id: Variant in values:
+			_check_id(errors, "friendship.%s" % key, id)
+			_check_count(errors, "friendship.%s.%s" % [key, str(id)], values[id])
+	for key: String in ["petted", "pages_read"]:
+		var ids: Variant = friendship.get(key)
+		if not ids is Array:
+			errors.append("friendship.%s missing or not an array" % key)
+			continue
+		var seen := {}
+		for id: Variant in ids:
+			_check_id(errors, "friendship.%s" % key, id)
+			if seen.has(id):
+				errors.append("friendship.%s: \"%s\" is there twice" % [key, str(id)])
+			seen[id] = true
+	var day: Variant = friendship.get("day")
+	if not day is String:
+		errors.append("friendship.day missing or not a string")
+	elif not day.is_empty():
+		_check_day(errors, "friendship.day", day)
+
+
 static func _check_duos_seen(errors: PackedStringArray, seen: Array) -> void:
 	var found := {}
 	for id: Variant in seen:

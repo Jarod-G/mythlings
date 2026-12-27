@@ -9,7 +9,8 @@ extends RefCounted
 # Day and week numbers are whole: integer divisions are meant.
 @warning_ignore_start("integer_division")
 
-const OWN_TABLES: Array[String] = ["echo_bosses", "economy", "mode_unlocks", "quests"]
+const OWN_TABLES: Array[String] = ["echo_bosses", "economy", "mode_unlocks", "quests",
+		"friendship"]
 const MODE := "echo"
 const ATTEMPTS_ID := "echo_daily_attempts"
 ## The boss stands in the middle of the front row.
@@ -18,6 +19,7 @@ const DAY_SECONDS := 86400
 
 var _engine: CombatEngine
 var _dailies: Dailies  # null without the quest tables
+var _friendship: Friendship  # null without its table
 var _power: TeamPower
 var _unlocks: UnlockRules
 var _bosses: Array[Dictionary] = []
@@ -31,6 +33,8 @@ func _init(loader: DataLoader, tables: Dictionary) -> void:
 	_engine = CombatEngine.new(loader, tables)
 	if tables.has("quests"):
 		_dailies = Dailies.new(loader, tables)
+	if tables.has("friendship"):
+		_friendship = Friendship.new(loader, tables)
 	_power = TeamPower.new(loader, tables)
 	_unlocks = UnlockRules.new(loader, tables.get("mode_unlocks", {}))
 	var economy: Dictionary = tables.get("economy", {})
@@ -117,7 +121,9 @@ func fight(state: PlayerState, team: Array, now: int) -> Dictionary:
 		state.record_echo_attempt(day, score, today["element"], today["essences"], now,
 				_thread_attempt)
 		if _dailies:
-			_dailies.record_fight(state, input, combat_log, now))
+			_dailies.record_fight(state, input, combat_log, now)
+		if _friendship:
+			result["hearts"] = _friendship.after_log(state, input, combat_log, now))
 	result["input"] = input
 	result["log"] = combat_log
 	result["score"] = score

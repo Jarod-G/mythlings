@@ -7,6 +7,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 ## Flow of a fight
 
 `data/*.csv` → `DataLoader` → `MonsterCatalog` / `SkillEffects` / balance values → `CombatEngine.simulate(C1 input)` → C1 log → `scenes/combat/combat_replay` replays it. The core never knows about scenes.
+| `scenes/combat/team_life` | Total life of one team on the top line of a fight, with its trail. |
 
 ## Core (`core/`, pure `RefCounted`, owner: jarod unless noted)
 
@@ -50,6 +51,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `capture/capture_rules.gd` | `CaptureRules` | Capture rates, guarantees, duplicate fragments, rare colours chance. |
 | `season.gd` | `Season` | The season running on a date, from `seasons.csv` (E10-70). |
 | `story/dialogues.gd` | `Dialogues` | Story lines before and after campaign levels. |
+| `friendship/friendship.gd` | `Friendship` | Friendship points and hearts (C3 §14, `friendship.csv`): gains in every fight mode (`hearts` in its result), daily petting, story page read. |
 | `team/team_insight.gd` | `TeamInsight` | Current stats, whether a monster can be upgraded, and a team's elements, lineage bonuses and links. |
 | `team/team_builder.gd` | `TeamBuilder` | The team screen's auto-fill: top five by power with a guardian and a support kept, fighters in front. |
 | `team/placement_auto.gd` | `PlacementAuto` | The Auto of the pre-fight composition: front roles ahead, back roles behind, empty cells filled with the strongest free monsters; never touches orders. |

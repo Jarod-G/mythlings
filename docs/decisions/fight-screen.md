@@ -15,3 +15,4 @@
 | Monsters are drawn at 2x (bosses 3x) with 8 empty rows of the frame left out above them; the element icon sits on the plate left of the bars (76 px + icon = 92 px) instead of over the sprite; lunge, recoil and heal hop grew with it. | #721 |
 | The air of a ground is drawn by `FightBackdrop.particles` (24 at most, in place of the old motes), stops under the veille screen (group `VeilleScreen.DIMMED_GROUP`); Titan and Echo keep their mist only, the Well its motes. | #751 |
 | Campaign grounds are pictures (#810): 2x, centred, mirrored below on taller screens, no vignette, not darkened (readability checked on the palest and darkest monsters). Other places keep the drawn grounds; the forest drawing stays as the fallback. | #810 |
+| Top line (#858): speed, "Vous" life, time, "Ennemis" life, "Passer" (when allowed, one tap) and pause; buttons 48 x 46, no panel. A boss hides the enemy total and keeps its own bar. | #858 |
