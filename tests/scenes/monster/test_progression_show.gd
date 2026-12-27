@@ -153,7 +153,8 @@ func test_notices_wait_until_the_awakening_is_closed() -> void:
 	var during := Toast.show_on(host, "pendant", "reward")
 	assert_false(during.visible)
 	Toast.release(get_tree())
-	assert_true(during.visible)
+	assert_true(early.visible, "one at a time, the oldest first")
+	assert_false(during.visible)
 
 
 func test_the_awakening_has_its_own_sounds() -> void:
