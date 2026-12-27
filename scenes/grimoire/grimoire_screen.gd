@@ -163,15 +163,16 @@ func _ready() -> void:
 		_tabs.select(TAB_ALL)
 		_apply_filters())
 	_grid.get_parent().add_sibling(_empty)
-	# The title stays centred between the plate and the "?".
-	var header := ScreenTemplate.get_header(_title.get_parent().get_parent())
-	var spacer := header.get_child(0)
-	header.remove_child(spacer)
-	spacer.queue_free()
+	# At the right of the tabs: the header keeps its title centred.
+	var strip_of_tabs: Control = _tabs.get_parent()
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override("separation", 8)
+	strip_of_tabs.add_sibling(line)
+	strip_of_tabs.reparent(line)
+	strip_of_tabs.size_flags_horizontal = SIZE_EXPAND_FILL
 	_souls.size_flags_vertical = SIZE_SHRINK_CENTER
 	_souls.earn_requested.connect(earn_requested.emit)
-	header.add_child(_souls)
-	header.move_child(_souls, 0)
+	line.add_child(_souls)
 	_sheet.earn_requested.connect(earn_requested.emit)
 	_sheet.cap_source = func() -> int: return cap_source.call()
 	_sheet.colours_chosen.connect(_choose_colours)
