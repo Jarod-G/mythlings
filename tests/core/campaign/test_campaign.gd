@@ -212,7 +212,12 @@ func test_a_defeat_gives_nothing() -> void:
 	var result := campaign.fight(state, "archipelago_20", Rng.new(1), NOW)
 	assert_eq(result["errors"], PackedStringArray())
 	assert_eq([result["stars"], result["captures"]], [0, []])
-	assert_eq(state.to_dict(), before)
+	var after := state.to_dict()
+	# Only the friendship grows on a defeat (#860).
+	for key: String in ["friendship", "updated_at"]:
+		after.erase(key)
+		before.erase(key)
+	assert_eq(after, before)
 
 
 func test_a_locked_level_or_an_incomplete_team_cannot_be_fought() -> void:

@@ -50,6 +50,8 @@ var _flashes := FlashBudget.new()
 var _backdrop := FightBackdrop.new()
 var _boss_bar := BossBar.new()
 var _clock := Label.new()
+## The total life of each team (#858), on either side of the clock.
+var _life := {"player": TeamLife.new("player"), "enemy": TeamLife.new("enemy")}
 var _pause_button := Button.new()
 var _paused := false
 var _boss_uid := ""
@@ -82,8 +84,8 @@ func _ready() -> void:
 	# Over the scenery, under the units.
 	move_child(_boss_show, 2)
 	_boss_show.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_build_clock()
 	_build_pause()
+	_build_top_line()
 	add_child(_shields)
 	_shields.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_effects)
@@ -293,6 +295,7 @@ func _show_events(events: Array[Dictionary], animate: bool) -> void:
 			if animate and not _is_shielded(uid):
 				_shields.end(uid, speed)
 	_update_boss_hp()
+	_update_life(animate)
 
 
 ## Sound, vibration and the visual that stands for each of them, for an event shown live.
@@ -487,6 +490,7 @@ func _spawn_view(uid: String) -> void:
 func _show_boss() -> void:
 	_boss_uid = ""
 	_boss_bar.hide()
+	_life["enemy"].modulate.a = 1.0
 	_boss_show.clear()
 	_size_enemy_cells(-1)
 	if _timeline == null or not _backdrop.get_place() in BOSS_PLACES:
@@ -496,6 +500,8 @@ func _show_boss() -> void:
 	if enemies.size() != 1:
 		return
 	_boss_uid = enemies[0]
+	# The boss has its own bar: no two for the same thing.
+	_life["enemy"].modulate.a = 0.0
 	var thresholds := []
 	# Only the Titans have phases (contract C1 version 4).
 	if _backdrop.get_place() == "titan":
@@ -552,29 +558,49 @@ func _update_boss_hp() -> void:
 	_boss_bar.set_hp(MonsterPlaceholder.ratio_percent(unit["hp"], unit["max_hp"]))
 
 
-## A chip in the middle of the top bar.
-func _build_clock() -> void:
-	var chip := PanelContainer.new()
-	chip.theme_type_variation = &"Chip"
+## One line at the top (#858): speed, our life, the time, theirs, "Passer" when allowed, pause.
+func _build_top_line() -> void:
+	var bar := _speed_button.get_parent() as HBoxContainer
+	bar.add_theme_constant_override("separation", 6)
+	var spacer := bar.get_node("Spacer")
+	bar.remove_child(spacer)
+	spacer.queue_free()
 	_clock.theme_type_variation = &"SectionLabel"
 	_clock.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_clock.custom_minimum_size.x = 56.0
-	chip.add_child(_clock)
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	center.add_child(chip)
-	_speed_button.get_parent().get_node("Spacer").add_child(center)
+	_clock.custom_minimum_size.x = 44.0
+	_life["player"].set_title(tr("ui.combat.you"))
+	_life["enemy"].set_title(tr("ui.combat.enemies"))
+	for part: Control in [_life["player"], _clock, _life["enemy"]]:
+		bar.add_child(part)
+		bar.move_child(part, _skip_button.get_index())
+	_speed_button.custom_minimum_size = Vector2(48, 46)
+	_skip_button.custom_minimum_size = Vector2(48, 46)
+	_skip_button.add_theme_font_size_override(&"font_size", UiThemeBuilder.FONT_SIZE_SMALL)
 
 
-## Beside the speed button.
 func _build_pause() -> void:
-	_pause_button.custom_minimum_size = Vector2(48, 48)
+	_pause_button.custom_minimum_size = Vector2(48, 46)
 	_pause_button.icon = UiIcons.texture("menu_pause", 24)
 	_pause_button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_pause_button.tooltip_text = tr("ui.pause.title")
 	_pause_button.pressed.connect(func() -> void: pause_requested.emit())
-	_speed_button.add_sibling(_pause_button)
+	_skip_button.add_sibling(_pause_button)
+
+
+## The current HP of each side over its maximum, as the log gives them; shields are not counted.
+func _update_life(animate: bool) -> void:
+	for side: String in _life:
+		var hp := 0
+		var full := 0
+		for unit: Dictionary in _timeline.units.values():
+			if unit["side"] == side:
+				hp += maxi(unit["hp"], 0)
+				full += unit["max_hp"]
+		_life[side].set_ratio(float(hp) / full if full > 0 else 0.0, animate)
+
+
+func get_team_life(side: String) -> TeamLife:
+	return _life[side]
 
 
 ## The fight time shown, in minutes and seconds.
