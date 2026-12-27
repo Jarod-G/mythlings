@@ -15,3 +15,5 @@
 | `camp.png` stays for the Book's chapter pictures; `camp_cabin` and `camp_tower` are gone. | #857 |
 | Ready arrows (#907): an arrow that would cover a tag, « Jouer » or a face is skipped for the next monster; all hide while one is petted or a tutorial line shows; a ready monster waits half as long between hops. | #907 |
 | Guardian trophies: drawn over the house under the winter decor; the card has a « Fermer » button; no drop with reduce motion. | #870 |
+| Camp hours (#869, `camp_hours.csv`): the phone's clock is read every 10 s and on return to Home or to the app; the cross-fade runs only while the backdrop animates, else the change is plain. The profile pictures follow the hour too, without fade. | #869 |
+| Clouds and mist are drawn in code over the art; flames, sparks and lantern glow stay at every hour; the winter dressing is the same at every hour. Tags and pills are opaque, so their contrast does not depend on the hour. | #869 |

@@ -1,9 +1,9 @@
 class_name HomeBackdrop
 extends Control
-## The camp behind Home (#857): the night picture with the druid's house of the stage, the team
+## The camp behind Home (#857): the picture of the hour (#869) with the druid's house of the stage, the team
 ## resting around the fire (it breathes, looks at the fire and hops now and then), and a light life
-## over it: flames, sparks, fireflies, lantern glow, and gold popping from
-## the chest while there is something to collect. A picture only: nothing is won here. Seeded, so a
+## over it: flames, sparks, lantern glow, fireflies, clouds or mist by the hour, and gold popping
+## from the chest while there is something to collect. A picture only: nothing is won here. Seeded, so a
 ## seed always plays the same loop. It runs only while shown, capped at `MAX_FPS`.
 
 ## A coin fell back into the chest.
@@ -37,6 +37,13 @@ const SPARKS := 9
 const SPARK_SECONDS := 1.6
 const FIREFLIES := 14
 const FADE_SECONDS := 1.4
+const HOUR_FADE_SECONDS := 1.0
+## How often the clock of the phone is looked at.
+const HOUR_CHECK_SECONDS := 10.0
+const CLOUDS := 3
+const CLOUD := Color(1, 1, 1, 0.75)
+const CLOUD_SPEED := 6.0
+const MIST := Color(0.93, 0.95, 1.0, 0.10)
 const SPARK := Color("ffd27a")
 const FLAME := Color("ff9a3c")
 const FIREFLY := Color("e8f08a")
@@ -67,6 +74,12 @@ var _old_frame := -1
 var _fade := 0.0
 var _ground: Texture2D
 var _house: Texture2D
+var _hour := ""
+## The pictures of the hour before, while they fade out.
+var _old_ground: Texture2D
+var _old_house: Texture2D
+var _old_edges := {}
+var _hour_fade := 0.0
 
 
 func _init() -> void:
@@ -76,8 +89,12 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	_ground = load(CampArt.GROUND)
-	_house = load(CampArt.HOUSE)
+	var timer := Timer.new()
+	timer.wait_time = HOUR_CHECK_SECONDS
+	timer.autostart = true
+	timer.timeout.connect(refresh_hour)
+	add_child(timer, false, INTERNAL_MODE_BACK)
+	refresh_hour()
 	resized.connect(_place_team)
 	_place_team()
 	_update_running()
@@ -90,12 +107,14 @@ func _exit_tree() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_VISIBILITY_CHANGED and is_inside_tree():
 		_update_running()
+		refresh_hour()
 	elif what == NOTIFICATION_APPLICATION_PAUSED:
 		_app_paused = true
 		_update_running()
 	elif what == NOTIFICATION_APPLICATION_RESUMED:
 		_app_paused = false
 		_update_running()
+		refresh_hour()
 
 
 func _process(delta: float) -> void:
@@ -111,6 +130,34 @@ func picture_offset() -> Vector2:
 static func offset_for(height: float) -> Vector2:
 	var extra := maxf(height - BASE_HEIGHT, 0.0)
 	return Vector2(0, floorf(extra * SKY_SHARE / CampArt.SCALE) * CampArt.SCALE)
+
+
+## Takes the pictures of the phone's hour: they fade in over the game, at once when the loop is
+## still ("reduce motion", Home not shown).
+func refresh_hour() -> void:
+	if not is_node_ready():
+		return
+	var hour := CampArt.current_hour()
+	if hour == _hour:
+		return
+	var fades := _ground != null and is_processing()
+	_old_ground = _ground if fades else null
+	_old_house = _house if fades else null
+	_old_edges = _edges.duplicate() if fades else {}
+	_hour_fade = 0.0
+	_hour = hour
+	_ground = CampArt.ground_of(hour)
+	_house = CampArt.house_of(hour)
+	_edges.clear()
+	queue_redraw()
+
+
+func get_hour() -> String:
+	return _hour
+
+
+func is_changing_hour() -> bool:
+	return _old_ground != null
 
 
 ## The house of stage `frame` (from 0).
@@ -208,6 +255,7 @@ func set_reduce_motion(reduce: bool) -> void:
 	_reduce_motion = reduce
 	if reduce:
 		_old_frame = -1
+		_end_hour_fade()
 		_coins.clear()
 		for i in _hops.size():
 			_hops[i].y = -1.0
@@ -222,6 +270,10 @@ func is_running() -> bool:
 ## Plays `delta` seconds of the loop.
 func step(delta: float) -> void:
 	_time += delta
+	if _old_ground:
+		_hour_fade += delta / HOUR_FADE_SECONDS
+		if _hour_fade >= 1.0:
+			_end_hour_fade()
 	if _old_frame >= 0:
 		_fade += delta / FADE_SECONDS
 		if _fade >= 1.0:
@@ -252,6 +304,13 @@ func step(delta: float) -> void:
 		if _coin_in <= 0.0:
 			_coin_in = COIN_EVERY
 			_coins.append(0.0)
+	queue_redraw()
+
+
+func _end_hour_fade() -> void:
+	_old_ground = null
+	_old_house = null
+	_old_edges.clear()
 	queue_redraw()
 
 
@@ -305,10 +364,14 @@ func _draw() -> void:
 	var at := picture_offset()
 	var picture := CampArt.GROUND_SIZE * CampArt.SCALE
 	# A taller phone: the sky goes on above and the grass below, never stretched art.
-	draw_rect(Rect2(0, 0, size.x, at.y), _edge_colour(0))
+	draw_rect(Rect2(0, 0, size.x, at.y), _shown_edge(0))
 	draw_rect(Rect2(0, at.y + picture.y, size.x, maxf(size.y - at.y - picture.y, 0.0)),
-			_edge_colour(int(CampArt.GROUND_SIZE.y) - 1))
-	CampArt.draw(self, _ground, _house, _frame, at)
+			_shown_edge(int(CampArt.GROUND_SIZE.y) - 1))
+	if _old_ground:
+		CampArt.draw(self, _old_ground, _old_house, _frame, at)
+		CampArt.draw(self, _ground, _house, _frame, at, _hour_fade)
+	else:
+		CampArt.draw(self, _ground, _house, _frame, at)
 	if _old_frame >= 0:
 		CampArt.draw_house(self, _house, _old_frame, at, 1.0 - _fade)
 	_draw_life(at)
@@ -330,13 +393,21 @@ func _edge_colour(row: int) -> Color:
 	return _edges[row]
 
 
+## The colour beyond the picture, on its way from the hour before.
+func _shown_edge(row: int) -> Color:
+	var colour := _edge_colour(row)
+	if _old_edges.has(row):
+		return (_old_edges[row] as Color).lerp(colour, _hour_fade)
+	return colour
+
+
 func _shadow(feet: Vector2) -> void:
 	draw_set_transform(feet, 0.0, Vector2(1.0, 0.3))
 	draw_circle(Vector2.ZERO, TEAM_SHADOW, SHADOW)
 	draw_set_transform(Vector2.ZERO)
 
 
-## Flames, sparks, fireflies and lantern glow; still with "reduce motion".
+## Flames, sparks, lantern glow and what the hour brings; still with "reduce motion".
 func _draw_life(at: Vector2) -> void:
 	var time := 0.0 if _reduce_motion else _time
 	var pulse := 0.5 + 0.5 * sin(time * 3.0)
@@ -354,6 +425,34 @@ func _draw_life(at: Vector2) -> void:
 		var from := fire + Vector2(rng.float_range(-12.0, 12.0) + sin(time * 2.0 + i) * 4.0,
 				-16.0 - share * 56.0)
 		draw_rect(Rect2(from.round(), Vector2(2, 2)), Color(SPARK, 1.0 - share))
+	match _hour:
+		"morning":
+			_draw_mist(at, time)
+		"day":
+			_draw_clouds(at, time)
+		_:
+			_draw_fireflies(at, time, rng)
+
+
+## Low bands of mist drifting over the grass.
+func _draw_mist(at: Vector2, time: float) -> void:
+	for i in 4:
+		var y := at.y + 250.0 + i * 56.0
+		var x := sin(time * 0.15 + i * 1.9) * 40.0
+		draw_rect(Rect2(Vector2(x - 48.0, y).round(), Vector2(size.x + 96.0, 12)), MIST)
+		draw_rect(Rect2(Vector2(x * 2.0, y - 6.0).round(), Vector2(size.x * 0.5, 24)), MIST)
+
+
+## Small clouds crossing the sky.
+func _draw_clouds(at: Vector2, time: float) -> void:
+	for i in CLOUDS:
+		var x := fposmod(i * 150.0 + time * (CLOUD_SPEED + i * 2.0), size.x + 64.0) - 48.0
+		var from := Vector2(x, at.y + 112.0 + (i % 2) * 44.0 + i * 10.0).round()
+		draw_rect(Rect2(from + Vector2(8, 0), Vector2(16, 6)), CLOUD)
+		draw_rect(Rect2(from + Vector2(0, 6), Vector2(40, 8)), CLOUD)
+
+
+func _draw_fireflies(at: Vector2, time: float, rng: Rng) -> void:
 	for i in FIREFLIES:
 		var home := Vector2(rng.next_float() * size.x, at.y + rng.float_range(220.0, 520.0))
 		var drift := Vector2(sin(time * 0.6 + i), cos(time * 0.8 + i * 1.7)) * 9.0
