@@ -818,6 +818,29 @@ func grant_win_souls(amount: int, leveling: Leveling, now: int) -> PackedStringA
 ## Storyteller Rank may cap lower (`Leveling.max_level`).
 ## Returns the reasons it was refused; nothing changes unless the list is empty.
 func level_up(monster_id: String, leveling: Leveling, server_cap: int, now: int) -> PackedStringArray:
+	var errors := _pay_level(monster_id, leveling, server_cap)
+	if errors.is_empty():
+		_commit(now)
+	return errors
+
+
+## One level up for each id of `monster_ids`, in order, in one save (#898): all of them or none.
+func level_up_many(monster_ids: Array, leveling: Leveling, server_cap: int,
+		now: int) -> PackedStringArray:
+	if monster_ids.is_empty():
+		return PackedStringArray(["no level to pay"])
+	var before: Dictionary = _data.duplicate(true)
+	for id: String in monster_ids:
+		var errors := _pay_level(id, leveling, server_cap)
+		if not errors.is_empty():
+			_data = before
+			return errors
+	_commit(now)
+	return PackedStringArray()
+
+
+## The level up itself, without the save.
+func _pay_level(monster_id: String, leveling: Leveling, server_cap: int) -> PackedStringArray:
 	if not owns(monster_id):
 		return PackedStringArray(["unknown monster \"%s\"" % monster_id])
 	var monster: Dictionary = _data["monsters"][monster_id]
@@ -838,7 +861,6 @@ func level_up(monster_id: String, leveling: Leveling, server_cap: int, now: int)
 	_data["currencies"]["souls"] -= souls_cost
 	monster["level"] = level + 1
 	_data["currencies"]["gold"] -= gold_cost
-	_commit(now)
 	return errors
 
 

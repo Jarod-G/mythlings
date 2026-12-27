@@ -652,6 +652,7 @@ notes.result_buttons,Résultat · les boutons secondaires sont plus discrets.
 notes.settings_account,Réglages · choisissez la vitesse des combats et copiez votre identifiant d'un geste.
 notes.sheet_no_bar,"Fiche de monstre · seul le coût du niveau reste, en vert ou en rouge."
 notes.titan_cap,Niveau max · chaque Titan de région vaincu le monte de 5.
+notes.team_level,Équipe · montez tous vos monstres d'un coup avant le combat.
 notes.title_font,"Titres · les accents français s'affichent dans la même police que le reste."
 notes.titles,"Titres · réussissez des objectifs, puis affichez votre préféré sous votre nom."
 notes.sheet_scroll,Fiche de monstre · vous pouvez de nouveau défiler jusqu'aux reliques et aux talents.
@@ -1575,6 +1576,20 @@ ui.team.sort.element,Élément
 ui.team.sort.level,Niveau
 ui.team.sort.power,Puissance
 ui.team.sort.role,Rôle
+ui.team_level.all_max,Toute l'équipe est au niveau max
+ui.team_level.button,"Monter
+l'équipe"
+ui.team_level.cap,Niveau max %d
+ui.team_level.confirm,Monter de %d niveaux
+ui.team_level.confirm_one,Monter d'un niveau
+ui.team_level.maxed,Niveau max
+ui.team_level.power,Puissance  %s › %s
+ui.team_level.short_gold,Il manque de l'or
+ui.team_level.short_souls,Il manque des Âmes
+ui.team_level.step_1,+1 chacun
+ui.team_level.step_5,+5 chacun
+ui.team_level.step_max,Maximum
+ui.team_level.title,Monter l'équipe
 ui.teams.title,Mes équipes
 ui.teams.default,Équipe %d
 ui.teams.unsaved,Équipe libre
