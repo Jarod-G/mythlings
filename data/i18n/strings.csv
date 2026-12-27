@@ -652,6 +652,7 @@ notes.sheet_no_bar,"Fiche de monstre · seul le coût du niveau reste, en vert o
 notes.title_font,"Titres · les accents français s'affichent dans la même police que le reste."
 notes.titles,"Titres · réussissez des objectifs, puis affichez votre préféré sous votre nom."
 notes.sheet_scroll,Fiche de monstre · vous pouvez de nouveau défiler jusqu'aux reliques et aux talents.
+notes.souls_total,Âmes · votre total est de retour sur la fiche des monstres et dans le Grimoire.
 notes.chip_no_plus,Monnaies · leurs montants ne sont plus cachés par un « + » sur l'Accueil.
 notes.element_sounds,"Sons · chaque élément a son ultime, et le bouclier bloque et se brise avec ses propres bruits."
 notes.souls_level_up,Âmes · elles servent maintenant à monter vos monstres de niveau.
@@ -1120,6 +1121,7 @@ ui.grimoire.strong,Fort contre : %s
 ui.grimoire.unknown_name,???
 ui.grimoire.weak,Faible contre : %s
 ui.grimoire.discovered,%d / %d
+ui.grimoire.owned_amount,Vous en avez %d.
 ui.grimoire.rare_count,Chromatiques %d / %d
 ui.grimoire.reward_claimed,Reçu
 ui.grimoire.sort,Tri : %s

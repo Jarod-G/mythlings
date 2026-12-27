@@ -1940,6 +1940,7 @@ func _open_grimoire() -> void:
 			_grimoire.cap_source = server.level_cap
 		_grimoire.setup(DataLoader.new())
 		_grimoire.book_requested.connect(show_book)
+		_grimoire.earn_requested.connect(_open_earn_place)
 		_grimoire.sheet_closed.connect(_refresh_badges)
 		_grimoire.reward_claimed.connect(func() -> void:
 			_unlock_titles()
@@ -2270,7 +2271,7 @@ func _open_well() -> void:
 
 ## Where a top-bar currency is earned (`HomeScreen.EARN_PLACES`).
 func _open_earn_place(currency: String) -> void:
-	match HomeScreen.EARN_PLACES.get(currency, ""):
+	match HomeScreen.EARN_PLACES.get(currency, "campaign" if currency == "souls" else ""):
 		"campaign":
 			show_campaign()
 		"quests":

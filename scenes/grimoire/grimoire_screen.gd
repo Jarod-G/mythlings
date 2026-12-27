@@ -9,6 +9,8 @@ extends Control
 signal book_requested(chapter: String)
 ## The sheet closed: what the player upgraded may change the badges of the bar.
 signal sheet_closed
+## The player wants the place where `currency` is earned (#902).
+signal earn_requested(currency: String)
 ## A region step was paid: titles and badges may follow (#739).
 signal reward_claimed
 ## A monster's sheet was shown: its card no longer carries the "new" mark.
@@ -84,6 +86,10 @@ var _empty := EmptyState.new("nav_grimoire", "ui.grimoire.empty", "ui.grimoire.s
 @onready var _upgrade: MonsterScreen = %Upgrade
 
 
+## The Souls owned, at the top left of the grid.
+var _souls := OwnedPlate.new()
+
+
 func _ready() -> void:
 	_title.text = tr("ui.nav.grimoire")
 	ScreenTemplate.apply(_title.get_parent(), _title)
@@ -155,6 +161,12 @@ func _ready() -> void:
 		_tabs.select(TAB_ALL)
 		_apply_filters())
 	_grid.get_parent().add_sibling(_empty)
+	_souls.position = Vector2(8, 10)
+	_souls.earn_requested.connect(earn_requested.emit)
+	add_child(_souls)
+	# Under the sheet.
+	move_child(_souls, _sheet.get_index())
+	_sheet.earn_requested.connect(earn_requested.emit)
 	_sheet.cap_source = func() -> int: return cap_source.call()
 	_sheet.colours_chosen.connect(_choose_colours)
 	_sheet.upgrade_requested.connect(_fill_upgrades)
@@ -238,6 +250,7 @@ func show_state(state: PlayerState) -> void:
 	_regions.text = " · ".join(shares)
 	_regions_alert.visible = _rewards.has_ready(state, _open_regions(state))
 	_region_page.hide()
+	_show_souls()
 	set_sort(_sort)
 	_apply_filters()
 	close_sheet()
@@ -247,6 +260,14 @@ func show_state(state: PlayerState) -> void:
 func _open_regions(state: PlayerState) -> PackedStringArray:
 	return PackedStringArray(Array(_rewards.regions()).filter(
 			func(region: String) -> bool: return _campaign.is_region_open(region, state)))
+
+
+func _show_souls() -> void:
+	_souls.show_total("souls", _state.get_currency("souls"))
+
+
+func get_souls_plate() -> OwnedPlate:
+	return _souls
 
 
 ## Marks the cards of the monsters that can be upgraded, by the rule of the team screen.
@@ -296,6 +317,7 @@ func _show_sheet(monster_id: String) -> void:
 	var at := _sequence.find(monster_id)
 	_sheet.set_neighbours(at > 0, at >= 0 and at < _sequence.size() - 1)
 	_sheet.show_monster(_catalog.get_def(monster_id), _state)
+	_mark_short()
 
 
 func _step(step: int) -> void:
@@ -353,6 +375,7 @@ func _claim_reward(region: String, percent: int) -> void:
 		return
 	_region_page.show_regions(_rewards, _state, _regions, _open_regions(_state))
 	_region_page.celebrate(region, percent)
+	_show_souls()
 	_regions_alert.visible = _rewards.has_ready(_state, _open_regions(_state))
 	reward_claimed.emit()
 
@@ -379,6 +402,12 @@ func _fill_upgrades(monster_id: String) -> void:
 	_upgrade.clock = clock
 	_upgrade.cap_source = cap_source
 	_upgrade.show_monster(_catalog.get_def(monster_id), _state)
+	_mark_short()
+
+
+func _mark_short() -> void:
+	if _upgrade_id == _sheet.get_monster_id() and _state.owns(_upgrade_id) and _upgrade.visible:
+		_sheet.mark_short(_upgrade.get_short_currencies())
 
 
 ## Closes what is on top: a relic or talent panel or the recap, otherwise the sheet.
@@ -402,6 +431,7 @@ func close_sheet() -> void:
 	_upgrade.hide()
 	_sheet.hide()
 	if was_open:
+		_show_souls()
 		_refresh_badges()
 		sheet_closed.emit()
 
