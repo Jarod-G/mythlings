@@ -13,4 +13,5 @@
 | A sweep gives exactly what a win gives, to the saved team. A defeat gives nothing. | #27 |
 | The outcome of a fight is applied as soon as it is simulated, before the replay, as one change (`PlayerState.batch`), so leaving the replay changes nothing. The game day of a sweep is an input of the core. | #27 |
 | Star chests (#806): `region_chests.csv`, three per region at 20, 40 and 60 stars; the audit opens them; the economy simulator does not play stars (their 40 Cloth in all moves the casual profile by one day at most). | #806 |
+| Storyteller on the map: 48x48, right of the level when clear of every level, else left, moved up to 24 px up or down when both sides touch one. | #927 |
 | Region Titan on the map: Dunes `cinder_titan`, Archipel `titan_tide`, Forêt `titan_sylve`, Forges `titan_rock`; an unbeaten one opens the bottom panel, a beaten one the level panel (sweep, auto); the chooser plate is a fourth line of the card. | #899 |
