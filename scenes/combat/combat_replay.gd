@@ -43,6 +43,11 @@ var _finished_emitted := false
 var _popups := CombatPopups.new()
 var _effects := FightEffects.new()
 var _moment := UltimateMoment.new()
+var _duo_moment := DuoMoment.new()
+## The duos the player sees for the first time ever (#800): their moment says so, once.
+var new_duos: Array = []
+## leader uid -> seconds at x1 before the hit of its duo shows.
+var _duo_delays := {}
 ## uid -> the still of the monster, taken at its spawn so that the fight loads nothing.
 var _stills := {}
 var _shields := FightShields.new()
@@ -97,6 +102,11 @@ func _ready() -> void:
 	_moment.ground.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_moment)
 	_moment.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_duo_moment.ground)
+	move_child(_duo_moment.ground, _moment.ground.get_index() + 1)
+	_duo_moment.ground.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_duo_moment)
+	_duo_moment.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_popups)
 	_popups.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_speed_button.pressed.connect(cycle_speed)
@@ -143,7 +153,8 @@ func setup(combat_log: Dictionary, elements: Dictionary = {}, allow_skip: bool =
 func step(delta: float) -> void:
 	if _timeline == null or _timeline.is_finished() or _paused:
 		return
-	_show_events(_timeline.advance(delta * speed * _moment.time_scale()), true)
+	_show_events(_timeline.advance(delta * speed
+			* minf(_moment.time_scale(), _duo_moment.time_scale())), true)
 	_update_clock()
 	_check_finished()
 
@@ -168,6 +179,7 @@ func skip_to_result() -> void:
 	_effects.clear()
 	_popups.clear()
 	_moment.clear()
+	_duo_moment.clear()
 	_boss_show.settle()
 	_update_clock()
 	_check_finished()
@@ -249,6 +261,10 @@ func get_ultimate_moment() -> UltimateMoment:
 	return _moment
 
 
+func get_duo_moment() -> DuoMoment:
+	return _duo_moment
+
+
 func get_shields() -> FightShields:
 	return _shields
 
@@ -285,6 +301,8 @@ func _show_events(events: Array[Dictionary], animate: bool) -> void:
 		if animate:
 			if event["type"] == "ultimate":
 				casting[event["actor"]["uid"]] = true
+			elif event["type"] == "duo":
+				_show_duo(event, not casting.is_empty())
 			_play_live(event, casting)
 	if animate:
 		_show_ultimates(events)
@@ -313,12 +331,16 @@ func _play_live(event: Dictionary, casting: Dictionary = {}) -> void:
 	if event.get("cause", "") == "ultimate" and event.get("actor") != null \
 			and casting.has(event["actor"]["uid"]):
 		delay = UltimateMoment.LANDS
+	elif event.get("cause", "") == "duo" and event.get("actor") != null:
+		delay = _duo_delays.get(event["actor"]["uid"], 0.0)
 	if audio:
 		var impact := delay / speed
 		if absorbed > 0:
 			audio.play_sfx_on(&"shield_break" if int(event["shield"]) == 0 else &"shield_block", impact)
 		if not blocked_all:
-			if event["type"] == "ultimate" and actor:
+			if event["type"] == "duo":
+				audio.play_sfx_on(&"ultimate", _duo_delays.get(actor.uid if actor else "", 0.0) / speed)
+			elif event["type"] == "ultimate" and actor:
 				audio.play_event(event, _element_of(actor), UltimateMoment.LANDS / speed)
 			else:
 				audio.play_event(event)
@@ -342,6 +364,7 @@ func _play_live(event: Dictionary, casting: Dictionary = {}) -> void:
 					target.flash(speed, delay, _flashes.allow(delay / speed))
 					_show_hit(event, actor, target, delay)
 					var hard: bool = event.get("cause", "") == "ultimate" \
+							or event.get("cause", "") == "duo" \
 							or event.get("effectiveness", "") == "advantage"
 					_pop_over(target, int(event["amount"]) - absorbed,
 							CombatPopups.Style.HARD_HIT if hard else CombatPopups.Style.DAMAGE, delay)
@@ -421,6 +444,26 @@ func _pop_over(view: CombatUnitView, amount: int, style: CombatPopups.Style, del
 	if not view.is_boss():
 		at.y = picture.position.y
 	_popups.pop_amount(view.uid, amount, at, style, speed, delay, view.is_boss())
+
+
+## The moment of a duo (#800), after the ultimate that called it when both come in one batch.
+## Nothing for a hidden fight (the auto mode's dimmed screen).
+func _show_duo(event: Dictionary, after_ultimate: bool) -> void:
+	var leader: CombatUnitView = _views.get(event["actor"]["uid"])
+	var partner: CombatUnitView = _views.get(event["partner"]["uid"])
+	if leader == null or partner == null or not is_visible_in_tree():
+		return
+	var side: String = _timeline.units[leader.uid]["side"]
+	# Once the name of the ultimate has left.
+	var wait := UltimateMoment.LABEL_SECONDS if after_ultimate else 0.0
+	_duo_delays[leader.uid] = wait + DuoMoment.LANDS
+	var still := Motion.is_reduced()
+	var first: bool = side == "player" and event["link_id"] in new_duos
+	if first:
+		new_duos.erase(event["link_id"])
+	_duo_moment.play({"a": leader, "b": partner, "side": side, "new": first, "speed": speed,
+			"still": still, "full": not still and not quiet_moments and speed < SPEEDS[-1],
+			"wait": wait, "name": tr("link.%s.name" % event["link_id"])})
 
 
 ## The moments of the ultimates of a batch, once their targets are known. The player's monsters and
@@ -631,6 +674,8 @@ func _clear() -> void:
 	_effects.clear()
 	_popups.clear()
 	_moment.clear()
+	_duo_moment.clear()
+	_duo_delays.clear()
 	_stills.clear()
 	_boss_uid = ""
 	_boss_bar.hide()

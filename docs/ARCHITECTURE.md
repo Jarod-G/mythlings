@@ -172,6 +172,9 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/main` | Root screen: opens the save, offers expedition gains, navigation bar tabs, then home → campaign map → placement → fight → result, Android back / Esc. |
 | `scenes/expeditions/expedition_popup` | "Welcome back" panel: the expedition gains and the collect button. |
 | `scenes/grimoire/grimoire_screen` | Grimoire tab (#702): library banner, tabs with counts, discovery bar, element icon filter, sort button, every monster in a grid of 3 (silhouettes if not owned, the "!" of upgradable monsters from `TeamInsight`); `monster_sheet` is one monster: its element's landscape, islet and rarity glow (arrows, recap, chips), the tabs stats (bars, upgrades), skills, story, and the pinned level and awakening buttons. |
+| `scenes/grimoire/duos_page` | `DuosPage`: the Grimoire's "Duos" page (#800): found count and one card per hidden link (`duos_seen`). |
+| `ui/components/duo_thread` | `DuoThread`: the wavy golden thread of a duo (Duos cards, fight). |
+| `scenes/combat/duo_moment` | `DuoMoment` (#800): thread, step forward and name of a duo in the replay, "Nouveau duo !" the first time (`CombatReplay.new_duos`, filled by `main`). |
 | `scenes/grimoire/region_rewards.gd` | Region view: progress bar, steps, "Récupérer" (#739). |
 | `scenes/arena/arena_screen` | `ArenaScreen`: standing, grade, fights left and defense; 3 opponents; leaderboard; closed and offline states. `main.gd` runs the placement and the fight (#558). |
 | `scenes/storyteller/storyteller_screen` | Conteur tab (E16-9, polish): `StorytellerIslet` stage with the 5 `GearTile`s, team bonus as stat chips, item sheet with comparison, looks, "Équipe", "Atelier". |

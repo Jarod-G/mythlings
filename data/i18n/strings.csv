@@ -265,6 +265,7 @@ notes.conteur_polish,"Onglet Conteur : plus grand, sur son îlot de livres, avec
 notes.damage_numbers,Combats · les nombres de dégâts se lisent sur tous les terrains.
 notes.defeat_tips,"Défaite · comparez votre puissance et suivez jusqu'à trois conseils pour gagner."
 notes.duo_attack,"Liens · deux compagnons liés qui ont lancé leur ultime déclenchent une attaque commune."
+notes.duos_moment,"Duos · un fil d'or relie les deux monstres en combat, et le Grimoire a sa page « Duos »."
 notes.echo_tower,"Les Échos perdus sont désormais une tour dans la brume : les ennemis attendent sur leur balcon, le coffre tout en haut."
 notes.events_tabs,"Événements · trois onglets, Jour, Semaine et Mois, avec une carte par événement."
 notes.fight_top_line,"Combat · une seule ligne en haut, avec la vie totale des deux équipes."
@@ -397,20 +398,28 @@ role.arcanist.name,Arcaniste
 role.support.name,Soutien
 role.binder.name,Entraveur
 role.stalker.name,Traqueur
+link.cursed_gold.duo,Frappe une ligne ennemie
 link.cursed_gold.name,L'or maudit
 link.cursed_gold.lore,"Les nains forgèrent le trésor, le dragon s'y coucha. Aucun des deux ne se souvient de qui fut volé le premier."
+link.forest_night.duo,Protège toute l'équipe
 link.forest_night.name,Nuit de la forêt
 link.forest_night.lore,"Quand le tambour résonne, les petits esprits sortent des troncs. Ils ont cru longtemps que c'était la fête des hommes."
+link.lonely_hunt.duo,Frappe une colonne ennemie
 link.lonely_hunt.name,La chasse solitaire
 link.lonely_hunt.lore,"L'un fut cousu pour traquer, l'autre est né pour cela. Sur la banquise, ils marchent côte à côte sans proie."
+link.mountain_feud.duo,Frappe un ennemi et l'étourdit
 link.mountain_feud.name,La querelle de la montagne
 link.mountain_feud.lore,"L'un enseignait aux hommes l'art de l'épée, l'autre leur faisait peur pour qu'ils l'apprennent. Ils ne savent plus lequel avait raison."
+link.old_misfortunes.duo,Frappe tous les ennemis
 link.old_misfortunes.name,Les vieux malheurs
 link.old_misfortunes.lore,"Aux mêmes veillées, on nommait l'une et l'autre pour effrayer les enfants. Les veillées se sont éteintes."
+link.world_tree_news.duo,Frappe un ennemi et draine l'énergie adverse
 link.world_tree_news.name,Les nouvelles de l'arbre
 link.world_tree_news.lore,"L'un montait les ragots le long du tronc, l'autre les rapportait d'en haut. Aucun des deux n'a jamais dit toute la vérité."
+link.sea_chariot.duo,Frappe une colonne ennemie
 link.sea_chariot.name,L'attelage des mers
 link.sea_chariot.lore,"Le cheval des mers portait les messages du fond. Un jour il vit ce qu'on avait fait d'elle, et ne repartit plus."
+link.solar_court.duo,Soigne toute l'équipe
 link.solar_court.name,La cour du soleil
 link.solar_court.lore,"Le cobra veillait au front du soleil, le héron chantait son retour. À deux, ils se rappellent encore le matin."
 dialogue.dunes_01_chapter_intro_1.text,Chapitre 1 : les Dunes d'Ambre. Toute histoire commence par une page blanche.
@@ -968,6 +977,7 @@ ui.cloud.load,Charger
 ui.cloud.text,"Niv. %d, %d monstres. La charger ? Si vous gardez la partie de ce téléphone, elle remplacera la sauvegarde en ligne."
 ui.cloud.title,Une sauvegarde plus récente existe
 ui.combat.enemies,Ennemis
+ui.combat.new_duo,Nouveau duo !
 ui.combat.phase,Phase %d / %d
 ui.combat.skip,Passer
 ui.combat.result.victory,Victoire !
@@ -1026,6 +1036,11 @@ ui.defeat.tip_front,Placez un Gardien devant
 ui.defeat.tip_level,Montez %s au niveau %d
 ui.defeat.tip_replay,Rejouez un niveau précédent
 ui.defeat.tips,Pour gagner
+ui.duos.count,%d / %d
+ui.duos.found,Duos découverts
+ui.duos.hint,« %s… »
+ui.duos.title,Duos
+ui.duos.unknown,? ? ?
 ui.events.fishing_casts,%d / %d lancers
 ui.events.fishing_done,Lancers terminés
 ui.events.floor,Étage %d / %d
@@ -1174,6 +1189,7 @@ ui.grimoire.strong,Fort contre : %s
 ui.grimoire.unknown_name,???
 ui.grimoire.weak,Faible contre : %s
 ui.grimoire.discovered,%d / %d
+ui.grimoire.duos,Duos %d/%d
 ui.grimoire.owned_amount,Vous en avez %d.
 ui.grimoire.rare_count,Chromatiques %d / %d
 ui.grimoire.reward_claimed,Reçu
@@ -1367,9 +1383,7 @@ ui.placement.save,Enregistrer
 ui.placement.exhausted,Monstre épuisé : remplacez-le avec « + ».
 ui.placement.link,Lien
 ui.placement.link_shield,Bouclier de %d %% au départ
-ui.placement.duo_heal,Duo après leurs ultimes : soigne l'équipe
-ui.placement.duo_damage,Duo après leurs ultimes : frappe les ennemis
-ui.placement.duo_shield,Duo après leurs ultimes : protège l'équipe
+ui.placement.duo,Duo après leurs ultimes : %s
 ui.placement.hint_title,Ces deux-là se cherchent…
 ui.placement.hint,%s et %s se regardent. Et s'ils étaient côte à côte ?
 ui.placement.power_you,Vous %s

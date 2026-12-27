@@ -65,6 +65,9 @@ var _campaign: Campaign
 var _regions_alert: Badge
 ## Shows the completion per region.
 var _regions_button := Button.new()
+var _duos_button := Button.new()
+var _duos_page := DuosPage.new()
+var _links: HiddenLinks
 var _element_filter := FilterChips.new()
 var _sort_button := Button.new()
 var _sort := SORTS[0]
@@ -141,6 +144,9 @@ func _ready() -> void:
 	tools.add_theme_constant_override("separation", 8)
 	tools.add_child(_sort_button)
 	tools.add_child(_regions_button)
+	_duos_button.custom_minimum_size = Vector2(0, 48)
+	_duos_button.pressed.connect(open_duos)
+	tools.add_child(_duos_button)
 	var strip := _strip(bar.get_index() + 1)
 	strip.add_child(_element_filter)
 	# The two buttons sit under the grid: the cards come first.
@@ -151,6 +157,10 @@ func _ready() -> void:
 	_region_page.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_region_page.close_requested.connect(_region_page.hide)
 	_region_page.claim_requested.connect(_claim_reward)
+	_duos_page.hide()
+	add_child(_duos_page)
+	_duos_page.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_duos_page.close_requested.connect(_duos_page.hide)
 	for filter: FilterChips in [_element_filter, _tabs]:
 		filter.chosen.connect(func(_id: String) -> void: _apply_filters())
 	_tabs.add_chip(TAB_OWNED, tr("ui.grimoire.tab.owned"))
@@ -209,6 +219,7 @@ func setup(loader: DataLoader) -> void:
 	_campaign = Campaign.load_from(loader)
 	_rewards = GrimoireRewards.load_from(loader)
 	_insight = TeamInsight.load_from(loader)
+	_links = HiddenLinks.load_from(loader)
 	for id in _catalog.ids():
 		var cell := _make_cell(id)
 		_grid.add_child(cell)
@@ -231,6 +242,7 @@ func show_state(state: PlayerState) -> void:
 	_state = state
 	_refresh_grid()
 	_region_page.hide()
+	_duos_page.hide()
 	close_sheet()
 
 
@@ -266,6 +278,9 @@ func _refresh_grid() -> void:
 	_regions.text = " · ".join(shares)
 	_regions_alert.visible = _rewards.has_ready(state, _open_regions(state))
 	_show_souls()
+	var seen := state.get_duos_seen()
+	_duos_button.text = tr("ui.grimoire.duos") % [Array(_links.ids()).filter(
+			func(id: String) -> bool: return id in seen).size(), _links.ids().size()]
 	set_sort(_sort)
 	_apply_filters()
 
@@ -369,8 +384,23 @@ func get_regions_button() -> Button:
 	return _regions_button
 
 
+## True while a page over the grid is open: the regions or the duos.
 func is_completion_shown() -> bool:
-	return _region_page.visible
+	return _region_page.visible or _duos_page.visible
+
+
+func open_duos() -> void:
+	_duos_page.show_duos(_links, _catalog, _state)
+	_duos_page.move_to_front()
+	_duos_page.show()
+
+
+func get_duos_button() -> Button:
+	return _duos_button
+
+
+func get_duos_page() -> DuosPage:
+	return _duos_page
 
 
 func open_regions() -> void:
@@ -429,8 +459,9 @@ func go_back() -> void:
 	if _sort_menu.visible:
 		_sort_menu.hide()
 		return
-	if _region_page.visible:
+	if _region_page.visible or _duos_page.visible:
 		_region_page.hide()
+		_duos_page.hide()
 		return
 	if _sheet.close_recap():
 		return

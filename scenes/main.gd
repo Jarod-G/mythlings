@@ -69,6 +69,8 @@ var quit_app: Callable = func() -> void: get_tree().quit()
 ## The player's progress. Set it before the node enters the tree to play without a save (tests);
 ## otherwise it comes from `save`.
 var player: PlayerState
+## The duos already told to the player: the others of the next fight are new (#800).
+var _duos_told: Array = []
 ## The gold and rank last heard (`_hear_gains`).
 var _heard_gold := 0
 var _heard_rank := 0
@@ -1742,6 +1744,7 @@ func _open_save() -> void:
 	player = save.open(clock.call())
 	if player:
 		StarterTeam.load_from(DataLoader.new()).grant(player, clock.call())
+		_duos_told = player.get_duos_seen()
 
 
 func _on_save_failed() -> void:
@@ -2781,6 +2784,11 @@ func _show_fight(input: Dictionary) -> void:
 	var elements := FightScreen.load_elements()
 	_set_fight_place(input, elements)
 	_fight.get_replay().quiet_moments = _auto.is_on()
+	# The fight is already credited: what it added to the duos seen is new.
+	var seen := player.get_duos_seen() if player else []
+	_fight.get_replay().new_duos = seen.filter(
+			func(id: String) -> bool: return not id in _duos_told)
+	_duos_told = seen
 	if not _fight.start(input, FightScreen.load_engine(), elements):
 		_edit_team()
 

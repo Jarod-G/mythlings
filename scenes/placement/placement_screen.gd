@@ -748,7 +748,8 @@ func _refresh_links() -> void:
 	var shown := ""
 	for link: Dictionary in found["active"]:
 		ids.append(link["id"])
-		threads.append({"from": cells[link["units"][0]], "to": cells[link["units"][1]], "hint": false})
+		threads.append({"from": cells[link["units"][0]], "to": cells[link["units"][1]], "hint": false,
+				"id": link["id"]})
 		if not link["id"] in _known_links or indexes[link["units"][0]] == _selected \
 				or indexes[link["units"][1]] == _selected:
 			shown = link["id"]
@@ -767,6 +768,12 @@ func _refresh_links() -> void:
 				tr("monster.%s.name" % units[pair[1]]["monster_id"]))
 	else:
 		_link_card.hide()
+
+
+## A tap on a thread: the card names that duo.
+func _show_tapped_link(id: String) -> void:
+	_link = id
+	_link_card.show_link(id, _insight.link_effect(id))
 
 
 func _show(slot: PlacementSlot, index: int) -> void:
@@ -875,6 +882,7 @@ func _build_stage() -> void:
 	layout.move_child(_link_card, %Notice.get_index())
 	_link_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_link_layer)
+	_link_layer.link_tapped.connect(_show_tapped_link)
 	move_child(_link_layer, $Margin.get_index() + 1)
 	for row_box: HBoxContainer in [_front_row, _back_row]:
 		row_box.sort_children.connect(_link_layer.queue_redraw)

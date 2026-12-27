@@ -395,7 +395,23 @@ func test_an_active_link_has_a_thread_and_a_card() -> void:
 	var card := _screen.get_link_card()
 	assert_eq(card.get_title_text(), "La cour du soleil")
 	assert_eq(card.get_line_texts(), PackedStringArray(["Bouclier de 8 % au départ",
-			"Duo après leurs ultimes : soigne l'équipe"]))
+			"Duo après leurs ultimes : soigne toute l'équipe"]))
+
+
+func test_a_tap_on_a_thread_names_its_duo() -> void:
+	var roster: Array[Dictionary] = [{"monster_id": "sun_cobra"}, {"monster_id": "bennu_phoenix"},
+			{"monster_id": "tanuki_drummer"}, {"monster_id": "kodama_sprout"}]
+	_screen.setup(roster)
+	_put(0, 0, 0)
+	_put(1, 0, 1)
+	_put(2, 1, 0)
+	_put(3, 1, 1)
+	await wait_process_frames(2)
+	for id: String in ["solar_court", "forest_night"]:
+		var tap := _screen.get_link_layer().get_tap(id)
+		assert_gte(tap.size.y, 44.0)
+		tap.pressed.emit()
+		assert_eq(_screen.get_link_card().get_title_text(), tr("link.%s.name" % id))
 
 
 func test_linked_monsters_apart_get_a_hint_that_names_nothing() -> void:
