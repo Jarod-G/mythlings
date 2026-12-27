@@ -1,9 +1,9 @@
 ---
-description: Parallel work session — up to 3 workers, each in its own worktree, on PR fixes and stories that do not touch the same screens.
-argument-hint: "[number of workers, 3 by default, 4 at most]"
+description: Parallel work session — 2 workers by default, each in its own worktree, on PR fixes and stories that do not touch the same screens.
+argument-hint: "[number of workers, 2 by default, 4 at most]"
 ---
 
-You coordinate; you write no code. Workers: $ARGUMENTS (3 if nothing is given, never more than 4).
+You coordinate; you write no code. Workers: $ARGUMENTS (2 if nothing is given, never more than 4).
 
 Read `CLAUDE.md`, `docs/AGENTS.md` and `docs/ARCHITECTURE.md`. Identity, language and prefixes as in `/next`.
 
@@ -15,7 +15,7 @@ Read `CLAUDE.md`, `docs/AGENTS.md` and `docs/ARCHITECTURE.md`. Identity, languag
    - `main.gd`, `strings.csv` and `ARCHITECTURE.md` are shared by all: allowed.
    - A story that needs an open PR waits.
    - Fewer than 2 independent lanes: say so, run `/next` instead.
-5. **Announce** the lanes in 1 line each, claim the stories (`status:in-progress`), then start one `story-worker` agent per lane, all in the same message. Prompt: the items, the files the lane owns, the files the other lanes own.
+5. **Announce** the lanes in 1 line each, claim the stories (`status:in-progress`), then start one `story-worker` agent per lane, all in the same message. Prompt: the items, the files and classes the lane needs (you already looked them up: name them, so that it does not search again), the files the other lanes own.
 6. **Wait** for all of them. Do not do their work. A worker that failed: one new try with what blocked it, then `status:blocked` with one sentence.
 7. **Check**: for each PR, right issue closed, CI started, `gh pr view <n> --json mergeable`. Two of the new PRs in conflict with each other: nothing to do now, say which one to merge first.
 8. **Clean**: `git worktree list`; remove a worktree only if its branch is pushed and its tree is clean. Never `--force`.
