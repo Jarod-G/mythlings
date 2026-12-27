@@ -7,6 +7,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 ## Flow of a fight
 
 `data/*.csv` → `DataLoader` → `MonsterCatalog` / `SkillEffects` / balance values → `CombatEngine.simulate(C1 input)` → C1 log → `scenes/combat/combat_replay` replays it. The core never knows about scenes.
+| `scenes/combat/team_life` | Total life of one team on the top line of a fight, with its trail. |
 
 ## Core (`core/`, pure `RefCounted`, owner: jarod unless noted)
 

@@ -277,3 +277,39 @@ func test_amounts_start_at_the_head_of_the_monster_and_stay_on_screen() -> void:
 	var number: Label = numbers[0]
 	assert_lt(number.get_global_rect().get_center().y, picture.position.y + 1.0)
 	assert_gte(number.global_position.y, _replay.global_position.y)
+
+
+func test_the_top_line_shows_the_total_life_of_each_team() -> void:
+	_replay.setup(_boss_log())
+	assert_eq(_replay.get_team_life("player").ratio, 1.0)
+	assert_eq(_replay.get_team_life("enemy").get_title(), "Ennemis")
+	_replay.step(1.0)
+	var enemy := _replay.get_team_life("enemy")
+	assert_almost_eq(enemy.ratio, 0.6, 0.001)
+	assert_gt(enemy.trail, enemy.ratio, "a pale trail follows")
+	_replay.skip_to_result()
+	assert_almost_eq(enemy.trail, 0.6, 0.001)
+
+
+func test_a_boss_keeps_its_bar_and_hides_the_enemy_total() -> void:
+	_replay.set_place("titan")
+	_replay.setup(_boss_log())
+	assert_eq(_replay.get_team_life("enemy").modulate.a, 0.0)
+	_replay.set_place("well")
+	assert_eq(_replay.get_team_life("enemy").modulate.a, 1.0)
+
+
+func test_the_top_line_fits_the_screen_with_passer() -> void:
+	var frame := Control.new()
+	frame.size = Vector2(360, 640)
+	add_child_autofree(frame)
+	_replay.reparent(frame)
+	_replay.setup(_boss_log(), {}, true)
+	await wait_process_frames(3)
+	var screen := Rect2(_replay.global_position, frame.size)
+	var line_end := 0.0
+	for part: Control in [_replay.get_skip_button(), _replay.get_pause_button(),
+			_replay.get_team_life("player"), _replay.get_team_life("enemy")]:
+		assert_true(screen.encloses(part.get_global_rect()), str(part.get_global_rect()))
+		line_end = maxf(line_end, part.get_global_rect().end.y)
+	assert_lte(line_end, _replay.get_unit_view("e1").get_global_rect().position.y)
