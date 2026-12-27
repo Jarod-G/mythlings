@@ -121,6 +121,11 @@ func add_row(control: Control) -> void:
 	_box.add_child(control)
 
 
+## The awakening stars as shown, "" for none.
+func get_stars_text() -> String:
+	return _stars_label.text if _level.visible and _stars_label.visible else ""
+
+
 func set_alert(on: bool) -> void:
 	_badge.visible = on
 
