@@ -16,7 +16,8 @@ extends RefCounted
 # Day and week numbers are whole: integer divisions are meant.
 @warning_ignore_start("integer_division")
 
-const OWN_TABLES: Array[String] = ["titans", "mode_unlocks", "titan_tiers", "titan_ranks"]
+const OWN_TABLES: Array[String] = ["titans", "mode_unlocks", "titan_tiers", "titan_ranks",
+		"friendship"]
 const MODE := "titan"
 const SCORE_MODE := "titan_free"
 const BALANCED_MODE := "balanced"
@@ -38,6 +39,7 @@ var _power: TeamPower
 var _unlocks: UnlockRules
 var _boss_rules: BossRules
 var _dailies: Dailies
+var _friendship: Friendship  # null without its table
 var _tiers: Array = []  # rows, damage rising
 var _ranks: Array = []  # rows, best first
 var _balanced_level := 0
@@ -58,6 +60,8 @@ func _init(loader: DataLoader, tables: Dictionary) -> void:
 	_unlocks = UnlockRules.new(loader, tables.get("mode_unlocks", {}))
 	_boss_rules = BossRules.new(loader, tables)
 	_dailies = Dailies.new(loader, tables)
+	if tables.has("friendship"):
+		_friendship = Friendship.new(loader, tables)
 	_load_rewards(loader, tables)
 	var economy: Dictionary = tables.get("economy", {})
 	for id: String in [DAILY_ID, STOCK_ID]:
@@ -173,7 +177,9 @@ func fight(state: PlayerState, team: Array, now: int, balanced := false) -> Dict
 	state.batch(func() -> void:
 		state.record_titan_attempt(result["week"], day, score, left - 1, now, balanced)
 		_pay_tiers(state, result, balanced, now)
-		_dailies.record_fight(state, input, combat_log, now))
+		_dailies.record_fight(state, input, combat_log, now)
+		if _friendship:
+			result["hearts"] = _friendship.after_log(state, input, combat_log, now))
 	result["input"] = input
 	result["log"] = combat_log
 	result["score"] = score
