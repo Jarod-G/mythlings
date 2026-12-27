@@ -13,6 +13,7 @@ const STEP_PIXELS := 14.0
 const NAME_FONT := 22
 const NEW_FONT := 14
 const LABEL_GAP := 2.0
+const OUTLINE := 6
 const NEW_KEY := "ui.combat.new_duo"
 
 ## Under the units: the darkened ground.
@@ -141,36 +142,29 @@ func _place_label(label: Control, a: Rect2, b: Rect2) -> void:
 	label.position = box.position.round()
 
 
+## The words alone, no frame (#800): a dark outline keeps them readable over the fight.
 func _build_label(text: String, is_new: bool) -> Control:
-	var panel := PanelContainer.new()
-	panel.mouse_filter = MOUSE_FILTER_IGNORE
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(UiPalette.OUTLINE, 0.9)
-	style.border_color = DuoThread.GOLD
-	style.set_border_width_all(1)
-	style.set_content_margin_all(2)
-	style.content_margin_left = 8
-	style.content_margin_right = 8
-	panel.add_theme_stylebox_override(&"panel", style)
 	var box := VBoxContainer.new()
 	box.mouse_filter = MOUSE_FILTER_IGNORE
 	box.add_theme_constant_override("separation", 0)
-	panel.add_child(box)
 	if is_new:
-		var told := Label.new()
-		told.text = tr(NEW_KEY)
-		told.add_theme_font_size_override(&"font_size", NEW_FONT)
-		told.add_theme_color_override(&"font_color", UiPalette.GLOW)
-		told.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		box.add_child(told)
-	var title := Label.new()
-	title.text = text
-	title.theme_type_variation = &"TitleLabel"
-	title.add_theme_font_size_override(&"font_size", NAME_FONT)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(title)
-	add_child(panel)
-	return panel
+		_add_words(box, tr(NEW_KEY), NEW_FONT, UiPalette.GLOW)
+	_add_words(box, text, NAME_FONT).theme_type_variation = &"TitleLabel"
+	add_child(box)
+	return box
+
+
+func _add_words(box: Control, text: String, font_size: int, color := Color.TRANSPARENT) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_size_override(&"font_size", font_size)
+	if color != Color.TRANSPARENT:
+		label.add_theme_color_override(&"font_color", color)
+	label.add_theme_color_override(&"font_outline_color", UiPalette.OUTLINE)
+	label.add_theme_constant_override(&"outline_size", OUTLINE)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(label)
+	return label
 
 
 ## Rises fast, holds, then leaves.

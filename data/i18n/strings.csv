@@ -1379,9 +1379,7 @@ ui.placement.save,Enregistrer
 ui.placement.exhausted,Monstre épuisé : remplacez-le avec « + ».
 ui.placement.link,Lien
 ui.placement.link_shield,Bouclier de %d %% au départ
-ui.placement.duo_heal,Duo après leurs ultimes : soigne l'équipe
-ui.placement.duo_damage,Duo après leurs ultimes : frappe les ennemis
-ui.placement.duo_shield,Duo après leurs ultimes : protège l'équipe
+ui.placement.duo,Duo après leurs ultimes : %s
 ui.placement.hint_title,Ces deux-là se cherchent…
 ui.placement.hint,%s et %s se regardent. Et s'ils étaient côte à côte ?
 ui.placement.power_you,Vous %s

@@ -36,7 +36,8 @@ func show_link(id: String, effect: Dictionary) -> void:
 	var texts := PackedStringArray([tr("ui.placement.link_shield") % roundi(effect["shield"] * 100.0)])
 	var icons: Array[Texture2D] = [UiIcons.texture("stat_def")]
 	if effect["type"] != "":
-		texts.append(tr("ui.placement.duo_%s" % effect["type"]))
+		var duo := tr("link.%s.duo" % id)
+		texts.append(tr("ui.placement.duo") % (duo.left(1).to_lower() + duo.substr(1)))
 		icons.append(SUPPORT_ICON if effect["type"] == "heal" else UiIcons.texture("stat_atk"))
 	_set_lines(texts, icons)
 	show()

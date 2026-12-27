@@ -395,7 +395,7 @@ func test_an_active_link_has_a_thread_and_a_card() -> void:
 	var card := _screen.get_link_card()
 	assert_eq(card.get_title_text(), "La cour du soleil")
 	assert_eq(card.get_line_texts(), PackedStringArray(["Bouclier de 8 % au départ",
-			"Duo après leurs ultimes : soigne l'équipe"]))
+			"Duo après leurs ultimes : soigne toute l'équipe"]))
 
 
 func test_a_tap_on_a_thread_names_its_duo() -> void:
