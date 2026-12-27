@@ -62,12 +62,6 @@ func show_amount(currency: String, amount: int, prefix := "") -> void:
 	Motion.fly(_icon.texture, get_viewport_rect().get_center(), self)
 
 
-## Narrower, for a row of named chips that has to hold on 360 wide (#921).
-func set_tight() -> void:
-	(_amount.get_parent().get_parent() as HBoxContainer).add_theme_constant_override(&"separation", 2)
-	_name.add_theme_font_size_override(&"font_size", NAME_FONT_SIZE - 2)
-
-
 ## Shows the currency's name small under the value (screen top bars).
 func set_named(named: bool) -> void:
 	_named = named
