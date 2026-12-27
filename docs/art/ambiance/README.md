@@ -34,6 +34,9 @@ Source pictures for the stories of the Design canvas "Mythlings — ambiance et 
 | `story_embers` | 180x320 | 2x | A piece of page on embers; text area (28,116)-(150,184) |
 | `mockups/story_*` | 360x640 | | Story scene, close-up with choices, last image of chapter 1, notebook |
 | `mockups/awakened_forms.png` `.gif` | | | Awakened form (5 stars), one monster per element, before and after, still and moving. Drawn by the game from the usual sprite |
+| `mockups/team_level.png` | | | Level the whole team at once |
+| `mockups/map_titan.png` | | | The region Titan on the map and what beating it brings |
+| `mockups/sheet_five_stars.png`, `living_backgrounds.png` `.gif` | | | Sheet at 5 stars: living background, one per element (16 frames of 110 ms) |
 | `sky.png`, `island.png` | 120x150, 120x114 | 3x | Conteur tab; island at (0,36) in the sky, feet at (60,67) of the island |
 | `race_<element>.png` | 180x320 | 2x | La Grande Course, one ground per course element; six lanes 21 px high from y=78, start line x=38, finish x=154 |
 | `tower_sky.png` | 180x320 | 2x | Les Échos perdus, still background |
