@@ -1,5 +1,5 @@
 {
-	"version": 21,
+	"version": 22,
 	"created_at": 1795651200,
 	"updated_at": 1796083200,
 	"storyteller": {"rank": 3, "xp": 140, "appearance": "default",
@@ -74,6 +74,7 @@
 	"duos_seen": ["solar_court"],
 	"friendship": {"points": {"ember_fox": 60}, "day": "2026-12-01", "fight_points": {"ember_fox": 20}, "petted": ["ember_fox"], "pages_read": []},
 	"story_choices": {"dunes_01_before": 1},
+	"guardian_wins": {"amber_dunes": {"day": "2026-12-12", "by": "ember_fox"}},
 	"grimoire_rewards": {"dunes": [25]},
 	"saved_teams": [{"name": "Boss", "units": [{"monster_id": "ember_fox", "row": 0, "col": 0}]}, null, null]
 }

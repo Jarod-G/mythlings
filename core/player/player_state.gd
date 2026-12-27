@@ -11,7 +11,7 @@ extends RefCounted
 signal changed
 
 ## Current version of the state shape. Bump it, with a migration, in a contract PR (C3 §4).
-const VERSION := 21
+const VERSION := 22
 
 const CURRENCIES: Array[String] = ["gold", "scales", "mist_shards", "awakening_shards", "souls",
 		"cloth", "mist_thread"]
@@ -96,6 +96,7 @@ static func new_game(now: int) -> PlayerState:
 		"duos_seen": [],
 		"friendship": _new_friendship(),
 		"story_choices": {},
+		"guardian_wins": {},
 		"saved_teams": _new_saved_teams(),
 	})
 
@@ -239,6 +240,7 @@ static func validate(data: Dictionary) -> PackedStringArray:
 		_check_friendship(errors, friendship)
 	_check_saved_teams(errors, _section(errors, data, "saved_teams", TYPE_ARRAY), monsters)
 	_check_story_choices(errors, _section(errors, data, "story_choices", TYPE_DICTIONARY))
+	_check_guardian_wins(errors, _section(errors, data, "guardian_wins", TYPE_DICTIONARY))
 	var snapshot: Dictionary = _section(errors, data, "profile_snapshot", TYPE_DICTIONARY)
 	if data.get("profile_snapshot") is Dictionary:
 		_check_snapshot(errors, snapshot)
@@ -442,6 +444,23 @@ func record_story_choice(scene_id: String, answer: int, now: int) -> bool:
 	if scene_id == "" or not answer in [1, 2] or _data["story_choices"].has(scene_id):
 		return false
 	_data["story_choices"][scene_id] = answer
+	_commit(now)
+	return true
+
+
+## {"day", "by"} of the first win over the last Guardian of `region` (C3 §16), {} when unknown.
+func get_guardian_win(region: String) -> Dictionary:
+	return _data["guardian_wins"].get(region, {}).duplicate()
+
+
+## Written by the campaign fight, once per region; `by` is "" when no player unit gave the blow.
+func record_guardian_win(region: String, by: String, now: int) -> bool:
+	var errors: PackedStringArray = []
+	var win := {"day": GameDay.of(now), "by": by}
+	_check_guardian_wins(errors, {region: win})
+	if not errors.is_empty() or _data["guardian_wins"].has(region):
+		return false
+	_data["guardian_wins"][region] = win
 	_commit(now)
 	return true
 
@@ -1504,6 +1523,9 @@ static func _migrate_step(data: Dictionary) -> Dictionary:
 		20:
 			data["story_choices"] = {}
 			data["version"] = 21
+		21:
+			data["guardian_wins"] = {}
+			data["version"] = 22
 		_:
 			push_error("PlayerState: no migration from version %d" % data["version"])
 			data["version"] = VERSION
@@ -1927,6 +1949,23 @@ static func _check_story_choices(errors: PackedStringArray, choices: Dictionary)
 		var answer: Variant = choices[id]
 		if not answer is int or not answer in [1, 2]:
 			errors.append("story_choices.%s must be 1 or 2" % str(id))
+
+
+static func _check_guardian_wins(errors: PackedStringArray, wins: Dictionary) -> void:
+	for region: Variant in wins:
+		_check_id(errors, "guardian_wins", region)
+		var where := "guardian_wins.%s" % str(region)
+		var win: Variant = wins[region]
+		if not win is Dictionary:
+			errors.append(where + " must be an object")
+			continue
+		_check_keys(errors, where, win, ["day", "by"])
+		var day: Variant = win.get("day")
+		if not day is String or not is_day(day):
+			errors.append(where + ".day is not a game day")
+		var by: Variant = win.get("by")
+		if not by is String or (by != "" and not _is_snake_case(by)):
+			errors.append(where + ".by is not a monster id")
 
 
 static func _check_duos_seen(errors: PackedStringArray, seen: Array) -> void:

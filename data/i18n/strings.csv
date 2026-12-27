@@ -688,6 +688,7 @@ notes.monster_landscape,"Grimoire · la fiche d'un monstre dans le paysage de so
 notes.toasts,Confirmations · un petit message confirme votre nom enregistré ou l'identifiant copié.
 notes.transitions,"Écrans · ils apparaissent en douceur, et un message confirme les récompenses de quête."
 notes.team_editor,"Équipe · le bouton de l'Accueil ouvre la mise en place, pour enregistrer sans combattre."
+notes.trophy_memory,"Les trophées des Gardiens se souviennent : le jour de la victoire et le monstre qui a porté le dernier coup."
 notes.ui_kit,Menus plus clairs · chaque onglet et chaque monnaie affiche désormais son nom.
 notes.ultimate_label,"Combats · le nom d'un ultime s'affiche en petit au-dessus du monstre, sans bandeau au milieu de l'écran."
 notes.ultimate_moment,"Ultimes · aura, grand effet et nom en bandeau : on ne les manque plus."
@@ -1196,6 +1197,8 @@ ui.home.rank,Rang %d
 ui.home.stars,Étoiles : %d / %d
 ui.home.locked_rank,Rang de Conteur %d
 ui.home.locked_chapter,Après le chapitre %d
+ui.home.trophy_by,Dernier coup : %s
+ui.home.trophy_day,le %s %s
 ui.intro.skip,Passer
 ui.leaderboard.title,Classement
 ui.leaderboard.open,Classements

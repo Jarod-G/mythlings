@@ -334,3 +334,38 @@ func test_the_levels_left_in_a_region() -> void:
 	assert_eq(campaign.levels_left("amber_dunes", later), 2)
 	assert_eq(campaign.levels_left("deep_archipelago", later), 20)
 	assert_eq(campaign.levels_left("nowhere", later), 0)
+
+
+# --- last Guardians (#871) ---------------------------------------------------------------
+
+func test_the_last_blow_is_the_player_monster_of_the_last_enemy_death() -> void:
+	var events := [
+		{"type": "spawn", "actor": {"side": "player", "uid": "p0"}, "monster_id": "ember_fox"},
+		{"type": "spawn", "actor": {"side": "player", "uid": "p1"}, "monster_id": "tupilaq"},
+		{"type": "death", "actor": {"side": "enemy", "uid": "e0"}, "by": "p0"},
+		{"type": "death", "actor": {"side": "enemy", "uid": "e1"}, "by": "p1"},
+		{"type": "death", "actor": {"side": "player", "uid": "p0"}, "by": "e1"}]
+	assert_eq(Campaign.last_blow({"events": events}), "tupilaq")
+	for by: Variant in [null, "e0"]:
+		events.append({"type": "death", "actor": {"side": "enemy", "uid": "e2"}, "by": by})
+		assert_eq(Campaign.last_blow({"events": events}), "")
+
+
+func test_the_first_win_over_a_last_guardian_is_dated_once() -> void:
+	state = _state(60)
+	_with_stars(_won(19))
+	var result := campaign.fight(state, "dunes_20", Rng.new(1), NOW)
+	assert_gt(result["stars"], 0)
+	var win := state.get_guardian_win("amber_dunes")
+	assert_eq(win, {"day": GameDay.of(NOW), "by": Campaign.last_blow(result["log"])})
+	assert_ne(win["by"], "")
+	campaign.fight(state, "dunes_20", Rng.new(2), NOW + 86400)
+	assert_eq(state.get_guardian_win("amber_dunes"), win)
+
+
+func test_an_older_win_or_another_level_records_nothing() -> void:
+	state = _state(60)
+	campaign.fight(state, FIRST, Rng.new(1), NOW)
+	_with_stars(_won(20))
+	campaign.fight(state, "dunes_20", Rng.new(1), NOW)
+	assert_eq(state.get_guardian_win("amber_dunes"), {})

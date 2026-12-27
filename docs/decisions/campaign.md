@@ -15,3 +15,4 @@
 | Star chests (#806): `region_chests.csv`, three per region at 20, 40 and 60 stars; the audit opens them; the economy simulator does not play stars (their 40 Cloth in all moves the casual profile by one day at most). | #806 |
 | Storyteller on the map: 48x48, right of the level when clear of every level, else left, moved up to 24 px up or down when both sides touch one. | #927 |
 | Region Titan on the map: Dunes `cinder_titan`, Archipel `titan_tide`, Forêt `titan_sylve`, Forges `titan_rock`; an unbeaten one opens the bottom panel, a beaten one the level panel (sweep, auto); the chooser plate is a fourth line of the card. | #899 |
+| Guardian record (#871): the day is the game day; the trophy card reads « le 12 décembre » (no year) and hides the last-blow line when no player monster gave it. | #871 |
