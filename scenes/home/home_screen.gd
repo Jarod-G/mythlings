@@ -501,11 +501,12 @@ func _build_top_bar() -> void:
 	_settings_button.unique_name_in_owner = true
 	show_avatar(0)
 	var chips := HBoxContainer.new()
-	chips.add_theme_constant_override("separation", 8)
+	chips.add_theme_constant_override("separation", 4)
 	box.add_child(chips)
 	for currency in CURRENCIES:
 		var chip := CurrencyChip.new()
 		chip.set_named(true)
+		chip.set_tight()
 		chip.custom_minimum_size = Vector2(0, 48)
 		chip.size_flags_horizontal = SIZE_EXPAND_FILL
 		chips.add_child(chip)
