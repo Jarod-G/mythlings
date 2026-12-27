@@ -68,6 +68,11 @@ func set_named(named: bool) -> void:
 	_name.visible = named and _name.text != ""
 
 
+## The currency shown, "" before the first amount.
+func get_currency() -> String:
+	return _currency
+
+
 ## The small name under the value, "" when hidden.
 func get_name_text() -> String:
 	return _name.text if _name.visible else ""

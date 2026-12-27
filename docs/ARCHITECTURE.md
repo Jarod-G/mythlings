@@ -287,3 +287,7 @@ Supabase config, SQL migrations (`players`, `scores`, `config`, `saves`, `leader
 | C2 monster data and asset naming | data → UI, sprites |
 | C3 player state and save | core → every screen, save |
 | C4 score and leaderboard API | core → Supabase client and server |
+
+## Player journeys (#906)
+
+`tests/journeys/` plays the real `main.tscn` (`driver.gd`, `journey_player.gd`, own CI job). After each step `agreement.gd` compares every visible screen with the player state: **a new screen that shows a monster or a currency registers there.**

@@ -749,6 +749,7 @@ func _show_team(snapshot: Dictionary, now: int) -> void:
 			var level := Label.new()
 			level.theme_type_variation = &"SmallLabel"
 			level.text = tr("ui.team.level") % _state.get_monster(id)["level"]
+			level.set_meta(&"monster_level_of", id)
 			level.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			column.add_child(level)
 		_team.add_child(column)
