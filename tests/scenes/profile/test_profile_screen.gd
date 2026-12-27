@@ -216,17 +216,17 @@ func test_without_a_team_a_button_leads_to_make_one() -> void:
 ## #780: the camp of the rank, with the next stage named; a new one grows once.
 func test_the_camp_grows_with_the_rank() -> void:
 	var screen: ProfileScreen = await _open()
-	assert_string_ends_with(screen.get_camp_art(), "camp.png")
+	assert_eq(screen.get_camp_frame(), 0)
 	var labels := func(text: String) -> bool:
 		return screen.find_children("*", "Label", true, false).any(
 				func(label: Label) -> bool: return label.visible and label.text.contains(text))
-	assert_true(labels.call(tr("ui.camp.next.camp_cabin") % 15))
+	assert_true(labels.call(tr("ui.camp.next") % 5))
 	screen.hide()
 	var data: Dictionary = _main.player.to_dict()
-	data["storyteller"]["rank"] = 40
+	data["storyteller"]["rank"] = 100
 	_main.player = PlayerState.from_dict(data)
 	_main.show_profile()
-	assert_string_ends_with(screen.get_camp_art(), "camp_tower.png")
+	assert_gt(screen.get_camp_frame(), 0)
 	assert_true(screen.is_camp_growing())
 	assert_false(labels.call("au rang"), "nothing after the last stage")
 	await wait_seconds(2.1)

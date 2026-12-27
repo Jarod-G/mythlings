@@ -11,6 +11,8 @@ signal book_requested(chapter: String)
 signal sheet_closed
 ## A region step was paid: titles and badges may follow (#739).
 signal reward_claimed
+## A level cap tapped that a region Titan would raise (#890).
+signal titan_requested(level_id: String)
 ## A monster's sheet was shown: its card no longer carries the "new" mark.
 signal sheet_shown(monster_id: String)
 
@@ -165,6 +167,7 @@ func _ready() -> void:
 	_sheet.book_requested.connect(func(chapter: String) -> void: book_requested.emit(chapter))
 	# The sheet under the progression screen shows the new level and stats at once.
 	_upgrade.upgraded.connect(func() -> void: _show_sheet(_upgrade_id))
+	_upgrade.titan_requested.connect(func(level_id: String) -> void: titan_requested.emit(level_id))
 
 
 ## A dark panel at `index` of the layout, for one line of choices.
@@ -209,6 +212,14 @@ func setup(loader: DataLoader) -> void:
 ## Updates the grid for `state` and closes the sheet.
 func show_state(state: PlayerState) -> void:
 	_state = state
+	_refresh_grid()
+	_region_page.hide()
+	close_sheet()
+
+
+## Every card and counter from the player state, then the current sort and filters (#903).
+func _refresh_grid() -> void:
+	var state := _state
 	var owned := 0
 	for id: String in _cells:
 		var has := state.owns(id)
@@ -237,10 +248,8 @@ func show_state(state: PlayerState) -> void:
 				tr("element.%s.name" % element), _info.element_completion(state, element)])
 	_regions.text = " · ".join(shares)
 	_regions_alert.visible = _rewards.has_ready(state, _open_regions(state))
-	_region_page.hide()
 	set_sort(_sort)
 	_apply_filters()
-	close_sheet()
 
 
 ## The regions out of the Mist: the only ones with a chest to claim.
@@ -402,7 +411,7 @@ func close_sheet() -> void:
 	_upgrade.hide()
 	_sheet.hide()
 	if was_open:
-		_refresh_badges()
+		_refresh_grid()
 		sheet_closed.emit()
 
 

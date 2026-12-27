@@ -68,6 +68,11 @@ func level_gain(state: PlayerState, monster_id: String) -> Dictionary:
 
 
 
+## The level cap of `state` before its Rank's (`Leveling.cap_for`).
+func level_cap(state: PlayerState, server_cap := 0) -> int:
+	return _leveling.cap_for(state, server_cap)
+
+
 ## Which of "level", "awaken" and "talent" can be paid now (E10-62), under the level cap the server
 ## gave (`server_cap`, 0 if unknown). Relics are left out: gold alone would mark almost everyone.
 ## Tried on one copy of the state: a refused change leaves it as it was; after an accepted one the copy
@@ -77,10 +82,9 @@ func available_actions(state: PlayerState, monster_id: String, server_cap := 0) 
 	if not state.owns(monster_id):
 		return actions
 	var definition := _catalog.get_def(monster_id)
-	var cap := _leveling.effective_cap(server_cap)
 	var copy := PlayerState.from_dict(state.to_dict())
 	var now := copy.get_updated_at()
-	if copy.level_up(monster_id, _leveling, cap, now).is_empty():
+	if copy.level_up(monster_id, _leveling, server_cap, now).is_empty():
 		actions.append("level")
 		copy = PlayerState.from_dict(state.to_dict())
 	if copy.awaken(definition, _upgrades, now).is_empty():
@@ -102,7 +106,7 @@ func is_upgradable(state: PlayerState, monster_id: String, server_cap := 0) -> b
 	# Tried on a copy: a refused change leaves it as it was, the first accepted one answers.
 	var copy := PlayerState.from_dict(state.to_dict())
 	var now := copy.get_updated_at()
-	if copy.level_up(monster_id, _leveling, _leveling.effective_cap(server_cap), now).is_empty():
+	if copy.level_up(monster_id, _leveling, server_cap, now).is_empty():
 		return true
 	var definition := _catalog.get_def(monster_id)
 	if copy.awaken(definition, _upgrades, now).is_empty():

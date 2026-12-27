@@ -14,23 +14,30 @@ const BOTTOM := 96.0
 const WIDTH := 240.0
 const GROUP := &"toast"
 
-## True while something must not be covered: the toasts wait, then play.
+## True while something must not be covered: the toasts wait, then play one at a time.
 static var _held := false
 
 var kind := "saved"
 var _tween: Tween
 var _label := Label.new()
 var _on_tap := Callable()
+## Kept back by a hold: it is not replaced, it plays in its turn.
+var _waiting := false
 
 
-## Shows `text` over `host` (the root screen), removing the toast already there. A tap on it runs
-## `on_tap`.
+## Shows `text` over `host` (the root screen), removing the toast already there (those kept back by a
+## hold stay, and this one waits behind them). A tap on it runs `on_tap`.
 static func show_on(host: Control, text: String, toast_kind := "saved",
 		on_tap := Callable()) -> Toast:
-	for old in host.get_tree().get_nodes_in_group(GROUP):
+	var queued := _held
+	for old: Toast in host.get_tree().get_nodes_in_group(GROUP):
+		if old._waiting:
+			queued = true
+			continue
 		old.remove_from_group(GROUP)
 		old.queue_free()
 	var toast := Toast.new()
+	toast._waiting = queued
 	toast.kind = toast_kind if toast_kind in KINDS else "saved"
 	toast._label.text = text
 	toast._on_tap = on_tap
@@ -44,6 +51,7 @@ static func show_on(host: Control, text: String, toast_kind := "saved",
 static func hold(tree: SceneTree) -> void:
 	_held = true
 	for toast: Toast in tree.get_nodes_in_group(GROUP):
+		toast._waiting = true
 		toast.hide()
 		if toast._tween:
 			toast._tween.kill()
@@ -51,8 +59,20 @@ static func hold(tree: SceneTree) -> void:
 
 static func release(tree: SceneTree) -> void:
 	_held = false
-	for toast: Toast in tree.get_nodes_in_group(GROUP):
-		toast._play()
+	_play_next(tree)
+
+
+## The oldest one kept back, unless one is already playing; the next follows it.
+static func _play_next(tree: SceneTree) -> void:
+	if _held or tree == null:
+		return
+	var waiting: Array = tree.get_nodes_in_group(GROUP)
+	if waiting.is_empty() or waiting.any(func(toast: Toast) -> bool: return not toast._waiting):
+		return
+	var toast: Toast = waiting[0]
+	toast._waiting = false
+	toast.tree_exited.connect(func() -> void: Toast._play_next.call_deferred(tree))
+	toast._play()
 
 
 static func host_of(node: Node) -> Control:
@@ -79,7 +99,7 @@ func _ready() -> void:
 	grow_vertical = GROW_DIRECTION_BEGIN
 	set_anchors_and_offsets_preset(PRESET_CENTER_BOTTOM, PRESET_MODE_MINSIZE, int(BOTTOM))
 	move_to_front()
-	if _held:
+	if _waiting:
 		hide()
 		return
 	_play()

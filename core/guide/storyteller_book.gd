@@ -98,7 +98,8 @@ func pages(chapter: String, state: PlayerState) -> Array[Dictionary]:
 			result.append_array([
 					_page(chapter, "level", [_percent(_value_f("stat_growth_per_level"))]),
 					_page(chapter, "cap", [_value("level_cap_start"),
-					_value("level_cap_weekly_step"), _value("level_cap_rank_offset")]),
+					_value("level_cap_weekly_step"), _value("level_cap_titan_step"),
+					_value("level_cap_rank_offset")]),
 					_page(chapter, "stars", [PlayerState.STARS_MAX,
 					_percent(_upgrades.awakening_bonus(PlayerState.STARS_MAX))]),
 					_page(chapter, "relics", [PlayerState.RELIC_SLOTS, _upgrades.forge_gold()]),

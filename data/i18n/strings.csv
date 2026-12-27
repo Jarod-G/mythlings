@@ -98,7 +98,7 @@ book.progression.stars_title,L'éveil
 book.progression.talents_title,Les talents
 book.progression.title,Progression
 book.progression.level,"Un niveau coûte de l'or et des âmes. Il ajoute %d %% de PV, d'ATQ et de DÉF."
-book.progression.cap,"Niveau maximum : %d au départ, +%d par semaine, et jamais plus que votre rang de Conteur +%d."
+book.progression.cap,"Niveau maximum : %d au départ, +%d par semaine, +%d par Titan de région vaincu (le plus haut des deux compte), et jamais plus que votre rang de Conteur +%d."
 book.progression.stars,"L'éveil monte jusqu'à %d étoiles, pour +%d %% de PV, d'ATQ et de DÉF."
 book.progression.relics,"%d emplacements de reliques par monstre. En forger une coûte %d or."
 book.progression.talents,"Les talents s'ouvrent aux niveaux %d, %d et %d : un choix sur trois à chaque fois."
@@ -267,8 +267,10 @@ notes.duo_attack,"Liens · deux compagnons liés qui ont lancé leur ultime déc
 notes.echo_tower,"Les Échos perdus sont désormais une tour dans la brume : les ennemis attendent sur leur balcon, le coffre tout en haut."
 notes.events_tabs,"Événements · trois onglets, Jour, Semaine et Mois, avec une carte par événement."
 notes.fight_top_line,"Combat · une seule ligne en haut, avec la vie totale des deux équipes."
+notes.quiet_fight,Combats · les messages attendent la fin pour ne plus cacher vos monstres.
 notes.garden_scene,"Le Jardin se cultive de nuit : vos plantes grandissent dans les plates-bandes et se balancent quand elles sont mûres."
 notes.gear_showcase,"La Collection de l'Atelier devient une vitrine : ce que vous avez trouvé, les récompenses et les silhouettes qui manquent."
+notes.home_camp,"Accueil · le campement du druide remplace les menus, et sa maison grandit avec votre rang."
 notes.icons_redrawn,"Icônes · toutes redessinées, plus nettes et aux couleurs de vos monstres."
 notes.monster_sheet_kit,"Fiche du monstre · tout sur un écran : stats, reliques, talents et le prix de chaque progression."
 notes.placement_on_ground,"Placement · vos monstres se tiennent sur le terrain du combat, face aux ennemis."
@@ -650,9 +652,11 @@ notes.mist_shadows,Brume · deux ombres apparaissent au bout de la liste des ré
 notes.result_buttons,Résultat · les boutons secondaires sont plus discrets.
 notes.settings_account,Réglages · choisissez la vitesse des combats et copiez votre identifiant d'un geste.
 notes.sheet_no_bar,"Fiche de monstre · seul le coût du niveau reste, en vert ou en rouge."
+notes.titan_cap,Niveau max · chaque Titan de région vaincu le monte de 5.
 notes.title_font,"Titres · les accents français s'affichent dans la même police que le reste."
 notes.titles,"Titres · réussissez des objectifs, puis affichez votre préféré sous votre nom."
 notes.sheet_scroll,Fiche de monstre · vous pouvez de nouveau défiler jusqu'aux reliques et aux talents.
+notes.fresh_levels,Niveaux · le Grimoire et le placement affichent vos monstres à jour.
 notes.chip_no_plus,Monnaies · leurs montants ne sont plus cachés par un « + » sur l'Accueil.
 notes.element_sounds,"Sons · chaque élément a son ultime, et le bouclier bloque et se brise avec ses propres bruits."
 notes.souls_level_up,Âmes · elles servent maintenant à monter vos monstres de niveau.
@@ -723,12 +727,16 @@ skill.storm_hare_passive.description,Chaque attaque frappe une seconde fois.
 skill.storm_hare_ultimate.name,Foudre bondissante
 skill.storm_hare_ultimate.description,Frappe très fort un seul ennemi.
 region.amber_dunes.name,Dunes d'Ambre
+region.amber_dunes.of,des Dunes d'Ambre
 region.amber_dunes.short,Dunes
 region.deep_archipelago.name,Archipel Profond
+region.deep_archipelago.of,de l'Archipel Profond
 region.deep_archipelago.short,Archipel
 region.forest_lanterns.name,Forêt des Mille Lanternes
+region.forest_lanterns.of,de la Forêt
 region.forest_lanterns.short,Forêt
 region.granite_forges.name,Forges de Granit
+region.granite_forges.of,des Forges
 region.granite_forges.short,Forges
 shop.catch_up.name,Comptoir des Écailles
 shop.catch_up.teaser,"Des paquets de ressources contre vos écailles, chaque semaine."
@@ -741,6 +749,7 @@ shop.season.teaser,Des nouveautés à chaque saison.
 shop.unique_relics.name,Reliques uniques
 shop.unique_relics.teaser,Des reliques d'exception contre des éclats de Brume.
 speaker.storyteller.name,Conteur
+speaker.unknown.name,???
 ui.account.cancel,Annuler
 ui.account.close,Fermer
 ui.account.code,Code reçu par e-mail
@@ -871,8 +880,28 @@ ui.book.story_read,%d scène lue
 ui.book.story_read_many,%d scènes lues
 ui.book.story_titan_intro,Le Titan
 ui.book.title,Livre du Conteur
-ui.camp.next.camp_cabin,Cabane au rang %d
-ui.camp.next.camp_tower,Tour au rang %d
+ui.camp.new.house_01,Un terrier sous les branches. Deux yeux vous observent.
+ui.camp.new.house_02,Des racines et des herbes folles encadrent le terrier.
+ui.camp.new.house_03,Une lanterne veille à l'entrée.
+ui.camp.new.house_04,Une vraie porte et un toit de verdure.
+ui.camp.new.house_05,Une première fenêtre s'éclaire.
+ui.camp.new.house_06,Une cheminée fume : la maison vit.
+ui.camp.new.house_07,Un chêne a poussé : voici votre maison dans le tronc.
+ui.camp.new.house_08,Le chêne s'élargit et prend racine.
+ui.camp.new.house_09,Des pots de semis poussent près de la porte.
+ui.camp.new.house_10,Une fenêtre s'ouvre à l'étage.
+ui.camp.new.house_11,Des lueurs bleues courent sur l'écorce.
+ui.camp.new.house_12,Une maisonnette champignon s'installe à côté.
+ui.camp.new.house_13,Un balcon de bois ceinture le tronc.
+ui.camp.new.house_14,Des lanternes pendent aux branches.
+ui.camp.new.house_15,Une cabane se niche dans le feuillage.
+ui.camp.new.house_16,Une échelle monte jusqu'à la cabane.
+ui.camp.new.house_17,Des cristaux percent entre les racines.
+ui.camp.new.house_18,L'arbre se couvre de fleurs.
+ui.camp.new.house_19,Une rosace enchantée s'allume.
+ui.camp.new.house_20,Des esprits de lumière dansent autour de l'arbre.
+ui.camp.new.house_21,Le feuillage devient d'or. La maison du druide est complète.
+ui.camp.next,Prochaine maison au rang %d
 ui.capture.chance,%s %% par victoire
 ui.capture.status.owned,Capturé
 ui.capture.status.seen,Rencontré
@@ -1132,13 +1161,13 @@ ui.grimoire.tab_count,%s · %d
 ui.home.book,Livre
 ui.home.chest,Coffre
 ui.home.earn,Où en gagner
+ui.home.mail,Courrier
 ui.home.play,Jouer
 ui.home.settings,Réglages
 ui.home.close,Fermer
 ui.home.stars_short,%d/%d étoiles
 ui.home.team,Équipe
 ui.home.letter,Nouveautés
-ui.home.next_level,Niv. %d · %s
 ui.home.quests,Quêtes
 ui.home.rank,Rang %d
 ui.home.stars,Étoiles : %d / %d
@@ -1185,6 +1214,15 @@ ui.letter.month.11,novembre
 ui.letter.month.12,décembre
 ui.letter.see,Voir
 ui.letter.title,Nouveautés
+ui.level_cap.monday,Niveau max %d lundi
+ui.level_cap.promise,Titan vaincu : niveau max %d
+ui.level_cap.rank,Rang de Conteur %d requis
+ui.level_cap.rank_button,Rang de Conteur %d : requis
+ui.level_cap.result,Vos esprits peuvent grandir : niveau max %d
+ui.level_cap.titan,Battez le Titan %s : niveau max +%d
+ui.level_cap.titan_button,Titan %s › : Niveau max +%d
+ui.level_cap.top,Niveau %d : le sommet
+ui.level_cap.wait,Niveau max %d pour le moment
 ui.lost_echoes.banner,Cette semaine : %s
 ui.lost_echoes.chest,Coffre au sommet
 ui.lost_echoes.chest_taken,Coffre ouvert
@@ -1220,8 +1258,6 @@ ui.mode.well,Puits de l'Oubli
 ui.monster.level,Niveau %d / %d
 ui.monster.level_up,Niveau +1
 ui.monster.next_star,Prochaine étoile : %s
-ui.monster.level_max,Niveau maximum pour le moment.
-ui.monster.level_max_short,Niveau max
 ui.monster.stars,Éveil %d / %d
 ui.monster.awaken,Éveiller
 ui.monster.awaken_short,Éveil
