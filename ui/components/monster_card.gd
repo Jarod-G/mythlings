@@ -13,6 +13,8 @@ const FRAME_BORDER := 2
 const MARGIN := FRAME_BORDER + 2
 const ELEMENT_SIDE := 16.0
 const PORTRAIT_SIZE := Vector2(48, 48)
+## The arrow of a monster that can level up, the green of Home (#917).
+const GROWTH_GREEN := Color("6fd06f")
 
 var monster_id := ""
 var _backdrop := ElementBackdrop.new()
@@ -26,6 +28,8 @@ var _stars := TextureRect.new()
 var _stars_label := Label.new()
 var _outline := Panel.new()
 var _badge: Badge
+var _growth := PanelContainer.new()
+var _growth_label := Label.new()
 ## E4 #736: under the element, on a monster shown in its rare colours.
 var _rare := RareStar.new()
 
@@ -70,6 +74,7 @@ func _init() -> void:
 	_rare.position = Vector2(FRAME_BORDER + 2, FRAME_BORDER + 2 + ELEMENT_SIDE + 2)
 	_rare.hide()
 	add_child(_rare)
+	_build_growth()
 	_badge = Badge.attach_alert(self)
 
 
@@ -128,6 +133,52 @@ func get_stars_text() -> String:
 
 func set_alert(on: bool) -> void:
 	_badge.visible = on
+	_place_growth()
+
+
+## The levels the monster could gain now, a green arrow in the top-right corner; 0 hides it.
+func set_growth(levels: int) -> void:
+	_growth.visible = levels > 0
+	_growth_label.text = "+%d" % levels
+	_place_growth()
+
+
+func get_growth_text() -> String:
+	return _growth_label.text if _growth.visible else ""
+
+
+func _build_growth() -> void:
+	var back := StyleBoxFlat.new()
+	back.bg_color = UiPalette.OUTLINE
+	back.set_corner_radius_all(6)
+	back.content_margin_left = 4.0
+	back.content_margin_right = 4.0
+	_growth.add_theme_stylebox_override(&"panel", back)
+	_growth.mouse_filter = MOUSE_FILTER_IGNORE
+	_growth.set_anchors_preset(PRESET_TOP_RIGHT)
+	_growth.grow_horizontal = GROW_DIRECTION_BEGIN
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 2)
+	_growth.add_child(row)
+	var arrow := Control.new()
+	arrow.custom_minimum_size = Vector2(12, 14)
+	arrow.size_flags_vertical = SIZE_SHRINK_CENTER
+	arrow.draw.connect(func() -> void: arrow.draw_colored_polygon(PackedVector2Array([
+			Vector2(6, 0), Vector2(12, 7), Vector2(8, 7), Vector2(8, 14), Vector2(4, 14),
+			Vector2(4, 7), Vector2(0, 7)]), GROWTH_GREEN))
+	row.add_child(arrow)
+	_growth_label.theme_type_variation = &"SmallLabel"
+	row.add_child(_growth_label)
+	_growth.hide()
+	add_child(_growth)
+
+
+## Left of the "!" when both show.
+func _place_growth() -> void:
+	var right := -30.0 if _badge.visible else -4.0
+	_growth.offset_left = right
+	_growth.offset_right = right
+	_growth.offset_top = 4.0
 
 
 func has_alert() -> bool:

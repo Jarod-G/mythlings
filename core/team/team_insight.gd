@@ -113,15 +113,38 @@ func ready_to_level(state: PlayerState, ids: Array, server_cap := 0) -> Array[in
 	return places
 
 
+## How many levels `monster_id` could gain alone now: Souls, gold and cap of today (#917). No copy of
+## the state: cheap enough for the whole Grimoire.
+func levels_ready(state: PlayerState, monster_id: String, server_cap := 0) -> int:
+	if not state.owns(monster_id):
+		return 0
+	var weekly_cap := _leveling.cap_for(state, server_cap)
+	var cap := _leveling.max_level(weekly_cap, state.get_storyteller_rank())
+	var level: int = state.get_monster(monster_id)["level"]
+	var souls := state.get_currency("souls")
+	var gold := state.get_currency("gold")
+	var count := 0
+	while level + count < cap:
+		souls -= _leveling.souls_to_next(level + count, weekly_cap)
+		gold -= _leveling.gold_to_next(level + count, weekly_cap)
+		if souls < 0 or gold < 0:
+			break
+		count += 1
+	return count
+
+
 ## True when a level, a star or a new talent can be paid now: stops at the first one that can.
 func is_upgradable(state: PlayerState, monster_id: String, server_cap := 0) -> bool:
+	return levels_ready(state, monster_id, server_cap) > 0 or can_improve(state, monster_id)
+
+
+## True when a star or a new talent can be paid now.
+func can_improve(state: PlayerState, monster_id: String) -> bool:
 	if not state.owns(monster_id):
 		return false
 	# Tried on a copy: a refused change leaves it as it was, the first accepted one answers.
 	var copy := PlayerState.from_dict(state.to_dict())
 	var now := copy.get_updated_at()
-	if copy.level_up(monster_id, _leveling, server_cap, now).is_empty():
-		return true
 	var definition := _catalog.get_def(monster_id)
 	if copy.awaken(definition, _upgrades, now).is_empty():
 		return true
