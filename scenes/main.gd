@@ -2613,7 +2613,7 @@ func _build_team_level() -> void:
 	_placement.add_child(_team_level)
 	_team_level.setup(rules, MonsterCatalog.load_from(DataLoader.new()))
 	_placement.can_level = func(ids: Array) -> bool:
-		return rules.plan(player, ids, 1, _level_cap())["count"] > 0
+		return rules.can_level(player, ids, _level_cap())
 	_placement.team_level_requested.connect(func(ids: Array) -> void: _team_level.open(player, ids))
 	_team_level.leveled.connect(_on_team_leveled)
 

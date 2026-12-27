@@ -79,3 +79,12 @@ func test_a_team_of_one_and_a_plan_that_no_longer_pays_changes_nothing() -> void
 	var before := poor.to_dict()
 	assert_gt(_team.apply(poor, plan, 0, NOW).size(), 0)
 	assert_eq(poor.to_dict(), before)
+
+
+func test_the_light_check_agrees_with_the_plan() -> void:
+	var team_level := TeamLeveling.load_from(_loader)
+	var cost := _leveling.souls_to_next(3, 30)
+	for state: PlayerState in [_state([5, 3]), _state([3], cost), _state([3], cost - 1),
+			_state([30, 30])]:
+		assert_eq(team_level.can_level(state, _ids(state), 0),
+				team_level.plan(state, _ids(state), 1, 0)["count"] > 0)

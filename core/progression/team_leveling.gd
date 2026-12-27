@@ -74,6 +74,21 @@ func plan(state: PlayerState, ids: Array, step: int, server_cap: int) -> Diction
 			"power_after": _power.of(after, units)}
 
 
+## Whether `plan` would pay at least one level: only the lowest monster is priced (the dot).
+func can_level(state: PlayerState, ids: Array, server_cap: int) -> bool:
+	var lowest := cap_of(state, server_cap)
+	var found := false
+	for id: String in ids:
+		if state.owns(id) and int(state.get_monster(id)["level"]) < lowest:
+			lowest = state.get_monster(id)["level"]
+			found = true
+	if not found:
+		return false
+	var weekly_cap := _leveling.cap_for(state, server_cap)
+	return (_leveling.souls_to_next(lowest, weekly_cap) <= state.get_currency("souls")
+			and _leveling.gold_to_next(lowest, weekly_cap) <= state.get_currency("gold"))
+
+
 ## Pays every level of `plan` in one save; nothing changes unless the returned list is empty.
 func apply(state: PlayerState, plan_: Dictionary, server_cap: int, now: int) -> PackedStringArray:
 	return state.level_up_many(plan_["order"], _leveling, server_cap, now)
