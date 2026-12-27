@@ -15,6 +15,7 @@ func _init() -> void:
 	focus_mode = Control.FOCUS_NONE
 	for state: String in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
 		add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	_tag.theme_type_variation = &"CampButton"
 	_tag.mouse_filter = MOUSE_FILTER_IGNORE
 	_tag.focus_mode = Control.FOCUS_NONE
 	_tag.clip_text = true
