@@ -9,6 +9,8 @@ Where things live, in one screen. Read this before opening files. Details are in
 `data/*.csv` → `DataLoader` → `MonsterCatalog` / `SkillEffects` / balance values → `CombatEngine.simulate(C1 input)` → C1 log → `scenes/combat/combat_replay` replays it. The core never knows about scenes.
 | `scenes/combat/team_life` | Total life of one team on the top line of a fight, with its trail. |
 
+**Screens showing monsters** (#903): read the player state each time they are shown, or listen to `PlayerState.changed` while visible (once per frame at most). No copy of a level is kept elsewhere; a kept placement board keeps cells and orders only.
+
 ## Core (`core/`, pure `RefCounted`, owner: jarod unless noted)
 
 | File | Class | Role |
