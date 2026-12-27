@@ -168,3 +168,16 @@ func test_back_goes_up_one_screen() -> void:
 	_back()
 	assert_false(_screen.visible)
 	assert_true(_main.is_home_shown())
+
+
+func test_a_titan_shows_the_cap_it_brings() -> void:
+	var panel: LevelPanel = preload("res://scenes/campaign/level_panel.tscn").instantiate()
+	add_child_autofree(panel)
+	var loader := DataLoader.new()
+	panel.setup(loader, Campaign.load_from(loader))
+	var state := PlayerState.new_game(0)
+	panel.show_level("dunes_20", state, "2026-12-23")
+	assert_string_contains(panel.get_info_text(), tr("ui.level_cap.promise") % 35)
+	state.record_level_stars("dunes_20", 1, 0)
+	panel.show_level("dunes_20", state, "2026-12-23")
+	assert_eq(panel.get_info_text().find(tr("ui.level_cap.promise") % 35), -1)

@@ -63,7 +63,7 @@ func _train_tip(state: PlayerState, input: Dictionary, level_cap: int) -> Dictio
 	for unit: Dictionary in input["teams"]["player"]:
 		var id: String = unit["monster_id"]
 		var level: int = state.get_monster(id).get("level", 0)
-		if level == 0 or (level_cap > 0 and level >= level_cap):
+		if level == 0 or level >= _insight.level_cap(state, level_cap):
 			continue
 		if best.is_empty() or level + 1 < best["level"]:
 			best = {"kind": TRAIN, "monster_id": id, "level": level + 1}

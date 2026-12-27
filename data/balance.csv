@@ -6,6 +6,7 @@ level_gold_growth,1.136,Growth of the gold cost per level (decision on #22; retu
 level_cap_start,30,Weekly level cap at launch (GDD 6).
 level_cap_weekly_step,2,Weekly level cap gained each week after launch (GDD 6).
 level_cap_rank_offset,10,Max monster level = min(weekly cap; offset + Storyteller Rank) (decision on #22).
+level_cap_titan_step,5,Level cap gained for each region Titan beaten in the campaign (#890).
 storyteller_xp_base,200,Storyteller XP from rank r to r + 1 = base x growth^r (decision on #22).
 storyteller_xp_growth,1.1,Growth of the Storyteller XP per rank (decision on #22).
 budget_weight_hp,0.1,Power budget weight of one HP point (GDD 7: HP/10).
