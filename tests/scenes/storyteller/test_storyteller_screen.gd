@@ -145,6 +145,22 @@ func test_the_island_and_the_slot_row() -> void:
 	assert_eq(_screen.get_atelier_button().theme_type_variation, &"PrimaryButton")
 
 
+## #946: the longest bonus list takes its room from the island, not from the bottom bar.
+func test_the_buttons_stay_above_the_bar_with_every_bonus() -> void:
+	for worn: Array in [["scholar_hat", "epic"], ["healer_robe", "legendary"], ["wind_cape", "rare"],
+			["spark_boots", "epic"], ["chant_book", "mythic"]]:
+		_state.change_gear(worn[0], worn[1], 2, 1, NOW)
+		var slot := StorytellerGear.load_from(DataLoader.new()).slot_of(worn[0])
+		_screen.get_slot_button(slot).pressed.emit()
+		for row: Control in _screen.get_sheet_rows():
+			if row.get_meta(&"key") == PlayerState.gear_key(worn[0], worn[1], 2):
+				_action(row).pressed.emit()
+	await wait_process_frames(3)
+	var bar_top: float = _main.get_nav_bar().global_position.y
+	for button: Button in [_screen.get_appearance_button(), _screen.get_atelier_button()]:
+		assert_lte(button.get_global_rect().end.y, bar_top, button.text)
+
+
 ## #714: the sky reaches the slots on every screen, no bare band under the island.
 func test_the_sky_reaches_the_slots_on_tall_screens() -> void:
 	var frame: Control = _main.get_parent()
