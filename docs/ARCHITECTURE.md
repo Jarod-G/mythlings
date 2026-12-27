@@ -45,6 +45,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `progression/camp_stages.gd` | `CampStages` | The house stage of a rank (21, `camp_stages.csv` row order = picture frame) and the next one (#780, #857). |
 | `progression/talents.gd` | `Talents` | Talent options per role, tier unlocks and costs, their stat and unit bonuses. |
 | `progression/unlock_rules.gd` | `UnlockRules` | Rank and chapter that open each game mode. |
+| `progression/team_leveling.gd` | `TeamLeveling` (#898): levels a team at once, lowest first; `plan` then `apply` in one save. |
 | `progression/team_power.gd` | `TeamPower` | Power of a team for the leaderboards. |
 | `progression/profile_summary.gd` | `ProfileSummary` | Progress shown on the profile and its daily team snapshot. |
 | `progression/catch_up.gd` | `CatchUp` | Wind of the Ancients from the reference rank. |
@@ -183,6 +184,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `core/offline/reminders` | Which local reminders to plan and when (quiet hours, one a day); `reminder_service` plans on leaving and cancels on opening (#749). |
 | `core/save/reminder_store`, `core/net/reminder_plugin` | The reminder switches on the device; the wrapper of the `plugins/android_reminders` notifications. |
 | `scenes/home/reminders_box` | The "Rappels" section of the settings. |
+| `scenes/placement/team_level_sheet` | `TeamLevelSheet` (#898): "Monter l'équipe" over the placement: plates, five rows, +1 / +5 / max, one pay button. |
 | `scenes/placement/placement_screen` (save mode) | The main team is edited here too (E16-11): Home "Équipe" and the Conteur button call `Main.show_team_editor(origin)`; "Enregistrer" saves with `PlayerState.set_team`, "Retour" saves nothing. The Team tab and `scenes/team/` are gone. `saved_teams_sheet` ("Mes équipes", full screen: the three saved teams to load, replace, rename or free, #748). |
 | `scenes/storyteller/atelier_screen` | Atelier (E16-10, #701), over the Conteur tab: forge banner, craft, fusion, forge, recycle (one bottom button acts on the picked row), slot filter, collection from the header; previews through `StorytellerGear.preview`. |
 | `scenes/storyteller/gear_collection_view` | `GearCollectionView`: the cards of the Atelier's Collection (#776): found bar, reward per rarity, one card per model with five frames. |
