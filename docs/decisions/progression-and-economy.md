@@ -33,3 +33,4 @@
 | Defeat result (campaign only): "recommended power" is the team power of the level's enemies; tips are the lowest team monster that can level, a craft for a slot with no item, an owned counter-element left out. "Rejouer" fights the level again with the same team; "Revoir" stays. | #703 |
 | Team level up (#898): sheet opens on +1 (no spending everything by accident); it levels the monsters on the grid; a plan cut by Souls or gold stops at the first level it cannot pay. | #898 |
 | Sheet totals: plates only for an owned monster; Souls are earned in the campaign ("Où en gagner"). | #902 |
+| Level and retry after a defeat (#916): as the mockup, "Revoir" and the level line give their room to the offer; the Well gets the power card and the offer, no other tips. "Still short" under 80 % (`DefeatTips.SHORT_SHARE`). | #916 |

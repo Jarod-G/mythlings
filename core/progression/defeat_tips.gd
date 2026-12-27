@@ -13,6 +13,8 @@ const FRONT := "front"
 const REPLAY := "replay"
 const MIN_TIPS := 2
 const GUARDIAN := "guardian"
+## Under this share of the advised power, levelling is told as not quite enough (#916).
+const SHORT_SHARE := 0.8
 
 var _insight: TeamInsight
 var _gear: StorytellerGear
@@ -36,6 +38,10 @@ func power(state: PlayerState, input: Dictionary) -> Dictionary:
 		return unit.merged({"stars": 0, "relics": [null, null]}))
 	return {"team": _insight.team_power().of(state, teams["player"]),
 			"recommended": _insight.team_power().of_units(enemies)}
+
+
+static func still_short(team_power: int, recommended: int) -> bool:
+	return team_power < recommended * SHORT_SHARE
 
 
 ## Each {kind, ...}: LEVEL and TRAIN {monster_id, level (the next one)}, CRAFT {model}, ELEMENT

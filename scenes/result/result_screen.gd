@@ -17,6 +17,10 @@ signal edit_team_requested
 signal next_requested
 ## The player fights the lost level again.
 signal retry_requested
+## The player asked to level the team and fight again; then `show_level_up` plays the gain.
+signal level_retry_requested
+## The show of the levels is over: the same fight starts again.
+signal level_retry_shown
 ## The player follows a tip of the defeat (a `DefeatTips` entry).
 signal tip_requested(tip: Dictionary)
 ## The countdown of the auto mode ran out: the same level again.
@@ -70,6 +74,10 @@ var _summary_button := Button.new()
 var _summary_panel: SummaryPanel
 ## {summary, share, elements} of this fight, {} without one.
 var _summary := {}
+var _level_retry: LevelRetry
+var _power_bar: ProgressBar
+var _level_line: Label
+var _power_text: Label
 var _scene := TeamScene.new()
 var _stage := VBoxContainer.new()
 var _best := PanelContainer.new()
@@ -243,16 +251,89 @@ func set_defeat(info: Dictionary) -> void:
 	_defeat_box.show()
 	if info.has("life"):
 		_show_life(info["life"])
-	_defeat_box.add_child(_centered(info["line"]))
+	_level_line = _centered(info["line"])
+	_defeat_box.add_child(_level_line)
 	_defeat_box.add_child(_power_card(info["team"], info["recommended"]))
 	if not info["tips"].is_empty():
-		var title := _centered(tr("ui.defeat.tips"))
-		title.add_theme_color_override("font_color", UiPalette.GOLD)
-		_defeat_box.add_child(title)
+		_add_tips_title()
 		for tip: Dictionary in info["tips"].slice(0, TIPS_SHOWN):
 			_defeat_box.add_child(_tip_row(tip))
 	_set_button(_leave_button, "ui.result.map", "mode_campaign")
 	offer_retry(true)
+
+
+func _add_tips_title() -> void:
+	var title := _centered(tr("ui.defeat.tips"))
+	title.add_theme_color_override("font_color", UiPalette.GOLD)
+	_defeat_box.add_child(title)
+
+
+## A lost fight the team can level for (#916, `info` as `LevelRetry` takes it, plus {team,
+## recommended}): call after `set_defeat` or `offer_retry`. The card is the first tip, the main
+## button pays and fights again, "Réessayer" moves to the bottom row and a tap on the power card
+## opens the "Bilan".
+func offer_level_retry(info: Dictionary) -> void:
+	_level_retry = LevelRetry.new(info)
+	# The offer takes the room of the level line.
+	if _level_line:
+		_level_line.hide()
+	if not _defeat_box.visible:
+		# The Well has no defeat summary: the power card comes with the offer.
+		_defeat_box.show()
+		_defeat_box.add_child(_power_card(info["team"], info["recommended"]))
+	var card: Control = _power_bar.get_parent().get_parent()
+	card.mouse_filter = MOUSE_FILTER_STOP
+	card.gui_input.connect(func(event: InputEvent) -> void:
+		var click := event as InputEventMouseButton
+		if click and not click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+			open_summary())
+	var title: Array = _defeat_box.get_children().filter(func(child: Node) -> bool:
+		return child is Label and child.text == tr("ui.defeat.tips"))
+	if title.is_empty():
+		_add_tips_title()
+		title = [_defeat_box.get_child(-1)]
+	_defeat_box.add_child(_level_retry.card)
+	_defeat_box.move_child(_level_retry.card, title[0].get_index() + 1)
+	_continue_button.add_sibling(_level_retry.button)
+	_level_retry.button.pressed.connect(_on_level_retry)
+	_retry_button.theme_type_variation = &"GhostButton"
+	_retry_button.custom_minimum_size = Vector2(0, 48)
+	_retry_button.size_flags_horizontal = SIZE_EXPAND_FILL
+	_retry_button.reparent(_replay_button.get_parent(), false)
+	_replay_button.get_parent().move_child(_retry_button, 0)
+
+
+func _on_level_retry() -> void:
+	# One tap pays once.
+	if _level_retry.button.disabled:
+		return
+	_level_retry.button.disabled = true
+	level_retry_requested.emit()
+
+
+## The levels are paid: the numbers and the bar run to the new power (1 s at most), then
+## `level_retry_shown`. Nothing else can be pressed meanwhile.
+func show_level_up(from: int, to: int) -> void:
+	for button: Button in find_children("*", "Button", true, false):
+		button.disabled = true
+	AudioDirector.of(self).play_sfx(&"level_up")
+	if Motion.is_reduced():
+		level_retry_shown.emit()
+		return
+	var tween := create_tween()
+	tween.tween_method(_show_power, from, to, LevelRetry.SHOW_SECONDS)
+	tween.tween_callback(func() -> void:
+		if is_visible_in_tree():
+			level_retry_shown.emit())
+
+
+func _show_power(value: int) -> void:
+	_power_bar.value = mini(value, int(_power_bar.max_value))
+	_power_text.text = tr("ui.defeat.team_power") % NumberFormat.compact(value)
+
+
+func get_level_retry() -> LevelRetry:
+	return _level_retry
 
 
 ## A lost fight that can be played again at once: "Réessayer" is the main button, and `leave` keeps
@@ -337,6 +418,8 @@ func _power_card(team: int, recommended: int) -> Control:
 	bar.max_value = maxi(recommended, 1)
 	bar.value = mini(team, recommended)
 	box.add_child(bar)
+	_power_bar = bar
+	_power_text = mine
 	return card
 
 
@@ -547,6 +630,11 @@ func _show_scene() -> void:
 		return
 	# After a defeat with tips, the room goes to them.
 	_move_summary(_defeat_box.visible)
+	# With the offer, the power card opens it.
+	if _level_retry:
+		_summary_button.hide()
+		# "Réessayer" joins the row: "Revoir" leaves it the room (mockup of #916).
+		_replay_button.hide()
 	_fit_row()
 
 
@@ -567,7 +655,7 @@ func _fit_row() -> void:
 	var row := _replay_button.get_parent()
 	var shown := row.get_children().filter(
 			func(button: Button) -> bool: return button.visible)
-	var crowded := shown.size() > ROW_ICONS
+	var crowded := shown.size() > ROW_ICONS or _level_retry != null
 	for button: Button in shown:
 		button.add_theme_font_size_override("font_size", UiThemeBuilder.FONT_SIZE_SMALL)
 		if crowded:
