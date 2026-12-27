@@ -8,13 +8,13 @@ extends Control
 signal tab_selected(tab: String)
 
 const TABS: Array[String] = ["storyteller", "grimoire", "home", "events", "shop"]
-## The 32 px icons of the interface kit (#848), drawn at twice their size (#938).
-const ICON := "res://assets/sprites/ui/kit/nav_%s.png"
+## The 24 px icons, drawn at twice their size (#938).
+const ICON := "res://assets/sprites/ui/icons/nav_%s_24.png"
 const ICONS := {"storyteller": "storyteller", "grimoire": "grimoire", "home": "adventure",
 		"events": "events", "shop": "shop"}
-const ICON_SIZE := Vector2(64, 64)
-## The lowest row of the art ends here once doubled: the names start under it.
-const ICON_FEET := 62.0
+const ICON_SIZE := Vector2(48, 48)
+## From the top of an icon to its name: the doubled art ends about 6 px above it.
+const ICON_FEET := 52.0
 const CENTRE := "home"
 ## The buttons hold the names too.
 const TAB_SIZE := Vector2(48, 72)
