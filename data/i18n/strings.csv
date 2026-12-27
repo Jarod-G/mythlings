@@ -1588,8 +1588,7 @@ ui.skill.side.ally,Alliés
 ui.skill.side.enemy,Ennemis
 ui.skill.ultimate,Ultime
 ui.skill.ultimate.about,La compétence la plus forte. Elle part quand l'énergie est pleine.
-ui.story.close,Fermer
-ui.story.next,Suivant
+ui.story.next,Et après ?
 ui.story.skip,Passer
 ui.summary.close,Fermer
 ui.summary.damage,Dégâts
@@ -2024,3 +2023,4 @@ title.titan_slayer.name,Terreur des Titans
 ui.wind,Vent des Anciens : XP et or x%s
 notes.wood_everywhere,"Nouvelle interface · bois sur tous les écrans, parchemin pour les récits, pierre pour la Brume."
 notes.wood_kit,Interface · des boutons et des panneaux de bois et de laiton.
+notes.story_theatre,"Les scènes de l'histoire prennent vie : décors, personnages qui bougent, et « Et après ? » pour continuer."

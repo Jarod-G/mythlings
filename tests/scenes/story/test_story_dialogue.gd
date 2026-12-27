@@ -68,7 +68,9 @@ func _read(lines: Array) -> void:
 	for line: Dictionary in lines:
 		assert_eq(_panel().get_speaker_text(), tr(line["speaker_key"]))
 		assert_eq(_panel().get_line_text(), tr(line["text_key"]))
-		_panel().get_next_button().pressed.emit()
+		# A long line takes a second press.
+		while _panel().visible and _panel().get_line_text() == tr(line["text_key"]):
+			_panel().get_next_button().pressed.emit()
 	assert_false(_panel().visible)
 
 
@@ -191,3 +193,17 @@ func test_the_titan_level_frames_the_chapter() -> void:
 	_read(after)
 	_main.show_level_placement("dunes_20")
 	assert_false(_panel().visible, "each moment once")
+
+
+## #878: the auto mode never skips a scene, it waits until the player is back.
+func test_the_lines_of_a_first_win_wait_for_the_auto_mode_to_end() -> void:
+	var placement := await _start({"dunes_01": 1, "dunes_02": 1, "dunes_03": 1, "dunes_04": 1})
+	_main.show_level_placement("dunes_05")
+	_panel().skip()
+	_fight(placement)
+	_main._auto.keep_on = func(_on: bool) -> void: pass
+	_main._auto.begin("dunes_05", _state.get_team())
+	_main._auto_next_run()
+	assert_false(_panel().visible, "not over the fight of the auto mode")
+	_main.show_home()
+	assert_true(_panel().visible)

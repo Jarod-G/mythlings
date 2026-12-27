@@ -216,7 +216,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/home/home_petting` | `HomePetting`: taps on the Home team and Conteur (#711): hop, hearts, sparkles; no reward. |
 | `scenes/home/winter_*` | Christmas theme of Home (E10-70): `WinterDecor` puts and removes `WinterGround` (snow caps, fir, snowman), `WinterSnow`, `WinterTrim` and the `WinterHat` of each team monster. |
 | `scenes/story/story_seen` | Which story scenes were read (once each, device setting); `main` skips a scene already read and the campaign map shows a scroll on a level with one still to read. |
-| `scenes/story/dialogue_panel` | Story lines over the screen, one at a time, skippable; `main` plays them around campaign levels. |
+| `scenes/story/dialogue_panel` | Story scenes over the screen (#878): the steps of `Dialogues.steps` (lines cut in pages of two lines, stage directions, choices, sounds), skippable; `story_stage.gd` (`StoryStage`) is the theatre: backdrops, actors, actions. `main` plays them around campaign levels. |
 | `scenes/book/book_screen` | The Storyteller's Book over any screen: chapters as tiles in four groups and parchment pages (`book_picture.gd` the picture on top, `page_dots.gd` the dots), "Histoire" (the story scenes read, `Dialogues.read_scenes`, read again in the `DialoguePanel`); opened from Home, the settings and the "?" `main` puts on its screens. |
 | `scenes/leaderboard/leaderboard_screen` | Top 100 and "my rank" per mode, from the Echo, Titan and Well screens; reads through `ScoreService`. |
 | `scenes/leaderboard/player_popup` | The public profile a leaderboard row opens (`PlayerPopup`, a `game_popup`); shows the player's Conteur on a half-size `StorytellerIslet`, a tap lists the worn items. |
