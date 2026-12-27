@@ -101,6 +101,21 @@ func get_feet_height() -> float:
 	return _ground_height() + (feet - _ground_height()) * _sprite.scale.y
 
 
+## The visible pixels of the monster, in this portrait; the whole portrait without a sprite.
+func get_visible_rect() -> Rect2:
+	var texture := _sprite.texture
+	if texture == null:
+		return Rect2(Vector2.ZERO, size)
+	var picture := texture.get_size()
+	var zoom := minf(size.x / picture.x, size.y / picture.y)
+	var used := texture.get_image().get_used_rect()
+	var rect := Rect2((size - picture * zoom) / 2.0 + Vector2(used.position) * zoom,
+			Vector2(used.size) * zoom)
+	# The display scale grows it from the ground line.
+	var pivot := Vector2(size.x / 2.0, _ground_height())
+	return Rect2(pivot + (rect.position - pivot) * _sprite.scale, rect.size * _sprite.scale)
+
+
 ## True when a sprite is shown (its silhouette for a monster not owned).
 func has_sprite() -> bool:
 	return _sprite.visible

@@ -234,3 +234,23 @@ func test_tips_move_the_summary_to_the_bottom_row() -> void:
 	assert_eq(_screen.get_best_text(), "")
 	assert_eq(_screen.get_summary_button().get_parent(),
 			_screen.get_replay_button().get_parent())
+
+
+func test_the_whole_team_fits_between_the_edges() -> void:
+	var ids: Array = ["ember_fox", "pond_kappa", "granite_ram", "stone_komainu", "sun_cobra"]
+	for width: float in [360.0, 412.0]:
+		for count in range(1, 6):
+			for victory: bool in [true, false]:
+				var parent := Control.new()
+				parent.size = Vector2(width, 640)
+				add_child_autofree(parent)
+				var scene := TeamScene.new()
+				parent.add_child(scene)
+				scene.show_team(ids.slice(0, count), {}, victory)
+				var what := "%d at %d, victory %s" % [count, width, victory]
+				assert_eq(scene.size.x, width, what)
+				for portrait: MonsterPortrait in scene.get_portraits():
+					var rect := portrait.get_visible_rect()
+					rect.position += portrait.position
+					assert_gte(rect.position.x, 0.0, what)
+					assert_lte(rect.end.x, scene.size.x, what)
