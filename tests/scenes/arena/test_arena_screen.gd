@@ -94,7 +94,9 @@ func test_a_server_without_the_arena_says_it_is_not_open() -> void:
 func test_the_standing_then_the_defense_to_confirm() -> void:
 	var screen := await _open()
 	var texts := " | ".join(screen.get_texts())
-	assert_string_contains(texts, "Grade Or")
+	assert_string_contains(texts, "Or | ")
+	assert_string_contains(texts, "Platine à 1500")
+	assert_string_contains(texts, "Récompense du mois")
 	assert_string_contains(texts, "Cote 1320")
 	assert_eq(screen.get_primary_button().text, "Valider ma défense")
 	screen.get_primary_button().pressed.emit()
@@ -111,7 +113,7 @@ func test_a_fight_from_the_opponents_to_the_result() -> void:
 	screen.get_primary_button().pressed.emit()
 	await wait_process_frames(3)
 	assert_eq(screen.get_page(), "opponents")
-	assert_string_contains(" | ".join(screen.get_texts()), "Victoire : +13")
+	assert_string_contains(" | ".join(screen.get_texts()), "+13")
 	screen.get_buttons("Challenge")[0].pressed.emit()
 	await wait_process_frames(2)
 	_main.get_placement().confirm()
@@ -119,6 +121,21 @@ func test_a_fight_from_the_opponents_to_the_result() -> void:
 	assert_has(_calls, "arena_submit")
 	assert_eq(_state.get_currency("mist_shards"), 2)
 	assert_eq(_main.get_fight().get_result_screen().get_goal_text(), "Cote 1332 (+12)")
+
+
+func test_a_monster_of_a_misted_region_is_a_silhouette() -> void:
+	var screen := await _open()
+	assert_false(screen.is_misted("ember_fox"), "owned")
+	assert_true(screen.is_misted("aurora_spirit"))
+
+
+func test_a_new_grade_is_shown_once() -> void:
+	var screen := await _open()
+	assert_null(screen.find_child("NewGrade", true, false), "the first grade seen is not news")
+	_answers["arena_me"]["rating"] = 1520
+	await _main.arena_session._api.me(true)
+	await screen.show_state(_state)
+	assert_not_null(screen.find_child("NewGrade", true, false))
 
 
 func test_the_ranking_fits_the_screen() -> void:

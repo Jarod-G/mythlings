@@ -1,18 +1,21 @@
 class_name GradeEmblem
 extends Control
-## The colored diamond of an Arena grade. Display only.
+## The emblem of an Arena grade (#845), cut from `grades.png`; whole scales only. Display only.
 
-const COLORS := {"bronze": Color("be7b4a"), "silver": Color("c0cbdc"), "gold": Color("feae34"),
-		"platinum": Color("8fd3d0"), "diamond": Color("5fb4ff"), "mythic": Color("d77bba")}
+const STRIP := preload("res://assets/sprites/ambiance/grades.png")
+## Side of one emblem in the strip, which holds them in the order of `GRADES`.
+const CELL := 40
+const GRADES: Array[String] = ["bronze", "silver", "gold", "platinum", "diamond", "mythic"]
 
 var grade := ""
 
 
-func _init(p_grade := "", side := 24.0) -> void:
+func _init(p_grade := "", side := float(CELL)) -> void:
 	grade = p_grade
 	custom_minimum_size = Vector2(side, side)
 	size_flags_vertical = SIZE_SHRINK_CENTER
 	mouse_filter = MOUSE_FILTER_IGNORE
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 
 func show_grade(p_grade: String) -> void:
@@ -21,13 +24,9 @@ func show_grade(p_grade: String) -> void:
 
 
 func _draw() -> void:
+	var at := GRADES.find(grade)
+	if at < 0:
+		return
 	var side := custom_minimum_size.x
-	var half := side / 2.0
-	var color: Color = COLORS.get(grade, UiPalette.MUTED)
-	var points := PackedVector2Array([Vector2(half, 0), Vector2(side, half), Vector2(half, side),
-			Vector2(0, half)])
-	draw_colored_polygon(points, color)
-	points.append(points[0])
-	draw_polyline(points, UiPalette.OUTLINE, 2.0)
-	draw_colored_polygon(PackedVector2Array([Vector2(half, side * 0.2), Vector2(side * 0.8, half),
-			Vector2(half, half)]), color.lightened(0.45))
+	draw_texture_rect_region(STRIP, Rect2(((size - Vector2(side, side)) / 2.0).round(),
+			Vector2(side, side)), Rect2(at * CELL, 0, CELL, CELL))

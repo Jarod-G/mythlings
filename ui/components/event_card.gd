@@ -15,6 +15,7 @@ const MARK_SIZE := 24.0
 
 var _portrait := MonsterPortrait.new()
 var _icon := TextureRect.new()
+var _emblem := GradeEmblem.new()
 var _name := _text(&"TitleLabel")
 var _line := _text(&"SmallLabel")
 var _bar := ProgressBar.new()
@@ -42,6 +43,9 @@ func _init() -> void:
 		picture.mouse_filter = MOUSE_FILTER_IGNORE
 		art.add_child(picture)
 	_icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	_emblem.set_anchors_preset(PRESET_FULL_RECT)
+	_emblem.hide()
+	art.add_child(_emblem)
 	var box := VBoxContainer.new()
 	box.mouse_filter = MOUSE_FILTER_IGNORE
 	box.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -79,7 +83,7 @@ func _init() -> void:
 
 
 ## `info`: {title, subject, line, status (EventBoard.STATUSES), alert, progress, total, boss_id,
-## element, art (icon id)}.
+## element, art (icon id), grade (Arena emblem in place of the art)}.
 func show_event(info: Dictionary) -> void:
 	var status: String = info["status"]
 	var locked := status == "locked"
@@ -98,6 +102,10 @@ func show_event(info: Dictionary) -> void:
 		_portrait.modulate = BossStage.LOCKED_TINT if locked else Color.WHITE
 	else:
 		_icon.texture = UiIcons.texture(info["art"], int(MARK_SIZE))
+	_emblem.visible = info.get("grade", "") != ""
+	if _emblem.visible:
+		_emblem.show_grade(info["grade"])
+		_icon.visible = false
 	disabled = locked or status == "soon" or info.get("disabled", false)
 	_check.visible = status == "done"
 	_lock.visible = locked

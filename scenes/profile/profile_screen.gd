@@ -53,7 +53,7 @@ var _identity := IdentityCard.new()
 var _body: VBoxContainer
 ## The Arena: this season's grade and the last one, hidden with neither.
 var _arena_box := VBoxContainer.new()
-var _arena_emblem := GradeEmblem.new("", 32.0)
+var _arena_emblem := GradeEmblem.new()
 var _arena_now := Label.new()
 var _arena_past := Label.new()
 var _avatar_button := Button.new()

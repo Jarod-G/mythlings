@@ -16,7 +16,7 @@ var _api: ArenaApi
 var _path: String
 var _clock: Callable
 ## `news`: paid seasons the player has not been shown yet.
-var _kept := {"refreshed_day": "", "offers": [], "offered_at": 0, "sent": "", "sent_day": "",
+var _kept := {"grade": "", "refreshed_day": "", "offers": [], "offered_at": 0, "sent": "", "sent_day": "",
 		"news": []}
 
 
@@ -102,6 +102,17 @@ func standing_of(player_id: String) -> Dictionary:
 	if not answer["ok"]:
 		return {}
 	return {"grade": _arena.grade_of(answer["rating"]), "rating": answer["rating"]}
+
+
+## True when `grade` is above the last one seen here, once; the first grade seen is not news.
+func take_new_grade(grade: String) -> bool:
+	var seen: String = _kept["grade"]
+	if seen == grade:
+		return false
+	_kept["grade"] = grade
+	_write()
+	var ids := _arena.grades().map(func(row: Dictionary) -> String: return row["id"])
+	return seen != "" and ids.find(grade) > ids.find(seen)
 
 
 ## The seasons paid since the last call, to show once: a sync made elsewhere may have paid them.
