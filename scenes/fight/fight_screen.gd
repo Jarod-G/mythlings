@@ -156,7 +156,9 @@ func _on_replay_finished(end_event: Dictionary) -> void:
 		_already_won = true
 	if result_delay > 0.0:
 		# Connected rather than awaited: leaving the screen simply drops the pending result.
-		get_tree().create_timer(result_delay).timeout.connect(_show_result.bind(end_event, _run))
+		# A duo that ends the fight is seen to its hit (#800).
+		var wait := maxf(result_delay, _replay.get_duo_moment().time_left())
+		get_tree().create_timer(wait).timeout.connect(_show_result.bind(end_event, _run))
 	else:
 		_show_result(end_event, _run)
 
