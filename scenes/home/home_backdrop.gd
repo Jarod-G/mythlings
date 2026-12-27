@@ -27,6 +27,8 @@ const TEAM_SCALE := 2.0
 const TEAM_PLACES := {1: [2], 2: [2, 3], 3: [0, 1, 4], 4: [0, 1, 2, 3], 5: [0, 1, 2, 3, 4]}
 const TEAM_SHADOW := 28.0
 const HOP_EVERY := Vector2(3.0, 7.0)
+## A monster ready to level up waits this share of the usual time between two hops (#907).
+const EAGER_WAIT := 0.5
 const HOP_SECONDS := 0.4
 const HOP_PIXELS := 8.0
 const COIN_EVERY := 1.4
@@ -54,6 +56,7 @@ var _team := PackedStringArray()
 var _colours_drawn: Array = []
 var _bodies: Array[Control] = []
 ## Per monster: seconds until the next hop, seconds into the hop (-1 on the ground).
+var _eager: Array[int] = []
 var _hops: Array[Vector2] = []
 var _reduce_motion := false
 var _app_paused := false
@@ -178,6 +181,15 @@ func get_bodies() -> Array[Control]:
 	return _bodies
 
 
+## The monsters (team order) that hop more often.
+func set_eager(indices: Array[int]) -> void:
+	_eager = indices.duplicate()
+
+
+func is_eager(index: int) -> bool:
+	return index in _eager
+
+
 ## True while monster `index` (team order) is in the air.
 func is_hopping(index: int) -> bool:
 	return index >= 0 and index < _hops.size() and _hops[index].y >= 0.0
@@ -219,7 +231,8 @@ func step(delta: float) -> void:
 		if hop.y >= 0.0:
 			hop.y += delta
 			if hop.y >= HOP_SECONDS:
-				hop = Vector2(_rng.float_range(HOP_EVERY.x, HOP_EVERY.y), -1.0)
+				var wait := _rng.float_range(HOP_EVERY.x, HOP_EVERY.y)
+				hop = Vector2(wait * (EAGER_WAIT if i in _eager else 1.0), -1.0)
 		else:
 			hop.x -= delta
 			if hop.x <= 0.0:

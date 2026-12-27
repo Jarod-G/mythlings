@@ -184,6 +184,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `core/offline/reminders` | Which local reminders to plan and when (quiet hours, one a day); `reminder_service` plans on leaving and cancels on opening (#749). |
 | `core/save/reminder_store`, `core/net/reminder_plugin` | The reminder switches on the device; the wrapper of the `plugins/android_reminders` notifications. |
 | `scenes/home/reminders_box` | The "Rappels" section of the settings. |
+| `scenes/home/home_ready_arrows` | `HomeReadyArrows` (#907): green arrows over the team monsters that can level up (`TeamInsight.ready_to_level`); a tap opens `TeamLevelSheet` over Home. |
 | `scenes/home/camp_trophies` | The trophies of the beaten Guardians over the house (#870): one per region (`Campaign.beaten_regions`), drop once (`StorySeen` kind `home_trophy`), a tap opens the story card of `home_screen`. |
 | `scenes/placement/team_level_sheet` | `TeamLevelSheet` (#898): "Monter l'équipe" over the placement: plates, five rows, +1 / +5 / max, one pay button. |
 | `scenes/placement/placement_screen` (save mode) | The main team is edited here too (E16-11): Home "Équipe" and the Conteur button call `Main.show_team_editor(origin)`; "Enregistrer" saves with `PlayerState.set_team`, "Retour" saves nothing. The Team tab and `scenes/team/` are gone. `saved_teams_sheet` ("Mes équipes", full screen: the three saved teams to load, replace, rename or free, #748). |

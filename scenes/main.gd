@@ -132,6 +132,8 @@ var _offline_banner := Label.new()
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
 var _placement: PlacementScreen
 var _team_level: TeamLevelSheet
+## The same sheet, over Home (#907).
+var _home_level: TeamLevelSheet
 var _fight: FightScreen
 var _expeditions: Expeditions
 var _echo: Echo
@@ -334,6 +336,9 @@ func _ready() -> void:
 	_build_motion()
 	_home.book_requested.connect(show_book)
 	_home.team_requested.connect(show_team_editor.bind("home"))
+	_home.team_level_requested.connect(_open_home_team_level)
+	_home.get_ready_arrows().held = func() -> bool:
+		return _guide != null and _guide.get_shown() != ""
 	_home.book_chapter_requested.connect(show_book)
 	_home.earn_requested.connect(_open_earn_place)
 	_build_help()
@@ -930,6 +935,8 @@ func go_back() -> void:
 			or (_grimoire and _grimoire.visible) or (_events and _events.visible) \
 			or (_market and _market.visible):
 		show_home()
+	elif _home_level and _home_level.visible:
+		_home_level.close()
 	elif _home.close_trophy():
 		pass
 	elif _home.is_settings_open():
@@ -1884,6 +1891,7 @@ func _refresh_badges() -> void:
 	_nav.set_badge("home", claimable or chest or _region_chests.has_ready(player))
 	_home.set_quests_alert(claimable or chest, _claimable_quests(day) + (1 if chest else 0))
 	_home.set_letter_alert(not _unread_notes().is_empty())
+	_refresh_ready_arrows()
 	_close_first_session()
 	_home.set_tutorial_skippable(tutorial != null and Array(tutorial.rules().ids()).any(
 			func(id: String) -> bool:
@@ -1897,6 +1905,35 @@ func _refresh_badges() -> void:
 	_nav.set_badge("events", complete and (
 			(_echo.is_open(player) and _echo.attempts_left(player, day) > 0)
 			or (_titan.is_open(player) and _titan.attempts_left(player, day) > 0)))
+
+
+## The arrows over the team monsters of Home that can level up (#907).
+func _refresh_ready_arrows() -> void:
+	_home.show_ready(_insight.ready_to_level(player, _team_ids(), _level_cap()))
+
+
+func _team_ids() -> Array:
+	return player.get_team().map(func(unit: Dictionary) -> String: return unit["monster_id"])
+
+
+func _open_home_team_level() -> void:
+	if _home_level == null:
+		_home_level = TeamLevelSheet.new()
+		_home_level.clock = clock
+		if server:
+			_home_level.cap_source = server.level_cap
+		add_child(_home_level)
+		_home_level.setup(TeamLeveling.load_from(DataLoader.new()),
+				MonsterCatalog.load_from(DataLoader.new()))
+		_home_level.leveled.connect(func() -> void:
+			_refresh_progress()
+			_refresh_badges())
+	_home_level.move_to_front()
+	_home_level.open(player, _team_ids())
+
+
+func get_home_team_level() -> TeamLevelSheet:
+	return _home_level
 
 
 ## The Titan that would raise the level cap, shown on the map.
