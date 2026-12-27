@@ -15,11 +15,14 @@ const SPACING := 66.0
 ## Around the fire of a defeat: closer to each other, and clear of the flames.
 const CAMP_SPACING := 52.0
 const FIRE_ROOM := 54.0
+## The least room between a monster and a side of the screen.
+const EDGE := 4.0
 const DIMMED := Color(0.62, 0.6, 0.72)
 
 var _sky := ColorRect.new()
 var _banner := ScreenBanner.new(ART % "win", ART_TOP)
 var _team := Control.new()
+var _victory := true
 
 
 func _init() -> void:
@@ -33,6 +36,7 @@ func _init() -> void:
 	add_child(_banner)
 	_team.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(_team)
+	resized.connect(_place_team)
 
 
 ## `ids` are the monsters of the team, in team order; `elements` is monster_id -> element id.
@@ -44,21 +48,22 @@ func show_team(ids: Array, elements: Dictionary, victory: bool) -> void:
 	for child in _team.get_children():
 		_team.remove_child(child)
 		child.queue_free()
+	_victory = victory
 	var spots: Array[Dictionary] = []
 	for i in ids.size():
-		spots.append({"id": ids[i], "x": _place(i, ids.size(), victory)})
+		spots.append({"id": ids[i], "index": i})
 	# The big ones behind, so that they hide no face.
 	spots.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return MonsterDisplay.scale_of(a["id"]) > MonsterDisplay.scale_of(b["id"]))
 	for spot in spots:
 		var portrait := MonsterPortrait.new()
 		portrait.size = PORTRAIT
-		portrait.position = Vector2(spot["x"] - PORTRAIT.x / 2.0,
-				HILL_TOP + absf(spot["x"] - ScreenBanner.SIZE.x / 2.0) * HILL_SLOPE).round()
 		portrait.set_meta(&"monster_id", spot["id"])
+		portrait.set_meta(&"index", spot["index"])
 		portrait.modulate = Color.WHITE if victory else DIMMED
 		_team.add_child(portrait)
 		portrait.show_monster(spot["id"], elements.get(spot["id"], ""), true)
+	_place_team()
 
 
 ## The commonest colour of the top row: a single pixel may fall on a ray of the dawn.
@@ -73,15 +78,34 @@ static func _sky_colour(image: Image) -> Color:
 	return best
 
 
-## The middle of the `index`th of `count` monsters.
-static func _place(index: int, count: int, victory: bool) -> float:
-	var middle := ScreenBanner.SIZE.x / 2.0
-	if victory:
-		return middle + (index - (count - 1) / 2.0) * SPACING
+## Around the middle of the screen, closer together when the outermost would be cut.
+func _place_team() -> void:
+	var width := size.x if size.x > 0.0 else ScreenBanner.SIZE.x
+	var count := _team.get_child_count()
+	# How far a monster reaches from its own middle, the widest of the team.
+	var reach := 0.0
+	for portrait: MonsterPortrait in _team.get_children():
+		var rect := portrait.get_visible_rect()
+		reach = maxf(reach, maxf(PORTRAIT.x / 2.0 - rect.position.x, rect.end.x - PORTRAIT.x / 2.0))
+	var room := width / 2.0 - EDGE - reach
 	var left := ceili(count / 2.0)
-	if index < left:
-		return middle - FIRE_ROOM - (left - 1 - index) * CAMP_SPACING
-	return middle + FIRE_ROOM + (index - left) * CAMP_SPACING
+	for portrait: MonsterPortrait in _team.get_children():
+		var index: int = portrait.get_meta(&"index")
+		var offset := 0.0
+		if _victory:
+			var steps := (count - 1) / 2.0
+			var spacing := minf(SPACING, room / steps) if steps > 0.0 else 0.0
+			offset = (index - steps) * spacing
+		else:
+			var spacing := CAMP_SPACING
+			if left > 1:
+				spacing = minf(CAMP_SPACING, (room - FIRE_ROOM) / (left - 1))
+			if index < left:
+				offset = -FIRE_ROOM - (left - 1 - index) * spacing
+			else:
+				offset = FIRE_ROOM + (index - left) * spacing
+		portrait.position = Vector2(width / 2.0 + offset - PORTRAIT.x / 2.0,
+				HILL_TOP + absf(offset) * HILL_SLOPE).round()
 
 
 ## The team jumps for joy.

@@ -8,10 +8,13 @@ extends Control
 signal tab_selected(tab: String)
 
 const TABS: Array[String] = ["storyteller", "grimoire", "home", "events", "shop"]
-## The 32 px icons of the interface kit (#848).
-const ICON := "res://assets/sprites/ui/kit/nav_%s.png"
+## The 24 px icons, drawn at twice their size (#938).
+const ICON := "res://assets/sprites/ui/icons/nav_%s_24.png"
 const ICONS := {"storyteller": "storyteller", "grimoire": "grimoire", "home": "adventure",
 		"events": "events", "shop": "shop"}
+const ICON_SIZE := Vector2(48, 48)
+## From the top of an icon to its name: the doubled art ends about 6 px above it.
+const ICON_FEET := 52.0
 const CENTRE := "home"
 ## The buttons hold the names too.
 const TAB_SIZE := Vector2(48, 72)
@@ -28,6 +31,7 @@ const NOTICE_SECONDS := 2.5
 
 var _buttons := {}  # tab -> Button
 var _badges := {}  # tab -> Badge
+var _icons := {}  # tab -> TextureRect
 var _current := ""
 var _row := HBoxContainer.new()
 var _captions := {}  # tab -> Label
@@ -114,22 +118,31 @@ func _add_tab(tab: String) -> void:
 	button.size_flags_horizontal = SIZE_EXPAND_FILL
 	button.size_flags_vertical = SIZE_SHRINK_END
 	button.toggle_mode = true
-	button.icon = load(ICON % ICONS[tab])
-	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 	button.pressed.connect(_on_pressed.bind(tab))
 	_row.add_child(button)
 	_buttons[tab] = button
 	var badge := Badge.new()
 	badge.show_dot()
 	badge.hide()
-	badge.set_anchors_preset(PRESET_TOP_RIGHT)
-	badge.offset_left = -BADGE_SIZE - 6.0
-	badge.offset_right = -6.0
-	badge.offset_top = 6.0
-	badge.offset_bottom = 6.0 + BADGE_SIZE
+	badge.size = Vector2(BADGE_SIZE, BADGE_SIZE)
 	button.add_child(badge)
 	_badges[tab] = badge
+	var icon := TextureRect.new()
+	icon.texture = load(ICON % ICONS[tab])
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	icon.mouse_filter = MOUSE_FILTER_IGNORE
+	icon.size = ICON_SIZE
+	button.add_child(icon)
+	# Under the badge.
+	button.move_child(icon, -1)
+	badge.z_index = 1
+	_icons[tab] = icon
+
+
+## The picture of `tab`, drawn over its button.
+func get_tab_icon(tab: String) -> TextureRect:
+	return _icons[tab]
 
 
 ## The owner decides the current tab: a tap alone changes nothing.
@@ -162,7 +175,8 @@ func _add_caption(tab: String) -> void:
 	_captions[tab] = label
 
 
-## Centres each name under its button, kept inside the bar.
+## Centres each name under its button, kept inside the bar, with the icon just over it (it may stand
+## a few pixels above the bar) and the badge on the icon's corner.
 func _place_captions() -> void:
 	for tab in TABS:
 		var button: Button = _buttons[tab]
@@ -171,6 +185,10 @@ func _place_captions() -> void:
 		var x := button.position.x + (button.size.x - label.size.x) / 2.0
 		label.position = Vector2(clampf(x, 0.0, maxf(size.x - label.size.x, 0.0)),
 				size.y - CAPTION_HEIGHT - CAPTION_LIFT)
+		var icon: TextureRect = _icons[tab]
+		icon.position = Vector2((button.size.x - ICON_SIZE.x) / 2.0,
+				label.position.y - ICON_FEET - button.position.y).round()
+		_badges[tab].position = icon.position + Vector2(ICON_SIZE.x - BADGE_SIZE, 0.0)
 
 
 func _place_notice() -> void:

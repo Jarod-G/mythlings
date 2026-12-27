@@ -54,7 +54,7 @@ func test_five_tabs_at_the_bottom_adventure_raised_in_the_middle() -> void:
 	assert_eq(NavBar.TABS, ["storyteller", "grimoire", "home", "events",
 			"shop"] as Array[String])
 	for tab in NavBar.TABS:
-		assert_not_null(_tab(tab).icon, tab)
+		assert_not_null(nav.get_tab_icon(tab).texture, tab)
 		if tab != "home":
 			assert_gt(_tab("home").size.y, _tab(tab).size.y, tab)
 			assert_gte(_tab(tab).size.y, 56.0, tab)
