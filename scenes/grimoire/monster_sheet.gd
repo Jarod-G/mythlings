@@ -12,6 +12,7 @@ extends PanelContainer
 ## The stats tab shows an owned monster: the owner fills its upgrades.
 signal upgrade_requested(monster_id: String)
 ## The × of the header: the owner closes the sheet.
+signal earn_requested(currency: String)
 signal close_requested
 ## The player picked the usual or the rare colours of a monster that has both (E4, #736).
 signal colours_chosen(monster_id: String, rare: bool)
@@ -104,6 +105,8 @@ var _info_button := Button.new()
 var _colours := Button.new()
 var _previous := Button.new()
 var _next := Button.new()
+## Souls and gold owned, over the arrows.
+var _plates := {"souls": OwnedPlate.new(), "gold": OwnedPlate.new()}
 var _recap := ColorRect.new()
 var _recap_text := Label.new()
 var _chart := ElementChart.new()
@@ -211,6 +214,9 @@ func show_monster(definition: MonsterDef, state: PlayerState) -> void:
 	_level.visible = owned
 	_power.visible = owned
 	_star_plate.visible = owned
+	for currency: String in _plates:
+		_plates[currency].visible = owned
+		_plates[currency].show_total(currency, state.get_currency(currency))
 	var monster := state.get_monster(id)
 	_colours.visible = owned and monster.get("rare_colours", false)
 	if _colours.visible:
@@ -508,11 +514,33 @@ func _build_header(layout: VBoxContainer) -> void:
 	_frame.add_child(_stage)
 	_header.add_child(_frame)
 	_header.add_child(_next)
+	_build_plates()
 	_colours.toggle_mode = true
 	_colours.custom_minimum_size = Vector2(160, BUTTON.y)
 	_colours.size_flags_horizontal = SIZE_SHRINK_CENTER
 	_colours.hide()
 	_colours.toggled.connect(func(on: bool) -> void: colours_chosen.emit(_monster_id, on))
+
+
+## At the height of the monster's head, against the screen edges, above the arrows.
+func _build_plates() -> void:
+	for entry: Array in [["souls", _previous, 0.0], ["gold", _next, BUTTON.x - OwnedPlate.SIZE.x]]:
+		var plate: OwnedPlate = _plates[entry[0]]
+		plate.position = Vector2(entry[2], -OwnedPlate.SIZE.y - 4)
+		plate.earn_requested.connect(earn_requested.emit)
+		(entry[1] as Button).add_child(plate)
+
+
+## The plate of "souls" or "gold".
+func get_plate(currency: String) -> OwnedPlate:
+	return _plates[currency]
+
+
+## A red edge on the plates of the currencies the next level lacks.
+func mark_short(currencies: PackedStringArray) -> void:
+	for currency: String in _plates:
+		var plate: OwnedPlate = _plates[currency]
+		plate.show_total(currency, _shown_state.get_currency(currency), currency in currencies)
 
 
 func _build_star_plate(layout: VBoxContainer) -> void:

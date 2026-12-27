@@ -470,6 +470,19 @@ func get_level_text() -> String:
 	return _level.text
 
 
+## The currencies ("souls", "gold") the next level of the monster shown lacks, none at the cap.
+func get_short_currencies() -> PackedStringArray:
+	var short := PackedStringArray()
+	if _is_capped():
+		return short
+	var level: int = _state.get_monster(_definition.id)["level"]
+	if _state.get_currency("souls") < _leveling.souls_to_next(level, _weekly_cap()):
+		short.append("souls")
+	if _state.get_currency("gold") < _leveling.gold_to_next(level, _weekly_cap()):
+		short.append("gold")
+	return short
+
+
 func get_level_cost_text() -> String:
 	return _level_cost.get_plain()
 

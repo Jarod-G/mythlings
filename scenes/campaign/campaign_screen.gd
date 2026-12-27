@@ -598,6 +598,8 @@ func _show_choices() -> void:
 	# The map opens on the last region: a dot says a chest waits, and the cards say where.
 	_name_dot.visible = _region_chests.has_ready(_state)
 	var regions := _campaign.regions()
+	var last := _campaign.region_level_ids(regions[regions.size() - 1])
+	_chooser.show_shadows(_state.get_level_stars(last[last.size() - 1]) > 0)
 	for i in regions.size():
 		var region := regions[i]
 		var ids := _campaign.region_level_ids(region)
