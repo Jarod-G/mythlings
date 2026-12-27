@@ -88,24 +88,14 @@ func test_the_pills_are_full_touch_targets() -> void:
 		assert_eq(info.get_global_rect(), chip.get_global_rect(), currency)
 
 
-## #542: a region name too long for Play gives its short one, never a cut one.
-func test_a_long_region_name_is_not_cut_on_play() -> void:
-	await _open()
-	var home: HomeScreen = _main.get_home()
-	home.show_next_level("granite_forges", 3, 6, 60)
-	assert_eq(home.get_play_detail(), "Niv. 3 · Forges de Granit · 6/60 étoiles")
-	home.show_next_level("amber_dunes", 1, 0, 60)
-	assert_eq(home.get_play_detail(), "Niv. 1 · Dunes d'Ambre · 0/60 étoiles")
-
-
 func test_play_names_the_next_level_and_shows_it_on_the_map() -> void:
 	await _open(1, 0, ["ember_fox"])
 	var home: HomeScreen = _main.get_home()
-	assert_eq(home.get_play_detail(), "Niv. 1 · Dunes d'Ambre · 0/60 étoiles")
+	assert_eq(home.get_play_detail(), "Niveau 1")
 	assert_eq(home.get_stars_text(), "0/60 étoiles")
 	_main.player.record_level_stars("dunes_01", 2, NOW)
 	_main.show_home()
-	assert_string_contains(home.get_play_detail(), "Niv. 2 ·")
+	assert_eq(home.get_play_detail(), "Niveau 2")
 	assert_eq(home.get_stars_text(), "2/60 étoiles")
 	home.get_play_button().pressed.emit()
 	assert_true(_main.get_campaign().visible)
@@ -270,20 +260,13 @@ func test_the_screens_follow_the_data() -> void:
 	assert_eq(home.get_quests_status(), "")
 
 
-func test_settings_sit_on_the_right_edge_apart_from_quests() -> void:
+func test_settings_sit_in_the_top_panel() -> void:
 	await _open()
 	var home: HomeScreen = _main.get_home()
 	var settings := home.get_settings_button().get_global_rect()
-	var quests := home.get_quests_button().get_global_rect()
-	var middle: float = _main.global_position.x + 180.0
-	assert_gt(settings.position.x, middle)
-	assert_lt(quests.end.x, middle)
 	var profile := home.get_profile_button().get_global_rect()
-	var letter := home.get_letter_button().get_global_rect()
-	assert_almost_eq(letter.position.y, quests.position.y, 0.1)
-	assert_almost_eq(letter.position.x, settings.position.x, 0.1)
-	assert_gt(settings.position.y, letter.end.y, "the news above the settings")
-	assert_lt(profile.end.y, quests.position.y, "the profile is the avatar of the top bar")
+	assert_gt(settings.position.x, _main.global_position.x + 180.0)
+	assert_almost_eq(settings.get_center().y, profile.get_center().y, 2.0)
 
 
 ## E11-6: a tap on a pill tells what the currency is for and opens where it is earned (#579: no "+").

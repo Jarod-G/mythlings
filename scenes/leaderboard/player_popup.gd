@@ -10,13 +10,9 @@ const PORTRAIT_SIZE := Vector2(52, 52)
 const ISLET_SCALE := 2.0 / 3.0
 const STAGE_HEIGHT := 188.0
 const ROW_ICON := 30.0
-## The height of the strip of their camp (#780).
-const CAMP_HEIGHT := 130.0
-
 var _identity := IdentityCard.new()
-var _camp := TextureRect.new()
-## Shows the top of the picture: the roofs stay whole, the ground is cut.
-var _camp_strip := Control.new()
+## Their house (#780, #857), at one screen pixel per art pixel: whole.
+var _camp := CampPicture.new()
 var _camps: CampStages
 var _avatar := TextureRect.new()
 var _name := GamePopup.make_line(&"SectionLabel")
@@ -60,16 +56,9 @@ func _init() -> void:
 	_grade_row.add_child(_grade_line)
 	_grade_row.hide()
 	_identity.column.add_child(_grade_row)
-	_camp_strip.custom_minimum_size.y = CAMP_HEIGHT
-	_camp_strip.clip_contents = true
-	_camp_strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_camp_strip.resized.connect(func() -> void:
-		_camp.size = Vector2(_camp_strip.size.x, roundf(_camp_strip.size.x / 1.5)))
-	_camp_strip.add_child(_camp)
-	_camp.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_camp.stretch_mode = TextureRect.STRETCH_SCALE
-	_camp.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	for control: Control in [_camp_strip, _identity, _stage, _team]:
+	_camp.custom_minimum_size = CampPicture.CUT.size
+	_camp.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	for control: Control in [_camp, _identity, _stage, _team]:
 		add_content(control)
 	_edit = add_button("", true)
 	_edit.pressed.connect(func() -> void:
@@ -110,8 +99,8 @@ func show_profile(profile: Dictionary) -> void:
 	TitleTag.apply(_title_line, profile.get("title_id", ""))
 	_avatar.texture = Avatars.texture(profile["avatar"])
 	_avatar.show()
-	_camp.texture = load(ProfileScreen.BANNER % _camps.stage_of(int(profile["rank"])))
-	_camp_strip.show()
+	_camp.show_frame(_camps.index_of(int(profile["rank"])))
+	_camp.show()
 	_info.text = "%s\n%s" % [tr("ui.home.rank") % profile["rank"],
 			tr("ui.player.captured") % [profile["captured"], Avatars.monsters().size()]]
 	for unit: Dictionary in profile["team"]:
@@ -219,9 +208,9 @@ func get_gear_lines() -> PackedStringArray:
 	return lines
 
 
-## The picture of their camp, "" while none shows.
-func get_camp_art() -> String:
-	return _camp.texture.resource_path if _camp_strip.visible and _camp.texture else ""
+## The frame of their house, -1 while none shows.
+func get_camp_frame() -> int:
+	return _camp.get_frame() if _camp.visible else -1
 
 
 func get_title_text() -> String:
@@ -249,7 +238,7 @@ func _clear(pseudo: String, own: bool) -> void:
 	_name.text = pseudo
 	_title_line.visible = false
 	_avatar.hide()
-	_camp_strip.hide()
+	_camp.hide()
 	_edit.visible = own
 	_stage.hide()
 	_islet.show()

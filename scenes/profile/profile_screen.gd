@@ -17,10 +17,8 @@ signal account_requested
 signal team_requested
 
 const DIM := Color(0, 0, 0, 0.7)
-## The camp of each stage (#780), named like its id in `camp_stages.csv`.
-const BANNER := "res://assets/sprites/ambiance/%s.png"
-## Where the fire of every camp burns, in screen pixels, and how long the old camp takes to fade.
-const FIRE := Vector2(180, 130)
+## Where the door of every house stands, in screen pixels, and how long the old house takes to fade.
+const DOOR := Vector2(180, 200)
 const GROW_SECONDS := 1.4
 ## Room under the header for the camp.
 const CAMP_GAP := 74
@@ -92,13 +90,15 @@ var _catalog: MonsterCatalog
 var seen := StorySeen.new()
 var _camps: CampStages
 var _next_camp := Label.new()
-var _banner := ScreenBanner.new(BANNER % "camp")
-var _old_camp: ScreenBanner
+var _banner := CampPicture.new()
+var _old_camp: CampPicture
 
 
 func _ready() -> void:
 	color = UiPalette.BACKGROUND
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_banner.fade_bottom = true
+	_banner.size = ScreenBanner.SIZE
 	add_child(_banner)
 	_build_fireflies()
 	var layout := VBoxContainer.new()
@@ -460,7 +460,7 @@ func show_profile(state: PlayerState, profile: PlayerProfile, progress: Dictiona
 	var next := _camps.next_after(rank)
 	_next_camp.visible = not next.is_empty()
 	if _next_camp.visible:
-		_next_camp.text = tr("ui.camp.next.%s" % next["id"]) % next["rank"]
+		_next_camp.text = tr("ui.camp.next") % next["rank"]
 	_xp.max_value = maxi(xp_next, 1)
 	_xp.value = state.get_storyteller_xp()
 	_xp_text.text = tr("ui.profile.xp") % [state.get_storyteller_xp(), xp_next]
@@ -483,27 +483,31 @@ func get_body() -> Control:
 ## The camp of `rank`; a stage never seen grows out of the one before, once.
 func _show_camp(rank: int) -> void:
 	var stage := _camps.stage_of(rank)
-	_banner.set_art(BANNER % stage)
-	var at := _camps.ids().find(stage)
-	if at <= 0 or seen.is_seen("camp", stage) or not is_visible_in_tree():
+	var at := _camps.index_of(rank)
+	_banner.show_frame(at)
+	if at == 0 or seen.is_seen("camp", stage) or not is_visible_in_tree():
 		return
 	seen.mark_seen("camp", stage)
 	if Motion.is_reduced():
 		return
-	_old_camp = ScreenBanner.new(BANNER % _camps.ids()[at - 1])
+	_old_camp = CampPicture.new()
+	_old_camp.fade_bottom = true
+	_old_camp.size = ScreenBanner.SIZE
+	_old_camp.show_frame(at - 1)
 	_banner.add_sibling(_old_camp)
 	create_tween().tween_property(_old_camp, "modulate:a", 0.0, GROW_SECONDS).set_delay(0.4)
 	get_tree().create_timer(GROW_SECONDS + 0.4).timeout.connect(_old_camp.queue_free)
 	var fire := Control.new()
-	fire.position = FIRE
+	fire.position = DOOR
 	fire.mouse_filter = MOUSE_FILTER_IGNORE
 	_banner.add_child(fire)
 	Motion.sparkle(fire)
 	get_tree().create_timer(GROW_SECONDS).timeout.connect(fire.queue_free)
 
 
-func get_camp_art() -> String:
-	return _banner.get_art()
+## The frame of the house shown.
+func get_camp_frame() -> int:
+	return _banner.get_frame()
 
 
 ## True while the old camp still fades away.

@@ -323,4 +323,10 @@ func _place_bubble() -> void:
 	if _focus.has_area():
 		y = MARGIN if _focus.position.y >= size.y - _focus.end.y \
 				else size.y - _bubble.size.y - BOTTOM_CLEARANCE
+		# Never over a control left free: the settings of Home, at the top.
+		for control in free_source.call(_shown):
+			if is_instance_valid(control) and (control as Control).is_visible_in_tree():
+				var free: Rect2 = get_global_transform().affine_inverse() * control.get_global_rect()
+				if Rect2(MARGIN, y, _bubble.size.x, _bubble.size.y).intersects(free):
+					y = free.end.y + MARGIN
 	_bubble.position = Vector2(MARGIN, y)

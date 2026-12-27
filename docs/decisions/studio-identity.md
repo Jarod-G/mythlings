@@ -139,7 +139,7 @@
 | C5 v2 (E16-4): the Arena defense is `arena_defense`, uploaded with the owner's Storyteller bonus (C1 v6) when it or the gear changes (once a day at least); `team_power` excludes the bonus; the attacker uses their current bonus; the server checks the bonus shape only. | #590 |
 | Gear in fights (E16-6): a counter-attack answers basic attacks of melee roles (Guardian, Blade, Stalker) that dealt a hit, whoever counters; status resist only rolls for statuses from the other side; heal bonus applies to every heal received; dodge rolls before crit; skill power raises ultimate damage and heals, not shields. | #592 |
 | Gear balance start values: critical hit x1.5 (`crit_damage_multiplier`), gear regeneration every 5 s (`gear_regen_seconds`), retuned in E16-8. Team power includes the worn gear by default (leaderboards, profile, Well and Titan submissions); Balanced Titan none. | #592 |
-| Home Conteur (E16-15): behind the team, casts 0.8 s after Home shows, then every 15-20 s; glow takes the best rarity worn; still glow with reduce motion. The rarity aura of #626 comes with #626. | #601 |
+| No Conteur on Home (replaces E16-15): he stays in his tab, the profile and the story scenes; team on Home at 2x. | #857 |
 | Conteur tab (E16-9): it takes the Équipe tab's place; the team screen opens from its "Équipe" button until E16-11. Atelier, "Améliorer" and the fusion / craft "!" come with E16-10. | #595 |
 | Grimoire tabs: "Capturés" (default) and "Tous"; the state chips are gone, element chips stay in both; the region completion button only shows in "Tous". | #638 |
 | Picker element chips: round icons, the chosen one ringed in the element colour, others dimmed; a 0.5 s hold shows the name (tooltips do not show on a phone). | #645 |

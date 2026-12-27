@@ -318,6 +318,7 @@ func _ready() -> void:
 	_seen_monsters = player.get_monster_ids()
 	_dialogue = DIALOGUE_SCENE.instantiate()
 	add_child(_dialogue)
+	_home.seen = story_seen
 	_home.setup(_unlocks)
 	_home.play_requested.connect(play)
 	_home.quests_requested.connect(show_dailies)
@@ -1638,6 +1639,8 @@ func _start_gate() -> void:
 	_offline_banner.hide()
 	add_child(_offline_banner)
 	_offline_banner.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	# Under the top panel and the currencies of Home.
+	_offline_banner.offset_top = 130.0
 	%UpdatePopup.show_checking()
 	_check_update()
 
@@ -1765,7 +1768,6 @@ func _refresh_progress() -> void:
 	_unlock_titles()
 	_home.show_team(PackedStringArray(player.get_team().map(
 			func(unit: Dictionary) -> String: return unit["monster_id"])))
-	_home.show_conteur(player.get_equipped(), player.get_appearance())
 	_refresh_chest()
 	var rank := player.get_storyteller_rank()
 	var chapters_done := _campaign.chapters_done(player)
