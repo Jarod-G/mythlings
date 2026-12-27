@@ -656,6 +656,7 @@ notes.sheet_no_bar,"Fiche de monstre · seul le coût du niveau reste, en vert o
 notes.titan_cap,Niveau max · chaque Titan de région vaincu le monte de 5.
 notes.team_level,Équipe · montez tous vos monstres d'un coup avant le combat.
 notes.team_levels_fight,"Équipe · après une montée de niveau, le combat suivant utilise bien le nouveau niveau."
+notes.titan_map,"Carte · le Titan de chaque région se montre au niveau 20, avec ce que sa défaite apporte."
 notes.title_font,"Titres · les accents français s'affichent dans la même police que le reste."
 notes.titles,"Titres · réussissez des objectifs, puis affichez votre préféré sous votre nom."
 notes.sheet_scroll,Fiche de monstre · vous pouvez de nouveau défiler jusqu'aux reliques et aux talents.
@@ -1620,6 +1621,12 @@ ui.teams.rename_title,Nom de l'équipe
 ui.teams.replace_ask,Remplacer par l'équipe en place ?
 ui.teams.empty_ask,Libérer cet étendard ?
 ui.teams.left_out,Restés à l'écart : %s.
+ui.titan_map.cap,Niveau max %d › %d
+ui.titan_map.fight,Affronter
+ui.titan_map.grow,Vos esprits pourront grandir
+ui.titan_map.left,Encore %d niveaux avant lui
+ui.titan_map.left_one,Encore 1 niveau avant lui
+ui.titan_map.plate,Niveau max +%d
 ui.title.chip,Titre : %s
 ui.title.choose,Choisir un titre
 ui.title.count,%d / %d débloqués
