@@ -98,3 +98,36 @@ func test_no_patch_note_names_a_region() -> void:
 			var text := tr(lines[i].strip_edges().get_slice(",", 3))
 			for region: String in HIDDEN:
 				assert_false(tr("region.%s.name" % region) in text, "%s: %s" % [file, text])
+
+
+func test_the_shadows_to_come_say_no_name_and_no_number() -> void:
+	_main.show_campaign()
+	var chooser: RegionChooser = _main.get_campaign().get_region_chooser()
+	chooser.show()
+	await _assert_clean("region chooser")
+	for row in chooser.get_shadows():
+		var text := row.get_row_text()
+		assert_true(text.begins_with(tr("ui.region.hidden")), text)
+		for word: String in ["Pics", "Toundra"]:
+			assert_false(word in text, text)
+		for digit in 10:
+			assert_false(str(digit) in text, text)
+
+
+func test_the_first_shadow_holds_once_the_last_titan_is_beaten() -> void:
+	_main.show_campaign()
+	var chooser: RegionChooser = _main.get_campaign().get_region_chooser()
+	chooser.show_shadows(true)
+	assert_string_contains(chooser.get_shadows()[0].get_row_text(), tr("ui.region.shadow.holds"))
+
+
+func test_a_tap_on_a_shadow_opens_nothing() -> void:
+	_main.show_campaign()
+	var chooser: RegionChooser = _main.get_campaign().get_region_chooser()
+	chooser.show()
+	await wait_process_frames(2)
+	var row := chooser.get_shadows()[1]
+	row.pressed.emit()
+	assert_true(chooser.visible)
+	assert_eq(row.is_trembling(), not Motion.is_reduced())
+

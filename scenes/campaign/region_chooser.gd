@@ -1,7 +1,8 @@
 class_name RegionChooser
 extends PanelContainer
 ## The choice of a region (#807): a card with the picture, levels and stars for each open one; the
-## others stay in the Mist, "? ? ?" and a padlock. Display only.
+## others stay in the Mist, "? ? ?" and a padlock. Under them, the shadows of the regions to come
+## (#905). Display only.
 
 signal chosen(region: String)
 signal closed
@@ -14,6 +15,11 @@ const BAND := Rect2(0, 24, 180, 60)
 var _cards := {}  # region -> {button, art, name, detail, bar, stars, lock, chest}
 var _column := VBoxContainer.new()
 var _back := Button.new()
+var _list := VBoxContainer.new()
+var _scroll := ScrollContainer.new()
+var _peaks: ShadowRow
+var _tundra: ShadowRow
+var _current: Button
 
 
 func _init() -> void:
@@ -31,8 +37,21 @@ func setup(regions: PackedStringArray) -> void:
 	title.theme_type_variation = &"TitleLabel"
 	_back.pressed.connect(func() -> void: closed.emit())
 	ScreenTemplate.add_header(_column, title, _back)
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.size_flags_vertical = SIZE_EXPAND_FILL
+	ScrollFade.attach(_scroll)
+	_column.add_child(_scroll)
+	_list.size_flags_horizontal = SIZE_EXPAND_FILL
+	_list.add_theme_constant_override(&"separation", 10)
+	_scroll.add_child(_list)
 	for region in regions:
-		_column.add_child(_card(region))
+		_list.add_child(_card(region))
+	_peaks = ShadowRow.new("peaks")
+	_tundra = ShadowRow.new("tundra")
+	_list.add_child(_peaks)
+	_list.add_child(_tundra)
+	_tundra.show_line(tr("ui.region.shadow.tundra"))
+	visibility_changed.connect(_show_current)
 	var footer := Label.new()
 	footer.text = tr("ui.region.footer")
 	footer.theme_type_variation = &"SmallLabel"
@@ -56,7 +75,26 @@ func show_open(region: String, region_name: String, won: int, levels: int, stars
 	card["stars"].text = tr("ui.campaign.stars") % [stars, most]
 	card["line"].show()
 	card["lock"].hide()
+	if current:
+		_current = card["button"]
 	_frame(card["button"], UiPalette.PRIMARY if current else UiPalette.PANEL_LIGHT)
+
+
+## What the first shadow says: what lifts it, then that it holds, the last Titan beaten.
+func show_shadows(last_beaten: bool) -> void:
+	_peaks.show_line(tr("ui.region.shadow.holds" if last_beaten else "ui.region.shadow.peaks"))
+
+
+func get_shadows() -> Array[ShadowRow]:
+	return [_peaks, _tundra]
+
+
+## The list opens with the current region at the top, or on its end when that is higher.
+func _show_current() -> void:
+	if not is_visible_in_tree() or _current == null:
+		return
+	await get_tree().process_frame
+	_scroll.scroll_vertical = int(_current.position.y)
 
 
 ## A region in the Mist: only what `condition` says.
@@ -100,17 +138,7 @@ func _card(region: String) -> Button:
 	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_fill(button, art, 3)
-	var shade := Gradient.new()
-	# Dark up to the end of the stars text: the pictures hold bright sand (contrast 4.5:1).
-	shade.offsets = PackedFloat32Array([0.0, 0.75, 1.0])
-	shade.colors = PackedColorArray([Color(0, 0, 0, 0.75), Color(0, 0, 0, 0.62),
-			Color(0, 0, 0, 0.15)])
-	var shade_texture := GradientTexture2D.new()
-	shade_texture.gradient = shade
-	var shadow := TextureRect.new()
-	shadow.texture = shade_texture
-	shadow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_fill(button, shadow, 3)
+	_fill(button, shade(), 3)
 	var column := VBoxContainer.new()
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_theme_constant_override(&"separation", 4)
@@ -148,12 +176,29 @@ func _card(region: String) -> Button:
 	lock.offset_bottom = 16
 	lock.mouse_filter = MOUSE_FILTER_IGNORE
 	button.add_child(lock)
-	for node: Control in [art, shadow, column, title, detail, line, bar, stars]:
+	for node: Control in [art, column, title, detail, line, bar, stars]:
 		node.mouse_filter = MOUSE_FILTER_IGNORE
 	_cards[region] = {"button": button, "art": art, "name": title, "detail": detail,
 			"line": line, "bar": bar, "stars": stars, "lock": lock,
 			"chest": Badge.attach_alert(button)}
 	return button
+
+
+## The dark left side of a card, under its text. An `end` under 1 is the share of the width where it
+## is gone.
+static func shade(end := 1.0) -> TextureRect:
+	var gradient := Gradient.new()
+	# Dark up to the end of the stars text: the pictures hold bright sand (contrast 4.5:1).
+	gradient.offsets = PackedFloat32Array([0.0, 0.75 * end, end])
+	gradient.colors = PackedColorArray([Color(0, 0, 0, 0.75), Color(0, 0, 0, 0.62),
+			Color(0, 0, 0, 0.15 if end >= 1.0 else 0.0)])
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	var shadow := TextureRect.new()
+	shadow.texture = texture
+	shadow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	shadow.mouse_filter = MOUSE_FILTER_IGNORE
+	return shadow
 
 
 static func _fill(parent: Control, child: Control, margin: int) -> void:

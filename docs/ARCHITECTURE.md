@@ -177,6 +177,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/storyteller/storyteller_screen` | Conteur tab (E16-9, polish): `StorytellerIslet` stage with the 5 `GearTile`s, team bonus as stat chips, item sheet with comparison, looks, "Équipe", "Atelier". |
 | `ui/components/ambiance_picture` | `AmbiancePicture`: a 2x ambiance picture covering every screen size, mirrored past its edges. |
 | `ui/components/storyteller_islet` | `StorytellerIslet`: the Conteur at x3 on his floating island (#714, `assets/sprites/ambiance/island.png`), lantern and candle glow, fireflies, rarity aura from `StorytellerGear.aura_rarity()`; the sky is `storyteller_screen`'s. |
+| `ui/components/owned_plate` | `OwnedPlate` (#902): a currency total on a small plate (sheet, Grimoire header), exact value and "Où en gagner" on tap, red edge when short. |
 | `ui/components/item_icon` | `ItemIcon`: a gear item's icon (art, cropped layer or slot glyph) in a rarity frame with the "+N" badge, left of the item name (Atelier, Conteur sheet). |
 | `ui/components/gear_tile` | `GearTile`: a gear slot as an item tile (rarity frame, "+N" forge badge, placeholder glyph, slot name). |
 | `ui/components/grade_emblem` | `GradeEmblem`: the colored diamond of an Arena grade (Arena, profile, public popup). |
@@ -193,6 +194,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/campaign/campaign_screen` | Campaign map, opened by "Play": one illustrated map per region (#805): `level_path` draws it and places the round `level_cell` points, the Storyteller by the level to play; region chooser, stars, bottom bar with Jouer, `level_panel` (captures, sweep, auto, fight), `auto_farm` (the auto mode: runs, summed gains, stop reasons; `main.gd` loops). Fights go through `Campaign`. |
 | `scenes/campaign/veille_screen` | Battery saver over the auto mode (#639): black screen, 5 fps, screen kept on; the fight runs hidden. |
 | `scenes/campaign/region_chooser`, `mist_view`, `mist_reveal`, `fog_layers` | The Mist (#807): choice of a region, a hidden region (never its picture), the once-only reveal, the drifting fog. |
+| `scenes/campaign/shadow_row` | `ShadowRow` (#905): a region to come under the chooser's cards: shadow, "? ? ?", one line; display only. |
 | `scenes/campaign/region_chest_bar` | `RegionChestBar`: the region stars with its chests along them (#806). |
 | `scenes/well/well_screen` | Well screen, opened from Événements: the 50 floors on one vertical path (`well_step`), Guardian rewards; the current floor goes to placement and `Well.fight`. |
 | `scenes/dailies` | `dailies_screen`: the quest board (#773): banner, reward and time line, one card per quest (ready first, claimed last), claim and claim all with flying rewards. |
@@ -289,3 +291,7 @@ Supabase config, SQL migrations (`players`, `scores`, `config`, `saves`, `leader
 | C2 monster data and asset naming | data → UI, sprites |
 | C3 player state and save | core → every screen, save |
 | C4 score and leaderboard API | core → Supabase client and server |
+
+## Player journeys (#906)
+
+`tests/journeys/` plays the real `main.tscn` (`driver.gd`, `journey_player.gd`, own CI job). After each step `agreement.gd` compares every visible screen with the player state: **a new screen that shows a monster or a currency registers there.**

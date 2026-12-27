@@ -1954,6 +1954,7 @@ func _open_grimoire() -> void:
 			_grimoire.cap_source = server.level_cap
 		_grimoire.setup(DataLoader.new())
 		_grimoire.book_requested.connect(show_book)
+		_grimoire.earn_requested.connect(_open_earn_place)
 		_grimoire.titan_requested.connect(_show_titan)
 		_grimoire.sheet_closed.connect(_refresh_badges)
 		_grimoire.reward_claimed.connect(func() -> void:
@@ -2285,7 +2286,7 @@ func _open_well() -> void:
 
 ## Where a top-bar currency is earned (`HomeScreen.EARN_PLACES`).
 func _open_earn_place(currency: String) -> void:
-	match HomeScreen.EARN_PLACES.get(currency, ""):
+	match HomeScreen.EARN_PLACES.get(currency, "campaign" if currency == "souls" else ""):
 		"campaign":
 			show_campaign()
 		"quests":
@@ -2547,10 +2548,12 @@ func _open_placement(roster: Array[Dictionary], keep: bool,
 		roster = _placement.board.to_team()
 	# The challenge's team and levels are imposed.
 	if _target != CHALLENGE_TARGET:
-		# Saved-team units carry no level (C3): show the one of the player state.
+		# A saved team may carry the levels of the day it was saved (#919): the player state rules,
+		# except for the prototype fight, which has its own.
+		var own_levels := not keep and _target == "" and not _saving_team
 		for unit in roster:
 			var owned := player.get_monster(unit.get("monster_id", ""))
-			if (keep or not unit.has("level")) and not owned.is_empty():
+			if not owned.is_empty() and not (own_levels and unit.has("level")):
 				unit["level"] = owned["level"]
 	# The owned monsters outside the roster fill the "+" cells, and Auto ranks them by power.
 	var in_roster := PackedStringArray(roster.map(

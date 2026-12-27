@@ -62,3 +62,29 @@ jobs:
       - name: Run the GUT tests
         # Non-zero exit code when a test fails: the job fails.
         run: godot --headless -s addons/gut/gut_cmdln.gd -gexit
+
+  journeys:
+    name: Player journeys (headless)
+    runs-on: ubuntu-24.04
+    container:
+      image: barichello/godot-ci:4.7.2
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Import the project (registers class_name)
+        run: godot --headless --import
+
+      # The journey_ prefix keeps them out of the unit test job.
+      - name: Play the journeys
+        run: godot --headless -s addons/gut/gut_cmdln.gd -gconfig= -gtest=res://tests/journeys/journey_player.gd -gexit
+
+      # Pictures exist only when a display does.
+      - name: Keep the pictures of a failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: journey-pictures
+          path: tests/journeys/out
+          if-no-files-found: ignore

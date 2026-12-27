@@ -91,3 +91,19 @@ func test_f_the_kept_board_shows_new_levels_in_the_same_cells() -> void:
 		for old: Dictionary in before:
 			if old["monster_id"] == unit["monster_id"]:
 				assert_eq([unit["row"], unit["col"]], [old["row"], old["col"]], unit["monster_id"])
+
+
+func test_g_a_saved_team_with_old_levels_shows_and_fights_with_the_current_ones() -> void:
+	await _start()
+	_main.show_campaign()
+	_main.show_level_placement("dunes_02")
+	_main.get_dialogue().skip()
+	_main.get_placement().confirm()
+	_state._data["monsters"]["ember_fox"]["level"] = 9
+	_main.show_tab("home")
+	_main.show_team_editor()
+	assert_eq(_levels()["ember_fox"], 9, "team editor")
+	_main.show_campaign()
+	_main.show_level_placement("dunes_03")
+	_main.get_dialogue().skip()
+	assert_eq(_levels()["ember_fox"], 9, "next fight")
