@@ -36,8 +36,14 @@ Source pictures for the stories of the Design canvas "Mythlings — ambiance et 
 | `mockups/awakened_forms.png` `.gif` | | | Awakened form (5 stars), one monster per element, before and after, still and moving. Drawn by the game from the usual sprite |
 | `heart_full` `heart_half` `heart_empty` `.png` | 9x9 | 2x or 3x | Hearts of friendship, never the red heart of the HP |
 | `mist_peaks` `mist_tundra` `.png` | 168x56 | 2x | Row of a region still in the Mist: its shadow, no name |
+| `mockups/home_ready_to_grow.png` | | | Home: an arrow over the monsters that can level up |
+| `mockups/report_problem.png` | | | Report a problem, with the picture of the screen |
 | `mockups/friendship_sheet.png` `friendship_card.png` `friendship_result.png` | | | Friendship: heart on the sheet, its card, a heart gained after a fight |
 | `mockups/regions_guessed.png` | | | Region chooser with the shadows of the last two regions |
+| `mockups/sheet_owned.png` | | | Souls and gold owned, on the monster sheet |
+| `mockups/team_level.png` | | | Level the whole team at once |
+| `mockups/map_titan.png` | | | The region Titan on the map and what beating it brings |
+| `mockups/sheet_five_stars.png`, `living_backgrounds.png` `.gif` | | | Sheet at 5 stars: living background, one per element (16 frames of 110 ms) |
 | `sky.png`, `island.png` | 120x150, 120x114 | 3x | Conteur tab; island at (0,36) in the sky, feet at (60,67) of the island |
 | `race_<element>.png` | 180x320 | 2x | La Grande Course, one ground per course element; six lanes 21 px high from y=78, start line x=38, finish x=154 |
 | `tower_sky.png` | 180x320 | 2x | Les Échos perdus, still background |
