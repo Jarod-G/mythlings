@@ -184,13 +184,14 @@ func _card(region: String) -> Button:
 	return button
 
 
-## The dark left side of a card, under its text.
-static func shade() -> TextureRect:
+## The dark left side of a card, under its text. An `end` under 1 is the share of the width where it
+## is gone.
+static func shade(end := 1.0) -> TextureRect:
 	var gradient := Gradient.new()
 	# Dark up to the end of the stars text: the pictures hold bright sand (contrast 4.5:1).
-	gradient.offsets = PackedFloat32Array([0.0, 0.75, 1.0])
+	gradient.offsets = PackedFloat32Array([0.0, 0.75 * end, end])
 	gradient.colors = PackedColorArray([Color(0, 0, 0, 0.75), Color(0, 0, 0, 0.62),
-			Color(0, 0, 0, 0.15)])
+			Color(0, 0, 0, 0.15 if end >= 1.0 else 0.0)])
 	var texture := GradientTexture2D.new()
 	texture.gradient = gradient
 	var shadow := TextureRect.new()

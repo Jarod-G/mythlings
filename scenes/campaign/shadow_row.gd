@@ -6,7 +6,9 @@ extends Button
 
 const PICTURE := "res://assets/sprites/ambiance/mist_%s.png"
 const SIZE := Vector2(336, 112)
-const FOG_ALPHA := 0.2
+const FOG_ALPHA := 0.15
+## Share of the width the dark under the text reaches: the picture stands out past it.
+const SHADE_END := 0.45
 const TREMBLE_PIXELS := 3.0
 const TREMBLE_SECONDS := 0.06
 const TREMBLES := 4
@@ -32,7 +34,7 @@ func _init(picture: String) -> void:
 	fog.modulate.a = FOG_ALPHA
 	fog.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, 3)
 	add_child(fog)
-	var shade := RegionChooser.shade()
+	var shade := RegionChooser.shade(SHADE_END)
 	shade.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, 3)
 	add_child(shade)
 	var column := VBoxContainer.new()
@@ -64,7 +66,7 @@ func is_trembling() -> bool:
 
 
 func _on_pressed() -> void:
-	Toast.show_on(Toast.host_of(self), tr("ui.region.shadow.fox"))
+	Toast.show_on(Toast.host_of(self), tr("monster.ember_fox.shadow"))
 	if Motion.is_reduced() or is_trembling():
 		return
 	var home := _art.position.x

@@ -527,6 +527,7 @@ monster.echo_storm.name,Écho de l'Orage
 monster.echo_sylve.name,Écho de la Forêt
 monster.echo_tide.name,Écho des Marées
 monster.ember_fox.name,Renard de Braise
+monster.ember_fox.shadow,Renard : « Tu as vu ? Ça a bougé. »
 monster.ember_fox.short,Renard
 monster.ember_fox.description,Un renard dont la queue garde la chaleur des vieux contes.
 monster.ember_fox.grimoire,Les anciens lui confiaient leurs braises avant de dormir. Plus personne ne veille ; il garde pourtant le feu allumé.
@@ -1410,7 +1411,7 @@ ui.region.choose_title,Régions
 ui.region.explore,Explorer
 ui.region.fog_how,%s pour la dissiper et voir ce qu'elle cache.
 ui.region.fog_title,La Brume est épaisse
-ui.region.footer,Chaque Gardien vaincu dissipe la Brume
+ui.region.footer,Chaque Titan vaincu dissipe la Brume
 ui.region.hidden,? ? ?
 ui.region.hidden_place,Dans une région cachée par la Brume
 ui.region.level_of,Niveau %d / %d
@@ -1420,7 +1421,6 @@ ui.region.line.forest_lanterns,« Ces lanternes… quelqu'un les a allumées pou
 ui.region.line.granite_forges,« La pierre chante encore. Écoutez les marteaux. »
 ui.region.reveal_title,La Brume se lève
 ui.region.secret,La Brume garde ses secrets
-ui.region.shadow.fox,Renard : « Tu as vu ? Ça a bougé. »
 ui.region.shadow.holds,La Brume résiste encore
 ui.region.shadow.peaks,Battez le Titan des Forges
 ui.region.shadow.tundra,On dirait qu'il neige…
