@@ -25,7 +25,7 @@ Read before any story:
 - [`docs/contracts/`](docs/contracts/): interface contracts between the two agents' domains.
   An approved contract is frozen; code against it, never around it.
 
-Agent commands (`.claude/commands/`, the only source): `/next` (work session), `/swarm` (same, up to 3 workers in parallel), `/review`
+Agent commands (`.claude/commands/`, the only source): `/next` (work session), `/swarm` (same, 2 workers in parallel by default), `/review`
 (reviewer agents, Opus: review and merge every open PR, answer `question:human`), `/plan-backlog` (creates the GitHub backlog, once, by Jarod's agent).
 
 ## Language

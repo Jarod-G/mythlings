@@ -66,7 +66,7 @@ No review is requested from anyone: whichever reviewer runs next picks up every 
 
 ## Parallel session (`/swarm`)
 
-Same rules as `/next`, with up to 3 workers at once (4 at most), each in its own git worktree. The main session only coordinates: it gives each worker one or two items that share no screen, core class, save shape or contract. The WIP limit of 5 open PRs still holds, for all the workers together. Worth it with 3 independent items or more; otherwise `/next`.
+Same rules as `/next`, with 2 workers by default at once (4 at most), each in its own git worktree. The main session only coordinates: it gives each worker one or two items that share no screen, core class, save shape or contract. The WIP limit of 5 open PRs still holds, for all the workers together. Worth it with 3 independent items or more; otherwise `/next`.
 
 ## Review and merge (reviewer agents, `/review`)
 
