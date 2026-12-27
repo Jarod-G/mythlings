@@ -189,6 +189,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/campaign/campaign_screen` | Campaign map, opened by "Play": one illustrated map per region (#805): `level_path` draws it and places the round `level_cell` points, the Storyteller by the level to play; region chooser, stars, bottom bar with Jouer, `level_panel` (captures, sweep, auto, fight), `auto_farm` (the auto mode: runs, summed gains, stop reasons; `main.gd` loops). Fights go through `Campaign`. |
 | `scenes/campaign/veille_screen` | Battery saver over the auto mode (#639): black screen, 5 fps, screen kept on; the fight runs hidden. |
 | `scenes/campaign/region_chooser`, `mist_view`, `mist_reveal`, `fog_layers` | The Mist (#807): choice of a region, a hidden region (never its picture), the once-only reveal, the drifting fog. |
+| `scenes/campaign/shadow_row` | `ShadowRow` (#905): a region to come under the chooser's cards: shadow, "? ? ?", one line; display only. |
 | `scenes/campaign/region_chest_bar` | `RegionChestBar`: the region stars with its chests along them (#806). |
 | `scenes/well/well_screen` | Well screen, opened from Événements: the 50 floors on one vertical path (`well_step`), Guardian rewards; the current floor goes to placement and `Well.fight`. |
 | `scenes/dailies` | `dailies_screen`: the quest board (#773): banner, reward and time line, one card per quest (ready first, claimed last), claim and claim all with flying rewards. |

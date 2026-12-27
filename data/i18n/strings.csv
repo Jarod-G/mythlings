@@ -646,6 +646,7 @@ notes.near_miss,Fil du Destin · affiché après une capture ratée ; en or quan
 notes.popups,Fenêtres · elles ont toutes la même allure.
 notes.profile_card,"Profil · grand avatar à changer, XP en chiffres et records en tuiles."
 notes.region_3,"Nouvelle région · six nouveaux yōkai à capturer."
+notes.mist_shadows,Brume · deux ombres apparaissent au bout de la liste des régions.
 notes.result_buttons,Résultat · les boutons secondaires sont plus discrets.
 notes.settings_account,Réglages · choisissez la vitesse des combats et copiez votre identifiant d'un geste.
 notes.sheet_no_bar,"Fiche de monstre · seul le coût du niveau reste, en vert ou en rouge."
@@ -1383,6 +1384,10 @@ ui.region.line.forest_lanterns,« Ces lanternes… quelqu'un les a allumées pou
 ui.region.line.granite_forges,« La pierre chante encore. Écoutez les marteaux. »
 ui.region.reveal_title,La Brume se lève
 ui.region.secret,La Brume garde ses secrets
+ui.region.shadow.fox,Renard : « Tu as vu ? Ça a bougé. »
+ui.region.shadow.holds,La Brume résiste encore
+ui.region.shadow.peaks,Battez le Titan des Forges
+ui.region.shadow.tundra,On dirait qu'il neige…
 ui.reminder.section,Rappels
 ui.reminder.on,Activer les rappels
 ui.reminder.titan.switch,Dernier soir du Titan
