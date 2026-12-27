@@ -544,6 +544,7 @@ func _opponent_card(offer: Dictionary, mine: int, closest: bool) -> Control:
 	pseudo.add_theme_font_size_override(&"font_size", EventCard.TITLE_SIZE)
 	pseudo.clip_text = true
 	words.add_child(pseudo)
+	pseudo.add_to_group(ReportCapture.PRIVATE_GROUP)
 	words.add_child(_label(tr("ui.arena.power") % [tr("ui.arena.grade.%s" % grade),
 			NumberFormat.compact(int(offer.get("team_power", 0)))], &"SmallLabel"))
 	var preview := _session.rules().preview(mine, rating)

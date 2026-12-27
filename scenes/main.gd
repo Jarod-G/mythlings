@@ -92,6 +92,8 @@ var _account_popup: AccountPopup
 var _cloud_dismissed := false
 ## The upload queue of ranked scores, null when the game stays offline; set it in tests.
 var scores: ScoreService
+var reports: ProblemReport
+var _report := ReportFlow.new()
 ## What the server decides (time, level cap), null when the game stays offline; set it in tests.
 var server: ServerState
 ## The public profiles of the leaderboards, null when the game stays offline; set it in tests.
@@ -347,6 +349,7 @@ func _ready() -> void:
 	_expedition_popup.collect_requested.connect(collect_expeditions)
 	_audio.attach_buttons(self)
 	_start_scores()
+	_start_reports()
 	_start_profile()
 	_start_cloud()
 	_start_account()
@@ -448,7 +451,7 @@ func _input(event: InputEvent) -> void:
 ## True when a press at `at` may start a swipe: on a tab screen of the bar, nothing over it, and not
 ## on a control that already moves sideways.
 func _can_swipe(at: Vector2) -> bool:
-	if player == null or not _started or not (_page in NavBar.TABS) or _fight != null 			or _dialogue.visible or _expedition_popup.visible or %UpdatePopup.visible 			or (_name_popup and _name_popup.visible) or InfoTooltip.is_open() 			or (_profile_screen and _profile_screen.visible) or (_book and _book.visible) 			or (_letter and _letter.visible) or _is_cloud_prompt_shown() or _is_account_popup_shown() or (_grimoire and _grimoire.visible and _grimoire.is_sheet_open()) 			or _home.is_settings_open() or get_chest_popup() != null or at.y >= _nav.get_global_rect().position.y:
+	if player == null or not _started or not (_page in NavBar.TABS) or _fight != null 			or _dialogue.visible or _expedition_popup.visible or %UpdatePopup.visible 			or (_name_popup and _name_popup.visible) or InfoTooltip.is_open() 			or (_profile_screen and _profile_screen.visible) or (_book and _book.visible) 			or (_letter and _letter.visible) or _is_cloud_prompt_shown() or _is_account_popup_shown() or (_grimoire and _grimoire.visible and _grimoire.is_sheet_open()) 			or _home.is_settings_open() or _report.get_popup().visible or get_chest_popup() != null or at.y >= _nav.get_global_rect().position.y:
 		return false
 	var node: Node = get_viewport().gui_get_hovered_control()
 	while node and node != self:
@@ -867,6 +870,8 @@ func go_back() -> void:
 		_intro.skip()
 	elif player == null:
 		quit_app.call()
+	elif _report.close():
+		pass
 	elif _is_cloud_prompt_shown():
 		_cloud_dismissed = true
 		_cloud_popup.hide()
@@ -1463,6 +1468,8 @@ func _go_online() -> void:
 			PlayerProfile.DEFAULT_PATH, account, config["url"], config["anon_key"], _send())
 	rank_report = RankReport.new(config["url"], config["anon_key"], account, _send(),
 			RankReport.DEFAULT_PATH, server.now)
+	reports = ProblemReport.new(config["url"], config["anon_key"], account, _send(),
+			_game_version())
 
 
 func _start_scores() -> void:
@@ -1475,6 +1482,52 @@ func _start_scores() -> void:
 	timer.timeout.connect(scores.flush)
 	timer.timeout.connect(_send_name)
 	add_child(timer)
+
+
+## « Signaler un problème » (#908), in the settings and on the pause menu; queued ones leave with
+## the other sends.
+func _start_reports() -> void:
+	_report.reports = reports
+	_report.game_version = _game_version()
+	_report.words = _private_words
+	_report.screen_id = _report_screen
+	_report.state = func() -> Dictionary:
+		return ProblemReport.short_state(player, _campaign.level_ids())
+	add_child(_report)
+	_home.set_report_shown(reports != null)
+	_home.settings_opening.connect(_report.snap)
+	_home.report_requested.connect(_report.open)
+	if reports == null:
+		return
+	if link:
+		link.changed.connect(reports.clear.unbind(1))
+	var timer := Timer.new()
+	timer.wait_time = SCORE_FLUSH_SECONDS
+	timer.autostart = true
+	timer.timeout.connect(reports.flush)
+	add_child(timer)
+	reports.flush()
+
+
+func _private_words() -> PackedStringArray:
+	var words := PackedStringArray([profile.pseudo() if profile else ""])
+	for slot: Variant in player.get_saved_teams():
+		# A default name is a number: it says nothing and would cover every amount.
+		if slot != null and not str(slot.get("name", "")).is_valid_int():
+			words.append(str(slot.get("name", "")))
+	return words
+
+
+func _report_screen() -> String:
+	if _fight:
+		return "result" if _fight.get_result_screen().visible else "fight"
+	if _placement and _placement.visible:
+		return "placement"
+	if _campaign_screen and _campaign_screen.visible:
+		return "campaign"
+	if _profile_screen and _profile_screen.visible:
+		return "profile"
+	return "home" if _home.visible else _page
 
 
 ## Every change of the state is owed to the server; the timer pays when the delay allows.
@@ -2771,6 +2824,9 @@ func _show_fight(input: Dictionary) -> void:
 	add_child(_fight)
 	_to_map = false
 	_fight.leave_requested.connect(_leave_result)
+	_fight.pause_opening.connect(_report.snap)
+	_fight.report_requested.connect(_report.open)
+	_fight.get_pause_popup().set_report_shown(reports != null)
 	_fight.home_requested.connect(show_home)
 	_fight.next_requested.connect(_play_next)
 	_fight.edit_team_requested.connect(_edit_team)

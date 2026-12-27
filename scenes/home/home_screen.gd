@@ -32,6 +32,9 @@ signal prologue_requested
 signal tutorial_skip_requested
 ## The player tapped the AFK chest.
 signal collect_requested
+## The settings are about to cover the screen (#908: the picture of a report is taken now).
+signal settings_opening
+signal report_requested
 
 ## The smallest touch target, in px.
 const MIN_TOUCH := 48.0
@@ -102,6 +105,7 @@ var _version := Label.new()
 ## Where the progress is kept, in one line; set by the owner when there is an account.
 var save_state: Callable = func() -> String: return tr("ui.account.unlinked")
 var _credits_button := Button.new()
+var _report_button := Button.new()
 var _account_button := Button.new()
 var _news_button := Button.new()
 var _prologue_button := Button.new()
@@ -457,6 +461,7 @@ func get_chest() -> AfkChest:
 ## The player's name in the top bar.
 func show_player_name(pseudo: String) -> void:
 	_name.text = pseudo
+	_name.add_to_group(ReportCapture.PRIVATE_GROUP)
 
 
 func show_avatar(index: int) -> void:
@@ -498,7 +503,18 @@ func is_settings_open() -> bool:
 
 
 func open_settings() -> void:
+	if not _settings.visible:
+		settings_opening.emit()
 	_settings.show()
+
+
+## Problem reports need a server: hidden without one.
+func set_report_shown(shown: bool) -> void:
+	_report_button.visible = shown
+
+
+func get_report_button() -> Button:
+	return _report_button
 
 
 ## The account needs a server: hidden without one.
@@ -820,6 +836,11 @@ func _build_settings() -> void:
 	_credits_button.pressed.connect(func() -> void:
 		InfoTooltip.show_text(_credits_button, tr("ui.settings.credits"), tr("ui.settings.credits_text")))
 	_more_card.add_row(_credits_button)
+	_report_button.text = tr("ui.report.button")
+	_report_button.custom_minimum_size = Vector2(0, 48)
+	_report_button.hide()
+	_report_button.pressed.connect(func() -> void: report_requested.emit())
+	_more_card.add_row(_report_button)
 	_version.theme_type_variation = &"SmallLabel"
 	_version.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_version.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
