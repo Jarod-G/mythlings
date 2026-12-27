@@ -13,3 +13,4 @@
 | "Jouer" names only the level ("Niveau 9"), like the mockup; region and stars stay on the map. | #857 |
 | The house sentence stands over the fire for 6 s; a stage is marked seen on Home (`home_camp`) apart from the profile. The first stage says nothing. | #857 |
 | `camp.png` stays for the Book's chapter pictures; `camp_cabin` and `camp_tower` are gone. | #857 |
+| Guardian trophies: drawn over the house under the winter decor; the card has a « Fermer » button; no drop with reduce motion. | #870 |

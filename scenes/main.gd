@@ -926,6 +926,8 @@ func go_back() -> void:
 			or (_grimoire and _grimoire.visible) or (_events and _events.visible) \
 			or (_market and _market.visible):
 		show_home()
+	elif _home.close_trophy():
+		pass
 	elif _home.is_settings_open():
 		_home.close_settings()
 	else:
@@ -1773,6 +1775,7 @@ func _refresh_progress() -> void:
 	var rank := player.get_storyteller_rank()
 	var chapters_done := _campaign.chapters_done(player)
 	_home.show_progress(rank, chapters_done)
+	_home.show_trophies(_campaign.beaten_regions(player))
 	_show_top_of_home(rank)
 	_dress_home()
 

@@ -1,0 +1,63 @@
+extends GutTest
+## #870: the trophies of the Guardians at the camp.
+
+const MAIN := "res://scenes/main.tscn"
+const NOW := 1796083200
+
+var _main: Control
+var _home: HomeScreen
+
+
+func _open(levels: Array) -> void:
+	var data := PlayerState.new_game(NOW).to_dict()
+	for id: String in levels:
+		data["campaign"]["stars"][id] = 1
+	_main = load(MAIN).instantiate()
+	_main.player = PlayerState.from_dict(data)
+	_main.clock = func() -> int: return NOW
+	_main.quit_app = func() -> void: pass
+	var frame := Control.new()
+	frame.size = Vector2(360, 640)
+	add_child_autofree(frame)
+	frame.add_child(_main)
+	await wait_process_frames(3)
+	_home = _main.get_home()
+
+
+func test_no_trophy_before_a_guardian_is_beaten() -> void:
+	await _open(["dunes_10", "dunes_19"])
+	assert_eq(_home.get_trophies().get_regions(), [] as Array[String])
+
+
+func test_only_the_beaten_regions_show_and_tell_their_story() -> void:
+	await _open(["dunes_20"])
+	assert_eq(_home.get_trophies().get_regions(), ["amber_dunes"] as Array[String])
+	_home.open_trophy("amber_dunes")
+	assert_true(_home.get_trophy_card().visible)
+	assert_eq(_home.get_trophy_card().get_title_text(), tr("trophy.amber_dunes.name"))
+	assert_true(_home.close_trophy())
+	assert_false(_home.get_trophy_card().visible)
+
+
+func test_four_trophies_stay_on_screen_and_the_nearest_one_opens() -> void:
+	await _open(["dunes_20", "archipelago_20", "forest_20", "forges_20"])
+	var trophies := _home.get_trophies()
+	assert_eq(trophies.get_regions().size(), 4)
+	for region in trophies.get_regions():
+		var rect := trophies.rect_of(region)
+		assert_gte(rect.size.x, 44.0)
+		assert_lte(rect.end.x, 360.0, region)
+		assert_eq(trophies.region_at(rect.get_center()), region)
+		assert_true(tr("trophy.%s.story" % region) != "trophy.%s.story" % region)
+	var between: Vector2 = trophies.rect_of("forest_lanterns").get_center() + Vector2(13, 0)
+	assert_eq(trophies.region_at(between), "forest_lanterns")
+	assert_eq(trophies.region_at(between + Vector2(4, 0)), "granite_forges")
+
+
+func test_a_new_trophy_drops_only_once() -> void:
+	await _open(["dunes_20"])
+	var trophies := _home.get_trophies()
+	assert_true(_home.seen.is_seen(HomeScreen.TROPHY_KIND, "amber_dunes"))
+	await wait_seconds(1.0)
+	_home.show_trophies(["amber_dunes"])
+	assert_false(trophies.is_dropping("amber_dunes"))

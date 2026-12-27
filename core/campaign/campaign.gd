@@ -99,6 +99,13 @@ static func region_key(region: String, open: bool, short := false) -> String:
 	return "region.%s.%s" % [region, "short" if short else "name"]
 
 
+## The regions whose last Guardian `state` has beaten, in play order (#870).
+func beaten_regions(state: PlayerState) -> Array:
+	return Array(regions()).filter(func(region: String) -> bool:
+		var ids := region_level_ids(region)
+		return state.get_level_stars(ids[ids.size() - 1]) > 0)
+
+
 ## Level ids of `region`, in play order.
 func region_level_ids(region: String) -> PackedStringArray:
 	return _regions.get(region, PackedStringArray()).duplicate()
