@@ -1192,8 +1192,10 @@ ui.letter.title,Nouveautés
 ui.level_cap.monday,Niveau max %d lundi
 ui.level_cap.promise,Titan vaincu : niveau max %d
 ui.level_cap.rank,Rang de Conteur %d requis
+ui.level_cap.rank_button,Rang de Conteur %d : requis
 ui.level_cap.result,Vos esprits peuvent grandir : niveau max %d
 ui.level_cap.titan,Battez le Titan %s : niveau max +%d
+ui.level_cap.titan_button,Titan %s › : Niveau max +%d
 ui.level_cap.top,Niveau %d : le sommet
 ui.level_cap.wait,Niveau max %d pour le moment
 ui.lost_echoes.banner,Cette semaine : %s

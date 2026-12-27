@@ -62,7 +62,8 @@ func show_level(level_id: String, state: PlayerState, day: String) -> void:
 	var level := _campaign.level(level_id)
 	_title.text = tr("ui.campaign.level") % level["number"]
 	if level["guardian"]:
-		_title.text += " · " + tr("ui.campaign.guardian")
+		# Two lines: on one, the title runs under the "?" of the screen.
+		_title.text += "\n" + tr("ui.campaign.guardian")
 	var lines := PackedStringArray([tr("ui.campaign.enemy_level") % level["enemy_level"],
 			tr("ui.campaign.rewards") % [level["gold"], level["souls"]]])
 	# A Titan not yet beaten tells what its defeat brings.

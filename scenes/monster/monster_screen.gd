@@ -408,29 +408,35 @@ func _on_capped_level_input(event: InputEvent) -> void:
 		InfoTooltip.show_text(self, _level.text, _cap_reason()["text"])
 
 
-## Why the level of the monster shown is capped and what to do about it: {text, titan (the level of
-## the Titan that would raise the cap, "" otherwise)}.
+## Why the level of the monster shown is capped and what to do about it: {text, button (the same on
+## the two lines of the level button), titan (the level of the Titan that would raise the cap, ""
+## otherwise)}.
 func _cap_reason() -> Dictionary:
 	var level: int = _state.get_monster(_definition.id)["level"]
 	var cap := _weekly_cap()
-	var reason := {"text": "", "titan": ""}
+	var reason := {"text": "", "button": "", "titan": ""}
 	if level < cap:
-		reason["text"] = tr("ui.level_cap.rank") % _leveling.rank_for_level(level + 1)
+		var rank := _leveling.rank_for_level(level + 1)
+		reason["text"] = tr("ui.level_cap.rank") % rank
+		reason["button"] = tr("ui.level_cap.rank_button") % rank
 		return reason
 	if level >= PlayerState.LEVEL_MAX:
 		reason["text"] = tr("ui.level_cap.top") % level
+		reason["button"] = reason["text"]
 		return reason
 	reason["titan"] = _leveling.raising_titan(_state, cap_source.call())
 	if reason["titan"] != "":
-		reason["text"] = tr("ui.level_cap.titan") % [
-				tr("region.%s.of" % _leveling.titan_region(reason["titan"])),
+		var words := [tr("region.%s.of" % _leveling.titan_region(reason["titan"])),
 				roundi(_leveling.cap_titan_step)]
+		reason["text"] = tr("ui.level_cap.titan") % words
+		reason["button"] = tr("ui.level_cap.titan_button") % words
 		return reason
 	# What the next week brings, when it passes what the Titans already give.
 	var monday := mini(_leveling.effective_cap(cap_source.call())
 			+ roundi(_leveling.cap_weekly_step), PlayerState.LEVEL_MAX)
 	reason["text"] = tr("ui.level_cap.monday") % monday if monday > cap \
 			else tr("ui.level_cap.wait") % cap
+	reason["button"] = reason["text"]
 	return reason
 
 
@@ -541,15 +547,18 @@ func _show_pinned(owned: Dictionary) -> void:
 	var level: int = owned["level"]
 	var capped := level >= cap
 	# At the cap the button says why, on two small lines, and what it brings where the price was.
-	var reason: PackedStringArray = _cap_reason()["text"].split(" : ") if capped \
+	var reason: PackedStringArray = _cap_reason()["button"].split(" : ") if capped \
 			else PackedStringArray()
 	_level_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if capped \
 			else TextServer.AUTOWRAP_OFF
 	if capped:
 		_level_button.add_theme_font_size_override(&"font_size", UiThemeBuilder.FONT_SIZE_SMALL)
-		_level_button.add_theme_constant_override(&"line_spacing", -4)
+		# The reading font: the title font overlaps on two lines.
+		_level_button.add_theme_font_override(&"font",
+				(load("res://ui/themes/main_theme.tres") as Theme).default_font)
 	else:
 		_level_button.remove_theme_font_size_override(&"font_size")
+		_level_button.remove_theme_font_override(&"font")
 	_level_button.text = reason[0] if capped \
 			else tr("ui.monster.level_next") % (level + 1)
 	_level_cost.show_cost((reason[1] if reason.size() > 1 else "") if capped else "%s   %s" % [

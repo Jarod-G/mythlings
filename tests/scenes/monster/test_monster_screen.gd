@@ -126,7 +126,7 @@ func test_what_the_core_refuses_is_disabled() -> void:
 
 func test_the_maximums_are_announced() -> void:
 	await _open(30, 5)
-	assert_eq(_reason(), tr("ui.level_cap.titan") % [tr("region.amber_dunes.of"), 5])
+	assert_eq(_reason(), tr("ui.level_cap.titan_button") % [tr("region.amber_dunes.of"), 5])
 	assert_eq(_screen.get_stars_cost_text(), "Éveil maximal.")
 	assert_true(_screen.get_level_button().disabled)
 	assert_true(_screen.get_awaken_button().disabled)
@@ -242,7 +242,7 @@ func test_holding_awaken_with_shards_shows_and_pays_them() -> void:
 func test_at_the_cap_the_button_says_why_and_leads_to_the_titan() -> void:
 	await _open(30)
 	var button := _screen.get_level_button()
-	assert_eq(_reason(), tr("ui.level_cap.titan") % [tr("region.amber_dunes.of"), 5])
+	assert_eq(_reason(), tr("ui.level_cap.titan_button") % [tr("region.amber_dunes.of"), 5])
 	assert_true(button.disabled)
 	var tap := InputEventMouseButton.new()
 	tap.button_index = MOUSE_BUTTON_LEFT
@@ -261,7 +261,7 @@ func test_a_rank_that_blocks_is_named() -> void:
 	data["monsters"]["ember_fox"]["level"] = 12
 	_state = PlayerState.from_dict(data)
 	_screen.show_monster(MonsterCatalog.load_from(DataLoader.new()).get_def("ember_fox"), _state)
-	assert_eq(_reason(), tr("ui.level_cap.rank") % 3)
+	assert_eq(_reason(), tr("ui.level_cap.rank_button") % 3)
 
 
 func test_with_no_titan_left_the_button_waits_for_monday() -> void:
