@@ -7,10 +7,16 @@
 <meta name="description" content="Mythlings, jeu mobile Android : collectionne des créatures mythiques, compose ton équipe et regarde-les combattre. Par Mistling Studio.">
 <meta property="og:title" content="Mythlings">
 <meta property="og:description" content="Collectionne les créatures des mythes, compose ton équipe, et laisse-les combattre.">
-<meta property="og:image" content="img/intro_poster.jpg">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jarod-g.github.io/mythlings/">
+<meta property="og:image" content="https://jarod-g.github.io/mythlings/img/social.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mythlings : un combat, le camp du Conteur et le Grimoire.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/icon.png">
 <style>
-@font-face { font-family: "Alagard"; src: url("fonts/Alagard.ttf"); font-display: swap; }
+@font-face { font-family: "Alagard"; src: url("fonts/AlagardFR.ttf"); font-display: swap; }
 @font-face { font-family: "Nunito"; src: url("fonts/Nunito.ttf"); font-weight: 200 1000; font-display: swap; }
 :root {
   --bg: #1c1714; --panel: #2b211c; --inset: #3a2c24; --gold: #c9a35b; --title: #f3d08a;
@@ -55,9 +61,15 @@ nav .cta { padding: 8px 16px; border-radius: 10px; background: var(--primary); c
 .hero p.tag { font-size: clamp(18px, 2.6vw, 22px); max-width: 620px; margin: 0 auto 30px; }
 .hero .actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
 .hero small { display: block; margin-top: 14px; color: var(--sub); font-weight: 600; }
+.hero .stage { display: flex; gap: 48px; align-items: center; justify-content: center; flex-wrap: wrap; position: relative; }
+.hero .pitch { flex: 1 1 320px; max-width: 620px; }
+.hero video { width: 240px; max-width: 100%; aspect-ratio: 9 / 16; border-radius: 22px; border: 3px solid var(--gold); background: #000; display: block; }
+a:focus-visible, video:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
 .parade { display: flex; justify-content: center; gap: 4px; margin-top: 46px; flex-wrap: wrap; }
-.parade img { width: 72px; height: 72px; animation: hop 1.6s infinite ease-in-out; }
+.parade img { width: 72px; height: 72px; object-fit: contain; animation: hop 1.6s infinite ease-in-out; }
 @keyframes hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-10px); } }
+
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .hero .stars i, .parade img { animation: none; } .btn, .bestiary li { transition: none; } }
 
 /* concept */
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
@@ -79,20 +91,21 @@ nav .cta { padding: 8px 16px; border-radius: 10px; background: var(--primary); c
 /* modes */
 .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
 .mode { background: var(--panel); border-radius: 18px; padding: 22px; border-top: 4px solid var(--primary); }
-.mode:nth-child(2) { border-color: var(--moss); } .mode:nth-child(3) { border-color: #d4566a; } .mode:nth-child(4) { border-color: var(--gold); }
+.mode:nth-child(4n+2) { border-color: var(--moss); } .mode:nth-child(4n+3) { border-color: #d4566a; } .mode:nth-child(4n) { border-color: var(--gold); }
 .mode h3 { font-size: 23px; margin-bottom: 6px; }
 .mode p { margin: 0; color: var(--sub); font-size: 16px; }
 
 /* gallery */
 .shots { display: flex; gap: 18px; overflow-x: auto; padding: 10px 4px 20px; scroll-snap-type: x mandatory; }
 .shots figure { margin: 0; flex: 0 0 auto; scroll-snap-align: center; text-align: center; }
-.shots img { width: 230px; border-radius: 18px; border: 2px solid var(--inset); display: block; }
+.shots img { width: 230px; height: auto; border-radius: 18px; border: 2px solid var(--inset); display: block; }
 .shots figcaption { color: var(--sub); font-size: 15px; margin-top: 8px; }
 
 /* bestiary */
-.bestiary { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
-.bestiary img { width: 100%; aspect-ratio: 1; background: var(--panel); border-radius: 16px; padding: 10px; transition: transform .2s; }
-.bestiary img:hover { transform: scale(1.12) rotate(-3deg); }
+.element { font-size: 26px; margin: 28px 0 10px; }
+.bestiary { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; }
+.bestiary li { background: var(--panel); border-radius: 16px; padding: 10px 6px; text-align: center; font-size: 14px; line-height: 1.3; color: var(--sub); }
+.bestiary img { width: 72px; height: 72px; object-fit: contain; display: block; margin: 0 auto 6px; }
 
 /* download */
 .download { text-align: center; }
@@ -108,7 +121,7 @@ nav .cta { padding: 8px 16px; border-radius: 10px; background: var(--primary); c
 .news h3 { font-size: 23px; margin-bottom: 8px; }
 .news ul { list-style: none; margin: 0; padding: 0; max-height: 340px; overflow-y: auto; }
 .news li { color: var(--sub); font-size: 15px; margin-bottom: 8px; overflow-wrap: anywhere; }
-.news .kind { display: inline-block; font-size: 12px; font-weight: 800; padding: 0 8px; border-radius: 8px; background: var(--inset); color: var(--title); }
+.news .kind { display: inline-block; font-size: 14px; font-weight: 800; padding: 0 8px; border-radius: 8px; background: var(--inset); color: var(--title); }
 .news .kind.new { background: var(--primary); color: var(--on-primary); }
 .hero .build, .download .build { display: block; margin-top: 12px; color: var(--sub); font-weight: 700; }
 .count { text-align: center; color: var(--title); margin: 28px 0 0; }
@@ -126,6 +139,7 @@ footer img { height: 70px; image-rendering: pixelated; display: block; margin: 0
       <a href="#concept">Le jeu</a>
       <a href="#histoire">L'histoire</a>
       <a href="#modes">Modes</a>
+      <a href="#conteur">Le Conteur</a>
       <a class="cta" href="#telecharger">Télécharger</a>
     </div>
   </div>
@@ -133,15 +147,20 @@ footer img { height: 70px; image-rendering: pixelated; display: block; margin: 0
 
 <header class="hero">
   <div class="stars" id="stars"></div>
-  <img class="logo px" src="img/icon.png" alt="Icône de Mythlings">
-  <h1>Mythlings</h1>
-  <p class="tag">Collectionne les créatures des mythes du monde, compose ton équipe… et regarde-les combattre.</p>
-  <div class="actions">
-    <a class="btn primary" href="https://github.com/Jarod-G/mythlings/releases/download/test-latest/mythlings-debug.apk">⬇ Télécharger pour Android</a>
-    <a class="btn ghost" href="#histoire">▶ Voir l'intro</a>
+  <div class="stage">
+    <div class="pitch">
+      <img class="logo px" src="img/icon.png" alt="Icône de Mythlings">
+      <h1>Mythlings</h1>
+      <p class="tag">Collectionne les créatures des mythes du monde, compose ton équipe… et regarde-les combattre.</p>
+      <div class="actions">
+        <a class="btn primary" href="https://github.com/Jarod-G/mythlings/releases/download/test-latest/mythlings-debug.apk">⬇ Télécharger pour Android</a>
+        <a class="btn ghost" href="#histoire">▶ Voir l'intro</a>
+      </div>
+      <small>Gratuit · Version de test (APK) · Android</small>
+      <!--build--><!--/build-->
+    </div>
+    <video id="clip" src="fight.mp4" poster="img/fight_poster.jpg" muted loop playsinline controls preload="none" aria-label="Extrait d'un combat : deux équipes de Mythlings lancent leurs attaques, sans son."></video>
   </div>
-  <small>Gratuit · Version de test (APK) · Android</small>
-  <!--build--><!--/build-->
   <div class="parade">
     <img class="px" src="img/mythlings/ember_fox.png" alt="Renard de Braise" style="animation-delay:0s">
     <img class="px" src="img/mythlings/tide_sprite.png" alt="Ondine des Marées" style="animation-delay:.2s">
@@ -194,10 +213,30 @@ footer img { height: 70px; image-rendering: pixelated; display: block; margin: 0
     <h2>De quoi t'occuper</h2>
     <p class="lead">Une aventure qui se joue chaque jour, à ton rythme.</p>
     <div class="modes">
-      <div class="mode"><h3>La Campagne</h3><p>Traverse des régions tirées des mythes : les Dunes d'Ambre, l'Archipel Profond, la Forêt aux Mille Lanternes… et d'autres à venir.</p></div>
-      <div class="mode"><h3>Le Puits de l'Oubli</h3><p>Une tour sans fin : descends étage après étage et grimpe au classement.</p></div>
-      <div class="mode"><h3>Titan et Écho du jour</h3><p>Des boss qui changent chaque semaine et chaque jour. Bats ton record et celui des autres Conteurs.</p></div>
+      <div class="mode"><h3>La Campagne</h3><p>Quatre régions tirées des mythes : les Dunes d'Ambre, l'Archipel Profond, la Forêt des Mille Lanternes et les Forges de Granit.</p></div>
+      <div class="mode"><h3>Le Puits de l'Oubli</h3><p>Cinquante étages à descendre, un gardien après l'autre, et un classement entre Conteurs.</p></div>
+      <div class="mode"><h3>Titan et Écho du jour</h3><p>Un Titan chaque semaine, un Écho chaque jour. Bats ton record et celui des autres Conteurs.</p></div>
+      <div class="mode"><h3>L'Arène</h3><p>Affronte les équipes des autres Conteurs et monte en grade chaque mois.</p></div>
+      <div class="mode"><h3>Galeries oubliées</h3><p>Une mine à creuser case par case, avec foreuse, dynamite et lanterne.</p></div>
+      <div class="mode"><h3>Jardin de Brume</h3><p>Plante, patiente quelques heures, récolte.</p></div>
+      <div class="mode"><h3>Pêche dans la Brume</h3><p>Lance ta ligne et vois ce que la Brume veut bien rendre.</p></div>
+      <div class="mode"><h3>Défi du Conteur</h3><p>Une équipe imposée, une énigme de placement à résoudre.</p></div>
+      <div class="mode"><h3>Les Échos perdus</h3><p>Une suite d'étages à franchir, avec ses propres règles chaque semaine.</p></div>
+      <div class="mode"><h3>La Grande Course</h3><p>Choisis ton coureur, mise un peu d'or et encourage-le.</p></div>
       <div class="mode"><h3>Même quand tu dors</h3><p>Expéditions et coffre de repos : tes Mythlings récoltent pendant ton absence.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="conteur">
+  <div class="wrap">
+    <h2>Toi, le Conteur</h2>
+    <p class="lead">Ton personnage compte aussi : son équipement renforce toute l'équipe.</p>
+    <div class="cards">
+      <div class="card"><h3>L'équipement</h3><p>Chapeau, robe, cape, bottes et grimoire : cinq pièces, chacune avec son bonus.</p></div>
+      <div class="card"><h3>L'Atelier</h3><p>Fabrique des pièces avec l'étoffe gagnée en combat, forge-les et fusionne les doubles.</p></div>
+      <div class="card"><h3>Les raretés</h3><p>Commune, rare, épique, légendaire et mythique. Plus la pièce est rare, plus elle aide.</p></div>
+      <div class="card"><h3>Ton allure</h3><p>Choisis l'apparence de ton Conteur parmi celles que tu as débloquées.</p></div>
     </div>
   </div>
 </section>
@@ -206,22 +245,77 @@ footer img { height: 70px; image-rendering: pixelated; display: block; margin: 0
   <div class="wrap">
     <h2>Aperçu</h2>
     <p class="lead">Pixel art, ambiance de veillée et petites bêtes attachantes.</p>
-    <div class="shots">
-      <figure><img src="img/shots/home.png" alt="Écran d'accueil"><figcaption>Le camp du Conteur</figcaption></figure>
-      <figure><img src="img/shots/fight.png" alt="Combat dans les Dunes"><figcaption>Combat dans les Dunes</figcaption></figure>
-      <figure><img src="img/shots/titan.png" alt="Combat contre le Titan"><figcaption>Face au Titan</figcaption></figure>
-      <figure><img src="img/shots/capture.png" alt="Victoire et capture"><figcaption>Victoire et capture</figcaption></figure>
-      <figure><img src="img/shots/grimoire.png" alt="Le Grimoire"><figcaption>Le Grimoire</figcaption></figure>
-      <figure><img src="img/shots/sheet.png" alt="Fiche d'un Mythling"><figcaption>Fiche d'un Mythling</figcaption></figure>
+    <div class="shots" tabindex="0" role="group" aria-label="Captures du jeu">
+      <figure><img src="img/shots/home.jpg" width="360" height="640" alt="Le camp du Conteur, avec ton équipe autour du feu" loading="lazy"><figcaption>Le camp du Conteur</figcaption></figure>
+      <figure><img src="img/shots/fight.jpg" width="360" height="640" alt="Combat en forêt, les attaques spéciales se déclenchent" loading="lazy"><figcaption>Combat en forêt</figcaption></figure>
+      <figure><img src="img/shots/titan.jpg" width="360" height="640" alt="Combat contre le Titan de Cendres" loading="lazy"><figcaption>Face au Titan</figcaption></figure>
+      <figure><img src="img/shots/events.jpg" width="360" height="640" alt="Écran des événements du jour" loading="lazy"><figcaption>Les événements</figcaption></figure>
+      <figure><img src="img/shots/race.jpg" width="360" height="640" alt="Cinq Mythlings sur la piste de la Grande Course" loading="lazy"><figcaption>La Grande Course</figcaption></figure>
+      <figure><img src="img/shots/storyteller.jpg" width="360" height="640" alt="Le Conteur sur son île et son équipement" loading="lazy"><figcaption>Le Conteur</figcaption></figure>
+      <figure><img src="img/shots/grimoire.jpg" width="360" height="640" alt="Le Grimoire et les Mythlings capturés" loading="lazy"><figcaption>Le Grimoire</figcaption></figure>
+      <figure><img src="img/shots/summary.jpg" width="360" height="640" alt="Bilan du combat : les dégâts de chaque Mythling" loading="lazy"><figcaption>Le bilan du combat</figcaption></figure>
     </div>
   </div>
 </section>
 
 <section>
   <div class="wrap">
-    <h2>Quelques Mythlings</h2>
-    <p class="lead">Et beaucoup d'autres t'attendent dans la Brume.</p>
-    <div class="bestiary" id="bestiary"></div>
+    <h2>Les 36 Mythlings</h2>
+    <p class="lead">Classés par élément. La Brume les garde tant que tu ne les as pas retrouvés.</p>
+    <h3 class="element">Flamme</h3>
+    <ul class="bestiary">
+      <li><img class="px" src="img/mythlings/ember_fox.png" alt="" loading="lazy"><span>Renard de Braise</span></li>
+      <li><img class="px" src="img/mythlings/scarab_ward.png" alt="" loading="lazy"><span>Scarabée Solaire</span></li>
+      <li><img class="px" src="img/mythlings/sun_cobra.png" alt="" loading="lazy"><span>Uræus Ardent</span></li>
+      <li><img class="px" src="img/mythlings/bennu_phoenix.png" alt="" loading="lazy"><span>Phénix Bénou</span></li>
+      <li><img class="px" src="img/mythlings/kyubi_kitsune.png" alt="" loading="lazy"><span>Kitsune à neuf queues</span></li>
+      <li><img class="px" src="img/mythlings/surtr_ember.png" alt="" loading="lazy"><span>Braise de Surtr</span></li>
+    </ul>
+    <h3 class="element">Marée</h3>
+    <ul class="bestiary">
+      <li><img class="px" src="img/mythlings/tide_sprite.png" alt="" loading="lazy"><span>Ondine des Marées</span></li>
+      <li><img class="px" src="img/mythlings/reef_hippocamp.png" alt="" loading="lazy"><span>Hippocampe des Récifs</span></li>
+      <li><img class="px" src="img/mythlings/abyss_scylla.png" alt="" loading="lazy"><span>Scylla des Abysses</span></li>
+      <li><img class="px" src="img/mythlings/lerna_hydra.png" alt="" loading="lazy"><span>Hydre de Lerne</span></li>
+      <li><img class="px" src="img/mythlings/pond_kappa.png" alt="" loading="lazy"><span>Kappa</span></li>
+      <li><img class="px" src="img/mythlings/jormungandr_coil.png" alt="" loading="lazy"><span>Jörmungand</span></li>
+    </ul>
+    <h3 class="element">Sylve</h3>
+    <ul class="bestiary">
+      <li><img class="px" src="img/mythlings/lantern_wisp.png" alt="" loading="lazy"><span>Feu follet des Lanternes</span></li>
+      <li><img class="px" src="img/mythlings/moss_toad.png" alt="" loading="lazy"><span>Crapaud Moussu</span></li>
+      <li><img class="px" src="img/mythlings/tanuki_drummer.png" alt="" loading="lazy"><span>Tanuki Tambour</span></li>
+      <li><img class="px" src="img/mythlings/kodama_sprout.png" alt="" loading="lazy"><span>Kodama</span></li>
+      <li><img class="px" src="img/mythlings/jorogumo_weaver.png" alt="" loading="lazy"><span>Jorōgumo</span></li>
+      <li><img class="px" src="img/mythlings/ratatoskr.png" alt="" loading="lazy"><span>Ratatosk</span></li>
+    </ul>
+    <h3 class="element">Roche</h3>
+    <ul class="bestiary">
+      <li><img class="px" src="img/mythlings/granite_ram.png" alt="" loading="lazy"><span>Bélier de Granit</span></li>
+      <li><img class="px" src="img/mythlings/dvergr_smith.png" alt="" loading="lazy"><span>Forgeron Dvergr</span></li>
+      <li><img class="px" src="img/mythlings/draugr_warrior.png" alt="" loading="lazy"><span>Draugr</span></li>
+      <li><img class="px" src="img/mythlings/fafnir_wyrm.png" alt="" loading="lazy"><span>Fáfnir</span></li>
+      <li><img class="px" src="img/mythlings/stone_komainu.png" alt="" loading="lazy"><span>Komainu</span></li>
+      <li><img class="px" src="img/mythlings/stone_troll.png" alt="" loading="lazy"><span>Troll de pierre</span></li>
+    </ul>
+    <h3 class="element">Orage</h3>
+    <ul class="bestiary">
+      <li><img class="px" src="img/mythlings/storm_hare.png" alt="" loading="lazy"><span>Lièvre d'Orage</span></li>
+      <li><img class="px" src="img/mythlings/likho_one_eye.png" alt="" loading="lazy"><span>Likho Borgne</span></li>
+      <li><img class="px" src="img/mythlings/stribog_gust.png" alt="" loading="lazy"><span>Souffle de Stribog</span></li>
+      <li><img class="px" src="img/mythlings/zmey_gorynych.png" alt="" loading="lazy"><span>Zmeï Gorynytch</span></li>
+      <li><img class="px" src="img/mythlings/karasu_tengu.png" alt="" loading="lazy"><span>Tengu</span></li>
+      <li><img class="px" src="img/mythlings/sleipnir_steed.png" alt="" loading="lazy"><span>Sleipnir</span></li>
+    </ul>
+    <h3 class="element">Givre</h3>
+    <ul class="bestiary">
+      <li><img class="px" src="img/mythlings/tupilaq.png" alt="" loading="lazy"><span>Tupilaq</span></li>
+      <li><img class="px" src="img/mythlings/amarok_wolf.png" alt="" loading="lazy"><span>Loup Amarok</span></li>
+      <li><img class="px" src="img/mythlings/aurora_spirit.png" alt="" loading="lazy"><span>Esprit des Aurores</span></li>
+      <li><img class="px" src="img/mythlings/tornit_giant.png" alt="" loading="lazy"><span>Géant Tornit</span></li>
+      <li><img class="px" src="img/mythlings/yuki_onna.png" alt="" loading="lazy"><span>Yuki-onna</span></li>
+      <li><img class="px" src="img/mythlings/huginn_raven.png" alt="" loading="lazy"><span>Huginn</span></li>
+    </ul>
   </div>
 </section>
 
@@ -256,19 +350,12 @@ footer img { height: 70px; image-rendering: pixelated; display: block; margin: 0
     s.style.animationDelay = (Math.random() * 3) + 's';
     stars.appendChild(s);
   }
-  const names = {
-    ember_fox: 'Renard de Braise', tide_sprite: 'Ondine des Marées', granite_ram: 'Bélier de Granit',
-    lantern_wisp: 'Feu follet des Lanternes', storm_hare: "Lièvre d'Orage", scarab_ward: 'Scarabée Solaire',
-    sun_cobra: 'Uræus Ardent', bennu_phoenix: 'Phénix Bénou', reef_hippocamp: 'Hippocampe des Récifs',
-    tanuki_drummer: 'Tanuki Tambour', kodama_sprout: 'Kodama', dvergr_smith: 'Forgeron Dvergr',
-    stribog_gust: 'Souffle de Stribog', amarok_wolf: 'Loup Amarok', aurora_spirit: 'Esprit des Aurores',
-    pond_kappa: 'Kappa', karasu_tengu: 'Tengu', kyubi_kitsune: 'Kitsune à neuf queues'
-  };
-  const b = document.getElementById('bestiary');
-  for (const [id, n] of Object.entries(names)) {
-    const img = document.createElement('img');
-    img.className = 'px'; img.src = 'img/mythlings/' + id + '.png'; img.alt = n; img.title = n;
-    b.appendChild(img);
+  // The clip starts by itself unless motion or data should be spared: the still image stays then.
+  const clip = document.getElementById('clip');
+  const link = navigator.connection;
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !(link && (link.saveData || /2g/.test(link.effectiveType)))) {
+    clip.muted = true;
+    clip.play().catch(() => {});
   }
 </script>
 </body>

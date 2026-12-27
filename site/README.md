@@ -1,7 +1,7 @@
 # Site
 
 Showcase page served by GitHub Pages (`.github/workflows/pages.yml`, deploys on push to `main` when `site/` changes).
-Static files only; `.gdignore` keeps Godot out of this folder. Screenshots come from `docs/ui/`, sprites are cropped copies of `assets/sprites/`.
+Static files only; `.gdignore` keeps Godot out of this folder. Screenshots and `fight.mp4` are taken from the real game on a mid-game save (clip: 8 s, muted, under 2 MB), sprites are cropped copies of `assets/sprites/`, `img/social.jpg` is the 1200x630 link preview.
 
 ## Parts written at deploy time (#756)
 
