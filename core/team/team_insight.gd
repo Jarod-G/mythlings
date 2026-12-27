@@ -99,6 +99,20 @@ func available_actions(state: PlayerState, monster_id: String, server_cap := 0) 
 	return actions
 
 
+## The places in `ids` of the monsters a level can be paid for now, the lowest level first (tie:
+## the order of `ids`): the arrows of Home (#907).
+func ready_to_level(state: PlayerState, ids: Array, server_cap := 0) -> Array[int]:
+	var places: Array[int] = []
+	for i in ids.size():
+		if "level" in available_actions(state, ids[i], server_cap):
+			places.append(i)
+	places.sort_custom(func(a: int, b: int) -> bool:
+		var first: int = state.get_monster(ids[a])["level"]
+		var second: int = state.get_monster(ids[b])["level"]
+		return a < b if first == second else first < second)
+	return places
+
+
 ## True when a level, a star or a new talent can be paid now: stops at the first one that can.
 func is_upgradable(state: PlayerState, monster_id: String, server_cap := 0) -> bool:
 	if not state.owns(monster_id):

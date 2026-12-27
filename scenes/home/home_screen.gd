@@ -12,6 +12,8 @@ signal play_requested
 signal quests_requested
 ## "Équipe": the main team, edited in the placement screen (E16-11).
 signal team_requested
+## The player tapped the arrow of a monster ready to level up.
+signal team_level_requested
 ## The player asked for the Storyteller's Book.
 signal book_requested
 ## The Book opened on one chapter.
@@ -104,6 +106,7 @@ var _prologue_button := Button.new()
 var _book_button := CampEntry.new()
 var _backdrop := HomeBackdrop.new()
 var _petting := HomePetting.new(_backdrop)
+var _arrows := HomeReadyArrows.new(_backdrop, _petting)
 var _chest := AfkChest.new()
 var _season := ""
 ## Which house stages were already shown growing; `Main` gives the device's.
@@ -349,6 +352,15 @@ func show_afk(gains: Dictionary) -> void:
 	_backdrop.chest_full = _chest.is_claimable()
 
 
+## The team monsters that can level up (team order, lowest first), [] for no arrow.
+func show_ready(indices: Array[int]) -> void:
+	_arrows.show_ready(indices)
+
+
+func get_ready_arrows() -> HomeReadyArrows:
+	return _arrows
+
+
 func get_petting() -> HomePetting:
 	return _petting
 
@@ -560,6 +572,15 @@ func _build_menu() -> void:
 	add_child(_notice_timer)
 	# Over the entries: it only takes the taps on the monsters.
 	move_child(_petting, -1)
+	# Over the petting: a tap on an arrow is not a caress.
+	add_child(_arrows)
+	_arrows.avoid = func() -> Array[Control]:
+		var controls: Array[Control] = [_play_button]
+		for entry: CampEntry in [_quests_button, _book_button, _team_button, _chest,
+				_letter_button]:
+			controls.append(entry.get_tag())
+		return controls
+	_arrows.tapped.connect(func() -> void: team_level_requested.emit())
 	_chest.item_rect_changed.connect(_aim_coins)
 
 
