@@ -49,7 +49,7 @@ func _init(loader: DataLoader, tables: Dictionary) -> void:
 	_catalog = MonsterCatalog.new(loader, tables.get("monsters", {}), tables.get("skills", {}),
 			balance)
 	_capture = CaptureRules.new(loader, tables.get("capture", {}))
-	_leveling = Leveling.new(loader, balance)
+	_leveling = Leveling.new(loader, balance, {}, tables.get("campaign_levels", {}))
 	_upgrades = Upgrades.new(loader, tables.get("awakening", {}), tables.get("relic_stats", {}),
 			balance)
 	_expeditions = Expeditions.new(loader, economy)
@@ -126,6 +126,8 @@ func run_profile(profile: Dictionary) -> Dictionary:
 		var wins := _farm(state, team, fragments, profile["minutes_per_day"], now, cleared)
 		if with_gear:
 			_gear.earn(state, day, wins, cleared[0] - before, now)
+		# The pacing profiles beat no Titan: they measure a player who spends well, and the levels a
+		# Titan opens (#890) are optional. `BalanceAudit`, which fights the campaign, does buy them.
 		_spend(state, team, _leveling.level_cap((day - 1) / 7), now)
 		if with_gear:
 			_gear.note_milestones(state, day, row)

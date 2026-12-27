@@ -27,6 +27,12 @@ var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system()
 var seed_source: Callable = func() -> int: return hash([clock.call(), Time.get_ticks_usec()])
 ## The server's reference rank (Wind of the Ancients), 0 while unknown.
 var rank_source: Callable = func() -> int: return 0
+## The server's level cap (0 while unknown), for what a Titan's defeat brings.
+var cap_source: Callable = func() -> int: return 0:
+	set(value):
+		cap_source = value
+		if _panel:
+			_panel.cap_source = value
 
 ## The story lines and which of them were read, for the scroll on a level with one still to read.
 var dialogues: Dialogues
@@ -96,6 +102,7 @@ func setup(loader: DataLoader) -> void:
 	_campaign = Campaign.load_from(loader)
 	_region_chests = RegionChests.load_from(loader)
 	_panel.setup(loader, _campaign)
+	_panel.cap_source = cap_source
 	_catalog = MonsterCatalog.load_from(loader)
 	_hunt = RareHunt.load_from(loader)
 	_chooser.setup(_campaign.regions())

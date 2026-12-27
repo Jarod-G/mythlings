@@ -119,7 +119,7 @@ MVP 24 monsters (4 per element); launch 36 + Hollow versions; then 4 to 6 per mo
 
 | Source | Range | How | Cap |
 | --- | --- | --- | --- |
-| Level | 1 to 60 | Souls (shared pool) + gold | Storyteller Rank and weekly cap |
+| Level | 1 to 60 | Souls (shared pool) + gold | Storyteller Rank and level cap (§ Catch-up) |
 | Awakening | 0 to 5 stars | The monster's fragments | 5 stars |
 | Relics | 2 slots, +0 to +10 | Forged, chosen stats (no randomness) | +10 |
 | Talents | 3 tiers | 1 choice out of 3 (alternatives, not bonuses) | — |
@@ -172,7 +172,7 @@ The Storyteller is a character dressed with **crafted gear** that boosts the who
 After ~90 min of farming per day: gains at 50 %, then 25 % after 3 h, never 0. Dailies are never reduced.
 
 ### Catch-up
-1. Level cap 30 at launch, +2 per week up to 60.
+1. Level cap: the higher of the weekly cap (30 at launch, +2 per week) and 30 + 5 per region Titan beaten in the campaign, at most 60; monsters also stop at 10 + Storyteller Rank.
 2. Wind of the Ancients (XP and gold) based on the gap to the reference rank (median of active players): >20 ranks ×2.5; 10–20 ×1.75; 5–10 ×1.25; <5 nothing.
 3. Levels 20 or more ranks below the cap: −30 % cost.
 4. Event monsters capturable later in a permanent zone.

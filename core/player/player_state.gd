@@ -11,7 +11,7 @@ extends RefCounted
 signal changed
 
 ## Current version of the state shape. Bump it, with a migration, in a contract PR (C3 §4).
-const VERSION := 20
+const VERSION := 21
 
 const CURRENCIES: Array[String] = ["gold", "scales", "mist_shards", "awakening_shards", "souls",
 		"cloth", "mist_thread"]
@@ -95,6 +95,7 @@ static func new_game(now: int) -> PlayerState:
 		"arena_seasons": {},
 		"duos_seen": [],
 		"friendship": _new_friendship(),
+		"story_choices": {},
 		"saved_teams": _new_saved_teams(),
 	})
 
@@ -237,6 +238,7 @@ static func validate(data: Dictionary) -> PackedStringArray:
 	if data.get("friendship") is Dictionary:
 		_check_friendship(errors, friendship)
 	_check_saved_teams(errors, _section(errors, data, "saved_teams", TYPE_ARRAY), monsters)
+	_check_story_choices(errors, _section(errors, data, "story_choices", TYPE_DICTIONARY))
 	var snapshot: Dictionary = _section(errors, data, "profile_snapshot", TYPE_DICTIONARY)
 	if data.get("profile_snapshot") is Dictionary:
 		_check_snapshot(errors, snapshot)
@@ -426,6 +428,20 @@ func save_friendship(friendship: Dictionary, now: int) -> bool:
 	if not errors.is_empty() or friendship == _data["friendship"]:
 		return false
 	_data["friendship"] = friendship.duplicate(true)
+	_commit(now)
+	return true
+
+
+## The button picked in the scene `scene_id` (1 or 2), 0 when none.
+func get_story_choice(scene_id: String) -> int:
+	return _data["story_choices"].get(scene_id, 0)
+
+
+## Keeps the first answer of a scene (C3 §15): reading it again changes nothing.
+func record_story_choice(scene_id: String, answer: int, now: int) -> bool:
+	if scene_id == "" or not answer in [1, 2] or _data["story_choices"].has(scene_id):
+		return false
+	_data["story_choices"][scene_id] = answer
 	_commit(now)
 	return true
 
@@ -797,14 +813,16 @@ func grant_win_souls(amount: int, leveling: Leveling, now: int) -> PackedStringA
 	return PackedStringArray()
 
 
-## Raises an owned monster by one level, paying the Souls and gold of `leveling` (E4-2). `weekly_cap`
-## comes from `Leveling.level_cap`; the Storyteller Rank may cap lower (`Leveling.max_level`).
+## Raises an owned monster by one level, paying the Souls and gold of `leveling` (E4-2). `server_cap`
+## is the weekly cap (0 while unknown); the Titans beaten may raise it (`Leveling.cap_for`) and the
+## Storyteller Rank may cap lower (`Leveling.max_level`).
 ## Returns the reasons it was refused; nothing changes unless the list is empty.
-func level_up(monster_id: String, leveling: Leveling, weekly_cap: int, now: int) -> PackedStringArray:
+func level_up(monster_id: String, leveling: Leveling, server_cap: int, now: int) -> PackedStringArray:
 	if not owns(monster_id):
 		return PackedStringArray(["unknown monster \"%s\"" % monster_id])
 	var monster: Dictionary = _data["monsters"][monster_id]
 	var level: int = monster["level"]
+	var weekly_cap := leveling.cap_for(self, server_cap)
 	var cap := leveling.max_level(weekly_cap, get_storyteller_rank())
 	if level >= cap:
 		return PackedStringArray(["level %d is at the level cap %d" % [level, cap]])
@@ -1461,6 +1479,9 @@ static func _migrate_step(data: Dictionary) -> Dictionary:
 		19:
 			data["friendship"] = _new_friendship()
 			data["version"] = 20
+		20:
+			data["story_choices"] = {}
+			data["version"] = 21
 		_:
 			push_error("PlayerState: no migration from version %d" % data["version"])
 			data["version"] = VERSION
@@ -1876,6 +1897,14 @@ static func _check_friendship(errors: PackedStringArray, friendship: Dictionary)
 		errors.append("friendship.day missing or not a string")
 	elif not day.is_empty():
 		_check_day(errors, "friendship.day", day)
+
+
+static func _check_story_choices(errors: PackedStringArray, choices: Dictionary) -> void:
+	for id: Variant in choices:
+		_check_id(errors, "story_choices", id)
+		var answer: Variant = choices[id]
+		if not answer is int or not answer in [1, 2]:
+			errors.append("story_choices.%s must be 1 or 2" % str(id))
 
 
 static func _check_duos_seen(errors: PackedStringArray, seen: Array) -> void:

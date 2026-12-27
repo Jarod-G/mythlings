@@ -1,64 +1,22 @@
 class_name AfkChest
-extends Button
-## The chest of the AFK gains on Home (E10-13, E10-16): a little chest standing in the scene. When
-## there is something to collect it gapes on its gold, glows, wiggles and shows a red "!", with the
-## gold waiting on a pill. It bounces when the coins of the idle battle land in it. Display only:
-## the gains come from `Expeditions`.
+extends CampEntry
+## The chest of the AFK gains on Home (E10-13, E10-16, #857): the chest of the camp with its "Coffre"
+## tag. When there is something to collect it glows, shows the gold waiting on a pill and a red "!"
+## on its tag. It bounces when a coin falls back into it. Display only: the gains come from
+## `Expeditions`.
 
-const BADGE_SIZE := 24.0
-## Side of one pixel of the masks below.
-const PIXEL := 4.0
-const COLUMNS := 14
-## Bottom of the drawn chest, from the top of the button.
-const FEET := 52.0
-## Where the coins go in, from the top left corner.
-const MOUTH := Vector2(32, 24)
 const PILL_HEIGHT := 18.0
 const BOUNCE_SECONDS := 0.25
 const BOUNCE := 0.18
-const WIGGLE_PERIOD := 1.6
-const WIGGLE_SECONDS := 0.5
-const WIGGLE_ANGLE := 0.12
-const WOOD := Color("8a5030")
-## One letter a pixel: k outline, w wood, g metal, y gold, p blush.
-const CLOSED: Array[String] = [
-	"...kkkkkkkk...",
-	".kkwwwggwwwkk.",
-	".kwwwwggwwwwk.",
-	"kwwwwwggwwwwwk",
-	"kkkkkkkkkkkkkk",
-	"kgwwwgyygwwwgk",
-	"kgwkwgkkgwkwgk",
-	"kgpwwgyygwwpgk",
-	"kgwwwwggwwwwgk",
-	"kggggggggggggk",
-	".kkkkkkkkkkkk.",
-]
-const OPEN: Array[String] = [
-	".kkkkkkkkkkkk.",
-	".kwwwwggwwwwk.",
-	"kwwwwwggwwwwwk",
-	"kkkkkkkkkkkkkk",
-	"kyyyyyyyyyyyyk",
-	"kkkkkkkkkkkkkk",
-	"kgwwwgyygwwwgk",
-	"kgwkwgkkgwkwgk",
-	"kgpwwgyygwwpgk",
-	"kgwwwwggwwwwgk",
-	"kggggggggggggk",
-	".kkkkkkkkkkkk.",
-]
 
 var _badge := Badge.new()
 var _pill := Label.new()
 var _claimable := false
-var _time := 0.0
 var _bounce_left := 0.0
 
 
 func _init() -> void:
-	for state: String in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
-		add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	super()
 	var box := StyleBoxFlat.new()
 	box.bg_color = UiPalette.GOLD
 	box.border_color = UiPalette.OUTLINE
@@ -72,18 +30,20 @@ func _init() -> void:
 	_pill.theme_type_variation = &"SmallLabel"
 	_pill.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_pill.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_pill.set_anchors_preset(PRESET_CENTER_BOTTOM)
 	_pill.grow_horizontal = GROW_DIRECTION_BOTH
-	_pill.offset_top = -PILL_HEIGHT
 	_pill.hide()
 	add_child(_pill)
 	_badge.show_alert()
 	_badge.hide()
-	_badge.set_anchors_preset(PRESET_TOP_RIGHT)
-	_badge.offset_left = -BADGE_SIZE
-	_badge.offset_top = -8.0
-	add_child(_badge)
+	pin_badge(_badge)
 	set_process(false)
+
+
+func move_to(origin: Vector2) -> void:
+	super(origin)
+	var object := object_rect()
+	_pill.position = Vector2(object.get_center().x - _pill.size.x / 2.0,
+			object.position.y - PILL_HEIGHT)
 
 
 ## `gains` as `Expeditions.pending` returns them.
@@ -91,8 +51,9 @@ func show_gains(gains: Dictionary) -> void:
 	_claimable = not Expeditions.is_nothing(gains)
 	_pill.text = NumberFormat.compact(gains["gold"])
 	_pill.visible = _claimable
+	_pill.reset_size()
+	_pill.position.x = object_rect().get_center().x - _pill.size.x / 2.0
 	_badge.visible = _claimable
-	_update_process()
 	queue_redraw()
 
 
@@ -105,10 +66,10 @@ func get_amount_text() -> String:
 	return _pill.text if _pill.visible else ""
 
 
-## A coin landed.
+## A coin fell back in.
 func bounce() -> void:
 	_bounce_left = BOUNCE_SECONDS
-	_update_process()
+	set_process(true)
 
 
 func is_bouncing() -> bool:
@@ -116,41 +77,16 @@ func is_bouncing() -> bool:
 
 
 func _process(delta: float) -> void:
-	_time += delta
 	_bounce_left = maxf(_bounce_left - delta, 0.0)
-	_update_process()
+	set_process(_bounce_left > 0.0)
 	queue_redraw()
 
 
-## Still unless there is something to move.
-func _update_process() -> void:
-	set_process(_claimable or _bounce_left > 0.0)
-
-
+## A glow on the chest while it has something: it swells when a coin falls in.
 func _draw() -> void:
-	var base := Vector2(size.x / 2.0, FEET)
-	if _claimable:
-		var pulse := 3.0 * sin(_time * 4.0)
-		for radius: float in [36.0, 26.0]:
-			draw_circle(base + Vector2(0, -24), radius + pulse, Color(UiPalette.GOLD, 0.14))
-	draw_rect(Rect2(base + Vector2(-26, -2), Vector2(52, 4)), Color(0, 0, 0, 0.35))
-	var angle := 0.0
-	var phase := fmod(_time, WIGGLE_PERIOD)
-	if _claimable and phase < WIGGLE_SECONDS:
-		angle = sin(phase / WIGGLE_SECONDS * TAU * 2.0) * WIGGLE_ANGLE
-	var squash := sin(_bounce_left / BOUNCE_SECONDS * PI) * BOUNCE
-	if get_draw_mode() == DRAW_PRESSED:
-		squash = BOUNCE
-	# Around the feet, so that it stays on the ground.
-	draw_set_transform(base, angle, Vector2(1.0 + squash, 1.0 - squash))
-	var mask := OPEN if _claimable else CLOSED
-	var colors := {"k": UiPalette.OUTLINE, "w": WOOD, "g": UiPalette.FRAME, "y": UiPalette.GOLD,
-			"p": UiPalette.DANGER}
-	var corner := Vector2(-COLUMNS * PIXEL / 2.0, -mask.size() * PIXEL)
-	for row in mask.size():
-		for column in COLUMNS:
-			var letter := mask[row][column]
-			if colors.has(letter):
-				draw_rect(Rect2(corner + Vector2(column, row) * PIXEL, Vector2(PIXEL, PIXEL)),
-						colors[letter])
-	draw_set_transform(Vector2.ZERO)
+	if not _claimable:
+		return
+	var at := object_rect().get_center()
+	var swell := 1.0 + sin(_bounce_left / BOUNCE_SECONDS * PI) * BOUNCE
+	for radius: float in [30.0, 20.0]:
+		draw_circle(at, radius * swell, Color(UiPalette.GOLD, 0.14))

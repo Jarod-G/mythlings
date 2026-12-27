@@ -13,6 +13,8 @@ signal sheet_closed
 signal earn_requested(currency: String)
 ## A region step was paid: titles and badges may follow (#739).
 signal reward_claimed
+## A level cap tapped that a region Titan would raise (#890).
+signal titan_requested(level_id: String)
 ## A monster's sheet was shown: its card no longer carries the "new" mark.
 signal sheet_shown(monster_id: String)
 
@@ -86,7 +88,7 @@ var _empty := EmptyState.new("nav_grimoire", "ui.grimoire.empty", "ui.grimoire.s
 @onready var _upgrade: MonsterScreen = %Upgrade
 
 
-## The Souls owned, at the top left of the grid.
+## The Souls owned, in the header, left of the title.
 var _souls := OwnedPlate.new()
 
 
@@ -161,11 +163,15 @@ func _ready() -> void:
 		_tabs.select(TAB_ALL)
 		_apply_filters())
 	_grid.get_parent().add_sibling(_empty)
-	_souls.position = Vector2(8, 10)
+	# The title stays centred between the plate and the "?".
+	var header := ScreenTemplate.get_header(_title.get_parent().get_parent())
+	var spacer := header.get_child(0)
+	header.remove_child(spacer)
+	spacer.queue_free()
+	_souls.size_flags_vertical = SIZE_SHRINK_CENTER
 	_souls.earn_requested.connect(earn_requested.emit)
-	add_child(_souls)
-	# Under the sheet.
-	move_child(_souls, _sheet.get_index())
+	header.add_child(_souls)
+	header.move_child(_souls, 0)
 	_sheet.earn_requested.connect(earn_requested.emit)
 	_sheet.cap_source = func() -> int: return cap_source.call()
 	_sheet.colours_chosen.connect(_choose_colours)
@@ -177,6 +183,7 @@ func _ready() -> void:
 	_sheet.book_requested.connect(func(chapter: String) -> void: book_requested.emit(chapter))
 	# The sheet under the progression screen shows the new level and stats at once.
 	_upgrade.upgraded.connect(func() -> void: _show_sheet(_upgrade_id))
+	_upgrade.titan_requested.connect(func(level_id: String) -> void: titan_requested.emit(level_id))
 
 
 ## A dark panel at `index` of the layout, for one line of choices.
@@ -221,6 +228,14 @@ func setup(loader: DataLoader) -> void:
 ## Updates the grid for `state` and closes the sheet.
 func show_state(state: PlayerState) -> void:
 	_state = state
+	_refresh_grid()
+	_region_page.hide()
+	close_sheet()
+
+
+## Every card and counter from the player state, then the current sort and filters (#903).
+func _refresh_grid() -> void:
+	var state := _state
 	var owned := 0
 	for id: String in _cells:
 		var has := state.owns(id)
@@ -249,11 +264,9 @@ func show_state(state: PlayerState) -> void:
 				tr("element.%s.name" % element), _info.element_completion(state, element)])
 	_regions.text = " · ".join(shares)
 	_regions_alert.visible = _rewards.has_ready(state, _open_regions(state))
-	_region_page.hide()
 	_show_souls()
 	set_sort(_sort)
 	_apply_filters()
-	close_sheet()
 
 
 ## The regions out of the Mist: the only ones with a chest to claim.
@@ -431,8 +444,7 @@ func close_sheet() -> void:
 	_upgrade.hide()
 	_sheet.hide()
 	if was_open:
-		_show_souls()
-		_refresh_badges()
+		_refresh_grid()
 		sheet_closed.emit()
 
 

@@ -318,6 +318,7 @@ func _ready() -> void:
 	_seen_monsters = player.get_monster_ids()
 	_dialogue = DIALOGUE_SCENE.instantiate()
 	add_child(_dialogue)
+	_home.seen = story_seen
 	_home.setup(_unlocks)
 	_home.play_requested.connect(play)
 	_home.quests_requested.connect(show_dailies)
@@ -606,6 +607,7 @@ func show_campaign() -> void:
 		_campaign_screen.setup(DataLoader.new())
 		if server:
 			_campaign_screen.rank_source = server.reference_rank
+			_campaign_screen.cap_source = server.level_cap
 		_campaign_screen.home_requested.connect(show_home)
 		_fade_when_shown(_campaign_screen)
 		_campaign_screen.fight_requested.connect(_on_level_fight_requested)
@@ -1638,6 +1640,8 @@ func _start_gate() -> void:
 	_offline_banner.hide()
 	add_child(_offline_banner)
 	_offline_banner.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	# Under the top panel and the currencies of Home.
+	_offline_banner.offset_top = 130.0
 	%UpdatePopup.show_checking()
 	_check_update()
 
@@ -1765,7 +1769,6 @@ func _refresh_progress() -> void:
 	_unlock_titles()
 	_home.show_team(PackedStringArray(player.get_team().map(
 			func(unit: Dictionary) -> String: return unit["monster_id"])))
-	_home.show_conteur(player.get_equipped(), player.get_appearance())
 	_refresh_chest()
 	var rank := player.get_storyteller_rank()
 	var chapters_done := _campaign.chapters_done(player)
@@ -1889,6 +1892,14 @@ func _refresh_badges() -> void:
 			or (_titan.is_open(player) and _titan.attempts_left(player, day) > 0)))
 
 
+## The Titan that would raise the level cap, shown on the map.
+func _show_titan(level_id: String) -> void:
+	show_campaign()
+	_campaign_screen.show_region(_campaign.level(level_id)["region"])
+	if _campaign.is_unlocked(level_id, player):
+		_campaign_screen.open_level(level_id)
+
+
 ## The level cap of the week the server gave, 0 if unknown.
 func _level_cap() -> int:
 	return server.level_cap() if server else 0
@@ -1941,6 +1952,7 @@ func _open_grimoire() -> void:
 		_grimoire.setup(DataLoader.new())
 		_grimoire.book_requested.connect(show_book)
 		_grimoire.earn_requested.connect(_open_earn_place)
+		_grimoire.titan_requested.connect(_show_titan)
 		_grimoire.sheet_closed.connect(_refresh_badges)
 		_grimoire.reward_claimed.connect(func() -> void:
 			_unlock_titles()
@@ -2525,28 +2537,32 @@ func _open_placement(roster: Array[Dictionary], keep: bool,
 		_placement.back_requested.connect(_leave_placement)
 		_placement.saved_team_changed.connect(_on_saved_team_changed)
 		_fade_when_shown(_placement)
-	if not keep:
+	# A kept board keeps its cells and orders only: the rest comes from the player state (#903).
+	if keep:
+		roster = _placement.board.to_team()
+	# The challenge's team and levels are imposed.
+	if _target != CHALLENGE_TARGET:
 		# Saved-team units carry no level (C3): show the one of the player state.
 		for unit in roster:
 			var owned := player.get_monster(unit.get("monster_id", ""))
-			if not unit.has("level") and not owned.is_empty():
+			if (keep or not unit.has("level")) and not owned.is_empty():
 				unit["level"] = owned["level"]
-		# The owned monsters outside the roster fill the "+" cells, and Auto ranks them by power.
-		var in_roster := PackedStringArray(roster.map(
-				func(unit: Dictionary) -> String: return unit.get("monster_id", "")))
-		var others: Array[Dictionary] = []
-		var powers := {}
-		var stats := {}
-		# The challenge's team is imposed: none of the player's monsters.
-		for id in PackedStringArray() if _target == CHALLENGE_TARGET else player.get_monster_ids():
-			powers[id] = _insight.power(player, id)
-			var combat := _insight.stats(player, id)
-			stats[id] = {"hp": combat.hp, "atk": combat.atk, "def": combat.def, "spd": combat.spd}
-			if not id in in_roster:
-				others.append({"monster_id": id, "level": player.get_monster(id)["level"]})
-		_placement.setup(roster, FightScreen.load_elements(), exhausted, others, powers, stats)
-		_set_placement_place()
-		_placement.set_enemies([] if _saving_team else _placement_enemies())
+	# The owned monsters outside the roster fill the "+" cells, and Auto ranks them by power.
+	var in_roster := PackedStringArray(roster.map(
+			func(unit: Dictionary) -> String: return unit.get("monster_id", "")))
+	var others: Array[Dictionary] = []
+	var powers := {}
+	var stats := {}
+	# The challenge's team is imposed: none of the player's monsters.
+	for id in PackedStringArray() if _target == CHALLENGE_TARGET else player.get_monster_ids():
+		powers[id] = _insight.power(player, id)
+		var combat := _insight.stats(player, id)
+		stats[id] = {"hp": combat.hp, "atk": combat.atk, "def": combat.def, "spd": combat.spd}
+		if not id in in_roster:
+			others.append({"monster_id": id, "level": player.get_monster(id)["level"]})
+	_placement.setup(roster, FightScreen.load_elements(), exhausted, others, powers, stats)
+	_set_placement_place()
+	_placement.set_enemies([] if _saving_team else _placement_enemies())
 	_placement.set_save_mode(_saving_team)
 	_placement.set_saved_teams(player.get_saved_teams(), _target != CHALLENGE_TARGET)
 	_placement.set_team_title(tr("ui.placement.team_%s" % _target)
@@ -2643,6 +2659,10 @@ func _on_team_confirmed(team: Array[Dictionary]) -> void:
 			_won_level = _target
 		if result["stars"] > 0:
 			_offer_next(_target)
+			# A region Titan beaten for the first time raises the level cap (#890).
+			var cap := _insight.level_cap(player, _level_cap())
+			if cap > _insight.level_cap(before, _level_cap()):
+				_fight.get_result_screen().set_goal(tr("ui.level_cap.result") % cap)
 		else:
 			_show_defeat(_target, team, result)
 	else:

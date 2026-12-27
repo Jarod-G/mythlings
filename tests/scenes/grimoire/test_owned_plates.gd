@@ -54,6 +54,12 @@ func test_the_totals_follow_every_level() -> void:
 	assert_eq(_grimoire.get_souls_plate().get_amount_text(), NumberFormat.compact(left))
 
 
+func test_the_grid_title_stays_clear_of_the_plate() -> void:
+	await _start(48200)
+	var title: Label = _grimoire.find_child("Title", true, false)
+	assert_false(_grimoire.get_souls_plate().get_global_rect().intersects(title.get_global_rect()))
+
+
 func test_a_short_currency_has_a_red_edge() -> void:
 	await _start(0)
 	await _open_fox()

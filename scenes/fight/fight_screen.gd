@@ -56,6 +56,11 @@ func start(input: Dictionary, engine: CombatEngine, elements: Dictionary = {}) -
 	return play()
 
 
+## Closed in any way: the notices kept back play.
+func _exit_tree() -> void:
+	Toast.release(get_tree())
+
+
 ## Simulates the current input again and replays it. "Skip to result" shows once the fight was won
 ## (GDD §5).
 func play() -> bool:
@@ -67,6 +72,8 @@ func play() -> bool:
 		return false
 	_run += 1
 	_log = combat_log
+	# Nothing covers a fight: the notices wait for the result (#901).
+	Toast.hold(get_tree())
 	_pause.hide()
 	_result.hide()
 	_result.set_summary(FightSummary.of(_log), _input.get("mode") == "boss", _elements)
@@ -159,3 +166,4 @@ func _show_result(end_event: Dictionary, run: int) -> void:
 	if run == _run:
 		_result.set_reward_speed(_replay.speed)
 		_result.show_result(end_event)
+		Toast.release(get_tree())

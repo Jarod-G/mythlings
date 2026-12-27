@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://nvqbvfyv6n2q"
-path="res://.godot/imported/camp_cabin.png-e650d43fef9db1c9b84b41da15524940.ctex"
+uid="uid://dv4olblg3yw58"
+path="res://.godot/imported/home_camp_night.png-5acc0e3d4155e914cc65987f7bf0c517.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/ambiance/camp_cabin.png"
-dest_files=["res://.godot/imported/camp_cabin.png-e650d43fef9db1c9b84b41da15524940.ctex"]
+source_file="res://assets/sprites/ambiance/home_camp_night.png"
+dest_files=["res://.godot/imported/home_camp_night.png-5acc0e3d4155e914cc65987f7bf0c517.ctex"]
 
 [params]
 

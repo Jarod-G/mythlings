@@ -58,3 +58,14 @@ func test_the_snowman_waves_unless_motion_is_reduced() -> void:
 	ground.set_still(true)
 	ground.wave()
 	assert_false(ground.is_waving())
+
+
+func test_the_snow_stays_off_the_objects_and_the_tags() -> void:
+	var ground := WinterGround.new()
+	ground.size = Vector2(360, HomeBackdrop.BASE_HEIGHT)
+	autofree(ground)
+	var patches := ground.snow_patches()
+	assert_gt(patches.size(), 10)
+	for patch in patches:
+		for place: Array in HomeScreen.PLACES.values():
+			assert_false(patch.intersects(place[0]) or patch.intersects(place[1]), str(patch))
