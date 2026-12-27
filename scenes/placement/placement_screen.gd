@@ -149,7 +149,8 @@ func _ready() -> void:
 	_auto_button.pressed.connect(auto)
 	_confirm_button.pressed.connect(confirm)
 	_level_button.text = tr("ui.team_level.button")
-	_level_button.custom_minimum_size = Vector2(118, _auto_button.custom_minimum_size.y)
+	_level_button.custom_minimum_size = Vector2(112, _auto_button.custom_minimum_size.y)
+	_auto_button.custom_minimum_size.x = 72
 	# Two short lines: the three buttons share the width.
 	_level_button.add_theme_font_size_override(&"font_size", UiThemeBuilder.FONT_SIZE_SMALL)
 	_level_button.add_theme_constant_override(&"line_spacing", -4)
