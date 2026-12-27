@@ -106,6 +106,20 @@ func beaten_regions(state: PlayerState) -> Array:
 		return state.get_level_stars(ids[ids.size() - 1]) > 0)
 
 
+## The player monster that gave the last blow of a C1 log (the `by` of the last enemy death), ""
+## when no player unit did.
+static func last_blow(combat_log: Dictionary) -> String:
+	var monsters := {}
+	var by: Variant = null
+	for event: Dictionary in combat_log.get("events", []):
+		var actor: Variant = event.get("actor")
+		if event["type"] == "spawn" and actor["side"] == "player":
+			monsters[actor["uid"]] = event["monster_id"]
+		elif event["type"] == "death" and actor["side"] == "enemy":
+			by = event.get("by")
+	return monsters.get(by, "") if by is String else ""
+
+
 ## Level ids of `region`, in play order.
 func region_level_ids(region: String) -> PackedStringArray:
 	return _regions.get(region, PackedStringArray()).duplicate()
@@ -239,6 +253,9 @@ func fight(state: PlayerState, level_id: String, rng: Rng, now: int) -> Dictiona
 		state.batch(func() -> void:
 			state.add_currency("cloth", _cloth_first if first else _cloth_win, now)
 			state.record_level_stars(level_id, result["stars"], now)
+			var region: String = _levels[level_id]["region"]
+			if first and level_id == _regions[region][-1]:
+				state.record_guardian_win(region, last_blow(combat_log), now)
 			_reward(state, _levels[level_id], result, rng, now)
 			if _dailies:
 				_dailies.record_fight(state, input, combat_log, now)

@@ -61,3 +61,16 @@ func test_a_new_trophy_drops_only_once() -> void:
 	await wait_seconds(1.0)
 	_home.show_trophies(["amber_dunes"])
 	assert_false(trophies.is_dropping("amber_dunes"))
+
+
+func test_the_card_tells_the_day_and_the_last_blow_when_known() -> void:
+	await _open(["dunes_20", "forest_20"])
+	_main.player.record_guardian_win("amber_dunes", "ember_fox", NOW)
+	_home.open_trophy("amber_dunes")
+	var lines := _home.get_trophy_lines()
+	var parts := GameDay.of(NOW).split("-")
+	assert_true(lines[0].visible and lines[1].visible)
+	assert_string_contains(lines[0].text, tr("ui.letter.month.%d" % parts[1].to_int()))
+	assert_string_contains(lines[1].text, tr("monster.ember_fox.name"))
+	_home.open_trophy("forest_lanterns")
+	assert_false(lines[0].visible or lines[1].visible)

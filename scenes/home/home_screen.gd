@@ -111,6 +111,9 @@ var _trophies := CampTrophies.new()
 var _trophy_card := GamePopup.new()
 var _trophy_region := Label.new()
 var _trophy_story := Label.new()
+var _trophy_day := Label.new()
+var _trophy_by := Label.new()
+var _win_of := Callable()
 var _petting := HomePetting.new(_backdrop)
 var _arrows := HomeReadyArrows.new(_backdrop, _petting)
 var _chest := AfkChest.new()
@@ -197,7 +200,8 @@ func show_next_level(_region: String, number: int, stars: int, max_stars: int) -
 
 
 ## The regions whose last Guardian is beaten; a new one drops on its stump, once.
-func show_trophies(regions: Array) -> void:
+func show_trophies(regions: Array, win_of := Callable()) -> void:
+	_win_of = win_of
 	_trophies.show_regions(regions)
 	_drop_trophies()
 
@@ -210,6 +214,7 @@ func open_trophy(region: String) -> void:
 	_trophy_card.set_title(tr("trophy.%s.name" % region))
 	_trophy_region.text = tr("region.%s.name" % region)
 	_trophy_story.text = tr("trophy.%s.story" % region)
+	_show_guardian_win(_win_of.call(region) if _win_of.is_valid() else {})
 	_trophy_card.show()
 
 
@@ -234,8 +239,27 @@ func _drop_trophies() -> void:
 				_trophies.drop(region)
 
 
+## The date and the last blow of the card (#871), hidden for a win older than the record.
+func _show_guardian_win(win: Dictionary) -> void:
+	_trophy_day.visible = not win.is_empty()
+	var by: String = win.get("by", "")
+	var name_key := "monster.%s.name" % by
+	_trophy_by.visible = by != "" and tr(name_key) != name_key
+	if _trophy_day.visible:
+		var parts: PackedStringArray = win["day"].split("-")
+		var day := parts[2].to_int()
+		_trophy_day.text = tr("ui.home.trophy_day") % [tr("ui.letter.first") if day == 1
+				else str(day), tr("ui.letter.month.%d" % parts[1].to_int())]
+	if _trophy_by.visible:
+		_trophy_by.text = tr("ui.home.trophy_by") % tr(name_key)
+
+
+func get_trophy_lines() -> Array[Label]:
+	return [_trophy_day, _trophy_by]
+
+
 func _build_trophy_card() -> void:
-	for line: Label in [_trophy_region, _trophy_story]:
+	for line: Label in [_trophy_region, _trophy_story, _trophy_day, _trophy_by]:
 		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_trophy_card.add_content(line)

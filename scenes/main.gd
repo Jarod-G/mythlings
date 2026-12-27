@@ -1786,7 +1786,7 @@ func _refresh_progress() -> void:
 	var rank := player.get_storyteller_rank()
 	var chapters_done := _campaign.chapters_done(player)
 	_home.show_progress(rank, chapters_done)
-	_home.show_trophies(_campaign.beaten_regions(player))
+	_home.show_trophies(_campaign.beaten_regions(player), player.get_guardian_win)
 	_show_top_of_home(rank)
 	_dress_home()
 
