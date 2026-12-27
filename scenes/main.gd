@@ -2524,28 +2524,32 @@ func _open_placement(roster: Array[Dictionary], keep: bool,
 		_placement.back_requested.connect(_leave_placement)
 		_placement.saved_team_changed.connect(_on_saved_team_changed)
 		_fade_when_shown(_placement)
-	if not keep:
+	# A kept board keeps its cells and orders only: the rest comes from the player state (#903).
+	if keep:
+		roster = _placement.board.to_team()
+	# The challenge's team and levels are imposed.
+	if _target != CHALLENGE_TARGET:
 		# Saved-team units carry no level (C3): show the one of the player state.
 		for unit in roster:
 			var owned := player.get_monster(unit.get("monster_id", ""))
-			if not unit.has("level") and not owned.is_empty():
+			if (keep or not unit.has("level")) and not owned.is_empty():
 				unit["level"] = owned["level"]
-		# The owned monsters outside the roster fill the "+" cells, and Auto ranks them by power.
-		var in_roster := PackedStringArray(roster.map(
-				func(unit: Dictionary) -> String: return unit.get("monster_id", "")))
-		var others: Array[Dictionary] = []
-		var powers := {}
-		var stats := {}
-		# The challenge's team is imposed: none of the player's monsters.
-		for id in PackedStringArray() if _target == CHALLENGE_TARGET else player.get_monster_ids():
-			powers[id] = _insight.power(player, id)
-			var combat := _insight.stats(player, id)
-			stats[id] = {"hp": combat.hp, "atk": combat.atk, "def": combat.def, "spd": combat.spd}
-			if not id in in_roster:
-				others.append({"monster_id": id, "level": player.get_monster(id)["level"]})
-		_placement.setup(roster, FightScreen.load_elements(), exhausted, others, powers, stats)
-		_set_placement_place()
-		_placement.set_enemies([] if _saving_team else _placement_enemies())
+	# The owned monsters outside the roster fill the "+" cells, and Auto ranks them by power.
+	var in_roster := PackedStringArray(roster.map(
+			func(unit: Dictionary) -> String: return unit.get("monster_id", "")))
+	var others: Array[Dictionary] = []
+	var powers := {}
+	var stats := {}
+	# The challenge's team is imposed: none of the player's monsters.
+	for id in PackedStringArray() if _target == CHALLENGE_TARGET else player.get_monster_ids():
+		powers[id] = _insight.power(player, id)
+		var combat := _insight.stats(player, id)
+		stats[id] = {"hp": combat.hp, "atk": combat.atk, "def": combat.def, "spd": combat.spd}
+		if not id in in_roster:
+			others.append({"monster_id": id, "level": player.get_monster(id)["level"]})
+	_placement.setup(roster, FightScreen.load_elements(), exhausted, others, powers, stats)
+	_set_placement_place()
+	_placement.set_enemies([] if _saving_team else _placement_enemies())
 	_placement.set_save_mode(_saving_team)
 	_placement.set_saved_teams(player.get_saved_teams(), _target != CHALLENGE_TARGET)
 	_placement.set_team_title(tr("ui.placement.team_%s" % _target)

@@ -209,6 +209,14 @@ func setup(loader: DataLoader) -> void:
 ## Updates the grid for `state` and closes the sheet.
 func show_state(state: PlayerState) -> void:
 	_state = state
+	_refresh_grid()
+	_region_page.hide()
+	close_sheet()
+
+
+## Every card and counter from the player state, then the current sort and filters (#903).
+func _refresh_grid() -> void:
+	var state := _state
 	var owned := 0
 	for id: String in _cells:
 		var has := state.owns(id)
@@ -237,10 +245,8 @@ func show_state(state: PlayerState) -> void:
 				tr("element.%s.name" % element), _info.element_completion(state, element)])
 	_regions.text = " · ".join(shares)
 	_regions_alert.visible = _rewards.has_ready(state, _open_regions(state))
-	_region_page.hide()
 	set_sort(_sort)
 	_apply_filters()
-	close_sheet()
 
 
 ## The regions out of the Mist: the only ones with a chest to claim.
@@ -402,7 +408,7 @@ func close_sheet() -> void:
 	_upgrade.hide()
 	_sheet.hide()
 	if was_open:
-		_refresh_badges()
+		_refresh_grid()
 		sheet_closed.emit()
 
 
