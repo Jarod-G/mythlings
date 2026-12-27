@@ -13,7 +13,8 @@ description: Captures for human validation of visible changes, and Supabase migr
 
 - Migrations: new file `server/supabase/migrations/<YYYYMMDDHHMMSS>_<slug>.sql`, never edit a pushed one. Add/adjust its `tests_*.sql`.
 - **CI does not apply migrations.** After merge a project admin runs, from `server/`, **on an up-to-date `main`** (`git switch main && git pull` first, check `git branch --show-current`):
-  `npx -y supabase@3.4.0 db push --remote` (and `functions deploy` for a changed function). Running it on another branch silently skips new files.
+  `npx -y supabase@3.4.0 db push --remote` (and `functions deploy` for a changed function). Running it on another branch silently skips new files. Always `--remote`, and check first that the linked project is "Mythlings Project" (`supabase projects list`).
+- A file still not applied after a day opens the issue "db push needed" (`db-push-check.yml`).
 - The PR says "needs db push" and the game keeps working before the push (unknown values dropped quietly, never misread as another error).
 - Never commit `config/env.cfg`; the service_role/secret key lives only in GitHub secrets.
 - Details: `server/README.md`.
