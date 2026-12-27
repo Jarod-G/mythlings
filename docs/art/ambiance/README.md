@@ -36,6 +36,7 @@ Source pictures for the stories of the Design canvas "Mythlings — ambiance et 
 | `mockups/awakened_forms.png` `.gif` | | | Awakened form (5 stars), one monster per element, before and after, still and moving. Drawn by the game from the usual sprite |
 | `heart_full` `heart_half` `heart_empty` `.png` | 9x9 | 2x or 3x | Hearts of friendship, never the red heart of the HP |
 | `mist_peaks` `mist_tundra` `.png` | 168x56 | 2x | Row of a region still in the Mist: its shadow, no name |
+| `mockups/home_goal.png` `defeat_level_up.png` `grimoire_ready.png` | | | The goal of the moment on Home, level up and retry after a defeat, ready monsters first in the Grimoire |
 | `mockups/home_ready_to_grow.png` | | | Home: an arrow over the monsters that can level up |
 | `mockups/report_problem.png` | | | Report a problem, with the picture of the screen |
 | `mockups/friendship_sheet.png` `friendship_card.png` `friendship_result.png` | | | Friendship: heart on the sheet, its card, a heart gained after a fight |
