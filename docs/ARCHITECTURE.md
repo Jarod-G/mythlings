@@ -96,6 +96,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `net/account.gd` | `AccountLink` | Email and password of the account (E14-11): link (code by email), sign in, reset, sign out, delete; reminder from rank 10. |
 | `net/score_service.gd` | `ScoreService` | Owner: quentin. Ranked scores to `submit_score` through a queue saved on disk (C4 §4–7). |
 | `net/public_profiles.gd` | `PublicProfiles` | Owner: quentin. Publishes the player's public profile and reads another's (C4 §9), cached 10 minutes. |
+| `net/problem_report.gd` | `ProblemReport` | Owner: quentin. Problem reports to `report_problem` (C6): queue of 3 on disk, short state, covered picture. |
 | `net/leaderboard_cache.gd` | `LeaderboardCache` | Owner: quentin. Last leaderboard reads on disk, fresh for 5 minutes; used by `ScoreService.fetch_top` / `fetch_my_rank`. |
 | `net/rank_report.gd` | `RankReport` | Owner: quentin. Sends the Storyteller Rank to `players` for the reference rank. |
 | `arena/arena.gd` | `Arena` | The Arena rules (E6-41): grades and season rewards, Elo preview, defense upload, the fight against an offered defense (C1 v6), reward credit. |
@@ -218,6 +219,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/story/story_seen` | Which story scenes were read (once each, device setting); `main` skips a scene already read and the campaign map shows a scroll on a level with one still to read. |
 | `scenes/story/dialogue_panel` | Story lines over the screen, one at a time, skippable; `main` plays them around campaign levels. |
 | `scenes/book/book_screen` | The Storyteller's Book over any screen: chapters as tiles in four groups and parchment pages (`book_picture.gd` the picture on top, `page_dots.gd` the dots), "Histoire" (the story scenes read, `Dialogues.read_scenes`, read again in the `DialoguePanel`); opened from Home, the settings and the "?" `main` puts on its screens. |
+| `scenes/report/` | « Signaler un problème » (#908): `report_flow.gd` (picture taken before the menu, send), `report_popup.gd` (form), `report_capture.gd` (screen grab; pseudo labels join its `report_private` group). |
 | `scenes/leaderboard/leaderboard_screen` | Top 100 and "my rank" per mode, from the Echo, Titan and Well screens; reads through `ScoreService`. |
 | `scenes/leaderboard/player_popup` | The public profile a leaderboard row opens (`PlayerPopup`, a `game_popup`); shows the player's Conteur on a half-size `StorytellerIslet`, a tap lists the worn items. |
 | `scenes/profile` | `profile_screen`: the Storyteller profile (#772: camp banner and fireflies, `ui/components/identity_card` shared with `PlayerPopup`, title chip and its sheet, stat tiles, team; above the navigation bar; gear to Réglages), from the name or the avatar on Home; `name_popup`: the player name, from the profile and offered once after the first campaign win. |

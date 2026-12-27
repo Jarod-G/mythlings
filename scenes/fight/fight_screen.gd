@@ -10,6 +10,9 @@ signal leave_requested
 signal home_requested
 ## The player asked to go back to placement from the result screen.
 signal edit_team_requested
+## The pause menu is about to cover the fight (#908: the picture of a report is taken now).
+signal pause_opening
+signal report_requested
 ## The player asked for the next campaign level.
 signal next_requested
 
@@ -37,6 +40,7 @@ func _ready() -> void:
 	add_child(_pause)
 	_pause.resume_requested.connect(resume)
 	_pause.restart_requested.connect(play)
+	_pause.report_requested.connect(func() -> void: report_requested.emit())
 	_pause.quit_requested.connect(func() -> void: edit_team_requested.emit())
 	_result.replay_requested.connect(play)
 	_result.leave_requested.connect(func() -> void: leave_requested.emit())
@@ -87,6 +91,7 @@ func pause() -> void:
 	if not _replay.can_pause():
 		return
 	_replay.set_paused(true)
+	pause_opening.emit()
 	_pause.open()
 
 

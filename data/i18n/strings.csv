@@ -1513,6 +1513,23 @@ ui.save.failed,Sauvegarde impossible : vérifiez l'espace libre.
 ui.save.newer_version,"Cette sauvegarde vient d'une version plus récente. Mettez le jeu à jour."
 ui.score.outdated,Mettez le jeu à jour pour envoyer vos scores.
 ui.settings.copy_id,Copier
+ui.report.button,"Signaler un problème"
+ui.report.title,"Signaler un problème"
+ui.report.attach,"Joindre l’écran"
+ui.report.device,"Version et téléphone"
+ui.report.question,"Que s’est-il passé ?"
+ui.report.placeholder,"Racontez en quelques mots."
+ui.report.privacy,"Ni votre nom ni votre e-mail ne sont envoyés."
+ui.report.full,"Trois signalements attendent déjà le réseau. Réessayez une fois qu’ils seront partis."
+ui.report.send,"Envoyer"
+ui.report.cancel,"Annuler"
+ui.report.close,"Fermer"
+ui.report.outcome.sending,"Envoi en cours…"
+ui.report.outcome.sent,"Merci ! Votre signalement est bien arrivé."
+ui.report.outcome.queued,"Merci ! Pas de réseau pour l’instant : il partira plus tard."
+ui.report.outcome.daily_limit,"Cinq signalements par jour au maximum. Celui-ci est gardé et partira demain."
+ui.report.outcome.refused,"Ce signalement n’a pas pu être envoyé."
+ui.report.outcome.full,"Trois signalements attendent déjà le réseau."
 ui.settings.credits,Crédits
 ui.settings.credits_text,"Polices : Alagard (Hewett Tsoi, CC-BY 3.0), accents français ajoutés ;
 Nunito et Pixelify Sans (licence OFL).
@@ -2024,3 +2041,4 @@ title.titan_slayer.name,Terreur des Titans
 ui.wind,Vent des Anciens : XP et or x%s
 notes.wood_everywhere,"Nouvelle interface · bois sur tous les écrans, parchemin pour les récits, pierre pour la Brume."
 notes.wood_kit,Interface · des boutons et des panneaux de bois et de laiton.
+notes.report_problem,"Vous pouvez signaler un problème depuis les réglages ou le menu pause."
