@@ -8,6 +8,8 @@ extends Control
 signal source_requested(currency: String)
 
 const SHEET_HEIGHT := 320.0
+## The least room of the island: with a long bonus list it overflows it a little (#946).
+const STAGE_MIN_HEIGHT := 180.0
 ## Stats that have an icon; the others say their name in their chip.
 const ICON_STATS: Array[String] = ["hp", "atk", "def", "spd"]
 ## The night sky of the island, at the island's scale.
@@ -375,10 +377,12 @@ func _note(text: String) -> Label:
 
 ## The island, centred in the room left above the slots.
 func _build_stage() -> Control:
-	var holder := CenterContainer.new()
+	var holder := Control.new()
+	holder.custom_minimum_size.y = STAGE_MIN_HEIGHT
 	holder.size_flags_vertical = SIZE_EXPAND_FILL
 	holder.mouse_filter = MOUSE_FILTER_IGNORE
 	holder.add_child(_stage)
+	_stage.set_anchors_and_offsets_preset(PRESET_CENTER, PRESET_MODE_KEEP_SIZE)
 	_stage.item_rect_changed.connect(_sky.queue_redraw)
 	holder.item_rect_changed.connect(_sky.queue_redraw)
 	# The island is as wide as the screen: it takes back the column's side margins.
