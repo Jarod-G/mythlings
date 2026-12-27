@@ -4,8 +4,8 @@
 | --- | --- |
 | Owner | `jarod` (core) |
 | Consumers | `quentin` (local save E4-1, expeditions E4-6, monster screen E7-4, Grimoire E7-3, dailies screen E5-6, home E7-2) |
-| Version | 21 (adds `story_choices`, §15; 20 `friendship`, §14; 19 `duos_seen`, §13; 18 `arena_seasons`, §12; 17 `region_chests`, §11; 16 `dailies.chest`, §10; 15 `saved_teams`, §9; 14 the rare colours of a monster and `grimoire_rewards`, §8; 13 added `side_games`, §7; 12 added `mode_teams`, the saved team of the Titan and of the daily Echo; 11 added the Storyteller gear: `storyteller.appearance`, `.equipped`, `gear`, `gear_collection`, `arena_defense`, the materials `cloth` and `mist_thread`; 10 added `titles`; 9 added `uniques` and unique relic slot entries; 8 added `shop`; 7 added `currencies.souls`, removes per-monster `xp`; 6 added `profile_snapshot`; 5 added `legends`; 4 `titan_balanced` and the paid Titan rewards; 3 added `echo` and `titan`; 2 `campaign` and `well`) |
-| Status | Version 20 frozen once this contract PR is approved (see `docs/AGENTS.md`) |
+| Version | 22 (adds `guardian_wins`, §16; 21 `story_choices`, §15; 20 `friendship`, §14; 19 `duos_seen`, §13; 18 `arena_seasons`, §12; 17 `region_chests`, §11; 16 `dailies.chest`, §10; 15 `saved_teams`, §9; 14 the rare colours of a monster and `grimoire_rewards`, §8; 13 added `side_games`, §7; 12 added `mode_teams`, the saved team of the Titan and of the daily Echo; 11 added the Storyteller gear: `storyteller.appearance`, `.equipped`, `gear`, `gear_collection`, `arena_defense`, the materials `cloth` and `mist_thread`; 10 added `titles`; 9 added `uniques` and unique relic slot entries; 8 added `shop`; 7 added `currencies.souls`, removes per-monster `xp`; 6 added `profile_snapshot`; 5 added `legends`; 4 `titan_balanced` and the paid Titan rewards; 3 added `echo` and `titan`; 2 `campaign` and `well`) |
+| Status | Version 22 frozen once this contract PR is approved (see `docs/AGENTS.md`) |
 
 `PlayerState` (`core/player/player_state.gd`) holds the player's whole progress. The core changes it; the
 screens and the save read it. This contract fixes its shape, its read API, its versioning and the format the
@@ -490,3 +490,23 @@ Additive. Migration 20 to 21 adds `"story_choices": {}`.
 **API.** `get_story_choice(scene_id)` returns `0` when none. `record_story_choice(scene_id, answer, now)`
 keeps the first answer only: reading a scene again from the Book changes nothing. An answer other than
 `1` or `2`, or an empty scene id, is refused. A choice never gives or costs anything.
+
+## 16. Version 22: the last Guardians beaten (#871)
+
+Additive. Migration 21 to 22 adds `"guardian_wins": {}`: a region already won stays without an entry.
+
+| Field | Place | Value | Meaning |
+|---|---|---|---|
+| `guardian_wins` | top level | `{"<region_id>": {"day": "<YYYY-MM-DD>", "by": "<monster_id>"}}` | The first win over the region's last Guardian (its last campaign level): the game day and the player monster that gave the last blow. |
+
+**Rules (core).** Written when a campaign fight wins a region's last level for the first time (no star before),
+in the same change as the stars. `by` is the player monster named by the `by` of the last enemy `death` event
+(C1 §3); `""` when that blow has no player unit (`by` is `null` or an enemy). Never written again, and a sweep
+never writes it.
+
+**Validation.** Region ids and `by` are snake_case (`by` may be `""`), `day` is a game day, no other key in an
+entry; an unknown region or monster id is kept and ignored.
+
+**API.** `get_guardian_win(region)` returns a copy, `{}` when unknown: the reader then hides the date and the
+last blow. The mutation belongs to the campaign fight (`record_guardian_win(region, by, now)`, refused once
+the region has an entry).
