@@ -15,9 +15,11 @@ signal chest_opened
 
 const NOTICE_SECONDS := 2.5
 const WALK_SECONDS := 1.4
-## The Storyteller at twice his pixels, and how far beside a level he stands.
-const CONTEUR := Vector2(96, 96)
-const BESIDE := 56.0
+## The Storyteller at his own pixels (#927), and the gap between him and the level's disc.
+const CONTEUR := Vector2(48, 48)
+const BESIDE := 6.0
+## How far up or down he may move to leave the next level clear.
+const NUDGES: Array[float] = [0.0, -12.0, 12.0, -24.0]
 const BAR_PORTRAIT := Vector2(32, 32)
 const RARITIES: Array[String] = ["common", "rare", "epic", "legendary", "mythic"]
 
@@ -331,7 +333,7 @@ func _refresh_cells() -> void:
 		_cells[id].hunted = _hunt.monster_of(clock.call()) in level["captures"]
 		_cells[id].show_level(level["number"], stars, _campaign.is_unlocked(id, _state),
 				id == current and stars == 0, level["guardian"], _has_unread_story(id))
-	_path.queue_redraw()
+	_path.place()
 	var most := ids.size() * Campaign.STARS_MAX
 	_title_text = tr("ui.campaign.region_title") % [_region_name_of(_region), won, most]
 	_show_chests(won, most)
@@ -668,12 +670,37 @@ func _show_guardian(level_id: String) -> void:
 				_state.owns(rarest))
 
 
-## Where the Storyteller stands by the level at `index`: on the side with more room.
+## Where the Storyteller stands by the level at `index` (#927): his feet at the bottom of its disc,
+## at its right when he fits there without covering a level, else at its left, a little higher or
+## lower when both sides touch one.
 func _spot(index: int) -> Vector2:
+	for nudge in NUDGES:
+		for side: float in [1.0, -1.0]:
+			var spot := _spot_beside(index, side) + Vector2(0, nudge)
+			if _is_clear(spot):
+				return spot
+	return _spot_beside(index, 1.0)
+
+
+func _spot_beside(index: int, side: float) -> Vector2:
+	var cell: LevelCell = _cells.values()[index]
 	var at := _path.centre_of(index)
-	# To the right of the level when he fits there, else to its left.
-	var side := BESIDE if at.x + BESIDE + CONTEUR.x / 3.0 <= _path.size.x else -BESIDE
-	return Vector2(at.x + side - CONTEUR.x / 2.0, at.y - CONTEUR.y * 0.75).round()
+	var radius := cell.custom_minimum_size.x / 2.0
+	var x := at.x + side * (radius + BESIDE) + (0.0 if side > 0 else -CONTEUR.x)
+	return Vector2(x, at.y + radius - ConteurSprite.FEET_ROW).round()
+
+
+func _is_clear(spot: Vector2) -> bool:
+	var him := Rect2(spot, CONTEUR)
+	if him.position.x < 0.0 or him.end.x > _path.size.x:
+		return false
+	var cells := _cells.values()
+	for i in cells.size():
+		var cell: LevelCell = cells[i]
+		if him.intersects(Rect2((_path.centre_of(i) - cell.centre()).round(),
+				cell.custom_minimum_size)):
+			return false
+	return true
 
 
 ## Stands by the level to play; hidden in another region. One level further than last time, he

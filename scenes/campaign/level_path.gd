@@ -34,7 +34,7 @@ func _init() -> void:
 	mouse_filter = MOUSE_FILTER_PASS
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	custom_minimum_size.y = JOIN + PICTURE.y
-	resized.connect(_place)
+	resized.connect(place)
 
 
 ## No picture and no level: the region is in the Mist.
@@ -61,7 +61,7 @@ func show_cells(cells: Array[LevelCell]) -> void:
 	_cells = cells
 	for cell in _cells:
 		add_child(cell)
-	_place()
+	place()
 
 
 ## The middle of the level at `index`, in the path.
@@ -72,7 +72,8 @@ func centre_of(index: int) -> Vector2:
 	return Vector2(point.x + roundf((size.x - PICTURE.x) / 2.0), point.y + top)
 
 
-func _place() -> void:
+## Puts each cell on its point; again once a cell changed its size.
+func place() -> void:
 	for i in _cells.size():
 		var cell := _cells[i]
 		cell.size = cell.custom_minimum_size
