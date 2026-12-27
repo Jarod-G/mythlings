@@ -623,7 +623,7 @@ func _celebrate(grade: String) -> void:
 	shade.focus_mode = FOCUS_NONE
 	shade.set_anchors_preset(PRESET_FULL_RECT)
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(UiPalette.BACKGROUND, 0.9)
+	style.bg_color = Color(UiPalette.BACKGROUND, 0.97)
 	for state: StringName in [&"normal", &"hover", &"pressed"]:
 		shade.add_theme_stylebox_override(state, style)
 	shade.pressed.connect(shade.queue_free)
@@ -636,9 +636,10 @@ func _celebrate(grade: String) -> void:
 	var emblem := GradeEmblem.new(grade, 160.0)
 	emblem.size_flags_horizontal = SIZE_SHRINK_CENTER
 	box.add_child(emblem)
-	var words := _label(tr("ui.arena.new_grade") % tr("ui.arena.grade.%s" % grade), &"TitleLabel")
-	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(words)
+	for words: Label in [_label(tr("ui.arena.new_grade"), &"SmallLabel"),
+			_label(tr("ui.arena.grade.%s" % grade), &"TitleLabel")]:
+		words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		box.add_child(words)
 	(func() -> void:
 		if is_instance_valid(emblem):
 			Motion.pop_in(emblem)

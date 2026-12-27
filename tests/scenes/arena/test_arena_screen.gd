@@ -138,6 +138,16 @@ func test_a_new_grade_is_shown_once() -> void:
 	assert_not_null(screen.find_child("NewGrade", true, false))
 
 
+func test_every_grade_fits_the_screen() -> void:
+	var screen := await _open()
+	for grade: String in ["bronze", "silver", "gold", "platinum", "diamond", "mythic"]:
+		screen._celebrate(grade)
+		var shade: Control = screen.find_child("NewGrade", true, false)
+		for label: Label in shade.find_children("*", "Label", true, false):
+			assert_lte(label.get_combined_minimum_size().x, 360.0, label.text)
+		shade.free()
+
+
 func test_the_ranking_fits_the_screen() -> void:
 	var rows := []
 	for i in 3:
