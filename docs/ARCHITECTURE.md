@@ -185,6 +185,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `core/save/reminder_store`, `core/net/reminder_plugin` | The reminder switches on the device; the wrapper of the `plugins/android_reminders` notifications. |
 | `scenes/home/reminders_box` | The "Rappels" section of the settings. |
 | `scenes/home/home_ready_arrows` | `HomeReadyArrows` (#907): green arrows over the team monsters that can level up (`TeamInsight.ready_to_level`); a tap opens `TeamLevelSheet` over Home. |
+| `scenes/home/camp_trophies` | The trophies of the beaten Guardians over the house (#870): one per region (`Campaign.beaten_regions`), drop once (`StorySeen` kind `home_trophy`), a tap opens the story card of `home_screen`. |
 | `scenes/placement/team_level_sheet` | `TeamLevelSheet` (#898): "Monter l'équipe" over the placement: plates, five rows, +1 / +5 / max, one pay button. |
 | `scenes/placement/placement_screen` (save mode) | The main team is edited here too (E16-11): Home "Équipe" and the Conteur button call `Main.show_team_editor(origin)`; "Enregistrer" saves with `PlayerState.set_team`, "Retour" saves nothing. The Team tab and `scenes/team/` are gone. `saved_teams_sheet` ("Mes équipes", full screen: the three saved teams to load, replace, rename or free, #748). |
 | `scenes/storyteller/atelier_screen` | Atelier (E16-10, #701), over the Conteur tab: forge banner, craft, fusion, forge, recycle (one bottom button acts on the picked row), slot filter, collection from the header; previews through `StorytellerGear.preview`. |
@@ -243,6 +244,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/combat/ultimate_moment` | `UltimateMoment` (#750): aura, element pixel art strips (`assets/sprites/fx/`), name label above the caster (#855); full cast dims, draws a close-up and slows the replay. |
 | `scenes/combat/replay_demo` | Demo scene feeding a sample log to the replay. |
 | `scenes/fight/fight_screen` | One fight end to end: `CombatEngine` on a C1 input → replay → result; replays the same input. `fight_demo` runs it with real data. |
+| `scenes/result/level_retry` | `LevelRetry` (#916): the « n niveaux possibles » card and the « Monter l'équipe et réessayer » button of a lost campaign or Well fight. |
 | `scenes/result/capture_reveal` | A new capture as a moment over the result: black shape wobbling and growing, burst, close-up, cry, "Suivant"; one reveal per new monster, shown before the gains. |
 | `scenes/result/summary_panel` | `SummaryPanel`: the "Bilan" over the result (#746): three tabs, rows per monster, crown on the best. |
 | `scenes/audio/audio_director`, `audio_cues` | Effects, music (fight track per region, boss track, short fade) and one cry per lineage (`assets/audio/sfx/cries/`), one at a time, pitched per monster. Sources and licences in `assets/audio/CREDITS.md`. |

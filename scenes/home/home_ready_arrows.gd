@@ -17,8 +17,8 @@ const BOB_PIXELS := 3.0
 const BOB_SPEED := 4.0
 const GREEN := Color("6fd06f")
 
-## The controls an arrow never covers.
-var avoid: Callable = func() -> Array[Control]: return []
+## The global rects an arrow never covers.
+var avoid: Callable = func() -> Array[Rect2]: return []
 
 ## True while the tutorial points somewhere: no arrow then.
 var held: Callable = func() -> bool: return false
@@ -100,14 +100,12 @@ func place() -> void:
 		_buttons[i].hide()
 
 
-## The rects of the controls to avoid, in this layer.
+## The rects to avoid, in this layer.
 func _blocked() -> Array[Rect2]:
 	var rects: Array[Rect2] = []
-	for control: Control in avoid.call():
-		if control.visible:
-			var rect := control.get_global_rect()
-			rect.position -= global_position
-			rects.append(rect)
+	for rect: Rect2 in avoid.call():
+		rect.position -= global_position
+		rects.append(rect)
 	return rects
 
 

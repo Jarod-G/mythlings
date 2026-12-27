@@ -254,6 +254,7 @@ notes.awaken_sounds,Éveil · de nouveaux sons accompagnent la montée d'une ét
 notes.awakening_show,"Éveil · une animation dans le paysage du monstre : l'étoile gagnée vole à sa place, les stats montent."
 notes.big_fighters,Combats · les monstres sont dessinés deux fois plus grands.
 notes.book_tiles,Livre du Conteur · des chapitres en tuiles et des pages illustrées.
+notes.camp_trophies,"Camp · chaque Gardien de région vaincu y laisse un trophée ; touchez-le pour son histoire."
 notes.campaign_tuning,"Campagne · certains Gardiens demandent un meilleur placement, et des niveaux bloquants sont plus doux."
 notes.card_spacing,"Profil et Quêtes du jour mieux alignés : titre, bouton « Récupérer » et dernière quête."
 notes.challenge_screen,"Défi du Conteur · un casse-tête de combat chaque jour, avec une équipe imposée."
@@ -615,6 +616,7 @@ notes.home_conteur,Accueil · le Conteur veille derrière votre équipe et salue
 notes.inline_relics,Fiche de monstre · reliques et talents y sont visibles directement.
 notes.item_icons,"Objets · chaque objet s'affiche avec son icône à côté de son nom, à l'Atelier et chez le Conteur."
 notes.letter,"Nouveautés · des puces, des titres et des rubriques rendent la lettre facile à lire."
+notes.light_buttons,"Boutons · plus légers : un seul bouton doré par écran attire l'œil."
 notes.mode_teams,"Titan et Écho · chacun garde son équipe, sans changer votre équipe principale."
 notes.monster_islet,"Îlots · chaque monstre a le sien ; touchez-le, il saute et pousse son cri."
 notes.offline_banner,Hors ligne · le bandeau ne s'affiche plus quand votre téléphone est bien connecté.
@@ -631,12 +633,14 @@ notes.skill_cards,Compétences · des cartes épurées ; seul l'ultime reste enc
 notes.sprite_ground,Monstres · ils sont tous alignés sur la même ligne de sol.
 notes.still_veille,"Écran de veille · il est immobile, avec les informations au centre."
 notes.story_cards,Histoire des monstres · des cartes que vous ouvrez d'un toucher.
+notes.storyteller_map,"Carte · le Conteur, plus petit, se tient juste à côté du niveau à jouer."
 notes.team_auto,Bouton Auto · il place vos cinq monstres les plus puissants.
 notes.currency_pills,Monnaies · le « + » vous mène là où en gagner ; touchez-en une pour son usage.
 notes.filter_chips,Filtres · des boutons à faire glisser remplacent les listes déroulantes.
 notes.home_play,"Bouton Jouer · il ne passe plus sous le coffre, même avec un long nom de région."
 notes.intro_video,Prologue · une courte vidéo raconte le début ; à revoir dans le Livre du Conteur.
 notes.level_costs,Niveaux · ils coûtent plus d'âmes et un peu moins d'or : les deux comptent.
+notes.level_retry,"Après une défaite · montez votre équipe et réessayez, d'un seul toucher."
 notes.max_outline,Éveil maximal · un contour doré dans le Grimoire et sur la fiche.
 notes.max_speed_x3,Vitesse · les combats vont jusqu'à x3.
 notes.lineup,"Placement · touchez un monstre pour le retirer, maintenez-le pour le déplacer."
@@ -655,6 +659,7 @@ notes.result_buttons,Résultat · les boutons secondaires sont plus discrets.
 notes.settings_account,Réglages · choisissez la vitesse des combats et copiez votre identifiant d'un geste.
 notes.sheet_no_bar,"Fiche de monstre · seul le coût du niveau reste, en vert ou en rouge."
 notes.titan_cap,Niveau max · chaque Titan de région vaincu le monte de 5.
+notes.camp_chips,Camp · les grands nombres de monnaies restent entiers à l'écran.
 notes.team_level,Équipe · montez tous vos monstres d'un coup avant le combat.
 notes.team_levels_fight,"Équipe · après une montée de niveau, le combat suivant utilise bien le nouveau niveau."
 notes.titan_map,"Carte · le Titan de chaque région se montre au niveau 20, avec ce que sa défaite apporte."
@@ -756,6 +761,14 @@ shop.unique_relics.name,Reliques uniques
 shop.unique_relics.teaser,Des reliques d'exception contre des éclats de Brume.
 speaker.storyteller.name,Conteur
 speaker.unknown.name,???
+trophy.amber_dunes.name,Plume de phénix
+trophy.amber_dunes.story,"Prise au Gardien des Dunes. Elle reste chaude, même la nuit."
+trophy.deep_archipelago.name,Croc d'hydre
+trophy.deep_archipelago.story,"Pris au Gardien de l'Archipel. Les marées semblent encore l'appeler."
+trophy.forest_lanterns.name,Masque de Kitsune
+trophy.forest_lanterns.story,"Pris au Gardien de la Forêt. La nuit, ses yeux gardent une petite lueur."
+trophy.granite_forges.name,Anneau du serpent
+trophy.granite_forges.story,"Pris au Gardien des Forges. Il tinte quand les marteaux se taisent."
 ui.account.cancel,Annuler
 ui.account.close,Fermer
 ui.account.code,Code reçu par e-mail
@@ -993,9 +1006,13 @@ ui.dailies.per_quest,Par quête  %s
 ui.dailies.progress,%d / %d
 ui.dailies.xp,{xp} %d
 ui.defeat.go,Voir
+ui.defeat.level_retry,Monter l'équipe et réessayer
+ui.defeat.levels,%d niveaux possibles
+ui.defeat.levels_one,1 niveau possible
 ui.defeat.level_line,Niveau %d · %s · %d s
 ui.defeat.life_left,Il restait %d %% de vie aux ennemis
 ui.defeat.recommended,Conseillée %s
+ui.defeat.still_short,Encore un peu juste
 ui.defeat.sub_craft,"À l'Atelier, avec vos matières"
 ui.defeat.sub_front,Il protège ceux de derrière
 ui.defeat.sub_level,Vous avez assez d'Âmes

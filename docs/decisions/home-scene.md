@@ -14,3 +14,4 @@
 | The house sentence stands over the fire for 6 s; a stage is marked seen on Home (`home_camp`) apart from the profile. The first stage says nothing. | #857 |
 | `camp.png` stays for the Book's chapter pictures; `camp_cabin` and `camp_tower` are gone. | #857 |
 | Ready arrows (#907): an arrow that would cover a tag, « Jouer » or a face is skipped for the next monster; all hide while one is petted or a tutorial line shows; a ready monster waits half as long between hops. | #907 |
+| Guardian trophies: drawn over the house under the winter decor; the card has a « Fermer » button; no drop with reduce motion. | #870 |

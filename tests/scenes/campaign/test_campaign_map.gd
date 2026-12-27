@@ -232,3 +232,27 @@ func test_a_ready_chest_alerts_and_opens_once() -> void:
 	ready.pressed.emit()
 	assert_eq(_main.player.get_currency("scales"), scales + 20)
 	InfoTooltip.close_open()
+
+
+func test_the_storyteller_is_small_and_covers_no_level() -> void:
+	await _open(79)
+	var conteur := _screen.get_conteur()
+	assert_eq(conteur.size, Vector2(48, 48))
+	assert_eq(conteur.mouse_filter, Control.MOUSE_FILTER_IGNORE)
+	for region: String in _screen.get_region_ids():
+		_screen.show_region(region)
+		await wait_process_frames(2)
+		var ids := _screen.get_shown_level_ids()
+		var path := _screen.get_cell(ids[0]).get_parent() as Control
+		for i in ids.size():
+			var him := Rect2(_screen._spot(i), conteur.size)
+			assert_gte(him.position.x, 0.0, ids[i])
+			assert_lte(him.end.x, path.size.x, ids[i])
+			for id: String in ids:
+				var cell := _screen.get_cell(id)
+				assert_false(him.intersects(Rect2(cell.position, cell.size)),
+						"beside %s, clear of %s" % [ids[i], id])
+				var plate := cell.get_plate()
+				if plate != null and plate.visible:
+					assert_false(him.intersects(Rect2(cell.position + plate.position, plate.size)),
+							"beside %s, clear of the plate of %s" % [ids[i], id])
