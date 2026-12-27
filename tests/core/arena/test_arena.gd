@@ -110,3 +110,12 @@ func test_pay_credits_the_shards() -> void:
 	arena.pay(state, 2, NOW)
 	arena.pay(state, 0, NOW)
 	assert_eq(state.get_currency("mist_shards"), 2)
+
+
+func test_next_grade_and_days_left() -> void:
+	var arena := Arena.load_from(DataLoader.new())
+	assert_eq(arena.next_grade(1342)["id"], "platinum")
+	assert_eq(arena.next_grade(1900), {})
+	# 2026-12-23 12:00 UTC, then 2026-02-28.
+	assert_eq(Arena.days_left(Time.get_unix_time_from_datetime_string("2026-12-23T12:00:00")), 9)
+	assert_eq(Arena.days_left(Time.get_unix_time_from_datetime_string("2026-02-28T12:00:00")), 1)

@@ -176,14 +176,14 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `ui/components/duo_thread` | `DuoThread`: the wavy golden thread of a duo (Duos cards, fight). |
 | `scenes/combat/duo_moment` | `DuoMoment` (#800): thread, step forward and name of a duo in the replay, "Nouveau duo !" the first time (`CombatReplay.new_duos`, filled by `main`). |
 | `scenes/grimoire/region_rewards.gd` | Region view: progress bar, steps, "Récupérer" (#739). |
-| `scenes/arena/arena_screen` | `ArenaScreen`: standing, grade, fights left and defense; 3 opponents; leaderboard; closed and offline states. `main.gd` runs the placement and the fight (#558). |
+| `scenes/arena/arena_screen` | `ArenaScreen`: colosseum banner (#845) with the defense on the sand, grade card and season rewards; 3 opponents; podium and leaderboard; new grade moment; closed and offline states. `main.gd` runs the placement and the fight (#558). |
 | `scenes/storyteller/storyteller_screen` | Conteur tab (E16-9, polish): `StorytellerIslet` stage with the 5 `GearTile`s, team bonus as stat chips, item sheet with comparison, looks, "Équipe", "Atelier". |
 | `ui/components/ambiance_picture` | `AmbiancePicture`: a 2x ambiance picture covering every screen size, mirrored past its edges. |
 | `ui/components/storyteller_islet` | `StorytellerIslet`: the Conteur at x3 on his floating island (#714, `assets/sprites/ambiance/island.png`), lantern and candle glow, fireflies, rarity aura from `StorytellerGear.aura_rarity()`; the sky is `storyteller_screen`'s. |
 | `ui/components/owned_plate` | `OwnedPlate` (#902): a currency total on a small plate (sheet, Grimoire header), exact value and "Où en gagner" on tap, red edge when short. |
 | `ui/components/item_icon` | `ItemIcon`: a gear item's icon (art, cropped layer or slot glyph) in a rarity frame with the "+N" badge, left of the item name (Atelier, Conteur sheet). |
 | `ui/components/gear_tile` | `GearTile`: a gear slot as an item tile (rarity frame, "+N" forge badge, placeholder glyph, slot name). |
-| `ui/components/grade_emblem` | `GradeEmblem`: the colored diamond of an Arena grade (Arena, profile, public popup). |
+| `ui/components/grade_emblem` | `GradeEmblem`: the emblem of an Arena grade from `grades.png` (Arena, Events card, profile, public popup). |
 | `core/offline/reminders` | Which local reminders to plan and when (quiet hours, one a day); `reminder_service` plans on leaving and cancels on opening (#749). |
 | `core/save/reminder_store`, `core/net/reminder_plugin` | The reminder switches on the device; the wrapper of the `plugins/android_reminders` notifications. |
 | `scenes/home/reminders_box` | The "Rappels" section of the settings. |

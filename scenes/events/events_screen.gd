@@ -23,6 +23,8 @@ const REFRESH_SECONDS := 20.0
 
 ## What the Arena card says, from the server's answer; "" before one.
 var arena_line := ""
+## The player's Arena grade, shown as the card's emblem; "" before the server's answer.
+var arena_grade := ""
 ## Current Unix time in seconds, given by the owner.
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
 
@@ -224,6 +226,7 @@ func _info(entry: Dictionary, rank: int, chapters: int) -> Dictionary:
 						tr("ui.events.hunt_left") % [minutes / 1440, minutes / 60 % 24],
 						tr("ui.events.hunt_go")]
 		"arena":
+			info["grade"] = arena_grade
 			info["line"] = arena_line if arena_line != "" else tr("ui.events.arena")
 		"challenge":
 			info["line"] = tr("ui.challenge.done") % entry["best_turns"] if entry["status"] == "done" \

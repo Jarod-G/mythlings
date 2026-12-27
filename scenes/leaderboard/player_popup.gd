@@ -21,7 +21,7 @@ var _title_line := GamePopup.make_line(&"SmallLabel")
 var _info := GamePopup.make_line()
 ## The Arena grade of this season, hidden when unknown.
 var _grade_row := HBoxContainer.new()
-var _grade_emblem := GradeEmblem.new("", 20.0)
+var _grade_emblem := GradeEmblem.new()
 var _grade_line := GamePopup.make_line(&"SmallLabel")
 var _team := HBoxContainer.new()
 var _stage := Control.new()

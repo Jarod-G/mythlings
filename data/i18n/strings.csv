@@ -249,6 +249,7 @@ race.mist_marsh.name,Marais de Brume
 race.stone_pass.name,Col de Pierre
 race.storm_ridge.name,Crête des Orages
 race.tide_shore.name,Rivage des Marées
+notes.arena_colosseum,"Arène · un colisée, un emblème par grade et un podium pour les trois premiers."
 notes.atelier_layout,Atelier · nouvelle mise en page : filtre par emplacement et un seul bouton qui nomme l’objet.
 notes.awaken_sounds,Éveil · de nouveaux sons accompagnent la montée d'une étoile.
 notes.awakening_show,"Éveil · une animation dans le paysage du monstre : l'étoile gagnée vole à sa place, les stats montent."
@@ -1076,7 +1077,12 @@ ui.arena.offline,Vous n'êtes pas connecté. L'Arène a besoin du réseau.
 ui.arena.outdated,Mettez le jeu à jour pour entrer dans l'Arène.
 ui.arena.error,L'Arène ne répond pas. Réessayez dans un moment.
 ui.arena.retry,Réessayer
-ui.arena.grade_line,Grade %s
+ui.arena.next_grade,%s à %d
+ui.arena.reward_title,Récompense du mois
+ui.arena.days_left,encore %d jours
+ui.arena.days_left_one,encore %d jour
+ui.arena.opponents_title,Adversaires
+ui.arena.new_grade,Nouveau grade
 ui.arena.grade.bronze,Bronze
 ui.arena.grade.silver,Argent
 ui.arena.grade.gold,Or
@@ -1086,19 +1092,16 @@ ui.arena.grade.mythic,Mythique
 ui.arena.rating,Cote %d
 ui.arena.rank,%de ce mois
 ui.arena.rank_first,1er ce mois
-ui.arena.record,Victoires : %d · Défaites : %d
-ui.arena.fights_left,Vos combats du jour : %d / %d
 ui.arena.defense,Votre défense
 ui.arena.defense_proposed,Défense proposée : votre équipe
 ui.arena.confirm_defense,Valider ma défense
-ui.arena.edit_defense,Modifier ma défense
+ui.arena.edit_defense,Défense
 ui.arena.fight,Combattre
 ui.arena.no_fight_left,Revenez demain
 ui.arena.team_title,Votre équipe d'Arène
-ui.arena.challenge,Affronter
-ui.arena.power,Puissance %s
-ui.arena.preview,Victoire : +%d · Défaite : -%d
-ui.arena.refresh,Changer d'adversaires
+ui.arena.challenge,Défier
+ui.arena.power,%s · Puissance %s
+ui.arena.refresh,Changer d'adversaires (%d)
 ui.arena.refresh_used,Revenez demain pour changer
 ui.arena.no_opponent,Aucun adversaire pour le moment. Revenez bientôt.
 ui.arena.ranking_empty,Le classement du mois est encore vide.

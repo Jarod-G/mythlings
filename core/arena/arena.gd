@@ -67,6 +67,25 @@ func grade_of(rating: int) -> String:
 	return id
 
 
+## The grade after the one of `rating` ({id, min_rating, …}), {} at the top.
+func next_grade(rating: int) -> Dictionary:
+	for row: Dictionary in _grades:
+		if rating < row["min_rating"]:
+			return row.duplicate()
+	return {}
+
+
+## Days of the season left at `now`, today included: the season is the Paris calendar month.
+static func days_left(now: int) -> int:
+	var day := GameDay.of(now + GameDay.RESET_SECONDS)
+	var year := int(day.left(4))
+	var month := int(day.substr(5, 2))
+	var next := Time.get_unix_time_from_datetime_string("%04d-%02d-01T00:00:00"
+			% [year + month / 12, month % 12 + 1])
+	var last := int(Time.get_date_string_from_unix_time(next - 1).right(2))
+	return last - int(day.right(2)) + 1
+
+
 ## Éclats de Brume of a season ended in `grade`, 0 for an unknown one.
 func season_reward(grade: String) -> int:
 	for row: Dictionary in _grades:

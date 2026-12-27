@@ -2455,6 +2455,7 @@ func _tell_arena() -> void:
 	var answer := await session.sync(player)
 	if answer["ok"]:
 		var rating := int(answer["me"].get("rating", session.rules().start_rating()))
+		_events.arena_grade = session.rules().grade_of(rating)
 		_events.arena_line = tr("ui.events.arena_standing") % [rating,
 				int(answer["me"].get("fights_left", 0)), session.rules().fights_per_day()]
 	else:
