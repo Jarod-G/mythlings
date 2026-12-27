@@ -117,9 +117,14 @@ func cap_for(state: PlayerState, server_cap: int) -> int:
 	return maxi(cap, titan_cap(beaten)) if beaten > 0 else cap
 
 
+## Whether beating one more region Titan would raise the cap of `state`.
+func titan_would_raise(state: PlayerState, server_cap: int) -> bool:
+	return titan_cap(titans_beaten(state) + 1) > cap_for(state, server_cap)
+
+
 ## The level of the Titan whose first defeat would raise the cap, "" when none would.
 func raising_titan(state: PlayerState, server_cap: int) -> String:
-	if titan_cap(titans_beaten(state) + 1) <= cap_for(state, server_cap):
+	if not titan_would_raise(state, server_cap):
 		return ""
 	for id in titans:
 		if state.get_level_stars(id) == 0:

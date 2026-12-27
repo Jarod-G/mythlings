@@ -131,6 +131,7 @@ var _offline_banner := Label.new()
 ## Current Unix time in seconds, swappable in tests. The server time when there is a `server`.
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
 var _placement: PlacementScreen
+var _team_level: TeamLevelSheet
 var _fight: FightScreen
 var _expeditions: Expeditions
 var _echo: Echo
@@ -887,7 +888,9 @@ func go_back() -> void:
 		if not _fight.back():
 			_edit_team()
 	elif _placement and _placement.visible:
-		if _placement.close_saved_teams():
+		if _team_level.visible:
+			_team_level.close()
+		elif _placement.close_saved_teams():
 			pass
 		elif _placement.get_selected() >= 0 or _placement.is_picking():
 			_placement.deselect()
@@ -2539,7 +2542,10 @@ func _open_placement(roster: Array[Dictionary], keep: bool,
 		_placement.team_confirmed.connect(_on_team_confirmed)
 		_placement.back_requested.connect(_leave_placement)
 		_placement.saved_team_changed.connect(_on_saved_team_changed)
+		_build_team_level()
 		_fade_when_shown(_placement)
+	_team_level.close()
+	_placement.set_level_shown(_target != CHALLENGE_TARGET)
 	# A kept board keeps its cells and orders only: the rest comes from the player state (#903).
 	if keep:
 		roster = _placement.board.to_team()
@@ -2556,13 +2562,11 @@ func _open_placement(roster: Array[Dictionary], keep: bool,
 	var in_roster := PackedStringArray(roster.map(
 			func(unit: Dictionary) -> String: return unit.get("monster_id", "")))
 	var others: Array[Dictionary] = []
-	var powers := {}
-	var stats := {}
 	# The challenge's team is imposed: none of the player's monsters.
-	for id in PackedStringArray() if _target == CHALLENGE_TARGET else player.get_monster_ids():
-		powers[id] = _insight.power(player, id)
-		var combat := _insight.stats(player, id)
-		stats[id] = {"hp": combat.hp, "atk": combat.atk, "def": combat.def, "spd": combat.spd}
+	var owned_ids := PackedStringArray() if _target == CHALLENGE_TARGET else player.get_monster_ids()
+	var powers := _powers_of(owned_ids)
+	var stats := _stats_of(owned_ids)
+	for id in owned_ids:
 		if not id in in_roster:
 			others.append({"monster_id": id, "level": player.get_monster(id)["level"]})
 	_placement.setup(roster, FightScreen.load_elements(), exhausted, others, powers, stats)
@@ -2585,6 +2589,49 @@ func _open_placement(roster: Array[Dictionary], keep: bool,
 		_campaign_screen.hide()
 	_placement.show()
 	_audio.play_music(&"menu")
+
+
+func _powers_of(ids: PackedStringArray) -> Dictionary:
+	var powers := {}
+	for id in ids:
+		powers[id] = _insight.power(player, id)
+	return powers
+
+
+func _stats_of(ids: PackedStringArray) -> Dictionary:
+	var stats := {}
+	for id in ids:
+		var combat := _insight.stats(player, id)
+		stats[id] = {"hp": combat.hp, "atk": combat.atk, "def": combat.def, "spd": combat.spd}
+	return stats
+
+
+## "Monter l'équipe" (#898): its sheet over the placement, the dot of its button.
+func _build_team_level() -> void:
+	var rules := TeamLeveling.load_from(DataLoader.new())
+	_team_level = TeamLevelSheet.new()
+	_team_level.clock = clock
+	if server:
+		_team_level.cap_source = server.level_cap
+	_placement.add_child(_team_level)
+	_team_level.setup(rules, MonsterCatalog.load_from(DataLoader.new()))
+	_placement.can_level = func(ids: Array) -> bool:
+		return rules.can_level(player, ids, _level_cap())
+	_placement.team_level_requested.connect(func(ids: Array) -> void: _team_level.open(player, ids))
+	_team_level.leveled.connect(_on_team_leveled)
+
+
+func _on_team_leveled() -> void:
+	var levels := {}
+	for id in player.get_monster_ids():
+		levels[id] = player.get_monster(id)["level"]
+	_placement.refresh_levels(levels, _powers_of(player.get_monster_ids()),
+			_stats_of(player.get_monster_ids()))
+	_refresh_badges()
+
+
+func get_team_level() -> TeamLevelSheet:
+	return _team_level
 
 
 func _on_saved_team_changed(slot: int, team_name: String, units: Array) -> void:
