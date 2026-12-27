@@ -161,6 +161,10 @@ const SCHEMAS := {
 		"level_id": TYPE_STRING,
 		"moment": TYPE_STRING,
 		"speaker": TYPE_STRING,
+		"kind": TYPE_STRING,
+		"action": TYPE_STRING,
+		"value": TYPE_STRING,
+		"answer": TYPE_STRING,
 	},
 	"titans": {
 		"id": TYPE_STRING,
