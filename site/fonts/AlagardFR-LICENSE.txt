@@ -1,0 +1,3 @@
+Alagard by Hewett Tsoi (Pix3M), CC-BY 3.0 as listed on OpenGameArt
+(https://creativecommons.org/licenses/by/3.0/), also published at https://www.dafont.com/alagard.font.
+AlagardFR.ttf is a modified version: 39 French glyphs added (accents, c cedilla, oe, apostrophe, quotes...).

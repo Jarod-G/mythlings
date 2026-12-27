@@ -20,7 +20,7 @@ class BuildSiteTest(unittest.TestCase):
         self.write("repo/site/index.html", PAGE)
         self.write("repo/data/monsters.csv", "id\na\nb\n")
         self.write("repo/data/campaign_levels.csv", "id,region\n1,x\n2,x\n3,y\n")
-        self.write("repo/data/events.csv", "id\nwell\n")
+        self.write("repo/data/events.csv", "id,screen\nwell,well\nlimited,\n")
         strings = "keys,fr\nui.letter.kind.new,Nouveau\nui.letter.kind.fixed,Corrigé\n"
         for day in range(1, 8):
             strings += f'notes.n{day},"Note {day}, <script>x</script>"\n'

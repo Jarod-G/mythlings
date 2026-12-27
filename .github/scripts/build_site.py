@@ -84,7 +84,8 @@ def build_line(version_path, release_path):
 def counts(repo):
     monsters = len(rows(repo / "data/monsters.csv"))
     regions = len({level["region"] for level in rows(repo / "data/campaign_levels.csv")})
-    events = len(rows(repo / "data/events.csv"))
+    # Only the events a player can open: the others have no screen yet.
+    events = sum(1 for event in rows(repo / "data/events.csv") if event["screen"])
     return (f'<p class="count">Déjà {monsters} Mythlings, {regions} régions '
             f'et {events} événements.</p>')
 
