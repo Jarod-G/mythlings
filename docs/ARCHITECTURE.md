@@ -242,6 +242,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/combat/ultimate_moment` | `UltimateMoment` (#750): aura, element pixel art strips (`assets/sprites/fx/`), name label above the caster (#855); full cast dims, draws a close-up and slows the replay. |
 | `scenes/combat/replay_demo` | Demo scene feeding a sample log to the replay. |
 | `scenes/fight/fight_screen` | One fight end to end: `CombatEngine` on a C1 input → replay → result; replays the same input. `fight_demo` runs it with real data. |
+| `scenes/result/level_retry` | `LevelRetry` (#916): the « n niveaux possibles » card and the « Monter l'équipe et réessayer » button of a lost campaign or Well fight. |
 | `scenes/result/capture_reveal` | A new capture as a moment over the result: black shape wobbling and growing, burst, close-up, cry, "Suivant"; one reveal per new monster, shown before the gains. |
 | `scenes/result/summary_panel` | `SummaryPanel`: the "Bilan" over the result (#746): three tabs, rows per monster, crown on the best. |
 | `scenes/audio/audio_director`, `audio_cues` | Effects, music (fight track per region, boss track, short fade) and one cry per lineage (`assets/audio/sfx/cries/`), one at a time, pitched per monster. Sources and licences in `assets/audio/CREDITS.md`. |

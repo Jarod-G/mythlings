@@ -220,6 +220,7 @@ var _won_level := ""
 var _to_map := false
 ## Built at the first defeat.
 var _defeat_tips: DefeatTips
+var _team_leveling: TeamLeveling
 var _reward_summary: RewardSummary
 var _chest_popup: GamePopup
 ## What a chest left closed gave, not told yet; {} when nothing waits.
@@ -2673,6 +2674,7 @@ func _on_team_confirmed(team: Array[Dictionary]) -> void:
 			else:
 				_fight.get_result_screen().offer_well("")
 				_offer_refight(true)
+				_offer_level_retry(team, floor_result["input"])
 		else:
 			push_warning("well: %s" % "; ".join(floor_result["errors"]))
 			show_tab("well")
@@ -2798,11 +2800,51 @@ func _show_defeat(level_id: String, team: Array, result: Dictionary) -> void:
 	info["line"] = tr("ui.defeat.level_line") % [level["number"],
 			tr(Campaign.region_key(level["region"], true)), roundi(result["log"]["events"][-1]["t"])]
 	info["life"] = FightSummary.enemy_life_left(result["log"])
-	info["tips"] = _defeat_tips.tips(player, result["input"], _level_cap()).map(_tip_entry)
+	var tips := _defeat_tips.tips(player, result["input"], _level_cap())
+	# The team card says it better than a tip for one monster (#916).
+	if _level_retry_plan(team)["count"] > 0:
+		tips = tips.filter(func(tip: Dictionary) -> bool:
+			return not tip["kind"] in [DefeatTips.LEVEL, DefeatTips.TRAIN])
+	info["tips"] = tips.slice(0, 1 if _level_retry_plan(team)["count"] > 0 else 2).map(_tip_entry)
 	var screen := _fight.get_result_screen()
 	screen.set_defeat(info)
 	screen.retry_requested.connect(func() -> void: _on_team_confirmed(team))
 	screen.tip_requested.connect(_follow_tip)
+	_offer_level_retry(team, result["input"])
+
+
+## Levels the five who fought as far as Souls and gold pay, and fights the same fight again with
+## the same places (#916). Nothing to pay: the result stays as it is.
+func _offer_level_retry(team: Array, input: Dictionary) -> void:
+	var plan := _level_retry_plan(team)
+	if plan["count"] == 0:
+		return
+	if _defeat_tips == null:
+		_defeat_tips = DefeatTips.load_from(DataLoader.new())
+	var info := _defeat_tips.power(player, input)
+	info["plan"] = plan
+	info["elements"] = FightScreen.load_elements()
+	info["short"] = DefeatTips.still_short(plan["power_after"], info["recommended"])
+	var screen := _fight.get_result_screen()
+	screen.offer_level_retry(info)
+	screen.level_retry_requested.connect(func() -> void:
+		var paid := _level_retry_plan(team)
+		var errors: PackedStringArray = _team_leveling.apply(player, paid, _level_cap(),
+				clock.call())
+		if not errors.is_empty():
+			push_warning("level and retry: %s" % "; ".join(errors))
+			_edit_team()
+			return
+		_refresh_badges()
+		screen.show_level_up(paid["power_before"], paid["power_after"]))
+	screen.level_retry_shown.connect(func() -> void: _on_team_confirmed(team))
+
+
+func _level_retry_plan(team: Array) -> Dictionary:
+	if _team_leveling == null:
+		_team_leveling = TeamLeveling.load_from(DataLoader.new())
+	var ids := team.map(func(unit: Dictionary) -> String: return unit["monster_id"])
+	return _team_leveling.plan(player, ids, TeamLeveling.MAX, _level_cap())
 
 
 func _tip_entry(tip: Dictionary) -> Dictionary:
