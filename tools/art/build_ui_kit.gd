@@ -1,14 +1,17 @@
 extends SceneTree
-## Builds assets/sprites/ui/kit/ from the interface kit of docs/art/ui_kit (#848): the wood
-## nine-slices at twice their size (nearest, so that every window scale stays crisp), the switch,
+## Builds assets/sprites/ui/kit/ from the interface kit of docs/art/ui_kit (#848), its buttons and
+## tabs from the light set (#931): the wood nine-slices at twice their size (nearest, so that every window scale stays crisp), the switch,
 ## the bars and the icons of the bottom bar.
 ## godot --headless -s res://tools/art/build_ui_kit.gd
 
 const SOURCE := "res://docs/art/ui_kit/%s"
 const OUTPUT := "res://assets/sprites/ui/kit/%s.png"
-const BOXES: Array[String] = ["button_primary", "button_primary_pressed", "button_secondary",
+const BUTTONS: Array[String] = ["button_primary", "button_primary_pressed", "button_secondary",
 		"button_secondary_pressed", "button_danger", "button_danger_pressed", "button_disabled",
-		"tab", "panel", "card", "slot"]
+		"tab", "tab_selected"]
+const BOXES: Array[String] = ["panel", "card", "slot"]
+## The labels of the camp, in wood only.
+const CAMP: Array[String] = ["button_label", "button_label_pressed"]
 ## The other materials of the kit, saved as `<material>_<box>`.
 const MATERIALS: Array[String] = ["parchment", "stone"]
 const NAV: Array[String] = ["adventure", "events", "grimoire", "shop", "storyteller"]
@@ -22,25 +25,31 @@ const BARS := {"bar_back": Color("24170f"), "bar_hp": UiPalette.HP,
 
 func _init() -> void:
 	DirAccess.make_dir_recursive_absolute(OUTPUT.get_base_dir())
-	for box in BOXES:
-		var image := _read("wood/%s.png" % box)
-		image.resize(image.get_width() * 2, image.get_height() * 2, Image.INTERPOLATE_NEAREST)
-		image.save_png(OUTPUT % box)
+	for box in BUTTONS + BOXES:
+		var folder := "light/" if box in BUTTONS else ""
+		_double("%swood/%s.png" % [folder, box], box)
 		for material in MATERIALS:
-			var other := _read("%s/%s.png" % [material, box])
-			other.resize(other.get_width() * 2, other.get_height() * 2, Image.INTERPOLATE_NEAREST)
-			other.save_png(OUTPUT % ("%s_%s" % [material, box]))
+			_double("%s%s/%s.png" % [folder, material, box], "%s_%s" % [material, box])
+	for box in CAMP:
+		_double("light/wood/%s.png" % box, box)
 	for icon in NAV:
 		_read("nav_%s_32.png" % icon).save_png(OUTPUT % ("nav_%s" % icon))
-	for state: Array in [["on", "button_primary", SWITCH.x - KNOB.x], ["off", "button_disabled", 0]]:
+	for state: Array in [["on", "button_primary", SWITCH.x - KNOB.x], ["off", "button_label", 0]]:
 		var switch := _nine(_read("wood/slot.png"), SWITCH)
-		var knob := _nine(_read("wood/%s.png" % state[1]), KNOB)
+		var knob := _nine(_read("light/wood/%s.png" % state[1]), KNOB)
 		switch.blend_rect(knob, Rect2i(Vector2i.ZERO, KNOB), Vector2i(state[2], 0))
 		switch.save_png(OUTPUT % ("switch_%s" % state[0]))
-	_read("wood/button_primary.png").save_png(OUTPUT % "knob")
+	_read("light/wood/button_primary.png").save_png(OUTPUT % "knob")
 	for bar: String in BARS:
 		_bar(BARS[bar]).save_png(OUTPUT % bar)
 	quit()
+
+
+## The art at `source`, twice its size, saved as `name`.
+func _double(source: String, name: String) -> void:
+	var image := _read(source)
+	image.resize(image.get_width() * 2, image.get_height() * 2, Image.INTERPOLATE_NEAREST)
+	image.save_png(OUTPUT % name)
 
 
 func _read(name: String) -> Image:

@@ -68,9 +68,21 @@ The 360×640 viewport maps about 1:1 to dp on a phone, so 13 px ≈ 13 sp.
 `ui/themes/main_theme.tres`, generated from the 9-slice textures of the
 [Kenney Pixel UI Pack](https://kenney.nl/assets/pixel-ui-pack) (CC0), tinted with the palette:
 
-- `Button`, `PrimaryButton` (main action, bottom center), `Panel`, `PanelContainer`;
+- `Panel`, `PanelContainer`, and the buttons below;
 - `Label`, `SmallLabel`, `TitleLabel`;
 - `ProgressBar`, `HpBar`, `EnergyBar`.
+
+Which button (#931, light sprites of `docs/art/ui_kit/light/`):
+
+| Theme type | Use |
+| --- | --- |
+| `PrimaryButton` | The one main action of a screen, honey |
+| `Button` | Every other button: dark plate on wood and stone |
+| `ParchmentButton`, `StoneButton` | The same on those materials |
+| `CampButton` | Wood labels standing in the camp and the camp's settings button, nowhere else |
+| `ConfirmButton`, `DangerButton` | Green: confirm. Red: destroy or spend for good |
+| `GhostButton` | Quiet action, no frame until pressed |
+| `NavButton` | Tabs, segments, bottom bar: framed only when selected |
 
 Set `theme = main_theme.tres` on the root `Control` of each screen. Touch targets stay ≥ 48×48 px with
 ≥ 8 px gaps (`custom_minimum_size`), which the theme cannot enforce.

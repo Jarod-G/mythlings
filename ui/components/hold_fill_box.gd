@@ -4,7 +4,7 @@ extends StyleBox
 ## part with its brighter front edge. A style box, so that the label stays on top. Display only.
 
 const EDGE_WIDTH := 2.0
-## The frame and the lower edge of a button of the kit.
+## The frame and the lower edge of a box of the kit that does not tell its own.
 const FRAME_WIDTH := 4.0
 const EDGE_HEIGHT := 12.0
 
@@ -29,7 +29,8 @@ func _draw(to_canvas_item: RID, rect: Rect2) -> void:
 		return
 	if base is StyleBoxTexture:
 		# Inside the frame of the wood, above its lower edge.
-		rect = rect.grow_individual(-FRAME_WIDTH, -FRAME_WIDTH, -FRAME_WIDTH, -EDGE_HEIGHT)
+		var frame: float = base.get_meta(&"frame", FRAME_WIDTH)
+		rect = rect.grow_individual(-frame, -frame, -frame, -base.get_meta(&"edge", EDGE_HEIGHT))
 	var width := rect.size.x * minf(share, 1.0)
 	# A straight front while filling.
 	var radius := fill.corner_radius_top_left

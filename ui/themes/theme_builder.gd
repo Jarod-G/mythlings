@@ -27,12 +27,18 @@ const KIT := "res://assets/sprites/ui/kit/%s.png"
 const KNOB := "res://assets/sprites/ui/kit/knob.png"
 const KIT_MARGIN := 20
 const BAR_MARGIN := 2
-## Half of the lower edge of a button (8 px): the face sits this much higher than the box.
-const EDGE_HALF := 4
+## Half of the lower edge of a button (2 px): the face sits this much higher than the box.
+const EDGE_HALF := 1
 ## A pressed button's content goes down this far.
-const PRESS_OFFSET := 6
+const PRESS_OFFSET := 2
+## The same two for a card that is a button: its art keeps the 8 px edge of the panels.
+const CARD_EDGE_HALF := 4
+const CARD_PRESS_OFFSET := 6
+## The label of the selected tab, segment or bottom bar entry (#931).
+const SELECTED_TEXT := Color("f3cf8a")
 const HOVER_TINT := Color(1.1, 1.1, 1.1)
-const CONFIRM_TINT := Color(0.75, 1.1, 0.7)
+## Strong enough to turn the dark plate green.
+const CONFIRM_TINT := Color(0.9, 2.4, 1.0)
 const SELECTED_TINT := Color(1.35, 1.2, 0.9)
 const DISABLED_TINT := Color(0.75, 0.75, 0.75)
 ## Dark strokes around text so that it reads on any background.
@@ -120,6 +126,7 @@ static func _add_buttons(theme: Theme) -> void:
 	theme.set_font("font", "PrimaryButton", _title_font())
 	theme.set_font_size("font_size", "PrimaryButton", TITLE_FONT_GRID)
 	_add_ghost_button(theme)
+	_add_camp_button(theme)
 	_add_card_button(theme)
 	_add_nav_button(theme)
 	_add_round_button(theme)
@@ -145,18 +152,24 @@ static func _add_round_button(theme: Theme) -> void:
 		box.content_margin_right = 8
 
 
-## Narrow tab of the navigation bar: small text, and the current tab (pressed) in the main color.
+## A wood label standing in the camp (#931).
+static func _add_camp_button(theme: Theme) -> void:
+	theme.set_type_variation("CampButton", "Button")
+	_style_button(theme, "CampButton", "button_label", UiPalette.TEXT)
+
+
+## Narrow tab or segment: small text, no frame, and the current one (pressed) framed.
 static func _add_nav_button(theme: Theme) -> void:
 	theme.set_type_variation("NavButton", "Button")
 	_style_button(theme, "NavButton", "tab", UiPalette.TEXT)
 	for state: String in ["pressed", "hover_pressed"]:
-		theme.set_stylebox(state, "NavButton", _button_box("button_primary", true))
+		theme.set_stylebox(state, "NavButton", _button_box("tab_selected", true))
 	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 		var box := theme.get_stylebox(state, "NavButton")
 		box.content_margin_left = NAV_MARGIN_H
 		box.content_margin_right = NAV_MARGIN_H
 	for state in ["font_pressed_color", "font_hover_pressed_color"]:
-		theme.set_color(state, "NavButton", UiPalette.PRIMARY_TEXT)
+		theme.set_color(state, "NavButton", SELECTED_TEXT)
 	theme.set_font_size("font_size", "NavButton", FONT_SIZE_SMALL)
 	theme.set_constant("outline_size", "NavButton", 0)
 
@@ -182,19 +195,31 @@ static func _style_button(theme: Theme, type: String, art: String, text: Color,
 	_outline(theme, type, TEXT_OUTLINE if text.get_luminance() > 0.5 else 0)
 
 
-## A quiet action: the wood of a tab.
+## A quiet action: no frame until it is pressed.
 static func _add_ghost_button(theme: Theme) -> void:
 	theme.set_type_variation("GhostButton", "Button")
 	_style_button(theme, "GhostButton", "tab", UiPalette.TEXT)
+	for state: String in ["pressed", "hover_pressed"]:
+		theme.set_stylebox(state, "GhostButton", _button_box("tab_selected", false))
 
 
 ## A list row or card that is a button: dark enough for its dim second line to stay readable.
 static func _add_card_button(theme: Theme) -> void:
 	theme.set_type_variation("CardButton", "Button")
 	_style_button(theme, "CardButton", "card", UiPalette.TEXT)
+	theme.set_stylebox("normal", "CardButton", _card_state(true))
+	theme.set_stylebox("hover", "CardButton", _card_state(true, HOVER_TINT))
 	for state: String in ["pressed", "hover_pressed"]:
-		theme.set_stylebox(state, "CardButton", _button_box("card", false, SELECTED_TINT))
-	theme.set_stylebox("disabled", "CardButton", _button_box("card", true, DISABLED_TINT))
+		theme.set_stylebox(state, "CardButton", _card_state(false, SELECTED_TINT))
+	theme.set_stylebox("disabled", "CardButton", _card_state(true, DISABLED_TINT))
+
+
+static func _card_state(raised: bool, tint: Color = Color.WHITE) -> StyleBoxTexture:
+	var box := _box("card", tint)
+	var shift := -CARD_EDGE_HALF if raised else CARD_PRESS_OFFSET - CARD_EDGE_HALF
+	box.content_margin_top = CONTENT_MARGIN_V + shift
+	box.content_margin_bottom = CONTENT_MARGIN_V - shift
+	return box
 
 
 static func _add_panels(theme: Theme) -> void:
@@ -237,7 +262,8 @@ static func _box(art: String, tint: Color = Color.WHITE) -> StyleBoxTexture:
 	box.modulate_color = tint
 	# The colour of its face, for what has to stand out on it (`LongPressButton`).
 	var face := box.texture.get_image().get_pixel(KIT_MARGIN + 4, KIT_MARGIN + 4) * tint
-	box.set_meta(&"face", Color(face, 1.0))
+	# A frameless tab shows what is behind it.
+	box.set_meta(&"face", Color(face, 1.0) if face.a > 0.0 else UiPalette.BACKGROUND)
 	box.content_margin_left = CONTENT_MARGIN_H
 	box.content_margin_right = CONTENT_MARGIN_H
 	box.content_margin_top = CONTENT_MARGIN_V
@@ -248,6 +274,9 @@ static func _box(art: String, tint: Color = Color.WHITE) -> StyleBoxTexture:
 ## A button stands on a lower edge: its content sits on the face, and goes down with the press.
 static func _button_box(art: String, raised: bool, tint: Color = Color.WHITE) -> StyleBoxTexture:
 	var box := _box(art, tint)
+	# The frame and lower edge of a light button, thinner than a card's (`HoldFillBox`).
+	box.set_meta(&"frame", 2.0)
+	box.set_meta(&"edge", 4.0)
 	var shift := -EDGE_HALF if raised else PRESS_OFFSET - EDGE_HALF
 	box.content_margin_top = CONTENT_MARGIN_V + shift
 	box.content_margin_bottom = CONTENT_MARGIN_V - shift

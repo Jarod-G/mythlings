@@ -491,7 +491,7 @@ func _build_top_bar() -> void:
 	who.add_child(_xp)
 	_settings_button.get_parent().remove_child(_settings_button)
 	_settings_button.text = ""
-	_settings_button.theme_type_variation = &"RoundButton"
+	_settings_button.theme_type_variation = &"CampButton"
 	_settings_button.custom_minimum_size = ROUND_SIZE
 	_settings_button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_settings_button.icon = UiIcons.texture("menu_settings", 24)

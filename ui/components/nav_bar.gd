@@ -1,8 +1,8 @@
 class_name NavBar
 extends Control
-## Bottom navigation bar (E7-2, E10-8, E11-9, UI kit pass): five square icon buttons, the adventure one
-## (home) raised in the middle, each with its name under it, the current one pressed in (amber); a small
-## red dot marks something waiting.
+## Bottom navigation bar (E7-2, E10-8, E11-9, #931): five entries without a frame, icon and name,
+## the adventure one (home) wider in the middle, the current one on a framed plate with its name lit;
+## a small red dot marks something waiting.
 ## Every tab is always open: locked content says so inside it. Display only.
 
 signal tab_selected(tab: String)
@@ -13,12 +13,15 @@ const ICON := "res://assets/sprites/ui/kit/nav_%s.png"
 const ICONS := {"storyteller": "storyteller", "grimoire": "grimoire", "home": "adventure",
 		"events": "events", "shop": "shop"}
 const CENTRE := "home"
-const TAB_SIZE := Vector2(48, 56)
-const CENTRE_SIZE := Vector2(56, 64)
+## The buttons hold the names too.
+const TAB_SIZE := Vector2(48, 72)
+const CENTRE_SIZE := Vector2(56, 80)
 ## The current entry stands this much higher.
 const RAISE := 8.0
 const SPACING := 2
 const CAPTION_HEIGHT := 16.0
+## The names stand this much above the bottom, inside the plate.
+const CAPTION_LIFT := 6.0
 const BADGE_SIZE := 12.0
 const CAPTION_FONT_SIZE := 13
 const NOTICE_SECONDS := 2.5
@@ -34,10 +37,9 @@ var _notice_timer := Timer.new()
 
 
 func _init() -> void:
-	custom_minimum_size.y = CENTRE_SIZE.y + CAPTION_HEIGHT
+	custom_minimum_size.y = CENTRE_SIZE.y
 	_row.add_theme_constant_override("separation", SPACING)
 	_row.set_anchors_preset(PRESET_FULL_RECT)
-	_row.offset_bottom = -CAPTION_HEIGHT
 	_row.sort_children.connect(_place_captions, CONNECT_DEFERRED)
 	add_child(_row)
 	for tab in TABS:
@@ -114,6 +116,7 @@ func _add_tab(tab: String) -> void:
 	button.toggle_mode = true
 	button.icon = load(ICON % ICONS[tab])
 	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 	button.pressed.connect(_on_pressed.bind(tab))
 	_row.add_child(button)
 	_buttons[tab] = button
@@ -142,6 +145,9 @@ func _press_current() -> void:
 		if tab == _current and tab != CENTRE:
 			size_of_tab.y += RAISE
 		_buttons[tab].custom_minimum_size = size_of_tab
+		if _captions.has(tab):
+			_captions[tab].add_theme_color_override("font_color",
+					UiThemeBuilder.SELECTED_TEXT if tab == _current else UiPalette.TEXT)
 
 
 func _add_caption(tab: String) -> void:
@@ -164,7 +170,7 @@ func _place_captions() -> void:
 		label.reset_size()
 		var x := button.position.x + (button.size.x - label.size.x) / 2.0
 		label.position = Vector2(clampf(x, 0.0, maxf(size.x - label.size.x, 0.0)),
-				size.y - CAPTION_HEIGHT)
+				size.y - CAPTION_HEIGHT - CAPTION_LIFT)
 
 
 func _place_notice() -> void:
