@@ -6,3 +6,7 @@ target_max,850,Highest target centre (per mille).
 perfect_half,30,Half width of the perfect zone (per mille).
 good_half,90,Half width of the good zone.
 common_half,200,Half width of the common zone.
+level_max,20,Highest fishing level; the rarity chances go from chance_start to chance_max.
+xp_first,6,Experience from level 1 to 2.
+xp_step,2,Experience added to each next level.
+perfect_boost,150,"Epic and legendary chances of a perfect release, in percent."

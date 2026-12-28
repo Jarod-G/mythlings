@@ -55,9 +55,11 @@ func test_releasing_on_the_target_is_perfect_and_pays() -> void:
 	assert_not_null(_screen.get_reveal_icon())
 	assert_eq(_screen.get_casts_text(), "Lancers 4 / 5")
 	var paid := 0
-	for currency: String in ["awakening_shards", "mist_thread"]:
-		paid += _state.get_currency(currency)
-	assert_gt(paid, 0, "a perfect catch pays one of its items")
+	for currency: String in ["gold", "cloth", "mist_thread", "awakening_shards"]:
+		paid += _state.get_currency(currency) - PlayerState.new_game(0).get_currency(currency)
+	assert_gt(paid, 0, "a catch pays")
+	assert_string_contains(_screen.get_reveal_page_text(), "Nouveau poisson !")
+	assert_eq(_screen.get_level_text(), "Pêche niveau 1")
 
 
 func test_a_release_off_the_zones_catches_nothing() -> void:

@@ -163,15 +163,18 @@ event.seasonal_well.name,Puits saisonnier
 event.seasonal_well.teaser,Un Puits qui change à chaque saison.
 event.titan.name,Titan de la semaine
 event.well.name,Puits de l'Oubli
-fishing.drifting_sail.name,Voile à la dérive
+fishing.ferry_pike.name,Brochet du passeur
+fishing.heron_trout.name,Truite du héron
+fishing.lantern_fish.name,Poisson-lanterne
 fishing.mist_eel.name,Anguille de brume
-fishing.page_ferry.name,Page du passeur
-fishing.page_heron.name,Page du héron
-fishing.page_lantern.name,Page de la lanterne
-fishing.page_well.name,Page du puits
-fishing.pale_scale.name,Écaille pâle
-fishing.reed_scrap.name,Bout de roseau
-fishing.sunken_purse.name,Bourse engloutie
+fishing.moon_carp.name,Carpe de lune
+fishing.moss_perch.name,Perche moussue
+fishing.mud_tench.name,Tanche de vase
+fishing.pale_koi.name,Koï pâle
+fishing.pebble_loach.name,Loche des galets
+fishing.reed_gudgeon.name,Goujon des roseaux
+fishing.silver_bleak.name,Ablette d'argent
+fishing.well_catfish.name,Silure du puits
 garden.mist_lily.name,Lys de Brume
 garden.silk_reed.name,Roseau à étoffe
 garden.sun_bulb.name,Bulbe doré
@@ -270,6 +273,7 @@ notes.duos_moment,"Duos · un fil d'or relie les deux monstres en combat, et le 
 notes.echo_tower,"Les Échos perdus sont désormais une tour dans la brume : les ennemis attendent sur leur balcon, le coffre tout en haut."
 notes.events_tabs,"Événements · trois onglets, Jour, Semaine et Mois, avec une carte par événement."
 notes.fight_top_line,"Combat · une seule ligne en haut, avec la vie totale des deux équipes."
+notes.home_goal,"Au camp · sous vos monnaies, votre prochain objectif. Un appui vous y mène."
 notes.return_card,"De retour après une longue absence ? Une seule carte réunit ce qui vous attend, à prendre en un geste."
 notes.camp_visitor,"Au camp · une silhouette attend parfois à la lisière du bois. Lisez sa lettre pour la retrouver."
 notes.rank_sheet,"« Rang de Conteur requis » : touchez la plaque pour voir ce qui manque et comment l'obtenir."
@@ -577,6 +581,7 @@ notes.fight_no_cries,"Combats · les cris des monstres se taisent, seuls les son
 notes.fight_shields,"Boucliers · ils se dressent devant vos monstres, bloquent les coups et volent en éclats."
 notes.fight_summary,"Bilan de combat · dégâts, soins et coups encaissés de chaque monstre."
 notes.fight_sounds,"Sons · critiques, soins, boucliers, niveaux et pièces ont chacun leur son."
+notes.fishing_levels,"Pêche dans la Brume · douze prises à découvrir, et un niveau de pêche qui rend les plus rares plus fréquentes."
 notes.fishing_screen,"Pêche dans la Brume · lancez votre ligne dans les Événements, relâchez dans la zone et remontez des trésors."
 notes.garden_screen,Jardin de Brume · plantez des graines dans les Événements et récoltez-les quelques heures plus tard.
 notes.grimoire_layout,"Grimoire · cartes plus grandes, filtres par icônes, tri et jauge de découverte."
@@ -1134,7 +1139,10 @@ ui.expeditions.collect,Récupérer
 ui.fishing.casts,Lancers %d / %d
 ui.fishing.hold,"Maintenez, puis relâchez dans la zone"
 ui.fishing.holding,Relâchez !
+ui.fishing.level,Pêche niveau %d
+ui.fishing.level_up,Pêche niveau %d !
 ui.fishing.miss,Rien n'a mordu…
+ui.fishing.new_fish,Nouveau poisson !
 ui.fishing.no_casts,Plus de lancers. Revenez demain.
 ui.fishing.page,Une page du Livre du Conteur !
 ui.fishing.refused,Impossible de lancer.
@@ -1207,6 +1215,14 @@ ui.grimoire.sort.rarity,Rareté
 ui.grimoire.tab_count,%s · %d
 ui.grimoire.section.ready,Prêts à grandir
 ui.grimoire.section.others,Les autres
+ui.goal.titan_ready,Prêt à l'affronter
+ui.goal.levels_one,Encore 1 niveau
+ui.goal.levels,Encore %d niveaux
+ui.goal.cap,niveau max +%d
+ui.goal.thread,Fil du Destin : %d %%
+ui.goal.house,La maison grandit
+ui.goal.ranks_one,Encore 1 rang de Conteur
+ui.goal.ranks,Encore %d rangs de Conteur
 ui.home.book,Livre
 ui.home.chest,Coffre
 ui.home.earn,Où en gagner

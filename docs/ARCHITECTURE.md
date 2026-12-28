@@ -49,6 +49,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `progression/team_leveling.gd` | `TeamLeveling` (#898): levels a team at once, lowest first; `plan` then `apply` in one save. |
 | `progression/team_power.gd` | `TeamPower` | Power of a team for the leaderboards. |
 | `progression/profile_summary.gd` | `ProfileSummary` | Progress shown on the profile and its daily team snapshot. |
+| `progression/next_goal.gd` | `NextGoal` | The one goal shown on Home (#915), thresholds `goal_*` of `economy.csv`. |
 | `progression/rank_ways.gd` | `RankWays` | What is missing for a Storyteller Rank and up to two ways to earn XP now (#937). |
 | `progression/catch_up.gd` | `CatchUp` | Wind of the Ancients from the reference rank. |
 | `progression/defeat_tips.gd` | `DefeatTips` | Power gap and up to three tips after a lost campaign level. |
@@ -78,7 +79,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `side_games/challenge.gd` | `Challenge` | The daily combat puzzle (E17-5): imposed team, placement only, reward and turn bonus once; state in `side_games.challenge`. |
 | `side_games/mine.gd` | `Mine` | The mine side game (E17-3): weekly grid, daily picks, tools, sealed chest; state in `side_games.mine`. |
 | `side_games/lost_echoes.gd` | `LostEchoes` | The weekly mini-tower (E17-11): fixed floors, one modifier checked on the team, rewards once; state in `side_games.lost_echoes`. |
-| `side_games/fishing.gd` | `Fishing` | The fishing side game (E17-7): daily casts, gauge and target, catch by precision; state in `side_games.fishing`. |
+| `side_games/fishing.gd` | `Fishing` | The fishing side game (E17-7): daily casts, gauge and target, fish drawn by rarity and fishing level (`side_fishing*.csv`, #966); state in `side_games.fishing`. |
 | `side_games/garden.gd` | `Garden` | The garden side game (E17-9): plant, real-time growth, harvest, plots by rank; state in `side_games.garden`. |
 | `combat/enemy_team.gd` | `EnemyTeam` | Parses an enemy team written in a CSV cell. |
 | `balance/balance_report.gd` | `BalanceReport` | Win rate, impact and boss damage per monster from seeded fights; command in `tools/balance/`. |
@@ -221,6 +222,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/home/home_screen` | Home, the druid's camp (#857): top panel (avatar, name, rank, XP, settings), currencies, menu objects with wood tags (`camp_entry`: quests board, house = team, book, `afk_chest`, mailbox), "Play" naming the next level, house growth once; settings sheet (sections Son / Affichage / Compte: audio switches and volume sliders, `fight_speed_row`, `player_id_row`, Nouveautés, prologue, credits, version). `home_backdrop` draws the camp (`camp_art`), the resting team and its light life. |
 | `ui/components/camp_picture` | `CampPicture`: the house of a rank, a cut of the Home picture, on the profile and the public profile. |
 | `scenes/home/home_sleep` | `HomeSleep` (#955): at night the team sleeps (breathing, "z", tint), one watcher per night; a petting tap wakes. Display only. |
+| `scenes/home/goal_plate` | `GoalPlate` (#915): the goal of the moment under the currencies; `main.gd` words it and opens its place. |
 | `scenes/home/visitor_spot`, `visitor_log` | `VisitorSpot` (#872): the pale shape and "?" at the edge of the wood (letter built by `home_screen`); `VisitorLog` keeps the visit of the day in `settings.cfg`. |
 | `scenes/home/home_petting` | `HomePetting`: taps on the Home team and Conteur (#711): hop, hearts, sparkles; no reward. |
 | `scenes/home/winter_*` | Christmas theme of Home (E10-70): `WinterDecor` puts and removes `WinterGround` (snow caps, fir, snowman), `WinterSnow`, `WinterTrim` and the `WinterHat` of each team monster. |
