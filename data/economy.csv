@@ -21,6 +21,8 @@ rare_hunt_multiplier,5,Rare colours chance of the monster of the week (#793): ti
 goal_titan_levels,5,Home goal (#915): a region Titan this many levels away or less.
 goal_thread_percent,80,Home goal (#915): a Thread of Fate this full or more in percent.
 goal_house_ranks,2,Home goal (#915): the house this many Storyteller Ranks from growing or less.
+return_card_hours,2,Hours away before the "Pendant votre absence" card shows (#875).
+recap_min_minutes,2,Minutes away under which the expedition recap does not open by itself (#875).
 camp_visitor_days,3,A visitor stands at the camp about one game day in this many (#872).
 quest_chest_scales,20,"Scales in the chest of the day, once all its quests are claimed (#779)."
 quest_chest_awakening_shards,2,Awakening shards in the chest of the day (#779).
