@@ -11,9 +11,9 @@ var _sheet: MonsterSheet
 var _frame: Control
 
 
-func _open(size: Vector2) -> void:
+func _open(size: Vector2, level := 5, stars := 0) -> void:
 	var data := PlayerState.new_game(NOW).to_dict()
-	data["monsters"]["ember_fox"] = {"level": 5, "stars": 0,
+	data["monsters"]["ember_fox"] = {"level": level, "stars": stars,
 			"relics": [null, null], "talents": [null, null, null], "obtained_at": NOW}
 	_main = load(MAIN).instantiate()
 	_main.player = PlayerState.from_dict(data)
@@ -52,3 +52,24 @@ func test_a_drag_on_a_card_or_button_scrolls_the_sheet() -> void:
 		return (control is BaseButton or control is PanelContainer) and control.is_visible_in_tree() \
 				and control.mouse_filter == Control.MOUSE_FILTER_STOP)
 	assert_eq(stoppers.map(func(control: Control) -> String: return control.get_class()), [])
+
+
+## #963: the Stats tab fits, at both heights, with nothing to drag.
+func test_the_stats_tab_never_scrolls() -> void:
+	for size: Vector2 in [Vector2(360, 640), Vector2(360, 800)]:
+		for owned: Array in [[5, 0], [30, 5], [60, 5]]:
+			await _open(size, owned[0], owned[1])
+			var scroll := _sheet.get_scroll()
+			var body: Control = scroll.get_child(0)
+			assert_eq(scroll.vertical_scroll_mode, ScrollContainer.SCROLL_MODE_DISABLED)
+			assert_lte(body.get_combined_minimum_size().y, scroll.size.y + 0.5, "%s %s" % [size, owned])
+			assert_true(_frame.get_global_rect().encloses(
+					_grimoire.get_upgrade_screen().get_level_button().get_global_rect()),
+					"%s %s" % [size, owned])
+
+
+func test_each_button_says_what_it_brings() -> void:
+	await _open(Vector2(360, 640))
+	var gains := _grimoire.get_upgrade_screen().get_pinned_gains()
+	assert_string_contains(gains[0], "PV +")
+	assert_string_starts_with(gains[1], "Toutes stats +")

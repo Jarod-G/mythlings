@@ -153,6 +153,10 @@ func _ready() -> void:
 	_build_tabs(inner)
 	_build_stats()
 	_pages["stats"].add_child(_upgrades)
+	# What is left of the height is shared between the rows.
+	_pages["stats"].size_flags_vertical = SIZE_EXPAND_FILL
+	for row: Control in [_sections["stats"], _upgrades]:
+		row.size_flags_vertical = SIZE_EXPAND | SIZE_SHRINK_CENTER
 	_pages["skills"].add_child(_colours)
 	_build_traits()
 	_build_story()
@@ -250,6 +254,10 @@ func show_monster(definition: MonsterDef, state: PlayerState) -> void:
 
 func show_tab(tab: String) -> void:
 	_tab = tab
+	# Stats never scrolls (#963); the other tabs do when their text is longer, with no bar, which
+	# would eat a margin.
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED if tab == "stats" \
+			else ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	for other in TABS:
 		_pages[other].visible = other == tab
 		_tab_buttons[other].set_pressed_no_signal(other == tab)
@@ -653,6 +661,7 @@ func _build_tabs(layout: VBoxContainer) -> void:
 	layout.add_child(_scroll)
 	var body := VBoxContainer.new()
 	body.size_flags_horizontal = SIZE_EXPAND_FILL
+	body.size_flags_vertical = SIZE_EXPAND_FILL
 	_scroll.add_child(body)
 	for tab in TABS:
 		var button := Button.new()
