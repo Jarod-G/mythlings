@@ -41,7 +41,7 @@ const LANDSCAPE := "res://assets/sprites/ambiance/el_%s.png"
 const STAGE_SCALE := 1.5
 const STAGE_HEIGHT := 120.0
 const STAGE_LIFT := -44.0
-const STAT_TILE_HEIGHT := 72.0
+const STAT_TILE_HEIGHT := 62.0
 const NAME_SIZE := 20
 ## A longer name gets a smaller font, down to `NAME_MIN_SIZE`, to stay on one line.
 const NAME_WIDTH := 200.0
@@ -52,6 +52,8 @@ const STAT_COLORS := {"hp": Color("d9544d"), "atk": Color("ef8a3c"), "def": Colo
 		"spd": Color("e8c94a")}
 const BAR_SECONDS := 0.5
 const SIDE_MARGIN := 12
+## Between the rows of the Stats tab.
+const ROW_GAP := 8
 var _capture: CaptureRules
 var _campaign: Campaign
 var _shown_state: PlayerState
@@ -86,6 +88,9 @@ var _glow_color := UiPalette.MUTED
 var _glow := Control.new()
 var _shown_level := 0
 var _header := HBoxContainer.new()
+## The header's column and the wood panel's: one of them takes the spare height.
+var _top := VBoxContainer.new()
+var _bottom := VBoxContainer.new()
 var _frame := Control.new()
 var _stage := ElementIslet.new()
 var _max_awakened := false
@@ -129,8 +134,8 @@ func _ready() -> void:
 	var margin := MarginContainer.new()
 	for side: String in ["left", "right"]:
 		margin.add_theme_constant_override("margin_%s" % side, SIDE_MARGIN)
-	for side: String in ["top", "bottom"]:
-		margin.add_theme_constant_override("margin_%s" % side, 8)
+	margin.add_theme_constant_override("margin_top", 8)
+	margin.add_theme_constant_override("margin_bottom", 4)
 	add_child(margin)
 	var layout := VBoxContainer.new()
 	layout.add_theme_constant_override(&"separation", 4)
@@ -138,16 +143,14 @@ func _ready() -> void:
 	_build_title(layout)
 	_build_header(layout)
 	# The star plate sits astride the top of the panel.
-	var bottom := VBoxContainer.new()
-	bottom.add_theme_constant_override(&"separation", -8)
-	bottom.size_flags_vertical = SIZE_EXPAND_FILL
-	layout.add_child(bottom)
-	_build_star_plate(bottom)
+	_bottom.add_theme_constant_override(&"separation", -8)
+	layout.add_child(_bottom)
+	_build_star_plate(_bottom)
 	var panel := PanelContainer.new()
 	panel.size_flags_vertical = SIZE_EXPAND_FILL
 	# Drawn under the star plate, which is above it in the column: no z_index (#962).
 	panel.show_behind_parent = true
-	bottom.add_child(panel)
+	_bottom.add_child(panel)
 	var inner := VBoxContainer.new()
 	inner.add_theme_constant_override(&"separation", 4)
 	panel.add_child(inner)
@@ -155,10 +158,7 @@ func _ready() -> void:
 	_build_tabs(inner)
 	_build_stats()
 	_pages["stats"].add_child(_upgrades)
-	# What is left of the height is shared between the rows.
-	_pages["stats"].size_flags_vertical = SIZE_EXPAND_FILL
-	for row: Control in [_sections["stats"], _upgrades]:
-		row.size_flags_vertical = SIZE_EXPAND | SIZE_SHRINK_CENTER
+	_pages["stats"].add_theme_constant_override(&"separation", ROW_GAP)
 	_pages["skills"].add_child(_colours)
 	_build_traits()
 	_build_story()
@@ -264,6 +264,11 @@ func show_tab(tab: String) -> void:
 		_pages[other].visible = other == tab
 		_tab_buttons[other].set_pressed_no_signal(other == tab)
 	_pinned.visible = tab == "stats" and _owned
+	# Under an owned monster's stats the panel keeps its own height, stuck to the bottom: the
+	# spare height goes to the scene, the monster centred in it.
+	var compact: bool = _pinned.visible
+	_top.size_flags_vertical = SIZE_EXPAND_FILL if compact else SIZE_FILL
+	_bottom.size_flags_vertical = SIZE_FILL if compact else SIZE_EXPAND_FILL
 	if tab == "stats" and _owned:
 		upgrade_requested.emit(_monster_id)
 
@@ -496,10 +501,10 @@ func _build_header(layout: VBoxContainer) -> void:
 	_header.add_theme_constant_override(&"separation", 8)
 	_header.mouse_filter = MOUSE_FILTER_STOP
 	_header.gui_input.connect(_on_header_input)
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override(&"separation", 4)
-	layout.add_child(column)
-	column.add_child(_header)
+	_top.add_theme_constant_override(&"separation", 4)
+	_top.alignment = BoxContainer.ALIGNMENT_CENTER
+	layout.add_child(_top)
+	_top.add_child(_header)
 	for entry: Array in [[_previous, "<", -1], [_next, ">", 1]]:
 		var button: Button = entry[0]
 		button.text = entry[1]
