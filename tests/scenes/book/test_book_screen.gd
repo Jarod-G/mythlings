@@ -155,7 +155,9 @@ func test_the_story_scenes_read_can_be_read_again() -> void:
 	(entries[1] as Button).pressed.emit()
 	var panel: DialoguePanel = _main.get_dialogue()
 	assert_true(panel.visible)
-	assert_eq(panel.get_line_text(), tr("dialogue.dunes_05_after_1.text"))
+	while not panel.get_next_button().visible:
+		panel.next()
+	assert_eq(panel.get_line_text(), tr("dialogue.dunes_05_after_3.text"))
 	_back()
 	assert_false(panel.visible, "back closes the scene first")
 	assert_true(book.is_showing_stories())

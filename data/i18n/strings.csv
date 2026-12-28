@@ -270,6 +270,7 @@ notes.duos_moment,"Duos · un fil d'or relie les deux monstres en combat, et le 
 notes.echo_tower,"Les Échos perdus sont désormais une tour dans la brume : les ennemis attendent sur leur balcon, le coffre tout en haut."
 notes.events_tabs,"Événements · trois onglets, Jour, Semaine et Mois, avec une carte par événement."
 notes.fight_top_line,"Combat · une seule ligne en haut, avec la vie totale des deux équipes."
+notes.new_chapter,"Histoire · le chapitre 1 a été réécrit, avec de vraies scènes. Une carte au camp propose de le revoir."
 notes.camp_visitor,"Au camp · une silhouette attend parfois à la lisière du bois. Lisez sa lettre pour la retrouver."
 notes.rank_sheet,"« Rang de Conteur requis » : touchez la plaque pour voir ce qui manque et comment l'obtenir."
 notes.grimoire_ready,"Grimoire · les créatures prêtes à grandir sont en tête, avec le nombre de niveaux à gagner."
@@ -427,33 +428,68 @@ link.sea_chariot.lore,"Le cheval des mers portait les messages du fond. Un jour 
 link.solar_court.duo,Soigne toute l'équipe
 link.solar_court.name,La cour du soleil
 link.solar_court.lore,"Le cobra veillait au front du soleil, le héron chantait son retour. À deux, ils se rappellent encore le matin."
-dialogue.dunes_01_chapter_intro_1.text,Chapitre 1 : les Dunes d'Ambre. Toute histoire commence par une page blanche.
-dialogue.dunes_01_before.title,Écris-moi !
-dialogue.dunes_01_before_1.text,"Les Dunes d'Ambre... Le sable est tiède, et mon Grimoire a encore toutes ses pages blanches."
-dialogue.dunes_01_before_2.text,"Tu écris ? Alors écris-moi ! Ma queue, en grand, avec les étincelles."
-dialogue.dunes_01_before_3.text,Promis. Montre-moi d'abord de quoi elle est capable.
+dialogue.dunes_01_chapter_intro_1.text,Chapitre 1 : les Dunes d'Ambre. La page 2.
+dialogue.dunes_01_before.title,La page 2
+dialogue.dunes_01_before_6.text,Un feu. Un livre. Et rien d'autre. Je ne me souviens de rien d'autre.
+dialogue.dunes_01_before_10.text,Ah ! Te voilà ! Enfin… bonjour. On ne se connaît pas.
+dialogue.dunes_01_before_11.text,Tu as dit « te voilà ».
+dialogue.dunes_01_before_12.text,"Je dis ça à tout le monde. Dis, tu écris ?"
+dialogue.dunes_01_before_13.text,"On dirait bien. C'est curieux, mon livre commence à la page 2."
+dialogue.dunes_01_before_15.text,Qui a arraché cette page ?
+dialogue.dunes_01_before_16.text,"Le vent. Il est terrible, par ici."
+dialogue.dunes_01_before_22.text,"Bon. Et toi, tu es qui ?"
+dialogue.dunes_01_before_23.text,"Personne, tant que tu ne m'as pas noté. Alors écris-moi ! Ma queue, en grand, avec les étincelles."
+dialogue.dunes_03_after.title,À gauche
+dialogue.dunes_03_after_3.text,Tu montes ?
+dialogue.dunes_03_after_4.text,Sur quoi ?
+dialogue.dunes_03_after_5.text,Le char. Tu montais toujours à gauche.
+dialogue.dunes_03_after_8.text,Il confond.
 dialogue.dunes_05_after.title,Le petit soleil
-dialogue.dunes_05_after_1.text,Chaque matin je roule mon petit soleil. Personne ne me demande plus si c'est lourd.
-dialogue.dunes_05_after_2.text,C'est lourd ?
-dialogue.dunes_05_after_3.text,"Un peu moins, depuis que tu as demandé."
+dialogue.dunes_05_after_3.text,Tu es en retard.
+dialogue.dunes_05_after_4.text,En retard pour quoi ?
+dialogue.dunes_05_after_5.text,"Chaque matin, je roule mon petit soleil. Tu avais dit que tu viendrais le voir se lever."
+dialogue.dunes_05_after_8.text,C'est lourd ?
+dialogue.dunes_05_after_9.text,"Un peu moins, depuis que tu as demandé. Tu demandes toujours."
+dialogue.dunes_05_after_11.text,"Il confond, lui aussi. C'est la chaleur."
+dialogue.dunes_08_after.title,Qui garde le feu
+dialogue.dunes_08_after_4.text,Tu ne dors jamais ?
+dialogue.dunes_08_after_5.text,"Si je dors, qui garde le feu ?"
+dialogue.dunes_08_after_6.text,"Un feu, ça se rallume."
+dialogue.dunes_08_after_11.text,Oui. Ça se rallume. Je t'assure que ça se rallume.
 dialogue.dunes_10_before.title,L'esprit égaré
-dialogue.dunes_10_before_1.text,"Je me suis perdu. Il y avait des arbres ici, avant."
-dialogue.dunes_10_before_2.text,Un esprit des forêts dans le désert... La Brume brouille les chemins des contes.
+dialogue.dunes_10_before_3.text,"Je me suis perdu. Il y avait des arbres ici, avant."
+dialogue.dunes_10_before_4.text,"Un esprit des forêts, dans le désert ?"
+dialogue.dunes_10_before_5.text,"Tu m'avais dit : « Attends-moi là, je reviens. »"
+dialogue.dunes_10_before_7.text,Alors j'ai attendu là.
 dialogue.dunes_10_after.title,Près d'une feuille
-dialogue.dunes_10_after_1.text,"Note-moi près d'une feuille. Comme ça, je saurai rentrer."
-dialogue.dunes_15_after.title,Les rois oubliés
-dialogue.dunes_15_after_1.text,"Les rois m'oubliaient déjà quand ils dormaient. La Brume, elle, oublie tout le monde."
-dialogue.dunes_15_after_2.text,Pas tant qu'il reste quelqu'un pour raconter.
-dialogue.dunes_20_titan_intro_1.text,"Voici le gardien des Dunes : un Titan, un mythe que la Brume a presque effacé."
-dialogue.dunes_20_before.title,Le feu de joie
-dialogue.dunes_20_before_1.text,Le sol tremble. Quelque chose d'immense se souvient d'avoir été un feu de joie.
-dialogue.dunes_20_before_2.text,QUI... RACONTE... ENCORE ?
-dialogue.dunes_20_before_3.text,Moi ! Et j'ai toute la nuit.
-dialogue.dunes_20_after.title,Les veillées
-dialogue.dunes_20_after_1.text,Les veillées... Je m'en souviens. Il y avait des rires.
-dialogue.dunes_20_after_2.text,"Je les ai notés. Au chapitre suivant : la mer. Tu sais nager, Renard ?"
-dialogue.dunes_20_after_3.text,Pas du tout.
-dialogue.dunes_20_chapter_end_1.text,"Fin du chapitre 1. Un Titan se souvient, et la Brume recule d'un pas."
+dialogue.dunes_10_after_3.text,"Note-moi près d'une feuille. Comme ça, je saurai rentrer. Et toi aussi."
+dialogue.dunes_10_after_4.text,Je ne t'ai jamais rien promis.
+dialogue.dunes_10_after_5.text,Pardon de t'avoir fait attendre.
+dialogue.dunes_10_after_6.text,Je sais. Tu dis ça aussi.
+dialogue.dunes_10_after_7.text,"Oh. Ça, c'est nouveau."
+dialogue.dunes_15_after.title,Le front des rois
+dialogue.dunes_15_after_6.text,"Je garde le front des rois. Les rois dorment, alors je gardais le tien."
+dialogue.dunes_15_after_7.text,Je n'ai jamais porté de couronne.
+dialogue.dunes_15_after_8.text,Non. C'était mieux : les rois se taisaient quand tu parlais.
+dialogue.dunes_15_after_10.text,Renard. Ils ne peuvent pas tous confondre.
+dialogue.dunes_15_after_12.text,Il fait vraiment très chaud.
+dialogue.dunes_18_after.title,Et après ?
+dialogue.dunes_18_after_4.text,… et c'est ainsi que le petit soleil se leva.
+dialogue.dunes_18_after_6.text,Et après ?
+dialogue.dunes_18_after_11.text,Renard ! Il y avait quelqu'un !
+dialogue.dunes_18_after_12.text,Il n'y avait personne. Dors.
+dialogue.dunes_20_before.title,Qui raconte encore
+dialogue.dunes_20_before_6.text,QUI… RACONTE… ENCORE ?
+dialogue.dunes_20_before_7.text,Moi. Et j'ai toute la nuit.
+dialogue.dunes_20_before_10.text,… TOI. ENCORE.
+dialogue.dunes_20_after.title,La page
+dialogue.dunes_20_after_4.text,"Les veillées… Je m'en souviens. Il y avait des rires. Et puis ta voix s'est coupée, au milieu d'une phrase."
+dialogue.dunes_20_after_5.text,Quelle phrase ?
+dialogue.dunes_20_after_6.text,J'ai passé tout ce temps à la chercher.
+dialogue.dunes_20_after_10.text,Ne lis pas. S'il te plaît.
+dialogue.dunes_20_after_13.text,« Ne finis pas cette histoire. »
+dialogue.dunes_20_after_14.text,Renard… C'est mon écriture.
+dialogue.dunes_20_after_16.text,Et après ?
 dialogue.archipelago_01_chapter_intro_1.text,"Chapitre 2 : l'Archipel Profond. Ici, la Brume monte avec la marée."
 dialogue.archipelago_01_before.title,Les bateaux immobiles
 dialogue.archipelago_01_before_1.text,"L'Archipel Profond. Des vagues, des îles, et un renard qui refuse de se mouiller la queue."
@@ -1623,6 +1659,10 @@ ui.skill.side.ally,Alliés
 ui.skill.side.enemy,Ennemis
 ui.skill.ultimate,Ultime
 ui.skill.ultimate.about,La compétence la plus forte. Elle part quand l'énergie est pleine.
+ui.story.changed_title,L'histoire a changé
+ui.story.changed,Revoir le début ?
+ui.story.later,Plus tard
+ui.story.replay,Revoir
 ui.story.next,Et après ?
 ui.story.skip,Passer
 ui.summary.close,Fermer

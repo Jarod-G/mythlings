@@ -7,3 +7,5 @@
 | A scene without stage directions plays on the ground of its region, speakers standing (Storyteller left, other right). Actors show the rare colours and the player's look. | #878 |
 | The scene after a first win waits while the auto mode runs, and plays once the player leaves the fight. | #878 |
 | Camp scenes play `fox`, the unknown voice brings `mist_lullaby`, other scenes duck the region's music; `story_notch` sounds when the Mist steps closer. | #878 |
+| Chapter 1: scene 1 has two one-button choices; the last "Et après ?" is a one-button choice on black. The written line of the page is said by "???". | #879 |
+| The end at the camp is `dunes_20` after its first win, "Niveau suivant" included. The rewritten chapter is offered once, only for levels of the first region already won; "Plus tard" marks them read for the Book. | #879 |

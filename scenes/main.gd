@@ -28,6 +28,9 @@ extends Control
 ## It also opens the saved game (E4-1) and, on opening and on resume, offers to collect what the
 ## expeditions brought back (E4-6).
 
+## The last level of chapter 1, and the mark of its rewrite already offered (#879).
+const STORY_ENDS_AT_CAMP := "dunes_20"
+const STORY_REVISION := "chapter1_v2"
 const WELCOME_SCENE := "welcome"
 const CLOSING_SCENE := "closing"
 const CLOSING_REWARD_ID := "tutorial_reward_souls"
@@ -106,6 +109,9 @@ var tutorial: TutorialProgress
 var intro_seen: IntroSeen
 ## The story scenes already read; kept in memory only in tests.
 var story_seen := StorySeen.new()
+## Whether a player of the old chapter 1 is offered the new one (#879); a real game, or a test.
+var offer_story_replay := false
+var _story_card: GamePopup
 ## The visit of the day (#872); the device's in a real game.
 var visitor_log := VisitorLog.new()
 var _visitor_rules: CampVisitor
@@ -285,6 +291,7 @@ func _ready() -> void:
 		if intro_seen == null:
 			intro_seen = IntroSeen.new()
 			story_seen = StorySeen.new(StorySeen.DEFAULT_PATH)
+			offer_story_replay = true
 			visitor_log = VisitorLog.new(VisitorLog.DEFAULT_PATH)
 		if notes_read == null:
 			notes_read = PatchNotesRead.new()
@@ -460,7 +467,7 @@ func _input(event: InputEvent) -> void:
 ## True when a press at `at` may start a swipe: on a tab screen of the bar, nothing over it, and not
 ## on a control that already moves sideways.
 func _can_swipe(at: Vector2) -> bool:
-	if player == null or not _started or not (_page in NavBar.TABS) or _fight != null 			or _dialogue.visible or _expedition_popup.visible or %UpdatePopup.visible 			or (_name_popup and _name_popup.visible) or InfoTooltip.is_open() 			or (_profile_screen and _profile_screen.visible) or (_book and _book.visible) 			or (_letter and _letter.visible) or _is_cloud_prompt_shown() or _is_account_popup_shown() or (_grimoire and _grimoire.visible and _grimoire.is_sheet_open()) 			or _home.is_settings_open() or _home.get_visitor_letter().visible or _report.get_popup().visible or get_chest_popup() != null or at.y >= _nav.get_global_rect().position.y:
+	if player == null or not _started or not (_page in NavBar.TABS) or _fight != null 			or _dialogue.visible or _expedition_popup.visible or %UpdatePopup.visible 			or (_name_popup and _name_popup.visible) or InfoTooltip.is_open() 			or (_profile_screen and _profile_screen.visible) or (_book and _book.visible) 			or (_letter and _letter.visible) or _is_cloud_prompt_shown() or _is_account_popup_shown() or (_grimoire and _grimoire.visible and _grimoire.is_sheet_open()) 			or _home.is_settings_open() or _home.get_visitor_letter().visible or (_story_card and _story_card.visible) or _report.get_popup().visible or get_chest_popup() != null or at.y >= _nav.get_global_rect().position.y:
 		return false
 	var node: Node = get_viewport().gui_get_hovered_control()
 	while node and node != self:
@@ -906,6 +913,8 @@ func go_back() -> void:
 		_profile_screen.hide()
 	elif _dialogue.visible:
 		_dialogue.skip()
+	elif _story_card and _story_card.visible:
+		answer_story_card(false)
 	elif _expedition_popup.visible:
 		collect_expeditions()
 	elif _fight:
@@ -1398,6 +1407,8 @@ func get_letter() -> LetterPopup:
 ## Once after an update: the first visit of Home on a build newer than the last one read. A player
 ## who never read any (a new one) only gets the badge.
 func _offer_letter() -> void:
+	if _offer_story_replay():
+		return
 	if notes_read == null or not _started or get_chest_popup() != null or notes_read.last_read() == "" 			or _unread_notes().is_empty() or _unread_notes()[0] <= notes_read.offered() or _expedition_popup.visible or _dialogue.visible 			or (_name_popup and _name_popup.visible) or _is_account_popup_shown() or (tutorial and not tutorial.is_done()) 			or (_intro and _intro.is_playing()):
 		return
 	notes_read.mark_offered(_unread_notes()[0])
@@ -2482,6 +2493,52 @@ func _show_scene(lines: Array) -> void:
 	_audio.attach_buttons(_dialogue)
 
 
+## Once, for a player who had already passed levels of the rewritten chapter 1 (#879): a card at the
+## camp offers its scenes again. True while the card is up.
+func _offer_story_replay() -> bool:
+	if _story_card and _story_card.visible:
+		return true
+	if not offer_story_replay or story_seen.is_seen(STORY_REVISION, "offered"):
+		return false
+	if player.get_level_stars(_campaign.level_ids()[0]) == 0:
+		story_seen.mark_seen(STORY_REVISION, "offered")
+		return false
+	if not _home.visible or _dialogue.visible or _expedition_popup.visible or get_chest_popup() != null \
+			or (tutorial and not tutorial.is_done()):
+		return false
+	if _story_card == null:
+		_story_card = GamePopup.new()
+		add_child(_story_card)
+		_story_card.set_title(tr("ui.story.changed_title"))
+		var line := GamePopup.make_line()
+		line.text = tr("ui.story.changed")
+		_story_card.add_content(line)
+		_story_card.add_button(tr("ui.story.replay"), true).pressed.connect(answer_story_card.bind(true))
+		_story_card.add_button(tr("ui.story.later")).pressed.connect(answer_story_card.bind(false))
+		_audio.attach_buttons(_story_card)
+	_story_card.show()
+	_story_card.move_to_front()
+	return true
+
+
+## Plays the scenes now, or leaves them: either way they are in the Book and the card is gone.
+func answer_story_card(play: bool) -> void:
+	if _story_card == null or not _story_card.visible:
+		return
+	_story_card.hide()
+	story_seen.mark_seen(STORY_REVISION, "offered")
+	var found := _dialogues.catch_up(_campaign.level_ids(),
+			func(id: String) -> bool: return player.get_level_stars(id) > 0)
+	for entry: Array in found["read"]:
+		story_seen.mark_seen(entry[0], entry[1])
+	if play:
+		_show_scene(found["steps"])
+
+
+func get_story_card() -> GamePopup:
+	return _story_card
+
+
 ## Kept for a later scene (C3 §15); never a reward or a loss.
 func _record_story_choice(scene_id: String, answer: int) -> void:
 	_save_together(func() -> void: player.record_story_choice(scene_id, answer, clock.call()))
@@ -2506,6 +2563,9 @@ func _play_story(level_id: String, moments: Array[String]) -> void:
 	if lines.is_empty():
 		return
 	_show_scene(lines)
+	# The story of chapter 1 ends at the camp, the rewards already seen (#879).
+	if level_id == STORY_ENDS_AT_CAMP and moments == Dialogues.AFTER_WIN:
+		_dialogue.finished.connect(show_home, CONNECT_ONE_SHOT)
 
 
 func _is_boss_target() -> bool:

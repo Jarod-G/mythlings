@@ -56,21 +56,36 @@ func _fight(placement: PlacementScreen) -> void:
 	placement.team_confirmed.emit(team)
 
 
-## The lines of `moments` of a level, as one scene.
+## The lines of `moments` of a level as one scene reads them, the first button taken at a choice.
 func _scene(level_id: String, moments: Array[String]) -> Array:
 	var lines := []
 	for moment in moments:
-		lines.append_array(_dialogues.scene(level_id, moment))
+		lines.append_array(_dialogues.steps(level_id, moment).filter(func(step: Dictionary) -> bool:
+			return step["kind"] == Dialogues.LINE and step["answer"] in [0, 1]))
 	return lines
 
 
+## Ends the moves until a line or a choice waits for the player.
+func _to_line() -> void:
+	while _panel().visible and not _panel().get_next_button().visible \
+			and _panel().get_choice_buttons().is_empty():
+		_panel().next()
+
+
 func _read(lines: Array) -> void:
-	for line: Dictionary in lines:
-		assert_eq(_panel().get_speaker_text(), tr(line["speaker_key"]))
-		assert_eq(_panel().get_line_text(), tr(line["text_key"]))
-		# A long line takes a second press.
-		while _panel().visible and _panel().get_line_text() == tr(line["text_key"]):
-			_panel().get_next_button().pressed.emit()
+	var read := []
+	for i in 500:
+		_to_line()
+		if not _panel().visible:
+			break
+		if not _panel().get_choice_buttons().is_empty():
+			_panel().choose(1)
+			continue
+		var text := _panel().get_line_text()
+		if read.is_empty() or read.back() != text:
+			read.append(text)
+		_panel().get_next_button().pressed.emit()
+	assert_eq(read, lines.map(func(line: Dictionary) -> String: return tr(line["text_key"])))
 	assert_false(_panel().visible)
 
 
@@ -122,6 +137,7 @@ func test_leaving_a_won_fight_for_home_shows_the_after_lines_of_level_5() -> voi
 	assert_gt(_state.get_level_stars("dunes_05"), 0)
 	_main.show_home()
 	assert_true(_panel().visible)
+	_to_line()
 	assert_eq(_panel().get_line_text(), tr(_dialogues.scene("dunes_05", "after")[0]["text_key"]))
 	assert_not_null(map)
 
@@ -181,7 +197,7 @@ func test_the_titan_level_frames_the_chapter() -> void:
 	_panel().skip()
 	_main.show_level_placement("dunes_20")
 	var before := _scene("dunes_20", Dialogues.BEFORE_LEVEL)
-	assert_eq(before[0]["text_key"], "dialogue.dunes_20_titan_intro_1.text")
+	assert_eq(before[0]["speaker_key"], "monster.cinder_titan.name")
 	_read(before)
 	_fight(placement)
 	if _state.get_level_stars("dunes_20") == 0:
@@ -189,7 +205,7 @@ func test_the_titan_level_frames_the_chapter() -> void:
 		return
 	_main.show_home()
 	var after := _scene("dunes_20", Dialogues.AFTER_WIN)
-	assert_eq(after[after.size() - 1]["text_key"], "dialogue.dunes_20_chapter_end_1.text")
+	assert_eq(after[after.size() - 1]["speaker_key"], "speaker.storyteller.name")
 	_read(after)
 	_main.show_level_placement("dunes_20")
 	assert_false(_panel().visible, "each moment once")
