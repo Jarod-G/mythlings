@@ -592,25 +592,31 @@ monster.ember_fox.shadow,Renard : « Tu as vu ? Ça a bougé. »
 monster.ember_fox.short,Renard
 monster.ember_fox.description,Un renard dont la queue garde la chaleur des vieux contes.
 monster.ember_fox.grimoire,Les anciens lui confiaient leurs braises avant de dormir. Plus personne ne veille ; il garde pourtant le feu allumé.
+monster.ember_fox.page,"Un soir de grand vent, vous avez fini une histoire à voix basse, faute de bois. Le renard a posé sa queue contre vos mains et n'a plus bougé jusqu'à l'aube. Depuis, il se couche toujours du côté d'où vient le froid, et fait mine que c'est un hasard."
 monster.tide_sprite.name,Ondine des Marées
 monster.tide_sprite.short,Ondine
 monster.tide_sprite.description,Un esprit des vagues qui veille sur les siens.
 monster.tide_sprite.grimoire,"Née d'une prière de marin, elle suit encore les barques vides. Elle ne sait pas que personne ne reviendra au port."
+monster.tide_sprite.page,"Elle vous a demandé le nom d'un marin. Vous n'en saviez aucun, alors vous en avez inventé un, avec une barque bleue et une chanson fausse. L'ondine écoutait sans ciller. Le lendemain, elle fredonnait l'air, faux exactement au même endroit."
 monster.granite_ram.name,Bélier de Granit
 monster.granite_ram.short,Bélier
 monster.granite_ram.description,"Têtu comme la pierre, il attire les coups à lui."
 monster.granite_ram.grimoire,"Il tirait jadis le char d'un dieu du tonnerre. Le char s'est brisé, le dieu s'est tu ; le bélier attend toujours l'attelage."
+monster.granite_ram.page,"Vous cherchiez à contourner un rocher qui barrait le sentier. Le rocher a éternué. Depuis ce jour, le bélier marche devant vous, tête basse, et refuse de céder le passage à quoi que ce soit. Une fois, il a chargé votre ombre, puis s'est excusé à sa manière : sans reculer."
 monster.lantern_wisp.name,Feu follet des Lanternes
 monster.lantern_wisp.short,Feu follet
 monster.lantern_wisp.description,Une lueur errante dont les éclats se propagent.
 monster.lantern_wisp.grimoire,"On disait qu'il égarait les voyageurs. En vérité, il cherche quelqu'un qui se souvienne du chemin de sa maison."
+monster.lantern_wisp.page,"Une nuit sans lune, il dansait loin devant, et vous l'avez suivi en sachant sa réputation. Il s'est arrêté devant trois pierres noircies, un ancien foyer. Vous y avez allumé un feu et parlé de ceux qui vivaient là. Sa flamme n'a plus tremblé de la nuit."
 monster.moss_toad.name,Crapaud Moussu
 monster.moss_toad.description,Un vieux crapaud qui coupe l'élan de ses ennemis.
 monster.moss_toad.grimoire,Il a avalé tant de silences que la mousse l'a pris pour une pierre. Dérangez-le : il vous rendra votre élan en moins.
+monster.moss_toad.page,"Vous vous racontiez une longue histoire à vous-même, et une pierre moussue a corrigé la fin. C'était lui. Il gardait ce détail depuis des siècles, avec beaucoup d'autres. Depuis, il consent à en rendre un par soir, lentement, à condition que personne ne le presse."
 monster.storm_hare.name,Lièvre d'Orage
 monster.storm_hare.short,Lièvre
 monster.storm_hare.description,Il bondit sur l'arrière-garde plus vite que le tonnerre.
 monster.storm_hare.grimoire,"Il court entre deux éclairs pour que son nom ne retombe pas à terre. Le jour où il s'arrêtera, l'orage l'oubliera."
+monster.storm_hare.page,"Vous avez tenté de lui raconter sa propre légende. Au troisième mot il était déjà loin, au cinquième revenu. Il a fallu parler très vite, sans reprendre souffle. À la fin, pour la première fois, il s'est assis un instant, le temps qu'un coup de tonnerre s'achève."
 monster.hollow_slime.name,Gelée Creuse
 monster.cinder_titan.name,Titan de Cendres
 notes.big_boss,"Titan et Écho · un boss géant, avec son entrée, son aura et sa grande barre de vie."
@@ -1912,64 +1918,81 @@ monster.scarab_ward.name,Scarabée Solaire
 monster.scarab_ward.short,Scarabée
 monster.scarab_ward.description,Il pousse un petit soleil et ne recule jamais.
 monster.scarab_ward.grimoire,"Il roulait l'astre hors de la nuit, chaque matin, sous les chants. Les chants ont cessé ; il continue, de peur que le jour ne vienne plus."
+monster.scarab_ward.page,"Il s'était renversé sur le dos, les pattes en l'air, et sa petite boule de feu roulait vers le ruisseau. Vous l'avez rattrapée avec une marmite. Depuis, chaque matin, il la pousse d'abord jusqu'à vos pieds, comme pour vous montrer que le jour est bien levé."
 monster.sun_cobra.name,Uræus Ardent
 monster.sun_cobra.short,Uræus
 monster.sun_cobra.description,"Dressé et brûlant, il fige ceux qu'il fixe."
 monster.sun_cobra.grimoire,"Il se tenait au front des rois pour mordre leurs ennemis. Les couronnes dorment sous le sable, et il garde un front qui n'est plus là."
+monster.sun_cobra.page,"Il s'est dressé devant vous, ses yeux dans les vôtres, sans un bruit. Vous n'aviez rien contre les rois, et vous lui avez demandé le nom du sien. Il a longtemps cherché. Puis il s'est enroulé près du feu, le front tourné vers vous, à monter la garde."
 monster.bennu_phoenix.name,Phénix Bénou
 monster.bennu_phoenix.short,Phénix
 monster.bennu_phoenix.description,Un grand héron de feu qui rallume ses amis.
 monster.bennu_phoenix.grimoire,"Il renaît de ses cendres tant qu'une voix le raconte. À chaque retour, la voix est plus faible et ses plumes un peu plus pâles."
+monster.bennu_phoenix.page,"Une fois, vous avez vu ses plumes pâlir jusqu'à la couleur de la cendre. Sans savoir quoi faire, vous avez raconté son premier lever sur les eaux, avec les détails que vous aviez. Il a rouvert les yeux au milieu de la phrase, l'air de dire que vous en oubliiez."
 monster.reef_hippocamp.name,Hippocampe des Récifs
 monster.reef_hippocamp.short,Hippocampe
 monster.reef_hippocamp.description,"Un cheval des mers, vif et fidèle à sa meute."
 monster.reef_hippocamp.grimoire,Il menait l'attelage du maître des océans. Il tire encore sur des rênes de corail que plus aucune main ne tient.
+monster.reef_hippocamp.page,"Vous avez ramassé sur le sable une rêne de corail cassée. Il l'a prise dans sa bouche, l'a reposée dans votre main et a attendu, bien droit. Vous ne commandez aucun océan, mais vous avez tiré doucement. Il est parti en bondissant, fier comme au premier attelage."
 monster.abyss_scylla.name,Scylla des Abysses
 monster.abyss_scylla.short,Scylla
 monster.abyss_scylla.description,Des crocs sous l'eau qui visent les plus cachés.
 monster.abyss_scylla.grimoire,Elle fut une jeune fille avant que la jalousie d'une autre n'en fasse un monstre. Seuls les monstres sont restés dans les récits.
+monster.abyss_scylla.page,"Elle ne montre d'abord que les crocs. Un soir de brume, vous avez raconté l'histoire d'une jeune fille qui aimait se baigner dans une anse tranquille, et vous avez fait silence avant le malheur. L'eau s'est calmée. Elle a demandé, très bas, que l'on s'arrête toujours là."
 monster.lerna_hydra.name,Hydre de Lerne
 monster.lerna_hydra.short,Hydre
 monster.lerna_hydra.description,Chaque tête coupée la rend plus tenace.
 monster.lerna_hydra.grimoire,"On raconte sans fin le héros qui l'a vaincue. Elle, tapie dans son marais, repousse chaque fois que l'on dit son nom."
+monster.lerna_hydra.page,"Vous avez voulu raconter le héros et ses exploits. Toutes les têtes se sont détournées. Alors vous avez parlé du marais : les roseaux, les grenouilles, la vase tiède le matin. Une tête après l'autre est revenue écouter, et la dernière a soupiré d'aise."
 monster.tanuki_drummer.name,Tanuki Tambour
 monster.tanuki_drummer.short,Tanuki
 monster.tanuki_drummer.description,Il bat son ventre comme un tambour de fête.
 monster.tanuki_drummer.grimoire,"Ses nuits de tambour réveillaient tout un village. Le village est devenu forêt ; il joue plus fort, au cas où quelqu'un danserait encore."
+monster.tanuki_drummer.page,"Il tapait seul sur son ventre depuis le crépuscule. Vous avez quitté votre place et dansé, assez mal. Le rythme a manqué un temps, puis redoublé. Il a joué jusqu'à ce que vos jambes cèdent, et il raconte à tous que vous êtes le village entier revenu."
 monster.kodama_sprout.name,Kodama
 monster.kodama_sprout.description,Un petit esprit d'arbre qui soigne tout bas.
 monster.kodama_sprout.grimoire,"Quand la hache frappait son arbre, les bûcherons demandaient pardon. Ils n'en demandent plus, et son écho répond de moins en moins."
+monster.kodama_sprout.page,"Avant de ramasser une branche morte pour le feu, vous avez dit pardon, sans y penser. Une petite voix a répondu pardon à son tour. Depuis, il vous suit d'arbre en arbre et répète le mot chaque fois, un peu plus fort qu'à la précédente."
 monster.dvergr_smith.name,Forgeron Dvergr
 monster.dvergr_smith.short,Dvergr
 monster.dvergr_smith.description,Il martèle des boucliers pour ses compagnons.
 monster.dvergr_smith.grimoire,"Il a forgé des merveilles pour des dieux ingrats. Son enclume sonne encore sous la montagne, pour des commandes que nul ne viendra prendre."
+monster.dvergr_smith.page,"Votre louche s'est fendue. Il l'a regardée longtemps, comme on regarde une couronne, puis il a travaillé toute la nuit. Elle sonne maintenant comme une cloche et ne brûle jamais les doigts. Il n'a rien demandé, seulement que vous disiez à voix haute qui l'avait faite."
 monster.draugr_warrior.name,Draugr
 monster.draugr_warrior.description,Un guerrier revenu qui se nourrit des combats.
 monster.draugr_warrior.grimoire,"Il garde un tertre, un or terni et un serment. Il a oublié à qui il l'avait juré, et c'est pourquoi il ne peut pas dormir."
+monster.draugr_warrior.page,"Il veillait sans dormir et vous ne dormiez pas non plus. Vous avez proposé de jurer quelque chose de nouveau, une chose simple : garder le feu jusqu'au matin. Il a réfléchi, puis posé la main sur son épée. Depuis, il tient ce serment chaque nuit."
 monster.fafnir_wyrm.name,Fáfnir
 monster.fafnir_wyrm.description,Un dragon avare dont le souffle ronge tout.
 monster.fafnir_wyrm.grimoire,"Il était fils et frère avant d'aimer l'or plus qu'eux. Couché sur son trésor, il cherche parfois à se rappeler leurs visages."
+monster.fafnir_wyrm.page,"Il couvait une pièce ternie et grondait si l'on approchait. Vous avez raconté deux frères qui partageaient un pain, sans citer personne. La fumée a cessé. Il a poussé la pièce vers vous, l'a reprise aussitôt, puis l'a rendue pour de bon, les yeux fermés."
 monster.likho_one_eye.name,Likho Borgne
 monster.likho_one_eye.description,"Un œil unique, et la malchance dans le regard."
 monster.likho_one_eye.grimoire,"On la nommait tout bas pour qu'elle passe son chemin. À force de ne plus la nommer, on l'a presque effacée : voilà son seul malheur."
+monster.likho_one_eye.page,"Ce jour-là, la marmite s'est renversée, puis le bois a pris l'eau. Au lieu de baisser la voix, vous avez prononcé son nom, bien fort, et préparé un bol de plus. Elle est restée sur le seuil, interdite. Depuis, les malheurs qu'elle apporte sont très petits."
 monster.stribog_gust.name,Souffle de Stribog
 monster.stribog_gust.short,Stribog
 monster.stribog_gust.description,Un vent ancien qui emporte la force adverse.
 monster.stribog_gust.grimoire,Les vents étaient ses petits-enfants. Il souffle sur les champs où l'on priait son nom et n'y soulève plus que de la poussière.
+monster.stribog_gust.page,"Il a soufflé vos pages à travers toute la clairière. En courant les rattraper, vous avez ri. Il s'est arrêté net : il y avait longtemps qu'on ne riait plus dans son vent. Il les a rapportées une par une, pas toutes dans l'ordre, et la dernière trois fois."
 monster.zmey_gorynych.name,Zmeï Gorynytch
 monster.zmey_gorynych.short,Gorynytch
 monster.zmey_gorynych.description,"Trois têtes, trois feux, jamais d'accord."
 monster.zmey_gorynych.grimoire,"Chaque tête se souvient d'une fin différente à son histoire. Elles se disputent la vraie, car il n'y a plus personne pour trancher."
+monster.zmey_gorynych.page,"Chaque tête voulait que vous racontiez sa fin à elle. Vous en avez raconté trois, une par soir, en tirant l'ordre à la courte paille. La nuit suivante, elles se disputaient encore, mais pour savoir laquelle était la plus belle. Aucune ne demande plus laquelle est vraie."
 monster.tupilaq.name,Tupilaq
 monster.tupilaq.description,Une figurine animée qui engourdit sa proie.
 monster.tupilaq.grimoire,"Cousu en secret pour nuire à un ennemi, il a perdu sa cible depuis longtemps. Il erre sur la banquise avec une rancune qui n'est pas la sienne."
+monster.tupilaq.page,"Vous lui avez demandé qui il cherchait. Il ne le savait plus. Vous avez recousu avec soin une couture ouverte sur son flanc, sans rien demander en échange. La petite figurine a regardé longtemps votre aiguille, puis elle a rangé sa rancune quelque part, pour plus tard peut-être."
 monster.amarok_wolf.name,Loup Amarok
 monster.amarok_wolf.description,Un loup immense qui chasse les isolés.
 monster.amarok_wolf.grimoire,"Il emportait ceux qui chassaient seuls la nuit. Les villages se sont tus ; le plus solitaire, désormais, c'est lui."
+monster.amarok_wolf.page,"Vous marchiez à l'écart du feu, ce qu'il ne faut jamais faire avec lui. Deux yeux se sont allumés tout près. Vous lui avez dit que la nuit était longue pour une seule personne. Il a marché à côté de vous jusqu'au camp et s'est couché juste au bord de la lumière."
 monster.aurora_spirit.name,Esprit des Aurores
 monster.aurora_spirit.short,Aurore
 monster.aurora_spirit.description,Des lumières dansantes qui glacent au loin.
 monster.aurora_spirit.grimoire,"On disait que les morts jouaient dans le ciel du Nord. Elle danse encore, et plus personne ne lève la tête pour les reconnaître."
+monster.aurora_spirit.page,"Un soir, vous avez levé la tête et nommé les gens qui vous manquaient, un à un. Le ciel a changé de couleur à chaque nom. Elle est descendue ensuite, très près, comme pour voir qui regardait enfin. Vos doigts sont restés gelés jusqu'au matin."
 monster.titan_frost.name,Titan des Neiges
 monster.titan_rock.name,Titan des Forges
 monster.titan_storm.name,Titan des Pics
@@ -1979,45 +2002,58 @@ monster.tornit_giant.name,Géant Tornit
 monster.tornit_giant.short,Tornit
 monster.tornit_giant.description,Un géant des glaces qui frappe sans hâte.
 monster.tornit_giant.grimoire,"Son peuple vivait près des hommes avant la brouille et le départ. Il revient la nuit regarder les lumières, trop grand pour frapper à la porte."
+monster.tornit_giant.page,"Vous avez trouvé d'énormes traces arrêtées juste devant le camp. La nuit suivante, vous avez laissé un bol près des dernières empreintes et parlé assez fort pour que cela porte loin. Le matin, le bol était vide, et posé à côté, une pierre lisse grosse comme un pain."
 monster.pond_kappa.name,Kappa
 monster.pond_kappa.description,Un esprit de rivière qui garde l'eau dans le creux de sa tête.
 monster.pond_kappa.grimoire,"On le saluait au gué, et il rendait le salut en se penchant. L'eau de sa tête s'est vidée de tous les saluts qu'il n'a plus reçus."
+monster.pond_kappa.page,"Au bord de la mare, vous l'avez salué bien bas. Il a voulu répondre, a hésité à cause de son eau, puis s'est penché quand même. Vous avez vite rempli le creux de sa tête avec votre gourde. Il vous doit une politesse, et il n'oublie jamais ses dettes."
 monster.jorogumo_weaver.name,Jorōgumo
 monster.jorogumo_weaver.description,Une tisseuse qui attend au bord des lanternes.
 monster.jorogumo_weaver.grimoire,"Elle filait pour les voyageurs égarés, un fil par histoire racontée. Depuis que plus personne ne passe, elle tisse des récits sans fin."
+monster.jorogumo_weaver.page,"Votre manteau était déchiré. Pendant que vous racontiez, elle le reprisait, fil après fil, sans lever les yeux. Quand l'histoire s'est finie, il restait un accroc. Elle l'a laissé là exprès et a levé les yeux vers vous : il faudrait bien revenir demain avec la suite."
 monster.karasu_tengu.name,Tengu
 monster.karasu_tengu.description,Un esprit de la montagne qui frappe depuis les airs.
 monster.karasu_tengu.grimoire,"Il enseignait l'escrime aux moines qui osaient grimper jusqu'à lui. La montagne est vide, et il s'entraîne encore, seul, contre le vent."
+monster.karasu_tengu.page,"Il vous a tendu un bâton et attendu en garde. Vous n'avez rien paré du tout. Il a soupiré, corrigé vos pieds, puis recommencé jusqu'au soir. Vous ne faites guère de progrès, mais il a de nouveau quelqu'un à gronder, et le vent ne lui suffit plus."
 monster.stone_komainu.name,Komainu
 monster.stone_komainu.description,Un lion de pierre qui garde le seuil et mord ce qui approche.
 monster.stone_komainu.grimoire,"Il gardait la porte d'un sanctuaire, la gueule ouverte sur un mot que personne ne dit plus. Le sanctuaire est tombé ; il garde toujours le seuil."
+monster.stone_komainu.page,"La pluie tombait fort, et vous avez abrité votre feu entre ses pattes. Vous avez dit le mot qu'on dit en rentrant chez soi. Sa gueule de pierre s'est refermée d'un pouce, pour la première fois depuis des siècles. Puis elle s'est rouverte, comme pour le réentendre."
 monster.yuki_onna.name,Yuki-onna
 monster.yuki_onna.description,Une dame de neige dont le souffle endort.
 monster.yuki_onna.grimoire,"Elle a laissé un bûcheron repartir, à condition qu'il ne dise rien. Il n'a pas parlé ; elle a espéré qu'il le fasse."
+monster.yuki_onna.page,"Elle vous a fait promettre de ne rien dire d'elle. Vous avez répondu que raconter est votre métier. Le froid est devenu terrible, puis elle a ri, d'un rire très léger. Depuis, elle vient écouter son histoire chaque hiver, et fait semblant de ne pas la reconnaître."
 monster.kyubi_kitsune.name,Kitsune à neuf queues
 monster.kyubi_kitsune.short,Kitsune
 monster.kyubi_kitsune.description,Un renard mille fois centenaire dont chaque queue porte une flamme.
 monster.kyubi_kitsune.grimoire,"Il a pris cent visages pour se faire aimer et n'a gardé que celui du renard. Chaque queue brûle d'un récit qu'on ne lui a jamais demandé."
+monster.kyubi_kitsune.page,"Un inconnu s'est assis au feu, puis une vieille femme, puis un enfant. À chacun, vous avez offert la même soupe et demandé une histoire. Au troisième bol, les trois avaient la même queue rousse. Vous avez fait mine de rien, et le renard est resté."
 monster.stone_troll.name,Troll de pierre
 monster.stone_troll.short,Troll
 monster.stone_troll.description,Il dort le jour pour que personne ne voie qu'il est de granit.
 monster.stone_troll.grimoire,"On disait que le soleil le changeait en roche. Il a préféré rester roche, et veiller sur les ponts que plus personne ne traverse."
+monster.stone_troll.page,"Vous traversiez un pont branlant quand le pilier a demandé un péage. Vous avez payé d'une histoire courte. Il a réclamé la monnaie, en clair une deuxième. Depuis, il maintient que vous lui devez un conte à chaque passage, même quand c'est lui qui vous suit."
 monster.huginn_raven.name,Huginn
 monster.huginn_raven.description,Un corbeau qui rapporte les secrets du monde à son maître.
 monster.huginn_raven.grimoire,"Chaque matin il volait vers le monde et revenait avec une histoire. À force de les raconter, il en a oublié le chemin du retour."
+monster.huginn_raven.page,"Il est revenu un soir sans rien à raconter et tournait autour du camp, perdu. Vous lui avez décrit le chemin : le grand arbre, la fumée, la marmite. Il l'a répété jusqu'à le savoir. Maintenant il part le matin, et rapporte au retour une histoire et un caillou."
 monster.surtr_ember.name,Braise de Surtr
 monster.surtr_ember.short,Surtr
 monster.surtr_ember.description,Une étincelle tombée de l'épée du géant de feu.
 monster.surtr_ember.grimoire,"Elle devait embraser le monde à la fin des temps. En attendant, elle réchauffe ceux qui restent, et fait semblant que c'est un entraînement."
+monster.surtr_ember.page,"Vous aviez les pieds gelés. Elle a dit qu'elle allait s'entraîner à embraser le monde, en commençant petit, par vos bottes. La chaleur était parfaite. Elle a recommencé chaque soir depuis, et affirme qu'elle n'est pas encore prête pour quelque chose de plus grand."
 monster.sleipnir_steed.name,Sleipnir
 monster.sleipnir_steed.description,Un cheval gris à huit pattes que rien ne rattrape.
 monster.sleipnir_steed.grimoire,"Huit sabots pour porter un dieu au bout des mondes. Le dieu a disparu ; le cheval galope toujours, par habitude, et parfois par espoir."
+monster.sleipnir_steed.page,"Vous avez grimpé sur son dos sans savoir où aller. Il a fait le tour du monde connu puis s'est arrêté au point de départ, hors d'haleine et content. Il attendait une direction. Vous avez montré le camp, à trois pas. Il y est allé au pas, très dignement."
 monster.ratatoskr.name,Ratatosk
 monster.ratatoskr.description,Un écureuil qui court le long de l'arbre du monde.
 monster.ratatoskr.grimoire,"Il portait les insultes de l'aigle au dragon et retour. Personne ne l'écoute plus ; alors il mord, pour qu'on se souvienne de lui."
+monster.ratatoskr.page,"Il vous a rapporté une insulte que personne n'avait prononcée. Vous avez répondu par un compliment, à porter à qui il voudrait. L'écureuil est resté muet, une noisette dans la joue. Puis il a filé le long du tronc, et il a mordu moins fort ce jour-là."
 monster.jormungandr_coil.name,Jörmungand
 monster.jormungandr_coil.description,Le serpent qui encercle le monde et se mord la queue.
 monster.jormungandr_coil.grimoire,"Il est si long que le monde tient dans son étreinte. S'il lâche sa queue, dit-on, tout finit. Alors il serre, et il se souvient."
+monster.jormungandr_coil.page,"Vous avez raconté une histoire sans fin, qui revient toujours à sa première phrase. Il a écouté trois tours, puis desserré un anneau, juste assez pour s'étirer. Rien ne s'est écroulé. Depuis, il réclame ce conte les soirs où le monde lui paraît trop lourd."
 skill.scarab_ward_passive.name,Carapace solaire
 skill.scarab_ward_passive.description,"Commence le combat avec un bouclier sur lui et ses voisins."
 skill.scarab_ward_ultimate.name,Disque de Rê
