@@ -49,6 +49,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `progression/team_leveling.gd` | `TeamLeveling` (#898): levels a team at once, lowest first; `plan` then `apply` in one save. |
 | `progression/team_power.gd` | `TeamPower` | Power of a team for the leaderboards. |
 | `progression/profile_summary.gd` | `ProfileSummary` | Progress shown on the profile and its daily team snapshot. |
+| `progression/rank_ways.gd` | `RankWays` | What is missing for a Storyteller Rank and up to two ways to earn XP now (#937). |
 | `progression/catch_up.gd` | `CatchUp` | Wind of the Ancients from the reference rank. |
 | `progression/defeat_tips.gd` | `DefeatTips` | Power gap and up to three tips after a lost campaign level. |
 | `progression/reward_summary.gd` | `RewardSummary` | What a fight gave, for the result screen. |
@@ -224,6 +225,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/report/` | « Signaler un problème » (#908): `report_flow.gd` (picture taken before the menu, send), `report_popup.gd` (form), `report_capture.gd` (screen grab; pseudo labels join its `report_private` group). |
 | `scenes/leaderboard/leaderboard_screen` | Top 100 and "my rank" per mode, from the Echo, Titan and Well screens; reads through `ScoreService`. |
 | `scenes/leaderboard/player_popup` | The public profile a leaderboard row opens (`PlayerPopup`, a `game_popup`); shows the player's Conteur on a half-size `StorytellerIslet`, a tap lists the worn items. |
+| `scenes/profile/rank_sheet` | `RankSheet` (#937): the sheet of every rank plate (monster level button, locked quests, event cards, Book), and of the Titan that would raise the cap; `main.gd` opens it. |
 | `scenes/profile` | `profile_screen`: the Storyteller profile (#772: camp banner and fireflies, `ui/components/identity_card` shared with `PlayerPopup`, title chip and its sheet, stat tiles, team; above the navigation bar; gear to Réglages), from the name or the avatar on Home; `name_popup`: the player name, from the profile and offered once after the first campaign win. |
 | `scenes/events/events_screen` | The Événements tab (E17-1): tabs Jour / Semaine / Mois with their counts and reset line, one `EventCard` per event of `events.csv`, sorted by `EventBoard`. A new event is a row and its screen. |
 | `scenes/mine/mine_screen` | The mine (E17-4), opened from its Semaine card: picks and chips on top, 7x12 grid of `MineCell`s, tools armed then tapped on a cell, debris, loot floating up, page banner, chest reveal. Rules and rewards are `Mine`'s. |

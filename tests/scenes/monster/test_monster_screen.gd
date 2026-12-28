@@ -249,6 +249,11 @@ func test_at_the_cap_the_button_says_why_and_leads_to_the_titan() -> void:
 	tap.pressed = false
 	button.gui_input.emit(tap)
 	await wait_process_frames(3)
+	# The sheet says so, and leads there (#937).
+	var sheet: RankSheet = _main.get_rank_sheet()
+	assert_true(sheet.visible)
+	sheet.get_go_button().pressed.emit()
+	await wait_process_frames(3)
 	var map: Control = _main.get_campaign()
 	assert_true(map.visible)
 	assert_string_contains(map.get_region_title(), tr("region.amber_dunes.name"))

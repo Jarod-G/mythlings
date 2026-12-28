@@ -9,6 +9,8 @@ extends Control
 signal screen_requested(screen: String)
 ## The hunt card asks for this campaign level.
 signal level_requested(level_id: String)
+## A card locked by the Storyteller Rank was tapped (#937).
+signal rank_requested(rank: int)
 
 const TAB_HEIGHT := 48
 const BANNER := "res://assets/sprites/ambiance/gate.png"
@@ -91,6 +93,13 @@ func _init() -> void:
 	add_child(_refresh)
 
 
+func _on_card_input(event: InputEvent, card: EventCard, mode: String) -> void:
+	var click := event as InputEventMouseButton
+	if click and not click.pressed and click.button_index == MOUSE_BUTTON_LEFT \
+			and card.is_marked_locked() and _unlocks.required_chapter(mode) <= 0:
+		rank_requested.emit(_unlocks.required_rank(mode))
+
+
 ## Call once.
 func setup(loader: DataLoader) -> void:
 	_board = EventBoard.load_from(loader)
@@ -102,6 +111,8 @@ func setup(loader: DataLoader) -> void:
 			card.pressed.connect(func() -> void: level_requested.emit(_hunt_level))
 		else:
 			card.pressed.connect(screen_requested.emit.bind(entry["screen"]))
+		# A disabled card still hears the tap.
+		card.gui_input.connect(_on_card_input.bind(card, entry["unlock"]))
 		_list.add_child(card)
 		_cards[entry["id"]] = card
 		_periods[entry["id"]] = entry["period"]
