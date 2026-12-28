@@ -35,6 +35,8 @@ signal collect_requested
 ## The settings are about to cover the screen (#908: the picture of a report is taken now).
 signal settings_opening
 signal report_requested
+## The plate of the goal of the moment was tapped (#915).
+signal goal_requested(goal: Dictionary)
 ## "Aller à la <région>" of the visitor's letter (#872).
 signal visitor_region_requested(region: String)
 ## A locked entry that waits for a Storyteller Rank was tapped (#937).
@@ -125,6 +127,7 @@ var _trophy_story := Label.new()
 var _trophy_day := Label.new()
 var _trophy_by := Label.new()
 var _win_of := Callable()
+var _goal := GoalPlate.new()
 var _visitor := VisitorSpot.new()
 var _visitor_popup := GamePopup.new()
 var _visitor_hint := GamePopup.make_line(&"ParchmentLabel")
@@ -257,6 +260,15 @@ func _drop_trophies() -> void:
 			seen.mark_seen(TROPHY_KIND, region)
 			if not Motion.is_reduced():
 				_trophies.drop(region)
+
+
+## The goal of the moment (`NextGoal.of`), {} for none.
+func show_goal(goal: Dictionary, title := "", line := "", picture: Texture2D = null) -> void:
+	_goal.show_goal(goal, title, line, picture)
+
+
+func get_goal_plate() -> GoalPlate:
+	return _goal
 
 
 ## Who waits at the edge of the wood (`CampVisitor.visit`): {} for nobody, {"id", "region"} with its
@@ -716,6 +728,8 @@ func _build_top_bar() -> void:
 		# The pill's margins would leave the tap 40 px high: it takes the whole pill (#523).
 		chip.sort_children.connect(func() -> void: chip.fit_child_in_rect(info, Rect2(Vector2.ZERO, chip.size)))
 		chip.set_meta(&"info", info)
+	_goal.pressed.connect(func() -> void: goal_requested.emit(_goal.get_goal()))
+	box.add_child(_goal)
 
 
 ## The objects of the camp with their tags, and the notice of a locked one.
@@ -766,6 +780,8 @@ func _arrow_obstacles() -> Array[Rect2]:
 	for entry: CampEntry in [_quests_button, _book_button, _team_button, _chest, _letter_button]:
 		if entry.get_tag().visible:
 			rects.append(entry.get_tag().get_global_rect())
+	if _goal.visible:
+		rects.append(_goal.get_global_rect())
 	if _visitor.visible:
 		rects.append(_visitor.get_global_rect())
 	for region in _trophies.get_regions():
