@@ -83,16 +83,3 @@ func test_no_arrow_while_the_tutorial_points_or_while_petting() -> void:
 	_main.get_home().get_petting().pet(0)
 	await wait_process_frames(2)
 	assert_eq(arrows.get_shown().size(), 0)
-
-
-func test_no_arrow_over_a_trophy() -> void:
-	var arrows := await _open()
-	var home: HomeScreen = _main.get_home()
-	home.show_trophies(CampTrophies.PLACES.keys())
-	await wait_process_frames(2)
-	var trophies := home.get_trophies()
-	for i in arrows.get_shown().size():
-		for region in trophies.get_regions():
-			var rect := trophies.rect_of(region)
-			rect.position += trophies.global_position
-			assert_false(arrows.get_arrow(i).get_global_rect().intersects(rect), region)

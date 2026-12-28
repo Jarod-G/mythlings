@@ -91,11 +91,11 @@ func test_the_pills_are_full_touch_targets() -> void:
 func test_play_names_the_next_level_and_shows_it_on_the_map() -> void:
 	await _open(1, 0, ["ember_fox"])
 	var home: HomeScreen = _main.get_home()
-	assert_eq(home.get_play_detail(), "Niveau 1")
+	assert_eq(home.get_play_detail(), tr("ui.home.play_detail") % [tr("region.amber_dunes.name"), 1])
 	assert_eq(home.get_stars_text(), "0/60 étoiles")
 	_main.player.record_level_stars("dunes_01", 2, NOW)
 	_main.show_home()
-	assert_eq(home.get_play_detail(), "Niveau 2")
+	assert_eq(home.get_play_detail(), tr("ui.home.play_detail") % [tr("region.amber_dunes.name"), 2])
 	assert_eq(home.get_stars_text(), "2/60 étoiles")
 	home.get_play_button().pressed.emit()
 	assert_true(_main.get_campaign().visible)

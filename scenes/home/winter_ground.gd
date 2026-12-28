@@ -76,7 +76,7 @@ func _on_snowman_input(event: InputEvent) -> void:
 
 ## The picture starts here: everything follows it on a taller screen.
 func _origin() -> Vector2:
-	return HomeBackdrop.offset_for(size.y)
+	return HomeBackdrop.offset_for(size.y, size.x)
 
 
 ## Where the fir stands, right of the house; the snowman left of it, above the board.
@@ -110,8 +110,7 @@ func _draw_ground_snow() -> void:
 
 func snow_patches() -> Array[Rect2]:
 	var taken: Array[Rect2] = [HomeScreen.PLAY_RECT, CLEARING]
-	for place: Array in HomeScreen.PLACES.values():
-		taken.append_array(place)
+	taken.append_array(HomeScreen.PLACES.values())
 	var rng := Rng.new(SEED)
 	var patches: Array[Rect2] = []
 	for i in PATCHES:

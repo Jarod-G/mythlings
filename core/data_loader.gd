@@ -229,12 +229,6 @@ const SCHEMAS := {
 		"start": TYPE_STRING,
 		"end": TYPE_STRING,
 	},
-	"season_hats": {
-		"id": TYPE_STRING,
-		"x": TYPE_INT,
-		"y": TYPE_INT,
-		"hidden": TYPE_INT,
-	},
 	"events": {
 		"id": TYPE_STRING,
 		"screen": TYPE_STRING,

@@ -3,7 +3,7 @@ extends Button
 ## The visitor at the edge of the wood (#872): the pale shape of a monster with a "?" over it, or
 ## the small thanks once it was caught. A tap asks for the letter. Display only.
 
-const SIZE := Vector2(96, 140)
+const SIZE := Vector2(68, 140)
 ## The "?" plate, and the room between it and the head of the shape.
 const PLATE := Vector2(44, 44)
 const GAP := 2.0
@@ -27,7 +27,7 @@ func _init() -> void:
 	_shape.mouse_filter = MOUSE_FILTER_IGNORE
 	_shape.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_shape.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_shape.position = Vector2(0, SIZE.y - SHAPE)
+	_shape.position = Vector2((SIZE.x - SHAPE) / 2.0, SIZE.y - SHAPE)
 	_shape.size = Vector2.ONE * SHAPE
 	_shape.self_modulate = PALE
 	add_child(_shape)
