@@ -271,6 +271,7 @@ notes.echo_tower,"Les Échos perdus sont désormais une tour dans la brume : les
 notes.events_tabs,"Événements · trois onglets, Jour, Semaine et Mois, avec une carte par événement."
 notes.fight_top_line,"Combat · une seule ligne en haut, avec la vie totale des deux équipes."
 notes.home_goal,"Au camp · sous vos monnaies, votre prochain objectif. Un appui vous y mène."
+notes.rank_sheet,"« Rang de Conteur requis » : touchez la plaque pour voir ce qui manque et comment l'obtenir."
 notes.grimoire_ready,"Grimoire · les créatures prêtes à grandir sont en tête, avec le nombre de niveaux à gagner."
 notes.quiet_fight,Combats · les messages attendent la fin pour ne plus cacher vos monstres.
 notes.garden_scene,"Le Jardin se cultive de nuit : vos plantes grandissent dans les plates-bandes et se balancent quand elles sont mûres."
@@ -1493,6 +1494,18 @@ ui.reminder.garden.switch,Jardin prêt
 ui.reminder.garden.title,Jardin
 ui.reminder.garden.text,Une plante est prête à récolter.
 ui.reminder.refused,"Autorisez les notifications du jeu dans les réglages du téléphone pour recevoir les rappels."
+ui.rank.missing,Il manque %s XP
+ui.rank.reached,Rang atteint
+ui.rank.no_way,Revenez demain : de nouvelles quêtes vous attendent.
+ui.rank.how,Comment y arriver
+ui.rank.way.quests,Quêtes du jour : jusqu'à %s XP
+ui.rank.way.sweep,Balayages du jour : %s XP
+ui.rank.way.level,Niveau suivant : %s XP
+ui.rank.go.quests,Voir les quêtes
+ui.rank.go.sweep,Balayer
+ui.rank.go.level,Jouer
+ui.rank.go.titan,Voir la carte
+ui.rank.titan_title,Niveau maximum
 ui.result.replay,Revoir
 ui.result.retry,Nouvel essai · %d restants
 ui.result.retry_one,Nouvel essai · 1 restant

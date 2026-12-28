@@ -107,6 +107,8 @@ var intro_seen: IntroSeen
 ## The story scenes already read; kept in memory only in tests.
 var story_seen := StorySeen.new()
 var _goal_rules: NextGoal
+var _rank_sheet: RankSheet
+var _rank_ways: RankWays
 ## What the player read of the "Nouveautés" letter; none (no letter) in a game given a state.
 var notes_read: PatchNotesRead
 ## The regions whose Mist was seen lifting; none (no reveal) in a game given a state.
@@ -338,6 +340,7 @@ func _ready() -> void:
 	_home.tutorial_skip_requested.connect(skip_tutorials)
 	_home.prologue_requested.connect(play_intro)
 	_home.goal_requested.connect(_open_goal)
+	_home.rank_requested.connect(open_rank_sheet)
 	_home.get_id_row().id_source = func() -> String: return account.player_id() if account else ""
 	_home.set_build_info(build_info, build_date)
 	_build_motion()
@@ -880,6 +883,8 @@ func go_back() -> void:
 		_cloud_popup.hide()
 	elif InfoTooltip.close_open():
 		pass
+	elif _rank_sheet and _rank_sheet.visible:
+		_rank_sheet.hide()
 	elif get_chest_popup():
 		_close_chest_popup()
 	elif _is_account_popup_shown():
@@ -1010,6 +1015,7 @@ func show_book(chapter := "") -> void:
 		_book.hide()
 		add_child(_book)
 		_book.setup(DataLoader.new())
+		_book.rank_requested.connect(open_rank_sheet)
 		if tutorial:
 			_book.set_tutorials(tutorial.rules().ids())
 			_book.replay_requested.connect(_replay_tutorial)
@@ -2054,6 +2060,52 @@ func _show_titan(level_id: String) -> void:
 		_campaign_screen.open_level(level_id)
 
 
+## The sheet of a Storyteller Rank that blocks something (#937).
+func open_rank_sheet(needed: int) -> void:
+	_build_rank_sheet()
+	var day := GameDay.of(clock.call())
+	_campaign.reference_rank = server.reference_rank() if server else 0
+	_rank_sheet.show_rank(_rank_ways.of(player, needed, day))
+	_rank_sheet.move_to_front()
+
+
+## The same sheet when a region Titan would raise the level cap.
+func _show_titan_sheet(level_id: String) -> void:
+	_build_rank_sheet()
+	_rank_sheet.show_titan(level_id, tr("ui.level_cap.titan") % [
+			tr("region.%s.of" % _leveling.titan_region(level_id)),
+			roundi(_leveling.cap_titan_step)])
+	_rank_sheet.move_to_front()
+
+
+func _build_rank_sheet() -> void:
+	if _rank_sheet:
+		return
+	_rank_ways = RankWays.new(_campaign, _quest_rules, _leveling, _unlocks)
+	_rank_sheet = RankSheet.new()
+	add_child(_rank_sheet)
+	_audio.attach_buttons(_rank_sheet)
+	_rank_sheet.way_chosen.connect(_on_rank_way)
+	_rank_sheet.titan_chosen.connect(_show_titan)
+
+
+## The way of the sheet's button: the quests, or the map on the level that gives the XP.
+func _on_rank_way(way: Dictionary) -> void:
+	if _book:
+		_book.hide()
+	if way["kind"] == RankWays.QUESTS:
+		show_dailies()
+		return
+	show_campaign()
+	_campaign_screen.show_region(_campaign.level(way["level_id"])["region"])
+	if way["kind"] == RankWays.SWEEP:
+		_campaign_screen.open_level(way["level_id"])
+
+
+func get_rank_sheet() -> RankSheet:
+	return _rank_sheet
+
+
 ## The level cap of the week the server gave, 0 if unknown.
 func _level_cap() -> int:
 	return server.level_cap() if server else 0
@@ -2106,7 +2158,8 @@ func _open_grimoire() -> void:
 		_grimoire.setup(DataLoader.new())
 		_grimoire.book_requested.connect(show_book)
 		_grimoire.earn_requested.connect(_open_earn_place)
-		_grimoire.titan_requested.connect(_show_titan)
+		_grimoire.titan_requested.connect(_show_titan_sheet)
+		_grimoire.rank_requested.connect(open_rank_sheet)
 		_grimoire.sheet_closed.connect(_refresh_badges)
 		_grimoire.reward_claimed.connect(func() -> void:
 			_unlock_titles()
@@ -2561,6 +2614,7 @@ func _open_events() -> void:
 		_events.clock = clock
 		_events.setup(DataLoader.new())
 		_events.screen_requested.connect(show_tab)
+		_events.rank_requested.connect(open_rank_sheet)
 		_events.level_requested.connect(_open_hunt_level)
 		_audio.attach_buttons(_events)
 	_events.show_state(player)

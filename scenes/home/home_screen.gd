@@ -37,6 +37,8 @@ signal settings_opening
 signal report_requested
 ## The plate of the goal of the moment was tapped (#915).
 signal goal_requested(goal: Dictionary)
+## A locked entry that waits for a Storyteller Rank was tapped (#937).
+signal rank_requested(rank: int)
 
 ## The smallest touch target, in px.
 const MIN_TOUCH := 48.0
@@ -712,6 +714,8 @@ func _on_menu(button: Button, requested: Signal) -> void:
 	_notice_label.text = _quests_status
 	_notice.show()
 	_notice.reset_size()
+	if _rules.required_chapter("quests") <= 0:
+		rank_requested.emit(_rules.required_rank("quests"))
 	var tag := _quests_button.get_tag()
 	_notice.global_position = Vector2(maxf(button.global_position.x, global_position.x + 8.0),
 			tag.global_position.y - _notice.size.y - 8.0)
