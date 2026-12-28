@@ -270,6 +270,7 @@ notes.duos_moment,"Duos · un fil d'or relie les deux monstres en combat, et le 
 notes.echo_tower,"Les Échos perdus sont désormais une tour dans la brume : les ennemis attendent sur leur balcon, le coffre tout en haut."
 notes.events_tabs,"Événements · trois onglets, Jour, Semaine et Mois, avec une carte par événement."
 notes.fight_top_line,"Combat · une seule ligne en haut, avec la vie totale des deux équipes."
+notes.grimoire_ready,"Grimoire · les créatures prêtes à grandir sont en tête, avec le nombre de niveaux à gagner."
 notes.quiet_fight,Combats · les messages attendent la fin pour ne plus cacher vos monstres.
 notes.garden_scene,"Le Jardin se cultive de nuit : vos plantes grandissent dans les plates-bandes et se balancent quand elles sont mûres."
 notes.gear_showcase,"La Collection de l'Atelier devient une vitrine : ce que vous avez trouvé, les récompenses et les silhouettes qui manquent."
@@ -1204,6 +1205,8 @@ ui.grimoire.sort.name,Nom
 ui.grimoire.sort.power,Puissance
 ui.grimoire.sort.rarity,Rareté
 ui.grimoire.tab_count,%s · %d
+ui.grimoire.section.ready,Prêts à grandir
+ui.grimoire.section.others,Les autres
 ui.home.book,Livre
 ui.home.chest,Coffre
 ui.home.earn,Où en gagner
@@ -2041,4 +2044,5 @@ ui.wind,Vent des Anciens : XP et or x%s
 notes.wood_everywhere,"Nouvelle interface · bois sur tous les écrans, parchemin pour les récits, pierre pour la Brume."
 notes.wood_kit,Interface · des boutons et des panneaux de bois et de laiton.
 notes.story_theatre,"Les scènes de l'histoire prennent vie : décors, personnages qui bougent, et « Et après ? » pour continuer."
+notes.camp_hours,"Le camp suit l’heure de votre téléphone : matin, jour, soir et nuit."
 notes.report_problem,"Vous pouvez signaler un problème depuis les réglages ou le menu pause."

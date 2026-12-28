@@ -1,0 +1,32 @@
+name: Database push check
+
+on:
+  schedule:
+    - cron: "45 5 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: db-push-check
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    name: Migrations applied online
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0 # the date each migration was merged
+
+      - name: Compare with main (never pushes)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/db_push_check.py

@@ -13,6 +13,7 @@ var _frame := 0
 var _fade := GradientTexture2D.new()
 var _ground: Texture2D
 var _house: Texture2D
+var _hour := ""
 
 
 func _init() -> void:
@@ -25,6 +26,16 @@ func _init() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 
+## Hidden, it lets its pictures go: only those of the hour stay loaded.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED:
+		if is_visible_in_tree():
+			queue_redraw()
+		else:
+			_ground = null
+			_house = null
+
+
 func show_frame(frame: int) -> void:
 	_frame = frame
 	queue_redraw()
@@ -34,10 +45,17 @@ func get_frame() -> int:
 	return _frame
 
 
+## The hour of the pictures last drawn, "" before.
+func get_hour() -> String:
+	return _hour
+
+
 func _draw() -> void:
-	if _ground == null:
-		_ground = load(CampArt.GROUND)
-		_house = load(CampArt.HOUSE)
+	var hour := CampArt.current_hour()
+	if _ground == null or hour != _hour:
+		_hour = hour
+		_ground = CampArt.ground_of(hour)
+		_house = CampArt.house_of(hour)
 	var factor := size.x / CUT.size.x
 	var target := Rect2(Vector2(0, size.y - CUT.size.y * factor), CUT.size * factor)
 	draw_texture_rect_region(_ground, target, CUT)

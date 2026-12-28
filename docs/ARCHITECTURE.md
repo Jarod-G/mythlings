@@ -36,6 +36,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `player/player_state.gd` | `PlayerState` | Whole player progress (contract C3 v15): collection, levels (paid in Souls), currencies, Thread of Fate, captures. Read API returns copies. |
 | `storyteller/storyteller_gear.gd` | `StorytellerGear` | Storyteller gear (E16): craft, fusion, forge, recycle, equip, looks, C1 v6 bonus and action preview, from the gear CSVs. |
 | `player/starter_team.gd` | `StarterTeam` | Grants the five starting monsters to a player who owns none. |
+| `progression/camp_hours.gd` | `CampHours` | Which camp picture an hour of the phone shows (`camp_hours.csv`, #869); display only. |
 | `progression/leveling.gd` | `Leveling` | Souls (`souls_*` keys) and gold curves, level cap (weekly, region Titans: `cap_for`), rank cap, Storyteller XP. |
 | `progression/upgrades.gd` | `Upgrades` | Awakening and relic costs; a monster's stats with level, stars and relics. |
 | `progression/unique_relics.gd` | `UniqueRelics` | The unique relics of `unique_relics.csv`: items, effects in a fight, purchase with Mist Shards (E13-8). |
@@ -117,6 +118,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 
 | File | Content |
 | --- | --- |
+| `camp_hours.csv` | First hour of each camp picture (morning, day, evening, night). |
 | `monsters.csv`, `enemies.csv` | Monsters and enemies (contract C2): element, lineage, role, rarity, stats, skills. |
 | `skills.csv` | Skills: target side, area shape (contract C2). |
 | `skill_effects.csv` | Effects of each skill, core-internal (C2 §5). |
@@ -172,7 +174,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/intro/intro_player` | The intro video over everything (letterboxed, "Passer" after 1 s); `intro_seen` keeps the "seen" flag in `settings.cfg`. `main` plays it on a new player's first launch and from the Book "Prologue". |
 | `scenes/main` | Root screen: opens the save, offers expedition gains, navigation bar tabs, then home → campaign map → placement → fight → result, Android back / Esc. |
 | `scenes/expeditions/expedition_popup` | "Welcome back" panel: the expedition gains and the collect button. |
-| `scenes/grimoire/grimoire_screen` | Grimoire tab (#702): library banner, tabs with counts, discovery bar, element icon filter, sort button, every monster in a grid of 3 (silhouettes if not owned, the "!" of upgradable monsters from `TeamInsight`); `monster_sheet` is one monster: its element's landscape, islet and rarity glow (arrows, recap, chips), the tabs stats (bars, upgrades), skills, story, and the pinned level and awakening buttons. |
+| `scenes/grimoire/grimoire_screen` | Grimoire tab (#702): library banner, tabs with counts, discovery bar, element icon filter, sort button, every monster in a grid of 3 (silhouettes if not owned), those that can level up first in their own section with a green arrow (`TeamInsight.levels_ready`, #917), the "!" for new, star or talent; `monster_sheet` is one monster: its element's landscape, islet and rarity glow (arrows, recap, chips), the tabs stats (bars, upgrades), skills, story, and the pinned level and awakening buttons. |
 | `scenes/grimoire/duos_page` | `DuosPage`: the Grimoire's "Duos" page (#800): found count and one card per hidden link (`duos_seen`). |
 | `ui/components/duo_thread` | `DuoThread`: the wavy golden thread of a duo (Duos cards, fight). |
 | `scenes/combat/duo_moment` | `DuoMoment` (#800): thread, step forward and name of a duo in the replay, "Nouveau duo !" the first time (`CombatReplay.new_duos`, filled by `main`). |
@@ -289,7 +291,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 
 ## Server (`server/`, owner: quentin)
 
-Supabase config, SQL migrations (`players`, `scores`, `config`, `saves`, `leaderboard` view, `my_rank`, `server_state`, player names, `weekly_maintenance`, run by `.github/workflows/weekly.yml`) with their checks (`tests_*.sql`); the Arena (C5, migration `20261211180000_arena.sql`, `tests_arena.sql`, Edge Function `supabase/functions/arena_submit/`); and the `submit_score` Edge Function (`supabase/functions/submit_score/`: `rules.ts` payload and plausibility, `handler.ts` request, node tests); usage in `server/README.md`. `server/perf/` and `docs/PERF_DB.md`: the database audit (seed, plans before and after, candidate rewrites); migration `20261204000000_perf.sql` (`score_rank`, cheaper `leaderboard` view and `my_rank`, purge of answered submissions) with `tests_perf.sql`.
+Supabase config, SQL migrations (`players`, `scores`, `config`, `saves`, `leaderboard` view, `my_rank`, `server_state`, player names, `weekly_maintenance`, run by `.github/workflows/weekly.yml`) with their checks (`tests_*.sql`); the Arena (C5, migration `20261211180000_arena.sql`, `tests_arena.sql`, Edge Function `supabase/functions/arena_submit/`); and the `submit_score` Edge Function (`supabase/functions/submit_score/`: `rules.ts` payload and plausibility, `handler.ts` request, node tests); usage in `server/README.md`. `.github/workflows/db-push-check.yml` + `.github/scripts/db_push_check.py` (test beside it) warn of a migration never pushed (`applied_migrations()`, `tests_migrations.sql`). `server/perf/` and `docs/PERF_DB.md`: the database audit (seed, plans before and after, candidate rewrites); migration `20261204000000_perf.sql` (`score_rank`, cheaper `leaderboard` view and `my_rank`, purge of answered submissions) with `tests_perf.sql`.
 
 ## Contracts (`docs/contracts/`)
 
