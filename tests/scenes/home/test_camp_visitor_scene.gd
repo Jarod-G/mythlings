@@ -1,0 +1,47 @@
+extends GutTest
+## #872: the pale shape, its letter and the thanks on Home.
+
+const HOME := preload("res://scenes/home/home_screen.tscn")
+
+
+func _home() -> HomeScreen:
+	var home: HomeScreen = HOME.instantiate()
+	add_child_autofree(home)
+	return home
+
+
+func test_nobody_at_first() -> void:
+	assert_false(_home().get_visitor().visible)
+
+
+func test_a_tap_opens_the_letter_which_leads_to_the_region() -> void:
+	var home := _home()
+	home.show_visitor({"id": "moss_toad", "region": "forest_lanterns"}, "sylve")
+	assert_eq(home.get_visitor().get_mark_text(), "?")
+	home.get_visitor().pressed.emit()
+	assert_true(home.get_visitor_letter().visible)
+	var lines := home.get_visitor_lines()
+	assert_eq(lines[0].text, tr("ui.visitor.hint.moss_toad"))
+	assert_string_contains(lines[1].text, tr("element.sylve.name"))
+	for line in lines:
+		assert_false(line.text.contains(tr("monster.moss_toad.name")))
+	watch_signals(home)
+	home.get_visitor_letter().get_button(0).pressed.emit()
+	assert_signal_emitted_with_parameters(home, "visitor_region_requested", ["forest_lanterns"])
+	assert_false(home.get_visitor_letter().visible)
+
+
+func test_back_closes_the_letter() -> void:
+	var home := _home()
+	home.show_visitor({"id": "moss_toad", "region": "forest_lanterns"}, "sylve")
+	home.get_visitor().pressed.emit()
+	assert_true(home.close_visitor())
+	assert_false(home.close_visitor())
+
+
+func test_the_thanks_stay_through_a_refresh() -> void:
+	var home := _home()
+	home.show_visitor({"thanks": "moss_toad"})
+	assert_eq(home.get_visitor().get_mark_text(), tr("ui.visitor.thanks"))
+	home.show_visitor({})
+	assert_true(home.get_visitor().visible)
