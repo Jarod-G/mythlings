@@ -22,6 +22,7 @@ docker exec -i supabase_db_mythlings psql -U postgres < tests_saves.sql
 docker exec -i supabase_db_mythlings psql -U postgres < tests_player_public.sql
 docker exec -i supabase_db_mythlings psql -U postgres < tests_account.sql
 docker exec -i supabase_db_mythlings psql -U postgres < tests_reports.sql
+docker exec -i supabase_db_mythlings psql -U postgres < tests_migrations.sql
 ```
 
 A local database made before the current migrations (tables `team_snapshots`…) needs the `db reset`.
@@ -34,11 +35,13 @@ node --test "server/supabase/functions/**/*.test.ts"
 
 ## Online project
 
-Once, then after each change, from `server/` (project admin):
+Once, then after each change, **from `server/`** on an up-to-date `main` (project admin). Always pass `--remote`
+(without it `db push` targets the local database), and check that the target is "Mythlings Project":
 
 ```sh
 npx -y supabase@3.4.0 link --project-ref <ref>
-npx -y supabase@3.4.0 db push
+npx -y supabase@3.4.0 projects list   # the linked project is "Mythlings Project"
+npx -y supabase@3.4.0 db push --remote
 npx -y supabase@3.4.0 functions deploy submit_score
 npx -y supabase@3.4.0 functions deploy arena_submit
 ```
@@ -46,6 +49,12 @@ npx -y supabase@3.4.0 functions deploy arena_submit
 Enable anonymous sign-ins in the dashboard (Authentication).
 
 **Migrations are not applied by CI**: a merged PR that adds a file to `supabase/migrations/` is live only after a project admin runs `db push` (and `functions deploy` for a changed function). The PR says so, and the game must keep working before that push (E6-30: an avatar the server does not know yet is dropped quietly, it does not touch the name). CI does not hold the database password or an access token, and an automatic push on merge would put an unreviewed schema change in production.
+
+`.github/workflows/db-push-check.yml` (daily, or by hand) compares the applied migrations
+(`applied_migrations()`, `service_role` only) with `supabase/migrations/` on `main`. A file missing for more
+than a day opens one issue "db push needed" with the commands; it closes once all is applied. It never
+pushes. Edge Function versions cannot be read with that key: the issue only lists those changed since the
+last applied migration, so a change to a function alone raises nothing.
 
 ## Email accounts (E14-11)
 

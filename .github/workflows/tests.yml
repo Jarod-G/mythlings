@@ -28,6 +28,7 @@ jobs:
           sh .github/scripts/test_weekly_maintenance.sh
           sh .github/scripts/test_version.sh
           python3 .github/scripts/test_build_site.py
+          python3 .github/scripts/test_db_push_check.py
 
       # The SQL checks need a database: see server/README.md.
       - name: Test the Edge Functions
