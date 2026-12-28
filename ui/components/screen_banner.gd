@@ -13,6 +13,7 @@ const GLOW_ALPHA := 0.22
 var _path: String
 var _height := SIZE.y
 var _cut := 0.0
+var _zoom := 1.0
 var _texture: Texture2D
 ## {at (in the art's own pixels), radius (same), color}
 var _glows: Array
@@ -69,6 +70,16 @@ func crop(height: float, cut: float) -> void:
 	queue_redraw()
 
 
+## The middle of the picture, `factor` times larger, on the same width (#975).
+func zoom(factor: float) -> void:
+	_zoom = factor
+	crop(SIZE.y * factor, 0.0)
+
+
+func get_zoom() -> float:
+	return _zoom
+
+
 func is_loaded() -> bool:
 	return _texture != null
 
@@ -78,7 +89,8 @@ func _draw() -> void:
 		return
 	var left := roundf((size.x - SIZE.x) / 2.0)
 	draw_texture_rect_region(_texture, Rect2(left, 0, SIZE.x, _height),
-			Rect2(0, _cut / SCALE, SIZE.x / SCALE, _height / SCALE))
+			Rect2(SIZE.x * (1.0 - 1.0 / _zoom) / 2.0 / SCALE, _cut / SCALE,
+					SIZE.x / _zoom / SCALE, _height / _zoom / SCALE))
 	for i in _glows.size():
 		var radius: float = _glows[i]["radius"] * SCALE
 		var at := Vector2(left, 0) + Vector2(_glows[i]["at"]) * SCALE
