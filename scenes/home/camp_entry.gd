@@ -1,69 +1,64 @@
 class_name CampEntry
 extends Button
-## One entry of the Home menu (#857): an object of the camp with its wood tag under or over it, one
-## touch area for both. The object is drawn by `HomeBackdrop`; this draws the tag and its badge.
-## Display only.
+## One plate of the Home menu (#857, #965): a dark plate with its icon over its name, its badge
+## inside it. Display only.
 
-const TAG_HEIGHT := 44.0
-
-var _object := Rect2()
-var _tag_rect := Rect2()
-var _tag := Button.new()
+const ICON := 32
 
 
 func _init() -> void:
+	theme_type_variation = &"CampButton"
 	focus_mode = Control.FOCUS_NONE
-	for state: String in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
-		add_theme_stylebox_override(state, StyleBoxEmpty.new())
-	_tag.theme_type_variation = &"CampButton"
-	_tag.mouse_filter = MOUSE_FILTER_IGNORE
-	_tag.focus_mode = Control.FOCUS_NONE
-	_tag.clip_text = true
-	add_child(_tag)
-	# The wood gives under the finger with the whole area.
-	button_down.connect(func() -> void:
-		_tag.add_theme_stylebox_override(&"normal", _tag.get_theme_stylebox(&"pressed")))
-	button_up.connect(func() -> void: _tag.remove_theme_stylebox_override(&"normal"))
+	clip_text = true
+	icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+	expand_icon = true
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	add_theme_constant_override(&"icon_max_width", ICON)
+	add_theme_font_size_override(&"font_size", 13)
+	add_theme_constant_override(&"h_separation", 0)
+	size = HomeScreen.PLATE
 
 
-## `object` and `tag` in the picture's screen pixels.
-func set_places(object: Rect2, tag: Rect2) -> void:
-	_object = object
-	_tag_rect = tag
-	move_to(Vector2.ZERO)
+## The wood's side margins leave no room for "Courrier" on a narrow plate.
+func _ready() -> void:
+	for state: StringName in [&"normal", &"hover", &"pressed", &"disabled"]:
+		var box: StyleBox = get_theme_stylebox(state).duplicate()
+		box.content_margin_left = 2.0
+		box.content_margin_right = 2.0
+		add_theme_stylebox_override(state, box)
 
 
-## The picture starts at `origin`.
-func move_to(origin: Vector2) -> void:
-	var area := _object.merge(_tag_rect)
-	position = area.position + origin
-	size = area.size
-	_tag.position = _tag_rect.position - area.position
-	_tag.size = _tag_rect.size
-	queue_redraw()
+## The picture of the place, over its name.
+func set_picture(texture: Texture2D) -> void:
+	set_meta(&"picture", texture)
+	icon = texture
 
 
-func set_caption(text: String, icon_texture: Texture2D = null) -> void:
-	_tag.text = text
-	_tag.icon = icon_texture
+func put(at: Vector2) -> void:
+	position = at
+	size = HomeScreen.PLATE
+
+
+## `icon_texture` replaces the picture (a lock), null brings it back.
+func set_caption(caption: String, icon_texture: Texture2D = null) -> void:
+	text = caption
+	icon = icon_texture if icon_texture else get_meta(&"picture", null)
 
 
 func get_caption() -> String:
-	return _tag.text
+	return text
 
 
+## The plate itself, where a tutorial or a decoration points.
 func get_tag() -> Button:
-	return _tag
+	return self
 
 
-## The object's part of the area, in local coordinates.
-func object_rect() -> Rect2:
-	return Rect2(_object.position - _object.merge(_tag_rect).position, _object.size)
-
-
-## `badge` on the top right corner of the tag.
+## `badge` in the top right corner of the plate.
 func pin_badge(badge: Control) -> void:
 	badge.set_anchors_preset(PRESET_TOP_RIGHT)
-	badge.offset_left = -16.0
-	badge.offset_top = -8.0
-	_tag.add_child(badge)
+	badge.offset_left = -26.0
+	badge.offset_right = -2.0
+	badge.offset_top = 2.0
+	add_child(badge)

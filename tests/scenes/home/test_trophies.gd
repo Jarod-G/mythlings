@@ -39,27 +39,40 @@ func test_only_the_beaten_regions_show_and_tell_their_story() -> void:
 	assert_false(_home.get_trophy_card().visible)
 
 
-func test_four_trophies_stay_on_screen_and_the_nearest_one_opens() -> void:
+func test_the_house_opens_the_shelf_of_the_four() -> void:
 	await _open(["dunes_20", "archipelago_20", "forest_20", "forges_20"])
+	assert_true(_home.get_house_spot().visible)
+	assert_false(_home.get_shelf().visible)
+	_home.get_house_spot().pressed.emit()
+	assert_true(_home.get_shelf().visible)
+	await wait_process_frames(2)
 	var trophies := _home.get_trophies()
 	assert_eq(trophies.get_regions().size(), 4)
 	for region in trophies.get_regions():
 		var rect := trophies.rect_of(region)
 		assert_gte(rect.size.x, 44.0)
-		assert_lte(rect.end.x, 360.0, region)
+		assert_true(Rect2(Vector2.ZERO, trophies.size).encloses(rect), region)
 		assert_eq(trophies.region_at(rect.get_center()), region)
 		assert_true(tr("trophy.%s.story" % region) != "trophy.%s.story" % region)
-	var between: Vector2 = trophies.rect_of("forest_lanterns").get_center() + Vector2(13, 0)
-	assert_eq(trophies.region_at(between), "forest_lanterns")
-	assert_eq(trophies.region_at(between + Vector2(4, 0)), "granite_forges")
+	_main.go_back()
+	assert_false(_home.get_shelf().visible)
+
+
+func test_no_house_to_tap_without_a_trophy() -> void:
+	await _open([])
+	assert_false(_home.get_house_spot().visible)
 
 
 func test_a_new_trophy_drops_only_once() -> void:
 	await _open(["dunes_20"])
 	var trophies := _home.get_trophies()
+	assert_true(_home.has_trophy_alert())
+	_home.open_shelf()
+	assert_false(_home.has_trophy_alert())
 	assert_true(_home.seen.is_seen(HomeScreen.TROPHY_KIND, "amber_dunes"))
 	await wait_seconds(1.0)
-	_home.show_trophies(["amber_dunes"])
+	_home.close_shelf()
+	_home.open_shelf()
 	assert_false(trophies.is_dropping("amber_dunes"))
 
 

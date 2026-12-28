@@ -477,7 +477,7 @@ func _input(event: InputEvent) -> void:
 ## True when a press at `at` may start a swipe: on a tab screen of the bar, nothing over it, and not
 ## on a control that already moves sideways.
 func _can_swipe(at: Vector2) -> bool:
-	if player == null or not _started or not (_page in NavBar.TABS) or _fight != null 			or _dialogue.visible or _gains_up() or %UpdatePopup.visible 			or (_name_popup and _name_popup.visible) or InfoTooltip.is_open() 			or (_profile_screen and _profile_screen.visible) or (_book and _book.visible) 			or (_letter and _letter.visible) or _is_cloud_prompt_shown() or _is_account_popup_shown() or (_grimoire and _grimoire.visible and _grimoire.is_sheet_open()) 			or _home.is_settings_open() or _home.get_visitor_letter().visible or (_story_card and _story_card.visible) or _report.get_popup().visible or get_chest_popup() != null or at.y >= _nav.get_global_rect().position.y:
+	if player == null or not _started or not (_page in NavBar.TABS) or _fight != null 			or _dialogue.visible or _gains_up() or %UpdatePopup.visible 			or (_name_popup and _name_popup.visible) or InfoTooltip.is_open() 			or (_profile_screen and _profile_screen.visible) or (_book and _book.visible) 			or (_letter and _letter.visible) or _is_cloud_prompt_shown() or _is_account_popup_shown() or (_grimoire and _grimoire.visible and _grimoire.is_sheet_open()) 			or _home.is_settings_open() or _home.get_visitor_letter().visible or _home.get_shelf().visible or (_story_card and _story_card.visible) or _report.get_popup().visible or get_chest_popup() != null or at.y >= _nav.get_global_rect().position.y:
 		return false
 	var node: Node = get_viewport().gui_get_hovered_control()
 	while node and node != self:
@@ -1043,7 +1043,7 @@ func go_back() -> void:
 		show_home()
 	elif _home_level and _home_level.visible:
 		_home_level.close()
-	elif _home.close_trophy() or _home.close_visitor():
+	elif _home.close_trophy() or _home.close_shelf() or _home.close_visitor():
 		pass
 	elif _home.is_settings_open():
 		_home.close_settings()

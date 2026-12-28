@@ -20,4 +20,7 @@
 | Goal plate (#915): "the Titan open and not beaten" is the region Titan, not the weekly one. A Titan tap opens the map on its region, a Thread the monster sheet, the house the profile. | #915 |
 | Visitor (#872): the shape stands left of the house; the visit of the day is kept in `settings.cfg`, so a catch never brings a second one that day; a monster of two open regions is told for the first. | #872 |
 | The thanks stay 4 s, the first time Home shows after the catch on the same day. | #872 |
+| Layout B (#965): a short screen cuts the sky so the team stays over "Jouer"; a wide one centres the picture and stretches its outer columns. | #965 |
+| A new trophy shows as a dot on the house and drops on the shelf when first opened. Without a trophy the house is not tappable. | #965 |
+| Santa hats are gone (`season_hats.csv` removed); the season stays in the decor. | #965 |
 | Night sleep (#955): "night" is the camp hour; the watcher changes at noon, so it holds the whole night; a monster alone sleeps; woken for 4 s; sleepers do not hop. | #955 |

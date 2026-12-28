@@ -1,10 +1,11 @@
 class_name HomeScreen
 extends Control
-## Home (E7-2, E10-3, #857): the druid's camp. Its objects are the menu, each with a wood tag (board:
-## "Quêtes", house: "Équipe", book: "Livre", chest: "Coffre", mailbox: "Courrier"), over a top panel
-## (avatar and name that open the profile, Storyteller Rank and XP, "Réglages", the currencies) and
-## around the big "Jouer" button naming the next campaign level. The team rests around the fire and
-## the house grows with the rank. The modes are in the navigation bar. Display only: what is unlocked
+## Home (E7-2, E10-3, #857, #965): the druid's camp. On top, straight on the picture, the avatar and
+## name that open the profile, Storyteller Rank and XP, "Réglages" and one line of currencies. Plates
+## on the sides ("Quêtes" and "Livre" left, "Équipe" and "Courrier" right), "Coffre" beside the big
+## "Jouer" button naming the region and level. The board and the book of the picture open Quêtes and
+## Livre, the house opens the shelf of trophies. The team rests in an arc before the fire and the
+## house grows with the rank. The modes are in the navigation bar. Display only: what is unlocked
 ## comes from `UnlockRules`.
 
 signal play_requested
@@ -48,28 +49,39 @@ const BANNER := "res://assets/sprites/ambiance/tune.png"
 ## The room left under the header of the settings for their picture.
 const BANNER_GAP := 122.0
 ## The currencies of the top bar, each with its glossary term.
-const CURRENCIES: Array[String] = ["gold", "scales", "mist_shards"]
+const CURRENCIES: Array[String] = ["gold", "souls", "scales", "mist_shards"]
 ## Where each top-bar currency is earned: the campaign, the daily quests, the Événements tab.
-const EARN_PLACES := {"gold": "campaign", "scales": "quests", "mist_shards": "events"}
+const EARN_PLACES := {"gold": "campaign", "souls": "campaign", "scales": "quests",
+		"mist_shards": "events"}
 const ROUND_SIZE := Vector2(52, 52)
 const NOTICE_SECONDS := 2.5
 const GROWTH_SECONDS := 6.0
 ## The sentence of a new house stands over the fire, so the house stays in sight.
-const GROWTH_TOP := 398.0
-## The objects of the camp and their tags, in picture screen pixels (the art at twice its size).
-## The tags go by pairs: "Quêtes" with "Livre", "Coffre" with "Courrier".
+const GROWTH_TOP := 388.0
+## What is tapped on the picture itself, in its screen pixels (the art at twice its size): the board
+## opens "Quêtes", the book "Livre", the house the trophies.
 const PLACES := {
-	"quests": [Rect2(10, 308, 84, 104), Rect2(8, 386, 96, 44)],
-	"book": [Rect2(280, 332, 60, 80), Rect2(256, 386, 96, 44)],
-	"team": [Rect2(120, 220, 120, 116), Rect2(132, 334, 96, 44)],
-	"chest": [Rect2(32, 472, 52, 40), Rect2(8, 510, 96, 44)],
-	"letter": [Rect2(304, 428, 50, 84), Rect2(256, 510, 96, 44)],
+	"board": Rect2(10, 308, 84, 98),
+	"book": Rect2(280, 332, 60, 80),
+	"house": Rect2(150, 270, 60, 58),
 }
-const PLAY_RECT := Rect2(112, 476, 136, 66)
+## A plate of the sides, and "Coffre".
+const PLATE := Vector2(68, 60)
+const EDGE := 8.0
+const PLATES_TOP := 112.0
+const PLATES_GAP := 6.0
+## "Jouer": at the bottom, right of "Coffre".
+const PLAY_HEIGHT := 74.0
+## Where "Jouer" stands on the shortest screen, for the decor to keep clear of.
+const PLAY_RECT := Rect2(84, 472, 268, PLAY_HEIGHT)
+## The dark fade under the top line.
+const FADE_HEIGHT := 132.0
 ## Height kept under "Jouer" for the next level.
 const PLAY_DETAIL_ROOM := 28
-## The visitor's spot, at the edge of the wood, and how long its thanks stay (#872).
-const VISITOR_AT := Vector2(44, 162)
+## The visitor's spot, in the sky left of the house (never higher than `VISITOR_TOP` on the screen,
+## else following the picture), and how long its thanks stay (#872).
+const VISITOR_AT := Vector2(80, 150)
+const VISITOR_TOP := 164.0
 const THANKS_SECONDS := 4.0
 ## Which house stages were already shown: kind of `StorySeen`.
 const SEEN_KIND := "home_camp"
@@ -88,6 +100,12 @@ var _xp := ProgressBar.new()
 var _chips := {}  # currency -> CurrencyChip
 var _quests_button := CampEntry.new()
 var _team_button := CampEntry.new()
+var _board_spot := Button.new()
+var _book_spot := Button.new()
+var _house_spot := Button.new()
+var _house_badge := Badge.new()
+var _shelf := GamePopup.new()
+var _fade := TextureRect.new()
 var _letter_button := CampEntry.new()
 var _letter_badge := Badge.new()
 var _quests_badge := Badge.new()
@@ -176,7 +194,6 @@ func _ready() -> void:
 	close_settings()
 	resized.connect(_place_camp)
 	visibility_changed.connect(_show_house)
-	visibility_changed.connect(_drop_trophies)
 	_place_camp()
 
 
@@ -219,20 +236,55 @@ func show_storyteller(rank: int, xp: int, xp_next: int, balances: Dictionary) ->
 
 
 ## The level "Play" leads to, and the stars won in its region.
-func show_next_level(_region: String, number: int, stars: int, max_stars: int) -> void:
+func show_next_level(region: String, number: int, stars: int, max_stars: int) -> void:
 	_stars = tr("ui.home.stars_short") % [stars, max_stars]
-	_play_detail.text = tr("ui.campaign.level") % number
+	_play_detail.text = tr("ui.home.play_detail") % [tr(Campaign.region_key(region, true)), number]
 
 
 ## The regions whose last Guardian is beaten; a new one drops on its stump, once.
 func show_trophies(regions: Array, win_of := Callable()) -> void:
 	_win_of = win_of
 	_trophies.show_regions(regions)
-	_drop_trophies()
+	_house_spot.visible = not _trophies.get_regions().is_empty()
+	_house_badge.visible = _trophies.get_regions().any(
+			func(region: String) -> bool: return not seen.is_seen(TROPHY_KIND, region))
 
 
 func get_trophies() -> CampTrophies:
 	return _trophies
+
+
+## The shelf of the trophies, from a tap on the house; a new one drops on it, once.
+func open_shelf() -> void:
+	_shelf.show()
+	_drop_trophies()
+
+
+## False when the shelf was not open.
+func close_shelf() -> bool:
+	var open := _shelf.visible
+	_shelf.hide()
+	return open
+
+
+func get_shelf() -> GamePopup:
+	return _shelf
+
+
+func get_house_spot() -> Button:
+	return _house_spot
+
+
+func has_trophy_alert() -> bool:
+	return _house_badge.visible
+
+
+func get_board_spot() -> Button:
+	return _board_spot
+
+
+func get_book_spot() -> Button:
+	return _book_spot
 
 
 func open_trophy(region: String) -> void:
@@ -255,8 +307,7 @@ func get_trophy_card() -> GamePopup:
 
 
 func _drop_trophies() -> void:
-	if not is_visible_in_tree():
-		return
+	_house_badge.hide()
 	for region in _trophies.get_regions():
 		if not seen.is_seen(TROPHY_KIND, region):
 			seen.mark_seen(TROPHY_KIND, region)
@@ -362,6 +413,12 @@ func get_trophy_lines() -> Array[Label]:
 
 
 func _build_trophy_card() -> void:
+	_shelf.set_title(tr("ui.home.trophies"))
+	_shelf.add_content(_trophies)
+	_shelf.add_button(tr("ui.home.close")).pressed.connect(close_shelf)
+	_shelf.hide()
+	add_child(_shelf)
+	_trophies.picked.connect(open_trophy)
 	for line: Label in [_trophy_region, _trophy_story, _trophy_day, _trophy_by]:
 		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -507,8 +564,6 @@ func get_name_text() -> String:
 ## The saved team, fighting behind the screen.
 func show_team(monster_ids: PackedStringArray) -> void:
 	_backdrop.set_team(monster_ids)
-	if _winter:
-		_winter.dress(_backdrop)
 
 
 ## The theme of the running season ("" for none, `Season.active`).
@@ -522,7 +577,6 @@ func set_season(id: String) -> void:
 	if id == "christmas":
 		_winter = WinterDecor.new()
 		_winter.put(self, _backdrop, _chest, _play_button)
-		_winter.dress(_backdrop)
 		_winter.set_still(Motion.is_reduced())
 
 
@@ -645,23 +699,32 @@ func get_close_button() -> Button:
 	return _close_button
 
 
-## The panel with the avatar, name and rank over the XP bar and "Réglages"; the currency chips below.
+## The avatar, name and rank over the XP bar and "Réglages", the line of currencies below, on a dark
+## fade of the picture; the goal plate between the side plates.
 func _build_top_bar() -> void:
+	var gradient := Gradient.new()
+	gradient.set_color(0, Color(0.05, 0.04, 0.08, 0.85))
+	gradient.set_color(1, Color(0.05, 0.04, 0.08, 0.0))
+	var shade := GradientTexture2D.new()
+	shade.gradient = gradient
+	shade.fill_to = Vector2(0, 1)
+	_fade.texture = shade
+	_fade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_fade.mouse_filter = MOUSE_FILTER_IGNORE
+	_fade.set_anchors_preset(PRESET_TOP_WIDE)
+	_fade.offset_bottom = FADE_HEIGHT
+	add_child(_fade)
 	var box := VBoxContainer.new()
 	box.set_anchors_preset(PRESET_TOP_WIDE)
-	box.offset_left = 16.0
-	box.offset_top = 8.0
-	box.offset_right = -16.0
+	box.offset_left = EDGE
+	box.offset_top = EDGE
+	box.offset_right = -EDGE
 	box.add_theme_constant_override("separation", 4)
 	box.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(box)
-	var panel := PanelContainer.new()
-	panel.theme_type_variation = &"Card"
-	panel.mouse_filter = MOUSE_FILTER_IGNORE
-	box.add_child(panel)
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 8)
-	panel.add_child(head)
+	box.add_child(head)
 	_profile_button.theme_type_variation = &"RoundButton"
 	_profile_button.custom_minimum_size = Vector2(MIN_TOUCH, MIN_TOUCH)
 	_profile_button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -713,10 +776,11 @@ func _build_top_bar() -> void:
 	_settings_button.unique_name_in_owner = true
 	show_avatar(0)
 	var chips := HBoxContainer.new()
-	chips.add_theme_constant_override("separation", 8)
+	chips.add_theme_constant_override("separation", 4)
 	box.add_child(chips)
 	for currency in CURRENCIES:
 		var chip := CurrencyChip.new()
+		chip.add_theme_stylebox_override(&"panel", StyleBoxEmpty.new())
 		chip.custom_minimum_size = Vector2(0, 48)
 		chip.size_flags_horizontal = SIZE_EXPAND_FILL
 		chips.add_child(chip)
@@ -735,17 +799,18 @@ func _build_top_bar() -> void:
 		chip.sort_children.connect(func() -> void: chip.fit_child_in_rect(info, Rect2(Vector2.ZERO, chip.size)))
 		chip.set_meta(&"info", info)
 	_goal.pressed.connect(func() -> void: goal_requested.emit(_goal.get_goal()))
-	box.add_child(_goal)
+	add_child(_goal)
 
 
-## The objects of the camp with their tags, and the notice of a locked one.
+## The plates, the tap areas of the picture and the notice of a locked entry.
 func _build_menu() -> void:
-	var entries := {"quests": _quests_button, "book": _book_button, "team": _team_button,
-			"chest": _chest, "letter": _letter_button}
-	for place: String in entries:
-		var entry: CampEntry = entries[place]
-		entry.set_places(PLACES[place][0], PLACES[place][1])
+	var entries := {"mode_quests": _quests_button, "nav_grimoire": _book_button,
+			"nav_team": _team_button, "mine_chest": _chest, "menu_letter": _letter_button}
+	for icon_name: String in entries:
+		var entry: CampEntry = entries[icon_name]
+		entry.set_picture(UiIcons.texture(icon_name, 16))
 		add_child(entry)
+	_quests_button.set_caption(tr("ui.home.quests"))
 	_book_button.set_caption(tr("ui.home.book"))
 	_book_button.tooltip_text = tr("ui.book.title")
 	_book_button.pressed.connect(func() -> void: book_requested.emit())
@@ -756,6 +821,21 @@ func _build_menu() -> void:
 	_letter_button.set_caption(tr("ui.home.mail"))
 	_letter_button.tooltip_text = tr("ui.home.letter")
 	_letter_button.pressed.connect(func() -> void: letter_requested.emit())
+	_board_spot.pressed.connect(_on_menu.bind(_quests_button, quests_requested))
+	_book_spot.pressed.connect(func() -> void: book_requested.emit())
+	_house_spot.pressed.connect(open_shelf)
+	_house_spot.tooltip_text = tr("ui.home.trophies")
+	_house_spot.hide()
+	for spot: Button in [_board_spot, _book_spot, _house_spot]:
+		spot.flat = true
+		spot.focus_mode = FOCUS_NONE
+		for state: String in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
+			spot.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+		add_child(spot)
+	_house_badge.show_dot()
+	_house_badge.hide()
+	_house_badge.set_anchors_preset(PRESET_CENTER_TOP)
+	_house_spot.add_child(_house_badge)
 	_letter_badge.show_dot()
 	_letter_badge.hide()
 	_letter_button.pin_badge(_letter_badge)
@@ -782,25 +862,21 @@ func _build_menu() -> void:
 	_chest.item_rect_changed.connect(_aim_coins)
 
 
-## The global rects an arrow never covers: "Jouer", the tags and the trophies (their tap area).
+## The global rects an arrow never covers: "Jouer", the plates, the goal and the visitor.
 func _arrow_obstacles() -> Array[Rect2]:
 	var rects: Array[Rect2] = [_play_button.get_global_rect()]
 	for entry: CampEntry in [_quests_button, _book_button, _team_button, _chest, _letter_button]:
-		if entry.get_tag().visible:
-			rects.append(entry.get_tag().get_global_rect())
+		if entry.visible:
+			rects.append(entry.get_global_rect())
 	if _goal.visible:
 		rects.append(_goal.get_global_rect())
 	if _visitor.visible:
 		rects.append(_visitor.get_global_rect())
-	for region in _trophies.get_regions():
-		var rect := _trophies.rect_of(region)
-		rect.position += _trophies.global_position
-		rects.append(rect)
 	return rects
 
 
 ## A locked entry tells its condition beside it; an open one asks for its screen.
-func _on_menu(button: Button, requested: Signal) -> void:
+func _on_menu(_button: Button, requested: Signal) -> void:
 	if not _quests_locked:
 		requested.emit()
 		return
@@ -809,9 +885,8 @@ func _on_menu(button: Button, requested: Signal) -> void:
 	_notice.reset_size()
 	if _rules.required_chapter("quests") <= 0:
 		rank_requested.emit(_rules.required_rank("quests"))
-	var tag := _quests_button.get_tag()
-	_notice.global_position = Vector2(maxf(button.global_position.x, global_position.x + 8.0),
-			tag.global_position.y - _notice.size.y - 8.0)
+	_notice.global_position = Vector2(global_position.x + EDGE + PLATE.x + PLATES_GAP,
+			_quests_button.global_position.y)
 	_notice_timer.start()
 
 
@@ -820,31 +895,40 @@ func _build_scene() -> void:
 	_backdrop.set_anchors_preset(PRESET_FULL_RECT)
 	add_child(_backdrop)
 	move_child(_backdrop, 0)
-	add_child(_trophies)
-	move_child(_trophies, 1)
-	_trophies.picked.connect(open_trophy)
 	add_child(_petting)
 	_backdrop.coin_landed.connect(_chest.bounce)
 
 
-## Everything follows the picture, which sits lower on a taller screen.
+## The plates hold to the edges of the screen; what is on the picture follows it.
 func _place_camp() -> void:
-	var origin := HomeBackdrop.offset_for(size.y)
-	_trophies.set_origin(origin)
-	_visitor.position = VISITOR_AT + origin
-	for entry: CampEntry in [_quests_button, _book_button, _team_button, _chest, _letter_button]:
-		entry.move_to(origin)
+	var origin := HomeBackdrop.offset_for(size.y, size.x)
+	var spots := {"board": _board_spot, "book": _book_spot, "house": _house_spot}
+	for place: String in spots:
+		spots[place].position = PLACES[place].position + origin
+		spots[place].size = PLACES[place].size
+	var right := size.x - EDGE - PLATE.x
+	var lower := PLATES_TOP + PLATE.y + PLATES_GAP
+	_quests_button.put(Vector2(EDGE, PLATES_TOP))
+	_book_button.put(Vector2(EDGE, lower))
+	_team_button.put(Vector2(right, PLATES_TOP))
+	_letter_button.put(Vector2(right, lower))
+	_goal.position = Vector2(EDGE + PLATE.x + PLATES_GAP, PLATES_TOP)
+	_goal.size = Vector2(right - PLATES_GAP - _goal.position.x, GoalPlate.HEIGHT)
+	_visitor.position = Vector2(VISITOR_AT.x + origin.x,
+			maxf(VISITOR_TOP, VISITOR_AT.y + origin.y))
+	var bottom := size.y - EDGE
+	_chest.put(Vector2(EDGE, bottom - PLATE.y))
 	_play_button.set_anchors_preset(PRESET_TOP_LEFT)
-	_play_button.position = PLAY_RECT.position + origin
-	_play_button.size = PLAY_RECT.size
+	var play_left := EDGE + PLATE.x + EDGE
+	_play_button.position = Vector2(play_left, bottom - PLAY_HEIGHT)
+	_play_button.size = Vector2(size.x - EDGE - play_left, PLAY_HEIGHT)
 	_growth.offset_top = GROWTH_TOP + origin.y
 	_growth.offset_bottom = _growth.offset_top
 	_aim_coins()
 
 
 func _aim_coins() -> void:
-	var object := _chest.object_rect()
-	_backdrop.chest_point = _chest.position + Vector2(object.get_center().x, object.position.y + 8.0)
+	_backdrop.chest_point = _chest.position + Vector2(_chest.size.x / 2.0, 8.0)
 
 
 ## The "reduce motion" switch, under the audio ones.

@@ -60,54 +60,43 @@ func test_the_chest_is_apart_from_the_play_button_and_on_screen() -> void:
 func test_play_names_the_next_level_only() -> void:
 	_main.get_home().show_next_level("forest_lanterns", 20, 0, 60)
 	await wait_process_frames(2)
-	assert_eq(_main.get_home().get_play_detail(), "Niveau 20")
+	assert_eq(_main.get_home().get_play_detail(),
+			tr("ui.home.play_detail") % [tr("region.forest_lanterns.name"), 20])
 
 
-## The tags go by pairs: same size and margin, 44 high.
-func test_the_tags_go_by_pairs() -> void:
+## The plates go by pairs on the sides, "Coffre" beside "Jouer".
+func test_the_plates_go_by_pairs() -> void:
 	var home: HomeScreen = _main.get_home()
 	var screen := home.get_global_rect()
-	var quests := home.get_quests_button().get_tag().get_global_rect()
-	var book := home.get_book_button().get_tag().get_global_rect()
-	var chest := home.get_chest().get_tag().get_global_rect()
-	var letter := home.get_letter_button().get_tag().get_global_rect()
-	for tag: Rect2 in [quests, book, chest, letter, home.get_team_button().get_tag().get_global_rect()]:
-		assert_eq(tag.size.y, CampEntry.TAG_HEIGHT)
-		assert_eq(tag.size.x, quests.size.x)
-	for pair: Array in [[quests, book], [chest, letter]]:
+	var quests := home.get_quests_button().get_global_rect()
+	var book := home.get_book_button().get_global_rect()
+	var team := home.get_team_button().get_global_rect()
+	var letter := home.get_letter_button().get_global_rect()
+	for plate: Rect2 in [quests, book, team, letter, home.get_chest().get_global_rect()]:
+		assert_eq(plate.size, HomeScreen.PLATE)
+		assert_true(screen.encloses(plate))
+	for pair: Array in [[quests, team], [book, letter]]:
 		assert_eq(pair[0].position.y, pair[1].position.y)
 		assert_eq(pair[0].position.x - screen.position.x, screen.end.x - pair[1].end.x)
-	for place: String in HomeScreen.PLACES:
-		assert_true(HomeScreen.PLACES[place][0].merge(HomeScreen.PLACES[place][1]).size.y >= 48.0,
-				place)
+	var chest := home.get_chest().get_global_rect()
+	var play: Rect2 = _main.get_play_button().get_global_rect()
+	assert_lt(chest.end.x, play.position.x)
+	assert_eq(chest.end.y, play.end.y)
 
 
-func test_each_object_and_its_tag_are_one_touch_area() -> void:
+func test_the_board_and_the_book_of_the_picture_open_their_screens() -> void:
 	var home: HomeScreen = _main.get_home()
-	for entry: CampEntry in [home.get_quests_button(), home.get_book_button(),
-			home.get_team_button(), home.get_chest(), home.get_letter_button()]:
-		var area := entry.get_global_rect()
-		assert_true(area.encloses(entry.get_tag().get_global_rect()), entry.get_caption())
-		assert_true(area.encloses(Rect2(entry.get_global_transform() * entry.object_rect().position,
-				entry.object_rect().size)), entry.get_caption())
-		assert_true(home.get_global_rect().encloses(area), entry.get_caption())
+	watch_signals(home)
+	home.get_book_spot().pressed.emit()
+	assert_signal_emitted(home, "book_requested")
 
 
-## Alone or five, the team stays clear of the tags and of "Jouer".
-func test_the_team_is_never_under_a_tag() -> void:
+func test_no_badge_leaves_its_plate() -> void:
 	var home: HomeScreen = _main.get_home()
-	var scene := _backdrop()
-	var tags: Array[Rect2] = [_main.get_play_button().get_global_rect()]
-	for entry: CampEntry in [home.get_quests_button(), home.get_book_button(),
-			home.get_team_button(), home.get_chest(), home.get_letter_button()]:
-		tags.append(entry.get_tag().get_global_rect())
-	var five := ["ember_fox", "tide_sprite", "granite_ram", "lantern_wisp", "storm_hare"]
-	for count in [1, 2, 3, 4, 5]:
-		scene.set_team(PackedStringArray(five.slice(0, count)))
-		for foot in scene.get_team_feet():
-			var body := Rect2(scene.global_position + foot + Vector2(-20, -40), Vector2(40, 40))
-			for tag in tags:
-				assert_false(tag.intersects(body), "team of %d at %s" % [count, foot])
+	for entry: CampEntry in [home.get_quests_button(), home.get_letter_button(), home.get_chest()]:
+		for badge in entry.find_children("*", "Badge", true, false):
+			badge.show()
+			assert_true(entry.get_global_rect().encloses(badge.get_global_rect()), entry.get_caption())
 
 
 func test_the_house_is_the_one_of_the_rank() -> void:
@@ -126,16 +115,12 @@ func test_the_house_is_the_one_of_the_rank() -> void:
 
 
 func test_a_tall_phone_puts_more_sky_over_the_picture() -> void:
-	assert_eq(HomeBackdrop.offset_for(HomeBackdrop.BASE_HEIGHT), Vector2.ZERO)
+	assert_eq(HomeBackdrop.offset_for(640.0), Vector2(0, 46))
 	var tall := HomeBackdrop.offset_for(HomeBackdrop.BASE_HEIGHT + 160.0)
 	assert_eq(tall, Vector2(0, 96))
-	var frame: Control = _main.get_parent()
-	frame.size = Vector2(360, 800)
-	_main.size = frame.size
-	await wait_process_frames(3)
-	var home: HomeScreen = _main.get_home()
-	assert_eq(_main.get_play_button().position, HomeScreen.PLAY_RECT.position + tall)
-	assert_eq(home.get_chest().position.y, HomeScreen.PLACES["chest"][0].position.y + tall.y)
+	assert_eq(HomeBackdrop.offset_for(HomeBackdrop.BASE_HEIGHT - 1.0).y, -42.0,
+			"a short screen cuts the sky first")
+	assert_eq(HomeBackdrop.offset_for(714.0, 412.0).x, 26.0, "a wide one centres the picture")
 
 
 func test_the_scene_pauses_off_screen_and_in_the_background() -> void:

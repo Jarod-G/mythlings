@@ -157,7 +157,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `titans.csv` | The Titans in rotation order and their level. |
 | `titan_tiers.csv`, `titan_ranks.csv` | Damage reward tiers and rank rewards of the Titan. |
 | `arena.csv`, `arena_grades.csv` | Arena start rating, Elo K, fights a day; grade thresholds, reset ratings and season rewards (thresholds equal to the server's, tested). |
-| `seasons.csv`, `season_hats.csv` | Seasons (MM-DD to MM-DD); per monster, the winter hat moved or hidden. |
+| `seasons.csv` | Seasons (MM-DD to MM-DD). |
 | `echo_bosses.csv` | The Daily Echo bosses in rotation order: level, essences per attempt. |
 | `hidden_links.csv` | Hidden link pairs and their shield. |
 | `duo_effects.csv` | Duo effect rows of each link (columns of `skill_effects.csv`, `skill_id` = link id). |
@@ -196,7 +196,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `core/save/reminder_store`, `core/net/reminder_plugin` | The reminder switches on the device; the wrapper of the `plugins/android_reminders` notifications. |
 | `scenes/home/reminders_box` | The "Rappels" section of the settings. |
 | `scenes/home/home_ready_arrows` | `HomeReadyArrows` (#907): green arrows over the team monsters that can level up (`TeamInsight.ready_to_level`); a tap opens `TeamLevelSheet` over Home. |
-| `scenes/home/camp_trophies` | The trophies of the beaten Guardians over the house (#870): one per region (`Campaign.beaten_regions`), drop once (`StorySeen` kind `home_trophy`), a tap opens the story card of `home_screen`. |
+| `scenes/home/camp_trophies` | The shelf of the beaten Guardians' trophies (#870, #965), opened from the house: one per region (`Campaign.beaten_regions`), a new one drops once (`StorySeen` kind `home_trophy`), a tap opens the story card of `home_screen`. |
 | `scenes/placement/team_level_sheet` | `TeamLevelSheet` (#898): "Monter l'équipe" over the placement: plates, five rows, +1 / +5 / max, one pay button. |
 | `scenes/placement/placement_screen` (save mode) | The main team is edited here too (E16-11): Home "Équipe" and the Conteur button call `Main.show_team_editor(origin)`; "Enregistrer" saves with `PlayerState.set_team`, "Retour" saves nothing. The Team tab and `scenes/team/` are gone. `saved_teams_sheet` ("Mes équipes", full screen: the three saved teams to load, replace, rename or free, #748). |
 | `scenes/storyteller/atelier_screen` | Atelier (E16-10, #701), over the Conteur tab: forge banner, craft, fusion, forge, recycle (one bottom button acts on the picked row), slot filter, collection from the header; previews through `StorytellerGear.preview`. |
@@ -219,13 +219,13 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/net/cloud_popup` | "A newer cloud save exists": load it or keep the phone's; opened by `main` over Home. |
 | `scenes/net/account_popup` | The account screens (E14-11), from Réglages, the Profile and the rank 10 reminder. |
 | `scenes/home/letter_popup` | "Nouveautés": a mailbox on a letter with a wax seal (one message per update, each opens its devlog by kind); opened by the letter button of Home, by itself once after an update. |
-| `scenes/home/home_screen` | Home, the druid's camp (#857): top panel (avatar, name, rank, XP, settings), currencies, menu objects with wood tags (`camp_entry`: quests board, house = team, book, `afk_chest`, mailbox), "Play" naming the next level, house growth once; settings sheet (sections Son / Affichage / Compte: audio switches and volume sliders, `fight_speed_row`, `player_id_row`, Nouveautés, prologue, credits, version). `home_backdrop` draws the camp (`camp_art`), the resting team and its light life. |
+| `scenes/home/home_screen` | Home, the druid's camp (#857, #965): flat top line (avatar, name, rank, XP, settings, currencies), side plates (`camp_entry`: Quêtes, Livre, Équipe, Courrier), `afk_chest` beside "Play" (region and level), goal plate between the plates; board, book and house tap areas on the picture, the house opens the shelf of `camp_trophies`; settings sheet (sections Son / Affichage / Compte: audio switches and volume sliders, `fight_speed_row`, `player_id_row`, Nouveautés, prologue, credits, version). `home_backdrop` draws the camp (`camp_art`), the team in an arc and its light life. |
 | `ui/components/camp_picture` | `CampPicture`: the house of a rank, a cut of the Home picture, on the profile and the public profile. |
 | `scenes/home/home_sleep` | `HomeSleep` (#955): at night the team sleeps (breathing, "z", tint), one watcher per night; a petting tap wakes. Display only. |
 | `scenes/home/goal_plate` | `GoalPlate` (#915): the goal of the moment under the currencies; `main.gd` words it and opens its place. |
 | `scenes/home/visitor_spot`, `visitor_log` | `VisitorSpot` (#872): the pale shape and "?" at the edge of the wood (letter built by `home_screen`); `VisitorLog` keeps the visit of the day in `settings.cfg`. |
 | `scenes/home/home_petting` | `HomePetting`: taps on the Home team and Conteur (#711): hop, hearts, sparkles; no reward. |
-| `scenes/home/winter_*` | Christmas theme of Home (E10-70): `WinterDecor` puts and removes `WinterGround` (snow caps, fir, snowman), `WinterSnow`, `WinterTrim` and the `WinterHat` of each team monster. |
+| `scenes/home/winter_*` | Christmas theme of Home (E10-70): `WinterDecor` puts and removes `WinterGround` (snow caps, fir, snowman), `WinterSnow` and `WinterTrim`. |
 | `scenes/story/story_seen` | Which story scenes were read (once each, device setting); `main` skips a scene already read and the campaign map shows a scroll on a level with one still to read. |
 | `scenes/story/dialogue_panel` | Story scenes over the screen (#878): the steps of `Dialogues.steps` (lines cut in pages of two lines, stage directions, choices, sounds), skippable; `story_stage.gd` (`StoryStage`) is the theatre: backdrops, actors, actions. `main` plays them around campaign levels. |
 | `scenes/book/book_screen` | The Storyteller's Book over any screen: chapters as tiles in four groups and parchment pages (`book_picture.gd` the picture on top, `page_dots.gd` the dots), "Histoire" (the story scenes read, `Dialogues.read_scenes`, read again in the `DialoguePanel`); opened from Home, the settings and the "?" `main` puts on its screens. |

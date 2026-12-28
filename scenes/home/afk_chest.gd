@@ -1,8 +1,7 @@
 class_name AfkChest
 extends CampEntry
-## The chest of the AFK gains on Home (E10-13, E10-16, #857): the chest of the camp with its "Coffre"
-## tag. When there is something to collect it glows, shows the gold waiting on a pill and a red "!"
-## on its tag. It bounces when a coin falls back into it. Display only: the gains come from
+## The chest of the AFK gains on Home (E10-13, E10-16, #965): the "Coffre" plate. When there is
+## something to collect it glows, shows the gold waiting on a pill and a red "!". It bounces when a coin falls back into it. Display only: the gains come from
 ## `Expeditions`.
 
 const PILL_HEIGHT := 18.0
@@ -39,11 +38,14 @@ func _init() -> void:
 	set_process(false)
 
 
-func move_to(origin: Vector2) -> void:
-	super(origin)
-	var object := object_rect()
-	_pill.position = Vector2(object.get_center().x - _pill.size.x / 2.0,
-			object.position.y - PILL_HEIGHT)
+func put(at: Vector2) -> void:
+	super(at)
+	_center_pill()
+
+
+## The pill sits astride the top of the plate.
+func _center_pill() -> void:
+	_pill.position = Vector2((size.x - _pill.size.x) / 2.0, -PILL_HEIGHT / 2.0)
 
 
 ## `gains` as `Expeditions.pending` returns them.
@@ -52,7 +54,7 @@ func show_gains(gains: Dictionary) -> void:
 	_pill.text = NumberFormat.compact(gains["gold"])
 	_pill.visible = _claimable
 	_pill.reset_size()
-	_pill.position.x = object_rect().get_center().x - _pill.size.x / 2.0
+	_center_pill()
 	_badge.visible = _claimable
 	queue_redraw()
 
@@ -86,7 +88,7 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if not _claimable:
 		return
-	var at := object_rect().get_center()
+	var at := size / 2.0
 	var swell := 1.0 + sin(_bounce_left / BOUNCE_SECONDS * PI) * BOUNCE
-	for radius: float in [30.0, 20.0]:
+	for radius: float in [26.0, 18.0]:
 		draw_circle(at, radius * swell, Color(UiPalette.GOLD, 0.14))

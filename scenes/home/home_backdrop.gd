@@ -18,13 +18,16 @@ const SKY_SHARE := 0.6
 const FIRE := Vector2(180, 412)
 const CHEST_MOUTH := Vector2(58, 482)
 const LANTERNS: Array[Vector2] = [Vector2(12, 300), Vector2(348, 300)]
-## Feet of the five monsters around the fire, clear of the tags and of "Jouer".
-const TEAM_SPOTS: Array[Vector2] = [Vector2(100, 385), Vector2(260, 385), Vector2(130, 458),
-		Vector2(232, 458), Vector2(180, 471)]
+## Feet of the five monsters, left to right in one gentle arc before the fire (#965).
+const TEAM_SPOTS: Array[Vector2] = [Vector2(52, 478), Vector2(116, 496), Vector2(180, 504),
+		Vector2(244, 496), Vector2(308, 478)]
+## The lowest feet, and the room "Jouer" takes under them.
+const FEET_LOW := 504.0
+const BOTTOM_ROOM := 90.0
 ## Sprites are shown like in a fight and on the placement.
 const TEAM_SCALE := 2.0
 ## The spots a team of N takes.
-const TEAM_PLACES := {1: [2], 2: [2, 3], 3: [0, 1, 4], 4: [0, 1, 2, 3], 5: [0, 1, 2, 3, 4]}
+const TEAM_PLACES := {1: [2], 2: [1, 3], 3: [1, 2, 3], 4: [0, 1, 3, 4], 5: [0, 1, 2, 3, 4]}
 const TEAM_SHADOW := 28.0
 const HOP_EVERY := Vector2(3.0, 7.0)
 ## A monster ready to level up waits this share of the usual time between two hops (#907).
@@ -125,13 +128,16 @@ func _process(delta: float) -> void:
 
 ## Where the picture starts on this screen.
 func picture_offset() -> Vector2:
-	return offset_for(size.y)
+	return offset_for(size.y, size.x)
 
 
-## Where the picture starts on a screen `height` high: whole pixels of the art.
-static func offset_for(height: float) -> Vector2:
-	var extra := maxf(height - BASE_HEIGHT, 0.0)
-	return Vector2(0, floorf(extra * SKY_SHARE / CampArt.SCALE) * CampArt.SCALE)
+## Where the picture starts on a screen: whole pixels of the art. A tall screen adds sky; a short
+## one cuts it first, so that the team stays over "Jouer". A wide one centres it.
+static func offset_for(height: float, width := 360.0) -> Vector2:
+	var sky := maxf(height - BASE_HEIGHT, 0.0) * SKY_SHARE
+	var y := minf(sky, height - BOTTOM_ROOM - FEET_LOW)
+	var x := maxf(width - CampArt.GROUND_SIZE.x * CampArt.SCALE, 0.0) / 2.0
+	return Vector2(floorf(x / CampArt.SCALE), floorf(y / CampArt.SCALE)) * CampArt.SCALE
 
 
 ## Takes the pictures of the phone's hour: they fade in over the game, at once when the loop is
@@ -371,7 +377,8 @@ func _draw() -> void:
 	var at := picture_offset()
 	var picture := CampArt.GROUND_SIZE * CampArt.SCALE
 	# A taller phone: the sky goes on above and the grass below, never stretched art.
-	draw_rect(Rect2(0, 0, size.x, at.y), _shown_edge(0))
+	if at.y > 0.0:
+		draw_rect(Rect2(0, 0, size.x, at.y), _shown_edge(0))
 	draw_rect(Rect2(0, at.y + picture.y, size.x, maxf(size.y - at.y - picture.y, 0.0)),
 			_shown_edge(int(CampArt.GROUND_SIZE.y) - 1))
 	if _old_ground:
@@ -381,6 +388,8 @@ func _draw() -> void:
 		CampArt.draw(self, _ground, _house, _frame, at)
 	if _old_frame >= 0:
 		CampArt.draw_house(self, _house, _old_frame, at, 1.0 - _fade)
+	if at.x > 0.0:
+		_draw_sides(at)
 	_draw_life(at)
 	for i in _bodies.size():
 		_shadow(_spot(i))
@@ -389,6 +398,16 @@ func _draw() -> void:
 		var from := chest_point - Vector2(sin(share * PI) * 10.0, sin(share * PI) * 34.0)
 		draw_circle(from, 5.0, UiPalette.OUTLINE)
 		draw_circle(from, 4.0, UiPalette.GOLD)
+
+
+## A wider screen: the outer columns of the picture run to the edges.
+func _draw_sides(at: Vector2) -> void:
+	var height := _ground.get_height()
+	var tall := height * CampArt.SCALE
+	draw_texture_rect_region(_ground, Rect2(0, at.y, at.x, tall), Rect2(0, 0, 1, height))
+	var right := at.x + CampArt.GROUND_SIZE.x * CampArt.SCALE
+	draw_texture_rect_region(_ground, Rect2(right, at.y, size.x - right, tall),
+			Rect2(_ground.get_width() - 1, 0, 1, height))
 
 
 var _edges := {}  # picture row -> colour

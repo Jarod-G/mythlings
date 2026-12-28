@@ -1,51 +1,46 @@
 class_name CampTrophies
 extends Control
-## The trophies of the Guardians on their stumps over the druid's house (#870): one per region whose
-## last Guardian is beaten, nothing for the others. A tap picks the nearest. Display only.
+## The shelf of the Guardians' trophies (#870, #965): one per region whose last Guardian is beaten,
+## nothing for the others. A tap picks the nearest. Display only.
 
 signal picked(region: String)
 
 const SHEET := preload("res://assets/sprites/ambiance/home_trophies.png")
 const FRAME := Vector2(24, 34)
-## The base of a frame, and where each region's one stands, in picture pixels.
+## The base of a frame, the order of the regions in the sheet and on the shelf.
 const BASE := Vector2(12, 33)
-const PLACES := {
-	"amber_dunes": Vector2(17, 152),
-	"deep_archipelago": Vector2(138, 152),
-	"forest_lanterns": Vector2(153, 152),
-	"granite_forges": Vector2(168, 152),
-}
+const REGIONS: Array[String] = ["amber_dunes", "deep_archipelago", "forest_lanterns",
+		"granite_forges"]
+## One place on the shelf, the room over it for the fall, the board under it.
+const SLOT := 56.0
+const HEADROOM := 16.0
+const BOARD_HEIGHT := 8.0
+const BOARD := Color("8a5a34")
 const DROP_HEIGHT := 40.0
 const DROP_SECONDS := 0.45
 const PUFF_SECONDS := 0.35
 const DUST := Color(0.9, 0.85, 0.7, 0.8)
 
 var _shown: Array[String] = []
-## Where the camp picture stands on the screen.
-var _origin := Vector2.ZERO
 ## Region -> seconds since it started to drop.
 var _drops := {}
 
 
 func _init() -> void:
 	mouse_filter = MOUSE_FILTER_PASS
+	custom_minimum_size = Vector2(SLOT * REGIONS.size(),
+			HEADROOM + FRAME.y * CampArt.SCALE + BOARD_HEIGHT)
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	set_anchors_preset(PRESET_FULL_RECT)
 	set_process(false)
 
 
 func show_regions(regions: Array) -> void:
-	_shown.assign(regions.filter(func(region: String) -> bool: return PLACES.has(region)))
+	_shown.assign(regions.filter(func(region: String) -> bool: return REGIONS.has(region)))
 	queue_redraw()
 
 
 func get_regions() -> Array[String]:
 	return _shown.duplicate()
-
-
-func set_origin(origin: Vector2) -> void:
-	_origin = origin
-	queue_redraw()
 
 
 ## Lets `region` fall on its stump.
@@ -58,9 +53,12 @@ func is_dropping(region: String) -> bool:
 	return _drops.has(region) and _drops[region] < DROP_SECONDS
 
 
-## Where `region` stands, here.
+## Where `region` stands, here: the shelf is centred, each region keeps its place.
 func rect_of(region: String) -> Rect2:
-	return Rect2(_origin + (PLACES[region] - BASE) * CampArt.SCALE, FRAME * CampArt.SCALE)
+	var size_of := FRAME * CampArt.SCALE
+	var left := (size.x - SLOT * REGIONS.size()) / 2.0
+	return Rect2(Vector2(left + REGIONS.find(region) * SLOT + (SLOT - size_of.x) / 2.0, HEADROOM),
+			size_of)
 
 
 ## The trophy shown at `at` with the nearest centre, "" when none is there.
@@ -97,13 +95,14 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	draw_rect(Rect2(0, HEADROOM + FRAME.y * CampArt.SCALE, size.x, BOARD_HEIGHT), BOARD)
 	for region in _shown:
 		var rect := rect_of(region)
 		var age: float = _drops.get(region, DROP_SECONDS + PUFF_SECONDS)
 		var fall := clampf(age / DROP_SECONDS, 0.0, 1.0)
 		rect.position.y -= roundf(DROP_HEIGHT * (1.0 - fall * fall))
 		draw_texture_rect_region(SHEET, rect,
-				Rect2(Vector2(PLACES.keys().find(region) * FRAME.x, 0), FRAME))
+				Rect2(Vector2(REGIONS.find(region) * FRAME.x, 0), FRAME))
 		if age >= DROP_SECONDS and age < DROP_SECONDS + PUFF_SECONDS:
 			var spread := (age - DROP_SECONDS) / PUFF_SECONDS
 			var foot := rect_of(region).position + BASE * CampArt.SCALE
