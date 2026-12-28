@@ -134,9 +134,8 @@ func _add_tab(tab: String) -> void:
 	icon.mouse_filter = MOUSE_FILTER_IGNORE
 	icon.size = ICON_SIZE
 	button.add_child(icon)
-	# Under the badge.
-	button.move_child(icon, -1)
-	badge.z_index = 1
+	# The badge over the icon: by tree order, never z_index, which would win over popups (#962).
+	button.move_child(badge, -1)
 	_icons[tab] = icon
 
 
