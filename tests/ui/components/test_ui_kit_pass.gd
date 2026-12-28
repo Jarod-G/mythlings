@@ -18,7 +18,7 @@ func test_nav_badge_is_a_small_dot() -> void:
 	add_child_autofree(nav)
 	nav.set_badge("events", true)
 	assert_true(nav.has_badge("events"))
-	var badge: Badge = nav.get_tab_button("events").get_child(0)
+	var badge: Badge = nav.get_tab_button("events").get_child(-1)
 	assert_eq(badge.get_text(), "")
 	assert_lte(badge.custom_minimum_size.x, 12.0)
 
@@ -49,6 +49,6 @@ func test_nav_icons_are_doubled_above_their_name_with_the_badge_on_their_corner(
 		assert_almost_eq(icon.global_position.y + NavBar.ICON_FEET,
 				nav.global_position.y + nav.size.y - NavBar.CAPTION_HEIGHT - NavBar.CAPTION_LIFT,
 				1.0, tab)
-		var badge: Badge = button.get_child(0)
+		var badge: Badge = button.get_child(-1)
 		assert_true(icon.get_rect().grow(1.0).encloses(badge.get_rect()), tab)
 	assert_eq(nav.size.y, NavBar.CENTRE_SIZE.y, "no taller bar")
