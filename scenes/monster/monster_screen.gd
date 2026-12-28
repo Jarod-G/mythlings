@@ -12,7 +12,11 @@ const REPEAT_SECONDS := 0.25
 ## Room for the cost under the title of a pinned button, above its lower rim.
 const COST_ROOM := 22
 const RIM := 8
-const PINNED_HEIGHT := 62.0
+const PINNED_HEIGHT := 72.0
+## Room for the gain under the cost, and its smallest letters.
+const GAIN_ROOM := 16
+const GAIN_MIN_SIZE := 9
+const HINT_SECONDS := 1.5
 ## The danger colour, lightened to read on a button face.
 const PINNED_DANGER := Color("ffb0b8")
 ## The danger colour on the amber face.
@@ -45,6 +49,10 @@ var _repeat := Timer.new()
 var _embedded := false
 ## Pinned only: the cost of the next star in fragments, on its button.
 var _awaken_short: CostLabel
+## Pinned only: what each button brings, under its cost.
+var _level_cost_box: Control
+var _level_gain := Label.new()
+var _awaken_gain := Label.new()
 ## Embedded only: the relic slots and talent tiers shown inline, with the "!" of each tier.
 var _relic_slots: Array[Button] = []
 var _talent_nodes: Array[Button] = []
@@ -132,6 +140,7 @@ func embed(host: Control, pinned: Container = null) -> void:
 			_stars]:
 		node.hide()
 	var progress: Container = _level.get_parent()
+	_level_cost_box = progress
 	for button: Button in [_level_button, _awaken_button]:
 		button.custom_minimum_size = Vector2(200, 48)
 		button.size_flags_horizontal = SIZE_SHRINK_CENTER
@@ -167,18 +176,34 @@ func _pin(pinned: Container) -> void:
 		button.size_flags_horizontal = SIZE_EXPAND_FILL
 		button.theme = load("res://ui/themes/main_theme.tres")
 	_awaken_short = CostLabel.new()
-	for pair: Array in [[_level_button, _level_cost], [_awaken_button, _awaken_short]]:
-		var cost: CostLabel = pair[1]
+	for entry: Array in [[_level_button, _level_cost, _level_gain],
+			[_awaken_button, _awaken_short, _awaken_gain]]:
+		var button: LongPressButton = entry[0]
+		var cost: CostLabel = entry[1]
 		if cost.get_parent():
-			cost.reparent(pair[0], false)
+			cost.reparent(button, false)
 		else:
-			pair[0].add_child(cost)
+			button.add_child(cost)
 		cost.set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE)
-		cost.offset_top = -COST_ROOM - RIM
-		cost.offset_bottom = -RIM
-		cost.mouse_filter = MOUSE_FILTER_IGNORE
+		cost.offset_top = -COST_ROOM - GAIN_ROOM - RIM
+		cost.offset_bottom = -GAIN_ROOM - RIM
+		var gain: Label = entry[2]
+		gain.theme_type_variation = &"SmallLabel"
+		gain.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		gain.clip_text = true
+		gain.add_theme_constant_override(&"outline_size", 0)
+		button.add_child(gain)
+		gain.set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE)
+		gain.offset_top = -GAIN_ROOM - RIM
+		gain.offset_bottom = -RIM
+		gain.resized.connect(_fit_gain.bind(gain))
+		for label: Control in [cost, gain]:
+			label.mouse_filter = MOUSE_FILTER_IGNORE
 		cost.add_theme_font_size_override(&"normal_font_size", UiThemeBuilder.FONT_SIZE_SMALL)
-	_awaken_button.text = tr("ui.monster.awaken_short")
+		# The message has no line here (#963): a short tap says it over the button.
+		button.tapped.connect(_show_hold_hint.bind(button, gain))
+	# The buttons carry all the cards said.
+	_level_cost_box.hide()
 	_style_pinned(_level_button, true)
 	_style_pinned(_awaken_button, false)
 
@@ -190,12 +215,35 @@ func _style_pinned(button: Button, main: bool) -> void:
 	var theme_file: Theme = load("res://ui/themes/main_theme.tres")
 	for state: StringName in [&"normal", &"hover", &"pressed", &"disabled"]:
 		var box: StyleBox = theme_file.get_stylebox(state, variation).duplicate()
-		box.content_margin_bottom = COST_ROOM + RIM
+		box.content_margin_bottom = COST_ROOM + GAIN_ROOM + RIM
 		box.content_margin_top = 2
 		button.add_theme_stylebox_override(state, box)
 	var cost: CostLabel = _level_cost if button == _level_button else _awaken_short
-	cost.add_theme_color_override(&"default_color",
-			ON_AMBER if main and not button.disabled else UiPalette.TEXT)
+	var color := ON_AMBER if main and not button.disabled else UiPalette.TEXT
+	cost.add_theme_color_override(&"default_color", color)
+	var gain := _level_gain if button == _level_button else _awaken_gain
+	gain.add_theme_color_override(&"font_color", color)
+
+
+## A short tap on a hold button: the gain line says to hold, for a moment.
+func _show_hold_hint(button: Button, gain: Label) -> void:
+	if button.disabled:
+		return
+	gain.text = tr("ui.monster.hold_short")
+	_fit_gain(gain)
+	get_tree().create_timer(HINT_SECONDS).timeout.connect(func() -> void:
+		if _state and not button.disabled:
+			_show_pinned(_state.get_monster(_definition.id)))
+
+
+## The whole gain on one line: smaller letters when the button is narrow.
+func _fit_gain(gain: Label) -> void:
+	var font := gain.get_theme_font(&"font")
+	var font_size := UiThemeBuilder.FONT_SIZE_SMALL
+	while font_size > GAIN_MIN_SIZE and font.get_string_size(gain.text,
+			HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > gain.size.x:
+		font_size -= 1
+	gain.add_theme_font_size_override(&"font_size", font_size)
 
 
 ## One block of the sheet: `parts` stacked in a card.
@@ -547,7 +595,8 @@ func _refresh() -> void:
 		_show_awaken_card(owned["stars"])
 		_show_pinned(owned)
 		_show_inline(owned)
-		_message.visible = _message.text != ""
+		# Pinned, no line for a message (#963).
+		_message.visible = _message.text != "" and _awaken_short == null
 		# The pinned buttons carry their own price; without them the line stays in its card.
 		if _awaken_short == null:
 			_level_cost.show_cost("" if _is_capped() else _level_text.replace("\n", "  ·  "))
@@ -583,7 +632,14 @@ func _show_pinned(owned: Dictionary) -> void:
 	_level_cost.show_cost((reason[1] if reason.size() > 1 else "") if capped else "%s   %s" % [
 			_price("souls", _state.get_currency("souls"), _leveling.souls_to_next(level, _weekly_cap())),
 			_price("gold", _state.get_currency("gold"), _leveling.gold_to_next(level, _weekly_cap()))])
+	_level_gain.text = "" if capped else _gain.text
+	_fit_gain(_level_gain)
 	var stars: int = owned["stars"]
+	_awaken_button.text = tr("ui.monster.stars") % [stars, PlayerState.STARS_MAX]
+	_awaken_gain.text = "" if stars >= PlayerState.STARS_MAX else tr("ui.monster.all_stats") \
+			% NumberFormat.percent(_upgrades.awakening_bonus(stars + 1)
+					- _upgrades.awakening_bonus(stars))
+	_fit_gain(_awaken_gain)
 	if stars >= PlayerState.STARS_MAX:
 		_awaken_short.show_cost(tr("ui.monster.stars_max"))
 	else:
@@ -605,6 +661,11 @@ func _recolour_danger(cost: CostLabel, on_amber: bool) -> void:
 
 func _price(currency: String, have: int, need: int) -> String:
 	return CostLabel.danger("{%s} %s" % [currency, NumberFormat.compact(need)], have < need)
+
+
+## What the two buttons bring, under their costs.
+func get_pinned_gains() -> Array[String]:
+	return [_level_gain.text, _awaken_gain.text]
 
 
 func get_awaken_short_text() -> String:
