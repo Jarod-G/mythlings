@@ -270,6 +270,7 @@ notes.duos_moment,"Duos · un fil d'or relie les deux monstres en combat, et le 
 notes.echo_tower,"Les Échos perdus sont désormais une tour dans la brume : les ennemis attendent sur leur balcon, le coffre tout en haut."
 notes.events_tabs,"Événements · trois onglets, Jour, Semaine et Mois, avec une carte par événement."
 notes.fight_top_line,"Combat · une seule ligne en haut, avec la vie totale des deux équipes."
+notes.return_card,"De retour après une longue absence ? Une seule carte réunit ce qui vous attend, à prendre en un geste."
 notes.grimoire_ready,"Grimoire · les créatures prêtes à grandir sont en tête, avec le nombre de niveaux à gagner."
 notes.quiet_fight,Combats · les messages attendent la fin pour ne plus cacher vos monstres.
 notes.garden_scene,"Le Jardin se cultive de nuit : vos plantes grandissent dans les plates-bandes et se balancent quand elles sont mûres."
@@ -1515,6 +1516,12 @@ ui.reward.tier,Palier
 ui.save.failed,Sauvegarde impossible : vérifiez l'espace libre.
 ui.save.newer_version,"Cette sauvegarde vient d'une version plus récente. Mettez le jeu à jour."
 ui.score.outdated,Mettez le jeu à jour pour envoyer vos scores.
+ui.return.title,Pendant votre absence
+ui.return.take,Tout prendre
+ui.return.expeditions,Expéditions : %s
+ui.return.xp,+%d XP au banc
+ui.return.plants,Jardin : %s
+ui.return.chest,Coffre du jour : %s
 ui.settings.copy_id,Copier
 ui.report.button,"Signaler un problème"
 ui.report.title,"Signaler un problème"

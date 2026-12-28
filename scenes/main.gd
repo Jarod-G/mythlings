@@ -106,6 +106,10 @@ var tutorial: TutorialProgress
 var intro_seen: IntroSeen
 ## The story scenes already read; kept in memory only in tests.
 var story_seen := StorySeen.new()
+## When the player last left (#875); the device's in a real game.
+var last_seen := LastSeen.new()
+var _return_rules: ReturnCard
+var _return_card: ReturnCardPopup
 ## What the player read of the "Nouveautés" letter; none (no letter) in a game given a state.
 var notes_read: PatchNotesRead
 ## The regions whose Mist was seen lifting; none (no reveal) in a game given a state.
@@ -280,6 +284,7 @@ func _ready() -> void:
 		if intro_seen == null:
 			intro_seen = IntroSeen.new()
 			story_seen = StorySeen.new(StorySeen.DEFAULT_PATH)
+			last_seen = LastSeen.new(LastSeen.DEFAULT_PATH)
 		if notes_read == null:
 			notes_read = PatchNotesRead.new()
 			build_date = PatchNotesRead.build_date()
@@ -347,6 +352,7 @@ func _ready() -> void:
 	_home.earn_requested.connect(_open_earn_place)
 	_build_help()
 	_expedition_popup.collect_requested.connect(collect_expeditions)
+	_build_return_card()
 	_audio.attach_buttons(self)
 	_start_scores()
 	_start_reports()
@@ -410,6 +416,8 @@ func _notification(what: int) -> void:
 		go_back()
 	elif what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT]:
 		_stop_auto()
+		if what == NOTIFICATION_APPLICATION_PAUSED and player:
+			last_seen.write(clock.call())
 		if what == NOTIFICATION_APPLICATION_PAUSED and cloud:
 			cloud.sync(true)
 		if what == NOTIFICATION_APPLICATION_PAUSED and reminders and player:
@@ -451,7 +459,7 @@ func _input(event: InputEvent) -> void:
 ## True when a press at `at` may start a swipe: on a tab screen of the bar, nothing over it, and not
 ## on a control that already moves sideways.
 func _can_swipe(at: Vector2) -> bool:
-	if player == null or not _started or not (_page in NavBar.TABS) or _fight != null 			or _dialogue.visible or _expedition_popup.visible or %UpdatePopup.visible 			or (_name_popup and _name_popup.visible) or InfoTooltip.is_open() 			or (_profile_screen and _profile_screen.visible) or (_book and _book.visible) 			or (_letter and _letter.visible) or _is_cloud_prompt_shown() or _is_account_popup_shown() or (_grimoire and _grimoire.visible and _grimoire.is_sheet_open()) 			or _home.is_settings_open() or _report.get_popup().visible or get_chest_popup() != null or at.y >= _nav.get_global_rect().position.y:
+	if player == null or not _started or not (_page in NavBar.TABS) or _fight != null 			or _dialogue.visible or _gains_up() or %UpdatePopup.visible 			or (_name_popup and _name_popup.visible) or InfoTooltip.is_open() 			or (_profile_screen and _profile_screen.visible) or (_book and _book.visible) 			or (_letter and _letter.visible) or _is_cloud_prompt_shown() or _is_account_popup_shown() or (_grimoire and _grimoire.visible and _grimoire.is_sheet_open()) 			or _home.is_settings_open() or _report.get_popup().visible or get_chest_popup() != null or at.y >= _nav.get_global_rect().position.y:
 		return false
 	var node: Node = get_viewport().gui_get_hovered_control()
 	while node and node != self:
@@ -802,7 +810,7 @@ func _start_day() -> void:
 		await server.sync()
 	_open_day()
 	if _home.visible:
-		offer_expeditions()
+		_offer_return()
 	_offer_chest()
 	_refresh_badges()
 	_claim_ranks()
@@ -826,6 +834,69 @@ func _claim_ranks() -> void:
 		_boss.show_rewards(paid)
 	else:
 		_unshown_ranks.append_array(paid)
+
+
+## At the opening and on the way back (#875): after a long absence, one card with all that waited;
+## after a short one the "!" of the camp are enough. Without a known absence, or in the tutorial,
+## the expedition panel as before.
+func _offer_return() -> void:
+	if last_seen.at <= 0 or (tutorial and not tutorial.is_done()):
+		offer_expeditions()
+		return
+	var now: int = clock.call()
+	if _return_card.visible or _expedition_popup.visible or _dialogue.visible \
+			or (_intro and _intro.is_playing()) or not _return_rules.is_long(now - last_seen.at):
+		return
+	if server:
+		_expeditions.reference_rank = server.reference_rank()
+	var found := _return_rules.contents(player, _catalog, now)
+	if found.is_empty():
+		return
+	_gains_time = now
+	_return_card.show_contents(now - last_seen.at, found)
+	_return_card.move_to_front()
+	_audio.attach_buttons(_return_card)
+
+
+func _build_return_card() -> void:
+	_return_rules = ReturnCard.load_from(DataLoader.new(), _expeditions, _quest_rules)
+	_return_card = ReturnCardPopup.new()
+	add_child(_return_card)
+	_return_card.take_requested.connect(take_return_card)
+	_return_card.dismissed.connect(_after_gains)
+
+
+## "Tout prendre": everything on the card, its coins flying to the pills.
+func take_return_card() -> void:
+	if not _return_card.visible:
+		return
+	var from := _return_card.get_take_button().global_position
+	_return_card.hide()
+	_save_together(func() -> void: _return_rules.take(player, _catalog, _gains_time))
+	_refresh_progress()
+	_refresh_badges()
+	for currency: String in HomeScreen.CURRENCIES:
+		var chip := _home.get_chip(currency)
+		if chip:
+			Motion.fly(UiIcons.texture("currency_%s" % currency, 24), from, chip)
+	_audio.play_sfx(&"coins")
+	_after_gains()
+
+
+## What waited behind the gains comes next.
+func _after_gains() -> void:
+	if _home.visible:
+		_offer_chest()
+		_offer_letter()
+
+
+func get_return_card() -> ReturnCardPopup:
+	return _return_card
+
+
+## True while gains wait to be taken over the screen.
+func _gains_up() -> bool:
+	return _expedition_popup.visible or (_return_card != null and _return_card.visible)
 
 
 ## Shows what the expeditions brought back since the last collection, if anything.
@@ -895,6 +966,8 @@ func go_back() -> void:
 		_profile_screen.hide()
 	elif _dialogue.visible:
 		_dialogue.skip()
+	elif _return_card and _return_card.visible:
+		_return_card.close()
 	elif _expedition_popup.visible:
 		collect_expeditions()
 	elif _fight:
@@ -1275,7 +1348,7 @@ func _guided_screen() -> String:
 	# The intro video covers everything: the guide waits for its end (its bubble drew above it).
 	if _intro and _intro.is_playing():
 		return ""
-	if _dialogue.visible or _expedition_popup.visible or %UpdatePopup.visible \
+	if _dialogue.visible or _gains_up() or %UpdatePopup.visible \
 			or (_name_popup and _name_popup.visible) or InfoTooltip.is_open() \
 			or (_profile_screen and _profile_screen.visible) or (_book and _book.visible) 			or (_letter and _letter.visible) or _is_cloud_prompt_shown() \
 			or _is_account_popup_shown():
@@ -1390,7 +1463,7 @@ func get_letter() -> LetterPopup:
 ## Once after an update: the first visit of Home on a build newer than the last one read. A player
 ## who never read any (a new one) only gets the badge.
 func _offer_letter() -> void:
-	if notes_read == null or not _started or get_chest_popup() != null or notes_read.last_read() == "" 			or _unread_notes().is_empty() or _unread_notes()[0] <= notes_read.offered() or _expedition_popup.visible or _dialogue.visible 			or (_name_popup and _name_popup.visible) or _is_account_popup_shown() or (tutorial and not tutorial.is_done()) 			or (_intro and _intro.is_playing()):
+	if notes_read == null or not _started or get_chest_popup() != null or notes_read.last_read() == "" 			or _unread_notes().is_empty() or _unread_notes()[0] <= notes_read.offered() or _gains_up() or _dialogue.visible 			or (_name_popup and _name_popup.visible) or _is_account_popup_shown() or (tutorial and not tutorial.is_done()) 			or (_intro and _intro.is_playing()):
 		return
 	notes_read.mark_offered(_unread_notes()[0])
 	show_letter()
@@ -1401,7 +1474,7 @@ func _offer_letter() -> void:
 func _offer_name() -> void:
 	if _name_popup == null or not _started or profile.was_offered() or _is_account_popup_shown() \
 			or get_chest_popup() != null \
-			or _expedition_popup.visible or (tutorial and not tutorial.is_done()) \
+			or _gains_up() or (tutorial and not tutorial.is_done()) \
 			or player.get_level_stars(_campaign.level_ids()[0]) == 0:
 		return
 	profile.mark_offered()
@@ -1561,7 +1634,7 @@ func _sync_cloud() -> void:
 func _offer_cloud() -> void:
 	if _cloud_popup == null or cloud.conflict().is_empty() or _cloud_dismissed or not _started \
 			or get_chest_popup() != null \
-			or not _home.visible or _dialogue.visible or _expedition_popup.visible or _is_account_popup_shown() \
+			or not _home.visible or _dialogue.visible or _gains_up() or _is_account_popup_shown() \
 			or (_intro and _intro.is_playing()):
 		return
 	_cloud_popup.move_to_front()
@@ -1631,7 +1704,7 @@ func _refresh_account() -> void:
 func _offer_account_reminder() -> void:
 	if _account_popup == null or not _started or not _home.visible or _dialogue.visible \
 			or get_chest_popup() != null \
-			or _expedition_popup.visible or _is_cloud_prompt_shown() or _guided_screen() != "home" \
+			or _gains_up() or _is_cloud_prompt_shown() or _guided_screen() != "home" \
 			or not link.should_remind(player.get_storyteller_rank()):
 		return
 	link.mark_reminded()
@@ -2529,7 +2602,7 @@ func _open_hunt_level(level_id: String) -> void:
 func _offer_chest() -> void:
 	if _chest_given.is_empty() or not _started or get_chest_popup() != null \
 			or not (_home.visible or (_dailies and _dailies.visible)) or _fight != null \
-			or _dialogue.visible or _expedition_popup.visible or %UpdatePopup.visible \
+			or _dialogue.visible or _gains_up() or %UpdatePopup.visible \
 			or (_name_popup and _name_popup.visible) or _is_account_popup_shown() \
 			or _is_cloud_prompt_shown() or (_letter and _letter.visible) \
 			or (_book and _book.visible) or (_profile_screen and _profile_screen.visible) \

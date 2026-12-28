@@ -91,6 +91,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `save/region_reveals.gd` | `RegionReveals` | Regions whose reveal was seen, in `user://settings.cfg` (#807). |
 | `save/fight_speed.gd` | `FightSpeed` | Owner: quentin. The last chosen fight speed in `settings.cfg`, with a fallback to the highest allowed one; `fight_screen` hands it to the replay. |
 | `offline/expeditions.gd` | `Expeditions` | Owner: quentin. Bench monsters' gains from the elapsed time (`economy.csv`), credited through `PlayerState`. |
+| `offline/return_card.gd` | `ReturnCard` | Owner: quentin. What waited during an absence of `return_card_hours` (#875): expeditions, ripe plants, chest of the day, and taking all. |
 | `offline/game_day.gd` | `GameDay` | Owner: quentin. The game day of an instant (C3 §1): Europe/Paris, reset at 04:00. |
 | `net/server_state.gd` | `ServerState` | Owner: quentin. Server time, level cap and reference rank (`server_state` function), last answer kept for offline use. |
 | `net/player_account.gd` | `PlayerAccount` | Owner: quentin. Anonymous Supabase account: sign up, session on disk, refresh, profile row. Takes its transport. |
@@ -173,6 +174,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/boot/boot` | The first scene of the game: studio icon and name, then the title (about 2.7 s, a tap skips), then loads `main`. |
 | `scenes/intro/intro_player` | The intro video over everything (letterboxed, "Passer" after 1 s); `intro_seen` keeps the "seen" flag in `settings.cfg`. `main` plays it on a new player's first launch and from the Book "Prologue". |
 | `scenes/main` | Root screen: opens the save, offers expedition gains, navigation bar tabs, then home → campaign map → placement → fight → result, Android back / Esc. |
+| `scenes/expeditions/return_card_popup`, `last_seen` | `ReturnCardPopup` (#875): "Pendant votre absence" with « Tout prendre »; `LastSeen` keeps when the player left (`settings.cfg`, written on pause). |
 | `scenes/expeditions/expedition_popup` | "Welcome back" panel: the expedition gains and the collect button. |
 | `scenes/grimoire/grimoire_screen` | Grimoire tab (#702): library banner, tabs with counts, discovery bar, element icon filter, sort button, every monster in a grid of 3 (silhouettes if not owned), those that can level up first in their own section with a green arrow (`TeamInsight.levels_ready`, #917), the "!" for new, star or talent; `monster_sheet` is one monster: its element's landscape, islet and rarity glow (arrows, recap, chips), the tabs stats (bars, upgrades), skills, story, and the pinned level and awakening buttons. |
 | `scenes/grimoire/duos_page` | `DuosPage`: the Grimoire's "Duos" page (#800): found count and one card per hidden link (`duos_seen`). |
