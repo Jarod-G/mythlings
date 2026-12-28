@@ -95,14 +95,23 @@ func test_the_book_prologue_replays_it_and_returns_to_the_book() -> void:
 	assert_eq(book.get_chapter(), "")
 
 
-func test_the_video_is_letterboxed_not_stretched() -> void:
+func test_the_video_fills_the_screen_not_stretched() -> void:
 	_seen.mark_seen()
 	await _start()
 	_main.play_intro()
 	var player: IntroPlayer = _main.get_intro()
 	assert_not_null(player.get_video().stream)
 	assert_true(player.color.is_equal_approx(UiPalette.BACKGROUND))
-	assert_is(player.get_video().get_parent(), AspectRatioContainer)
+	var shown := player.get_video().get_rect()
+	assert_almost_eq(shown.size.x / shown.size.y, 720.0 / 1600.0, 0.001)
+	assert_almost_eq(shown.end.y, player.size.y, 0.1, "the subtitles stay at the bottom")
+
+
+func test_the_video_covers_phones_and_keeps_its_titles() -> void:
+	assert_eq(IntroPlayer.video_rect(Vector2(360, 800)), Rect2(0, 0, 360, 800))
+	assert_eq(IntroPlayer.video_rect(Vector2(360, 640)), Rect2(0, -160, 360, 800))
+	var tablet := IntroPlayer.video_rect(Vector2(480, 640))
+	assert_almost_eq(tablet.size.x, 360.0, 0.1, "a wide screen gets bars, not a crop of the titles")
 
 
 func test_the_tutorial_guide_waits_for_the_end_of_the_intro() -> void:

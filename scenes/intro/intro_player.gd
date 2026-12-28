@@ -1,12 +1,14 @@
 class_name IntroPlayer
 extends ColorRect
-## The intro video over everything (E10-56): full screen, letterboxed, "Passer" after a second.
+## The intro video over everything (E10-56): it fills the screen, "Passer" after a second.
 ## The end, the button and Android back (through `skip`) all emit `finished` once. Display only.
 
 signal finished
 
 const VIDEO := "res://assets/video/intro.ogv"
-const ASPECT := 720.0 / 1280.0
+const VIDEO_SIZE := Vector2(720, 1600)
+## The part from the bottom that is never cropped: the titles and subtitles sit in it.
+const KEPT_HEIGHT := 1280.0
 const SKIP_DELAY := 1.0
 const SKIP_SIZE := Vector2(96, 48)
 const MARGIN := 12.0
@@ -20,17 +22,13 @@ func _init() -> void:
 	color = UiPalette.BACKGROUND
 	set_anchors_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_STOP
-	var fit := AspectRatioContainer.new()
-	fit.ratio = ASPECT
-	fit.stretch_mode = AspectRatioContainer.STRETCH_FIT
-	fit.set_anchors_preset(PRESET_FULL_RECT)
-	fit.mouse_filter = MOUSE_FILTER_IGNORE
-	add_child(fit)
+	clip_contents = true
 	_video.expand = true
 	_video.mouse_filter = MOUSE_FILTER_IGNORE
 	_video.stream = load(VIDEO)
 	_video.finished.connect(skip)
-	fit.add_child(_video)
+	add_child(_video)
+	resized.connect(_place_video)
 	_skip.text = tr("ui.intro.skip")
 	_skip.custom_minimum_size = SKIP_SIZE
 	_skip.set_anchors_preset(PRESET_TOP_RIGHT)
@@ -67,6 +65,13 @@ func skip() -> void:
 	finished.emit()
 
 
+## Fills the width (a short screen loses sky, never the subtitles); bars on the sides only on a wide one.
+static func video_rect(screen: Vector2) -> Rect2:
+	var zoom := minf(maxf(screen.x / VIDEO_SIZE.x, screen.y / VIDEO_SIZE.y), screen.y / KEPT_HEIGHT)
+	var shown := VIDEO_SIZE * zoom
+	return Rect2(Vector2((screen.x - shown.x) / 2.0, screen.y - shown.y), shown)
+
+
 func is_playing() -> bool:
 	return visible and not _done
 
@@ -83,3 +88,9 @@ func _show_skip() -> void:
 	if is_playing():
 		_skip.disabled = false
 		_skip.modulate.a = 1.0
+
+
+func _place_video() -> void:
+	var rect := video_rect(size)
+	_video.position = rect.position
+	_video.size = rect.size
