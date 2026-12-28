@@ -14,8 +14,7 @@ const SCENE_HEIGHT := 112.0
 const PORTRAIT := Vector2(64, 64)
 const CHEST := Vector2(48, 48)
 const TILE := Vector2(68, 64)
-## The part of the camp picture behind the monsters, from its top, in picture pixels.
-const BACKDROP_TOP := 120.0
+const BACKDROP := preload("res://assets/sprites/ambiance/ground_forest.png")
 ## The order of the tiles; what is left over comes after, then only its source line tells it.
 const ORDER: Array[String] = ["gold", "essences", "souls", "cloth"]
 
@@ -36,6 +35,8 @@ func _init() -> void:
 	band.clip_contents = true
 	_backdrop.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_backdrop.texture = BACKDROP
+	_backdrop.texture_filter = TEXTURE_FILTER_NEAREST
 	_backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	band.add_child(_backdrop)
 	_scene.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -57,7 +58,7 @@ func _ready() -> void:
 	hide()
 
 
-## `found` as returned by `ReturnCard.contents`, after `away` seconds; `bench` is who was away.
+## `found` as returned by `ReturnCard.contents` (plus "visitor", true when one waits at the camp), after `away` seconds; `bench` is who was away.
 func show_contents(away: int, found: Dictionary, bench := PackedStringArray(),
 		catalog: MonsterCatalog = null) -> void:
 	set_title(tr("ui.return.title"))
@@ -119,7 +120,6 @@ func _totals(found: Dictionary) -> Dictionary:
 
 
 func _show_scene(bench: PackedStringArray, catalog: MonsterCatalog) -> void:
-	_backdrop.texture = _backdrop_texture()
 	_clear(_scene)
 	for id in bench.slice(0, MAX_MONSTERS):
 		if catalog == null or not catalog.has(id):
@@ -132,13 +132,6 @@ func _show_scene(bench: PackedStringArray, catalog: MonsterCatalog) -> void:
 	var chest := _icon("mine_chest", 24, CHEST)
 	chest.size_flags_vertical = SIZE_SHRINK_END
 	_scene.add_child(chest)
-
-
-func _backdrop_texture() -> Texture2D:
-	var camp := AtlasTexture.new()
-	camp.atlas = CampArt.ground_of(CampArt.current_hour())
-	camp.region = Rect2(0, BACKDROP_TOP, CampArt.GROUND_SIZE.x, SCENE_HEIGHT / CampArt.SCALE)
-	return camp
 
 
 func _show_tiles(totals: Dictionary) -> void:
@@ -186,6 +179,8 @@ func _show_sources(found: Dictionary) -> void:
 			if chest.get(kind, 0) > 0:
 				kinds.append(tr("ui.return.kind_%s" % kind))
 		_add_source("mine_chest", tr("ui.return.chest"), ", ".join(kinds))
+	if found.get("visitor", false):
+		_add_source("mode_campaign", tr("ui.return.visitor"), tr("ui.return.visitor_waits"))
 
 
 func _add_source(icon: String, source: String, what: String) -> void:

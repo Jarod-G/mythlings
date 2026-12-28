@@ -51,6 +51,13 @@ func _init(place := Place.CENTER) -> void:
 			Place.BOTTOM: GROW_DIRECTION_BEGIN}[place]
 
 
+## The card of something read, like a letter: parchment and dark ink.
+func use_parchment() -> void:
+	_card.theme_type_variation = &"ParchmentCard"
+	_title.add_theme_color_override(&"font_color", UiThemeBuilder.INK)
+	_title.add_theme_constant_override(&"outline_size", 0)
+
+
 func set_title(text: String) -> void:
 	_title.text = text
 

@@ -10,8 +10,6 @@ func _ready() -> void:
 	super()
 	_take.text = tr("ui.expeditions.collect")
 	_take.pressed.connect(func() -> void: collect_requested.emit())
-	# The "!" of the chest ends on the button that collects.
-	Badge.attach_alert(_take).show()
 
 
 ## `gains` as returned by `Expeditions.pending`.

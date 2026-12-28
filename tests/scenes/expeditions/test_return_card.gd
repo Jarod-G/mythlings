@@ -70,3 +70,10 @@ func test_pausing_remembers_when_the_player_left() -> void:
 	_now = NOW + 500
 	_main.notification(NOTIFICATION_APPLICATION_PAUSED)
 	assert_eq(_main.last_seen.at, NOW + 500)
+
+
+func test_the_visitor_of_the_day_has_its_line() -> void:
+	await _open(3 * HOUR)
+	var card: ReturnCardPopup = _main.get_return_card()
+	card.show_contents(3 * HOUR, {"expeditions": {}, "plants": {}, "chest": {}, "visitor": true})
+	assert_eq(card.get_lines(), PackedStringArray(["Visiteur : au camp"]))

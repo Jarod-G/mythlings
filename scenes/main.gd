@@ -110,6 +110,9 @@ var story_seen := StorySeen.new()
 var last_seen := LastSeen.new()
 var _return_rules: ReturnCard
 var _return_card: ReturnCardPopup
+## The visit of the day (#872); the device's in a real game.
+var visitor_log := VisitorLog.new()
+var _visitor_rules: CampVisitor
 var _rank_sheet: RankSheet
 var _rank_ways: RankWays
 ## What the player read of the "Nouveautés" letter; none (no letter) in a game given a state.
@@ -287,6 +290,7 @@ func _ready() -> void:
 			intro_seen = IntroSeen.new()
 			story_seen = StorySeen.new(StorySeen.DEFAULT_PATH)
 			last_seen = LastSeen.new(LastSeen.DEFAULT_PATH)
+			visitor_log = VisitorLog.new(VisitorLog.DEFAULT_PATH)
 		if notes_read == null:
 			notes_read = PatchNotesRead.new()
 			build_date = PatchNotesRead.build_date()
@@ -343,6 +347,7 @@ func _ready() -> void:
 	_home.letter_requested.connect(show_letter)
 	_home.tutorial_skip_requested.connect(skip_tutorials)
 	_home.prologue_requested.connect(play_intro)
+	_home.visitor_region_requested.connect(_open_visitor_region)
 	_home.rank_requested.connect(open_rank_sheet)
 	_home.get_id_row().id_source = func() -> String: return account.player_id() if account else ""
 	_home.set_build_info(build_info, build_date)
@@ -463,7 +468,7 @@ func _input(event: InputEvent) -> void:
 ## True when a press at `at` may start a swipe: on a tab screen of the bar, nothing over it, and not
 ## on a control that already moves sideways.
 func _can_swipe(at: Vector2) -> bool:
-	if player == null or not _started or not (_page in NavBar.TABS) or _fight != null 			or _dialogue.visible or _gains_up() or %UpdatePopup.visible 			or (_name_popup and _name_popup.visible) or InfoTooltip.is_open() 			or (_profile_screen and _profile_screen.visible) or (_book and _book.visible) 			or (_letter and _letter.visible) or _is_cloud_prompt_shown() or _is_account_popup_shown() or (_grimoire and _grimoire.visible and _grimoire.is_sheet_open()) 			or _home.is_settings_open() or _report.get_popup().visible or get_chest_popup() != null or at.y >= _nav.get_global_rect().position.y:
+	if player == null or not _started or not (_page in NavBar.TABS) or _fight != null 			or _dialogue.visible or _gains_up() or %UpdatePopup.visible 			or (_name_popup and _name_popup.visible) or InfoTooltip.is_open() 			or (_profile_screen and _profile_screen.visible) or (_book and _book.visible) 			or (_letter and _letter.visible) or _is_cloud_prompt_shown() or _is_account_popup_shown() or (_grimoire and _grimoire.visible and _grimoire.is_sheet_open()) 			or _home.is_settings_open() or _home.get_visitor_letter().visible or _report.get_popup().visible or get_chest_popup() != null or at.y >= _nav.get_global_rect().position.y:
 		return false
 	var node: Node = get_viewport().gui_get_hovered_control()
 	while node and node != self:
@@ -860,6 +865,7 @@ func _offer_return() -> void:
 	if found.is_empty():
 		return
 	_gains_time = now
+	found["visitor"] = _visit_today().has("id")
 	_return_card.show_contents(now - last_seen.at, found, _expeditions.bench(player), _catalog)
 	_return_card.move_to_front()
 	_audio.attach_buttons(_return_card)
@@ -1026,7 +1032,7 @@ func go_back() -> void:
 		show_home()
 	elif _home_level and _home_level.visible:
 		_home_level.close()
-	elif _home.close_trophy():
+	elif _home.close_trophy() or _home.close_visitor():
 		pass
 	elif _home.is_settings_open():
 		_home.close_settings()
@@ -1924,6 +1930,36 @@ func _refresh_progress() -> void:
 	_home.show_trophies(_campaign.beaten_regions(player), player.get_guardian_win)
 	_show_top_of_home(rank)
 	_dress_home()
+	_refresh_visitor()
+
+
+## The visitor of the day at the camp (#872); the thanks is told when Home can show it.
+func _refresh_visitor() -> void:
+	if not _home.visible:
+		return
+	var visit := _visit_today()
+	var element := ""
+	if visit.has("id"):
+		element = _catalog.get_def(visit["id"]).element
+	_home.show_visitor(visit, element)
+
+
+## `CampVisitor.visit` of the game day, its record kept.
+func _visit_today() -> Dictionary:
+	if _visitor_rules == null:
+		_visitor_rules = CampVisitor.load_from(DataLoader.new(), _campaign)
+	var before := visitor_log.record.duplicate()
+	var visit := _visitor_rules.visit(GameDay.of(clock.call()),
+			account.player_id() if account else "", player, visitor_log.record)
+	if visitor_log.record != before:
+		visitor_log.save()
+	return visit
+
+
+## "Aller à la <région>": the map on the region of the visitor.
+func _open_visitor_region(region: String) -> void:
+	show_campaign()
+	_campaign_screen.show_region(region)
 
 
 ## The seasonal theme of Home, by the date of the server time when known.
