@@ -270,10 +270,12 @@ notes.duos_moment,"Duos · un fil d'or relie les deux monstres en combat, et le 
 notes.echo_tower,"Les Échos perdus sont désormais une tour dans la brume : les ennemis attendent sur leur balcon, le coffre tout en haut."
 notes.events_tabs,"Événements · trois onglets, Jour, Semaine et Mois, avec une carte par événement."
 notes.fight_top_line,"Combat · une seule ligne en haut, avec la vie totale des deux équipes."
+notes.camp_visitor,"Au camp · une silhouette attend parfois à la lisière du bois. Lisez sa lettre pour la retrouver."
 notes.rank_sheet,"« Rang de Conteur requis » : touchez la plaque pour voir ce qui manque et comment l'obtenir."
 notes.grimoire_ready,"Grimoire · les créatures prêtes à grandir sont en tête, avec le nombre de niveaux à gagner."
 notes.quiet_fight,Combats · les messages attendent la fin pour ne plus cacher vos monstres.
 notes.stats_no_scroll,"Fiche d'un monstre · les statistiques tiennent sur un seul écran, chaque bouton dit ce qu'il apporte."
+notes.popup_layering,Les pastilles et les étoiles ne passent plus par-dessus les fenêtres.
 notes.garden_scene,"Le Jardin se cultive de nuit : vos plantes grandissent dans les plates-bandes et se balancent quand elles sont mûres."
 notes.gear_showcase,"La Collection de l'Atelier devient une vitrine : ce que vous avez trouvé, les récompenses et les silhouettes qui manquent."
 notes.home_camp,"Accueil · le campement du druide remplace les menus, et sa maison grandit avec votre rang."
@@ -1781,6 +1783,51 @@ ui.update.retry,Réessayer
 ui.update.restarting,Redémarrage…
 ui.update.title,Mise à jour
 ui.update.version,Version %s
+ui.visitor.title,Un visiteur
+ui.visitor.thanks,Merci !
+ui.visitor.element,Élément : %s
+ui.visitor.region,On le croise : %s
+ui.visitor.go.forest_lanterns,Aller à la Forêt
+ui.visitor.go.amber_dunes,Aller aux Dunes
+ui.visitor.go.deep_archipelago,Aller à l'Archipel
+ui.visitor.go.granite_forges,Aller aux Forges
+ui.visitor.close,Fermer
+ui.visitor.hint.ember_fox,Une lueur rousse veille près des cendres froides. Elle souffle dessus pour que rien ne s'éteigne.
+ui.visitor.hint.tide_sprite,"Quelqu'un chante au bord de l'eau, là où les barques rentraient. La voix s'arrête dès qu'on approche."
+ui.visitor.hint.granite_ram,Des traces de sabots s'enfoncent profond dans la pierre. On entend parfois un joug qui grince.
+ui.visitor.hint.lantern_wisp,"Une petite clarté va et vient entre les arbres. Elle semble chercher un chemin, pas vous perdre."
+ui.visitor.hint.moss_toad,"Un rocher couvert de mousse a changé de place. Depuis, tout paraît plus lent autour de lui."
+ui.visitor.hint.storm_hare,Deux longues oreilles ont traversé le pré avant le tonnerre. Impossible de les suivre du regard.
+ui.visitor.hint.scarab_ward,"Une trace ronde mène vers l'endroit où le jour se lève. Quelque chose pousse encore, sans relâche."
+ui.visitor.hint.sun_cobra,Un sifflement monte du sable chaud. Il garde quelque chose qui n'est plus là.
+ui.visitor.hint.bennu_phoenix,"Une plume pâle est tombée, encore tiède. Elle sent la cendre et le matin."
+ui.visitor.hint.reef_hippocamp,"Des rênes de corail flottent près du rivage. Quelqu'un les tire, sans maître à conduire."
+ui.visitor.hint.abyss_scylla,Des remous montent d'une eau trop profonde. Une plainte de jeune fille s'y mêle.
+ui.visitor.hint.lerna_hydra,Les roseaux du marais bougent en plusieurs endroits à la fois. Ne prononcez pas son nom trop fort.
+ui.visitor.hint.tanuki_drummer,"Un tambour résonne la nuit, loin de tout village. Il accélère quand on tape du pied."
+ui.visitor.hint.kodama_sprout,"Un petit visage blanc a cligné entre deux branches. Il répète ce que l'on dit, tout bas."
+ui.visitor.hint.dvergr_smith,Un marteau sonne sous la colline. Personne n'a passé de commande depuis longtemps.
+ui.visitor.hint.draugr_warrior,La terre d'un vieux tertre a remué. Un tintement d'or répond au moindre pas.
+ui.visitor.hint.fafnir_wyrm,"Une longue traînée mène à un amas de pièces ternies. Quelque chose dort dessus, et se souvient à peine."
+ui.visitor.hint.likho_one_eye,"Un seul œil a brillé dans le noir. On dit qu'il vaut mieux ne pas la nommer, et c'est son malheur."
+ui.visitor.hint.stribog_gust,Un vent vieux comme un grand-père soulève la poussière. Il semble attendre une prière.
+ui.visitor.hint.zmey_gorynych,Trois voix se disputent derrière le nuage d'orage. Aucune n'a la même fin à raconter.
+ui.visitor.hint.tupilaq,De petits os cousus ont laissé leur marque sur la neige. La rancune qui les fait marcher n'est pas la leur.
+ui.visitor.hint.amarok_wolf,"Des empreintes immenses suivent les vôtres, seules. Le silence derrière vous n'est pas vide."
+ui.visitor.hint.aurora_spirit,"Des voiles de couleur dansent au-dessus du bois. Levez la tête, elle attend d'être reconnue."
+ui.visitor.hint.tornit_giant,Une ombre très haute regarde les lumières du camp. Elle n'ose pas frapper.
+ui.visitor.hint.pond_kappa,"Des ronds dans l'eau, près du gué. Saluez bien bas, on vous rendra le salut."
+ui.visitor.hint.jorogumo_weaver,"Un fil brillant s'est tendu entre deux troncs. Au bout, quelqu'un attend une histoire."
+ui.visitor.hint.karasu_tengu,"Une plume noire et des entailles sur les branches. Quelqu'un s'exerce encore, seul, contre le vent."
+ui.visitor.hint.stone_komainu,Deux pierres couvertes de lichen gardaient un seuil. L'une d'elles n'est plus à sa place.
+ui.visitor.hint.yuki_onna,Un souffle glacé a laissé des pas qui s'effacent. Elle tient toujours à sa promesse.
+ui.visitor.hint.kyubi_kitsune,Neuf petites flammes s'alignent à la lisière. Le visage qui les suit n'est jamais le même.
+ui.visitor.hint.stone_troll,Un bloc de roche s'est posé près du vieux pont. Il n'y était pas hier.
+ui.visitor.hint.huginn_raven,Un oiseau noir répète des bribes d'histoires. Il a oublié le chemin du retour.
+ui.visitor.hint.surtr_ember,Une braise flotte sans feu pour la porter. Elle réchauffe et fait semblant de s'entraîner.
+ui.visitor.hint.sleipnir_steed,Trop de sabots ont martelé la terre pour un seul cheval. Pourtant il était seul.
+ui.visitor.hint.ratatoskr,Des noisettes tombent avec des ragots. Quelqu'un court le long du tronc pour les porter.
+ui.visitor.hint.jormungandr_coil,Une boucle d'écailles affleure au large. Elle semble chercher sa propre queue.
 ui.well.cleared,Franchi
 ui.well.done,Puits franchi
 ui.well.fight,Étage %d : combattre

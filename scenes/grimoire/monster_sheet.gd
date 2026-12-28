@@ -145,6 +145,8 @@ func _ready() -> void:
 	_build_star_plate(bottom)
 	var panel := PanelContainer.new()
 	panel.size_flags_vertical = SIZE_EXPAND_FILL
+	# Drawn under the star plate, which is above it in the column: no z_index (#962).
+	panel.show_behind_parent = true
 	bottom.add_child(panel)
 	var inner := VBoxContainer.new()
 	inner.add_theme_constant_override(&"separation", 4)
@@ -554,7 +556,6 @@ func mark_short(currencies: PackedStringArray) -> void:
 func _build_star_plate(layout: VBoxContainer) -> void:
 	_star_plate.theme_type_variation = &"Card"
 	_star_plate.size_flags_horizontal = SIZE_SHRINK_CENTER
-	_star_plate.z_index = 1
 	layout.add_child(_star_plate)
 	_stars.add_theme_constant_override(&"separation", 8)
 	for i in PlayerState.STARS_MAX:

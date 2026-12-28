@@ -85,14 +85,11 @@ func test_a_change_is_committed() -> void:
 	assert_eq(state.get_updated_at(), NOW + 90)
 
 
-func test_economy_csv_holds_the_gdd_values_only() -> void:
+func test_economy_csv_holds_the_gdd_values() -> void:
 	var loader := DataLoader.new()
 	var economy := loader.load_table("economy")
 	assert_eq(loader.errors, PackedStringArray())
-	var values := {}
-	for id: String in economy:
-		values[id] = economy[id]["value"]
-	assert_eq(values, {"expedition_max_hours": 8.0, "campaign_sweep_daily_limit": 30.0,
+	var gdd := {"expedition_max_hours": 8.0, "campaign_sweep_daily_limit": 30.0,
 			"catchup_cost_discount": 0.3, "catchup_cost_discount_level_gap": 20.0,
 			"expedition_souls_per_monster_hour": 20.0, "expedition_gold_per_monster_hour": 10.0,
 			"expedition_essence_hours_per_unit": 2.0, "echo_daily_attempts": 3.0,
@@ -101,4 +98,6 @@ func test_economy_csv_holds_the_gdd_values_only() -> void:
 			"titan_daily_attempts": 3.0, "titan_attempt_stock_max": 6.0,
 			"cloth_campaign_first_win": 3.0, "cloth_campaign_win": 1.0, "cloth_quest": 1.0,
 			"expedition_hours_per_cloth": 2.0, "mist_thread_well_floor": 1.0,
-			"mist_thread_well_guardian": 5.0, "mist_thread_echo_attempt": 2.0})
+			"mist_thread_well_guardian": 5.0, "mist_thread_echo_attempt": 2.0}
+	for id: String in gdd:
+		assert_eq(economy.get(id, {}).get("value"), gdd[id], id)

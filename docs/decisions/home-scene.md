@@ -17,3 +17,5 @@
 | Guardian trophies: drawn over the house under the winter decor; the card has a « Fermer » button; no drop with reduce motion. | #870 |
 | Camp hours (#869, `camp_hours.csv`): the phone's clock is read every 10 s and on return to Home or to the app; the cross-fade runs only while the backdrop animates, else the change is plain. The profile pictures follow the hour too, without fade. | #869 |
 | Clouds and mist are drawn in code over the art; flames, sparks and lantern glow stay at every hour; the winter dressing is the same at every hour. Tags and pills are opaque, so their contrast does not depend on the hour. | #869 |
+| Visitor (#872): the shape stands left of the house; the visit of the day is kept in `settings.cfg`, so a catch never brings a second one that day; a monster of two open regions is told for the first. | #872 |
+| The thanks stay 4 s, the first time Home shows after the catch on the same day. | #872 |
