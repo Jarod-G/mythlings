@@ -47,6 +47,8 @@ Source pictures for the stories of the Design canvas "Mythlings — ambiance et 
 | `mockups/home_b.png` | | | Home chosen by Jarod on 28/12, 360x770 (his phone); `home_camp_*` redrawn without chest and mail box |
 | `mockups/sheet_no_scroll.png` | | | Monster sheet, Stats tab without scrolling |
 | `mockups/fishing_levels.png` | | | Fishing with levels, rarities and collection; playable: `docs/art/prototypes/minigames.html` |
+| `mockups/return_recap.png` | | | Return and expedition recap, approved by Jarod on 28/12; replaces `home_absence.png` |
+| `mockups/mine_race.png` | | | Mine and race of the prototype, approved by Jarod on 28/12 |
 | `mockups/map_titan.png` | | | The region Titan on the map and what beating it brings |
 | `mockups/sheet_five_stars.png`, `living_backgrounds.png` `.gif` | | | Sheet at 5 stars: living background, one per element (16 frames of 110 ms) |
 | `sky.png`, `island.png` | 120x150, 120x114 | 3x | Conteur tab; island at (0,36) in the sky, feet at (60,67) of the island |
