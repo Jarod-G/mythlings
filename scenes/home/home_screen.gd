@@ -134,6 +134,8 @@ var _visitor_go: Button
 var _visit := {}
 var _thanks_timer := Timer.new()
 var _petting := HomePetting.new(_backdrop)
+## The night's sleep of the team (#955).
+var _sleep := HomeSleep.new(_backdrop)
 var _arrows := HomeReadyArrows.new(_backdrop, _petting)
 var _chest := AfkChest.new()
 var _season := ""
@@ -535,6 +537,10 @@ func get_petting() -> HomePetting:
 	return _petting
 
 
+func get_sleep() -> HomeSleep:
+	return _sleep
+
+
 func get_backdrop() -> HomeBackdrop:
 	return _backdrop
 
@@ -753,6 +759,8 @@ func _build_menu() -> void:
 	add_child(_notice_timer)
 	# Over the entries: it only takes the taps on the monsters.
 	move_child(_petting, -1)
+	add_child(_sleep)
+	_petting.petted.connect(_sleep.wake)
 	# Over the petting: a tap on an arrow is not a caress.
 	add_child(_arrows)
 	_arrows.avoid = _arrow_obstacles
