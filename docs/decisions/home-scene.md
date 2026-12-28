@@ -23,3 +23,4 @@
 | Layout B (#965): a short screen cuts the sky so the team stays over "Jouer"; a wide one centres the picture and stretches its outer columns. | #965 |
 | A new trophy shows as a dot on the house and drops on the shelf when first opened. Without a trophy the house is not tappable. | #965 |
 | Santa hats are gone (`season_hats.csv` removed); the season stays in the decor. | #965 |
+| Night sleep (#955): "night" is the camp hour; the watcher changes at noon, so it holds the whole night; a monster alone sleeps; woken for 4 s; sleepers do not hop. | #955 |
