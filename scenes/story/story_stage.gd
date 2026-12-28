@@ -1,0 +1,378 @@
+class_name StoryStage
+extends Control
+## The little theatre of a story scene (#878): a backdrop, the actors made of the existing sprites,
+## and the stage directions of C2 §9. Display only. Positions are in screen pixels of the 360x640
+## picture, centred on wider screens.
+
+const ART := "res://assets/sprites/ambiance/%s.png"
+const GROUNDS := {"amber_dunes": "ground_dunes", "deep_archipelago": "ground_isles",
+		"forest_lanterns": "ground_forest", "granite_forges": "ground_forges"}
+const SPOTS := {"left": 80.0, "center": 180.0, "right": 280.0}
+## Where the actors' feet stand.
+const GROUND_Y := 420.0
+const ACTOR_SCALE := 3
+const CLOSE_UP_SCALE := 6
+## Seconds of a move by gait.
+const GAITS := {"jump": 0.45, "steps": 0.9, "slow": 1.6, "fast": 0.3}
+const ACT_SECONDS := 0.4
+const BUBBLE_SECONDS := 0.6
+const BUBBLES := {"alert": "!", "dots": "…", "heart": "♥", "drop": "💧"}
+const MIST_STEP := 48.0
+## The den of the camp, where eyes open.
+const EYES_AT := Vector2(178, 312)
+
+## The player's look, and the house of their camp (frame of the sheet).
+var look := ConteurSprite.DEFAULT_LOOK
+var equipped := {}
+var house_frame := 0
+
+var _backdrop := ""
+var _picture: Texture2D
+var _house: Texture2D
+var _world := Control.new()
+var _ground := Control.new()
+var _actors := Node2D.new()
+var _mist := TextureRect.new()
+var _front := Control.new()
+var _flash := ColorRect.new()
+var _cast := {}  # actor id -> Node2D, its origin at the feet
+var _tweens: Array[Tween] = []
+var _eyes := false
+## Actors in a close-up -> the scale they go back to.
+var _zoomed := {}
+
+
+func _init() -> void:
+	mouse_filter = MOUSE_FILTER_IGNORE
+	clip_contents = true
+	for layer: Control in [_world, _ground, _mist, _front, _flash]:
+		layer.mouse_filter = MOUSE_FILTER_IGNORE
+		layer.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+		layer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	add_child(_world)
+	_world.add_child(_ground)
+	_world.add_child(_actors)
+	_world.add_child(_mist)
+	add_child(_front)
+	add_child(_flash)
+	_ground.draw.connect(_draw_backdrop)
+	_front.draw.connect(_draw_eyes)
+	var gradient := GradientTexture2D.new()
+	gradient.gradient = Gradient.new()
+	gradient.gradient.colors = PackedColorArray([Color(0.75, 0.78, 0.85, 0.0),
+			Color(0.75, 0.78, 0.85, 0.8)])
+	_mist.texture = gradient
+	_mist.stretch_mode = TextureRect.STRETCH_SCALE
+	_flash.color = Color.WHITE
+	reset()
+
+
+## Empties the stage and frees its pictures.
+func reset() -> void:
+	finish()
+	for actor: Node2D in _cast.values():
+		actor.queue_free()
+	_cast.clear()
+	_zoomed.clear()
+	_picture = null
+	_house = null
+	_backdrop = ""
+	_eyes = false
+	_mist.hide()
+	_flash.modulate.a = 0.0
+	_world.position = Vector2.ZERO
+	_ground.queue_redraw()
+	_front.queue_redraw()
+
+
+func get_backdrop() -> String:
+	return _backdrop
+
+
+func get_actor(id: String) -> Node2D:
+	return _cast.get(id)
+
+
+func set_backdrop(backdrop: String) -> void:
+	_backdrop = backdrop
+	_picture = null
+	_house = null
+	if backdrop.begins_with("camp"):
+		var suffix := backdrop.trim_prefix("camp")
+		_picture = load(ART % ("home_camp_night" + suffix))
+		_house = load(ART % ("home_house_night" + suffix))
+	elif backdrop.begins_with("ground_"):
+		var file: String = GROUNDS.get(backdrop.trim_prefix("ground_"), "")
+		if file != "":
+			_picture = load(ART % file)
+	elif backdrop.begins_with("picture:"):
+		var path := ART % backdrop.trim_prefix("picture:")
+		if ResourceLoader.exists(path):
+			_picture = load(path)
+	# A new place: the actors of the last one are gone.
+	for actor: Node2D in _cast.values():
+		actor.visible = not backdrop.begins_with("picture:") and backdrop != "black"
+	_ground.queue_redraw()
+
+
+## Puts `id` on stage without a move, for the scenes without stage directions.
+func stand(id: String) -> void:
+	if id == "" or id == Dialogues.UNKNOWN or _cast.has(id):
+		return
+	var spot := "left" if id == Dialogues.STORYTELLER else "right"
+	for other: String in _cast.keys():
+		if (other == Dialogues.STORYTELLER) == (id == Dialogues.STORYTELLER):
+			_cast[other].queue_free()
+			_cast.erase(other)
+	var actor := _actor(id)
+	actor.position = _at(spot)
+
+
+## Plays one stage direction; returns how long it lasts, 0 when it is done at once.
+func apply(action: String, id: String, value: String) -> float:
+	_tweens.clear()
+	var still := Motion.is_reduced()
+	if action != "bubble":
+		for actor: Node2D in _zoomed:
+			if is_instance_valid(actor):
+				actor.scale = _zoomed[actor]
+		_zoomed.clear()
+	match action:
+		"backdrop":
+			set_backdrop(value)
+		"fire":
+			if _backdrop.begins_with("camp"):
+				set_backdrop("camp" if value == "normal" else "camp_" + value)
+		"eyes":
+			_eyes = value == "open"
+			_front.queue_redraw()
+		"mist":
+			if not _mist.visible:
+				_mist.show()
+				_mist.set_anchors_preset(PRESET_TOP_LEFT)
+				_mist.size = Vector2(160, size.y)
+				_mist.position = Vector2(size.x, 0)
+			return _move(_mist, "position:x", _mist.position.x - MIST_STEP, ACT_SECONDS * 2.0)
+		"quake":
+			return 0.0 if still else _wobble(_world, "position:x", 6.0)
+		"light":
+			if still:
+				return 0.0
+			_flash.modulate.a = 0.9
+			return _move(_flash, "modulate:a", 0.0, ACT_SECONDS)
+		"silence":
+			var wait := _tween()
+			wait.tween_interval(float(value))
+			return float(value)
+		"enter", "move":
+			return _walk(id, value.get_slice(":", 0), value.get_slice(":", 1), action == "enter")
+		"leave":
+			return _leave(id, value)
+		"turn", "bow", "lean", "shake", "grow", "shrink", "close_up", "bubble":
+			return _act(action, id, value)
+	return 0.0
+
+
+## Ends the current direction at once.
+func finish() -> void:
+	for tween in _tweens:
+		if tween.is_valid():
+			tween.custom_step(60.0)
+	_tweens.clear()
+
+
+func _act(action: String, id: String, value: String) -> float:
+	if id == Dialogues.UNKNOWN:
+		return 0.0
+	if not _cast.has(id):
+		stand(id)
+	var actor: Node2D = _cast[id]
+	var still := Motion.is_reduced()
+	match action:
+		"turn":
+			actor.scale.x = -actor.scale.x
+		"bow":
+			if not still:
+				return _wobble(actor, "rotation", 0.35 * signf(actor.scale.x), 1)
+		"lean":
+			var towards := 0.2 * signf(size.x / 2.0 - actor.position.x)
+			return _move(actor, "rotation", towards, ACT_SECONDS)
+		"shake":
+			return 0.0 if still else _wobble(actor, "position:x", 4.0)
+		"grow", "shrink":
+			var scaled := Vector2(signf(actor.scale.x), 1.0) * int(value)
+			return _move(actor, "scale", scaled, ACT_SECONDS * 2.0)
+		"close_up":
+			if not still:
+				_zoomed[actor] = actor.scale
+				actor.scale = Vector2(signf(actor.scale.x), 1.0) * CLOSE_UP_SCALE
+				actor.move_to_front.call_deferred()
+		"bubble":
+			return _bubble(actor, value)
+	return 0.0
+
+
+func _walk(id: String, spot: String, gait: String, entering: bool) -> float:
+	if id == Dialogues.UNKNOWN:
+		return 0.0
+	var fresh := not _cast.has(id)
+	var actor := _actor(id)
+	var to := _at(spot)
+	if fresh or entering:
+		var from_left: bool = to.x <= size.x / 2.0
+		actor.position = Vector2(-80.0 if from_left else size.x + 80.0, to.y)
+	actor.scale.x = absf(actor.scale.x) * (1.0 if to.x >= actor.position.x else -1.0)
+	var seconds: float = GAITS[gait]
+	var duration := _move(actor, "position", to, seconds)
+	if duration > 0.0 and gait in ["jump", "steps"]:
+		var hop := _tween()
+		var sprite: Node2D = actor.get_child(0)
+		var rest := sprite.position.y
+		var hops := 1 if gait == "jump" else 4
+		for i in hops:
+			hop.tween_property(sprite, "position:y", rest - (16.0 if hops == 1 else 3.0),
+					seconds / hops / 2.0)
+			hop.tween_property(sprite, "position:y", rest, seconds / hops / 2.0)
+	# Once there, everybody faces the middle.
+	if duration > 0.0:
+		_tweens[0].tween_callback(_face_middle.bind(actor))
+	else:
+		_face_middle(actor)
+	return duration
+
+
+func _leave(id: String, gait: String) -> float:
+	if not _cast.has(id):
+		return 0.0
+	var actor: Node2D = _cast[id]
+	_cast.erase(id)
+	var out := -80.0 if actor.position.x <= size.x / 2.0 else size.x + 80.0
+	actor.scale.x = absf(actor.scale.x) * signf(out - actor.position.x)
+	var duration := _move(actor, "position:x", out, GAITS[gait])
+	if duration > 0.0:
+		_tweens[0].tween_callback(actor.queue_free)
+	else:
+		actor.queue_free()
+	return duration
+
+
+func _face_middle(actor: Node2D) -> void:
+	if is_instance_valid(actor):
+		actor.scale.x = absf(actor.scale.x) * (-1.0 if actor.position.x > size.x / 2.0 else 1.0)
+
+
+func _at(spot: String) -> Vector2:
+	return Vector2(_origin_x() + SPOTS[spot], GROUND_Y)
+
+
+func _origin_x() -> float:
+	return roundf((size.x - 360.0) / 2.0)
+
+
+func _actor(id: String) -> Node2D:
+	if _cast.has(id):
+		return _cast[id]
+	var actor := Node2D.new()
+	var feet := Vector2(-MonsterSprites.FRAME_SIZE / 2.0, -MonsterSprites.GROUND)
+	if id == Dialogues.STORYTELLER:
+		var doll := ConteurSprite.new()
+		doll.set_look(look)
+		doll.set_equipped(equipped)
+		doll.mouse_filter = MOUSE_FILTER_IGNORE
+		doll.size = Vector2(ConteurSprite.FRAME, ConteurSprite.FRAME)
+		doll.position = Vector2(-ConteurSprite.FRAME / 2.0, -ConteurSprite.FEET_ROW)
+		actor.add_child(doll)
+	else:
+		var frames := MonsterSprites.frames_for(id, MonsterSprites.SPRITES_DIR,
+				MonsterSprites.shows_rare(id))
+		var sprite := AnimatedSprite2D.new()
+		sprite.sprite_frames = frames
+		sprite.centered = false
+		sprite.position = feet
+		if frames:
+			sprite.play(&"idle")
+		actor.add_child(sprite)
+	actor.scale = Vector2.ONE * ACTOR_SCALE
+	actor.position = _at("center")
+	actor.visible = not _backdrop.begins_with("picture:") and _backdrop != "black"
+	_actors.add_child(actor)
+	_cast[id] = actor
+	_face_middle(actor)
+	return actor
+
+
+func _bubble(actor: Node2D, value: String) -> float:
+	var bubble := Label.new()
+	bubble.text = BUBBLES[value]
+	bubble.theme_type_variation = &"ParchmentLabel"
+	bubble.add_theme_stylebox_override("normal", _bubble_box())
+	bubble.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_actors.add_child(bubble)
+	bubble.size = Vector2(36, 28)
+	bubble.position = actor.position + Vector2(-18.0, -MonsterSprites.FRAME_SIZE * absf(actor.scale.y))
+	var tween := _tween()
+	tween.tween_interval(BUBBLE_SECONDS)
+	tween.tween_callback(bubble.queue_free)
+	return BUBBLE_SECONDS
+
+
+static func _bubble_box() -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color("f0e6cf")
+	box.border_color = Color("4a2c1c")
+	box.set_border_width_all(2)
+	box.set_corner_radius_all(4)
+	return box
+
+
+func _tween() -> Tween:
+	var tween := create_tween()
+	_tweens.append(tween)
+	return tween
+
+
+## A tween to `to`, or a cut with "reduce motion"; returns its duration.
+func _move(node: Node, property: NodePath, to: Variant, seconds: float) -> float:
+	if Motion.is_reduced() or not is_inside_tree():
+		node.set_indexed(property, to)
+		return 0.0
+	_tween().tween_property(node, property, to, seconds)
+	return seconds
+
+
+## Back and forth `times` times around the current value.
+func _wobble(node: Node, property: NodePath, by: float, times := 3) -> float:
+	var rest: float = node.get_indexed(property)
+	var tween := _tween()
+	var step := ACT_SECONDS / times / 2.0
+	for i in times:
+		tween.tween_property(node, property, rest + by, step)
+		tween.tween_property(node, property, rest, step)
+	return ACT_SECONDS
+
+
+func _draw_backdrop() -> void:
+	if _backdrop == "":
+		return
+	var area := _ground.size
+	_ground.draw_rect(Rect2(Vector2.ZERO, area), Color.BLACK)
+	if _picture == null:
+		return
+	var at := Vector2(_origin_x(), 0.0)
+	# A small picture (an object shown close) stands in the upper half, over black.
+	if _picture.get_height() < 320:
+		var shown := _picture.get_size() * AmbiancePicture.SCALE
+		_ground.draw_texture_rect(_picture, Rect2(at + Vector2((360.0 - shown.x) / 2.0, 80.0), shown),
+				false)
+		return
+	AmbiancePicture.cover(_ground, _picture, at, area)
+	if _house:
+		CampArt.draw_house(_ground, _house, house_frame, at)
+
+
+func _draw_eyes() -> void:
+	if not _eyes:
+		return
+	var at := Vector2(_origin_x(), 0.0) + EYES_AT
+	for side: float in [-10.0, 6.0]:
+		_front.draw_rect(Rect2(at + Vector2(side, 0), Vector2(4, 4)), Color("ffd84a"))

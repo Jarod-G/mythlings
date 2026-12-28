@@ -5,6 +5,8 @@ extends ColorRect
 
 ## The player wants to see a tutorial again.
 signal replay_requested(tutorial_id: String)
+## "Comment y arriver" of a page locked by the Storyteller Rank (#937).
+signal rank_requested(rank: int)
 ## The player wants to see the intro video again.
 signal prologue_requested
 ## The player wants to read a story scene again: its lines, for the `DialoguePanel`.
@@ -102,6 +104,8 @@ var _chart := ElementChart.new()
 var _icon := TextureRect.new()
 var _title := Label.new()
 var _text := RichTextLabel.new()
+var _how := Button.new()
+var _how_rank := 0
 var _turn := HBoxContainer.new()
 var _previous := Button.new()
 var _next := Button.new()
@@ -439,6 +443,11 @@ func _build_page(layout: VBoxContainer) -> void:
 	_text.add_theme_font_size_override("normal_font_size", PAGE_TEXT_SIZE)
 	_text.add_theme_constant_override("outline_size", 0)
 	words.add_child(_text)
+	_how.text = tr("ui.rank.how")
+	_how.custom_minimum_size = Vector2(0, 48)
+	_how.pressed.connect(func() -> void: rank_requested.emit(_how_rank))
+	_how.hide()
+	words.add_child(_how)
 	words.add_child(_skill)
 
 	_indicator.theme_type_variation = &"SmallLabel"
@@ -528,6 +537,10 @@ func _show_page() -> void:
 		text = tr(page["key"])
 		if not page["args"].is_empty():
 			text = text % page["args"]
+	var rules := _book.unlock_rules()
+	_how_rank = rules.required_rank(page["locked_mode"]) \
+			if page.has("locked_mode") and rules.required_chapter(page["locked_mode"]) <= 0 else 0
+	_how.visible = _how_rank > _state.get_storyteller_rank()
 	_skill.visible = page.has("skill")
 	if _skill.visible:
 		_skill.show_kind(page["skill"])

@@ -96,6 +96,9 @@ func _init(loader: DataLoader, tables: Dictionary) -> void:
 			"action": row.get("action", ""),
 			"value": row.get("value", ""),
 			"answer": int(row.get("answer", "")),
+			"scene": scene_id(row["level_id"], row["moment"]),
+			# Where a scene without a `backdrop` direction plays: the ground of its region.
+			"backdrop": "ground_%s" % levels[row["level_id"]]["region"],
 		})
 
 
@@ -149,7 +152,7 @@ static func load_from(loader: DataLoader, data_dir: String = DataLoader.DATA_DIR
 
 
 ## Every step of the scene at `moment` (one of MOMENTS) of a level, [] when it has none:
-## [{kind, speaker, speaker_key, text_key, action, value, answer (0: any)}].
+## [{kind, speaker, speaker_key, text_key, action, value, answer (0: any), scene, backdrop}].
 func steps(level_id: String, moment: String) -> Array:
 	return _scenes.get([level_id, moment], []).duplicate(true)
 
@@ -177,7 +180,7 @@ func read_scenes(level_ids: PackedStringArray, is_seen: Callable) -> Array[Dicti
 			var first := ""
 			for moment: String in AFTER_WIN if after else BEFORE_LEVEL:
 				if is_seen.call(level_id, moment) and not scene(level_id, moment).is_empty():
-					lines.append_array(scene(level_id, moment))
+					lines.append_array(steps(level_id, moment))
 					if first == "":
 						first = moment
 			if not lines.is_empty():

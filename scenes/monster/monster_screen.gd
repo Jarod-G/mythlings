@@ -24,6 +24,8 @@ const ON_AMBER := Color("3a1d0c")
 
 ## The player tapped a level cap that a region Titan would raise: their campaign level.
 signal titan_requested(level_id: String)
+## The capped level button was tapped: this Storyteller Rank is needed (#937).
+signal rank_requested(rank: int)
 
 ## The level cap of the week given by the server, 0 if unknown; set by the owner.
 var cap_source: Callable = func() -> int: return 0
@@ -402,8 +404,11 @@ func _on_capped_level_input(event: InputEvent) -> void:
 	if not click or click.pressed or not _is_capped():
 		return
 	var titan: String = _cap_reason()["titan"]
+	var rank: int = _cap_reason()["rank"]
 	if titan != "":
 		titan_requested.emit(titan)
+	elif rank > 0:
+		rank_requested.emit(rank)
 	elif _embedded:
 		InfoTooltip.show_text(self, _level.text, _cap_reason()["text"])
 
@@ -414,9 +419,10 @@ func _on_capped_level_input(event: InputEvent) -> void:
 func _cap_reason() -> Dictionary:
 	var level: int = _state.get_monster(_definition.id)["level"]
 	var cap := _weekly_cap()
-	var reason := {"text": "", "button": "", "titan": ""}
+	var reason := {"text": "", "button": "", "titan": "", "rank": 0}
 	if level < cap:
 		var rank := _leveling.rank_for_level(level + 1)
+		reason["rank"] = rank
 		reason["text"] = tr("ui.level_cap.rank") % rank
 		reason["button"] = tr("ui.level_cap.rank_button") % rank
 		return reason

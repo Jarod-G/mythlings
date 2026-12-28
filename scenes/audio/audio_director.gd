@@ -32,6 +32,10 @@ var _music_paused := false
 ## The track the player holds, which lags behind `_music_track` during a fade.
 var _playing_track: StringName = &""
 var _fade: Tween
+var _loop_player: AudioStreamPlayer
+var _loop: StringName = &""
+## Decibels taken off the music (a story scene).
+var _duck_db := 0.0
 var _cry_player: AudioStreamPlayer
 var _cry_until_ms := 0
 var _catalog: MonsterCatalog
@@ -53,6 +57,8 @@ func _init(audio_settings: AudioSettings = null) -> void:
 	add_child(_music_player)
 	_cry_player = AudioStreamPlayer.new()
 	add_child(_cry_player)
+	_loop_player = AudioStreamPlayer.new()
+	add_child(_loop_player)
 	_apply_volumes()
 
 
@@ -77,6 +83,7 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	_music_player.stop()
 	_cry_player.stop()
+	_loop_player.stop()
 	for voice in _voices:
 		voice.stop()
 	if _instance == self:
@@ -180,8 +187,43 @@ func play_event(event: Dictionary, element := "", impact := 0.0) -> void:
 	vibrate(cue["vibrate_ms"])
 
 
+## Keeps `cue` sounding in a loop, `gain` decibels from its level, until `stop_loop`.
+func play_loop(cue: StringName, gain := 0.0) -> void:
+	_loop = cue
+	_loop_player.volume_db = _db(settings.sound_volume, gain)
+	if not settings.sound or not is_inside_tree():
+		return
+	var stream := _stream(AudioCues.SFX[cue])
+	if _loop_player.playing and _loop_player.stream == stream:
+		return
+	if stream is AudioStreamOggVorbis:
+		stream.loop = true
+	_loop_player.stream = stream
+	_loop_player.play()
+
+
+func stop_loop() -> void:
+	_loop = &""
+	_loop_player.stop()
+
+
+func current_loop() -> StringName:
+	return _loop
+
+
+## Lowers the music by `decibels` (0 gives it back).
+func duck(decibels: float) -> void:
+	_duck_db = decibels
+	if _fade == null or not _fade.is_running():
+		_music_player.volume_db = _music_db()
+
+
+func _music_db() -> float:
+	return _db(settings.music_volume, MUSIC_VOLUME_DB - _duck_db)
+
+
 ## Starts `track` (a key of AudioCues.MUSIC), looping. The same track keeps playing.
-func play_music(track: StringName) -> void:
+func play_music(track: StringName, fade_seconds := FADE_SECONDS) -> void:
 	if track == _music_track:
 		return
 	_music_track = track
@@ -193,12 +235,11 @@ func play_music(track: StringName) -> void:
 	_fade = create_tween()
 	# Back to the track still playing: no restart, its volume just comes back.
 	if track != _playing_track:
-		_fade.tween_property(_music_player, "volume_db", SILENT_DB, FADE_SECONDS)
+		_fade.tween_property(_music_player, "volume_db", SILENT_DB, fade_seconds)
 		_fade.tween_callback(func() -> void:
 			_music_player.stop()
 			_update_music())
-	_fade.tween_property(_music_player, "volume_db", _db(settings.music_volume, MUSIC_VOLUME_DB),
-			FADE_SECONDS)
+	_fade.tween_property(_music_player, "volume_db", _music_db(), fade_seconds)
 
 
 func _stop_fade() -> void:
@@ -267,7 +308,8 @@ func _apply_volumes() -> void:
 	for voice in _voices:
 		voice.volume_db = _db(settings.sound_volume, 0.0)
 	_cry_player.volume_db = _db(settings.sound_volume, 0.0)
-	_music_player.volume_db = _db(settings.music_volume, MUSIC_VOLUME_DB)
+	_loop_player.volume_db = _db(settings.sound_volume, 0.0)
+	_music_player.volume_db = _music_db()
 
 
 ## `base` lowered by `percent` of the full volume (0 is silent).

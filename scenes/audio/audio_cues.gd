@@ -33,6 +33,11 @@ const SFX := {
 	&"awaken_rise": "res://assets/audio/sfx/awaken_rise.ogg",
 	&"awaken_burst": "res://assets/audio/sfx/awaken_burst.ogg",
 	&"awaken_star": "res://assets/audio/sfx/awaken_star.ogg",
+	# The story scenes (#878).
+	&"story_fire": "res://assets/audio/sfx/story_fire.ogg",
+	&"story_fire_out": "res://assets/audio/sfx/story_fire_out.ogg",
+	&"story_mist": "res://assets/audio/sfx/story_mist.ogg",
+	&"story_notch": "res://assets/audio/sfx/story_notch.ogg",
 }
 
 ## Loudness of a cue against the others, in decibels (mix, not balance): a critical stands out,
@@ -54,6 +59,9 @@ const MUSIC := {
 	&"forest_lanterns": "res://assets/audio/music/forest.ogg",
 	&"granite_forges": "res://assets/audio/music/forges.ogg",
 	&"boss": "res://assets/audio/music/boss.ogg",
+	# The camp and quiet story scenes, and the Mist (#878).
+	&"fox": "res://assets/audio/music/fox.ogg",
+	&"mist_lullaby": "res://assets/audio/music/mist_lullaby.ogg",
 }
 
 ## One short cry per lineage.
