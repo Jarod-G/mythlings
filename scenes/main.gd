@@ -326,6 +326,7 @@ func _ready() -> void:
 	_seen_monsters = player.get_monster_ids()
 	_dialogue = DIALOGUE_SCENE.instantiate()
 	add_child(_dialogue)
+	_dialogue.chosen.connect(_record_story_choice)
 	_home.seen = story_seen
 	_home.setup(_unlocks)
 	_home.play_requested.connect(play)
@@ -1188,9 +1189,7 @@ func _welcome() -> void:
 	for key in ["dialogue.welcome_1.text", "dialogue.welcome_2.text"]:
 		lines.append({"speaker": Dialogues.STORYTELLER, "speaker_key": "speaker.storyteller.name",
 				"text_key": key})
-	_dialogue.show_scene(lines)
-	_dialogue.move_to_front()
-	_audio.attach_buttons(_dialogue)
+	_show_scene(lines)
 
 
 ## A player who already levelled a monster, collected the chest or claimed a quest is not walked through
@@ -1252,9 +1251,7 @@ func _close_first_session() -> void:
 	if amount > 0:
 		lines.append({"speaker": Dialogues.STORYTELLER, "speaker_key": "speaker.storyteller.name",
 				"text_key": "dialogue.closing_2.text", "arg": amount})
-	_dialogue.show_scene(lines)
-	_dialogue.move_to_front()
-	_audio.attach_buttons(_dialogue)
+	_show_scene(lines)
 
 
 ## "Passer le tutoriel" of the settings: every tutorial ends, the guide goes away.
@@ -2392,11 +2389,25 @@ func _open_earn_place(currency: String) -> void:
 			show_tab("events")
 
 
-## A scene read again from the Book, over it.
-func _reread_story(lines: Array) -> void:
+## Plays `lines` over whatever is shown, with the player's Storyteller and camp.
+func _show_scene(lines: Array) -> void:
+	var stage := _dialogue.get_stage()
+	stage.look = player.get_appearance()
+	stage.equipped = player.get_equipped()
+	stage.house_frame = CampStages.load_from(DataLoader.new()).index_of(player.get_storyteller_rank())
 	_dialogue.show_scene(lines)
 	_dialogue.move_to_front()
 	_audio.attach_buttons(_dialogue)
+
+
+## Kept for a later scene (C3 §15); never a reward or a loss.
+func _record_story_choice(scene_id: String, answer: int) -> void:
+	_save_together(func() -> void: player.record_story_choice(scene_id, answer, clock.call()))
+
+
+## A scene read again from the Book, over it.
+func _reread_story(lines: Array) -> void:
+	_show_scene(lines)
 
 
 ## Plays the story lines of a level's `moments`, in order and as one scene, over whatever is shown.
@@ -2409,12 +2420,10 @@ func _play_story(level_id: String, moments: Array[String]) -> void:
 		var scene := _dialogues.scene(level_id, moment)
 		if not scene.is_empty():
 			story_seen.mark_seen(level_id, moment)
-			lines.append_array(scene)
+			lines.append_array(_dialogues.steps(level_id, moment))
 	if lines.is_empty():
 		return
-	_dialogue.show_scene(lines)
-	_dialogue.move_to_front()
-	_audio.attach_buttons(_dialogue)
+	_show_scene(lines)
 
 
 func _is_boss_target() -> bool:
@@ -3170,7 +3179,8 @@ func _close_fight() -> void:
 	remove_child(_fight)
 	_fight.queue_free()
 	_fight = null
-	if _won_level != "":
+	# The auto mode never skips a scene: it waits until the player is back (#878).
+	if _won_level != "" and not _auto.is_on() and not _auto_wanted:
 		var level_id := _won_level
 		_won_level = ""
 		_play_story(level_id, Dialogues.AFTER_WIN)
