@@ -1,5 +1,5 @@
 {
-	"version": 22,
+	"version": 23,
 	"created_at": 1795651200,
 	"updated_at": 1796083200,
 	"storyteller": {"rank": 3, "xp": 140, "appearance": "default",
@@ -76,5 +76,6 @@
 	"story_choices": {"dunes_01_before": 1},
 	"guardian_wins": {"amber_dunes": {"day": "2026-12-12", "by": "ember_fox"}},
 	"grimoire_rewards": {"dunes": [25]},
-	"saved_teams": [{"name": "Boss", "units": [{"monster_id": "ember_fox", "row": 0, "col": 0}]}, null, null]
+	"saved_teams": [{"name": "Boss", "units": [{"monster_id": "ember_fox", "row": 0, "col": 0}]}, null, null],
+	"fishing_log": {"xp": 0, "caught": {}}
 }

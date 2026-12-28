@@ -366,9 +366,15 @@ const SCHEMAS := {
 		"value": TYPE_INT,
 		"description": TYPE_STRING,
 	},
+	"side_fishing_rarities": {
+		"id": TYPE_STRING,
+		"chance_start": TYPE_INT,
+		"chance_max": TYPE_INT,
+		"xp": TYPE_INT,
+	},
 	"side_fishing_catches": {
 		"id": TYPE_STRING,
-		"tier": TYPE_STRING,
+		"rarity": TYPE_STRING,
 		"currency": TYPE_STRING,
 		"amount": TYPE_INT,
 		"page": TYPE_STRING,
