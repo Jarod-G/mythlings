@@ -32,13 +32,13 @@ func _titan_index() -> int:
 	return -1
 
 
-func test_the_next_level_by_default() -> void:
-	assert_eq(_goal(_state(0))["kind"], NextGoal.LEVEL)
+func test_no_goal_for_the_next_level_alone() -> void:
+	assert_eq(_goal(_state(0)), {})
 
 
 func test_a_titan_five_levels_away_comes_first() -> void:
 	var at := _titan_index()
-	assert_eq(_goal(_state(at - 6))["kind"], NextGoal.LEVEL, "six away")
+	assert_eq(_goal(_state(at - 6)), {}, "six away")
 	var goal := _goal(_state(at - 5, 4, {"moss_toad": 29}))
 	assert_eq(goal["kind"], NextGoal.TITAN_NEAR)
 	assert_eq(goal["left"], 5)
@@ -61,7 +61,7 @@ func test_a_thread_nearly_full_beats_the_house() -> void:
 
 func test_the_house_two_ranks_away() -> void:
 	assert_eq(_goal(_state(0, 3)), {"kind": NextGoal.HOUSE, "ranks": 2})
-	assert_eq(_goal(_state(0, 2))["kind"], NextGoal.LEVEL)
+	assert_eq(_goal(_state(0, 2)), {})
 
 
 func test_everything_done_no_goal() -> void:

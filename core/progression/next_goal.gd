@@ -1,14 +1,14 @@
 class_name NextGoal
 extends RefCounted
 ## The one goal of the moment shown on Home (#915), the first that applies: a region Titan close by,
-## a region Titan to face, a Thread of Fate nearly full, a house about to grow, the next level.
+## a region Titan to face, a Thread of Fate nearly full, a house about to grow. None for the next level
+## alone: "Jouer" already says it.
 ## Thresholds are the `goal_*` rows of `economy.csv`.
 
 const TITAN_NEAR := "titan_near"
 const TITAN_READY := "titan_ready"
 const THREAD := "thread"
 const HOUSE := "house"
-const LEVEL := "level"
 const THRESHOLDS: Array[String] = ["goal_titan_levels", "goal_thread_percent", "goal_house_ranks"]
 
 var _limits := {}
@@ -40,8 +40,7 @@ static func load_from(loader: DataLoader, campaign: Campaign, leveling: Leveling
 
 ## {kind, ...} or {} when all is done:
 ## titan_near {level_id, region, left, cap_bonus (0 when the cap would not move)},
-## titan_ready {level_id, region}, thread {monster_id, percent}, house {ranks},
-## level {level_id, region, number}.
+## titan_ready {level_id, region}, thread {monster_id, percent}, house {ranks}.
 func of(state: PlayerState, server_cap: int, _now: int) -> Dictionary:
 	var titan := _titan(state, server_cap)
 	if not titan.is_empty():
@@ -54,10 +53,6 @@ func of(state: PlayerState, server_cap: int, _now: int) -> Dictionary:
 		var ranks: int = next["rank"] - state.get_storyteller_rank()
 		if ranks <= _limits["goal_house_ranks"]:
 			return {"kind": HOUSE, "ranks": ranks}
-	var id := _campaign.current_level(state)
-	if id != "" and state.get_level_stars(id) == 0:
-		var level := _campaign.level(id)
-		return {"kind": LEVEL, "level_id": id, "region": level["region"], "number": level["number"]}
 	return {}
 
 

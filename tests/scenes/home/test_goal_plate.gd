@@ -12,6 +12,7 @@ func before_each() -> void:
 	data["monsters"]["ember_fox"] = {"level": 1, "stars": 0, "relics": [null, null],
 			"talents": [null, null, null], "obtained_at": NOW}
 	data["expeditions"]["last_collected_at"] = NOW
+	data["storyteller"]["rank"] = 3
 	_main = load(MAIN).instantiate()
 	_main.player = PlayerState.from_dict(data)
 	_main.clock = func() -> int: return NOW
@@ -22,13 +23,13 @@ func before_each() -> void:
 	await wait_process_frames(3)
 
 
-func test_the_next_level_shows_and_leads_to_the_map() -> void:
+func test_the_house_shows_and_leads_to_the_profile() -> void:
 	var plate: GoalPlate = _main.get_home().get_goal_plate()
 	assert_true(plate.visible)
-	assert_eq(plate.get_line_text(), tr("ui.campaign.level") % 1)
+	assert_eq(plate.get_line_text(), tr("ui.goal.ranks") % 2)
 	assert_between(plate.size.y, GoalPlate.HEIGHT, GoalPlate.HEIGHT + 2.0)
 	plate.pressed.emit()
-	assert_false(_main.get_home().visible)
+	assert_true(_main.get_profile_screen().visible)
 
 
 func test_no_goal_no_plate() -> void:
