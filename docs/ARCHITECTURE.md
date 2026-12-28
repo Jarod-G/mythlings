@@ -175,7 +175,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | Path | Role |
 | --- | --- |
 | `scenes/boot/boot` | The first scene of the game: studio icon and name, then the title (about 2.7 s, a tap skips), then loads `main`. |
-| `scenes/intro/intro_player` | The intro video over everything (letterboxed, "Passer" after 1 s); `intro_seen` keeps the "seen" flag in `settings.cfg`. `main` plays it on a new player's first launch and from the Book "Prologue". |
+| `scenes/intro/intro_player` | The intro video over everything (fills the screen, "Passer" after 1 s); `intro_seen` keeps the "seen" flag in `settings.cfg`. `main` plays it on a new player's first launch and from the Book "Prologue". |
 | `scenes/main` | Root screen: opens the save, offers expedition gains, navigation bar tabs, then home → campaign map → placement → fight → result, Android back / Esc. |
 | `scenes/expeditions/return_card_popup`, `last_seen` | `ReturnCardPopup` (#875): "Ils sont rentrés !", bench and chest, totals in four tiles, one line per source, « Tout prendre »; `LastSeen` keeps when the player left (`settings.cfg`, written on pause). |
 | `scenes/expeditions/expedition_popup` | `ExpeditionPopup`: the same panel for the expeditions alone, « Récupérer ». |
