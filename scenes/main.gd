@@ -110,6 +110,8 @@ var story_seen := StorySeen.new()
 var last_seen := LastSeen.new()
 var _return_rules: ReturnCard
 var _return_card: ReturnCardPopup
+var _rank_sheet: RankSheet
+var _rank_ways: RankWays
 ## What the player read of the "Nouveautés" letter; none (no letter) in a game given a state.
 var notes_read: PatchNotesRead
 ## The regions whose Mist was seen lifting; none (no reveal) in a game given a state.
@@ -331,6 +333,7 @@ func _ready() -> void:
 	_seen_monsters = player.get_monster_ids()
 	_dialogue = DIALOGUE_SCENE.instantiate()
 	add_child(_dialogue)
+	_dialogue.chosen.connect(_record_story_choice)
 	_home.seen = story_seen
 	_home.setup(_unlocks)
 	_home.play_requested.connect(play)
@@ -340,6 +343,7 @@ func _ready() -> void:
 	_home.letter_requested.connect(show_letter)
 	_home.tutorial_skip_requested.connect(skip_tutorials)
 	_home.prologue_requested.connect(play_intro)
+	_home.rank_requested.connect(open_rank_sheet)
 	_home.get_id_row().id_source = func() -> String: return account.player_id() if account else ""
 	_home.set_build_info(build_info, build_date)
 	_build_motion()
@@ -841,7 +845,10 @@ func _claim_ranks() -> void:
 ## the expedition panel as before.
 func _offer_return() -> void:
 	if last_seen.at <= 0 or (tutorial and not tutorial.is_done()):
-		offer_expeditions()
+		var seen: int = last_seen.at if last_seen.at > 0 \
+				else player.get_expeditions_last_collected_at()
+		if _return_rules.is_worth_a_recap(clock.call() - seen):
+			offer_expeditions()
 		return
 	var now: int = clock.call()
 	if _return_card.visible or _expedition_popup.visible or _dialogue.visible \
@@ -853,7 +860,7 @@ func _offer_return() -> void:
 	if found.is_empty():
 		return
 	_gains_time = now
-	_return_card.show_contents(now - last_seen.at, found)
+	_return_card.show_contents(now - last_seen.at, found, _expeditions.bench(player), _catalog)
 	_return_card.move_to_front()
 	_audio.attach_buttons(_return_card)
 
@@ -914,7 +921,7 @@ func offer_expeditions() -> void:
 	if get_chest_popup():
 		_chest_popup.queue_free()
 		_chest_popup = null
-	_expedition_popup.show_gains(gains)
+	_expedition_popup.show_gains(gains, _expeditions.bench(player), _catalog)
 
 
 func collect_expeditions() -> void:
@@ -948,6 +955,8 @@ func go_back() -> void:
 		_cloud_popup.hide()
 	elif InfoTooltip.close_open():
 		pass
+	elif _rank_sheet and _rank_sheet.visible:
+		_rank_sheet.hide()
 	elif get_chest_popup():
 		_close_chest_popup()
 	elif _is_account_popup_shown():
@@ -1080,6 +1089,7 @@ func show_book(chapter := "") -> void:
 		_book.hide()
 		add_child(_book)
 		_book.setup(DataLoader.new())
+		_book.rank_requested.connect(open_rank_sheet)
 		if tutorial:
 			_book.set_tutorials(tutorial.rules().ids())
 			_book.replay_requested.connect(_replay_tutorial)
@@ -1261,9 +1271,7 @@ func _welcome() -> void:
 	for key in ["dialogue.welcome_1.text", "dialogue.welcome_2.text"]:
 		lines.append({"speaker": Dialogues.STORYTELLER, "speaker_key": "speaker.storyteller.name",
 				"text_key": key})
-	_dialogue.show_scene(lines)
-	_dialogue.move_to_front()
-	_audio.attach_buttons(_dialogue)
+	_show_scene(lines)
 
 
 ## A player who already levelled a monster, collected the chest or claimed a quest is not walked through
@@ -1325,9 +1333,7 @@ func _close_first_session() -> void:
 	if amount > 0:
 		lines.append({"speaker": Dialogues.STORYTELLER, "speaker_key": "speaker.storyteller.name",
 				"text_key": "dialogue.closing_2.text", "arg": amount})
-	_dialogue.show_scene(lines)
-	_dialogue.move_to_front()
-	_audio.attach_buttons(_dialogue)
+	_show_scene(lines)
 
 
 ## "Passer le tutoriel" of the settings: every tutorial ends, the guide goes away.
@@ -2073,6 +2079,52 @@ func _show_titan(level_id: String) -> void:
 		_campaign_screen.open_level(level_id)
 
 
+## The sheet of a Storyteller Rank that blocks something (#937).
+func open_rank_sheet(needed: int) -> void:
+	_build_rank_sheet()
+	var day := GameDay.of(clock.call())
+	_campaign.reference_rank = server.reference_rank() if server else 0
+	_rank_sheet.show_rank(_rank_ways.of(player, needed, day))
+	_rank_sheet.move_to_front()
+
+
+## The same sheet when a region Titan would raise the level cap.
+func _show_titan_sheet(level_id: String) -> void:
+	_build_rank_sheet()
+	_rank_sheet.show_titan(level_id, tr("ui.level_cap.titan") % [
+			tr("region.%s.of" % _leveling.titan_region(level_id)),
+			roundi(_leveling.cap_titan_step)])
+	_rank_sheet.move_to_front()
+
+
+func _build_rank_sheet() -> void:
+	if _rank_sheet:
+		return
+	_rank_ways = RankWays.new(_campaign, _quest_rules, _leveling, _unlocks)
+	_rank_sheet = RankSheet.new()
+	add_child(_rank_sheet)
+	_audio.attach_buttons(_rank_sheet)
+	_rank_sheet.way_chosen.connect(_on_rank_way)
+	_rank_sheet.titan_chosen.connect(_show_titan)
+
+
+## The way of the sheet's button: the quests, or the map on the level that gives the XP.
+func _on_rank_way(way: Dictionary) -> void:
+	if _book:
+		_book.hide()
+	if way["kind"] == RankWays.QUESTS:
+		show_dailies()
+		return
+	show_campaign()
+	_campaign_screen.show_region(_campaign.level(way["level_id"])["region"])
+	if way["kind"] == RankWays.SWEEP:
+		_campaign_screen.open_level(way["level_id"])
+
+
+func get_rank_sheet() -> RankSheet:
+	return _rank_sheet
+
+
 ## The level cap of the week the server gave, 0 if unknown.
 func _level_cap() -> int:
 	return server.level_cap() if server else 0
@@ -2125,7 +2177,8 @@ func _open_grimoire() -> void:
 		_grimoire.setup(DataLoader.new())
 		_grimoire.book_requested.connect(show_book)
 		_grimoire.earn_requested.connect(_open_earn_place)
-		_grimoire.titan_requested.connect(_show_titan)
+		_grimoire.titan_requested.connect(_show_titan_sheet)
+		_grimoire.rank_requested.connect(open_rank_sheet)
 		_grimoire.sheet_closed.connect(_refresh_badges)
 		_grimoire.reward_claimed.connect(func() -> void:
 			_unlock_titles()
@@ -2465,11 +2518,25 @@ func _open_earn_place(currency: String) -> void:
 			show_tab("events")
 
 
-## A scene read again from the Book, over it.
-func _reread_story(lines: Array) -> void:
+## Plays `lines` over whatever is shown, with the player's Storyteller and camp.
+func _show_scene(lines: Array) -> void:
+	var stage := _dialogue.get_stage()
+	stage.look = player.get_appearance()
+	stage.equipped = player.get_equipped()
+	stage.house_frame = CampStages.load_from(DataLoader.new()).index_of(player.get_storyteller_rank())
 	_dialogue.show_scene(lines)
 	_dialogue.move_to_front()
 	_audio.attach_buttons(_dialogue)
+
+
+## Kept for a later scene (C3 §15); never a reward or a loss.
+func _record_story_choice(scene_id: String, answer: int) -> void:
+	_save_together(func() -> void: player.record_story_choice(scene_id, answer, clock.call()))
+
+
+## A scene read again from the Book, over it.
+func _reread_story(lines: Array) -> void:
+	_show_scene(lines)
 
 
 ## Plays the story lines of a level's `moments`, in order and as one scene, over whatever is shown.
@@ -2482,12 +2549,10 @@ func _play_story(level_id: String, moments: Array[String]) -> void:
 		var scene := _dialogues.scene(level_id, moment)
 		if not scene.is_empty():
 			story_seen.mark_seen(level_id, moment)
-			lines.append_array(scene)
+			lines.append_array(_dialogues.steps(level_id, moment))
 	if lines.is_empty():
 		return
-	_dialogue.show_scene(lines)
-	_dialogue.move_to_front()
-	_audio.attach_buttons(_dialogue)
+	_show_scene(lines)
 
 
 func _is_boss_target() -> bool:
@@ -2568,6 +2633,7 @@ func _open_events() -> void:
 		_events.clock = clock
 		_events.setup(DataLoader.new())
 		_events.screen_requested.connect(show_tab)
+		_events.rank_requested.connect(open_rank_sheet)
 		_events.level_requested.connect(_open_hunt_level)
 		_audio.attach_buttons(_events)
 	_events.show_state(player)
@@ -3243,7 +3309,8 @@ func _close_fight() -> void:
 	remove_child(_fight)
 	_fight.queue_free()
 	_fight = null
-	if _won_level != "":
+	# The auto mode never skips a scene: it waits until the player is back (#878).
+	if _won_level != "" and not _auto.is_on() and not _auto_wanted:
 		var level_id := _won_level
 		_won_level = ""
 		_play_story(level_id, Dialogues.AFTER_WIN)

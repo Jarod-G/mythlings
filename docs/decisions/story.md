@@ -2,4 +2,8 @@
 
 | Decision | Source |
 | --- | --- |
-| Dialogue lines are placed before or after a campaign level (`dialogues.csv`, text in `strings.csv`); chapters 1 and 2 have scenes at levels 1, 5, 10, 15 and 20. The Tide Titan has no unit yet: it is only told. | #59 || Scene steps: `scene` gives only the plain lines until the theatre screen reads `steps`; a scene id is <level>_<moment>. | #878 |
+| Dialogue lines are placed before or after a campaign level (`dialogues.csv`, text in `strings.csv`); chapters 1 and 2 have scenes at levels 1, 5, 10, 15 and 20. The Tide Titan has no unit yet: it is only told. | #59 || Scene steps: `scene` gives only the plain lines, the theatre plays `steps`; a scene id is <level>_<moment>. | #878 |
+| A line longer than two lines at 17 px is read in two presses of "Et après ?"; its text is not changed. | #878 |
+| A scene without stage directions plays on the ground of its region, speakers standing (Storyteller left, other right). Actors show the rare colours and the player's look. | #878 |
+| The scene after a first win waits while the auto mode runs, and plays once the player leaves the fight. | #878 |
+| Camp scenes play `fox`, the unknown voice brings `mist_lullaby`, other scenes duck the region's music; `story_notch` sounds when the Mist steps closer. | #878 |

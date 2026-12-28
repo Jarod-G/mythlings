@@ -49,6 +49,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `progression/team_leveling.gd` | `TeamLeveling` (#898): levels a team at once, lowest first; `plan` then `apply` in one save. |
 | `progression/team_power.gd` | `TeamPower` | Power of a team for the leaderboards. |
 | `progression/profile_summary.gd` | `ProfileSummary` | Progress shown on the profile and its daily team snapshot. |
+| `progression/rank_ways.gd` | `RankWays` | What is missing for a Storyteller Rank and up to two ways to earn XP now (#937). |
 | `progression/catch_up.gd` | `CatchUp` | Wind of the Ancients from the reference rank. |
 | `progression/defeat_tips.gd` | `DefeatTips` | Power gap and up to three tips after a lost campaign level. |
 | `progression/reward_summary.gd` | `RewardSummary` | What a fight gave, for the result screen. |
@@ -174,8 +175,8 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/boot/boot` | The first scene of the game: studio icon and name, then the title (about 2.7 s, a tap skips), then loads `main`. |
 | `scenes/intro/intro_player` | The intro video over everything (letterboxed, "Passer" after 1 s); `intro_seen` keeps the "seen" flag in `settings.cfg`. `main` plays it on a new player's first launch and from the Book "Prologue". |
 | `scenes/main` | Root screen: opens the save, offers expedition gains, navigation bar tabs, then home → campaign map → placement → fight → result, Android back / Esc. |
-| `scenes/expeditions/return_card_popup`, `last_seen` | `ReturnCardPopup` (#875): "Pendant votre absence" with « Tout prendre »; `LastSeen` keeps when the player left (`settings.cfg`, written on pause). |
-| `scenes/expeditions/expedition_popup` | "Welcome back" panel: the expedition gains and the collect button. |
+| `scenes/expeditions/return_card_popup`, `last_seen` | `ReturnCardPopup` (#875): "Ils sont rentrés !", bench and chest, totals in four tiles, one line per source, « Tout prendre »; `LastSeen` keeps when the player left (`settings.cfg`, written on pause). |
+| `scenes/expeditions/expedition_popup` | `ExpeditionPopup`: the same panel for the expeditions alone, « Récupérer ». |
 | `scenes/grimoire/grimoire_screen` | Grimoire tab (#702): library banner, tabs with counts, discovery bar, element icon filter, sort button, every monster in a grid of 3 (silhouettes if not owned), those that can level up first in their own section with a green arrow (`TeamInsight.levels_ready`, #917), the "!" for new, star or talent; `monster_sheet` is one monster: its element's landscape, islet and rarity glow (arrows, recap, chips), the tabs stats (bars, upgrades), skills, story, and the pinned level and awakening buttons. |
 | `scenes/grimoire/duos_page` | `DuosPage`: the Grimoire's "Duos" page (#800): found count and one card per hidden link (`duos_seen`). |
 | `ui/components/duo_thread` | `DuoThread`: the wavy golden thread of a duo (Duos cards, fight). |
@@ -221,11 +222,12 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/home/home_petting` | `HomePetting`: taps on the Home team and Conteur (#711): hop, hearts, sparkles; no reward. |
 | `scenes/home/winter_*` | Christmas theme of Home (E10-70): `WinterDecor` puts and removes `WinterGround` (snow caps, fir, snowman), `WinterSnow`, `WinterTrim` and the `WinterHat` of each team monster. |
 | `scenes/story/story_seen` | Which story scenes were read (once each, device setting); `main` skips a scene already read and the campaign map shows a scroll on a level with one still to read. |
-| `scenes/story/dialogue_panel` | Story lines over the screen, one at a time, skippable; `main` plays them around campaign levels. |
+| `scenes/story/dialogue_panel` | Story scenes over the screen (#878): the steps of `Dialogues.steps` (lines cut in pages of two lines, stage directions, choices, sounds), skippable; `story_stage.gd` (`StoryStage`) is the theatre: backdrops, actors, actions. `main` plays them around campaign levels. |
 | `scenes/book/book_screen` | The Storyteller's Book over any screen: chapters as tiles in four groups and parchment pages (`book_picture.gd` the picture on top, `page_dots.gd` the dots), "Histoire" (the story scenes read, `Dialogues.read_scenes`, read again in the `DialoguePanel`); opened from Home, the settings and the "?" `main` puts on its screens. |
 | `scenes/report/` | « Signaler un problème » (#908): `report_flow.gd` (picture taken before the menu, send), `report_popup.gd` (form), `report_capture.gd` (screen grab; pseudo labels join its `report_private` group). |
 | `scenes/leaderboard/leaderboard_screen` | Top 100 and "my rank" per mode, from the Echo, Titan and Well screens; reads through `ScoreService`. |
 | `scenes/leaderboard/player_popup` | The public profile a leaderboard row opens (`PlayerPopup`, a `game_popup`); shows the player's Conteur on a half-size `StorytellerIslet`, a tap lists the worn items. |
+| `scenes/profile/rank_sheet` | `RankSheet` (#937): the sheet of every rank plate (monster level button, locked quests, event cards, Book), and of the Titan that would raise the cap; `main.gd` opens it. |
 | `scenes/profile` | `profile_screen`: the Storyteller profile (#772: camp banner and fireflies, `ui/components/identity_card` shared with `PlayerPopup`, title chip and its sheet, stat tiles, team; above the navigation bar; gear to Réglages), from the name or the avatar on Home; `name_popup`: the player name, from the profile and offered once after the first campaign win. |
 | `scenes/events/events_screen` | The Événements tab (E17-1): tabs Jour / Semaine / Mois with their counts and reset line, one `EventCard` per event of `events.csv`, sorted by `EventBoard`. A new event is a row and its screen. |
 | `scenes/mine/mine_screen` | The mine (E17-4), opened from its Semaine card: picks and chips on top, 7x12 grid of `MineCell`s, tools armed then tapped on a cell, debris, loot floating up, page banner, chest reveal. Rules and rewards are `Mine`'s. |
