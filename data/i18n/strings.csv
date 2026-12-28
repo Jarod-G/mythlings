@@ -1874,7 +1874,7 @@ monster.reef_hippocamp.name,Hippocampe des Récifs
 monster.reef_hippocamp.short,Hippocampe
 monster.reef_hippocamp.description,"Un cheval des mers, vif et fidèle à sa meute."
 monster.reef_hippocamp.grimoire,Il menait l'attelage du maître des océans. Il tire encore sur des rênes de corail que plus aucune main ne tient.
-monster.reef_hippocamp.page,"Vous avez ramassé sur le sable une rêne de corail cassée. Il l'a prise dans sa bouche l'a reposée dans votre main et a attendu, bien droit. Vous ne commandez aucun océan, mais vous avez tiré doucement. Il est parti en bondissant, fier comme au premier attelage."
+monster.reef_hippocamp.page,"Vous avez ramassé sur le sable une rêne de corail cassée. Il l'a prise dans sa bouche, l'a reposée dans votre main et a attendu, bien droit. Vous ne commandez aucun océan, mais vous avez tiré doucement. Il est parti en bondissant, fier comme au premier attelage."
 monster.abyss_scylla.name,Scylla des Abysses
 monster.abyss_scylla.short,Scylla
 monster.abyss_scylla.description,Des crocs sous l'eau qui visent les plus cachés.
@@ -1986,7 +1986,7 @@ monster.surtr_ember.page,"Vous aviez les pieds gelés. Elle a dit qu'elle allait
 monster.sleipnir_steed.name,Sleipnir
 monster.sleipnir_steed.description,Un cheval gris à huit pattes que rien ne rattrape.
 monster.sleipnir_steed.grimoire,"Huit sabots pour porter un dieu au bout des mondes. Le dieu a disparu ; le cheval galope toujours, par habitude, et parfois par espoir."
-monster.sleipnir_steed.page,"Vous avez monté sur son dos sans savoir où aller. Il a fait le tour du monde connu puis s'est arrêté au point de départ, hors d'haleine et content. Il attendait une direction. Vous avez montré le camp, à trois pas. Il y est allé au pas, très dignement."
+monster.sleipnir_steed.page,"Vous avez grimpé sur son dos sans savoir où aller. Il a fait le tour du monde connu puis s'est arrêté au point de départ, hors d'haleine et content. Il attendait une direction. Vous avez montré le camp, à trois pas. Il y est allé au pas, très dignement."
 monster.ratatoskr.name,Ratatosk
 monster.ratatoskr.description,Un écureuil qui court le long de l'arbre du monde.
 monster.ratatoskr.grimoire,"Il portait les insultes de l'aigle au dragon et retour. Personne ne l'écoute plus ; alors il mord, pour qu'on se souvienne de lui."
