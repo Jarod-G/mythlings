@@ -2182,6 +2182,7 @@ func _open_fishing() -> void:
 		move_child(_fishing, _soon.get_index())
 		_fishing.offset_bottom = _soon.offset_bottom
 		_fishing.clock = clock
+		_fishing.player_id = func() -> String: return account.player_id() if account else ""
 		_fishing.setup(DataLoader.new())
 		_fishing.back_requested.connect(show_tab.bind("events"))
 		_audio.attach_buttons(_fishing)

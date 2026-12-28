@@ -1,0 +1,5 @@
+id,chance_start,chance_max,xp
+common,750,400,1
+rare,210,380,2
+epic,35,160,4
+legendary,5,60,8

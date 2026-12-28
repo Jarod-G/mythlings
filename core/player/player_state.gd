@@ -11,7 +11,7 @@ extends RefCounted
 signal changed
 
 ## Current version of the state shape. Bump it, with a migration, in a contract PR (C3 §4).
-const VERSION := 22
+const VERSION := 23
 
 const CURRENCIES: Array[String] = ["gold", "scales", "mist_shards", "awakening_shards", "souls",
 		"cloth", "mist_thread"]
@@ -97,6 +97,7 @@ static func new_game(now: int) -> PlayerState:
 		"friendship": _new_friendship(),
 		"story_choices": {},
 		"guardian_wins": {},
+		"fishing_log": _new_fishing_log(),
 		"saved_teams": _new_saved_teams(),
 	})
 
@@ -241,6 +242,7 @@ static func validate(data: Dictionary) -> PackedStringArray:
 	_check_saved_teams(errors, _section(errors, data, "saved_teams", TYPE_ARRAY), monsters)
 	_check_story_choices(errors, _section(errors, data, "story_choices", TYPE_DICTIONARY))
 	_check_guardian_wins(errors, _section(errors, data, "guardian_wins", TYPE_DICTIONARY))
+	_check_fishing_log(errors, _section(errors, data, "fishing_log", TYPE_DICTIONARY))
 	var snapshot: Dictionary = _section(errors, data, "profile_snapshot", TYPE_DICTIONARY)
 	if data.get("profile_snapshot") is Dictionary:
 		_check_snapshot(errors, snapshot)
@@ -734,12 +736,22 @@ func get_book_pages() -> Array:
 	return _data["side_games"].get("pages", []).duplicate()
 
 
-## One action of a side game (E17): stores `entry`, credits `rewards` (currency -> amount) and adds
-## the new `pages`, in one change. Returns the reasons it was refused; nothing changes unless the
+## Fishing experience and how many of each fish were caught (C3 §17): {xp, caught} (a copy).
+func get_fishing_log() -> Dictionary:
+	return _data["fishing_log"].duplicate(true)
+
+
+## One action of a side game (E17): stores `entry`, credits `rewards` (currency -> amount), adds
+## the new `pages` and, for a fishing `catch` ({id, xp}), writes it in the log, in one change. Returns the reasons it was refused; nothing changes unless the
 ## list is empty. Called by the game's core only, which owns the rule.
 func save_side_game(game_id: String, entry: Dictionary, rewards: Dictionary, pages: Array,
-		now: int) -> PackedStringArray:
+		now: int, catch := {}) -> PackedStringArray:
 	var errors: PackedStringArray = []
+	var log: Dictionary = _data["fishing_log"].duplicate(true)
+	if not catch.is_empty():
+		log["xp"] += catch["xp"]
+		log["caught"][catch["id"]] = log["caught"].get(catch["id"], 0) + 1
+		_check_fishing_log(errors, log)
 	if not game_id in SIDE_GAMES:
 		errors.append("unknown side game %s" % game_id)
 	for currency: String in rewards:
@@ -758,6 +770,7 @@ func save_side_game(game_id: String, entry: Dictionary, rewards: Dictionary, pag
 	if not errors.is_empty():
 		return errors
 	_data["side_games"] = games
+	_data["fishing_log"] = log
 	for currency: String in rewards:
 		_data["currencies"][currency] += rewards[currency]
 	_commit(now)
@@ -1526,6 +1539,9 @@ static func _migrate_step(data: Dictionary) -> Dictionary:
 		21:
 			data["guardian_wins"] = {}
 			data["version"] = 22
+		22:
+			data["fishing_log"] = _new_fishing_log()
+			data["version"] = 23
 		_:
 			push_error("PlayerState: no migration from version %d" % data["version"])
 			data["version"] = VERSION
@@ -1941,6 +1957,22 @@ static func _check_friendship(errors: PackedStringArray, friendship: Dictionary)
 		errors.append("friendship.day missing or not a string")
 	elif not day.is_empty():
 		_check_day(errors, "friendship.day", day)
+
+
+static func _new_fishing_log() -> Dictionary:
+	return {"xp": 0, "caught": {}}
+
+
+static func _check_fishing_log(errors: PackedStringArray, log: Dictionary) -> void:
+	_check_keys(errors, "fishing_log", log, ["xp", "caught"])
+	_check_count(errors, "fishing_log.xp", log.get("xp"))
+	var caught: Variant = log.get("caught")
+	if not caught is Dictionary:
+		errors.append("fishing_log.caught must be an object")
+		return
+	for id: Variant in caught:
+		_check_id(errors, "fishing_log.caught", id)
+		_check_count(errors, "fishing_log.caught.%s" % str(id), caught[id])
 
 
 static func _check_story_choices(errors: PackedStringArray, choices: Dictionary) -> void:
