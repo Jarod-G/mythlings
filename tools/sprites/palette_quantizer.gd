@@ -5,8 +5,8 @@ extends RefCounted
 
 const RESERVED_ELEMENTS: Array[String] = ["mist", "light"]
 ## Monsters whose sprite may use white on top of their element palette: a pale spirit is white
-## (human decision on #385). Every other monster keeps the rule.
-const WHITE_ALLOWED: Array[String] = ["yuki_onna", "kyubi_kitsune"]
+## (human decision on #385, the wolf on 28/12). Every other monster keeps the rule.
+const WHITE_ALLOWED: Array[String] = ["yuki_onna", "kyubi_kitsune", "amarok_wolf"]
 ## OKLab chroma under which a pixel counts as grey.
 const GREY_CHROMA := 0.06
 ## OKLab lightness above which a grey counts as light.
