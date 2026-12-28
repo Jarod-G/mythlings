@@ -112,6 +112,7 @@ var story_seen := StorySeen.new()
 ## Whether a player of the old chapter 1 is offered the new one (#879); a real game, or a test.
 var offer_story_replay := false
 var _story_card: GamePopup
+var _goal_rules: NextGoal
 ## When the player last left (#875); the device's in a real game.
 var last_seen := LastSeen.new()
 var _return_rules: ReturnCard
@@ -354,6 +355,7 @@ func _ready() -> void:
 	_home.letter_requested.connect(show_letter)
 	_home.tutorial_skip_requested.connect(skip_tutorials)
 	_home.prologue_requested.connect(play_intro)
+	_home.goal_requested.connect(_open_goal)
 	_home.visitor_region_requested.connect(_open_visitor_region)
 	_home.rank_requested.connect(open_rank_sheet)
 	_home.get_id_row().id_source = func() -> String: return account.player_id() if account else ""
@@ -1941,7 +1943,59 @@ func _refresh_progress() -> void:
 	_home.show_trophies(_campaign.beaten_regions(player), player.get_guardian_win)
 	_show_top_of_home(rank)
 	_dress_home()
+	_refresh_goal()
 	_refresh_visitor()
+
+
+## The goal of the moment on Home (#915), none during the tutorial.
+func _refresh_goal() -> void:
+	if tutorial and not tutorial.is_done():
+		_home.show_goal({})
+		return
+	if _goal_rules == null:
+		_goal_rules = NextGoal.load_from(DataLoader.new(), _campaign, _leveling, _catalog)
+	var goal := _goal_rules.of(player, _level_cap(), clock.call())
+	var title := ""
+	var line := ""
+	var monster := ""
+	match goal.get("kind", ""):
+		NextGoal.TITAN_NEAR, NextGoal.TITAN_READY:
+			monster = CampaignScreen.TITANS[goal["region"]][0]
+			title = tr("monster.%s.name" % monster)
+			if goal["kind"] == NextGoal.TITAN_READY:
+				line = tr("ui.goal.titan_ready")
+			else:
+				line = tr("ui.goal.levels_one") if goal["left"] == 1 \
+						else tr("ui.goal.levels") % goal["left"]
+				if goal["cap_bonus"] > 0:
+					line += " · " + tr("ui.goal.cap") % goal["cap_bonus"]
+		NextGoal.THREAD:
+			monster = goal["monster_id"]
+			title = tr("monster.%s.name" % monster)
+			line = tr("ui.goal.thread") % goal["percent"]
+		NextGoal.HOUSE:
+			title = tr("ui.goal.house")
+			line = tr("ui.goal.ranks_one") if goal["ranks"] == 1 \
+					else tr("ui.goal.ranks") % goal["ranks"]
+	var picture: Texture2D = null
+	if monster != "":
+		picture = MonsterSprites.portrait_texture(monster)
+		if picture and goal["kind"] == NextGoal.THREAD:
+			picture = MonsterPortrait.silhouette_of(picture)
+	_home.show_goal(goal, title, line, picture)
+
+
+## A tap on the plate leads to the place of the goal.
+func _open_goal(goal: Dictionary) -> void:
+	match goal.get("kind", ""):
+		NextGoal.THREAD:
+			show_tab("grimoire")
+			_grimoire.open_sheet(goal["monster_id"])
+		NextGoal.HOUSE:
+			show_profile()
+		NextGoal.TITAN_NEAR, NextGoal.TITAN_READY:
+			show_campaign()
+			_campaign_screen.show_region(goal["region"])
 
 
 ## The visitor of the day at the camp (#872); the thanks is told when Home can show it.
@@ -2276,6 +2330,7 @@ func _open_fishing() -> void:
 		move_child(_fishing, _soon.get_index())
 		_fishing.offset_bottom = _soon.offset_bottom
 		_fishing.clock = clock
+		_fishing.player_id = func() -> String: return account.player_id() if account else ""
 		_fishing.setup(DataLoader.new())
 		_fishing.back_requested.connect(show_tab.bind("events"))
 		_audio.attach_buttons(_fishing)

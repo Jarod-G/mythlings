@@ -16,6 +16,8 @@ const HAPTIC_MS := 30
 
 ## Current Unix time in seconds, given by the owner.
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
+## The player's id, part of the draw of each fish; given by the owner.
+var player_id: Callable = func() -> String: return ""
 ## Milliseconds, swappable in tests.
 var ticks: Callable = func() -> int: return Time.get_ticks_msec()
 
@@ -27,6 +29,7 @@ var _holding := false
 var _started := 0
 var _chips := {}  # currency -> CurrencyChip
 var _casts := Label.new()
+var _level := Label.new()
 var _hint := Label.new()
 var _back := Button.new()
 var _gauge := FishingGauge.new()
@@ -102,6 +105,9 @@ func _init() -> void:
 	casts_line.add_child(_casts)
 	_fish.add_theme_constant_override(&"separation", 4)
 	casts_line.add_child(_fish)
+	_level.theme_type_variation = &"SmallLabel"
+	_level.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	controls.add_child(_level)
 	controls.add_child(_gauge)
 	_hint.theme_type_variation = &"SmallLabel"
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -137,6 +143,10 @@ func get_hold_button() -> Button:
 
 func get_gauge() -> FishingGauge:
 	return _gauge
+
+
+func get_level_text() -> String:
+	return _level.text
 
 
 func get_casts_text() -> String:
@@ -196,7 +206,7 @@ func release(hold_ms: int) -> void:
 	var position := _fishing.position_at(hold_ms)
 	_gauge.set_marker(position)
 	Input.vibrate_handheld(HAPTIC_MS)
-	var result := _fishing.cast(_state, position, clock.call())
+	var result := _fishing.cast(_state, position, clock.call(), player_id.call())
 	if not result["errors"].is_empty():
 		_say(tr("ui.fishing.refused"))
 		return
@@ -251,6 +261,7 @@ func _refresh() -> void:
 	_view = _fishing.view(_state, GameDay.of(now))
 	var left: int = _view["casts_left"]
 	_casts.text = tr("ui.fishing.casts") % [left, _fishing.casts_per_day()]
+	_level.text = tr("ui.fishing.level") % _fishing.progress(_state)["level"]
 	while _fish.get_child_count() < _fishing.casts_per_day():
 		var fish := TextureRect.new()
 		fish.texture = UiIcons.texture("mode_fishing", 24)
@@ -285,7 +296,14 @@ func _show_catch(result: Dictionary) -> void:
 		_reveal_icon.texture = UiIcons.texture("currency_" + caught["currency"], 24)
 		_reveal_title.text = tr("ui.fishing.tier_" + result["tier"])
 		_reveal_name.text = "%s +%d" % [tr("fishing.%s.name" % caught["id"]), caught["amount"]]
-		_reveal_page.text = tr("ui.fishing.page") if result["page"] != "" else ""
+		var news := PackedStringArray()
+		if result["new_fish"]:
+			news.append(tr("ui.fishing.new_fish"))
+		if result["level"] > 0:
+			news.append(tr("ui.fishing.level_up") % result["level"])
+		if result["page"] != "":
+			news.append(tr("ui.fishing.page"))
+		_reveal_page.text = "\n".join(news)
 		# Once the bubble has its place.
 		Motion.sparkle.call_deferred(_reveal_icon)
 	_say(tr("ui.fishing.hold") if _view["casts_left"] > 0 else tr("ui.fishing.no_casts"))
