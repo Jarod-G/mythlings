@@ -65,7 +65,7 @@ const PLAY_RECT := Rect2(112, 476, 136, 66)
 ## Height kept under "Jouer" for the next level.
 const PLAY_DETAIL_ROOM := 28
 ## The visitor's spot, at the edge of the wood, and how long its thanks stay (#872).
-const VISITOR_AT := Vector2(44, 190)
+const VISITOR_AT := Vector2(44, 162)
 const THANKS_SECONDS := 4.0
 ## Which house stages were already shown: kind of `StorySeen`.
 const SEEN_KIND := "home_camp"
@@ -125,9 +125,9 @@ var _trophy_by := Label.new()
 var _win_of := Callable()
 var _visitor := VisitorSpot.new()
 var _visitor_popup := GamePopup.new()
-var _visitor_hint := GamePopup.make_line()
-var _visitor_element := GamePopup.make_line(&"SmallLabel")
-var _visitor_region := GamePopup.make_line(&"SmallLabel")
+var _visitor_hint := GamePopup.make_line(&"ParchmentLabel")
+var _visitor_element := GamePopup.make_line(&"ParchmentLabel")
+var _visitor_region := GamePopup.make_line(&"ParchmentLabel")
 var _visitor_go: Button
 var _visit := {}
 var _thanks_timer := Timer.new()
@@ -307,6 +307,7 @@ func _build_visitor() -> void:
 	_visitor.pressed.connect(func() -> void:
 		if not _visit.is_empty():
 			_visitor_popup.show())
+	_visitor_popup.use_parchment()
 	_visitor_popup.set_title(tr("ui.visitor.title"))
 	for line: Label in [_visitor_hint, _visitor_element, _visitor_region]:
 		_visitor_popup.add_content(line)
@@ -314,7 +315,9 @@ func _build_visitor() -> void:
 	_visitor_go.pressed.connect(func() -> void:
 		close_visitor()
 		visitor_region_requested.emit(_visit["region"]))
-	_visitor_popup.add_button(tr("ui.visitor.close")).pressed.connect(close_visitor)
+	var close := _visitor_popup.add_button(tr("ui.visitor.close"))
+	close.theme_type_variation = &"ParchmentButton"
+	close.pressed.connect(close_visitor)
 	_visitor_popup.hide()
 	add_child(_visitor_popup)
 	_thanks_timer.one_shot = true
