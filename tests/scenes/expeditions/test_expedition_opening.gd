@@ -62,10 +62,9 @@ func test_opening_after_an_absence_shows_the_gains() -> void:
 	await _open()
 	var popup: ExpeditionPopup = _main.get_expedition_popup()
 	assert_true(popup.visible)
-	assert_eq(popup.get_duration_text(), "Absence : 3 h 05")
-	assert_eq(popup.get_gold_text(), "+60 +1", "gold, then Cloth")
-	assert_eq(popup.get_xp_text(), "+61 XP par monstre (2 au banc)")
-	assert_eq(popup.get_essence_texts(), {"flame": "+1 Flamme", "tide": "+1 Marée"})
+	assert_eq(popup.get_duration_text(), "3 h 05 d'absence · 2 monstres en expédition")
+	assert_eq(popup.get_tile_texts(),
+			{"gold": "+60", "essences": "+2", "souls": "+122", "cloth": "+1"})
 	assert_eq(_saved_state().get_currency("gold"), 0, "nothing before collecting")
 
 
@@ -101,6 +100,14 @@ func test_resuming_the_app_offers_the_new_gains() -> void:
 	_now = NOW + 2 * HOUR
 	_main.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
 	assert_true(_main.get_expedition_popup().visible)
+
+
+func test_under_two_minutes_away_no_panel_opens_by_itself() -> void:
+	_write_save()
+	await _open()
+	_now = NOW + 119
+	_main.notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	assert_false(_main.get_expedition_popup().visible)
 
 
 func test_a_new_player_sees_no_panel() -> void:
