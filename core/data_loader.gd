@@ -15,6 +15,10 @@ const FOLDER_TABLES: Array[String] = ["patch_notes"]
 
 ## Type attendu de chaque colonne, par table. Toute colonne d'un CSV doit y figurer.
 const SCHEMAS := {
+	"camp_hours": {
+		"id": TYPE_STRING,
+		"from_hour": TYPE_INT,
+	},
 	"friendship": {
 		"id": TYPE_STRING,
 		"value": TYPE_INT,

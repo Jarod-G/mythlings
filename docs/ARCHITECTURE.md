@@ -36,6 +36,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `player/player_state.gd` | `PlayerState` | Whole player progress (contract C3 v15): collection, levels (paid in Souls), currencies, Thread of Fate, captures. Read API returns copies. |
 | `storyteller/storyteller_gear.gd` | `StorytellerGear` | Storyteller gear (E16): craft, fusion, forge, recycle, equip, looks, C1 v6 bonus and action preview, from the gear CSVs. |
 | `player/starter_team.gd` | `StarterTeam` | Grants the five starting monsters to a player who owns none. |
+| `progression/camp_hours.gd` | `CampHours` | Which camp picture an hour of the phone shows (`camp_hours.csv`, #869); display only. |
 | `progression/leveling.gd` | `Leveling` | Souls (`souls_*` keys) and gold curves, level cap (weekly, region Titans: `cap_for`), rank cap, Storyteller XP. |
 | `progression/upgrades.gd` | `Upgrades` | Awakening and relic costs; a monster's stats with level, stars and relics. |
 | `progression/unique_relics.gd` | `UniqueRelics` | The unique relics of `unique_relics.csv`: items, effects in a fight, purchase with Mist Shards (E13-8). |
@@ -117,6 +118,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 
 | File | Content |
 | --- | --- |
+| `camp_hours.csv` | First hour of each camp picture (morning, day, evening, night). |
 | `monsters.csv`, `enemies.csv` | Monsters and enemies (contract C2): element, lineage, role, rarity, stats, skills. |
 | `skills.csv` | Skills: target side, area shape (contract C2). |
 | `skill_effects.csv` | Effects of each skill, core-internal (C2 §5). |
