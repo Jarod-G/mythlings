@@ -35,6 +35,8 @@ const SCENE_ACTIONS: Array[String] = ["backdrop", "fire", "eyes", "mist", "quake
 const SCALE_MIN := 1
 const SCALE_MAX := 8
 const SILENCE_MAX := 2.0
+## Between two scenes played in a row.
+const PAUSE_SECONDS := 1.0
 
 var _scenes := {}  # [level id, moment] -> steps
 var _levels := {}  # level id -> {region, number}
@@ -162,6 +164,28 @@ func steps(level_id: String, moment: String) -> Array:
 func scene(level_id: String, moment: String) -> Array:
 	return steps(level_id, moment).filter(func(step: Dictionary) -> bool:
 		return step["kind"] == LINE and step["answer"] == 0)
+
+
+## The scenes of the first region a player who won some of its levels had reached (#879), in story
+## order, a short black between two. {steps, read: [[level_id, moment]]}. `is_won` is
+## (level_id) -> bool.
+func catch_up(level_ids: PackedStringArray, is_won: Callable) -> Dictionary:
+	var all := []
+	var read := []
+	for level_id in level_ids:
+		if _levels[level_id]["region"] != _levels[level_ids[0]]["region"] \
+				or not is_won.call(level_id):
+			continue
+		for moment: String in BEFORE_LEVEL + AFTER_WIN:
+			if scene(level_id, moment).is_empty():
+				continue
+			if not all.is_empty():
+				all.append({"kind": STAGE, "speaker": "", "action": "silence",
+						"value": str(PAUSE_SECONDS), "answer": 0, "scene": "pause_%d" % read.size(),
+						"backdrop": "black"})
+			all.append_array(steps(level_id, moment))
+			read.append([level_id, moment])
+	return {"steps": all, "read": read}
 
 
 ## The scenes already read, to read again from the Book, in the order of `level_ids`: a first try
