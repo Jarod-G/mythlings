@@ -97,7 +97,7 @@ func test_only_the_two_pale_spirits_may_keep_white() -> void:
 	var white := UiPalette.element("light").to_html(false)
 	for id: String in PaletteQuantizer.WHITE_ALLOWED:
 		assert_true(white in PaletteQuantizer.palette_for("frost", id), id)
-	assert_eq(PaletteQuantizer.WHITE_ALLOWED, ["yuki_onna", "kyubi_kitsune"] as Array[String])
+	assert_eq(PaletteQuantizer.WHITE_ALLOWED, ["yuki_onna", "kyubi_kitsune", "amarok_wolf"] as Array[String])
 	assert_false(white in PaletteQuantizer.palette_for("frost", "pond_kappa"))
 	assert_false(white in PaletteQuantizer.palette_for("frost"))
 	assert_true(white in PaletteQuantizer.palette_for("light"), "Light keeps its own color")
