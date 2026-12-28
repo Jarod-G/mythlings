@@ -41,6 +41,8 @@ const LANDSCAPE := "res://assets/sprites/ambiance/el_%s.png"
 const STAGE_SCALE := 1.5
 const STAGE_HEIGHT := 120.0
 const STAGE_LIFT := -44.0
+## The landscape on a screen with spare height: three times the art, down to the star plate (#975).
+const TALL_LANDSCAPE := 1.5
 const STAT_TILE_HEIGHT := 62.0
 const NAME_SIZE := 20
 ## A longer name gets a smaller font, down to `NAME_MIN_SIZE`, to stay on one line.
@@ -146,6 +148,9 @@ func _ready() -> void:
 	_bottom.add_theme_constant_override(&"separation", -8)
 	layout.add_child(_bottom)
 	_build_star_plate(_bottom)
+	_top.resized.connect(_fit_scene)
+	_star_plate.item_rect_changed.connect(_fit_scene)
+	_bottom.item_rect_changed.connect(_fit_scene)
 	var panel := PanelContainer.new()
 	panel.size_flags_vertical = SIZE_EXPAND_FILL
 	# Drawn under the star plate, which is above it in the column: no z_index (#962).
@@ -282,6 +287,10 @@ func set_neighbours(has_previous: bool, has_next: bool) -> void:
 ## Where the owner pins the level and awakening buttons.
 func get_pinned_box() -> HBoxContainer:
 	return _pinned
+
+
+func get_landscape_zoom() -> float:
+	return _landscape.get_zoom()
 
 
 func get_landscape() -> String:
@@ -493,6 +502,16 @@ func _build_title(layout: VBoxContainer) -> void:
 	header.add_child(plate)
 	header.move_child(plate, index)
 	plate.add_child(_name)
+
+
+## On a tall screen the island comes down to the arrows and the landscape grows to the star plate.
+func _fit_scene() -> void:
+	var spare := _top.size.y - _top.get_combined_minimum_size().y
+	var drop := clampf(spare / 2.0, 0.0, -STAGE_LIFT)
+	_stage.position.y = STAGE_LIFT + drop
+	_glow.position.y = STAGE_HEIGHT / 2.0 + drop
+	var plate_y := _star_plate.global_position.y - global_position.y
+	_landscape.zoom(TALL_LANDSCAPE if plate_y > ScreenBanner.SIZE.y else 1.0)
 
 
 ## The arrows around the islet and its glow, then the trait chips and the progress.
