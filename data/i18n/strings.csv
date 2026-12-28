@@ -271,10 +271,12 @@ notes.echo_tower,"Les Échos perdus sont désormais une tour dans la brume : les
 notes.events_tabs,"Événements · trois onglets, Jour, Semaine et Mois, avec une carte par événement."
 notes.fight_top_line,"Combat · une seule ligne en haut, avec la vie totale des deux équipes."
 notes.new_chapter,"Histoire · le chapitre 1 a été réécrit, avec de vraies scènes. Une carte au camp propose de le revoir."
+notes.return_card,"De retour après une longue absence ? Une seule carte réunit ce qui vous attend, à prendre en un geste."
 notes.camp_visitor,"Au camp · une silhouette attend parfois à la lisière du bois. Lisez sa lettre pour la retrouver."
 notes.rank_sheet,"« Rang de Conteur requis » : touchez la plaque pour voir ce qui manque et comment l'obtenir."
 notes.grimoire_ready,"Grimoire · les créatures prêtes à grandir sont en tête, avec le nombre de niveaux à gagner."
 notes.quiet_fight,Combats · les messages attendent la fin pour ne plus cacher vos monstres.
+notes.stats_no_scroll,"Fiche d'un monstre · les statistiques tiennent sur un seul écran, chaque bouton dit ce qu'il apporte."
 notes.popup_layering,Les pastilles et les étoiles ne passent plus par-dessus les fenêtres.
 notes.garden_scene,"Le Jardin se cultive de nuit : vos plantes grandissent dans les plates-bandes et se balancent quand elles sont mûres."
 notes.gear_showcase,"La Collection de l'Atelier devient une vitrine : ce que vous avez trouvé, les récompenses et les silhouettes qui manquent."
@@ -1163,13 +1165,7 @@ ui.events.tab_monthly,Mois
 ui.events.tab_weekly,Semaine
 ui.events.weak,Faible : %s
 ui.events.waiting,À faire
-ui.expeditions.title,Retour d'expédition
-ui.expeditions.duration,Absence : %d h %02d
-ui.expeditions.gold,{gold} +%d
-ui.expeditions.xp,+%d XP par monstre (%d au banc)
-ui.expeditions.cloth,{cloth} +%d
 ui.expeditions.collect,Récupérer
-ui.expeditions.team_note,Les monstres hors de l'équipe partent en expédition.
 ui.fishing.casts,Lancers %d / %d
 ui.fishing.hold,"Maintenez, puis relâchez dans la zone"
 ui.fishing.holding,Relâchez !
@@ -1349,10 +1345,11 @@ ui.monster.level,Niveau %d / %d
 ui.monster.level_up,Niveau +1
 ui.monster.next_star,Prochaine étoile : %s
 ui.monster.stars,Éveil %d / %d
+ui.monster.all_stats,Toutes stats +%s %%
 ui.monster.awaken,Éveiller
-ui.monster.awaken_short,Éveil
 ui.monster.stars_max,Éveil maximal.
 ui.monster.hold,Maintenez un bouton pour valider.
+ui.monster.hold_short,Maintenez pour valider
 ui.monster.done,C'est fait !
 ui.monster.back,Retour
 ui.monster.relics,Reliques
@@ -1566,6 +1563,24 @@ ui.reward.tier,Palier
 ui.save.failed,Sauvegarde impossible : vérifiez l'espace libre.
 ui.save.newer_version,"Cette sauvegarde vient d'une version plus récente. Mettez le jeu à jour."
 ui.score.outdated,Mettez le jeu à jour pour envoyer vos scores.
+ui.return.title,Ils sont rentrés !
+ui.return.take,Tout prendre
+ui.return.visitor,Visiteur
+ui.return.visitor_waits,au camp
+ui.return.time,%d h %02d d'absence
+ui.return.one_monster,1 monstre en expédition
+ui.return.monsters,%d monstres en expédition
+ui.return.expeditions,Expéditions
+ui.return.plants,Jardin
+ui.return.chest,Coffre du jour
+ui.return.one_ripe,1 plante mûre
+ui.return.ripe,%d plantes mûres
+ui.return.kind_gold,or
+ui.return.kind_cloth,Étoffe
+ui.return.kind_essences,essences
+ui.return.kind_xp,XP
+ui.return.kind_scales,écailles
+ui.return.kind_awakening_shards,éclats
 ui.settings.copy_id,Copier
 ui.report.button,"Signaler un problème"
 ui.report.title,"Signaler un problème"

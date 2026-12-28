@@ -18,6 +18,8 @@ mist_thread_well_floor,1,Mist Thread for a Well floor cleared.
 mist_thread_well_guardian,5,Extra Mist Thread for a Guardian floor.
 mist_thread_echo_attempt,2,Mist Thread for each Echo attempt.
 rare_hunt_multiplier,5,Rare colours chance of the monster of the week (#793): times its usual chance.
+return_card_hours,2,Hours away before the "Pendant votre absence" card shows (#875).
+recap_min_minutes,2,Minutes away under which the expedition recap does not open by itself (#875).
 camp_visitor_days,3,A visitor stands at the camp about one game day in this many (#872).
 quest_chest_scales,20,"Scales in the chest of the day, once all its quests are claimed (#779)."
 quest_chest_awakening_shards,2,Awakening shards in the chest of the day (#779).
