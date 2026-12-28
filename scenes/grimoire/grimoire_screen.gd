@@ -3,7 +3,8 @@ extends Control
 ## The Grimoire (E7-3, #702): every monster in a grid under the library banner, grey silhouettes for those not owned, and a sheet
 ## on tap; the sheet of an owned monster holds its progression screen (E7-4, E10-23). The grid shows the
 ## completion per region and element and filters by element (E10-5). It opens on the captured
-## monsters; the "Tous" tab shows them all.
+## monsters; the "Tous" tab shows them all. Those that can level up now come first, in their own section
+## (#917).
 
 ## The sheet asked for a chapter of the Book.
 signal book_requested(chapter: String)
@@ -53,6 +54,11 @@ var is_new: Callable = func(_id: String) -> bool: return false
 var _catalog: MonsterCatalog
 var _state: PlayerState
 var _cells := {}  # monster id -> Button
+## #917: the levels each owned monster could gain, as of the last fill of the grid; only those above 0.
+var _ready_levels := {}
+var _ready_grid := GridContainer.new()
+var _ready_header: HBoxContainer
+var _others_header: HBoxContainer
 var _upgrade_id := ""
 ## The monsters the arrows of the sheet go through.
 var _sequence: Array = []
@@ -93,6 +99,7 @@ var _empty := EmptyState.new("nav_grimoire", "ui.grimoire.empty", "ui.grimoire.s
 
 ## The Souls owned, in the header, left of the title.
 var _souls := OwnedPlate.new()
+@onready var _scroll: ScrollContainer = _grid.get_parent()
 
 
 func _ready() -> void:
@@ -104,6 +111,7 @@ func _ready() -> void:
 	add_child(banner)
 	move_child(banner, 0)
 	_grid.columns = COLUMNS
+	_build_sections()
 	_regions.theme_type_variation = &"SmallLabel"
 	_regions.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_regions.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -150,8 +158,7 @@ func _ready() -> void:
 	var strip := _strip(bar.get_index() + 1)
 	strip.add_child(_element_filter)
 	# The two buttons sit under the grid: the cards come first.
-	var scroll := _grid.get_parent()
-	scroll.add_sibling(tools)
+	_scroll.add_sibling(tools)
 	_region_page.hide()
 	add_child(_region_page)
 	_region_page.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -172,7 +179,7 @@ func _ready() -> void:
 		_element_filter.select("")
 		_tabs.select(TAB_ALL)
 		_apply_filters())
-	_grid.get_parent().add_sibling(_empty)
+	_scroll.add_sibling(_empty)
 	# At the right of the tabs: the header keeps its title centred.
 	var strip_of_tabs: Control = _tabs.get_parent()
 	var line := HBoxContainer.new()
@@ -195,6 +202,48 @@ func _ready() -> void:
 	# The sheet under the progression screen shows the new level and stats at once.
 	_upgrade.upgraded.connect(func() -> void: _show_sheet(_upgrade_id))
 	_upgrade.titan_requested.connect(func(level_id: String) -> void: titan_requested.emit(level_id))
+
+
+## The two sections of the grid, one grid each, under their headers.
+func _build_sections() -> void:
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 8)
+	_scroll.add_child(list)
+	_ready_header = _section_header("ui.grimoire.section.ready", MonsterCard.GROWTH_GREEN)
+	_others_header = _section_header("ui.grimoire.section.others", UiPalette.TEXT_DIM)
+	_ready_grid.columns = COLUMNS
+	_ready_grid.size_flags_horizontal = _grid.size_flags_horizontal
+	for constant: StringName in [&"h_separation", &"v_separation"]:
+		_ready_grid.add_theme_constant_override(constant, _grid.get_theme_constant(constant))
+	list.add_child(_ready_header)
+	list.add_child(_ready_grid)
+	list.add_child(_others_header)
+	_grid.reparent(list)
+	_grid.owner = self
+
+
+## A title, a line and the number of cards under it; hidden until a section has some.
+func _section_header(key: String, color: Color) -> HBoxContainer:
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 8)
+	var line := HSeparator.new()
+	line.size_flags_horizontal = SIZE_EXPAND_FILL
+	var stroke := StyleBoxLine.new()
+	stroke.color = Color(color, 0.5)
+	line.add_theme_stylebox_override(&"separator", stroke)
+	var title := Label.new()
+	title.text = tr(key)
+	var count := Label.new()
+	for label: Label in [title, count]:
+		label.theme_type_variation = &"SmallLabel"
+		label.add_theme_color_override("font_color", color)
+	header.add_child(title)
+	header.add_child(line)
+	header.add_child(count)
+	header.set_meta(&"count", count)
+	header.hide()
+	return header
 
 
 ## A dark panel at `index` of the layout, for one line of choices.
@@ -260,6 +309,7 @@ func _refresh_grid() -> void:
 				state.get_monster(id) if has else {},
 				Grimoire.status(state, id) != Grimoire.UNKNOWN)
 		_show_cell_texts(id, Grimoire.status(state, id))
+	_refresh_sections()
 	_refresh_badges()
 	var discovered := _cells.keys().filter(func(id: String) -> bool:
 		return Grimoire.status(state, id) != Grimoire.UNKNOWN).size()
@@ -299,11 +349,28 @@ func get_souls_plate() -> OwnedPlate:
 	return _souls
 
 
-## Marks the cards of the monsters that can be upgraded, by the rule of the team screen.
+## Puts each card in its section, with the levels it could gain. Only on a fill of the grid, so that
+## no card moves under the finger.
+func _refresh_sections() -> void:
+	_ready_levels = {}
+	var cap: int = cap_source.call()
+	for id: String in _cells:
+		var levels := _insight.levels_ready(_state, id, cap)
+		if levels > 0:
+			_ready_levels[id] = levels
+		var card: MonsterCard = _cells[id]
+		card.set_growth(levels)
+		var section := _ready_grid if levels > 0 else _grid
+		if card.get_parent() != section:
+			card.reparent(section, false)
+
+
+## Marks the cards of the monsters that are new or have a star or a talent to take; a level to pay
+## has its green arrow instead.
 func _refresh_badges() -> void:
 	for id: String in _cells:
 		(_cells[id] as MonsterCard).set_alert(_state.owns(id) and (is_new.call(id)
-				or _insight.is_upgradable(_state, id, cap_source.call())))
+				or _insight.can_improve(_state, id)))
 
 
 ## The name under the portrait ("???" while unknown) and, for a met monster, where to capture it.
@@ -501,9 +568,9 @@ func get_cell(monster_id: String) -> Button:
 	return _cells.get(monster_id)
 
 
-## Monster ids in grid order.
+## Monster ids in grid order, the section of the ready ones first.
 func get_cell_ids() -> Array:
-	return _grid.get_children().map(func(cell: MonsterCard) -> String: return cell.monster_id)
+	return (_ready_grid.get_children() + _grid.get_children()).map(func(cell: MonsterCard) -> String: return cell.monster_id)
 
 
 func get_count_text() -> String:
@@ -516,9 +583,21 @@ func _apply_filters() -> void:
 	for id: String in _cells:
 		_cells[id].visible = element in ["", _catalog.get_def(id).element] \
 				and (all or _state.owns(id))
-	var none := not _cells.values().any(func(cell: Control) -> bool: return cell.visible)
-	_empty.visible = none
-	(_grid.get_parent() as Control).visible = not none
+	var shown := get_shown_ids()
+	var ready := shown.filter(func(id: String) -> bool: return _ready_levels.has(id)).size()
+	var others := shown.size() - ready
+	# Under headers, a short row keeps to the columns of the others instead of centring.
+	var width := 0.0 if ready == 0 else float(COLUMNS * CELL_SIZE.x
+			+ (COLUMNS - 1) * _grid.get_theme_constant(&"h_separation"))
+	for grid: GridContainer in [_ready_grid, _grid]:
+		grid.custom_minimum_size.x = width
+	_ready_grid.visible = ready > 0
+	_ready_header.visible = ready > 0
+	_others_header.visible = ready > 0 and others > 0
+	(_ready_header.get_meta(&"count") as Label).text = str(ready)
+	(_others_header.get_meta(&"count") as Label).text = str(others)
+	_empty.visible = shown.is_empty()
+	_scroll.visible = not shown.is_empty()
 
 
 func get_element_chips() -> FilterChips:
@@ -593,8 +672,9 @@ func set_sort(order: String) -> void:
 					else tr("ui.team.level") % _state.get_monster(id)["level"])
 	var ids := _cells.keys()
 	ids.sort_custom(func(a: String, b: String) -> bool: return keys[a] < keys[b])
-	for i in ids.size():
-		_grid.move_child(_cells[ids[i]], i)
+	# Each card goes to the end of its own section: the order holds in both.
+	for id: String in ids:
+		_cells[id].get_parent().move_child(_cells[id], -1)
 
 
 func get_sort() -> String:
