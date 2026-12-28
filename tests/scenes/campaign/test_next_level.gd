@@ -99,6 +99,8 @@ func test_the_last_level_of_a_region_leads_to_the_next_region() -> void:
 	assert_eq(_main.get_placement_level(), "archipelago_01")
 	var lines: Array = Dialogues.load_from(DataLoader.new()).scene("dunes_20", "after")
 	assert_true(_main.get_dialogue().visible)
+	while not _main.get_dialogue().get_next_button().visible:
+		_main.get_dialogue().next()
 	assert_eq(_main.get_dialogue().get_line_text(), tr(lines[0]["text_key"]),
 			"the lines after the win come first")
 

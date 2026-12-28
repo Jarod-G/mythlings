@@ -226,8 +226,8 @@ func _walk(id: String, spot: String, gait: String, entering: bool) -> float:
 	var duration := _move(actor, "position", to, seconds)
 	if duration > 0.0 and gait in ["jump", "steps"]:
 		var hop := _tween()
-		var sprite: Node2D = actor.get_child(0)
-		var rest := sprite.position.y
+		var sprite: Variant = actor.get_child(0)  # a Control for the Storyteller
+		var rest: float = sprite.position.y
 		var hops := 1 if gait == "jump" else 4
 		for i in hops:
 			hop.tween_property(sprite, "position:y", rest - (16.0 if hops == 1 else 3.0),
