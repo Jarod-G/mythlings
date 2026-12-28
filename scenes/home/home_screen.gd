@@ -35,6 +35,8 @@ signal collect_requested
 ## The settings are about to cover the screen (#908: the picture of a report is taken now).
 signal settings_opening
 signal report_requested
+## "Aller à la <région>" of the visitor's letter (#872).
+signal visitor_region_requested(region: String)
 ## A locked entry that waits for a Storyteller Rank was tapped (#937).
 signal rank_requested(rank: int)
 
@@ -64,6 +66,9 @@ const PLACES := {
 const PLAY_RECT := Rect2(112, 476, 136, 66)
 ## Height kept under "Jouer" for the next level.
 const PLAY_DETAIL_ROOM := 28
+## The visitor's spot, at the edge of the wood, and how long its thanks stay (#872).
+const VISITOR_AT := Vector2(44, 162)
+const THANKS_SECONDS := 4.0
 ## Which house stages were already shown: kind of `StorySeen`.
 const SEEN_KIND := "home_camp"
 ## The trophies already dropped, same store (#870).
@@ -120,6 +125,14 @@ var _trophy_story := Label.new()
 var _trophy_day := Label.new()
 var _trophy_by := Label.new()
 var _win_of := Callable()
+var _visitor := VisitorSpot.new()
+var _visitor_popup := GamePopup.new()
+var _visitor_hint := GamePopup.make_line(&"ParchmentLabel")
+var _visitor_element := GamePopup.make_line(&"ParchmentLabel")
+var _visitor_region := GamePopup.make_line(&"ParchmentLabel")
+var _visitor_go: Button
+var _visit := {}
+var _thanks_timer := Timer.new()
 var _petting := HomePetting.new(_backdrop)
 var _arrows := HomeReadyArrows.new(_backdrop, _petting)
 var _chest := AfkChest.new()
@@ -153,6 +166,7 @@ func _ready() -> void:
 	_build_top_bar()
 	_build_growth()
 	_build_trophy_card()
+	_build_visitor()
 	move_child(_settings, -1)
 	close_settings()
 	resized.connect(_place_camp)
@@ -243,6 +257,75 @@ func _drop_trophies() -> void:
 			seen.mark_seen(TROPHY_KIND, region)
 			if not Motion.is_reduced():
 				_trophies.drop(region)
+
+
+## Who waits at the edge of the wood (`CampVisitor.visit`): {} for nobody, {"id", "region"} with its
+## `element`, or {"thanks": id} once it was caught.
+func show_visitor(visit: Dictionary, element := "") -> void:
+	if visit.has("thanks"):
+		_visit = {}
+		_visitor_popup.hide()
+		_visitor.show_thanks()
+		_thanks_timer.start()
+		return
+	if visit.is_empty():
+		# The thanks stay their time, whatever is refreshed meanwhile.
+		if _thanks_timer.is_stopped():
+			_visit = {}
+			_visitor_popup.hide()
+			_visitor.hide()
+		return
+	_thanks_timer.stop()
+	_visit = visit
+	_visitor.show_shape(visit["id"])
+	_visitor_hint.text = tr("ui.visitor.hint.%s" % visit["id"])
+	_visitor_element.text = tr("ui.visitor.element") % tr("element.%s.name" % element)
+	_visitor_region.text = tr("ui.visitor.region") % tr(Campaign.region_key(visit["region"], true))
+	_visitor_go.text = tr("ui.visitor.go.%s" % visit["region"])
+
+
+func get_visitor() -> VisitorSpot:
+	return _visitor
+
+
+func get_visitor_letter() -> GamePopup:
+	return _visitor_popup
+
+
+## The lines of the letter: hint, element, region.
+func get_visitor_lines() -> Array[Label]:
+	return [_visitor_hint, _visitor_element, _visitor_region]
+
+
+## False when no letter was open.
+func close_visitor() -> bool:
+	var open := _visitor_popup.visible
+	_visitor_popup.hide()
+	return open
+
+
+func _build_visitor() -> void:
+	add_child(_visitor)
+	_visitor.pressed.connect(func() -> void:
+		if not _visit.is_empty():
+			_visitor_popup.show())
+	_visitor_popup.use_parchment()
+	_visitor_popup.set_title(tr("ui.visitor.title"))
+	for line: Label in [_visitor_hint, _visitor_element, _visitor_region]:
+		_visitor_popup.add_content(line)
+	_visitor_go = _visitor_popup.add_button("", true)
+	_visitor_go.pressed.connect(func() -> void:
+		close_visitor()
+		visitor_region_requested.emit(_visit["region"]))
+	var close := _visitor_popup.add_button(tr("ui.visitor.close"))
+	close.theme_type_variation = &"ParchmentButton"
+	close.pressed.connect(close_visitor)
+	_visitor_popup.hide()
+	add_child(_visitor_popup)
+	_thanks_timer.one_shot = true
+	_thanks_timer.wait_time = THANKS_SECONDS
+	_thanks_timer.timeout.connect(_visitor.hide)
+	add_child(_thanks_timer)
 
 
 ## The date and the last blow of the card (#871), hidden for a win older than the record.
@@ -683,6 +766,8 @@ func _arrow_obstacles() -> Array[Rect2]:
 	for entry: CampEntry in [_quests_button, _book_button, _team_button, _chest, _letter_button]:
 		if entry.get_tag().visible:
 			rects.append(entry.get_tag().get_global_rect())
+	if _visitor.visible:
+		rects.append(_visitor.get_global_rect())
 	for region in _trophies.get_regions():
 		var rect := _trophies.rect_of(region)
 		rect.position += _trophies.global_position
@@ -722,6 +807,7 @@ func _build_scene() -> void:
 func _place_camp() -> void:
 	var origin := HomeBackdrop.offset_for(size.y)
 	_trophies.set_origin(origin)
+	_visitor.position = VISITOR_AT + origin
 	for entry: CampEntry in [_quests_button, _book_button, _team_button, _chest, _letter_button]:
 		entry.move_to(origin)
 	_play_button.set_anchors_preset(PRESET_TOP_LEFT)
