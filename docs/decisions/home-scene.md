@@ -20,3 +20,4 @@
 | Goal plate (#915): "the Titan open and not beaten" is the region Titan, not the weekly one. A Titan tap opens the map on its region, a Thread the monster sheet, the house the profile. | #915 |
 | Visitor (#872): the shape stands left of the house; the visit of the day is kept in `settings.cfg`, so a catch never brings a second one that day; a monster of two open regions is told for the first. | #872 |
 | The thanks stay 4 s, the first time Home shows after the catch on the same day. | #872 |
+| Night sleep (#955): "night" is the camp hour; the watcher changes at noon, so it holds the whole night; a monster alone sleeps; woken for 4 s; sleepers do not hop. | #955 |

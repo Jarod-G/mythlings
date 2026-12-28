@@ -64,6 +64,8 @@ var _colours_drawn: Array = []
 var _bodies: Array[Control] = []
 ## Per monster: seconds until the next hop, seconds into the hop (-1 on the ground).
 var _eager: Array[int] = []
+## Monsters that stay on the ground (asleep, #955).
+var _resting: Array[int] = []
 var _hops: Array[Vector2] = []
 var _reduce_motion := false
 var _app_paused := false
@@ -237,6 +239,11 @@ func is_eager(index: int) -> bool:
 	return index in _eager
 
 
+## The monsters (team order) that do not hop; one in the air lands first.
+func set_resting(indices: Array[int]) -> void:
+	_resting = indices.duplicate()
+
+
 ## True while monster `index` (team order) is in the air.
 func is_hopping(index: int) -> bool:
 	return index >= 0 and index < _hops.size() and _hops[index].y >= 0.0
@@ -285,7 +292,7 @@ func step(delta: float) -> void:
 			if hop.y >= HOP_SECONDS:
 				var wait := _rng.float_range(HOP_EVERY.x, HOP_EVERY.y)
 				hop = Vector2(wait * (EAGER_WAIT if i in _eager else 1.0), -1.0)
-		else:
+		elif not i in _resting:
 			hop.x -= delta
 			if hop.x <= 0.0:
 				hop.y = 0.0
