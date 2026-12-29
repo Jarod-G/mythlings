@@ -11,6 +11,11 @@ const POND := preload("res://assets/sprites/ambiance/pond.png")
 const CONTEUR := preload("res://assets/sprites/storyteller/base_default_east.png")
 ## Moves the whole picture up so the pier and the float clear the bottom panel.
 const LIFT := 64.0
+## The height of this control on a 360x640 screen: a taller one moves the picture down by half the
+## spare height.
+const BASE_HEIGHT := 556.0
+## Where the words start in the picture: just under the pier.
+const WORDS_TOP := 424.0
 ## Points of the 360x640 picture at 2x.
 const CONTEUR_AT := Vector2(52, 286)
 const CONTEUR_SIDE := 96.0
@@ -24,7 +29,7 @@ const SWIM := Rect2(160, 414, 180, 90)
 const SHADOWS := 5
 const FISH_PIXEL := 3.0
 ## The caught fish.
-const SHOWN_AT := Vector2(180, 306)
+const SHOWN_AT := Vector2(236, 306)
 const SHOWN_PIXEL := 5.0
 const RAYS := 10
 const RAY_REACH := 150.0
@@ -80,9 +85,9 @@ func _init() -> void:
 				"way": 1.0 if i % 2 else -1.0, "speed": _between(14.0, 34.0)})
 
 
-## The picture's corner in this control: centred on wider screens.
+## The picture's corner in this control: centred on wider screens, lower on taller ones.
 func get_origin() -> Vector2:
-	return Vector2(roundf((size.x - POND.get_width() * 2.0) / 2.0), -LIFT)
+	return Vector2(roundf((size.x - POND.get_width() * 2.0) / 2.0), -LIFT + roundf(maxf(size.y - BASE_HEIGHT, 0.0) / 2.0))
 
 
 func set_companion(texture: Texture2D) -> void:
@@ -249,6 +254,8 @@ func _draw() -> void:
 		draw_arc(Vector2.ZERO, 6.0 + 30.0 * age, 0.0, TAU, 24, Color(UiPalette.TEXT, 1.0 - age), 2.0)
 	draw_set_transform(origin)
 	var still := Motion.is_reduced()
+	if _phase == Phase.SHOW and not still:
+		_draw_rays(origin)
 	var hop := 0.0 if still or _phase != Phase.SHOW else absf(sin(_time * 8.0)) * 14.0
 	if _companion:
 		var lift := hop if still or _phase != Phase.BITE else absf(sin(_time * 10.0)) * 12.0
@@ -269,8 +276,6 @@ func _draw() -> void:
 		var at := _float.lerp(SHOWN_AT, t) - Vector2(0, sin(t * PI) * 110.0)
 		_draw_fish(origin, _caught, at, lerpf(FISH_PIXEL, SHOWN_PIXEL, t), 0.0 if still else t * TAU * 2.0)
 	elif _phase == Phase.SHOW:
-		if not still:
-			_draw_rays(origin)
 		var swing := 0.0 if still else sin(_time * 6.0) * 0.09
 		var bounce := 0.0 if still else sin(_time * 4.0) * 5.0
 		_draw_fish(origin, _caught, SHOWN_AT + Vector2(0, bounce), SHOWN_PIXEL, swing)

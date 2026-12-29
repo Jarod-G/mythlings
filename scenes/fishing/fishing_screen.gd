@@ -39,6 +39,7 @@ var _action := Button.new()
 var _open_book := Button.new()
 var _pond := PondScene.new()
 var _water := VBoxContainer.new()
+var _words := VBoxContainer.new()
 var _fish := HBoxContainer.new()
 var _level_up: Label
 var _word: Label
@@ -86,11 +87,10 @@ func _init() -> void:
 	_water.size_flags_vertical = SIZE_EXPAND_FILL
 	_water.gui_input.connect(_on_water_input)
 	layout.add_child(_water)
-	_level_up = _caption(&"SectionLabel", 24, Color("9ff0a8"))
-	var room := Control.new()
-	room.size_flags_vertical = SIZE_EXPAND_FILL
-	room.mouse_filter = MOUSE_FILTER_IGNORE
-	_water.add_child(room)
+	_level_up = _caption(&"SectionLabel", 24, Color("9ff0a8"), _water)
+	# The words sit under the pier of the picture, wherever the screen's height puts it.
+	_words.mouse_filter = MOUSE_FILTER_IGNORE
+	_pond.resized.connect(_place_words)
 	_word = _caption(&"SectionLabel", 24, UiPalette.TEXT)
 	_name = _caption(&"SectionLabel", 24, UiPalette.TEXT)
 	_rarity = _caption(&"SectionLabel", 0, UiPalette.TEXT)
@@ -122,6 +122,7 @@ func _init() -> void:
 	_open_book.custom_minimum_size = Vector2(80, 56)
 	_open_book.pressed.connect(func() -> void: _book.show_log(_fishing, _state))
 	controls.add_child(_open_book)
+	add_child(_words)
 	_book.hide()
 	add_child(_book)
 	set_process(false)
@@ -382,8 +383,14 @@ func _refresh() -> void:
 		_chips[currency].show_amount(currency, _state.get_currency(currency))
 
 
+func _place_words() -> void:
+	_words.position = Vector2(0, _pond.get_origin().y + PondScene.WORDS_TOP)
+	_words.size = Vector2(_pond.size.x, 0)
+
+
 ## A centred line over the water, readable on the picture.
-func _caption(variation: StringName, font_size: int, colour: Color) -> Label:
+func _caption(variation: StringName, font_size: int, colour: Color,
+		parent: Container = _words) -> Label:
 	var label := Label.new()
 	label.theme_type_variation = variation
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -393,5 +400,5 @@ func _caption(variation: StringName, font_size: int, colour: Color) -> Label:
 	label.add_theme_constant_override(&"outline_size", 6)
 	if font_size > 0:
 		label.add_theme_font_size_override(&"font_size", font_size)
-	_water.add_child(label)
+	parent.add_child(label)
 	return label
