@@ -1,8 +1,9 @@
 class_name FishingScreen
 extends Control
 ## Pêche dans la Brume (E17-8, #967): tap a shadow to cast, wait for the float to go under, strike,
-## tap to pull, and the fish leaps out. The screen keeps the time and the taps; the core `Fishing`
-## judges the strike and pays. Display only.
+## then keep the fish in the zone of the bar by tapping (#994): landed, it leaps out, else the line
+## snaps. The screen keeps the time and the taps; the core `Fishing` judges the strike, `FishingBar`
+## runs the fight and pays nothing until it is won. Display only.
 
 ## "Back": to the Événements tab.
 signal back_requested
@@ -12,6 +13,10 @@ const FISH_SIDE := Vector2(24, 24)
 const HAPTIC_MS := 30
 const CAST_MS := int(PondScene.CAST_SECONDS * 1000.0)
 const LEAP_MS := int(PondScene.LEAP_SECONDS * 1000.0)
+## The longest time the fight takes in one frame: a stall does not throw the marker.
+const FRAME_MS := 100
+## The bar ends here, above the half of the screen the thumb taps.
+const BAR_BOTTOM := 0.55
 ## A tap this soon after the catch is shown does not close it.
 const SHOW_GUARD_MS := 500
 
@@ -27,8 +32,14 @@ var _state: PlayerState
 var _view := {}
 var _since := 0  # ticks at the start of the phase
 var _bite_at := 0
-var _pulls := 0
+var _hooked := {}
 var _result := {}
+var _in_zone := false
+var _last_tick := 0
+var _bar_view := FishingBarView.new()
+var _catcher := Control.new()
+var _chip_row := HBoxContainer.new()
+var _level_card := PanelContainer.new()
 var _chips := {}  # currency -> CurrencyChip
 var _casts := Label.new()
 var _level := Label.new()
@@ -62,7 +73,7 @@ func _init() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	ScreenTemplate.apply(layout, title, _back)
 	_back.pressed.connect(func() -> void: back_requested.emit())
-	var chips := HBoxContainer.new()
+	var chips := _chip_row
 	chips.alignment = BoxContainer.ALIGNMENT_CENTER
 	chips.add_theme_constant_override(&"separation", 4)
 	layout.add_child(chips)
@@ -70,7 +81,7 @@ func _init() -> void:
 		var chip := CurrencyChip.new()
 		chips.add_child(chip)
 		_chips[currency] = chip
-	var level_card := PanelContainer.new()
+	var level_card := _level_card
 	level_card.theme_type_variation = &"Card"
 	layout.add_child(level_card)
 	var level_box := VBoxContainer.new()
@@ -123,6 +134,13 @@ func _init() -> void:
 	_open_book.pressed.connect(func() -> void: _book.show_log(_fishing, _state))
 	controls.add_child(_open_book)
 	add_child(_words)
+	add_child(_bar_view)
+	# The whole lower half takes the taps of a fight.
+	_catcher.set_anchors_preset(PRESET_FULL_RECT)
+	_catcher.anchor_top = 0.5
+	_catcher.gui_input.connect(_on_lower_half_input)
+	_catcher.hide()
+	add_child(_catcher)
 	_book.hide()
 	add_child(_book)
 	set_process(false)
@@ -158,6 +176,14 @@ func get_level_text() -> String:
 
 func get_casts_text() -> String:
 	return _casts.text
+
+
+func get_bar_view() -> FishingBarView:
+	return _bar_view
+
+
+func get_tap_area() -> Control:
+	return _catcher
 
 
 func get_hint_text() -> String:
@@ -219,15 +245,17 @@ func tap(point := Vector2.INF) -> void:
 		PondScene.Phase.NIBBLE, PondScene.Phase.BITE:
 			_strike(now - _bite_at)
 		PondScene.Phase.PULL:
-			_pull()
-		PondScene.Phase.SHOW:
+			_bar_view.get_bar().tap()
+			_pond.tug()
+		PondScene.Phase.SHOW, PondScene.Phase.SNAPPED:
 			if now - _since >= SHOW_GUARD_MS:
 				_rest()
 
 
 func _process(_delta: float) -> void:
 	if not is_visible_in_tree():
-		# Left in the middle of a cast: nothing was struck, nothing is spent.
+		# Left in the middle of a cast: nothing was struck, nothing is spent. Left during the fight:
+		# the cast went at the strike, the fish is gone.
 		_rest()
 		return
 	var now: int = ticks.call()
@@ -240,10 +268,12 @@ func _process(_delta: float) -> void:
 			if now >= _bite_at:
 				_pond.bite()
 				_say(tr("ui.fishing.strike"), tr("ui.fishing.strike"))
-				Input.vibrate_handheld(HAPTIC_MS)
+				AudioDirector.of(self).vibrate(HAPTIC_MS)
 		PondScene.Phase.BITE:
 			if now - _bite_at > _fishing.strike_window_ms():
 				_strike(now - _bite_at)
+		PondScene.Phase.PULL:
+			_fight(now)
 		PondScene.Phase.LEAP:
 			if now - _since >= LEAP_MS:
 				_reveal()
@@ -253,6 +283,35 @@ func _on_water_input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
 		tap(_water.global_position + click.position - _pond.global_position - _pond.get_origin())
+
+
+func _on_lower_half_input(event: InputEvent) -> void:
+	var click := event as InputEventMouseButton
+	if click and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+		tap()
+
+
+func _fight(now: int) -> void:
+	var bar := _bar_view.get_bar()
+	bar.advance(mini(now - _last_tick, FRAME_MS) / 1000.0)
+	_last_tick = now
+	if bar.in_zone() and not _in_zone:
+		AudioDirector.of(self).vibrate(HAPTIC_MS)
+	_in_zone = bar.in_zone()
+	match bar.result():
+		FishingBar.Result.WON:
+			_land()
+		FishingBar.Result.LOST:
+			_escape()
+
+
+## During the fight the bar takes the place of the chips and the level.
+func _show_fight(shown: bool) -> void:
+	_catcher.visible = shown
+	for part: Control in [_chip_row, _level_card]:
+		part.modulate.a = 0.0 if shown else 1.0
+	if not shown:
+		_bar_view.hide()
 
 
 func _cast(point: Vector2) -> void:
@@ -270,27 +329,40 @@ func _cast(point: Vector2) -> void:
 
 ## `reaction_ms` after the bite, below 0 when the line was pulled before it.
 func _strike(reaction_ms: int) -> void:
-	_result = _fishing.cast(_state, reaction_ms, clock.call(), player_id.call())
-	if not _result["errors"].is_empty():
+	_hooked = _fishing.strike(_state, reaction_ms, clock.call(), player_id.call())
+	if not _hooked["errors"].is_empty():
 		_rest()
 		_say(_action.text, tr("ui.fishing.refused"))
 		return
-	if _result["catch"].is_empty():
+	if _hooked["catch"].is_empty():
 		_rest(true)
 		_word.text = tr("ui.fishing.too_early" if reaction_ms < 0 else "ui.fishing.gone")
 		_word.show()
 		return
-	_pulls = 0
-	_word.text = tr("ui.fishing.tier_" + _result["tier"])
+	_word.text = tr("ui.fishing.tier_" + _hooked["tier"])
 	_word.show()
-	_pond.pull(0, _fishing.pull_taps())
-	_say(tr("ui.fishing.pull"), tr("ui.fishing.pull"))
+	_refresh()
+	var bar := _fishing.bar(_hooked)
+	# The rod bends the more the zone is small: the fish is big.
+	_pond.hook(inverse_lerp(0.45, 0.19, bar.zone_size()))
+	_last_tick = ticks.call()
+	_in_zone = bar.in_zone()
+	var top := _chip_row.global_position.y - global_position.y
+	_bar_view.position = Vector2(size.x - FishingBarView.WIDTH - ScreenTemplate.MARGIN, top)
+	_bar_view.size = Vector2(FishingBarView.WIDTH, size.y * BAR_BOTTOM - top)
+	_bar_view.show_bar(bar)
+	_show_fight(true)
+	# Said until the first fish is landed.
+	var first: bool = _state.get_fishing_log()["caught"].is_empty()
+	_say(tr("ui.fishing.pull"), tr("ui.fishing.bar_hint") if first else "")
 
 
-func _pull() -> void:
-	_pulls += 1
-	_pond.pull(_pulls, _fishing.pull_taps())
-	if _pulls < _fishing.pull_taps():
+func _land() -> void:
+	_show_fight(false)
+	_result = _fishing.land(_state, _hooked, clock.call())
+	if not _result["errors"].is_empty():
+		_rest()
+		_say(_action.text, tr("ui.fishing.refused"))
 		return
 	_word.hide()
 	if Motion.is_reduced():
@@ -299,6 +371,19 @@ func _pull() -> void:
 	_since = ticks.call()
 	_pond.leap(FishArt.texture(_result["catch"]["id"]), _colour())
 	_say("…", "")
+
+
+func _escape() -> void:
+	_show_fight(false)
+	set_process(false)
+	_since = ticks.call()
+	_pond.snap()
+	_word.text = tr("ui.fishing.snapped")
+	_word.show()
+	_reward.text = tr("ui.fishing.snapped_kind")
+	_reward.show()
+	_open_book.disabled = false
+	_say(tr("ui.fishing.again"), "")
 
 
 func _reveal() -> void:
@@ -328,6 +413,7 @@ func _colour() -> Color:
 ## Back to the quiet pond, ready for the next cast.
 func _rest(fled := false) -> void:
 	set_process(false)
+	_show_fight(false)
 	_pond.rest(fled)
 	_clear_words()
 	_refresh()

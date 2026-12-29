@@ -156,6 +156,9 @@ The Storyteller is a character dressed with **crafted gear** that boosts the who
 - **Look**: 4 to 6 base looks chosen by the player; each worn item shows on the character (one layer per slot), rarity changes the palette, Mythic sparkles. A new **Conteur** tab replaces **Équipe**; the main team is edited in the pre-fight placement.
 - **Engine effects**: already there: `heal_bonus`, `start_shield`, `start_energy`, `lifesteal`. New (E16-6): `crit_chance`, `armor_pierce`, `boss_damage`, `regeneration`, `dodge`, `status_resist`, `area_reduction`, `first_turn_speed`, `counter_chance`, `energy_per_hit`, `effect_duration`, `main_element_damage`, and `skill_power` (main stat of the Grimoire).
 
+### Fishing (#967, #994)
+A few casts a game day. Strike when the float goes under (the reaction time gives perfect / good / common), then keep the marker in the zone by tapping: it falls by itself, a tap pushes it up. In the zone the catch gauge fills, out of it it drains; full = caught, empty = the fish escapes and the cast is lost. Rarer fish: smaller, faster zone and longer to hold; the fishing level widens the zone up to +30 %. A fish is paid only once landed. Data: `side_fishing*.csv`, `economy.csv` `fishing_bar_*`.
+
 ### Capture
 | Rarity | Chance per win | Average | Guaranteed at |
 | --- | --- | --- | --- |

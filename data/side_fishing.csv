@@ -5,7 +5,6 @@ bite_max_ms,3500,Longest wait before the bite.
 perfect_ms,400,Longest time after the bite for a perfect strike.
 good_ms,800,Longest time after the bite for a good strike.
 common_ms,1600,Longest time after the bite for a catch; later the fish leaves.
-pull_taps,5,Taps that pull the fish out.
 level_max,20,Highest fishing level; the rarity chances go from chance_start to chance_max.
 xp_first,6,Experience from level 1 to 2.
 xp_step,2,Experience added to each next level.

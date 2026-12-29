@@ -1,10 +1,11 @@
 class_name Fishing
 extends RefCounted
 ## "Pêche dans la Brume" (E17-7, #659): a few casts a game day. After a wait, the fish bites; the time
-## the player takes to strike decides the tier (#967), too early or too late and it leaves.
+## the player takes to strike decides the tier (#967), too early or too late and it leaves. A hooked
+## fish is then fought on the bar (#994, `FishingBar`): it pays only once landed.
 ## The fish is drawn from the player, the day and the cast (#966): its rarity odds grow with the
 ## fishing level, and a perfect strike helps the rarest. Every catch pays and gives experience.
-## Numbers come from the `side_fishing*.csv` files, progress lives in PlayerState (C3 §7 and §17).
+## Numbers come from the `side_fishing*.csv` files and `economy.csv` `fishing_bar_*`, progress lives in PlayerState (C3 §7 and §17).
 
 # Day numbers are whole: integer divisions are meant.
 @warning_ignore_start("integer_division")
@@ -18,21 +19,34 @@ const RARITIES: Array[String] = ["common", "rare", "epic", "legendary"]
 ## Rarity chances are whole parts of this.
 const CHANCE_TOTAL := 1000
 const PARAMETERS: Array[String] = ["casts_per_day", "bite_min_ms", "bite_max_ms", "perfect_ms",
-		"good_ms", "common_ms", "pull_taps", "level_max", "xp_first", "xp_step", "perfect_boost"]
+		"good_ms", "common_ms", "level_max", "xp_first", "xp_step", "perfect_boost"]
+## `economy.csv` `fishing_bar_<id>`, one for all fish and one by rarity.
+const BAR_PARAMETERS: Array[String] = ["gravity", "push", "grace", "level_zone", "start_perfect",
+		"start_good", "start_common"]
+const BAR_BY_RARITY: Array[String] = ["zone", "hold", "speed", "drain"]
 
 var _values := {}
+var _bar := {}  # id without "fishing_bar_" -> value
 var _catches := {}  # rarity -> [{id, currency, amount, page}]
 var _rarities := {}  # rarity -> {chance_start, chance_max, xp}
 
 
-## `values`, `catches` and `rarities` are the DataLoader "side_fishing", "side_fishing_catches" and
-## "side_fishing_rarities" tables.
+## `values`, `catches`, `rarities` and `economy` are the DataLoader "side_fishing",
+## "side_fishing_catches", "side_fishing_rarities" and "economy" tables.
 func _init(loader: DataLoader, values: Dictionary, catches: Dictionary,
-		rarities: Dictionary) -> void:
+		rarities: Dictionary, economy: Dictionary) -> void:
 	for id in PARAMETERS:
 		if not values.has(id):
 			loader.errors.append("side_fishing: missing value \"%s\"" % id)
 		_values[id] = int(values.get(id, {}).get("value", 0))
+	var bar_ids := BAR_PARAMETERS.duplicate()
+	for id in BAR_BY_RARITY:
+		for rarity in RARITIES:
+			bar_ids.append("%s_%s" % [id, rarity])
+	for id: String in bar_ids:
+		if not economy.has("fishing_bar_" + id):
+			loader.errors.append("economy: missing value \"fishing_bar_%s\"" % id)
+		_bar[id] = float(economy.get("fishing_bar_" + id, {}).get("value", 0.0))
 	for row: Dictionary in catches.values():
 		if not row["rarity"] in RARITIES or not row["currency"] in PlayerState.CURRENCIES \
 				or row["amount"] <= 0:
@@ -57,7 +71,8 @@ func _init(loader: DataLoader, values: Dictionary, catches: Dictionary,
 static func load_from(loader: DataLoader, data_dir: String = DataLoader.DATA_DIR) -> Fishing:
 	return Fishing.new(loader, loader.load_table("side_fishing", data_dir),
 			loader.load_table("side_fishing_catches", data_dir),
-			loader.load_table("side_fishing_rarities", data_dir))
+			loader.load_table("side_fishing_rarities", data_dir),
+			loader.load_table("economy", data_dir))
 
 
 func level_max() -> int:
@@ -122,10 +137,6 @@ func strike_window_ms() -> int:
 	return _values["common_ms"]
 
 
-func pull_taps() -> int:
-	return _values["pull_taps"]
-
-
 ## The tier of a strike `reaction_ms` after the bite, "" when too early (below 0) or too late.
 func tier_of(reaction_ms: int) -> String:
 	if reaction_ms < 0:
@@ -167,13 +178,42 @@ func catch_of(day: String, cast_index: int, tier: String, player_id: String,
 	return caught
 
 
-## One cast struck `reaction_ms` after the bite (below 0: before it) on the game day of `now`. Returns
-## {errors, tier, catch, rewards, xp, page (the Book page found for the first time, or ""), new_fish,
-## level (the fishing level reached by this catch, or 0)}.
-func cast(state: PlayerState, reaction_ms: int, now: int, player_id := "") -> Dictionary:
+## The zone of a fish of `rarity` at fishing `level`, a straight line up to `level_zone` more.
+func zone_size(rarity: String, level: int) -> float:
+	var steps: int = maxi(level_max() - 1, 1)
+	return _bar["zone_" + rarity] * (1.0 + _bar["level_zone"] * clampi(level - 1, 0, steps) / steps)
+
+
+## The fight for the fish of a `strike` result, the same for the same player, day and cast.
+func bar(hooked: Dictionary) -> FishingBar:
+	var rarity: String = hooked["catch"]["rarity"]
+	return FishingBar.new({"gravity": _bar["gravity"], "push": _bar["push"],
+			"grace": _bar["grace"], "zone": zone_size(rarity, hooked["fishing_level"]),
+			"hold": _bar["hold_" + rarity], "speed": _bar["speed_" + rarity],
+			"drain": _bar["drain_" + rarity], "start": _bar["start_" + hooked["tier"]]},
+			hooked["seed"])
+
+
+## {currency: expected amount} of a day of casts at `level`, all struck "good", when the share
+## `win_rates[rarity]` of the hooked fish is landed.
+func expected_daily(level: int, win_rates: Dictionary) -> Dictionary:
+	var result := {}
+	var odds := chances(level, "good")
+	for rarity in RARITIES:
+		var share: float = casts_per_day() * odds[rarity] / CHANCE_TOTAL * win_rates[rarity] \
+				/ _catches[rarity].size()
+		for row: Dictionary in _catches[rarity]:
+			result[row["currency"]] = result.get(row["currency"], 0.0) + share * row["amount"]
+	return result
+
+
+## One cast struck `reaction_ms` after the bite (below 0: before it) on the game day of `now`: the cast
+## is spent, hit or miss. Returns {errors, tier, catch (the hooked fish, not paid yet), fishing_level,
+## seed (of its bar)}; `land` pays it.
+func strike(state: PlayerState, reaction_ms: int, now: int, player_id := "") -> Dictionary:
 	var entry := view(state, GameDay.of(now))
-	var result := {"errors": PackedStringArray(), "tier": "", "catch": {}, "rewards": {},
-			"xp": 0, "page": "", "new_fish": false, "level": 0}
+	var result := {"errors": PackedStringArray(), "tier": "", "catch": {}, "fishing_level": 1,
+			"seed": 0}
 	if entry["casts_left"] <= 0:
 		result["errors"].append("no cast left today")
 		return result
@@ -181,27 +221,44 @@ func cast(state: PlayerState, reaction_ms: int, now: int, player_id := "") -> Di
 	var tier := tier_of(reaction_ms)
 	var level: int = progress(state)["level"]
 	var caught := catch_of(entry["day"], index, tier, player_id, level)
-	var rewards := {}
-	var pages := []
-	var logged := {}
-	var new_fish := false
 	entry["casts_left"] -= 1
-	if not caught.is_empty():
-		entry["catches"].append(caught["id"])
-		rewards[caught["currency"]] = caught["amount"]
-		logged = {"id": caught["id"], "xp": _rarities[caught["rarity"]]["xp"]}
-		new_fish = not state.get_fishing_log()["caught"].has(caught["id"])
-		if caught["page"] != "":
-			pages.append(caught["page"])
-	var new_page: bool = not pages.is_empty() and not pages[0] in state.get_book_pages()
-	result["errors"] = state.save_side_game(GAME_ID, entry, rewards, pages, now, logged)
+	result["errors"] = state.save_side_game(GAME_ID, entry, {}, [], now, {})
 	if not result["errors"].is_empty():
 		return result
 	result["tier"] = tier
 	result["catch"] = caught
+	result["fishing_level"] = level
+	result["seed"] = hash("fishing bar|%s|%s|%d" % [player_id, entry["day"], index])
+	return result
+
+
+## Pays the fish of a `strike` result, once its bar is won. Returns {errors, tier, catch, rewards, xp,
+## page (the Book page found for the first time, or ""), new_fish, level (the fishing level reached by
+## this catch, or 0)}.
+func land(state: PlayerState, hooked: Dictionary, now: int) -> Dictionary:
+	var result := {"errors": PackedStringArray(), "tier": "", "catch": {}, "rewards": {},
+			"xp": 0, "page": "", "new_fish": false, "level": 0}
+	var caught: Dictionary = hooked.get("catch", {})
+	if caught.is_empty() or hooked.get("landed", false):
+		result["errors"].append("no fish on the line")
+		return result
+	var entry := view(state, GameDay.of(now))
+	var level: int = progress(state)["level"]
+	var rewards := {caught["currency"]: caught["amount"]}
+	var logged := {"id": caught["id"], "xp": _rarities[caught["rarity"]]["xp"]}
+	var new_fish: bool = not state.get_fishing_log()["caught"].has(caught["id"])
+	var pages := [] if caught["page"] == "" else [caught["page"]]
+	var new_page: bool = not pages.is_empty() and not pages[0] in state.get_book_pages()
+	entry["catches"].append(caught["id"])
+	result["errors"] = state.save_side_game(GAME_ID, entry, rewards, pages, now, logged)
+	if not result["errors"].is_empty():
+		return result
+	hooked["landed"] = true
+	result["tier"] = hooked["tier"]
+	result["catch"] = caught
 	result["rewards"] = rewards
 	result["new_fish"] = new_fish
-	result["xp"] = logged.get("xp", 0)
+	result["xp"] = logged["xp"]
 	var reached: int = progress(state)["level"]
 	if reached > level:
 		result["level"] = reached

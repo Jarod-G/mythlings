@@ -1,14 +1,16 @@
 class_name PondScene
 extends Control
 ## The moonlit pond of La Pêche (#717, #967): fish shadows, the Conteur and his companion on the
-## pier, the line cast in an arc, the float that dips then goes under with "!", the pull, and the
-## fish leaping out with rays, stars and hearts. The screen drives the phases. With reduced motion
+## pier, the line cast in an arc, the float that dips then goes under with "!", the fight with the rod
+## bent the more the fish is big (#994), then the fish leaping out with rays, stars and hearts, or the
+## line snapping and the Conteur looking sad. The screen drives the phases. With reduced motion
 ## only what the player must read moves: no drift, drop, ray, hop or shake. Display only.
 
-enum Phase { IDLE, CAST, NIBBLE, BITE, PULL, LEAP, SHOW }
+enum Phase { IDLE, CAST, NIBBLE, BITE, PULL, LEAP, SHOW, SNAPPED }
 
 const POND := preload("res://assets/sprites/ambiance/pond.png")
 const CONTEUR := preload("res://assets/sprites/storyteller/base_default_east.png")
+const CONTEUR_SAD := preload("res://assets/sprites/storyteller/pose_sad.png")
 ## Moves the whole picture up so the pier and the float clear the bottom panel.
 const LIFT := 64.0
 ## The height of this control on a 360x640 screen: a taller one moves the picture down by half the
@@ -33,7 +35,6 @@ const SHOWN_AT := Vector2(236, 306)
 const SHOWN_PIXEL := 5.0
 const RAYS := 10
 const RAY_REACH := 150.0
-const GAUGE := Rect2(110, 232, 140, 16)
 const CAST_SECONDS := 0.45
 const LEAP_SECONDS := 0.7
 ## The float dips once in this time while the fish nibbles.
@@ -57,8 +58,7 @@ var _float := WATER.get_center()
 var _companion: Texture2D
 var _caught: Texture2D
 var _colour := Color.WHITE
-var _pulls := 0
-var _pulls_needed := 1
+var _strength := 0.0  # how big the fish on the line pulls, 0 to 1
 var _shake := 0.0
 var _rings := []  # {at, age}
 var _bits := []  # {at, speed, age, life, kind}
@@ -134,14 +134,29 @@ func bite() -> void:
 	_drops(_float, 12)
 
 
-func pull(taps: int, needed: int) -> void:
-	_pulls = taps
-	_pulls_needed = maxi(needed, 1)
-	if _phase != Phase.PULL:
-		_enter(Phase.PULL)
-	if not Motion.is_reduced():
-		_shake = 4.0
+## A fish on the line; `strength` from 0 (a small one) to 1.
+func hook(strength: float) -> void:
+	_strength = clampf(strength, 0.0, 1.0)
+	_enter(Phase.PULL)
 	_drops(_float, 8)
+
+
+## One tap of the fight.
+func tug() -> void:
+	if not Motion.is_reduced():
+		_shake = 1.0 + 3.0 * _strength
+	_drops(_float, 3)
+
+
+## The line breaks, the fish is gone.
+func snap() -> void:
+	_enter(Phase.SNAPPED)
+	_drops(_float, 16)
+	_shadows[_chosen]["speed"] = 110.0
+
+
+func is_sad() -> bool:
+	return _phase == Phase.SNAPPED
 
 
 func leap(picture: Texture2D, colour: Color) -> void:
@@ -261,16 +276,11 @@ func _draw() -> void:
 		var lift := hop if still or _phase != Phase.BITE else absf(sin(_time * 10.0)) * 12.0
 		draw_texture_rect(_companion, Rect2(COMPANION_AT - Vector2(0, lift),
 				Vector2.ONE * COMPANION_SIDE), false)
-	draw_texture_rect(CONTEUR, Rect2(CONTEUR_AT - Vector2(0, hop),
+	draw_texture_rect(CONTEUR_SAD if is_sad() else CONTEUR, Rect2(CONTEUR_AT - Vector2(0, hop),
 			Vector2.ONE * CONTEUR_SIDE), false)
 	_draw_line(hop)
 	if _phase == Phase.BITE:
 		_draw_alert()
-	elif _phase == Phase.PULL:
-		draw_rect(GAUGE, UiPalette.OUTLINE)
-		var fill := GAUGE.grow(-3.0)
-		fill.size.x *= clampf(_pulls / float(_pulls_needed), 0.0, 1.0)
-		draw_rect(fill, Color("ffd84d"))
 	elif _phase == Phase.LEAP:
 		var t := 1.0 if still else minf(_phase_time / LEAP_SECONDS, 1.0)
 		var at := _float.lerp(SHOWN_AT, t) - Vector2(0, sin(t * PI) * 110.0)
@@ -317,15 +327,23 @@ func _draw_line(hop: float) -> void:
 	var still := Motion.is_reduced()
 	var tip := TIP
 	if _phase == Phase.PULL:
-		tip.y += 14.0 if still else 14.0 + sin(_time * 22.0) * 3.0
+		var bend_down := 10.0 + 26.0 * _strength
+		tip.y += bend_down if still else bend_down + sin(_time * 22.0) * (1.0 + 4.0 * _strength)
 	var rod := PackedVector2Array()
 	var hand := HAND - Vector2(0, hop)
-	var bend := hand.lerp(tip, 0.55) + Vector2(0, -10.0 if _phase == Phase.PULL else 0.0)
+	var bend := hand.lerp(tip, 0.55) \
+			+ Vector2(0, -8.0 - 24.0 * _strength if _phase == Phase.PULL else 0.0)
 	for i in 11:
 		var t := i / 10.0
 		rod.append(hand.lerp(bend, t).lerp(bend.lerp(tip - Vector2(0, hop), t), t))
 	draw_polyline(rod, UiPalette.OUTLINE, 5.0)
 	draw_polyline(rod, UiPalette.FRAME, 3.0)
+	if _phase == Phase.SNAPPED:
+		# What is left of the line hangs from the rod.
+		var end := tip + Vector2(6, 44)
+		draw_polyline(PackedVector2Array([tip, tip + Vector2(8, 14), tip + Vector2(0, 30), end]),
+				Color(UiPalette.TEXT, 0.8), 1.0)
+		return
 	if not _phase in [Phase.CAST, Phase.NIBBLE, Phase.BITE, Phase.PULL]:
 		return
 	var bob := _float
