@@ -45,3 +45,17 @@ func test_the_thanks_stay_through_a_refresh() -> void:
 	assert_eq(home.get_visitor().get_mark_text(), tr("ui.visitor.thanks"))
 	home.show_visitor({})
 	assert_true(home.get_visitor().visible)
+
+
+## #982: a dark shape with a pale outline and eyes that close.
+func test_the_shape_has_an_outline_and_eyes() -> void:
+	var picture := MonsterSprites.portrait_texture("moss_toad")
+	var open := VisitorSpot.shape_of(picture, true).get_image()
+	var closed := VisitorSpot.shape_of(picture, false).get_image()
+	var eyes := 0
+	for y in open.get_height():
+		for x in open.get_width():
+			if open.get_pixel(x, y) != closed.get_pixel(x, y):
+				eyes += 1
+	assert_eq(eyes, 8)
+	assert_true(open.get_used_rect().encloses(picture.get_image().get_used_rect()))

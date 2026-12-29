@@ -80,7 +80,7 @@ const FADE_HEIGHT := 132.0
 const PLAY_DETAIL_ROOM := 28
 ## The visitor's spot, in the sky left of the house (never higher than `VISITOR_TOP` on the screen,
 ## else following the picture), and how long its thanks stay (#872).
-const VISITOR_AT := Vector2(80, 150)
+const VISITOR_AT := Vector2(76, 150)
 const VISITOR_TOP := 164.0
 const THANKS_SECONDS := 4.0
 ## Which house stages were already shown: kind of `StorySeen`.
@@ -915,7 +915,8 @@ func _place_camp() -> void:
 	_goal.position = Vector2(EDGE + PLATE.x + PLATES_GAP, PLATES_TOP)
 	_goal.size = Vector2(right - PLATES_GAP - _goal.position.x, GoalPlate.HEIGHT)
 	_visitor.position = Vector2(VISITOR_AT.x + origin.x,
-			maxf(VISITOR_TOP, VISITOR_AT.y + origin.y))
+			minf(maxf(VISITOR_TOP, VISITOR_AT.y + origin.y),
+			_board_spot.position.y - VisitorSpot.FEET - 2.0))
 	var bottom := size.y - EDGE
 	_chest.put(Vector2(EDGE, bottom - PLATE.y))
 	_play_button.set_anchors_preset(PRESET_TOP_LEFT)
