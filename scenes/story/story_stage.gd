@@ -358,7 +358,7 @@ func _actor(id: String) -> Node2D:
 		actor.add_child(doll)
 	else:
 		var frames := MonsterSprites.frames_for(id, MonsterSprites.SPRITES_DIR,
-				MonsterSprites.shows_rare(id))
+				MonsterSprites.shows_rare(id), MonsterSprites.form_of(id))
 		var sprite := AnimatedSprite2D.new()
 		sprite.sprite_frames = frames
 		sprite.centered = false

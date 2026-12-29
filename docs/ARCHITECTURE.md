@@ -181,6 +181,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/expeditions/expedition_popup` | `ExpeditionPopup`: the same panel for the expeditions alone, « Récupérer ». |
 | `scenes/grimoire/grimoire_screen` | Grimoire tab (#702): library banner, tabs with counts, discovery bar, element icon filter, sort button, every monster in a grid of 3 (silhouettes if not owned), those that can level up first in their own section with a green arrow (`TeamInsight.levels_ready`, #917), the "!" for new, star or talent; `monster_sheet` is one monster: its element's landscape, islet and rarity glow (arrows, recap, chips), the tabs stats (bars, upgrades), skills, story, and the pinned level and awakening buttons. |
 | `scenes/grimoire/duos_page` | `DuosPage`: the Grimoire's "Duos" page (#800): found count and one card per hidden link (`duos_seen`). |
+| `ui/components/awakened_form` | `AwakenedForm` (#889): the look at the last star (flames, gold rim, lit parts, ring, sparks; a faint ring from 3 stars), baked into the frames by `MonsterSprites`. |
 | `ui/components/duo_thread` | `DuoThread`: the wavy golden thread of a duo (Duos cards, fight). |
 | `scenes/combat/duo_moment` | `DuoMoment` (#800): thread, step forward and name of a duo in the replay, "Nouveau duo !" the first time (`CombatReplay.new_duos`, filled by `main`). |
 | `scenes/grimoire/region_rewards.gd` | Region view: progress bar, steps, "Récupérer" (#739). |

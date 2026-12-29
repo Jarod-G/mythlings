@@ -16,6 +16,8 @@ var sprites_dir := MonsterSprites.SPRITES_DIR
 var usual_colours := false
 ## Set to show the rare colours whatever the player owns or chose (the weekly hunt, #793).
 var rare_preview := false
+## An `AwakenedForm.Stage` to draw whatever the player has (the awakening show), -1 for the player's.
+var form_preview := -1
 
 var _owned := false
 var _badge := ElementBadge.new()
@@ -44,7 +46,10 @@ func show_monster(monster_id: String, element_id: String, owned: bool) -> void:
 	_owned = owned
 	var rare := rare_preview \
 			or (owned and not usual_colours and MonsterSprites.shows_rare(monster_id))
-	var texture := MonsterSprites.portrait_texture(monster_id, sprites_dir, false, rare)
+	var form := form_preview
+	if form < 0:
+		form = MonsterSprites.form_of(monster_id) if owned and not usual_colours else 0
+	var texture := MonsterSprites.portrait_texture(monster_id, sprites_dir, false, rare, form)
 	if texture and not owned:
 		texture = silhouette_of(texture)
 	_sprite.texture = texture

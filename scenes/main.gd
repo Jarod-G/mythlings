@@ -269,8 +269,17 @@ func _shows_rare(id: String) -> bool:
 	return player != null and player.get_monster(id).get("rare_shown", false)
 
 
+## See `MonsterSprites.awakened_form`: the look the stars of `id` give it.
+func _form_of(id: String) -> int:
+	var monster: Dictionary = player.get_monster(id) if player != null else {}
+	if monster.is_empty():
+		return AwakenedForm.Stage.NONE
+	return AwakenedForm.stage_of(monster["stars"], PlayerState.STARS_MAX, monster["awakened_shown"])
+
+
 func _ready() -> void:
 	MonsterSprites.rare_shown = _shows_rare
+	MonsterSprites.awakened_form = _form_of
 	# Android back is handled here instead of closing the app.
 	get_tree().quit_on_go_back = false
 	# The engine holds the screen on by default: only an auto run does (#672).

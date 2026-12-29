@@ -194,6 +194,7 @@ func _ready() -> void:
 	_sheet.earn_requested.connect(earn_requested.emit)
 	_sheet.cap_source = func() -> int: return cap_source.call()
 	_sheet.colours_chosen.connect(_choose_colours)
+	_sheet.form_chosen.connect(_choose_form)
 	_sheet.upgrade_requested.connect(_fill_upgrades)
 	_sheet.close_requested.connect(close_sheet)
 	# Hiding the sheet closes the progression screen too.
@@ -441,8 +442,16 @@ func get_rare_count_text() -> String:
 
 
 func _choose_colours(monster_id: String, rare: bool) -> void:
-	if not _state.set_rare_shown(monster_id, rare, clock.call()):
-		return
+	if _state.set_rare_shown(monster_id, rare, clock.call()):
+		_redraw_monster(monster_id)
+
+
+func _choose_form(monster_id: String, shown: bool) -> void:
+	if _state.set_awakened_shown(monster_id, shown, clock.call()):
+		_redraw_monster(monster_id)
+
+
+func _redraw_monster(monster_id: String) -> void:
 	var definition := _catalog.get_def(monster_id)
 	(_cells[monster_id] as MonsterCard).show_monster(monster_id, definition.element,
 			definition.rarity, _state.get_monster(monster_id))

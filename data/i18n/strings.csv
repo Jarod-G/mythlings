@@ -255,6 +255,7 @@ race.tide_shore.name,Rivage des Marées
 notes.arena_colosseum,"Arène · un colisée, un emblème par grade et un podium pour les trois premiers."
 notes.atelier_layout,Atelier · nouvelle mise en page : filtre par emplacement et un seul bouton qui nomme l’objet.
 notes.awaken_sounds,Éveil · de nouveaux sons accompagnent la montée d'une étoile.
+notes.awakened_form,"À cinq étoiles, un monstre prend sa forme éveillée : flammes de son élément et liseré d'or."
 notes.awakening_show,"Éveil · une animation dans le paysage du monstre : l'étoile gagnée vole à sa place, les stats montent."
 notes.big_fighters,Combats · les monstres sont dessinés deux fois plus grands.
 notes.book_tiles,Livre du Conteur · des chapitres en tuiles et des pages illustrées.
@@ -1231,6 +1232,8 @@ ui.grimoire.guardian_only,Seulement chez les Gardiens.
 ui.grimoire.close,Fermer
 ui.grimoire.colours_rare,Couleurs : Chromatique
 ui.grimoire.colours_usual,Couleurs : Normal
+ui.grimoire.form_hidden,Forme éveillée : Masquée
+ui.grimoire.form_shown,Forme éveillée : Visible
 ui.grimoire.completion,%s %d %%
 ui.grimoire.link_with,%s (avec %s)
 ui.grimoire.empty,"Aucun monstre capturé ici. Battez-en un en campagne ou au Puits pour le capturer."
@@ -1675,7 +1678,7 @@ ui.shop.stamp,Épuisé
 ui.shop.stock,%d sur %d
 ui.shop.thanks,"Merci, à bientôt !"
 ui.show.awaken_gain,"PV, ATQ et DÉF +%s %%"
-ui.show.awaken_max,Éveil maximal !
+ui.show.awaken_max,Forme éveillée !
 ui.show.awakens,%s s'éveille !
 ui.show.continue,Continuer
 ui.show.next_cost,Étoile suivante : %s
