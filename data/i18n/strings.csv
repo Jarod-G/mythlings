@@ -628,6 +628,7 @@ notes.fight_shields,"Boucliers · ils se dressent devant vos monstres, bloquent 
 notes.fight_summary,"Bilan de combat · dégâts, soins et coups encaissés de chaque monstre."
 notes.fight_sounds,"Sons · critiques, soins, boucliers, niveaux et pièces ont chacun leur son."
 notes.fishing_levels,"Pêche dans la Brume · douze prises à découvrir, et un niveau de pêche qui rend les plus rares plus fréquentes."
+notes.fishing_bite,"Pêche dans la Brume · visez une ombre, ferrez quand le bouchon plonge, puis tirez : votre poisson bondit."
 notes.fishing_screen,"Pêche dans la Brume · lancez votre ligne dans les Événements, relâchez dans la zone et remontez des trésors."
 notes.garden_screen,Jardin de Brume · plantez des graines dans les Événements et récoltez-les quelques heures plus tard.
 notes.grimoire_layout,"Grimoire · cartes plus grandes, filtres par icônes, tri et jauge de découverte."
@@ -1189,20 +1190,30 @@ ui.events.tab_weekly,Semaine
 ui.events.weak,Faible : %s
 ui.events.waiting,À faire
 ui.expeditions.collect,Récupérer
+ui.fishing.again,Encore !
+ui.fishing.book,Chances et prises
+ui.fishing.cast,Lancer la ligne
 ui.fishing.casts,Lancers %d / %d
-ui.fishing.hold,"Maintenez, puis relâchez dans la zone"
-ui.fishing.holding,Relâchez !
+ui.fishing.collection,Collection %d / %d
+ui.fishing.gone,Il est parti…
+ui.fishing.hint,Touchez une ombre pour lancer la ligne
 ui.fishing.level,Pêche niveau %d
 ui.fishing.level_up,Pêche niveau %d !
-ui.fishing.miss,Rien n'a mordu…
-ui.fishing.new_fish,Nouveau poisson !
+ui.fishing.new,nouveau !
 ui.fishing.no_casts,Plus de lancers. Revenez demain.
+ui.fishing.odds,Chances à votre niveau
 ui.fishing.page,Une page du Livre du Conteur !
+ui.fishing.pull,"Tirez, tirez !"
 ui.fishing.refused,Impossible de lancer.
-ui.fishing.tier_common,Une prise.
-ui.fishing.tier_good,Belle prise !
+ui.fishing.reward,+%d %s · +%d XP
+ui.fishing.strike,Ferrez !
+ui.fishing.tier_common,Ouf !
+ui.fishing.tier_good,Bien !
 ui.fishing.tier_perfect,Parfait !
 ui.fishing.title,La Pêche
+ui.fishing.too_early,Trop tôt…
+ui.fishing.unknown,???
+ui.fishing.wait,Attendez qu'il morde…
 ui.garden.cancel,Annuler
 ui.garden.empty,Planter
 ui.garden.growing,Ça pousse encore : prêt dans %s.
