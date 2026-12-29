@@ -473,6 +473,8 @@ func _show_choice() -> void:
 		at += 1
 	_on_paper = false
 	_dress(_choice[0])
+	if _choice.size() == 2:
+		_stage.pose("think")
 	_show_all()
 	_text.text = ""
 	_line = ""
