@@ -11,6 +11,8 @@ signal rank_requested(rank: int)
 signal prologue_requested
 ## The player wants to read a story scene again: its lines, for the `DialoguePanel`.
 signal story_requested(lines: Array)
+## "Ce que je sais" (#880) was opened: its news are read.
+signal notebook_opened
 
 const BANNER := "res://assets/sprites/ambiance/desk.png"
 ## The list starts under the desk; a page leaves the shelves only.
@@ -93,6 +95,10 @@ var _replay_buttons := {}  # tutorial id -> Button
 var _story_button := Button.new()
 var _stories := VBoxContainer.new()
 var _page := PanelContainer.new()
+## "Ce que je sais", hidden before the end of chapter 1.
+var _know_button := Button.new()
+var _know_badge: Badge
+var _notebook := NotebookView.new()
 var _picture := BookPicture.new()
 var _scroll := ScrollContainer.new()
 var _dots := PageDots.new()
@@ -140,6 +146,9 @@ func _ready() -> void:
 		entries.add_child(box)
 	_build_list()
 	_build_page(layout)
+	layout.add_child(_notebook)
+	_notebook.hide()
+	_notebook.reread_requested.connect(_show_scenes_to_read)
 
 
 func _build_list() -> void:
@@ -154,6 +163,12 @@ func _build_list() -> void:
 	_story_button.pressed.connect(show_stories)
 	_story_button.hide()
 	cards.add_child(_story_button)
+	_dress_card(_know_button, "nav_grimoire")
+	_know_button.text = "%s\n%s" % [tr("ui.book.know"), tr("ui.book.know_hint")]
+	_know_button.pressed.connect(show_notebook)
+	_know_button.hide()
+	_chapters.add_child(_know_button)
+	_know_badge = Badge.attach_alert(_know_button)
 	for group: String in GROUPS:
 		var header := Label.new()
 		header.theme_type_variation = &"TitleLabel"
@@ -282,6 +297,45 @@ func get_story_headers() -> Array[Node]:
 			return child is SectionHeader and not child.is_queued_for_deletion())
 
 
+## What "Ce que je sais" holds: {open, news, questions, lines}; call before `open`.
+func set_notebook(content: Dictionary) -> void:
+	_know_button.visible = content["open"]
+	_know_badge.visible = content["news"]
+	_notebook.show_contents(content["questions"], content["lines"],
+			not get_story_entries().is_empty())
+
+
+func show_notebook() -> void:
+	_heading.text = tr("ui.book.know")
+	_banner.crop(PAGE_BANNER_HEIGHT, 0.0)
+	_desk.hide()
+	_list.hide()
+	_notebook.show()
+	_know_badge.hide()
+	notebook_opened.emit()
+
+
+func is_showing_notebook() -> bool:
+	return _notebook.visible
+
+
+func get_notebook() -> NotebookView:
+	return _notebook
+
+
+func get_notebook_button() -> Button:
+	return _know_button
+
+
+func get_notebook_badge() -> Badge:
+	return _know_badge
+
+
+func _show_scenes_to_read() -> void:
+	_show_list()
+	show_stories()
+
+
 ## The list of tutorials, one tap to see one again.
 func show_replays() -> void:
 	_heading.text = tr("ui.tutorial.replays")
@@ -322,7 +376,7 @@ func open(state: PlayerState, chapters_done: int, chapter := "") -> void:
 
 ## From a chapter or the tutorials to the list; otherwise closes the book.
 func go_back() -> void:
-	if is_showing_replays() or is_showing_stories() or (_chapter != "" and not _direct):
+	if is_showing_replays() or is_showing_stories() or is_showing_notebook() or (_chapter != "" and not _direct):
 		_show_list()
 	else:
 		hide()
@@ -479,6 +533,7 @@ func _show_list() -> void:
 	_replays.hide()
 	_stories.hide()
 	_list.show()
+	_notebook.hide()
 	_page.hide()
 	_turn.hide()
 	for chapter: String in _chapter_buttons:
@@ -502,6 +557,7 @@ func _show_chapter(chapter: String) -> void:
 	_list.hide()
 	_replays.hide()
 	_stories.hide()
+	_notebook.hide()
 	_page.show()
 	_turn.show()
 	_show_page()

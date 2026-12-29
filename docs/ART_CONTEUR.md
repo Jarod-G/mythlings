@@ -22,6 +22,11 @@ A strip of 48x48 frames, left to right, one PNG per animation and direction.
 
 ## Files (`assets/sprites/storyteller/`)
 - Base look: `base_<look>_south.png` (idle), `base_<look>_cast_south.png`. A look without art shows `default`.
+- Story pose: `pose_<pose>.png`, three-quarter view facing **right** (the stage flips it), same canvas and
+  feet row: `listen`, `talk`, `surprised`, `think`, `read`, `sad`, `point`, `happy`. The stage picks it:
+  their own line `talk`, someone else's `listen`, a two-button choice `think`; a bubble gives the feeling
+  of their next line (`alert` surprised, `dots` think, `heart` happy, `drop` sad). `read` and `point` wait
+  for a use.
 - Gear layer: `<slot>_<model>.png` (idle), `<slot>_<model>_cast.png`. `<slot>` is `hat`, `robe`, `cape`,
   `boots` or `grimoire`; `<model>` is the id in `data/storyteller_gear.csv`, for example `hat_scholar_hat.png`.
 - A layer has as many frames as the base idle. An item without a file is simply not drawn.

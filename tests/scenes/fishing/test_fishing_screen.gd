@@ -1,5 +1,5 @@
 extends GutTest
-## E17-8: the fishing screen (#660).
+## E17-8: the fishing screen (#660), bite, strike and pull (#967).
 
 const MAIN := "res://scenes/main.tscn"
 # 2026-12-07 12:00 UTC.
@@ -20,6 +20,7 @@ func before_each() -> void:
 	_screen = FishingScreen.new()
 	_screen.clock = func() -> int: return NOW
 	_screen.ticks = func() -> int: return _ticks
+	_ticks = 1000
 	var frame := Control.new()
 	frame.size = Vector2(360, 640)
 	add_child_autofree(frame)
@@ -34,79 +35,165 @@ func after_each() -> void:
 	Motion.set_reduced(false)
 
 
-## Hold time that puts the line `offset` per mille from the target of the cast shown.
-func _hold_for(offset: int) -> int:
-	var target: int = _screen.get_gauge().get_zones()["target"]
-	return ceili((target + offset) * 0.9)
+## Casts on `screen` and waits for the float to go under.
+func _bite(screen := _screen) -> void:
+	screen.tap()
+	var delay := _fishing.bite_delay_ms(GameDay.of(NOW), 5 - screen.get_lit_fish())
+	_ticks += FishingScreen.CAST_MS
+	screen._process(0.0)
+	_ticks += delay
+	screen._process(0.0)
 
 
-func test_a_fresh_pond_shows_the_casts_and_a_target_zone() -> void:
+## Casts and pulls before the bite: the fish leaves.
+func _miss(screen := _screen) -> void:
+	screen.tap()
+	_ticks += FishingScreen.CAST_MS
+	screen._process(0.0)
+	screen.tap()
+
+
+## Bites, strikes after `reaction_ms` and pulls the fish out.
+func _catch(reaction_ms: int) -> void:
+	_bite()
+	_ticks += reaction_ms
+	_screen.tap()
+	for i in _fishing.pull_taps():
+		_screen.tap()
+
+
+func _phase() -> PondScene.Phase:
+	return _screen.get_pond().get_phase()
+
+
+func test_a_fresh_pond_shows_the_casts_and_the_shadows() -> void:
 	assert_eq(_screen.get_casts_text(), "Lancers 5 / 5")
-	var zones := _screen.get_gauge().get_zones()
-	assert_between(zones["target"], 300, 850)
-	assert_false(_screen.get_hold_button().disabled)
-	assert_eq(_screen.get_hint_text(), "Maintenez, puis relâchez dans la zone")
+	assert_eq(_screen.get_action_button().text, "Lancer la ligne")
+	assert_eq(_screen.get_hint_text(), "Touchez une ombre pour lancer la ligne")
+	assert_eq(_screen.get_pond().get_shadows().size(), PondScene.SHADOWS)
+	assert_eq(_screen.get_lit_fish(), 5)
 
 
-func test_releasing_on_the_target_is_perfect_and_pays() -> void:
-	_screen.release(_hold_for(0))
-	assert_eq(_screen.get_reveal_title(), "Parfait !")
-	assert_true(_screen.is_revealed())
-	assert_not_null(_screen.get_reveal_icon())
+func test_a_tap_casts_at_the_nearest_shadow() -> void:
+	var shadows := _screen.get_pond().get_shadows()
+	_screen.tap(shadows[0])
+	assert_eq(_phase(), PondScene.Phase.CAST)
+	assert_lt(_screen.get_pond().get_float().distance_to(shadows[0]), 60.0)
+	_screen.tap()
+	assert_eq(_phase(), PondScene.Phase.CAST, "a double tap is not a strike")
+
+
+func test_the_float_dips_then_goes_under() -> void:
+	_screen.tap()
+	_ticks += FishingScreen.CAST_MS
+	_screen._process(0.0)
+	assert_eq(_phase(), PondScene.Phase.NIBBLE)
+	assert_eq(_screen.get_hint_text(), "Attendez qu'il morde…")
+	_ticks += _fishing.bite_delay_ms(GameDay.of(NOW), 0)
+	_screen._process(0.0)
+	assert_eq(_phase(), PondScene.Phase.BITE)
+	assert_eq(_screen.get_action_button().text, "Ferrez !")
+
+
+func test_a_quick_strike_and_five_taps_show_the_fish() -> void:
+	_bite()
+	_ticks += 100
+	_screen.tap()
+	assert_eq(_screen.get_word(), "Parfait !")
+	assert_eq(_phase(), PondScene.Phase.PULL)
+	assert_eq(_screen.get_reveal_name(), "", "nothing told before the pull ends")
+	for i in 4:
+		_screen.tap()
+	assert_eq(_phase(), PondScene.Phase.PULL)
+	_screen.tap()
+	assert_eq(_phase(), PondScene.Phase.SHOW)
+	assert_string_ends_with(_screen.get_reveal_name(), " !")
+	assert_string_contains(_screen.get_reveal_rarity(), "nouveau !")
+	assert_string_contains(_screen.get_reveal_reward(), "XP")
 	assert_eq(_screen.get_casts_text(), "Lancers 4 / 5")
 	var paid := 0
-	for currency: String in ["gold", "cloth", "mist_thread", "awakening_shards"]:
+	for currency: String in FishingScreen.CURRENCIES:
 		paid += _state.get_currency(currency) - PlayerState.new_game(0).get_currency(currency)
 	assert_gt(paid, 0, "a catch pays")
-	assert_string_contains(_screen.get_reveal_page_text(), "Nouveau poisson !")
-	assert_eq(_screen.get_level_text(), "Pêche niveau 1")
+	_screen.tap()
+	assert_eq(_phase(), PondScene.Phase.SHOW, "too soon to close")
+	_ticks += FishingScreen.SHOW_GUARD_MS
+	_screen.tap()
+	assert_eq(_phase(), PondScene.Phase.IDLE)
+	assert_eq(_screen.get_reveal_name(), "")
 
 
-func test_a_release_off_the_zones_catches_nothing() -> void:
-	var target: int = _screen.get_gauge().get_zones()["target"]
-	_screen.release(0 if target > 250 else 900)
-	assert_eq(_screen.get_reveal_title(), "Rien n'a mordu…")
-	assert_null(_screen.get_reveal_icon())
-	assert_eq(_screen.get_casts_text(), "Lancers 4 / 5")
-
-
-func test_a_good_release_comes_with_a_named_item() -> void:
-	var offset := 60 if _screen.get_gauge().get_zones()["target"] <= 800 else -60
-	_screen.release(_hold_for(offset))
-	assert_eq(_screen.get_reveal_title(), "Belle prise !")
-	assert_string_contains(_screen.get_reveal_name(), "+")
-
-
-func test_holding_the_button_moves_the_marker_and_release_casts() -> void:
-	var button := _screen.get_hold_button()
-	_ticks = 1000
-	button.button_down.emit()
-	assert_true(_screen.is_holding())
-	assert_eq(_screen.get_hint_text(), "Relâchez !")
-	_ticks = 1450
+func test_the_fish_leaps_before_it_is_shown() -> void:
+	Motion.set_reduced(false)
+	_catch(600)
+	assert_eq(_phase(), PondScene.Phase.LEAP)
+	_ticks += FishingScreen.LEAP_MS
 	_screen._process(0.0)
-	assert_eq(_screen.get_gauge().get_marker(), _fishing.position_at(450))
-	_ticks = 1000 + _hold_for(0)
-	button.button_up.emit()
-	assert_false(_screen.is_holding())
-	assert_eq(_screen.get_reveal_title(), "Parfait !")
+	assert_eq(_phase(), PondScene.Phase.SHOW)
+	assert_true(_screen.get_pond().is_splashing())
+
+
+func test_too_early_the_fish_leaves() -> void:
+	_miss()
+	assert_eq(_screen.get_word(), "Trop tôt…")
+	assert_eq(_phase(), PondScene.Phase.IDLE)
 	assert_eq(_screen.get_casts_text(), "Lancers 4 / 5")
 
 
-func test_each_cast_has_its_own_gauge_and_five_end_the_day() -> void:
-	var first: int = _screen.get_gauge().get_zones()["target"]
-	_screen.release(0)
-	var second: int = _screen.get_gauge().get_zones()["target"]
-	assert_eq(second, _fishing.gauge(GameDay.of(NOW), 1)["target"])
-	assert_eq(first, _fishing.gauge(GameDay.of(NOW), 0)["target"])
-	for i in 4:
-		_screen.release(0)
+func test_too_late_the_fish_leaves_by_itself() -> void:
+	_bite()
+	_ticks += _fishing.strike_window_ms() + 1
+	_screen._process(0.0)
+	assert_eq(_screen.get_word(), "Il est parti…")
+	assert_eq(_screen.get_casts_text(), "Lancers 4 / 5")
+	assert_eq(_state.get_fishing_log()["xp"], 0)
+
+
+func test_leaving_in_the_middle_of_a_cast_spends_nothing() -> void:
+	_screen.tap()
+	_screen.hide()
+	_screen._process(0.0)
+	_screen.show()
+	_screen.show_state(_state)
+	assert_eq(_phase(), PondScene.Phase.IDLE)
+	assert_eq(_screen.get_casts_text(), "Lancers 5 / 5")
+
+
+func test_five_casts_end_the_day() -> void:
+	for i in 5:
+		_miss()
 	assert_eq(_screen.get_casts_text(), "Lancers 0 / 5")
-	assert_true(_screen.get_hold_button().disabled)
-	assert_eq(_screen.get_hint_text(), "Plus de lancers. Revenez demain.")
-	assert_eq(_screen.get_gauge().get_zones(), {})
-	_screen.release(0)
-	assert_eq(_screen.get_casts_text(), "Lancers 0 / 5", "nothing happens without a cast")
+	assert_true(_screen.get_action_button().disabled)
+	assert_eq(_screen.get_action_button().text, "Plus de lancers. Revenez demain.")
+	_screen.tap()
+	assert_eq(_phase(), PondScene.Phase.IDLE, "nothing happens without a cast")
+
+
+func test_the_book_shows_the_odds_and_the_unknown_fish_as_shapes() -> void:
+	_screen.get_book_button().pressed.emit()
+	var book := _screen.get_book()
+	assert_true(book.visible)
+	assert_eq(book.get_odds_texts(),
+			["Commun 75 %", "Rare 21 %", "Épique 3,5 %", "Légendaire 0,5 %"])
+	assert_eq(book.get_count_text(), "Collection 0 / 12")
+	assert_eq(book.get_fish_texts().count("???"), 12)
+	book.get_close_button().pressed.emit()
+	assert_false(book.visible)
+	_catch(100)
+	_screen.get_book_button().pressed.emit()
+	assert_eq(book.get_count_text(), "Collection 1 / 12")
+
+
+func test_everything_fits_on_the_screen() -> void:
+	_catch(100)
+	await wait_process_frames(2)
+	var area := Rect2(0, 0, 360, 640)
+	for control: Control in [_screen.get_action_button(), _screen.get_book_button(),
+			_screen.get_back_button()]:
+		assert_true(area.encloses(control.get_global_rect()), control.name)
+	_screen.get_book_button().pressed.emit()
+	await wait_process_frames(2)
+	assert_true(area.encloses(_screen.get_book().get_close_button().get_global_rect()))
 
 
 func test_back_asks_for_the_events_tab() -> void:
@@ -133,46 +220,9 @@ func test_the_events_card_counts_the_casts_and_opens_the_pond() -> void:
 	events.get_card("fishing").pressed.emit()
 	await wait_process_frames(2)
 	assert_true(main.get_fishing().visible)
-	main.get_fishing().release(0)
+	main.get_fishing().ticks = func() -> int: return _ticks
+	_miss(main.get_fishing())
 	main.get_fishing().back_requested.emit()
 	await wait_process_frames(2)
 	assert_true(events.visible)
 	assert_string_contains(events.get_card_text("fishing"), "4 / 5 lancers")
-
-
-## #717: the rod bends with the gauge, a fish per cast left, everything inside the screen.
-func test_the_pond_follows_the_gauge_and_counts_the_casts() -> void:
-	assert_eq(_screen.get_lit_fish(), 5)
-	_ticks = 1000
-	_screen.get_hold_button().button_down.emit()
-	_ticks = 1450
-	_screen._process(0.0)
-	assert_gt(_screen.get_pond().get_tension(), 0.0)
-	_screen.get_hold_button().button_up.emit()
-	assert_eq(_screen.get_pond().get_tension(), 0.0)
-	assert_eq(_screen.get_lit_fish(), 4)
-	await wait_process_frames(2)
-	var area := Rect2(0, 0, 360, 640)
-	for control: Control in [_screen.get_hold_button(), _screen.get_gauge(), _screen.get_back_button()]:
-		assert_true(area.encloses(control.get_global_rect()), control.name)
-	assert_gte(_screen.get_hold_button().size.y, 44.0)
-
-
-func test_a_miss_does_not_splash_with_reduced_motion() -> void:
-	var target: int = _screen.get_gauge().get_zones()["target"]
-	_screen.release(0 if target > 250 else 900)
-	assert_false(_screen.get_pond().is_splashing())
-	Motion.set_reduced(false)
-	_screen.release(0 if _screen.get_gauge().get_zones()["target"] > 250 else 900)
-	assert_true(_screen.get_pond().is_splashing())
-
-
-func test_the_gauge_stays_put_while_the_player_aims() -> void:
-	var before := _screen.get_gauge().get_global_rect()
-	_ticks = 1000
-	_screen.get_hold_button().button_down.emit()
-	await wait_process_frames(2)
-	assert_eq(_screen.get_gauge().get_global_rect(), before)
-	_screen.get_hold_button().button_up.emit()
-	await wait_process_frames(2)
-	assert_eq(_screen.get_gauge().get_global_rect(), before)

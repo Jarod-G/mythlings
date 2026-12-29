@@ -200,7 +200,7 @@ ones, all empty on the rows written before this section, which keep their meanin
 
 | `action` | Actor | `value` |
 |---|---|---|
-| `backdrop` | no | `ground_<region>`, `camp`, `camp_low`, `camp_out`, `picture:<sprite name>`, `black` |
+| `backdrop` | no | `ground_<region>` (`_dark` for its night), `camp`, `camp_low`, `camp_out`, `picture:<sprite name>`, `black` |
 | `enter` | yes | `<spot>:<gait>`, spot `left` / `center` / `right`, gait `jump` / `steps` / `slow` / `fast` |
 | `move` | yes | `<spot>:<gait>` |
 | `leave` | yes | a gait |
