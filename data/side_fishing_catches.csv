@@ -4,10 +4,10 @@ silver_bleak,common,cloth,2,
 moss_perch,common,cloth,2,
 mud_tench,common,gold,100,
 pebble_loach,common,gold,100,
-ferry_pike,rare,gold,150,fish_01
-heron_trout,rare,gold,150,fish_02
-lantern_fish,rare,gold,150,fish_03
-well_catfish,rare,gold,150,fish_04
+ferry_pike,rare,gold,175,fish_01
+heron_trout,rare,gold,175,fish_02
+lantern_fish,rare,gold,175,fish_03
+well_catfish,rare,gold,175,fish_04
 pale_koi,epic,awakening_shards,1,
 mist_eel,epic,mist_thread,1,
-moon_carp,legendary,awakening_shards,5,
+moon_carp,legendary,awakening_shards,9,
