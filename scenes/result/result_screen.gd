@@ -84,6 +84,7 @@ var _best := PanelContainer.new()
 var _best_portrait := MonsterPortrait.new()
 var _best_text := Label.new()
 var _progress := HBoxContainer.new()
+var _heart_line := HeartLine.new()
 var _progress_name := Label.new()
 var _progress_bar := ProgressBar.new()
 var _progress_count := Label.new()
@@ -204,6 +205,7 @@ func _build_progress() -> void:
 	_progress.add_theme_constant_override("separation", 8)
 	_progress.hide()
 	_gains.add_child(_progress)
+	_gains.add_child(_heart_line)
 	_progress_name.theme_type_variation = &"SmallLabel"
 	_progress.add_child(_progress_name)
 	_progress_bar.show_percentage = false
@@ -215,9 +217,24 @@ func _build_progress() -> void:
 	_progress.add_child(_progress_count)
 
 
+## Hearts gained in this fight (`Friendship.best_of`): the line takes the chapter bar's place.
+func set_heart_gain(best: Dictionary) -> void:
+	var element := ""
+	if not best.is_empty():
+		element = _summary.get("elements", {}).get(best["monster_id"], "")
+	_heart_line.show_gain(best, element)
+	if not best.is_empty():
+		_progress.hide()
+		_fit()
+
+
+func get_heart_line() -> HeartLine:
+	return _heart_line
+
+
 ## The levels won of chapter `chapter`.
 func set_progress(chapter: int, done: int, total: int) -> void:
-	_progress.show()
+	_progress.visible = not _heart_line.visible
 	_progress_name.text = tr("ui.result.chapter") % chapter
 	_progress_bar.max_value = maxi(total, 1)
 	_progress_bar.value = done

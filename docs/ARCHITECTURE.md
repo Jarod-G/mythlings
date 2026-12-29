@@ -228,6 +228,8 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/home/home_sleep` | `HomeSleep` (#955): at night the team sleeps (breathing, "z", tint), one watcher per night; a petting tap wakes. Display only. |
 | `scenes/home/goal_plate` | `GoalPlate` (#915): the goal of the moment under the currencies; `main.gd` words it and opens its place. |
 | `scenes/home/visitor_spot`, `visitor_log` | `VisitorSpot` (#872): the pale shape and "?" at the edge of the wood (letter built by `home_screen`); `VisitorLog` keeps the visit of the day in `settings.cfg`. |
+| `scenes/friendship` | Friendship on screen (#862): `HeartsRow` (pink hearts), `FriendshipCard` and `StoryPage` (popups of the monster sheet), `HeartLine` (heart gained on the result). |
+| `scenes/home/camp_bonds` | `CampBonds`: what the hearts of a team monster change at the camp (place, wave, pose by lineage). |
 | `scenes/home/home_petting` | `HomePetting`: taps on the Home team and Conteur (#711): hop, hearts, sparkles; no reward. |
 | `scenes/home/winter_*` | Christmas theme of Home (E10-70): `WinterDecor` puts and removes `WinterGround` (snow caps, fir, snowman), `WinterSnow` and `WinterTrim`. |
 | `scenes/story/story_seen` | Which story scenes were read (once each, device setting); `main` skips a scene already read and the campaign map shows a scroll on a level with one still to read. |

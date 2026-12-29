@@ -324,6 +324,7 @@ notes.duos_moment,"Duos · un fil d'or relie les deux monstres en combat, et le 
 notes.echo_tower,"Les Échos perdus sont désormais une tour dans la brume : les ennemis attendent sur leur balcon, le coffre tout en haut."
 notes.events_tabs,"Événements · trois onglets, Jour, Semaine et Mois, avec une carte par événement."
 notes.fight_top_line,"Combat · une seule ligne en haut, avec la vie totale des deux équipes."
+notes.friendship,"Amitié · des cœurs, une page d'histoire et une place au camp pour vos monstres fidèles."
 notes.fishing_bar,"La Pêche · gardez le poisson dans la zone dorée pour le remonter, plus il est rare plus il résiste."
 notes.gear_effects,"Objets du Conteur · chacun a maintenant son propre effet, écrit en clair dès le rang Commun."
 notes.living_background,"Fiche à 5 étoiles · le décor de votre monstre s'anime selon son élément."
@@ -1274,6 +1275,23 @@ ui.fishing.title,La Pêche
 ui.fishing.too_early,Trop tôt…
 ui.fishing.unknown,???
 ui.fishing.wait,Attendez qu'il morde…
+ui.friendship.close,Fermer
+ui.friendship.most_loyal,Votre plus fidèle ami
+ui.friendship.next,Prochain cœur : %s
+ui.friendship.opens.camp_fire,il viendra plus près du feu
+ui.friendship.opens.camp_near,il viendra s'asseoir près de vous
+ui.friendship.opens.camp_wave,un salut à votre retour au camp
+ui.friendship.opens.page,sa page à lire
+ui.friendship.opens.pose,sa place au camp
+ui.friendship.pet,Caresser
+ui.friendship.petting_done,Caresse du jour : faite
+ui.friendship.petting_left,Caresse du jour : pas encore faite (+%d)
+ui.friendship.read_page,Lire sa page
+ui.friendship.title,Amitié
+ui.friendship.trusts,%s vous fait plus confiance.
+ui.friendship.trusts_and_one,%s et un autre monstre vous font plus confiance.
+ui.friendship.trusts_and_others,%s et %d autres monstres vous font plus confiance.
+ui.friendship.way,Vers le %de cœur : %s / %s
 ui.garden.cancel,Annuler
 ui.garden.empty,Planter
 ui.garden.growing,Ça pousse encore : prêt dans %s.
