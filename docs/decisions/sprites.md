@@ -10,3 +10,4 @@
 
 - Awakened form (#889): baked into the frames (no shader, no cost in fight); flames clip at the top of the 48 px frame for the tallest monsters.
 - With the switch off, a 5-star monster keeps the faint ring of 3 and 4 stars.
+| The 15 item icons and the 8 story poses of the Storyteller come from two ElevenLabs sheets (one image each), reduced to 32x32 with the three key colours and to 48x48 in the palette, eyes retouched. The front view stays the one of the Conteur tab, Home and the map. | Jarod, 29/12 |

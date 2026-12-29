@@ -85,6 +85,14 @@ func set_look(look: String) -> void:
 	_set_frames("base", texture)
 
 
+## `pose_<pose>.png`, seen from three quarters and facing right (docs/ART_CONTEUR.md). An unknown
+## pose changes nothing.
+func set_pose(pose: String) -> void:
+	var texture := _art("pose_%s" % pose)
+	if texture:
+		_set_frames("base", texture)
+
+
 ## `equipped`: slot -> item key "model:rarity:plus" or null (PlayerState.get_equipped()).
 func set_equipped(equipped: Dictionary) -> void:
 	_mythic.clear()

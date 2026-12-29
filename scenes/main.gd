@@ -2635,6 +2635,8 @@ func _show_scene(lines: Array) -> void:
 	stage.look = player.get_appearance()
 	stage.equipped = player.get_equipped()
 	stage.house_frame = CampStages.load_from(DataLoader.new()).index_of(player.get_storyteller_rank())
+	stage.stars_of = func(id: String) -> int:
+		return player.get_monster(id).get("stars", 0) if player.owns(id) else 0
 	_dialogue.show_scene(lines)
 	_dialogue.move_to_front()
 	_audio.attach_buttons(_dialogue)
