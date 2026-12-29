@@ -20,27 +20,30 @@ func _day(now := MONDAY) -> String:
 	return GameDay.of(now)
 
 
-func _target(index := 0) -> int:
-	return _fishing.gauge(_day(), index)["target"]
+## A strike in the good window.
+const GOOD_MS := 600
 
 
-func test_the_gauge_goes_up_and_down() -> void:
-	var charge: int = _fishing.gauge(_day(), 0)["charge_ms"]
-	assert_eq(_fishing.position_at(0), 0)
-	assert_eq(_fishing.position_at(charge / 2), 500)
-	assert_eq(_fishing.position_at(charge), 1000)
-	assert_eq(_fishing.position_at(charge * 3 / 2), 500)
-	assert_eq(_fishing.position_at(charge * 2), 0)
+func test_the_strike_time_decides_the_tier() -> void:
+	assert_eq(_fishing.tier_of(-1), "", "too early")
+	assert_eq(_fishing.tier_of(0), "perfect")
+	assert_eq(_fishing.tier_of(400), "perfect")
+	assert_eq(_fishing.tier_of(401), "good")
+	assert_eq(_fishing.tier_of(801), "common")
+	assert_eq(_fishing.tier_of(_fishing.strike_window_ms()), "common")
+	assert_eq(_fishing.tier_of(_fishing.strike_window_ms() + 1), "", "too late")
 
 
-func test_precision_decides_the_tier() -> void:
-	var gauge := _fishing.gauge(_day(), 0)
-	var target: int = gauge["target"]
-	assert_eq(_fishing.tier_of(_day(), 0, target), "perfect")
-	assert_eq(_fishing.tier_of(_day(), 0, target - gauge["perfect_half"]), "perfect")
-	assert_eq(_fishing.tier_of(_day(), 0, target - gauge["perfect_half"] - 1), "good")
-	assert_eq(_fishing.tier_of(_day(), 0, target - gauge["good_half"] - 1), "common")
-	assert_eq(_fishing.tier_of(_day(), 0, target - gauge["common_half"] - 1), "")
+func test_the_bite_comes_after_a_wait_of_its_own() -> void:
+	var delays := {}
+	for i in _fishing.casts_per_day():
+		var delay := _fishing.bite_delay_ms(_day(), i)
+		assert_between(delay, 1500, 3500)
+		assert_eq(_fishing.bite_delay_ms(_day(), i), delay)
+		delays[delay] = true
+	assert_gt(delays.size(), 2)
+	assert_eq(_fishing.pull_taps(), 5)
+	assert_eq(_fishing.catalogue().size(), 12)
 
 
 func test_the_fish_comes_from_the_player_the_day_and_the_cast() -> void:
@@ -66,7 +69,7 @@ func test_the_odds_grow_in_a_straight_line_and_perfect_helps_the_rarest() -> voi
 
 
 func test_every_catch_gives_experience_and_levels() -> void:
-	var result := _fishing.cast(_state, _target(), MONDAY, "ana")
+	var result := _fishing.cast(_state, 0, MONDAY, "ana")
 	var caught: Dictionary = result["catch"]
 	var xp: int = {"common": 1, "rare": 2, "epic": 4, "legendary": 8}[caught["rarity"]]
 	assert_eq(_state.get_fishing_log(), {"xp": xp, "caught": {caught["id"]: 1}})
@@ -74,21 +77,20 @@ func test_every_catch_gives_experience_and_levels() -> void:
 	assert_eq(_fishing.progress(_state), {"level": 1, "xp": xp, "needed": 6})
 	var levels := []
 	for i in range(1, 30):
-		var next := _fishing.cast(_state, _fishing.gauge(_day(MONDAY + i * DAY), 0)["target"],
-				MONDAY + i * DAY, "ana")
+		var next := _fishing.cast(_state, 0, MONDAY + i * DAY, "ana")
 		if next["level"] > 0:
 			levels.append(next["level"])
 	assert_eq(levels.slice(0, 2), [2, 3])
 
 
 func test_a_catch_pays_and_a_miss_only_costs_the_cast() -> void:
-	var result := _fishing.cast(_state, _target(), MONDAY)
+	var result := _fishing.cast(_state, 0, MONDAY)
 	assert_eq(result["errors"], PackedStringArray())
 	var caught: Dictionary = result["catch"]
 	assert_eq(result["rewards"], {caught["currency"]: caught["amount"]})
 	assert_eq(_state.get_currency(caught["currency"]),
 			PlayerState.new_game(MONDAY).get_currency(caught["currency"]) + caught["amount"])
-	var miss := _fishing.cast(_state, 0 if _target(1) > 500 else 1000, MONDAY)
+	var miss := _fishing.cast(_state, -1, MONDAY)
 	assert_eq([miss["tier"], miss["catch"], miss["rewards"]], ["", {}, {}])
 	assert_eq(_fishing.view(_state, _day())["casts_left"], _fishing.casts_per_day() - 2)
 	assert_eq(_fishing.view(_state, _day())["catches"], [caught["id"]])
@@ -98,8 +100,7 @@ func test_a_book_page_is_new_only_once() -> void:
 	var seen := {}
 	for i in 80:
 		var now := MONDAY + i * DAY
-		var target: int = _fishing.gauge(_day(now), 0)["target"]
-		var result := _fishing.cast(_state, target + 60, now, "ana")
+		var result := _fishing.cast(_state, GOOD_MS, now, "ana")
 		var page: String = result["catch"].get("page", "")
 		if page == "":
 			assert_eq(result["page"], "")
@@ -112,22 +113,17 @@ func test_a_book_page_is_new_only_once() -> void:
 
 func test_five_casts_a_day_then_a_reset() -> void:
 	for i in _fishing.casts_per_day():
-		assert_eq(_fishing.cast(_state, 500, MONDAY)["errors"], PackedStringArray())
-	assert_ne(_fishing.cast(_state, 500, MONDAY)["errors"], PackedStringArray())
+		assert_eq(_fishing.cast(_state, GOOD_MS, MONDAY)["errors"], PackedStringArray())
+	assert_ne(_fishing.cast(_state, GOOD_MS, MONDAY)["errors"], PackedStringArray())
 	assert_eq(_fishing.view(_state, _day(MONDAY + DAY))["casts_left"], _fishing.casts_per_day())
-	assert_ne(_fishing.cast(_state, 500, MONDAY - DAY)["errors"], PackedStringArray())
-
-
-func test_a_release_outside_the_gauge_is_refused() -> void:
-	assert_ne(_fishing.cast(_state, 1001, MONDAY)["errors"], PackedStringArray())
-	assert_eq(_state.get_side_game(Fishing.GAME_ID), {})
+	assert_ne(_fishing.cast(_state, GOOD_MS, MONDAY - DAY)["errors"], PackedStringArray())
 
 
 ## #966: what one cast is worth, in gold (cloth 50, mist thread and awakening shard 300, as the
 ## garden trades them). Before the story an average player earned 103.5 a cast, and one who only
-## ever releases perfectly 300.
+## ever strikes perfectly 300.
 const WORTH := {"gold": 1, "cloth": 50, "mist_thread": 300, "awakening_shards": 300}
-## An average player's releases, of 100.
+## An average player's strikes, of 100.
 const RELEASES := {"perfect": 20, "good": 35, "common": 30, "": 15}
 
 
@@ -164,12 +160,8 @@ func test_an_average_player_reaches_the_last_level_in_about_two_months() -> void
 	while _fishing.progress(_state)["level"] < _fishing.level_max() and days < 120:
 		var now := MONDAY + days * DAY
 		for i in _fishing.casts_per_day():
-			var gauge := _fishing.gauge(_day(now), i)
 			var roll := rng.int_range(1, 100)
-			var off: int = 0 if roll <= 20 else (60 if roll <= 55 else (150 if roll <= 85 else -1))
-			var at: int = gauge["target"] + off
-			if off < 0:
-				at = 0 if gauge["target"] > 500 else 1000
+			var at: int = 200 if roll <= 20 else (600 if roll <= 55 else (1200 if roll <= 85 else 2000))
 			_fishing.cast(_state, at, now, "ana")
 		days += 1
 	gut.p("level 20 after %d days" % days)

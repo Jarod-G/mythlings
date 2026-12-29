@@ -32,3 +32,5 @@
 | Échos perdus scene (#732): the tower takes the whole width; enemies taller than 70 px are shrunk so they stay on their floor; the plate sits on the balcony edge. | #732 |
 | Fishing levels: a hit always bites; good and common releases share the odds, perfect multiplies epic and legendary by 1.5 (taken from common). Level n to n+1 costs 6 + 2(n-1) experience (level 20 in about 63 days of an average player). | #966 |
 | Fishing rewards: common 2 cloth or 100 gold, rare 150 gold and a Book page, epic 1 awakening shard or mist thread, legendary 5 awakening shards. Balanced at cloth 50, shard and thread 300 gold. | #966 |
+| Fishing strike (replaces the gauge of #659): bite after 1.5 to 3.5 s, strike within 400 / 800 / 1600 ms for perfect / good / common. Too early or too late spends the cast, as a miss did; leaving the screen before the strike spends nothing. | #967 |
+| Fishing: a tap casts at the nearest shadow (the button at the middle one); the fish does not depend on the shadow. The companion is the first monster of the saved team. The catch is paid at the strike, shown after the pull. | #967 |
