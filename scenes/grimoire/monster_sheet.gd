@@ -715,8 +715,7 @@ func _build_tabs(layout: VBoxContainer) -> void:
 		button.add_theme_font_size_override(&"font_size", 13)
 		_narrow(button)
 		button.add_theme_stylebox_override(&"normal", StyleBoxEmpty.new())
-		_amber_when_selected(button)
-		# Dark text on amber: an outline would smear it.
+		_frame_when_selected(button)
 		button.add_theme_constant_override(&"outline_size", 0)
 		button.pressed.connect(func() -> void:
 			_scroll.scroll_vertical = 0
@@ -734,16 +733,16 @@ func _build_tabs(layout: VBoxContainer) -> void:
 		_add_section(section, section if section in ["stats", "skills"] else "story")
 
 
-## The selected tab wears the amber face of the main button.
-static func _amber_when_selected(button: Button) -> void:
+## The selected tab wears the frame of the selected segments (#932).
+static func _frame_when_selected(button: Button) -> void:
 	var shared: Theme = load("res://ui/themes/main_theme.tres")
-	var amber: StyleBox = shared.get_stylebox(&"normal", &"PrimaryButton").duplicate()
-	amber.content_margin_left = 2.0
-	amber.content_margin_right = 2.0
+	var frame: StyleBox = shared.get_stylebox(&"normal", &"SelectedButton").duplicate()
+	frame.content_margin_left = 2.0
+	frame.content_margin_right = 2.0
 	for state: StringName in [&"pressed", &"hover_pressed"]:
-		button.add_theme_stylebox_override(state, amber)
+		button.add_theme_stylebox_override(state, frame)
 	for color: StringName in [&"font_pressed_color", &"font_hover_pressed_color"]:
-		button.add_theme_color_override(color, UiPalette.PRIMARY_TEXT)
+		button.add_theme_color_override(color, UiThemeBuilder.SELECTED_TEXT)
 
 
 ## A tab keeps its whole name: small side margins.

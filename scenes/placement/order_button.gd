@@ -36,7 +36,7 @@ func _init(order_key: String = "", order_value: String = "") -> void:
 	add_theme_font_size_override("font_size", FONT_SIZE)
 	autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	size_flags_horizontal = SIZE_EXPAND_FILL
-	# The selected order keeps the reading font: the pixel one of PrimaryButton is too wide.
+	# The selected order keeps the reading font: the pixel one of the title font is too wide.
 	add_theme_font_override("font", (load(THEME) as Theme).default_font)
 	_timer.one_shot = true
 	_timer.wait_time = LONG_PRESS_SECONDS
@@ -48,7 +48,7 @@ func _init(order_key: String = "", order_value: String = "") -> void:
 
 
 func set_selected(selected: bool) -> void:
-	theme_type_variation = &"PrimaryButton" if selected else &""
+	theme_type_variation = &"SelectedButton" if selected else &""
 
 
 func _on_down() -> void:
