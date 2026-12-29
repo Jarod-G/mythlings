@@ -121,12 +121,34 @@ func test_bonus_follows_c1_v6() -> void:
 	_rules.equip(_state, "scholar_hat", "rare", 5, NOW)
 	_rules.equip(_state, "spark_boots", "mythic", 10, NOW)
 	var bonus := _state.get_storyteller_bonus(_rules)
-	assert_eq(bonus["main"], {"atk": 35, "spd": 43})
-	assert_eq(bonus["unique"], [{"effect": "crit_chance", "value": 20},
+	# Rare +5: 1 + 1 + 0.5 = 2.5 %; Mythic +10: 2.5 + 2 + 1.5 = 6 %.
+	assert_eq(bonus["main"], {"skill_power": 85})
+	assert_eq(bonus["unique"], [{"effect": "crit_chance", "value": 60},
 			{"effect": "start_energy", "value": 20}])
 	assert_eq(bonus["milestones"], [{"slot": "hat", "level": 5}, {"slot": "boots", "level": 5},
 			{"slot": "boots", "level": 10}])
 	assert_eq(PlayerState.new_game(NOW).get_storyteller_bonus(), {}, "own data when not given")
+
+
+func test_no_two_models_of_a_slot_give_the_same_thing() -> void:
+	for rarity: String in PlayerState.GEAR_RARITIES:
+		for slot: String in PlayerState.GEAR_SLOTS:
+			var effects := []
+			var stats := []
+			for model: String in _rules.models():
+				if _rules.slot_of(model) != slot:
+					continue
+				var parts := _rules.item_parts(PlayerState.gear_key(model, rarity, 0))
+				assert_does_not_have(effects, parts["effect"], "%s %s" % [model, rarity])
+				assert_does_not_have(stats, parts["stat"], "%s %s" % [model, rarity])
+				assert_gt(parts["value"], parts["main"] if parts["effect"] != "start_energy" else 0)
+				effects.append(parts["effect"])
+				stats.append(parts["stat"])
+
+
+func test_two_worn_items_with_one_main_stat_add_up() -> void:
+	var equipped := {"hat": "duelist_hat:common:0", "boots": "dancer_boots:common:0"}
+	assert_eq(_rules.bonus(equipped)["main"], {"atk": 6})
 
 
 func _with_team(level: int) -> PlayerState:
@@ -138,15 +160,39 @@ func _with_team(level: int) -> PlayerState:
 	return PlayerState.from_dict(data)
 
 
-func test_full_mythic_is_about_twenty_percent_team_power() -> void:
-	_state = _with_team(40)
+## Every set of one model per slot, `rarity` +`plus`: its team power over the bare team.
+func _set_gains(rarity: String, plus: int) -> Array:
 	var power := TeamInsight.load_from(DataLoader.new()).team_power()
-	var bare := power.of(_state, _state.get_team())
-	for model: String in ["scholar_hat", "healer_robe", "wind_cape", "spark_boots", "chant_book"]:
-		_give(model, "mythic", 10, 1)
-		_rules.equip(_state, model, "mythic", 10, NOW)
-	var geared := power.of(_state, _state.get_team(), _state.get_storyteller_bonus(_rules))
-	assert_between(float(geared) / bare, 1.17, 1.23)
+	var team := _state.get_team()
+	var bare := float(power.of(_state, team, {}))
+	var sets := [{}]
+	for slot: String in PlayerState.GEAR_SLOTS:
+		var grown := []
+		for model: String in _rules.models():
+			if _rules.slot_of(model) == slot:
+				for worn: Dictionary in sets:
+					grown.append(worn.merged({slot: PlayerState.gear_key(model, rarity, plus)}))
+		sets = grown
+	return sets.map(func(worn: Dictionary) -> float:
+		return (power.of(_state, team, _rules.bonus(worn)) / bare - 1.0) * 100.0)
+
+
+func test_every_full_mythic_set_is_about_twenty_percent_team_power() -> void:
+	_state = _with_team(40)
+	var gains := _set_gains("mythic", 10)
+	assert_eq(gains.size(), 243)
+	assert_between(gains.min(), 17.0, 23.0)
+	assert_between(gains.max(), 17.0, 23.0)
+	gut.p("mythic +10 sets: %.1f to %.1f %%" % [gains.min(), gains.max()])
+
+
+func test_sets_of_one_rarity_stay_within_three_points() -> void:
+	_state = _with_team(40)
+	for rarity: String in PlayerState.GEAR_RARITIES:
+		for plus: int in [0, PlayerState.GEAR_PLUS_MAX]:
+			var gains := _set_gains(rarity, plus)
+			gut.p("%s +%d sets: %.1f to %.1f %%" % [rarity, plus, gains.min(), gains.max()])
+			assert_lte(gains.max() - gains.min(), 3.0, "%s +%d" % [rarity, plus])
 
 
 func test_preview_shows_the_item_worn_and_changes_nothing() -> void:
@@ -158,8 +204,9 @@ func test_preview_shows_the_item_worn_and_changes_nothing() -> void:
 	var fuse := _rules.preview(_state,
 			{"action": "fuse", "model": "scholar_hat", "rarity": "common"}, power, NOW)
 	assert_eq(fuse["errors"], PackedStringArray())
-	assert_eq(fuse["before"]["main"], {"atk": 10})
-	assert_eq(fuse["after"]["main"], {"atk": 20})
+	assert_eq(fuse["before"]["main"], {"skill_power": 5})
+	assert_eq(fuse["after"]["main"], {"skill_power": 10})
+	assert_eq(fuse["made"], "scholar_hat:rare:0")
 	assert_gt(fuse["power_delta"], 0)
 	var refused := _rules.preview(_state,
 			{"action": "forge", "model": "moss_robe", "rarity": "epic", "plus": 0}, power, NOW)

@@ -24,6 +24,8 @@ var sprites_dir := MonsterSprites.SPRITES_DIR
 
 ## Set for a monster that is not the player's: never rare colours. Before `monster_id`.
 var usual_colours := false
+## The `AwakenedForm.Stage` of a monster with `usual_colours`: the Arena rival (#889).
+var rival_form := 0
 
 ## A whole multiple of the usual picture size, for a boss (#679).
 var display_scale := 1:
@@ -123,7 +125,8 @@ func _refresh_sprite() -> void:
 	var frames: SpriteFrames = null
 	if monster_id != "":
 		frames = MonsterSprites.frames_for(monster_id, sprites_dir,
-				not usual_colours and MonsterSprites.shows_rare(monster_id))
+				not usual_colours and MonsterSprites.shows_rare(monster_id),
+				rival_form if usual_colours else MonsterSprites.form_of(monster_id))
 	_sprite.sprite_frames = frames
 	var factor := MonsterDisplay.scale_of(monster_id)
 	_sprite.scale = Vector2.ONE * factor * display_scale

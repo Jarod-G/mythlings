@@ -94,7 +94,7 @@ func test_the_last_star_says_the_awakening_is_complete() -> void:
 	_show.play_awaken(ID, "flame", 5, 5, INFO)
 	_show.skip()
 	assert_eq(_lit(), 5)
-	assert_eq(_show.get_awaken().get_title(), "Éveil maximal !")
+	assert_eq(_show.get_awaken().get_title(), "Forme éveillée !")
 	_show.skip()
 	assert_false(_show.is_playing())
 

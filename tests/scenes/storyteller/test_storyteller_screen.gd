@@ -31,6 +31,10 @@ func _action(row: Control) -> Button:
 	return row.find_child("Action", true, false)
 
 
+func _effect_text(line: Control) -> String:
+	return line.get_parsed_text() if line is RichTextLabel else (line as Label).text
+
+
 func test_five_empty_slots_and_no_bonus() -> void:
 	assert_true(_screen.visible)
 	for slot: String in PlayerState.GEAR_SLOTS:
@@ -40,7 +44,7 @@ func test_five_empty_slots_and_no_bonus() -> void:
 		assert_gte(button.size.x, 48.0)
 		assert_gte(button.size.y, 48.0)
 		assert_true(Rect2(Vector2.ZERO, Vector2(360, 640)).encloses(button.get_global_rect()), slot)
-	assert_eq(_screen.get_bonus_text(), tr("ui.conteur.no_bonus"))
+	assert_eq(_screen.get_effect_lines().map(_effect_text), [tr("ui.conteur.no_bonus")])
 
 
 func test_equip_compare_and_unequip() -> void:
@@ -50,11 +54,18 @@ func test_equip_compare_and_unequip() -> void:
 			["duelist_hat:rare:2", "scholar_hat:common:0"], "best first")
 	_action(rows[1]).pressed.emit()
 	assert_eq(_state.get_equipped()["hat"], "scholar_hat:common:0")
-	assert_string_contains(_screen.get_bonus_text(), "ATQ +1 %")
+	assert_string_starts_with(_effect_text(_screen.get_effect_lines()[0]),
+			tr("gear.scholar_hat.sentence"))
 	_screen.get_slot_button("hat").pressed.emit()
 	rows = _screen.get_sheet_rows()
-	var delta: Label = rows[0].find_child("Delta_atk", true, false)
-	assert_string_starts_with(delta.text, "Écart : ATQ +", "the rare one is better")
+	var compare: Control = rows[0].find_child("Compare", true, false)
+	var worn: RichTextLabel = compare.get_node("Worn")
+	var new: RichTextLabel = compare.get_node("New")
+	assert_string_starts_with(worn.get_parsed_text(), "Porté : ")
+	assert_string_starts_with(new.get_parsed_text(), "Nouveau : ")
+	assert_string_contains(worn.text, UiPalette.DANGER.to_html(false), "what is lost")
+	assert_string_contains(new.text, UiPalette.SECONDARY.to_html(false), "what is gained")
+	assert_null(rows[1].find_child("Compare", true, false), "the worn one has nothing to compare")
 	assert_eq(_action(rows[1]).text, "Retirer")
 	_action(rows[1]).pressed.emit()
 	assert_null(_state.get_equipped()["hat"])
@@ -81,16 +92,16 @@ func test_a_worn_item_shows_its_rarity_frame_and_forge_badge() -> void:
 	assert_true(_screen.get_slot_tile("robe").is_empty(), "the others stay empty")
 
 
-func test_the_bonus_is_one_chip_per_stat_with_a_decimal_comma() -> void:
-	assert_eq(_screen.get_chips().size(), 0, "no chip: the empty sentence")
-	_screen.get_slot_button("hat").pressed.emit()
-	_action(_screen.get_sheet_rows()[0]).pressed.emit()
-	var chips := _screen.get_chips()
-	assert_eq(chips.size(), 2, "the main stat and the rare item's own effect")
-	assert_eq(chips[0].get_meta(&"stat"), "atk")
-	var labels := chips[0].find_children("*", "Label", true, false)
-	assert_string_ends_with(labels[0].text, " %")
-	assert_false("." in labels[0].text, "French decimal comma")
+func test_vos_effets_lists_the_sentence_of_each_worn_item() -> void:
+	for key: Array in [["duelist_hat", "hat"], ["spark_boots", "boots"]]:
+		_state.change_gear(key[0], "common", 0, 1, NOW)
+		_state.set_equipped(key[1], "%s:common:0" % key[0], NOW)
+	_screen.show_state(_state)
+	var lines := _screen.get_effect_lines().map(_effect_text)
+	assert_eq(lines.size(), 3, "two sentences and the statistics")
+	assert_eq(lines[0], "%s +4 %%" % tr("gear.duelist_hat.sentence"))
+	assert_eq(lines[1], "%s +6" % tr("gear.spark_boots.sentence"))
+	assert_eq(lines[2], "Statistiques : ATQ +0,3 %, Puissance des compétences +0,5 %")
 	assert_not_null(_screen.find_child("Info", true, false), "the round info button")
 
 

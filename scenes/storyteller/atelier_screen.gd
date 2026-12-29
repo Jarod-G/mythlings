@@ -251,8 +251,7 @@ func _show_craft() -> void:
 				continue
 			var recipe := _rules.recipe(model)
 			var card := _card(model, tr("gear.%s.name" % model), "common")
-			card.add_child(_note(_stats_text(_rules.item_stats(
-					PlayerState.gear_key(model, "common", 0)))))
+			_add_effect(card, PlayerState.gear_key(model, "common", 0))
 			_add_cost(card, recipe)
 			_offer(model, "craft", model, {"action": "craft", "model": model}, recipe)
 
@@ -274,6 +273,7 @@ func _show_fuse() -> void:
 			continue
 		var card := _card(key, tr("gear.%s.name" % model), rarity)
 		var into := tr("gear.rarity.%s" % _rules.next_rarity(rarity))
+		_add_effect(card, PlayerState.gear_key(model, rarity, 0))
 		card.add_child(_note(tr("ui.atelier.fusion_line") % [owned, needed, into]))
 		_offer(key, "fuse", model, {"action": "fuse", "model": model, "rarity": rarity}, {},
 				tr("ui.atelier.need_copies") % (needed - owned) if owned < needed else "")
@@ -296,7 +296,7 @@ func _show_forge() -> void:
 		var key := PlayerState.gear_key(item["model"], item["rarity"], item["plus"])
 		var next: int = item["plus"] + 1
 		var card := _card(key, _item_name(item), item["rarity"])
-		card.add_child(_note(_stats_text(_rules.item_stats(key))))
+		_add_effect(card, key)
 		var cost := _rules.forge_cost(next)
 		var ahead := milestones.filter(func(level: int) -> bool: return level >= next)
 		if not cost.is_empty() and not ahead.is_empty():
@@ -316,6 +316,7 @@ func _show_recycle() -> void:
 			continue
 		var key := PlayerState.gear_key(item["model"], item["rarity"], item["plus"])
 		var card := _card(key, "%s ×%d" % [_item_name(item), item["count"]], item["rarity"])
+		_add_effect(card, key)
 		card.add_child(_note(tr("ui.atelier.gives") % _amounts(
 				_rules.recycle_value(item["rarity"], item["plus"]))))
 		var worn := _state.get_gear_available(item["model"], item["rarity"], item["plus"]) == 0
@@ -377,20 +378,19 @@ func _show_collection() -> void:
 			_list.add_child(view.model_card(model))
 
 
-## The stats before and after and the team power gain, then the action on a second tap.
+## "Porté" against "Nouveau" for the slot and the team power gain, then the action on a second tap.
 func _confirm(action: Dictionary) -> void:
 	var preview := _rules.preview(_state, action, _power, clock.call())
 	if not preview["errors"].is_empty():
 		return
 	var popup := _open_popup(tr("ui.atelier.confirm.%s" % action["action"]))
 	if action["action"] != "recycle":
-		var before := _rules.item_stats_of(preview["before"])
-		var after := _rules.item_stats_of(preview["after"])
-		for stat: String in StorytellerScreen._merged(before, after):
-			if before.get(stat, 0) != after.get(stat, 0):
-				popup.add_content(_note("%s » %s" % [
-						StorytellerScreen.stat_text(stat, before.get(stat, 0)),
-						StorytellerScreen.stat_text(stat, after.get(stat, 0))]))
+		var made: String = preview["made"]
+		var model := made.get_slice(":", 0)
+		popup.add_content(_note(tr("gear.%s.name" % model)))
+		popup.add_content(GearLines.sentence(model, _rules.item_parts(made)))
+		popup.add_content(GearLines.best_for(model))
+		popup.add_content(_compare(made))
 	var delta: int = preview["power_delta"]
 	var power := _note(tr("ui.atelier.power") % ("%s%d" % ["+" if delta >= 0 else "", delta]))
 	power.name = "Power"
@@ -458,8 +458,11 @@ func _reveal(action: String, item: Dictionary) -> void:
 	heading.theme_type_variation = &"SectionLabel"
 	heading.add_theme_color_override(&"font_color", StorytellerScreen.RARITY_COLORS[item["rarity"]])
 	popup.add_content(heading)
-	popup.add_content(_note(_stats_text(_rules.item_stats(key))))
+	var parts := _rules.item_parts(key)
+	popup.add_content(GearLines.sentence(item["model"], parts))
+	popup.add_content(GearLines.best_for(item["model"]))
 	if _state.get_equipped().get(_rules.slot_of(item["model"])) != key:
+		popup.add_content(_compare(key))
 		popup.add_button(tr("ui.conteur.equip"), true).pressed.connect(func() -> void:
 			_rules.equip(_state, item["model"], item["rarity"], item["plus"], clock.call())
 			_close_popup()
@@ -543,6 +546,20 @@ func _card(key: String, heading: String, rarity: String) -> VBoxContainer:
 	return column
 
 
+## The worn item of the slot of `key` against it.
+func _compare(key: String) -> VBoxContainer:
+	var worn: Variant = _state.get_equipped().get(_rules.slot_of(key.get_slice(":", 0)))
+	return GearLines.compare({} if worn == null else _rules.item_stats(worn),
+			_rules.item_stats(key))
+
+
+## The sentence of the item `key` and its main stat, smaller.
+func _add_effect(card: VBoxContainer, key: String) -> void:
+	var parts := _rules.item_parts(key)
+	card.add_child(GearLines.sentence(key.get_slice(":", 0), parts))
+	card.add_child(GearLines.main_stat(parts))
+
+
 ## The amounts of a recipe on one line, those not held in red.
 func _add_cost(card: VBoxContainer, cost: Dictionary) -> void:
 	var parts := PackedStringArray()
@@ -576,13 +593,6 @@ func _amounts(value: Dictionary) -> String:
 
 func _item_name(item: Dictionary) -> String:
 	return "%s +%d" % [tr("gear.%s.name" % item["model"]), item["plus"]]
-
-
-func _stats_text(stats: Dictionary) -> String:
-	var texts := PackedStringArray()
-	for stat: String in stats:
-		texts.append(StorytellerScreen.stat_text(stat, stats[stat]))
-	return ", ".join(texts)
 
 
 func _button(key: String) -> Button:

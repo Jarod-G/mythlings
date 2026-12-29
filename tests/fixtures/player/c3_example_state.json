@@ -1,5 +1,5 @@
 {
-	"version": 23,
+	"version": 24,
 	"created_at": 1795651200,
 	"updated_at": 1796083200,
 	"storyteller": {"rank": 3, "xp": 140, "appearance": "default",
@@ -19,7 +19,7 @@
 		"ember_fox": {"level": 12, "stars": 1,
 			"relics": [{"stat": "atk", "plus": 3}, null],
 			"talents": ["ember_fox_tier1_b", null, null],
-			"obtained_at": 1795651200, "rare_colours": true, "rare_shown": true},
+			"obtained_at": 1795651200, "rare_colours": true, "rare_shown": true, "awakened_shown": true},
 		"granite_ram": {"level": 10, "stars": 0, "relics": [null, null], "talents": [null, null, null],
 			"obtained_at": 1795651200},
 		"lantern_wisp": {"level": 9, "stars": 0, "relics": [null, null], "talents": [null, null, null],
