@@ -301,7 +301,9 @@ const SCHEMAS := {
 	"storyteller_gear": {
 		"id": TYPE_STRING,
 		"slot": TYPE_STRING,
+		"main_stat": TYPE_STRING,
 		"unique_stat": TYPE_STRING,
+		"common": TYPE_FLOAT,
 		"rare": TYPE_FLOAT,
 		"epic": TYPE_FLOAT,
 		"legendary": TYPE_FLOAT,
@@ -314,9 +316,8 @@ const SCHEMAS := {
 		"forge_step": TYPE_FLOAT,
 		"fusion_count": TYPE_INT,
 	},
-	"gear_slots": {
+	"gear_stats": {
 		"id": TYPE_STRING,
-		"main_stat": TYPE_STRING,
 		"scale": TYPE_FLOAT,
 	},
 	"gear_forge": {

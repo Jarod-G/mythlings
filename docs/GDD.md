@@ -139,17 +139,28 @@ MVP 24 monsters (4 per element); launch 36 + Hollow versions; then 4 to 6 per mo
 
 The Storyteller is a character dressed with **crafted gear** that boosts the whole fight team. Monsters stay the main source of power; gear is strong but secondary (about +20 % team power fully maxed). Gear is crafted, never dropped, and has no randomness. Data: `storyteller_gear.csv`, `gear_rarities.csv`, `gear_slots.csv`, `gear_forge.csv`, `gear_recipes.csv`, `gear_recycle.csv`, `gear_collection.csv`.
 
-- **5 slots**, every item of a slot gives the same main stat; each of the 3 models of a slot adds one unique stat of its own from Rare up (15 models, 5 rarities = 75 items).
+- **5 slots, 15 models** (3 per slot), 5 rarities = 75 items. Each model has its **own effect**, from Common up (the big number, said by a sentence), and a **main stat** of its own (the small one). The three models of a slot share neither. Two worn items with the same main stat add up.
 
-| Slot | Main stat | Unique stats (3 models) |
-| --- | --- | --- |
-| Hat | Attack | crit chance, armour pierce, boss damage |
-| Robe | HP | heal received, start shield, regeneration |
-| Cape | Defence | dodge, status resistance, area damage reduction |
-| Boots | Speed (scale 0.5) | start energy, faster first turn, counter-attack chance |
-| Grimoire | Skill power (ultimates' damage and heals) | energy per hit, effect duration, damage of the team's main element |
+| Model | Slot | Main stat | Own effect |
+| --- | --- | --- | --- |
+| scholar_hat | Hat | Skill power | crit chance |
+| duelist_hat | Hat | Attack | armour pierce |
+| hunter_hat | Hat | Speed | boss damage |
+| healer_robe | Robe | Skill power | heal received |
+| watcher_robe | Robe | Defence | start shield |
+| moss_robe | Robe | HP | regeneration |
+| wind_cape | Cape | Speed | dodge |
+| pilgrim_cape | Cape | HP | status resistance |
+| fog_cape | Cape | Defence | area damage reduction |
+| spark_boots | Boots | Skill power | start energy |
+| courier_boots | Boots | Speed | faster first turn |
+| dancer_boots | Boots | Attack | counter-attack chance |
+| chant_book | Grimoire | Speed | energy per hit |
+| long_tale_book | Grimoire | HP | effect duration |
+| chosen_book | Grimoire | Attack | damage of the team's main element |
 
-- **Numbers** (starting values, retuned in E16-8): main stat at +0 is 1 / 2 / 3 / 4 / 5 % (Common to Mythic) times the slot scale, +0.2 % per forge level (+10 max, Mythic +10 = 7 %). Unique stat: none at Common, then 2 / 4 / 6 / 8 % (start energy is flat: 5 / 10 / 15 / 20). Forge milestones at +5 and +10 add a small bonus (0.5 % and 1 %) and make the Storyteller glow. A fully maxed set is about +20 % team power; every craft or fusion must be visible (a fusion about +1 % team power or more).
+- **Numbers** (#991, data): own effect 4 / 6 / 8 / 11 / 14 % (Common to Mythic; start energy is flat: 6 / 9 / 12 / 16 / 20; regeneration is half, boss damage double). Main stat at +0 is 0.5 / 1 / 1.5 / 2 / 2.5 % times the stat scale (Attack and Speed 0.5), +0.2 % per forge level (+10 max). Forge milestones at +5 and +10 add a small bonus (0.5 % and 1 %) and make the Storyteller glow. A fully maxed set is about +20 % team power, and the sets of one rarity stay within 3 points of each other; every craft or fusion must be visible.
+- **Screens** (#991): an item is always shown by its picture, name, sentence with its number and smaller main stat; before crafting or wearing, "Porté" against "Nouveau" (gain green, loss red) and "Idéal pour"; the Conteur tab lists the worn sentences ("Vos effets"). No abbreviated stat.
 - **Craft** a Common item at the Atelier: gold, Cloth and Mist Thread, fixed recipe per model. **Fuse** 3 identical items (same model and rarity) into 1 of the next rarity: it keeps the highest forge level, the other forge levels are refunded in gold. **Forge** +0 to +10: gold and Cloth, cost rising per level. **Recycle** a surplus item into materials (less than its cost). Items stack by (model, rarity, forge level); "Fusionner tout" fuses every full stack. **Collection**: the first craft or fusion of each of the 75 items gives a one-time reward (`gear_collection.csv`: materials, a Storyteller look).
 - **Pacing** (45 min/day): first Rare in the first session, first Epic in week 1, first Legendary around month 1, first Mythic in month 2 to 3, full Mythic +10 late game (3 to 4 months, catch-up pillar).
 - **Modes**: Campaign, Well, Titan, Echo and Arena apply the bonus (Arena defense is its own team, set in the Arena screen, with the owner's bonus at upload time). Balanced modes: bonus off ("knowledge beats stats").

@@ -5,14 +5,12 @@ extends RefCounted
 ## returns its errors and changes nothing unless the list is empty.
 
 const BASE_LOOK := "default"
-## `storyteller_gear.csv` columns holding the unique stat, by rarity; none at common.
-const UNIQUE_RARITIES: Array[String] = ["rare", "epic", "legendary", "mythic"]
 ## Unique stats given as points; the others are shares, sent in per mille.
 const FLAT_EFFECTS: Array[String] = ["start_energy"]
 
 var _models: Dictionary
 var _rarities: Dictionary
-var _slots: Dictionary
+var _stats: Dictionary
 var _forge := {}
 var _recipes: Dictionary
 var _recycle: Dictionary
@@ -23,7 +21,7 @@ static func load_from(loader: DataLoader, data_dir: String = DataLoader.DATA_DIR
 	var rules := StorytellerGear.new()
 	rules._models = loader.load_table("storyteller_gear", data_dir)
 	rules._rarities = loader.load_table("gear_rarities", data_dir)
-	rules._slots = loader.load_table("gear_slots", data_dir)
+	rules._stats = loader.load_table("gear_stats", data_dir)
 	for row: Dictionary in loader.load_table("gear_forge", data_dir).values():
 		rules._forge[row["level"]] = row
 	rules._recipes = loader.load_table("gear_recipes", data_dir)
@@ -216,13 +214,13 @@ func bonus(equipped: Dictionary) -> Dictionary:
 			if extra > 0.0:
 				share += extra
 				milestones.append({"slot": slot, "level": level})
-		var stat: String = _slots[slot]["main_stat"]
-		main[stat] = roundi(share * _slots[slot]["scale"] * 1000.0)
-		if parts[1] in UNIQUE_RARITIES:
-			var effect: String = model["unique_stat"]
-			var value: float = model[parts[1]]
-			unique.append({"effect": effect,
-					"value": roundi(value if effect in FLAT_EFFECTS else value * 1000.0)})
+		# Two items with the same main stat add up.
+		var stat: String = model["main_stat"]
+		main[stat] = main.get(stat, 0) + roundi(share * _stats[stat]["scale"] * 1000.0)
+		var effect: String = model["unique_stat"]
+		var value: float = model[parts[1]]
+		unique.append({"effect": effect,
+				"value": roundi(value if effect in FLAT_EFFECTS else value * 1000.0)})
 	if main.is_empty():
 		return {}
 	return {"main": main, "unique": unique, "milestones": milestones}
@@ -243,6 +241,20 @@ func aura_rarity(equipped: Dictionary) -> String:
 	return "" if lowest <= 0 else PlayerState.GEAR_RARITIES[lowest]
 
 
+## What the item `key` does worn alone: {effect, value, stat, main}, its own effect and its main
+## stat. Shares in per mille, flat effects in points. {} for an unknown item.
+func item_parts(key: String) -> Dictionary:
+	var parts := key.split(":")
+	if parts.size() != 3 or not _models.has(parts[0]):
+		return {}
+	var of := bonus({slot_of(parts[0]): key})
+	if of.is_empty():
+		return {}
+	var stat: String = of["main"].keys()[0]
+	return {"effect": of["unique"][0]["effect"], "value": of["unique"][0]["value"],
+			"stat": stat, "main": of["main"][stat]}
+
+
 ## {stat: value} of the item `key` worn alone: shares in per mille, flat effects in points.
 func item_stats(key: String) -> Dictionary:
 	var parts := key.split(":")
@@ -260,7 +272,7 @@ func item_stats_of(of: Dictionary) -> Dictionary:
 
 
 ## What `action` ({action, model, rarity, plus, slot}) would change, tried on a copy of `state`:
-## {errors, before, after (bonuses), power_delta (saved team)}. The item a craft, fusion or forge
+## {errors, before, after (bonuses), power_delta (saved team), made (key of that item, "")}. The item a craft, fusion or forge
 ## makes is compared as if worn.
 func preview(state: PlayerState, action: Dictionary, power: TeamPower, now: int) -> Dictionary:
 	var copy := PlayerState.from_dict(state.to_dict())
@@ -294,7 +306,9 @@ func preview(state: PlayerState, action: Dictionary, power: TeamPower, now: int)
 	var after := bonus(copy.get_equipped())
 	var team := state.get_team()
 	return {"errors": errors, "before": before, "after": after,
-			"power_delta": power.of(state, team, after) - power.of(state, team, before)}
+			"power_delta": power.of(state, team, after) - power.of(state, team, before),
+			"made": "" if made.is_empty() or not errors.is_empty() \
+					else PlayerState.gear_key(model, made[0], made[1])}
 
 
 ## The forge levels a fusion would use, the kept one first; empty when there are not enough.
