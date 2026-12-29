@@ -176,11 +176,11 @@ func _cell(model: String, rarity: String, found: bool) -> Button:
 ## Its stats once found, else how to get it.
 func _cell_text(from: Control, model: String, rarity: String, found: bool) -> String:
 	if found:
-		var stats := _rules.item_stats(PlayerState.gear_key(model, rarity, 0))
-		var texts := PackedStringArray()
-		for stat: String in stats:
-			texts.append(StorytellerScreen.stat_text(stat, stats[stat]))
-		return ", ".join(texts)
+		var parts := _rules.item_parts(PlayerState.gear_key(model, rarity, 0))
+		return "%s %s\n%s\n%s" % [from.tr("gear.%s.sentence" % model),
+				GearLines.value_text(parts["effect"], parts["value"]),
+				GearLines.stat_text(parts["stat"], parts["main"]),
+				from.tr("ui.gear.best_for") % from.tr("gear.%s.best_for" % model)]
 	var index := PlayerState.GEAR_RARITIES.find(rarity)
 	if index == 0:
 		return from.tr("ui.atelier.get_by_craft")

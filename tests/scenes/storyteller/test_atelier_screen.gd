@@ -48,12 +48,24 @@ func test_craft_previews_then_pays_and_reveals_the_item() -> void:
 	assert_eq(_state.get_currency("gold"), gold, "nothing before the confirmation")
 	var power: Label = _screen.get_popup().find_child("Power", true, false)
 	assert_string_contains(power.text, "+")
+	var popup := _screen.get_popup()
+	var best: RichTextLabel = popup.find_child("BestFor", true, false)
+	assert_eq(best.get_parsed_text(), "Idéal pour : %s" % tr("gear.scholar_hat.best_for"))
+	var worn: RichTextLabel = popup.find_child("Worn", true, false)
+	assert_eq(worn.get_parsed_text(), "Porté : rien")
 	await _confirm()
 	assert_eq(_state.get_gear_count("scholar_hat", "common", 0), 1)
 	assert_lt(_state.get_currency("gold"), gold)
 	assert_not_null(_screen.get_popup().find_child("Item", true, false))
 	await _confirm()
 	assert_eq(_state.get_equipped()["hat"], "scholar_hat:common:0", "worn from the reveal")
+
+
+func test_a_craft_row_says_what_the_item_does() -> void:
+	var row := _screen.get_row("duelist_hat")
+	var sentence: RichTextLabel = row.find_child("Sentence", true, false)
+	assert_eq(sentence.get_parsed_text(), "%s +4 %%" % tr("gear.duelist_hat.sentence"))
+	assert_eq((row.find_child("Main", true, false) as Label).text, "ATQ +0,3 %")
 
 
 func test_missing_material_says_why_and_leads_to_its_source() -> void:

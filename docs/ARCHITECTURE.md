@@ -146,7 +146,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `talents.csv`, `talent_tiers.csv` | Talent options per role and tier; unlock level and essence cost of each tier. |
 | `unique_relics.csv` | Unique relics: element, effect, value, price in Mist Shards. |
 | `titles.csv` | Player titles: goal kind and value, rarity (colour). |
-| `storyteller_gear.csv`, `gear_rarities.csv`, `gear_slots.csv`, `gear_forge.csv`, `gear_recipes.csv`, `gear_recycle.csv`, `gear_collection.csv` | Storyteller gear (E16-1): 15 models and unique stats, rarity main stat, slot main stat and scale, forge costs and milestones, recipes, recycle values, collection rewards. |
+| `storyteller_gear.csv`, `gear_rarities.csv`, `gear_stats.csv`, `gear_forge.csv`, `gear_recipes.csv`, `gear_recycle.csv`, `gear_collection.csv` | Storyteller gear (E16-1): 15 models and unique stats, rarity main stat, slot main stat and scale, forge costs and milestones, recipes, recycle values, collection rewards. |
 | `economy.csv` | Currencies and economy values. |
 | `events.csv` | One event a row: screen, unlock mode, renewal, tab (`period`), order, icon (`art`). |
 | `shop.csv` | The catch-up shop packs: kind (fragments, essences, gold, souls), amount, price in Scales, weekly limit. |
@@ -192,6 +192,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `ui/components/storyteller_islet` | `StorytellerIslet`: the Conteur at x3 on his floating island (#714, `assets/sprites/ambiance/island.png`), lantern and candle glow, fireflies, rarity aura from `StorytellerGear.aura_rarity()`; the sky is `storyteller_screen`'s. |
 | `ui/components/owned_plate` | `OwnedPlate` (#902): a currency total on a small plate (sheet, Grimoire header), exact value and "Où en gagner" on tap, red edge when short. |
 | `ui/components/item_icon` | `ItemIcon`: a gear item's icon (art, cropped layer or slot glyph) in a rarity frame with the "+N" badge, left of the item name (Atelier, Conteur sheet). |
+| `ui/components/gear_lines` | `GearLines`: the words of a gear item on every screen (#991): effect sentence and number, main stat, "Idéal pour", "Porté" against "Nouveau". |
 | `ui/components/gear_tile` | `GearTile`: a gear slot as an item tile (rarity frame, "+N" forge badge, placeholder glyph, slot name). |
 | `ui/components/grade_emblem` | `GradeEmblem`: the emblem of an Arena grade from `grades.png` (Arena, Events card, profile, public popup). |
 | `core/offline/reminders` | Which local reminders to plan and when (quiet hours, one a day); `reminder_service` plans on leaving and cancels on opening (#749). |
@@ -282,6 +283,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | Path | Role |
 | --- | --- |
 | `tools/sprites/palette_quantizer.gd` | `PaletteQuantizer`: sprite strips to Endesga 32; `run_quantize.gd` is its command (`README.md`). |
+| `tools/balance/gear_values.gd` | What each gear effect and main stat is worth in real fights (#991), per mille of team power. |
 | `tools/art/build_item_icons.gd` | Builds the approved gear art from `tools/art/item_icons_32.json`: `assets/sprites/storyteller/icons/<model>.png` (32x32) (no worn layers: items are not drawn on the Conteur). Re-runnable. |
 | `tools/art/build_ui_kit.gd` | Builds `assets/sprites/ui/kit/` (wood, parchment and stone nine-slices at 2x, switch, bars, nav icons) from `docs/art/ui_kit/`. Re-runnable. |
 | `tools/icons/build_icons.gd` | Draws the interface icons into `assets/sprites/ui/icons/`. |
