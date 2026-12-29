@@ -78,7 +78,7 @@ func show_mode(mode: String) -> void:
 	var request := _request
 	for other: String in _buttons:
 		_buttons[other].set_pressed_no_signal(other == mode)
-		_buttons[other].theme_type_variation = &"PrimaryButton" if other == mode else &""
+		_buttons[other].theme_type_variation = &"SelectedButton" if other == mode else &""
 	_clear()
 	if service == null:
 		_status.text = tr("ui.leaderboard.unavailable")

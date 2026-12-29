@@ -18,7 +18,7 @@ func test_the_first_chip_starts_chosen_and_a_tap_chooses_another() -> void:
 	chips.get_chip("tide").pressed.emit()
 	assert_eq(chips.get_selected(), "tide")
 	assert_signal_emitted_with_parameters(chips, "chosen", ["tide"])
-	assert_eq(chips.get_chip("tide").theme_type_variation, &"PrimaryButton")
+	assert_eq(chips.get_chip("tide").theme_type_variation, &"SelectedButton")
 	assert_eq(chips.get_chip("").theme_type_variation, &"")
 
 

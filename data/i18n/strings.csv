@@ -293,6 +293,7 @@ notes.gear_effects,"Objets du Conteur · chacun a maintenant son propre effet, �
 notes.living_background,"Fiche à 5 étoiles · le décor de votre monstre s'anime selon son élément."
 notes.new_chapter,"Histoire · le chapitre 1 a été réécrit, avec de vraies scènes. Une carte au camp propose de le revoir."
 notes.home_goal,"Au camp · sous vos monnaies, votre prochain objectif. Un appui vous y mène."
+notes.one_honey_button,"Boutons · seul le bouton qui compte est couleur miel, l'onglet choisi est simplement encadré."
 notes.return_card,"De retour après une longue absence ? Une seule carte réunit ce qui vous attend, à prendre en un geste."
 notes.camp_visitor,"Au camp · une silhouette attend parfois à la lisière du bois. Lisez sa lettre pour la retrouver."
 notes.rank_sheet,"« Rang de Conteur requis » : touchez la plaque pour voir ce qui manque et comment l'obtenir."
@@ -2267,6 +2268,7 @@ notes.story_next_label,"Histoire · les dialogues s'écrivent lettre par lettre,
 notes.story_theatre,"Les scènes de l'histoire prennent vie : décors, personnages qui bougent, et « Et après ? » pour continuer."
 notes.camp_hours,"Le camp suit l’heure de votre téléphone : matin, jour, soir et nuit."
 notes.report_problem,"Vous pouvez signaler un problème depuis les réglages ou le menu pause."
+notes.icon_sheets,"Les icônes du jeu sont redessinées : navigation, modes, statistiques, compétences, monnaies et étoiles d'éveil."
 notes.storm_hare_art,Le Lièvre d'Orage est redessiné : grandes oreilles en éclair et petit col de nuage.
 notes.storyteller_art,"Les quinze objets du Conteur sont redessinés. Dans l'histoire, le Conteur parle, écoute, réfléchit et sursaute."
 notes.story_stage_marks,"Dans l'histoire : des bruits de pas, les Dunes plongées dans le noir face au Titan, et les étoiles de vos monstres au-dessus d'eux."

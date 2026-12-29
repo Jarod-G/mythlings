@@ -242,7 +242,7 @@ func _refresh() -> void:
 	_cap.text = tr("ui.team_level.cap") % _plan["cap"]
 	for step: int in _steps:
 		_steps[step].set_pressed_no_signal(step == _step)
-		_steps[step].theme_type_variation = &"PrimaryButton" if step == _step else &""
+		_steps[step].theme_type_variation = &"SelectedButton" if step == _step else &""
 	for id: String in _ids:
 		var levels: Dictionary = _plan["levels"][id]
 		var now: Label = _texts[id][0]

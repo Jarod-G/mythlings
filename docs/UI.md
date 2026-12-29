@@ -62,7 +62,8 @@ The main button (`PrimaryButton`) is labelled in Alagard, like the screen titles
 ## Icons
 
 Drawn pixel by pixel in `tools/icons/icon_art.json`, once at 24 px and once at 16 px: dark outline,
-light from the top left, three tones, Endesga 32 only. Edit the rows, run `tools/icons/build_icons.gd`.
+light from the top left, three tones, Endesga 32 only. The set of 29/12 comes from two ElevenLabs sheets (Jarod) cut to these sizes;
+where the 16 px cut was unreadable the older hand-drawn 16 px picture stays. Edit the rows, run `tools/icons/build_icons.gd`.
 
 ## Do / don't
 
