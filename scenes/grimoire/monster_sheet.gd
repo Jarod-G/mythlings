@@ -213,6 +213,7 @@ func show_monster(definition: MonsterDef, state: PlayerState) -> void:
 	_name.add_theme_color_override("font_color", RARITY_COLORS.get(definition.rarity,
 			UiPalette.MUTED).lightened(0.45) if known else UiPalette.TEXT)
 	_stage.show_monster(id, definition.element, owned)
+	_fit_monster.call_deferred()
 	_landscape.set_art(LANDSCAPE % definition.element)
 	_max_awakened = owned and int(state.get_monster(id)["stars"]) >= PlayerState.STARS_MAX
 	_glow_color = UiPalette.GLOW if _max_awakened \
@@ -534,6 +535,14 @@ func _fit_scene() -> void:
 	var plate_y := _star_plate.global_position.y - global_position.y
 	_landscape.zoom(TALL_LANDSCAPE if plate_y > ScreenBanner.SIZE.y else 1.0)
 	_living.offset_bottom = ScreenBanner.SIZE.y * _landscape.get_zoom()
+	_fit_monster.call_deferred()
+
+
+## The name and the buttons stay above the picture: a tall monster shrinks to fit under them.
+func _fit_monster() -> void:
+	var feet := _frame.global_position.y + _stage.position.y + ElementIslet.FEET * STAGE_SCALE
+	var header_end := _close_button.get_global_rect().end.y
+	_stage.fit_height((feet - header_end) / STAGE_SCALE - ElementIslet.FLOAT_PIXELS)
 
 
 ## The arrows around the islet and its glow, then the trait chips and the progress.
@@ -545,6 +554,8 @@ func _build_header(layout: VBoxContainer) -> void:
 	_top.add_theme_constant_override(&"separation", 4)
 	_top.alignment = BoxContainer.ALIGNMENT_CENTER
 	layout.add_child(_top)
+	# Drawn under the name plate and its buttons, like the panel under the star plate: no z_index.
+	_top.show_behind_parent = true
 	_top.add_child(_header)
 	for entry: Array in [[_previous, "<", -1], [_next, ">", 1]]:
 		var button: Button = entry[0]

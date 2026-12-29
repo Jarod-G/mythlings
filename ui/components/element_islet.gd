@@ -78,6 +78,14 @@ func show_monster(monster_id: String, element: String, owned: bool) -> void:
 	_portrait.position.y = roundf(FEET - _portrait.get_feet_height())
 
 
+## Shrinks a monster taller than `room` pixels above the ground, its feet staying put (#900).
+func fit_height(room: float) -> void:
+	var feet := _portrait.get_feet_height()
+	var tall := feet - _portrait.get_visible_rect().position.y
+	_portrait.pivot_offset = Vector2(_portrait.size.x / 2.0, feet)
+	_portrait.scale = Vector2.ONE * (minf(room / tall, 1.0) if tall > 0.0 else 1.0)
+
+
 ## Makes an owned monster jump; false while it is still in the air or cannot.
 func jump() -> bool:
 	var now := Time.get_ticks_msec()

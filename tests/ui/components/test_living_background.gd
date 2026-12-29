@@ -37,3 +37,16 @@ func test_still_with_reduce_motion_and_when_hidden() -> void:
 	assert_true(sheet.get_living().is_moving())
 	Motion.set_reduced(true)
 	assert_false(_sheet(5, true).get_living().is_moving())
+
+
+func test_a_tall_monster_fits_above_its_feet_under_the_header() -> void:
+	var stage := ElementIslet.new()
+	add_child_autofree(stage)
+	stage.show_monster("sleipnir_steed", "storm", true)
+	var portrait := stage.get_portrait()
+	var tall := portrait.get_feet_height() - portrait.get_visible_rect().position.y
+	stage.fit_height(tall / 2.0)
+	assert_almost_eq(portrait.scale.x, 0.5, 0.01)
+	assert_almost_eq(portrait.pivot_offset.y, portrait.get_feet_height(), 0.01)
+	stage.fit_height(tall * 2.0)
+	assert_eq(portrait.scale.x, 1.0)
