@@ -61,6 +61,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `team/team_insight.gd` | `TeamInsight` | Current stats, whether a monster can be upgraded, and a team's elements, lineage bonuses and links. |
 | `team/team_builder.gd` | `TeamBuilder` | The team screen's auto-fill: top five by power with a guardian and a support kept, fighters in front. |
 | `team/placement_auto.gd` | `PlacementAuto` | The Auto of the pre-fight composition: front roles ahead, back roles behind, empty cells filled with the strongest free monsters; never touches orders. |
+| `guide/notebook.gd` | `Notebook` | "Ce que je sais" (#880): questions of the story and page 1 (`story_questions.csv`, `story_page.csv`). Drawn by `scenes/book/notebook_view.gd` (`blurred_line.gd`). |
 | `guide/storyteller_book.gd` | `StorytellerBook` | Chapters and pages of the Storyteller's Book: numbers from data, locked modes, found links. |
 | `guide/tutorials.gd` | `Tutorials` | Tutorials from `tutorials.csv`: chains of steps, their triggers and the facts they wait for. |
 | `guide/patch_notes.gd` | `PatchNotes` | Owner: any. Unread player-facing update notes of `patch_notes/`, grouped by date, from the last read date and the build date. |

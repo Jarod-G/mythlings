@@ -944,6 +944,13 @@ ui.auto.stopped_capture,Auto arrêté : nouveau monstre !
 ui.auto.stopped_defeat,Auto arrêté : défaite.
 ui.auto.toggle,Auto
 ui.badge.new,Nouveau
+ui.book.know,Ce que je sais
+ui.book.know_answered,Réponses trouvées
+ui.book.know_hint,Mes questions et la page 1
+ui.book.know_open,Questions ouvertes
+ui.book.know_page,La page 1
+ui.book.know_reread,Relire les scènes
+ui.book.know_season,Saison %d
 ui.boss.attempts,Essais %d / %d
 ui.boss.best,Record %s
 ui.boss.element,Élément : %s
@@ -2222,3 +2229,16 @@ notes.story_theatre,"Les scènes de l'histoire prennent vie : décors, personnag
 notes.camp_hours,"Le camp suit l’heure de votre téléphone : matin, jour, soir et nuit."
 notes.report_problem,"Vous pouvez signaler un problème depuis les réglages ou le menu pause."
 notes.story_stage_marks,"Dans l'histoire : des bruits de pas, les Dunes plongées dans le noir face au Titan, et les étoiles de vos monstres au-dessus d'eux."
+page1.bennu_phoenix.text,"Il était une fois quelqu'un qui racontait,"
+page1.unwritten,"Une ligne qui reste encore à écrire,"
+question.fox_secret.clue,"« Il fait vraiment très chaud », répond-il en regardant ailleurs."
+question.fox_secret.text,Que cache le renard ?
+question.known.clue,"Le Scarabée l'a dit : « Tu demandes toujours. » Toujours ?"
+question.known.text,Pourquoi me connaissent-ils ?
+question.mist_voice.clue,"Elle a demandé « Et après ? ». Le renard dit qu'il n'y avait personne."
+question.mist_voice.text,"Qui a parlé, dans la Brume ?"
+question.torn_page.answer,« C'est mon écriture. »
+question.torn_page.clue,"Le renard accuse le vent, qui serait terrible par ici."
+question.torn_page.recap,"La dernière fois : sur la page arrachée, j'ai reconnu mon écriture."
+question.torn_page.text,Qui a arraché la première page ?
+notes.book_know,"Le Livre a un nouveau chapitre, « Ce que je sais » : les questions de l'histoire et la page 1, dès la fin du chapitre 1."
