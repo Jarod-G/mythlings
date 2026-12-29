@@ -1,17 +1,13 @@
 class_name MineCell
 extends Button
-## One cell of the mine (E17-4): rock (hard rock darker) while closed, a dark hollow once dug with
-## what it held, a faint hint of it when a lantern lit it. A cell next to an open one has an amber
-## edge. Display only.
+## One cell of the mine (E17-4): rock (hard rock dark with studs) while closed, cracked and edged in
+## amber when it can be dug, a hollow once dug with what it held, a faint hint of it when a lantern
+## lit it. Rewards are crystals with a face (29/12). Display only.
 
 const SIZE := 44
-const GRID := 11
 const VARIANTS := 4
 ## Room kept for the edge around the ground.
 const INSET := 2
-const ROCK := Color("6d6b78")
-const HARD := Color("3b3c4c")
-const HOLLOW_COLOR := Color("2a201b")
 const EDGE_SHAPES := {"dug": Color("120e0c"), "ready": UiPalette.PRIMARY, "rock": Color("2a2733")}
 ## Icon of each content (UiIcons id).
 const ICONS := {"gold": "currency_gold", "cloth": "currency_cloth",
@@ -19,7 +15,9 @@ const ICONS := {"gold": "currency_gold", "cloth": "currency_cloth",
 		"dynamite": "tool_dynamite", "drill": "tool_drill", "lantern": "tool_lantern",
 		"page": "mine_page", "chest": "mine_chest"}
 
-static var _textures := {}
+const ART := "res://assets/sprites/mine/%s.png"
+## Mirrored grounds, so that a wall does not repeat.
+static var _grounds := {}
 
 var index := 0
 var _ground := TextureRect.new()
@@ -61,12 +59,12 @@ func show_cell(open: bool, hard: bool, content: String, revealed: bool, ready_to
 	style.set_border_width_all(INSET)
 	for state: StringName in [&"normal", &"hover", &"pressed", &"disabled", &"focus"]:
 		add_theme_stylebox_override(state, style)
-	_ground.texture = ground_texture(open, hard, index)
+	_ground.texture = ground_texture(ground_of(open, hard, ready_to_dig), index)
 	var icon_id: String = ICONS.get(content, "")
 	var shown := icon_id != "" and (open or revealed or content == "chest")
-	_icon.texture = UiIcons.texture(icon_id, 24) if shown else null
+	_icon.texture = load(ART % content) if shown else null
 	# Held loot is faded once taken; a hint through the rock is fainter and warm.
-	_icon.modulate = Color(1, 1, 1, 0.55) if open else Color(1.0, 0.85, 0.5, 0.55 if revealed else 0.4)
+	_icon.modulate = Color(1, 1, 1, 0.85) if open else Color(1.0, 0.85, 0.5, 0.55 if revealed else 0.4)
 	_ground.modulate = Color.WHITE if open or ready_to_dig else Color(0.8, 0.8, 0.85)
 
 
@@ -87,23 +85,23 @@ func get_icon_id() -> String:
 	return ICONS.get(_content, "") if _icon.texture != null else ""
 
 
-## The 11x11 pixel ground of a cell, at x4: stone, hard stone with cracks, or a dug hollow.
-static func ground_texture(open: bool, hard: bool, cell: int) -> Texture2D:
-	var key := "%s_%s_%d" % [open, hard, cell % VARIANTS]
-	if _textures.has(key):
-		return _textures[key]
-	var rng := Rng.new(cell % VARIANTS + (7 if hard else 0) + (13 if open else 0))
-	var base := HOLLOW_COLOR if open else (HARD if hard else ROCK)
-	var image := Image.create(GRID, GRID, false, Image.FORMAT_RGBA8)
-	for y in GRID:
-		for x in GRID:
-			var shade := rng.int_range(-3, 3) * 0.025
-			image.set_pixel(x, y, base.lightened(shade) if shade > 0 else base.darkened(-shade))
-	if hard and not open:
-		var x := rng.int_range(2, 7)
-		for y in GRID:
-			image.set_pixel(clampi(x + (y % 3) - 1, 0, GRID - 1), y, Color("1c1d28"))
-	image.resize(SIZE, SIZE, Image.INTERPOLATE_NEAREST)
-	var texture := ImageTexture.create_from_image(image)
-	_textures[key] = texture
-	return texture
+## The picture of the ground: "hollow", "rock_hard", "rock_ready" or "rock".
+static func ground_of(open: bool, hard: bool, ready_to_dig: bool) -> String:
+	if open:
+		return "hollow"
+	if hard:
+		return "rock_hard"
+	return "rock_ready" if ready_to_dig else "rock"
+
+
+static func ground_texture(id: String, cell: int) -> Texture2D:
+	var variant := cell % VARIANTS
+	var key := "%s_%d" % [id, variant]
+	if not _grounds.has(key):
+		var image: Image = (load(ART % id) as Texture2D).get_image()
+		if variant % 2:
+			image.flip_x()
+		if variant >= 2 and id != "hollow":
+			image.flip_y()
+		_grounds[key] = ImageTexture.create_from_image(image)
+	return _grounds[key]

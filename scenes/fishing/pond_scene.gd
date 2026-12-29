@@ -9,7 +9,22 @@ extends Control
 enum Phase { IDLE, CAST, NIBBLE, BITE, PULL, LEAP, SHOW, SNAPPED }
 
 const POND := preload("res://assets/sprites/ambiance/pond.png")
-const CONTEUR := preload("res://assets/sprites/storyteller/base_default_east.png")
+## The Conteur with his rod, one picture a moment (29/12).
+const ANGLER := {
+	"stand": preload("res://assets/sprites/fishing/angler_stand.png"),
+	"cast": preload("res://assets/sprites/fishing/angler_cast.png"),
+	"pull": preload("res://assets/sprites/fishing/angler_pull.png"),
+	"joy": preload("res://assets/sprites/fishing/angler_joy.png"),
+}
+## The end of the rod in each picture, in its own pixels.
+const TIPS := {"stand": Vector2(65, 26), "cast": Vector2(49, 27), "pull": Vector2(57, 30),
+		"joy": Vector2(43, 18)}
+## Top left of an angler picture: its feet on the pier.
+const ANGLER_AT := Vector2(36, 238)
+const FLOAT := preload("res://assets/sprites/fishing/float.png")
+const SPLASH := preload("res://assets/sprites/fishing/splash.png")
+## Part of the cast he spends swinging the rod.
+const SWING := 0.6
 const CONTEUR_SAD := preload("res://assets/sprites/storyteller/pose_sad.png")
 ## Moves the whole picture up so the pier and the float clear the bottom panel.
 const LIFT := 64.0
@@ -23,8 +38,6 @@ const CONTEUR_AT := Vector2(52, 286)
 const CONTEUR_SIDE := 96.0
 const COMPANION_AT := Vector2(8, 312)
 const COMPANION_SIDE := 72.0
-const HAND := Vector2(116, 340)
-const TIP := Vector2(190, 296)
 ## Where the float may land, and where the shadows swim.
 const WATER := Rect2(190, 404, 124, 86)
 const SWIM := Rect2(160, 414, 180, 90)
@@ -276,8 +289,12 @@ func _draw() -> void:
 		var lift := hop if still or _phase != Phase.BITE else absf(sin(_time * 10.0)) * 12.0
 		draw_texture_rect(_companion, Rect2(COMPANION_AT - Vector2(0, lift),
 				Vector2.ONE * COMPANION_SIDE), false)
-	draw_texture_rect(CONTEUR_SAD if is_sad() else CONTEUR, Rect2(CONTEUR_AT - Vector2(0, hop),
-			Vector2.ONE * CONTEUR_SIDE), false)
+	if is_sad():
+		draw_texture_rect(CONTEUR_SAD, Rect2(CONTEUR_AT, Vector2.ONE * CONTEUR_SIDE), false)
+	else:
+		var angler: Texture2D = ANGLER[get_pose()]
+		draw_texture_rect(angler, Rect2(ANGLER_AT + _tug() - Vector2(0, hop),
+				angler.get_size() * 2.0), false)
 	_draw_line(hop)
 	if _phase == Phase.BITE:
 		_draw_alert()
@@ -325,25 +342,9 @@ func _draw_shadows(origin: Vector2) -> void:
 
 func _draw_line(hop: float) -> void:
 	var still := Motion.is_reduced()
-	var tip := TIP
-	if _phase == Phase.PULL:
-		var bend_down := 10.0 + 26.0 * _strength
-		tip.y += bend_down if still else bend_down + sin(_time * 22.0) * (1.0 + 4.0 * _strength)
-	var rod := PackedVector2Array()
-	var hand := HAND - Vector2(0, hop)
-	var bend := hand.lerp(tip, 0.55) \
-			+ Vector2(0, -8.0 - 24.0 * _strength if _phase == Phase.PULL else 0.0)
-	for i in 11:
-		var t := i / 10.0
-		rod.append(hand.lerp(bend, t).lerp(bend.lerp(tip - Vector2(0, hop), t), t))
-	draw_polyline(rod, UiPalette.OUTLINE, 5.0)
-	draw_polyline(rod, UiPalette.FRAME, 3.0)
-	if _phase == Phase.SNAPPED:
-		# What is left of the line hangs from the rod.
-		var end := tip + Vector2(6, 44)
-		draw_polyline(PackedVector2Array([tip, tip + Vector2(8, 14), tip + Vector2(0, 30), end]),
-				Color(UiPalette.TEXT, 0.8), 1.0)
+	if is_sad():
 		return
+	var tip: Vector2 = ANGLER_AT + _tug() + TIPS[get_pose()] * 2.0 - Vector2(0, hop)
 	if not _phase in [Phase.CAST, Phase.NIBBLE, Phase.BITE, Phase.PULL]:
 		return
 	var bob := _float
@@ -364,10 +365,35 @@ func _draw_line(hop: float) -> void:
 		var t := i / 10.0
 		line.append(tip.lerp(sag, t).lerp(sag.lerp(bob, t), t))
 	draw_polyline(line, Color(UiPalette.TEXT, 0.8), 1.0)
-	# Under water only the top of the float shows.
-	draw_rect(Rect2(bob + Vector2(-4, -6), Vector2(8, 6)), UiPalette.DANGER)
-	if _phase != Phase.BITE:
-		draw_rect(Rect2(bob + Vector2(-4, 0), Vector2(8, 4)), UiPalette.TEXT)
+	var side := FLOAT.get_size()
+	if _phase == Phase.BITE:
+		# Under water only the top of the float shows.
+		draw_texture_rect_region(FLOAT, Rect2(bob - Vector2(side.x / 2.0, side.y / 2.0),
+				Vector2(side.x, side.y / 2.0)), Rect2(0, 0, side.x, side.y / 2.0))
+	else:
+		draw_texture_rect(FLOAT, Rect2(bob - side / 2.0, side), false)
+	if _phase in [Phase.BITE, Phase.PULL]:
+		var spray := SPLASH.get_size() * (1.0 if still else 1.0 + 0.15 * sin(_time * 18.0))
+		draw_texture_rect(SPLASH, Rect2(bob - Vector2(spray.x / 2.0, spray.y * 0.7), spray), false)
+
+
+## The picture of the Conteur now.
+func get_pose() -> String:
+	match _phase:
+		Phase.CAST:
+			return "cast" if _phase_time < CAST_SECONDS * SWING and not Motion.is_reduced() else "stand"
+		Phase.PULL:
+			return "pull"
+		Phase.LEAP, Phase.SHOW:
+			return "joy"
+	return "stand"
+
+
+## A big fish drags him a little.
+func _tug() -> Vector2:
+	if _phase != Phase.PULL or Motion.is_reduced():
+		return Vector2.ZERO
+	return Vector2(sin(_time * 22.0) * (0.5 + 2.0 * _strength), 0.0)
 
 
 func _draw_alert() -> void:
