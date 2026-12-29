@@ -30,6 +30,14 @@ const LOOK_SECONDS := 0.8
 const LISTENING := Color(0.7, 0.7, 0.8)
 const BUBBLES := {"alert": "!", "dots": "…", "heart": "♥", "drop": "💧"}
 const MIST_STEP := 48.0
+## A ground named `<region>_dark` is the same one at night, under this veil (#983).
+const DARK_SUFFIX := "_dark"
+const DARK_VEIL := Color(0.07, 0.03, 0.12, 0.55)
+## Above the actors, whoever came in last: the bubbles and the awakening stars.
+const MARK_Z := 1
+const STAR_GAP := 5.0
+## Source pixels from the feet up: over the head, under the bubble.
+const STAR_HEIGHT := 35.0
 ## The den of the camp, where eyes open.
 const EYES_AT := Vector2(178, 312)
 
@@ -37,6 +45,8 @@ const EYES_AT := Vector2(178, 312)
 var look := ConteurSprite.DEFAULT_LOOK
 var equipped := {}
 var house_frame := 0
+## (actor id) -> awakening stars shown above its head (#983); unset: none.
+var stars_of := Callable()
 
 var _backdrop := ""
 var _picture: Texture2D
@@ -148,7 +158,8 @@ func set_backdrop(backdrop: String) -> void:
 		_picture = load(ART % ("home_camp_night" + suffix))
 		_house = load(ART % ("home_house_night" + suffix))
 	elif backdrop.begins_with("ground_"):
-		var file: String = GROUNDS.get(backdrop.trim_prefix("ground_"), "")
+		var file: String = GROUNDS.get(
+				backdrop.trim_prefix("ground_").trim_suffix(DARK_SUFFIX), "")
 		if file != "":
 			_picture = load(ART % file)
 	elif backdrop.begins_with("picture:"):
@@ -302,12 +313,19 @@ func _walk(id: String, spot: String, gait: String, entering: bool) -> float:
 			hop.tween_property(sprite, "position:y", rest - (16.0 if hops == 1 else 3.0),
 					seconds / hops / 2.0)
 			hop.tween_property(sprite, "position:y", rest, seconds / hops / 2.0)
+			if gait == "steps":
+				hop.tween_callback(_step_sound)
 	# Once there, everybody faces the middle.
 	if duration > 0.0:
 		_tweens[first].tween_callback(_face_middle.bind(actor))
 	else:
 		_face_middle(actor)
 	return duration
+
+
+func _step_sound() -> void:
+	if is_inside_tree():
+		AudioDirector.of(self).play_sfx(&"story_step")
 
 
 func _leave(id: String, gait: String) -> float:
@@ -366,6 +384,9 @@ func _actor(id: String) -> Node2D:
 		if frames:
 			sprite.play(&"idle")
 		actor.add_child(sprite)
+		var stars: int = stars_of.call(id) if stars_of.is_valid() else 0
+		if stars > 0:
+			actor.add_child(_star_mark(stars))
 	actor.scale = Vector2.ONE * ACTOR_SCALE
 	actor.position = _at("center")
 	actor.visible = not _backdrop.begins_with("picture:") and _backdrop != "black"
@@ -379,6 +400,9 @@ func _bubble(actor: Node2D, value: String) -> float:
 	var bubble := Label.new()
 	bubble.text = BUBBLES[value]
 	bubble.theme_type_variation = &"ParchmentLabel"
+	bubble.z_index = MARK_Z
+	bubble.add_theme_color_override("font_color", Color("4a2c1c"))
+	bubble.add_theme_constant_override("outline_size", 0)
 	bubble.add_theme_stylebox_override("normal", _bubble_box())
 	bubble.add_theme_color_override("font_color", Color("4a2c1c"))
 	bubble.add_theme_font_size_override("font_size", 22)
@@ -391,6 +415,26 @@ func _bubble(actor: Node2D, value: String) -> float:
 	tween.tween_interval(BUBBLE_SECONDS)
 	tween.tween_callback(bubble.queue_free)
 	return BUBBLE_SECONDS
+
+
+## `count` small gold stars over a monster's head, drawn in the actor's own pixels.
+static func _star_mark(count: int) -> Node2D:
+	var mark := Node2D.new()
+	mark.name = "Stars"
+	mark.z_index = MARK_Z
+	mark.position.y = -STAR_HEIGHT
+	mark.set_meta(&"count", count)
+	for i in count:
+		var star := Polygon2D.new()
+		var points := PackedVector2Array()
+		for point in 10:
+			var angle := -PI / 2.0 + PI * point / 5.0
+			points.append(Vector2.from_angle(angle) * (2.5 if point % 2 == 0 else 1.2))
+		star.polygon = points
+		star.color = UiPalette.GOLD
+		star.position.x = (i - (count - 1) / 2.0) * STAR_GAP
+		mark.add_child(star)
+	return mark
 
 
 static func _bubble_box() -> StyleBoxFlat:
@@ -445,6 +489,8 @@ func _draw_backdrop() -> void:
 	if at.y > 0.0:
 		_ground.draw_texture_rect_region(_picture, Rect2(0, 0, area.x, at.y), Rect2(0, 0, 1, 1))
 	AmbiancePicture.cover(_ground, _picture, at, area)
+	if _backdrop.ends_with(DARK_SUFFIX):
+		_ground.draw_rect(Rect2(Vector2.ZERO, area), DARK_VEIL)
 	if _house:
 		CampArt.draw_house(_ground, _house, house_frame, at)
 

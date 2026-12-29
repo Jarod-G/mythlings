@@ -38,12 +38,14 @@ const SFX := {
 	&"story_fire_out": "res://assets/audio/sfx/story_fire_out.ogg",
 	&"story_mist": "res://assets/audio/sfx/story_mist.ogg",
 	&"story_notch": "res://assets/audio/sfx/story_notch.ogg",
+	# A footstep of an actor, the click played low (#983).
+	&"story_step": "res://assets/audio/sfx/ui_click.ogg",
 }
 
 ## Loudness of a cue against the others, in decibels (mix, not balance): a critical stands out,
 ## heals and shields stay under the hits.
 const GAIN_DB := {&"crit": 3.0, &"heal": -8.0, &"shield": -8.0,
-		&"awaken_burst": -4.0}
+		&"awaken_burst": -4.0, &"story_step": -12.0}
 
 ## Seconds from the start of a file to its loudest moment, to line it up with the impact (#781).
 const PEAKS := {&"ult_flame": 0.23, &"ult_tide": 0.03, &"ult_sylve": 0.02, &"ult_rock": 0.11,
