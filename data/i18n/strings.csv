@@ -289,6 +289,7 @@ notes.echo_tower,"Les Échos perdus sont désormais une tour dans la brume : les
 notes.events_tabs,"Événements · trois onglets, Jour, Semaine et Mois, avec une carte par événement."
 notes.fight_top_line,"Combat · une seule ligne en haut, avec la vie totale des deux équipes."
 notes.friendship,"Amitié · des cœurs, une page d'histoire et une place au camp pour vos monstres fidèles."
+notes.fishing_bar,"La Pêche · gardez le poisson dans la zone dorée pour le remonter, plus il est rare plus il résiste."
 notes.gear_effects,"Objets du Conteur · chacun a maintenant son propre effet, écrit en clair dès le rang Commun."
 notes.new_chapter,"Histoire · le chapitre 1 a été réécrit, avec de vraies scènes. Une carte au camp propose de le revoir."
 notes.home_goal,"Au camp · sous vos monnaies, votre prochain objectif. Un appui vous y mène."
@@ -1213,6 +1214,7 @@ ui.events.weak,Faible : %s
 ui.events.waiting,À faire
 ui.expeditions.collect,Récupérer
 ui.fishing.again,Encore !
+ui.fishing.bar_hint,Tapez pour monter le poisson : gardez-le dans la zone dorée.
 ui.fishing.book,Chances et prises
 ui.fishing.cast,Lancer la ligne
 ui.fishing.casts,Lancers %d / %d
@@ -1225,9 +1227,11 @@ ui.fishing.new,nouveau !
 ui.fishing.no_casts,Plus de lancers. Revenez demain.
 ui.fishing.odds,Chances à votre niveau
 ui.fishing.page,Une page du Livre du Conteur !
-ui.fishing.pull,"Tirez, tirez !"
+ui.fishing.pull,"Tapez, tapez !"
 ui.fishing.refused,Impossible de lancer.
 ui.fishing.reward,+%d %s · +%d XP
+ui.fishing.snapped,La ligne a cassé…
+ui.fishing.snapped_kind,"Ce n'est rien, il repassera."
 ui.fishing.strike,Ferrez !
 ui.fishing.tier_common,Ouf !
 ui.fishing.tier_good,Bien !
