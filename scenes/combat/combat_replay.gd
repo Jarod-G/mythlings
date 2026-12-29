@@ -46,6 +46,8 @@ var _moment := UltimateMoment.new()
 var _duo_moment := DuoMoment.new()
 ## The duos the player sees for the first time ever (#800): their moment says so, once.
 var new_duos: Array = []
+## monster_id -> `AwakenedForm.Stage` of the rival's monsters, from their stars (#889).
+var rival_forms := {}
 ## leader uid -> seconds at x1 before the hit of its duo shows.
 var _duo_delays := {}
 ## uid -> the still of the monster, taken at its spawn so that the fight loads nothing.
@@ -522,11 +524,14 @@ func _spawn_view(uid: String) -> void:
 	var unit: Dictionary = _timeline.units[uid]
 	var view := CombatUnitView.new()
 	get_cell(unit["side"], unit["row"], unit["col"]).add_child(view)
+	if unit["side"] != "player":
+		view.placeholder.rival_form = rival_forms.get(unit["monster_id"], 0)
 	view.show_unit(uid, unit, _elements.get(unit["monster_id"], ""))
 	_views[uid] = view
 	var rare: bool = unit["side"] == "player" and MonsterSprites.shows_rare(unit["monster_id"])
 	_stills[uid] = MonsterSprites.portrait_texture(unit["monster_id"], MonsterSprites.SPRITES_DIR,
-			false, rare)
+			false, rare, MonsterSprites.form_of(unit["monster_id"]) if unit["side"] == "player"
+			else rival_forms.get(unit["monster_id"], 0))
 
 
 ## The boss bar, when the place has one and the other side is a single unit.

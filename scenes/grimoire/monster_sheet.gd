@@ -16,6 +16,7 @@ signal earn_requested(currency: String)
 signal close_requested
 ## The player picked the usual or the rare colours of a monster that has both (E4, #736).
 signal colours_chosen(monster_id: String, rare: bool)
+signal form_chosen(monster_id: String, shown: bool)
 ## The player asked for the monster `step` places away in the list the sheet was opened from.
 signal step_requested(step: int)
 ## The player wants the Book chapter about what the recap names.
@@ -110,6 +111,7 @@ var _name := Label.new()
 var _close_button := Button.new()
 var _info_button := Button.new()
 var _colours := Button.new()
+var _form := Button.new()
 var _previous := Button.new()
 var _next := Button.new()
 ## Souls and gold owned, over the arrows.
@@ -165,6 +167,7 @@ func _ready() -> void:
 	_pages["stats"].add_child(_upgrades)
 	_pages["stats"].add_theme_constant_override(&"separation", ROW_GAP)
 	_pages["skills"].add_child(_colours)
+	_pages["skills"].add_child(_form)
 	_build_traits()
 	_build_story()
 	_pinned.add_theme_constant_override(&"separation", 8)
@@ -234,6 +237,11 @@ func show_monster(definition: MonsterDef, state: PlayerState) -> void:
 		_colours.set_pressed_no_signal(monster["rare_shown"])
 		_colours.text = tr("ui.grimoire.colours_rare" if monster["rare_shown"]
 				else "ui.grimoire.colours_usual")
+	_form.visible = owned and monster["stars"] >= PlayerState.STARS_MAX
+	if _form.visible:
+		_form.set_pressed_no_signal(monster["awakened_shown"])
+		_form.text = tr("ui.grimoire.form_shown" if monster["awakened_shown"]
+				else "ui.grimoire.form_hidden")
 	for section in OWNED_ONLY:
 		_sections[section].visible = owned
 	_tab_buttons["skills"].visible = owned
@@ -428,6 +436,10 @@ func get_next_button() -> Button:
 	return _next
 
 
+func get_form_button() -> Button:
+	return _form
+
+
 func get_colours_button() -> Button:
 	return _colours
 
@@ -554,6 +566,11 @@ func _build_header(layout: VBoxContainer) -> void:
 	_colours.size_flags_horizontal = SIZE_SHRINK_CENTER
 	_colours.hide()
 	_colours.toggled.connect(func(on: bool) -> void: colours_chosen.emit(_monster_id, on))
+	_form.toggle_mode = true
+	_form.custom_minimum_size = _colours.custom_minimum_size
+	_form.size_flags_horizontal = SIZE_SHRINK_CENTER
+	_form.hide()
+	_form.toggled.connect(func(on: bool) -> void: form_chosen.emit(_monster_id, on))
 
 
 ## At the height of the monster's head, against the screen edges, above the arrows.

@@ -24,6 +24,8 @@ const LOOPING := ["idle"]
 
 ## E4 #736: true when the player shows the rare colours of a monster. Set by `Main`.
 static var rare_shown := Callable()
+## #889: the `AwakenedForm.Stage` of a monster of the player. Set by `Main`.
+static var awakened_form := Callable()
 
 ## Only pixels brighter and more saturated than this change: greys, outlines and whites stay.
 const DYED_VALUE := 0.2
@@ -33,16 +35,17 @@ static var _colours := {}  # monster id -> row of `rare_colours.csv`, read once
 static var _cache := {}
 static var _portraits := {}
 static var _hover := {}  # monster id -> hover_px, read once
+static var _elements := {}  # monster id -> element, read with `_hover`
 
 
 ## Frames of a monster, or `null` when it has no `idle` strip (the caller shows the
 ## placeholder). Missing optional animations are simply absent. Cached per path.
 static func frames_for(monster_id: String, sprites_dir: String = SPRITES_DIR,
-		rare := false) -> SpriteFrames:
-	var key := sprites_dir.path_join(monster_id) + str(rare)
+		rare := false, form := 0) -> SpriteFrames:
+	var key := sprites_dir.path_join(monster_id) + str(rare) + _form_key(form)
 	if _cache.has(key):
 		return _cache[key]
-	var frames := _build(monster_id, sprites_dir, rare)
+	var frames := _build(monster_id, sprites_dir, rare, form)
 	_cache[key] = frames
 	return frames
 
@@ -58,11 +61,32 @@ static func clear_cache() -> void:
 
 ## How high above the ground line `monster_id` floats, in pixels of its frame.
 static func hover_of(monster_id: String) -> int:
-	if _hover.is_empty():
-		var rows := DataLoader.new().load_table("monsters")
-		for id: String in rows:
-			_hover[id] = rows[id]["hover_px"]
+	_read_monsters()
 	return _hover.get(monster_id, 0)
+
+
+static func _read_monsters() -> void:
+	if not _hover.is_empty():
+		return
+	var rows := DataLoader.new().load_table("monsters")
+	for id: String in rows:
+		_hover[id] = rows[id]["hover_px"]
+		_elements[id] = rows[id]["element"]
+
+
+static func form_of(monster_id: String) -> int:
+	return awakened_form.call(monster_id) if awakened_form.is_valid() else 0
+
+
+## Reduced motion keeps the flames still: they are another picture.
+static func _form_key(form: int) -> String:
+	return "" if form == 0 else "%d%s" % [form, Motion.is_reduced()]
+
+
+static func _paint_form(frame: Image, monster_id: String, form: int, index: int) -> void:
+	_read_monsters()
+	AwakenedForm.paint(frame, _elements.get(monster_id, ""), form as AwakenedForm.Stage,
+			0 if Motion.is_reduced() else index, GROUND)
 
 
 ## How far the sprite of `monster_id` is moved in its frame (computed once per texture). Zero
@@ -93,8 +117,8 @@ static func _offset_of(strip: Image, hover := 0, centred := false) -> Vector2i:
 ## The first idle frame of `monster_id` placed like in `frames_for`, for portraits; `centred` both
 ## ways for a round picture (avatars). Null without an idle strip. Cached.
 static func portrait_texture(monster_id: String, sprites_dir: String = SPRITES_DIR,
-		centred := false, rare := false) -> Texture2D:
-	var key := sprites_dir.path_join(monster_id) + str(centred) + str(rare)
+		centred := false, rare := false, form := 0) -> Texture2D:
+	var key := sprites_dir.path_join(monster_id) + str(centred) + str(rare) + _form_key(form)
 	if _portraits.has(key):
 		return _portraits[key]
 	var texture: Texture2D = null
@@ -108,6 +132,7 @@ static func portrait_texture(monster_id: String, sprites_dir: String = SPRITES_D
 			frame.blit_rect(image, Rect2i(0, 0, FRAME_SIZE, FRAME_SIZE), _offset_of(image, hover_of(monster_id), centred))
 			if rare:
 				_dye(frame, monster_id)
+			_paint_form(frame, monster_id, form, 0)
 			texture = ImageTexture.create_from_image(frame)
 	_portraits[key] = texture
 	return texture
@@ -154,7 +179,8 @@ static func _dyed(pixel: Color, row: Dictionary) -> Color:
 			clampf(pixel.v * row["brightness"], 0.0, 1.0), pixel.a)
 
 
-static func _build(monster_id: String, sprites_dir: String, rare: bool) -> SpriteFrames:
+static func _build(monster_id: String, sprites_dir: String, rare: bool,
+		form: int) -> SpriteFrames:
 	var frames := SpriteFrames.new()
 	frames.remove_animation(&"default")
 	var shift := offset_for(monster_id, sprites_dir)
@@ -175,10 +201,15 @@ static func _build(monster_id: String, sprites_dir: String, rare: bool) -> Sprit
 		var frame_count: int = width / FRAME_SIZE
 		var image := strip.get_image()
 		image.convert(Image.FORMAT_RGBA8)
-		for i in frame_count:
+		# A still monster needs more idle frames for its flames to move.
+		var shown: int = frame_count
+		if anim == "idle" and form == AwakenedForm.Stage.FULL and not Motion.is_reduced():
+			shown = maxi(frame_count, AwakenedForm.PHASES)
+		for i in shown:
 			var frame := Image.create_empty(FRAME_SIZE, FRAME_SIZE, false, Image.FORMAT_RGBA8)
-			frame.blit_rect(image, Rect2i(i * FRAME_SIZE, 0, FRAME_SIZE, FRAME_SIZE), shift)
+			frame.blit_rect(image, Rect2i(i % frame_count * FRAME_SIZE, 0, FRAME_SIZE, FRAME_SIZE), shift)
 			if rare:
 				_dye(frame, monster_id)
+			_paint_form(frame, monster_id, form, i)
 			frames.add_frame(anim, ImageTexture.create_from_image(frame))
 	return frames if frames.has_animation(&"idle") else null
