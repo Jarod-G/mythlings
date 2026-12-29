@@ -1224,7 +1224,7 @@ ui.fishing.hint,Touchez une ombre pour lancer la ligne
 ui.fishing.level,Pêche niveau %d
 ui.fishing.level_up,Pêche niveau %d !
 ui.fishing.new,nouveau !
-ui.fishing.no_casts,Plus de lancers. Revenez demain.
+ui.fishing.no_casts,Revenez demain
 ui.fishing.odds,Chances à votre niveau
 ui.fishing.page,Une page du Livre du Conteur !
 ui.fishing.pull,"Tapez, tapez !"
@@ -2267,6 +2267,7 @@ notes.story_next_label,"Histoire · les dialogues s'écrivent lettre par lettre,
 notes.story_theatre,"Les scènes de l'histoire prennent vie : décors, personnages qui bougent, et « Et après ? » pour continuer."
 notes.camp_hours,"Le camp suit l’heure de votre téléphone : matin, jour, soir et nuit."
 notes.report_problem,"Vous pouvez signaler un problème depuis les réglages ou le menu pause."
+notes.stars_and_fishing_fixed,"Les étoiles de victoire s'affichent de nouveau, et l'écran de pêche tient dans la largeur quand il n'y a plus de lancers."
 notes.icon_sheets,"Les icônes du jeu sont redessinées : navigation, modes, statistiques, compétences, monnaies et étoiles d'éveil."
 notes.storm_hare_art,Le Lièvre d'Orage est redessiné : grandes oreilles en éclair et petit col de nuage.
 notes.storyteller_art,"Les quinze objets du Conteur sont redessinés. Dans l'histoire, le Conteur parle, écoute, réfléchit et sursaute."
