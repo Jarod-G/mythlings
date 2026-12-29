@@ -2233,7 +2233,7 @@ page1.bennu_phoenix.text,"Il était une fois quelqu'un qui racontait,"
 page1.unwritten,"Une ligne qui reste encore à écrire,"
 question.fox_secret.clue,"« Il fait vraiment très chaud », répond-il en regardant ailleurs."
 question.fox_secret.text,Que cache le renard ?
-question.known.clue,"Le Scarabée l'a dit : « Tu demandes toujours. » Toujours ?"
+question.known.clue,"D'après le Scarabée, vous demandez toujours. Toujours ?"
 question.known.text,Pourquoi me connaissent-ils ?
 question.mist_voice.clue,"Elle a demandé « Et après ? ». Le renard dit qu'il n'y avait personne."
 question.mist_voice.text,"Qui a parlé, dans la Brume ?"
@@ -2241,4 +2241,4 @@ question.torn_page.answer,« C'est mon écriture. »
 question.torn_page.clue,"Le renard accuse le vent, qui serait terrible par ici."
 question.torn_page.recap,"La dernière fois : sur la page arrachée, j'ai reconnu mon écriture."
 question.torn_page.text,Qui a arraché la première page ?
-notes.book_know,"Le Livre a un nouveau chapitre, « Ce que je sais » : les questions de l'histoire et la page 1, dès la fin du chapitre 1."
+notes.book_know,"Le Livre a un nouveau chapitre, « Ce que je sais », ouvert à la fin du chapitre 1."
