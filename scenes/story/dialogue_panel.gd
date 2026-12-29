@@ -1,7 +1,7 @@
 class_name DialoguePanel
 extends ColorRect
 ## A story scene (E5-9, #878) over the current screen, played as a small theatre: its steps from
-## `Dialogues.steps` in order, "Et après ?" after each line, "Passer" at any time. Stage directions
+## `Dialogues.steps` in order, "Suivant" after each line, "Passer" at any time. Stage directions
 ## run by themselves; a tap ends the current one.
 
 ## The scene was read to the end or skipped.

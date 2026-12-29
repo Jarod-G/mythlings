@@ -51,7 +51,7 @@ func test_directions_run_alone_and_the_button_ends_them() -> void:
 	_panel.next()
 	assert_eq(stage.get_actor("ember_fox").position, Vector2(280, StoryStage.GROUND_Y))
 	assert_eq(_panel.get_line_text(), tr("dialogue.welcome_1.text"))
-	assert_eq(_panel.get_next_button().text, "Et après ?")
+	assert_eq(_panel.get_next_button().text, "Suivant")
 
 
 func test_a_silence_goes_on_by_itself() -> void:
