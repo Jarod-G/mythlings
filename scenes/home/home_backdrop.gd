@@ -198,7 +198,8 @@ func is_growing() -> bool:
 ## The monsters of the saved team, at most five.
 func set_team(monster_ids: PackedStringArray) -> void:
 	# Another colour of the same monsters draws them again too (#736).
-	var colours := Array(monster_ids).map(MonsterSprites.shows_rare)
+	var colours := Array(monster_ids).map(func(id: String) -> Array:
+		return [MonsterSprites.shows_rare(id), MonsterSprites.form_of(id)])
 	if monster_ids == _team and colours == _colours_drawn:
 		return
 	_colours_drawn = colours
@@ -214,7 +215,7 @@ func set_team(monster_ids: PackedStringArray) -> void:
 		var body := Control.new()
 		body.mouse_filter = MOUSE_FILTER_IGNORE
 		var frames := MonsterSprites.frames_for(id, MonsterSprites.SPRITES_DIR,
-				MonsterSprites.shows_rare(id))
+				MonsterSprites.shows_rare(id), MonsterSprites.form_of(id))
 		if frames:
 			var sprite := AnimatedSprite2D.new()
 			sprite.sprite_frames = frames

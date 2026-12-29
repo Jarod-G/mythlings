@@ -81,9 +81,19 @@ func play() -> bool:
 	_pause.hide()
 	_result.hide()
 	_result.set_summary(FightSummary.of(_log), _input.get("mode") == "boss", _elements)
+	_replay.rival_forms = _rival_forms()
 	_replay.setup(_log, _elements, _already_won)
 	_replay.get_boss_bar().set_affix(_input.get("affix", ""))
 	return true
+
+
+## Only an Arena defense comes with stars.
+func _rival_forms() -> Dictionary:
+	var forms := {}
+	for unit: Dictionary in _input.get("teams", {}).get("enemy", []):
+		forms[unit["monster_id"]] = AwakenedForm.stage_of(int(unit.get("stars", 0)),
+				PlayerState.STARS_MAX, true)
+	return forms
 
 
 ## Stops the replay and opens the pause menu. Nothing once the replay is over.

@@ -58,6 +58,7 @@ var _continue := Button.new()
 var _audio: AudioDirector
 var _tween: Tween
 var _element := ""
+var _monster_id := ""
 var _info := {}
 var _star_count := 0
 var _maxed := false
@@ -100,6 +101,7 @@ func play(monster_id: String, element_id: String, stars: int, max_stars: int,
 		info: Dictionary) -> void:
 	_stop()
 	_element = element_id
+	_monster_id = monster_id
 	_info = info
 	_star_count = stars
 	_maxed = stars >= max_stars
@@ -107,6 +109,8 @@ func play(monster_id: String, element_id: String, stars: int, max_stars: int,
 	_landscape.texture = load(LANDSCAPE % element_id) \
 			if ResourceLoader.exists(LANDSCAPE % element_id) else null
 	_stage.element_id = element_id
+	# The new form comes with the burst, not before.
+	_stage.get_portrait().form_preview = AwakenedForm.Stage.RING if _maxed else -1
 	_stage.show_monster(monster_id, element_id, true)
 	_stage.get_portrait().modulate = Color.WHITE
 	_fill_result(max_stars)
@@ -273,6 +277,9 @@ func _set_burst(value: float) -> void:
 
 func _show_panel() -> void:
 	_burst = -1.0
+	if _stage.get_portrait().form_preview >= 0:
+		_stage.get_portrait().form_preview = -1
+		_stage.show_monster(_monster_id, _element, true)
 	_result.show()
 	_result.position = Vector2(12.0, size.y - RESULT_HEIGHT - 8.0)
 	_result.size = Vector2(size.x - 24.0, RESULT_HEIGHT)

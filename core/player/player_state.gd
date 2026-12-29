@@ -11,7 +11,7 @@ extends RefCounted
 signal changed
 
 ## Current version of the state shape. Bump it, with a migration, in a contract PR (C3 §4).
-const VERSION := 23
+const VERSION := 24
 
 const CURRENCIES: Array[String] = ["gold", "scales", "mist_shards", "awakening_shards", "souls",
 		"cloth", "mist_thread"]
@@ -296,12 +296,12 @@ func get_monster_ids() -> PackedStringArray:
 
 
 ## Copy of an owned monster ({level, stars, relics, talents, obtained_at, rare_colours,
-## rare_shown}), {} if not owned.
+## rare_shown, awakened_shown}), {} if not owned.
 func get_monster(monster_id: String) -> Dictionary:
 	if not owns(monster_id):
 		return {}
 	var monster: Dictionary = _data["monsters"][monster_id].duplicate(true)
-	monster.merge({"rare_colours": false, "rare_shown": false})
+	monster.merge({"rare_colours": false, "rare_shown": false, "awakened_shown": true})
 	return monster
 
 
@@ -1049,6 +1049,17 @@ func set_rare_shown(monster_id: String, shown: bool, now: int) -> bool:
 	return true
 
 
+## The switch of the awakened form (C3 §18), a look only. False, with no change, when the monster
+## is not owned or is below the last awakening star.
+func set_awakened_shown(monster_id: String, shown: bool, now: int) -> bool:
+	var monster := get_monster(monster_id)
+	if monster.is_empty() or monster["stars"] < STARS_MAX:
+		return false
+	_data["monsters"][monster_id]["awakened_shown"] = shown
+	_commit(now)
+	return true
+
+
 ## True when this capture unlocks the rare colours of an owned monster.
 func _roll_rare_colours(monster: MonsterDef, rules: CaptureRules, rng: Rng, now: int) -> bool:
 	if get_monster(monster.id)["rare_colours"]:
@@ -1412,7 +1423,8 @@ static func _new_monster(now: int) -> Dictionary:
 	var talents := []
 	talents.resize(TALENT_TIERS)
 	return {"level": LEVEL_MIN, "stars": 0, "relics": relics, "talents": talents,
-			"obtained_at": now, "rare_colours": false, "rare_shown": false}
+			"obtained_at": now, "rare_colours": false, "rare_shown": false,
+			"awakened_shown": true}
 
 
 func _credit(balances: Dictionary, key: String, amount: int, now: int) -> bool:
@@ -1542,6 +1554,13 @@ static func _migrate_step(data: Dictionary) -> Dictionary:
 		22:
 			data["fishing_log"] = _new_fishing_log()
 			data["version"] = 23
+		23:
+			# A damaged section is left for validate() to refuse.
+			if data.get("monsters") is Dictionary:
+				for monster: Variant in data["monsters"].values():
+					if monster is Dictionary:
+						monster.merge({"awakened_shown": true})
+			data["version"] = 24
 		_:
 			push_error("PlayerState: no migration from version %d" % data["version"])
 			data["version"] = VERSION
@@ -1705,9 +1724,9 @@ static func _check_monster(errors: PackedStringArray, where: String, monster: Va
 	if not monster is Dictionary:
 		errors.append("%s must be an object" % where)
 		return
-	# The rare colour keys may be missing: they read as false.
+	# The look keys may be missing: the rare colours read as false, the awakened form as true.
 	var keys := ["level", "stars", "relics", "talents", "obtained_at"]
-	for key: String in ["rare_colours", "rare_shown"]:
+	for key: String in ["rare_colours", "rare_shown", "awakened_shown"]:
 		if monster.has(key):
 			keys.append(key)
 			_check_flag(errors, "%s.%s" % [where, key], monster[key])
