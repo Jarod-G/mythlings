@@ -656,7 +656,7 @@ func open_sort_menu() -> void:
 		var row: Button = _sort_rows[order]
 		var current := order == _sort
 		row.text = ("• %s" if current else "%s") % tr("ui.grimoire.sort.%s" % order)
-		row.theme_type_variation = &"PrimaryButton" if current else &""
+		row.theme_type_variation = &"SelectedButton" if current else &""
 	_sort_menu.move_to_front()
 	_sort_menu.show()
 	_sort_panel.reset_size()

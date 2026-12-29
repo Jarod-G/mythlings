@@ -115,7 +115,7 @@ func _paint() -> void:
 		if chip.has_meta(&"ring"):
 			_paint_round(chip, id == _selected)
 		else:
-			chip.theme_type_variation = &"PrimaryButton" if id == _selected else &""
+			chip.theme_type_variation = &"SelectedButton" if id == _selected else &""
 
 
 func _paint_round(chip: Button, chosen_one: bool) -> void:

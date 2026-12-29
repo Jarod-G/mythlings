@@ -374,7 +374,8 @@ func get_progress_text() -> String:
 
 ## Awakening stars lit in the header.
 func get_lit_stars() -> int:
-	return _stars.get_children().filter(func(star: Control) -> bool: return star.modulate == Color.WHITE).size()
+	var off := UiIcons.texture("star_off", 24)
+	return _stars.get_children().filter(func(star: TextureRect) -> bool: return star.texture != off).size()
 
 
 func get_subtitle_text() -> String:
@@ -807,8 +808,7 @@ func _build_tabs(layout: VBoxContainer) -> void:
 		button.add_theme_font_size_override(&"font_size", 13)
 		_narrow(button)
 		button.add_theme_stylebox_override(&"normal", StyleBoxEmpty.new())
-		_amber_when_selected(button)
-		# Dark text on amber: an outline would smear it.
+		_frame_when_selected(button)
 		button.add_theme_constant_override(&"outline_size", 0)
 		button.pressed.connect(func() -> void:
 			_scroll.scroll_vertical = 0
@@ -826,16 +826,16 @@ func _build_tabs(layout: VBoxContainer) -> void:
 		_add_section(section, section if section in ["stats", "skills"] else "story")
 
 
-## The selected tab wears the amber face of the main button.
-static func _amber_when_selected(button: Button) -> void:
+## The selected tab wears the frame of the selected segments (#932).
+static func _frame_when_selected(button: Button) -> void:
 	var shared: Theme = load("res://ui/themes/main_theme.tres")
-	var amber: StyleBox = shared.get_stylebox(&"normal", &"PrimaryButton").duplicate()
-	amber.content_margin_left = 2.0
-	amber.content_margin_right = 2.0
+	var frame: StyleBox = shared.get_stylebox(&"normal", &"SelectedButton").duplicate()
+	frame.content_margin_left = 2.0
+	frame.content_margin_right = 2.0
 	for state: StringName in [&"pressed", &"hover_pressed"]:
-		button.add_theme_stylebox_override(state, amber)
+		button.add_theme_stylebox_override(state, frame)
 	for color: StringName in [&"font_pressed_color", &"font_hover_pressed_color"]:
-		button.add_theme_color_override(color, UiPalette.PRIMARY_TEXT)
+		button.add_theme_color_override(color, UiThemeBuilder.SELECTED_TEXT)
 
 
 ## A tab keeps its whole name: small side margins.
@@ -1051,7 +1051,10 @@ func _show_owned(definition: MonsterDef, state: PlayerState, grow: bool) -> void
 	_level.text = tr("ui.grimoire.level") % owned["level"]
 	_awakening = int(owned["stars"])
 	for i in PlayerState.STARS_MAX:
-		(_stars.get_child(i) as Control).modulate = Color.WHITE if i < _awakening else Color(0, 0, 0, 0.55)
+		var icon := "star_off"
+		if i < _awakening:
+			icon = "star_awakened" if _awakening == PlayerState.STARS_MAX else "currency_awakening_shards"
+		(_stars.get_child(i) as TextureRect).texture = UiIcons.texture(icon, 24)
 	_power.text = tr("ui.team.power") % NumberFormat.compact(_insight.power(state, id))
 	_show_skills(definition)
 	_subtitle.text = tr("monster.%s.description" % id)
