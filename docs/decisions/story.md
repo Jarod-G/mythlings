@@ -12,3 +12,4 @@
 | Chapter 1: scene 1 has two one-button choices; the last "Et après ?" is a one-button choice on black. The written line of the page is said by "???". | #879 |
 | The end at the camp is `dunes_20` after its first win, "Niveau suivant" included. The rewritten chapter is offered once, only for levels of the first region already won; "Plus tard" marks them read for the Book. | #879 |
 | The button after each line reads "Suivant" (human, 29/12). "Et après ?" stays where the script writes it: a title, a line of "???", the last choice of chapter 1. | Jarod |
+| Scene 8 plays on `ground_amber_dunes_dark` (the Dunes under a veil). "steps" moves play the UI click, low; no wind sound (no scene names one, none fits). The marks above an actor are its bubble and, for the player's monsters, their awakening stars, drawn over every actor. | #983 |

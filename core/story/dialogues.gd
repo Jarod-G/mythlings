@@ -109,7 +109,7 @@ static func _value_fits(action: String, value: String, regions: Dictionary) -> b
 	match action:
 		"backdrop":
 			return value in PLAIN_BACKDROPS \
-					or (value.begins_with("ground_") and regions.has(value.trim_prefix("ground_"))) \
+					or (value.begins_with("ground_") and regions.has(value.trim_prefix("ground_").trim_suffix("_dark"))) \
 					or (value.begins_with("picture:") and value != "picture:")
 		"enter", "move":
 			var parts := value.split(":")
