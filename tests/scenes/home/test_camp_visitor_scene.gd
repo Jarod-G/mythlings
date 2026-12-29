@@ -45,3 +45,34 @@ func test_the_thanks_stay_through_a_refresh() -> void:
 	assert_eq(home.get_visitor().get_mark_text(), tr("ui.visitor.thanks"))
 	home.show_visitor({})
 	assert_true(home.get_visitor().visible)
+
+
+## #982: it stands just over the board at every height, on neither the Book nor the house.
+func test_its_feet_stay_over_the_board_at_every_height() -> void:
+	# One home: several at once leave the frame cap of the camp behind them.
+	var home := _home()
+	home.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	for height: int in [640, 770, 800]:
+		home.size = Vector2(360, height - 84)
+		home.show_visitor({"id": "moss_toad", "region": "forest_lanterns"}, "sylve")
+		await wait_process_frames(2)
+		var visitor := home.get_visitor()
+		assert_eq(visitor.position.y + VisitorSpot.FEET + 2.0, home.get_board_spot().position.y,
+				str(height))
+		var shape := visitor.get_global_rect()
+		for spot: Control in [home.get_book_spot(), home.get_house_spot(), home.get_book_button()]:
+			assert_false(shape.intersects(spot.get_global_rect()), "%d %s" % [height, spot])
+
+
+## #982: a dark shape with a pale outline and eyes that close.
+func test_the_shape_has_an_outline_and_eyes() -> void:
+	var picture := MonsterSprites.portrait_texture("moss_toad")
+	var open := VisitorSpot.shape_of(picture, true).get_image()
+	var closed := VisitorSpot.shape_of(picture, false).get_image()
+	var eyes := 0
+	for y in open.get_height():
+		for x in open.get_width():
+			if open.get_pixel(x, y) != closed.get_pixel(x, y):
+				eyes += 1
+	assert_eq(eyes, 8)
+	assert_true(open.get_used_rect().encloses(picture.get_image().get_used_rect()))
