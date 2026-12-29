@@ -170,6 +170,17 @@ const SCHEMAS := {
 		"value": TYPE_STRING,
 		"answer": TYPE_STRING,
 	},
+	"story_questions": {
+		"id": TYPE_STRING,
+		"season": TYPE_INT,
+		"opened_by": TYPE_STRING,
+		"answered_by": TYPE_STRING,
+	},
+	"story_page": {
+		"id": TYPE_STRING,
+		"season": TYPE_INT,
+		"chapter": TYPE_INT,
+	},
 	"titans": {
 		"id": TYPE_STRING,
 		"level": TYPE_INT,

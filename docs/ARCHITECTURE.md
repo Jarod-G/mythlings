@@ -61,6 +61,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `team/team_insight.gd` | `TeamInsight` | Current stats, whether a monster can be upgraded, and a team's elements, lineage bonuses and links. |
 | `team/team_builder.gd` | `TeamBuilder` | The team screen's auto-fill: top five by power with a guardian and a support kept, fighters in front. |
 | `team/placement_auto.gd` | `PlacementAuto` | The Auto of the pre-fight composition: front roles ahead, back roles behind, empty cells filled with the strongest free monsters; never touches orders. |
+| `guide/notebook.gd` | `Notebook` | "Ce que je sais" (#880): questions of the story and page 1 (`story_questions.csv`, `story_page.csv`). Drawn by `scenes/book/notebook_view.gd` (`blurred_line.gd`). |
 | `guide/storyteller_book.gd` | `StorytellerBook` | Chapters and pages of the Storyteller's Book: numbers from data, locked modes, found links. |
 | `guide/tutorials.gd` | `Tutorials` | Tutorials from `tutorials.csv`: chains of steps, their triggers and the facts they wait for. |
 | `guide/patch_notes.gd` | `PatchNotes` | Owner: any. Unread player-facing update notes of `patch_notes/`, grouped by date, from the last read date and the build date. |
@@ -79,7 +80,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `side_games/challenge.gd` | `Challenge` | The daily combat puzzle (E17-5): imposed team, placement only, reward and turn bonus once; state in `side_games.challenge`. |
 | `side_games/mine.gd` | `Mine` | The mine side game (E17-3): weekly grid, daily picks, tools, sealed chest; state in `side_games.mine`. |
 | `side_games/lost_echoes.gd` | `LostEchoes` | The weekly mini-tower (E17-11): fixed floors, one modifier checked on the team, rewards once; state in `side_games.lost_echoes`. |
-| `side_games/fishing.gd` | `Fishing` | The fishing side game (E17-7): daily casts, gauge and target, fish drawn by rarity and fishing level (`side_fishing*.csv`, #966); state in `side_games.fishing`. |
+| `side_games/fishing.gd` | `Fishing` | The fishing side game (E17-7): daily casts, bite delay and strike window, fish drawn by rarity and fishing level (`side_fishing*.csv`, #966); state in `side_games.fishing`. |
 | `side_games/garden.gd` | `Garden` | The garden side game (E17-9): plant, real-time growth, harvest, plots by rank; state in `side_games.garden`. |
 | `combat/enemy_team.gd` | `EnemyTeam` | Parses an enemy team written in a CSV cell. |
 | `balance/balance_report.gd` | `BalanceReport` | Win rate, impact and boss damage per monster from seeded fights; command in `tools/balance/`. |
@@ -134,7 +135,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `side_challenges.csv` | The 14 daily puzzles (E17-5): teams, levels, a winning placement, target turns and rewards. |
 | `side_mine.csv` | Grid, picks, contents and rewards of the mine (E17-3). |
 | `side_lost_echoes.csv`, `side_lost_echoes_modifiers.csv` | The 10 floors with their rewards, and the weekly modifiers (E17-11). |
-| `side_fishing.csv`, `side_fishing_catches.csv` | Casts, gauge and zones; catches of each tier (E17-7). |
+| `side_fishing.csv`, `side_fishing_catches.csv` | Casts, bite wait, strike window and pull; catches (E17-7). |
 | `side_garden.csv`, `side_garden_plots.csv` | Seeds (time, cost, harvest) and the rank opening each plot (E17-9). |
 | `capture.csv` | Capture rate, guarantee, duplicate fragments and rare colours chance per rarity. |
 | `rare_colours.csv` | Hue shift, saturation and brightness of each monster's rare colours (#736), applied at runtime by `MonsterSprites`. |
@@ -241,8 +242,8 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/garden/garden_screen` | The Jardin de Brume (E17-10), opened from its Jour card: 5 `GardenPlot`s, a seed sheet (cost, time, yield), tap a ripe plot to harvest (float-up reward, chips tick). Rules are `Garden`'s. |
 | `scenes/garden/garden_plot` | `GardenPlot`: one plot, locked with its rank, empty, sprout, leafy plant or the ripe reward with a "!". |
 | `ui/components/fireflies` | `Fireflies`: drifting lights over an ambiance picture, still with reduced motion (#718). |
-| `scenes/fishing/fishing_screen` | Pêche dans la Brume (E17-8), opened from its Jour card: pond, the Conteur, hold-and-release button, catch reveal rising from the Mist; the core `Fishing` decides the tier. `fishing_gauge` draws the zones and the marker. |
-| `scenes/fishing/pond_scene` | `PondScene`: the moonlit pond of La Pêche (#717): Conteur, rod and line with the gauge, float, splash. |
+| `scenes/fishing/fishing_screen` | Pêche dans la Brume (E17-8), opened from its Jour card: tap a shadow, strike when the float goes under, tap to pull, catch shown with rays; the core `Fishing` judges the strike. `fishing_book`: odds of the level and the 12 fish; `fish_art`: their 16x9 pictures. |
+| `scenes/fishing/pond_scene` | `PondScene`: the moonlit pond of La Pêche (#717): shadows, Conteur and companion, line in an arc, float, pull gauge, leaping fish, drops, stars. |
 | `scenes/challenge/challenge_screen` | `ChallengeScreen`: the daily puzzle (E17-6): hint, enemies and skills, imposed team, "Placer"; `main.gd` runs the locked placement and the fight. |
 | `scenes/lost_echoes/lost_echoes_screen` | `LostEchoesScreen`: the weekly tower (E17-12): modifier, summit chest, 10 floors, placement button; `main.gd` greys the forbidden monsters and runs the fight. |
 | `scenes/lost_echoes/echo_floor` | `EchoFloor`: one floor of the Échos perdus tower (#732), its enemies on the balcony and its plate. |

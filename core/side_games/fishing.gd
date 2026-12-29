@@ -1,26 +1,24 @@
 class_name Fishing
 extends RefCounted
-## "Pêche dans la Brume" (E17-7, #659): a few casts a game day. Holding charges a gauge that goes up
-## and down; the release position (per mille) against the shown target decides whether it bites.
+## "Pêche dans la Brume" (E17-7, #659): a few casts a game day. After a wait, the fish bites; the time
+## the player takes to strike decides the tier (#967), too early or too late and it leaves.
 ## The fish is drawn from the player, the day and the cast (#966): its rarity odds grow with the
-## fishing level, and a perfect release helps the rarest. Every catch pays and gives experience.
+## fishing level, and a perfect strike helps the rarest. Every catch pays and gives experience.
 ## Numbers come from the `side_fishing*.csv` files, progress lives in PlayerState (C3 §7 and §17).
 
-# Day and gauge numbers are whole: integer divisions are meant.
+# Day numbers are whole: integer divisions are meant.
 @warning_ignore_start("integer_division")
 
 const GAME_ID := "fishing"
 const DAY_SECONDS := 86400
-const GAUGE_MAX := 1000
 ## Catch tiers, best first; "" is a miss.
 const TIERS: Array[String] = ["perfect", "good", "common"]
 ## Commonest first.
 const RARITIES: Array[String] = ["common", "rare", "epic", "legendary"]
 ## Rarity chances are whole parts of this.
 const CHANCE_TOTAL := 1000
-const PARAMETERS: Array[String] = ["casts_per_day", "charge_ms", "target_min", "target_max",
-		"perfect_half", "good_half", "common_half", "level_max", "xp_first", "xp_step",
-		"perfect_boost"]
+const PARAMETERS: Array[String] = ["casts_per_day", "bite_min_ms", "bite_max_ms", "perfect_ms",
+		"good_ms", "common_ms", "pull_taps", "level_max", "xp_first", "xp_step", "perfect_boost"]
 
 var _values := {}
 var _catches := {}  # rarity -> [{id, currency, amount, page}]
@@ -84,7 +82,7 @@ func xp_to_next(level: int) -> int:
 
 
 ## {rarity: chance out of CHANCE_TOTAL} of a catch at `level`, a straight line from level 1 to the
-## highest; a perfect release raises epic and legendary, taken from common.
+## highest; a perfect strike raises epic and legendary, taken from common.
 func chances(level: int, tier: String) -> Dictionary:
 	var result := {}
 	var steps: int = maxi(level_max() - 1, 1)
@@ -113,29 +111,38 @@ func view(state: PlayerState, day: String) -> Dictionary:
 	return entry
 
 
-## The gauge of cast `cast_index` (0 first) of `day`: {target, perfect_half, good_half,
-## common_half (per mille around the target), charge_ms (empty to full)}.
-func gauge(day: String, cast_index: int) -> Dictionary:
-	var rng := Rng.new(_seed(day, cast_index, 0))
-	return {"target": rng.int_range(_values["target_min"], _values["target_max"]),
-			"perfect_half": _values["perfect_half"], "good_half": _values["good_half"],
-			"common_half": _values["common_half"], "charge_ms": _values["charge_ms"]}
+## How long after the line lands the fish of that cast bites.
+func bite_delay_ms(day: String, cast_index: int) -> int:
+	return Rng.new(_seed(day, cast_index, 0)).int_range(
+			_values["bite_min_ms"], _values["bite_max_ms"])
 
 
-## Gauge position (per mille) after holding `hold_ms`: up to full, back down, and again.
-func position_at(hold_ms: int) -> int:
-	var charge: int = maxi(_values["charge_ms"], 1)
-	var at := posmod(hold_ms, charge * 2)
-	return mini(at, charge * 2 - at) * GAUGE_MAX / charge
+## The longest time after the bite that still catches.
+func strike_window_ms() -> int:
+	return _values["common_ms"]
 
 
-## The tier of a release at `position` on the gauge of that cast, "" for a miss.
-func tier_of(day: String, cast_index: int, position: int) -> String:
-	var off := absi(position - gauge(day, cast_index)["target"])
+func pull_taps() -> int:
+	return _values["pull_taps"]
+
+
+## The tier of a strike `reaction_ms` after the bite, "" when too early (below 0) or too late.
+func tier_of(reaction_ms: int) -> String:
+	if reaction_ms < 0:
+		return ""
 	for tier in TIERS:
-		if off <= _values[tier + "_half"]:
+		if reaction_ms <= _values[tier + "_ms"]:
 			return tier
 	return ""
+
+
+## Every fish {id, rarity}, the commonest first.
+func catalogue() -> Array:
+	var fish := []
+	for rarity in RARITIES:
+		for row: Dictionary in _catches[rarity]:
+			fish.append({"id": row["id"], "rarity": rarity})
+	return fish
 
 
 ## The catch {id, tier, rarity, currency, amount, page} of that cast for this player at `level`,
@@ -160,21 +167,18 @@ func catch_of(day: String, cast_index: int, tier: String, player_id: String,
 	return caught
 
 
-## One cast released at `position` (0 to 1000) on the game day of `now`. Returns {errors, tier,
-## catch, rewards, page (the Book page found for the first time, or ""), new_fish, level (the
-## fishing level reached by this catch, or 0)}.
-func cast(state: PlayerState, position: int, now: int, player_id := "") -> Dictionary:
+## One cast struck `reaction_ms` after the bite (below 0: before it) on the game day of `now`. Returns
+## {errors, tier, catch, rewards, xp, page (the Book page found for the first time, or ""), new_fish,
+## level (the fishing level reached by this catch, or 0)}.
+func cast(state: PlayerState, reaction_ms: int, now: int, player_id := "") -> Dictionary:
 	var entry := view(state, GameDay.of(now))
 	var result := {"errors": PackedStringArray(), "tier": "", "catch": {}, "rewards": {},
-			"page": "", "new_fish": false, "level": 0}
-	if position < 0 or position > GAUGE_MAX:
-		result["errors"].append("the gauge goes from 0 to %d" % GAUGE_MAX)
-		return result
+			"xp": 0, "page": "", "new_fish": false, "level": 0}
 	if entry["casts_left"] <= 0:
 		result["errors"].append("no cast left today")
 		return result
 	var index: int = casts_per_day() - entry["casts_left"]
-	var tier := tier_of(entry["day"], index, position)
+	var tier := tier_of(reaction_ms)
 	var level: int = progress(state)["level"]
 	var caught := catch_of(entry["day"], index, tier, player_id, level)
 	var rewards := {}
@@ -197,6 +201,7 @@ func cast(state: PlayerState, position: int, now: int, player_id := "") -> Dicti
 	result["catch"] = caught
 	result["rewards"] = rewards
 	result["new_fish"] = new_fish
+	result["xp"] = logged.get("xp", 0)
 	var reached: int = progress(state)["level"]
 	if reached > level:
 		result["level"] = reached

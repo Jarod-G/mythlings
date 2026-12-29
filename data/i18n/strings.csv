@@ -629,6 +629,7 @@ notes.fight_shields,"Boucliers · ils se dressent devant vos monstres, bloquent 
 notes.fight_summary,"Bilan de combat · dégâts, soins et coups encaissés de chaque monstre."
 notes.fight_sounds,"Sons · critiques, soins, boucliers, niveaux et pièces ont chacun leur son."
 notes.fishing_levels,"Pêche dans la Brume · douze prises à découvrir, et un niveau de pêche qui rend les plus rares plus fréquentes."
+notes.fishing_bite,"Pêche dans la Brume · visez une ombre, ferrez quand le bouchon plonge, puis tirez : votre poisson bondit."
 notes.fishing_screen,"Pêche dans la Brume · lancez votre ligne dans les Événements, relâchez dans la zone et remontez des trésors."
 notes.garden_screen,Jardin de Brume · plantez des graines dans les Événements et récoltez-les quelques heures plus tard.
 notes.grimoire_layout,"Grimoire · cartes plus grandes, filtres par icônes, tri et jauge de découverte."
@@ -945,6 +946,13 @@ ui.auto.stopped_capture,Auto arrêté : nouveau monstre !
 ui.auto.stopped_defeat,Auto arrêté : défaite.
 ui.auto.toggle,Auto
 ui.badge.new,Nouveau
+ui.book.know,Ce que je sais
+ui.book.know_answered,Réponses trouvées
+ui.book.know_hint,Mes questions et la page 1
+ui.book.know_open,Questions ouvertes
+ui.book.know_page,La page 1
+ui.book.know_reread,Relire les scènes
+ui.book.know_season,Saison %d
 ui.boss.attempts,Essais %d / %d
 ui.boss.best,Record %s
 ui.boss.element,Élément : %s
@@ -1183,20 +1191,30 @@ ui.events.tab_weekly,Semaine
 ui.events.weak,Faible : %s
 ui.events.waiting,À faire
 ui.expeditions.collect,Récupérer
+ui.fishing.again,Encore !
+ui.fishing.book,Chances et prises
+ui.fishing.cast,Lancer la ligne
 ui.fishing.casts,Lancers %d / %d
-ui.fishing.hold,"Maintenez, puis relâchez dans la zone"
-ui.fishing.holding,Relâchez !
+ui.fishing.collection,Collection %d / %d
+ui.fishing.gone,Il est parti…
+ui.fishing.hint,Touchez une ombre pour lancer la ligne
 ui.fishing.level,Pêche niveau %d
 ui.fishing.level_up,Pêche niveau %d !
-ui.fishing.miss,Rien n'a mordu…
-ui.fishing.new_fish,Nouveau poisson !
+ui.fishing.new,nouveau !
 ui.fishing.no_casts,Plus de lancers. Revenez demain.
+ui.fishing.odds,Chances à votre niveau
 ui.fishing.page,Une page du Livre du Conteur !
+ui.fishing.pull,"Tirez, tirez !"
 ui.fishing.refused,Impossible de lancer.
-ui.fishing.tier_common,Une prise.
-ui.fishing.tier_good,Belle prise !
+ui.fishing.reward,+%d %s · +%d XP
+ui.fishing.strike,Ferrez !
+ui.fishing.tier_common,Ouf !
+ui.fishing.tier_good,Bien !
 ui.fishing.tier_perfect,Parfait !
 ui.fishing.title,La Pêche
+ui.fishing.too_early,Trop tôt…
+ui.fishing.unknown,???
+ui.fishing.wait,Attendez qu'il morde…
 ui.garden.cancel,Annuler
 ui.garden.empty,Planter
 ui.garden.growing,Ça pousse encore : prêt dans %s.
@@ -2226,3 +2244,16 @@ notes.camp_hours,"Le camp suit l’heure de votre téléphone : matin, jour, soi
 notes.report_problem,"Vous pouvez signaler un problème depuis les réglages ou le menu pause."
 notes.storyteller_art,"Les quinze objets du Conteur sont redessinés. Dans l'histoire, le Conteur parle, écoute, réfléchit et sursaute."
 notes.story_stage_marks,"Dans l'histoire : des bruits de pas, les Dunes plongées dans le noir face au Titan, et les étoiles de vos monstres au-dessus d'eux."
+page1.bennu_phoenix.text,"Il était une fois quelqu'un qui racontait,"
+page1.unwritten,"Une ligne qui reste encore à écrire,"
+question.fox_secret.clue,"« Il fait vraiment très chaud », répond-il en regardant ailleurs."
+question.fox_secret.text,Que cache le renard ?
+question.known.clue,"D'après le Scarabée, vous demandez toujours. Toujours ?"
+question.known.text,Pourquoi me connaissent-ils ?
+question.mist_voice.clue,"Elle a demandé « Et après ? ». Le renard dit qu'il n'y avait personne."
+question.mist_voice.text,"Qui a parlé, dans la Brume ?"
+question.torn_page.answer,« C'est mon écriture. »
+question.torn_page.clue,"Le renard accuse le vent, qui serait terrible par ici."
+question.torn_page.recap,"La dernière fois : sur la page arrachée, j'ai reconnu mon écriture."
+question.torn_page.text,Qui a arraché la première page ?
+notes.book_know,"Le Livre a un nouveau chapitre, « Ce que je sais », ouvert à la fin du chapitre 1."

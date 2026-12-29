@@ -31,6 +31,9 @@ extends Control
 ## The last level of chapter 1, and the mark of its rewrite already offered (#879).
 const STORY_ENDS_AT_CAMP := "dunes_20"
 const STORY_REVISION := "chapter1_v2"
+## Marks of `StorySeen` for "Ce que je sais" (#880): its news read, and a summary line due.
+const NOTEBOOK_NEWS := "know"
+const STORY_RECAP := "recap"
 const WELCOME_SCENE := "welcome"
 const CLOSING_SCENE := "closing"
 const CLOSING_REWARD_ID := "tutorial_reward_souls"
@@ -236,6 +239,8 @@ var _levelable_key := []
 var _levelable := ""
 var _intro: IntroPlayer
 var _dialogues: Dialogues
+var _notebook: Notebook
+var _recap_after := 0
 ## The level just won for the first time, whose lines play once its fight is left.
 var _won_level := ""
 ## The result of the fight shown leads back to the campaign map instead of home.
@@ -341,6 +346,8 @@ func _ready() -> void:
 		reveals.start(open)
 	_reward_summary = RewardSummary.load_from(loader)
 	_dialogues = Dialogues.load_from(loader)
+	_notebook = Notebook.load_from(loader)
+	_recap_after = int(loader.load_table("economy")["story_recap_days"]["value"] * 86400)
 	_echo = Echo.load_from(loader)
 	_titan = Titan.load_from(loader)
 	_quest_rules = Dailies.load_from(loader)
@@ -836,6 +843,7 @@ func _start_day() -> void:
 	if server:
 		await server.sync()
 	_open_day()
+	_mark_story_recap()
 	if _home.visible:
 		_offer_return()
 	_offer_chest()
@@ -1121,8 +1129,10 @@ func show_book(chapter := "") -> void:
 			_book.replay_requested.connect(_replay_tutorial)
 		_book.prologue_requested.connect(play_intro)
 		_book.story_requested.connect(_reread_story)
+		_book.notebook_opened.connect(_read_notebook_news)
 		_audio.attach_buttons(_book)
 	_book.set_stories(_dialogues.read_scenes(_campaign.level_ids(), story_seen.is_seen))
+	_book.set_notebook(_notebook_content())
 	_book.open(player, _campaign.chapters_done(player), chapter)
 
 
@@ -1949,6 +1959,7 @@ func _refresh_progress() -> void:
 	var rank := player.get_storyteller_rank()
 	var chapters_done := _campaign.chapters_done(player)
 	_home.show_progress(rank, chapters_done)
+	_home.set_book_news(_notebook_content()["news"])
 	_home.show_trophies(_campaign.beaten_regions(player), player.get_guardian_win)
 	_show_top_of_home(rank)
 	_dress_home()
@@ -2693,6 +2704,46 @@ func _record_story_choice(scene_id: String, answer: int) -> void:
 	_save_together(func() -> void: player.record_story_choice(scene_id, answer, clock.call()))
 
 
+## What "Ce que je sais" (#880) holds now. A scene counts once read, or once its level is won
+## (another device keeps no read marks).
+func _notebook_content() -> Dictionary:
+	var chapters_done := _campaign.chapters_done(player)
+	var known := _notebook.questions(func(level_id: String, moment: String) -> bool:
+			return story_seen.is_seen(level_id, moment) or player.get_level_stars(level_id) > 0)
+	var lines := _notebook.page_lines(player.owns, chapters_done)
+	var content := {"open": Notebook.is_open(chapters_done), "questions": known, "lines": lines,
+			"news": false}
+	content["news"] = content["open"] and Array(Notebook.news_ids(known, lines)).any(
+			func(id: String) -> bool: return not story_seen.is_seen(NOTEBOOK_NEWS, id))
+	return content
+
+
+func _read_notebook_news() -> void:
+	var content := _notebook_content()
+	for id in Notebook.news_ids(content["questions"], content["lines"]):
+		story_seen.mark_seen(NOTEBOOK_NEWS, id)
+	_home.set_book_news(false)
+
+
+## Back after a week or more: the next scene starts with a line of summary (#880).
+func _mark_story_recap() -> void:
+	if last_seen.at > 0 and clock.call() - last_seen.at >= _recap_after:
+		story_seen.mark_seen(STORY_RECAP, "due")
+
+
+## `lines`, after the summary line when one is due and a question has its answer.
+func _with_recap(lines: Array) -> Array:
+	if not story_seen.is_seen(STORY_RECAP, "due"):
+		return lines
+	story_seen.forget(STORY_RECAP, "due")
+	var id := Notebook.last_answered(_notebook_content()["questions"])
+	if id == "":
+		return lines
+	var recap := {"speaker": Dialogues.STORYTELLER, "speaker_key": "speaker.storyteller.name",
+			"text_key": "question.%s.recap" % id, "scene": STORY_RECAP, "backdrop": "black"}
+	return [recap] + lines
+
+
 ## A scene read again from the Book, over it.
 func _reread_story(lines: Array) -> void:
 	_show_scene(lines)
@@ -2711,7 +2762,7 @@ func _play_story(level_id: String, moments: Array[String]) -> void:
 			lines.append_array(_dialogues.steps(level_id, moment))
 	if lines.is_empty():
 		return
-	_show_scene(lines)
+	_show_scene(_with_recap(lines))
 	# The story of chapter 1 ends at the camp, the rewards already seen (#879).
 	if level_id == STORY_ENDS_AT_CAMP and moments == Dialogues.AFTER_WIN:
 		_dialogue.finished.connect(show_home, CONNECT_ONE_SHOT)

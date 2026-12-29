@@ -1,12 +1,12 @@
 id,value,description
 casts_per_day,5,Casts each game day.
-charge_ms,900,Time for the gauge to go from empty to full.
-target_min,300,Lowest target centre (per mille).
-target_max,850,Highest target centre (per mille).
-perfect_half,30,Half width of the perfect zone (per mille).
-good_half,90,Half width of the good zone.
-common_half,200,Half width of the common zone.
+bite_min_ms,1500,Shortest wait before the bite.
+bite_max_ms,3500,Longest wait before the bite.
+perfect_ms,400,Longest time after the bite for a perfect strike.
+good_ms,800,Longest time after the bite for a good strike.
+common_ms,1600,Longest time after the bite for a catch; later the fish leaves.
+pull_taps,5,Taps that pull the fish out.
 level_max,20,Highest fishing level; the rarity chances go from chance_start to chance_max.
 xp_first,6,Experience from level 1 to 2.
 xp_step,2,Experience added to each next level.
-perfect_boost,150,"Epic and legendary chances of a perfect release, in percent."
+perfect_boost,150,"Epic and legendary chances of a perfect strike, in percent."

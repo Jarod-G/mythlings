@@ -109,6 +109,7 @@ var _fade := TextureRect.new()
 var _letter_button := CampEntry.new()
 var _letter_badge := Badge.new()
 var _quests_badge := Badge.new()
+var _book_badge := Badge.new()
 var _quests_status := ""
 var _notice := PanelContainer.new()
 var _notice_label := Label.new()
@@ -494,6 +495,15 @@ func get_play_detail() -> String:
 	return _play_detail.text
 
 
+## A "!" on the book of the camp: "Ce que je sais" has something new (#880).
+func set_book_news(shown: bool) -> void:
+	_book_badge.visible = shown
+
+
+func get_book_badge() -> Badge:
+	return _book_badge
+
+
 ## A badge on the quests button: quests are waiting to be claimed, `count` of them ("!" when 0).
 func set_quests_alert(shown: bool, count := 0) -> void:
 	if count > 0:
@@ -842,6 +852,9 @@ func _build_menu() -> void:
 	_quests_badge.show_alert()
 	_quests_badge.hide()
 	_quests_button.pin_badge(_quests_badge)
+	_book_badge.show_alert()
+	_book_badge.hide()
+	_book_button.pin_badge(_book_badge)
 	_notice.theme_type_variation = &"Card"
 	_notice.mouse_filter = MOUSE_FILTER_IGNORE
 	_notice.add_child(_notice_label)
