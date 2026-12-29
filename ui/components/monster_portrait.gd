@@ -128,7 +128,8 @@ func has_sprite() -> bool:
 
 ## `texture` with every visible pixel painted in the silhouette grey.
 static func silhouette_of(texture: Texture2D) -> Texture2D:
-	var image := texture.get_image()
+	# A copy: headless hands back the very image of the cached texture.
+	var image: Image = texture.get_image().duplicate()
 	image.convert(Image.FORMAT_RGBA8)
 	for y in image.get_height():
 		for x in image.get_width():

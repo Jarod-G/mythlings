@@ -10,6 +10,10 @@ func before_each() -> void:
 	_motion_path = Motion.path
 	Motion.path = "user://test_form_motion.cfg"
 	Motion.set_reduced(false)
+	# Other tests leave pictures and callables behind.
+	MonsterSprites.rare_shown = Callable()
+	MonsterSprites.awakened_form = Callable()
+	MonsterSprites.clear_cache()
 
 
 func after_each() -> void:
@@ -37,6 +41,13 @@ func test_the_stage_follows_the_stars_and_the_switch() -> void:
 	assert_eq(AwakenedForm.stage_of(3, 5, true), AwakenedForm.Stage.RING)
 	assert_eq(AwakenedForm.stage_of(5, 5, true), AwakenedForm.Stage.FULL)
 	assert_eq(AwakenedForm.stage_of(5, 5, false), AwakenedForm.Stage.RING)
+
+
+func test_a_silhouette_leaves_the_cached_picture() -> void:
+	var cached := MonsterSprites.portrait_texture(ID)
+	var before := cached.get_image().get_data()
+	MonsterPortrait.silhouette_of(cached)
+	assert_eq(cached.get_image().get_data(), before)
 
 
 func test_the_body_stays_in_front() -> void:
