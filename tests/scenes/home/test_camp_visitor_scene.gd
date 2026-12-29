@@ -49,9 +49,10 @@ func test_the_thanks_stay_through_a_refresh() -> void:
 
 ## #982: it stands just over the board at every height, on neither the Book nor the house.
 func test_its_feet_stay_over_the_board_at_every_height() -> void:
+	# One home: several at once leave the frame cap of the camp behind them.
+	var home := _home()
+	home.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	for height: int in [640, 770, 800]:
-		var home := _home()
-		home.set_anchors_preset(Control.PRESET_TOP_LEFT)
 		home.size = Vector2(360, height - 84)
 		home.show_visitor({"id": "moss_toad", "region": "forest_lanterns"}, "sylve")
 		await wait_process_frames(2)
