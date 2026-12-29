@@ -1,8 +1,8 @@
 class_name HomePetting
 extends Control
 ## Petting the monsters on Home (#711): a tap on a team monster makes it hop with rising hearts.
-## Pure pleasure: nothing is won or counted, and the
-## loop of `HomeBackdrop` is not touched. Laid over the backdrop, it only takes taps on them.
+## The petting of the day counts for friendship (#862): a filled heart rises then.
+## The loop of `HomeBackdrop` is not touched. Laid over the backdrop, it only takes taps on them.
 ## Display only.
 
 ## The reaction of monster `index` (team order) starts.
@@ -64,6 +64,16 @@ func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		pet(target_at(event.position))
 		accept_event()
+
+
+## The reaction of `target` under way raised its friendship.
+func mark_counted(target: int) -> void:
+	if _reactions.has(target):
+		_reactions[target]["counted"] = true
+
+
+func is_counted(target: int) -> bool:
+	return _reactions.has(target) and _reactions[target].get("counted", false)
 
 
 ## One reaction at a time for each, and at most one more waiting.
@@ -164,6 +174,9 @@ func _draw() -> void:
 		var top := _backdrop.get_bodies()[target].position + Vector2(0, -78 - rise)
 		_draw_heart(top + Vector2(-13, 0), alpha)
 		_draw_heart(top + Vector2(3, -8), alpha)
+		if is_counted(target):
+			draw_texture_rect(HeartsRow.TEXTURES["full"], Rect2(top + Vector2(-12, -34),
+					Vector2(27, 27)), false, Color(1, 1, 1, alpha))
 
 
 func _draw_heart(at: Vector2, alpha: float) -> void:

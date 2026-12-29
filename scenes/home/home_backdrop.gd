@@ -65,6 +65,9 @@ var _coins: Array[float] = []  # age of each coin in the air
 var _team := PackedStringArray()
 var _colours_drawn: Array = []
 var _bodies: Array[Control] = []
+## Friendship of each body (`CampBonds`), and the hops of a wave still to play.
+var _bonds: Array = []
+var _waves := {}
 ## Per monster: seconds until the next hop, seconds into the hop (-1 on the ground).
 var _eager: Array[int] = []
 ## Monsters that stay on the ground (asleep, #955).
@@ -205,6 +208,8 @@ func set_team(monster_ids: PackedStringArray) -> void:
 		body.queue_free()
 	_bodies.clear()
 	_hops.clear()
+	_bonds.clear()
+	_waves.clear()
 	for id in _team.slice(0, TEAM_SPOTS.size()):
 		var body := Control.new()
 		body.mouse_filter = MOUSE_FILTER_IGNORE
@@ -225,6 +230,50 @@ func set_team(monster_ids: PackedStringArray) -> void:
 		_hops.append(Vector2(_rng.float_range(HOP_EVERY.x, HOP_EVERY.y), -1.0))
 	_place_team()
 	_update_running()
+
+
+## {hearts, lineage} of each team monster, in team order.
+func set_bonds(bonds: Array) -> void:
+	if bonds == _bonds:
+		return
+	_bonds = bonds.duplicate(true)
+	for i in _bodies.size():
+		if _bodies[i].get_child_count() > 0:
+			_pose_sprite(_bodies[i].get_child(0), _bond(i))
+	_place_team()
+	wave()
+
+
+## Those with two hearts greet the player: two small hops.
+func wave() -> void:
+	if _reduce_motion:
+		return
+	for i in _bodies.size():
+		if CampBonds.waves(_bond(i)):
+			_hops[i] = Vector2(0.0, 0.0)
+			_waves[i] = 1
+
+
+func is_waving(index: int) -> bool:
+	return _waves.has(index)
+
+
+func _bond(index: int) -> Dictionary:
+	return _bonds[index] if index < _bonds.size() else {}
+
+
+## Lying down when asleep, leaning back to look at the moon.
+func _pose_sprite(sprite: AnimatedSprite2D, bond: Dictionary) -> void:
+	var pose := CampBonds.pose(bond)
+	if not sprite.has_meta(&"rest"):
+		sprite.set_meta(&"rest", [sprite.position, sprite.scale])
+	var rest: Array = sprite.get_meta(&"rest")
+	var squash := 0.65 if pose == CampBonds.SLEEP else (0.88 if pose == CampBonds.SIT else 1.0)
+	sprite.position = Vector2(rest[0].x, rest[0].y * squash)
+	sprite.scale = Vector2(rest[1].x, rest[1].y * squash)
+	sprite.rotation = 0.0
+	if pose == CampBonds.MOON:
+		sprite.rotation = -0.12 if sprite.flip_h else 0.12
 
 
 func get_team() -> PackedStringArray:
@@ -298,13 +347,17 @@ func step(delta: float) -> void:
 			if hop.y >= HOP_SECONDS:
 				var wait := _rng.float_range(HOP_EVERY.x, HOP_EVERY.y)
 				hop = Vector2(wait * (EAGER_WAIT if i in _eager else 1.0), -1.0)
-		elif not i in _resting:
+				if _waves.has(i):
+					_waves.erase(i)
+					hop = Vector2(0.15, -1.0)
+		elif not i in _resting and not CampBonds.is_still(_bond(i)):
 			hop.x -= delta
 			if hop.x <= 0.0:
 				hop.y = 0.0
 		_hops[i] = hop
 		var lift := sin(PI * hop.y / HOP_SECONDS) * HOP_PIXELS if hop.y >= 0.0 else 0.0
-		_bodies[i].position = _spot(i) - Vector2(0, lift)
+		var sway := sin(_time * 4.0) * 6.0 if CampBonds.pose(_bond(i)) == CampBonds.DANCE else 0.0
+		_bodies[i].position = _spot(i) + Vector2(sway, -lift)
 	for i in _coins.size():
 		_coins[i] += delta
 	var flying := _coins.filter(func(age: float) -> bool: return age < COIN_SECONDS)
@@ -355,7 +408,8 @@ func _cap_fps(capped: bool) -> void:
 
 
 func _spot(index: int) -> Vector2:
-	return TEAM_SPOTS[TEAM_PLACES[_bodies.size()][index]] + picture_offset()
+	var spot: Vector2 = TEAM_SPOTS[TEAM_PLACES[_bodies.size()][index]]
+	return spot + CampBonds.offset(_bond(index), spot.direction_to(FIRE)) + picture_offset()
 
 
 ## The team around the fire, each one looking at it, the lowest in front.
@@ -393,11 +447,28 @@ func _draw() -> void:
 	_draw_life(at)
 	for i in _bodies.size():
 		_shadow(_spot(i))
+		_draw_pose(i)
 	for age in _coins:
 		var share := age / COIN_SECONDS
 		var from := chest_point - Vector2(sin(share * PI) * 10.0, sin(share * PI) * 34.0)
 		draw_circle(from, 5.0, UiPalette.OUTLINE)
 		draw_circle(from, 4.0, UiPalette.GOLD)
+
+
+## The log it sits on, or the little "z" over its sleep.
+func _draw_pose(index: int) -> void:
+	var feet := _spot(index)
+	match CampBonds.pose(_bond(index)):
+		CampBonds.SIT:
+			draw_rect(Rect2(feet + Vector2(-24, -6), Vector2(48, 12)), UiPalette.OUTLINE)
+			draw_rect(Rect2(feet + Vector2(-22, -4), Vector2(44, 8)), Color("7a4a2a"))
+		CampBonds.SLEEP:
+			var drift := 0.0 if _reduce_motion else fmod(_time, 2.0) * 4.0
+			var font := get_theme_default_font()
+			draw_string(font, feet + Vector2(26, -58 - drift), "z", HORIZONTAL_ALIGNMENT_LEFT,
+					-1, 14, UiPalette.TEXT)
+			draw_string(font, feet + Vector2(34, -74 - drift), "z", HORIZONTAL_ALIGNMENT_LEFT,
+					-1, 18, UiPalette.TEXT)
 
 
 ## A wider screen: the outer columns of the picture run to the edges.

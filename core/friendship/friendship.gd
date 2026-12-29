@@ -100,6 +100,35 @@ func pet(state: PlayerState, id: String, now: int) -> Array:
 	return gained
 
 
+## True while the petting of the day of monster `id` still gives points.
+func can_pet(state: PlayerState, id: String, now: int) -> bool:
+	return state.owns(id) and not id in _today(state, now)["petted"]
+
+
+func petting_points() -> int:
+	return _values["petting"]
+
+
+## What the next heart of monster `id` opens, "" at full hearts.
+func next_opens(state: PlayerState, id: String) -> String:
+	var reached := hearts(state, id)
+	return "" if reached == HEARTS else _opens[reached]
+
+
+## The gain to tell out of `gained` (as `after_fight` returns it): {monster_id, heart, others},
+## the highest heart first and the number of other monsters; {} without a gain.
+static func best_of(gained: Array) -> Dictionary:
+	var best := {}
+	var ids := {}
+	for entry: Dictionary in gained:
+		ids[entry["monster_id"]] = true
+		if best.is_empty() or entry["heart"] > best["heart"]:
+			best = entry
+	if best.is_empty():
+		return {}
+	return {"monster_id": best["monster_id"], "heart": best["heart"], "others": ids.size() - 1}
+
+
 ## Records that the story page of monster `id` was read.
 func read_page(state: PlayerState, id: String, now: int) -> void:
 	var friendship := state.get_friendship()

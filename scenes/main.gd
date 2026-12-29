@@ -163,6 +163,7 @@ var _echo: Echo
 var _titan: Titan
 var _quest_rules: Dailies
 var _leveling: Leveling
+var _friendship: Friendship
 var _insight: TeamInsight
 var _swipe := SwipeTabs.new()
 ## The way of the swipe being shown, 0 for a tap on the bar.
@@ -363,6 +364,8 @@ func _ready() -> void:
 	_home.tutorial_skip_requested.connect(skip_tutorials)
 	_home.prologue_requested.connect(play_intro)
 	_home.goal_requested.connect(_open_goal)
+	_friendship = Friendship.load_from(DataLoader.new())
+	_home.get_petting().petted.connect(_pet_at_camp)
 	_home.visitor_region_requested.connect(_open_visitor_region)
 	_home.rank_requested.connect(open_rank_sheet)
 	_home.get_id_row().id_source = func() -> String: return account.player_id() if account else ""
@@ -1942,10 +1945,22 @@ func _wear_title(id: String) -> void:
 	show_profile()
 
 
+## The first petting of the day of a monster raises its friendship.
+func _pet_at_camp(index: int) -> void:
+	var id: String = _home.get_backdrop().get_team()[index]
+	if player == null or not _friendship.can_pet(player, id, clock.call()):
+		return
+	_save_together(func() -> void: _friendship.pet(player, id, clock.call()))
+	_home.get_petting().mark_counted(index)
+
+
 func _refresh_progress() -> void:
 	_unlock_titles()
 	_home.show_team(PackedStringArray(player.get_team().map(
 			func(unit: Dictionary) -> String: return unit["monster_id"])))
+	_home.show_bonds(player.get_team().map(func(unit: Dictionary) -> Dictionary:
+		return {"hearts": _friendship.hearts(player, unit["monster_id"]),
+				"lineage": _catalog.get_def(unit["monster_id"]).lineage}))
 	_refresh_chest()
 	var rank := player.get_storyteller_rank()
 	var chapters_done := _campaign.chapters_done(player)
@@ -2470,7 +2485,7 @@ func _fight_arena(team: Array[Dictionary]) -> void:
 		return
 	var fought: Dictionary = result["fight"]
 	_show_fight(fought["input"])
-	_show_rewards(before, {"won": fought["won"]})
+	_show_rewards(before, {"won": fought["won"], "hearts": fought.get("hearts", [])})
 	var screen := _fight.get_result_screen()
 	screen.offer_boss(tr("ui.arena.another"))
 	screen.set_goal(tr("ui.arena.pending") if result["pending"] else tr("ui.arena.result_rating")
@@ -3228,7 +3243,9 @@ func _submit(result: Dictionary) -> void:
 ## Puts what the fight gave on its result screen.
 func _show_rewards(before: PlayerState, result: Dictionary) -> void:
 	if _fight:
-		_fight.get_result_screen().set_rewards(_reward_summary.of(before, player, result))
+		var screen := _fight.get_result_screen()
+		screen.set_rewards(_reward_summary.of(before, player, result))
+		screen.set_heart_gain(Friendship.best_of(result.get("hearts", [])))
 
 
 ## A lost fight that costs nothing to try again: "Réessayer" on its result. Its seed is fixed, so
