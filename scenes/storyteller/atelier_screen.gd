@@ -1,9 +1,8 @@
 class_name AtelierScreen
 extends Control
-## The Atelier (E16-10, #701): the forge banner, the materials, four tabs, a slot filter and the
-## rows; a tap picks a row and the one button at the bottom names what it does. The collection book
-## opens from the header. Display only: every rule and number comes from StorytellerGear; an action
-## is previewed before it is confirmed.
+## The Atelier on a workbench (#1000): the forge scene with the picked item on the bench, four
+## tools, five slots, the cards of the slot, the parchment and one honey button. The collection
+## book opens from the header. Display only: every rule and number comes from StorytellerGear.
 
 signal closed
 ## The player wants to farm `currency`.
@@ -11,14 +10,23 @@ signal source_requested(currency: String)
 ## The gear changed.
 signal gear_changed
 
-const TABS: Array[String] = ["craft", "fuse", "forge", "recycle", "collection"]
-const BUTTON_SIZE := Vector2(96, 48)
+const TOOLS: Array[String] = ["craft", "fuse", "forge", "recycle"]
+const COLLECTION := "collection"
 const ALL := "all"
-const BANNER := "res://assets/sprites/ambiance/forge.png"
-## Room left under the header for the hearth.
-const HEARTH_GAP := 32
-const ROW_HEIGHT := 72
+const SCENE := "res://assets/sprites/ambiance/bench.png"
+## Where the item rests, in rows of the scene at 2x, and the height the scene then needs under it.
+const BENCH_Y := 214.0
+const SCENE_SIZE := Vector2(360, 264)
+## Under this height the parchment drops the name and "Idéal pour".
+const SHORT_HEIGHT := 620.0
 const TITLE_SIZE := 28
+const TOOL_HEIGHT := 48
+const SLOT_HEIGHT := 48
+const BUTTON_HEIGHT := 48
+const HALO_SIZE := 200.0
+const HALO_WARM := Color("f7a440")
+## Columns of the card grid.
+const COLUMNS := 3
 
 ## Current Unix time in seconds, given by the owner.
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
@@ -26,20 +34,39 @@ var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system()
 var _state: PlayerState
 var _rules: StorytellerGear
 var _power: TeamPower
-var _tabs := FilterChips.new()
-var _chips := {}  # currency -> CurrencyChip
-var _list := VBoxContainer.new()
-var _slots := FilterChips.new()
-var _action := Button.new()
-var _reason_line := Label.new()
-var _scroll := ScrollContainer.new()
-var _picked := ""  # key of the picked row
-var _actions := {}  # key -> {action, why, cost, verb}
-var _frames := {}  # key -> the card of the row
+var _tool := "craft"
+var _slot: String = PlayerState.GEAR_SLOTS[0]
+var _picked := ""  # key of the picked card
+var _result := ""  # key of the item just made, shown until "Continuer"
+var _result_by := ""
+var _actions := {}  # key -> {action, why, cost, source}
+var _frames := {}  # key -> the card
 var _popup: GamePopup
+var _chips := {}  # currency -> CurrencyChip
+var _tool_buttons := {}  # tool -> Button
+var _slot_buttons := {}  # slot -> Button
+var _picture := TextureRect.new()
+var _halo := TextureRect.new()
+var _floor := ColorRect.new()  # hides the scene under the tools
+var _bench := PixelArt.new(3.0)
 var _title := Label.new()
-var _owned := HBoxContainer.new()
 var _book := Button.new()
+var _column := VBoxContainer.new()
+var _pills := HBoxContainer.new()
+var _stage := Control.new()
+var _fuse_all_button := Button.new()
+var _tools_row := HBoxContainer.new()
+var _slots_row := HBoxContainer.new()
+var _filter := FilterChips.new()
+var _scroll := ScrollContainer.new()
+var _list := GridContainer.new()
+var _parchment: AtelierParchment
+var _buttons := HBoxContainer.new()
+var _action := Button.new()
+var _verb := Label.new()
+var _price := CostLabel.new()
+var _continue := Button.new()
+var _show := AtelierShow.new()
 
 
 func setup(loader: DataLoader) -> void:
@@ -50,75 +77,209 @@ func setup(loader: DataLoader) -> void:
 	_power = TeamPower.new(loader, tables)
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_STOP
+	clip_contents = true
 	var background := ColorRect.new()
 	background.color = UiPalette.BACKGROUND
 	background.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	add_child(background)
-	add_child(ScreenBanner.new(BANNER, -34.0,
-			[{"at": Vector2(90, 62), "radius": 32, "color": Color("f77622")}]))
-	var column := VBoxContainer.new()
-	column.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, int(ScreenTemplate.MARGIN))
-	column.add_theme_constant_override(&"separation", 8)
-	add_child(column)
-	var title := _title
-	title.theme_type_variation = &"TitleLabel"
-	title.add_theme_font_size_override(&"font_size", TITLE_SIZE)
-	var gap := Control.new()
-	gap.custom_minimum_size.y = HEARTH_GAP
-	gap.mouse_filter = MOUSE_FILTER_IGNORE
-	column.add_child(gap)
-	var owned := _owned
-	owned.alignment = BoxContainer.ALIGNMENT_CENTER
-	owned.add_theme_constant_override(&"separation", 8)
-	column.add_child(owned)
+	_picture.texture = load(SCENE)
+	_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_picture.mouse_filter = MOUSE_FILTER_IGNORE
+	_picture.size = SCENE_SIZE
+	add_child(_picture)
+	_add_bench()
+	_floor.color = UiPalette.BACKGROUND
+	_floor.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(_floor)
+	_column.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, int(ScreenTemplate.MARGIN))
+	_column.add_theme_constant_override(&"separation", 4)
+	add_child(_column)
+	_pills.alignment = BoxContainer.ALIGNMENT_CENTER
+	_pills.add_theme_constant_override(&"separation", 8)
+	_column.add_child(_pills)
 	for currency: String in ["gold", "cloth", "mist_thread"]:
 		var chip := CurrencyChip.new()
-		chip.set_named(true)
-		chip.size_flags_horizontal = SIZE_EXPAND_FILL
-		owned.add_child(chip)
+		_pills.add_child(chip)
 		_chips[currency] = chip
-	column.add_child(_tabs)
-	for tab in TABS:
-		_tabs.add_chip(tab, tr("ui.atelier.tab.%s" % tab))
-	# Four tabs share the width.
-	for tab in TABS:
-		var chip := _tabs.get_chip(tab)
-		chip.add_theme_font_size_override(&"font_size", 13)
-	# The collection is not a fifth tab: the header button opens it.
-	_tabs.get_chip("collection").hide()
-	_tabs.chosen.connect(func(_id: String) -> void: _refresh())
-	column.add_child(_slots)
-	_slots.add_chip(ALL, tr("ui.atelier.all"))
+	_stage.size_flags_vertical = SIZE_EXPAND_FILL
+	_stage.mouse_filter = MOUSE_FILTER_IGNORE
+	_stage.resized.connect(_place_scene)
+	_column.add_child(_stage)
+	_add_tools()
+	_add_slots()
+	_column.add_child(_filter)
+	_filter.add_chip(ALL, tr("ui.atelier.all"))
 	for slot: String in PlayerState.GEAR_SLOTS:
-		_slots.add_chip(slot, tr("ui.atelier.slot.%s" % slot))
-	_slots.chosen.connect(func(_id: String) -> void: _refresh())
-	_scroll.size_flags_vertical = SIZE_EXPAND_FILL
+		_filter.add_chip(slot, tr("ui.atelier.slot.%s" % slot))
+	_filter.chosen.connect(func(_id: String) -> void: _refresh())
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	column.add_child(_scroll)
+	_column.add_child(_scroll)
 	_list.size_flags_horizontal = SIZE_EXPAND_FILL
-	_list.add_theme_constant_override(&"separation", 6)
+	_list.add_theme_constant_override(&"h_separation", 6)
+	_list.add_theme_constant_override(&"v_separation", 6)
 	_scroll.add_child(_list)
-	_reason_line.theme_type_variation = &"SmallLabel"
-	_reason_line.name = "Reason"
-	_reason_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_reason_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_reason_line.add_theme_color_override(&"font_color", UiPalette.DANGER.lightened(0.3))
-	column.add_child(_reason_line)
-	_action.custom_minimum_size = BUTTON_SIZE
-	_action.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_action.pressed.connect(_act)
-	column.add_child(_action)
+	_parchment = AtelierParchment.new(_rules)
+	_column.add_child(_parchment)
+	_add_buttons()
 	var back := Button.new()
 	back.pressed.connect(go_back)
-	var book := _book
-	book.name = "Book"
-	book.custom_minimum_size = Vector2(48, 48)
-	book.icon = UiIcons.texture("nav_grimoire", 24)
-	book.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	book.tooltip_text = tr("ui.atelier.tab.collection")
-	book.accessibility_name = tr("ui.atelier.tab.collection")
-	book.pressed.connect(open_tab.bind("collection"))
-	ScreenTemplate.add_header(column, title, back, book)
+	_title.theme_type_variation = &"TitleLabel"
+	_title.add_theme_font_size_override(&"font_size", TITLE_SIZE)
+	_book.name = "Book"
+	_book.custom_minimum_size = Vector2(48, 48)
+	_book.icon = UiIcons.texture("nav_grimoire", 24)
+	_book.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_book.tooltip_text = tr("ui.atelier.tab.collection")
+	_book.accessibility_name = tr("ui.atelier.tab.collection")
+	_book.pressed.connect(open_tab.bind(COLLECTION))
+	ScreenTemplate.add_header(_column, _title, back, _book)
+	add_child(_show)
+	_show.finished.connect(_end_show)
+	resized.connect(func() -> void:
+		if _state and visible:
+			_refresh())
+
+
+func _add_bench() -> void:
+	var gradient := Gradient.new()
+	gradient.set_color(0, Color(1, 1, 1, 0.55))
+	gradient.set_color(1, Color(1, 1, 1, 0))
+	var glow := GradientTexture2D.new()
+	glow.gradient = gradient
+	glow.fill = GradientTexture2D.FILL_RADIAL
+	glow.fill_from = Vector2(0.5, 0.5)
+	glow.fill_to = Vector2(1.0, 0.5)
+	_halo.texture = glow
+	_halo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_halo.size = Vector2(HALO_SIZE, HALO_SIZE * 0.8)
+	_halo.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(_halo)
+	_bench.name = "Bench"
+	_bench.size = Vector2(96, 96)
+	add_child(_bench)
+
+
+## The item rests on the bench of the scene, just above the tools. On a short screen the front of
+## the bench runs under them, to leave the item room.
+func _place_scene() -> void:
+	# Under the title on a short screen.
+	_bench.zoom = 2.0 if _is_short() else 3.0
+	_bench.queue_redraw()
+	var bottom := _column.position.y + _stage.position.y + _stage.size.y
+	var front := 8.0 if _is_short() else SCENE_SIZE.y - BENCH_Y - 8.0
+	_picture.position = Vector2(roundf((size.x - SCENE_SIZE.x) / 2.0),
+			roundf(bottom - front - BENCH_Y))
+	var floor_top := roundf(bottom + 2.0)
+	_floor.position = Vector2(0, floor_top)
+	_floor.size = Vector2(size.x, maxf(size.y - floor_top, 0.0))
+	var rest := Vector2(roundf(size.x / 2.0), _picture.position.y + BENCH_Y)
+	var drawn := Vector2.ZERO if _bench.texture == null else _bench.texture.get_size() * _bench.zoom
+	_bench.position = (rest - Vector2(_bench.size.x / 2.0, (_bench.size.y + drawn.y) / 2.0)).round()
+	_halo.position = rest - Vector2(_halo.size.x / 2.0, drawn.y / 2.0 + _halo.size.y / 2.0)
+
+
+func _add_tools() -> void:
+	_tools_row.add_theme_constant_override(&"separation", 6)
+	_column.add_child(_tools_row)
+	for tool in TOOLS:
+		var button := Button.new()
+		button.custom_minimum_size = Vector2(48, TOOL_HEIGHT)
+		button.size_flags_horizontal = SIZE_EXPAND_FILL
+		button.accessibility_name = tr("ui.atelier.tab.%s" % tool)
+		button.pressed.connect(open_tab.bind(tool))
+		_stack(button, UiIcons.texture("atelier_%s" % tool, 24), tr("ui.atelier.tab.%s" % tool), 12)
+		_tools_row.add_child(button)
+		_tool_buttons[tool] = button
+
+
+func _add_slots() -> void:
+	_slots_row.add_theme_constant_override(&"separation", 4)
+	_column.add_child(_slots_row)
+	for slot: String in PlayerState.GEAR_SLOTS:
+		var button := Button.new()
+		button.custom_minimum_size = Vector2(48, SLOT_HEIGHT)
+		button.size_flags_horizontal = SIZE_EXPAND_FILL
+		button.accessibility_name = tr("ui.atelier.slot_one.%s" % slot)
+		for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"focus"]:
+			button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+		var picture := PixelArt.new(1.0, 28.0)
+		for model: String in _rules.models():
+			if _rules.slot_of(model) == slot:
+				picture.show_item(slot, PlayerState.gear_key(model, "common", 0))
+				break
+		_stack(button, null, tr("ui.atelier.slot_one.%s" % slot), 11, picture)
+		button.draw.connect(func() -> void:
+			button.draw_rect(Rect2(0, button.size.y - 3, button.size.x, 3),
+					UiPalette.PRIMARY if slot == _slot else UiPalette.PANEL_LIGHT))
+		button.pressed.connect(select_slot.bind(slot))
+		_slots_row.add_child(button)
+		_slot_buttons[slot] = button
+
+
+## A picture over a name, filling a button.
+func _stack(button: Button, icon: Texture2D, text: String, font_size: int,
+		picture: Control = null) -> void:
+	var box := VBoxContainer.new()
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override(&"separation", 1)
+	box.mouse_filter = MOUSE_FILTER_IGNORE
+	box.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	if picture == null:
+		var rect := TextureRect.new()
+		rect.texture = icon
+		rect.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		rect.mouse_filter = MOUSE_FILTER_IGNORE
+		picture = rect
+	box.add_child(picture)
+	var label := _note(text)
+	label.name = "Name"
+	label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	label.add_theme_font_size_override(&"font_size", font_size)
+	box.add_child(label)
+	button.add_child(box)
+
+
+func _add_buttons() -> void:
+	_buttons.add_theme_constant_override(&"separation", 8)
+	_column.add_child(_buttons)
+	_action.name = "Honey"
+	_action.theme_type_variation = &"PrimaryButton"
+	_action.custom_minimum_size = Vector2(48, BUTTON_HEIGHT)
+	_action.size_flags_horizontal = SIZE_EXPAND_FILL
+	_action.pressed.connect(_act)
+	_buttons.add_child(_action)
+	_fuse_all_button.name = "FuseAll"
+	_fuse_all_button.text = tr("ui.atelier.fuse_all")
+	_fuse_all_button.custom_minimum_size = Vector2(48, BUTTON_HEIGHT)
+	_fuse_all_button.pressed.connect(_ask_fuse_all)
+	_buttons.add_child(_fuse_all_button)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override(&"separation", 12)
+	row.mouse_filter = MOUSE_FILTER_IGNORE
+	row.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_action.add_child(row)
+	_verb.name = "Verb"
+	_verb.mouse_filter = MOUSE_FILTER_IGNORE
+	_verb.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_verb.add_theme_constant_override(&"outline_size", 0)
+	row.add_child(_verb)
+	_price.name = "Price"
+	_price.centered = false
+	_price.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_price.size_flags_horizontal = SIZE_SHRINK_CENTER
+	_price.size_flags_vertical = SIZE_SHRINK_CENTER
+	_price.mouse_filter = MOUSE_FILTER_IGNORE
+	_price.add_theme_font_size_override(&"normal_font_size", 14)
+	_price.add_theme_constant_override(&"outline_size", 0)
+	row.add_child(_price)
+	_continue.name = "Continue"
+	_continue.text = tr("ui.show.continue")
+	_continue.custom_minimum_size = Vector2(48, BUTTON_HEIGHT)
+	_continue.size_flags_horizontal = SIZE_EXPAND_FILL
+	_continue.pressed.connect(_leave_result)
+	_buttons.add_child(_continue)
 
 
 func open(state: PlayerState, tab := "craft") -> void:
@@ -128,12 +289,16 @@ func open(state: PlayerState, tab := "craft") -> void:
 	open_tab(tab)
 
 
-## One step back, for the header arrow and Android back: the popup, then the collection, then
-## the Atelier itself.
+## One step back, for the header arrow and Android back: the popup or the item just made, then the
+## collection, then the Atelier itself.
 func go_back() -> void:
-	if _popup:
+	if _show.is_playing():
+		_show.skip()
+	elif _popup:
 		_close_popup()
-	elif _tabs.get_selected() == "collection":
+	elif _result != "":
+		_leave_result()
+	elif _tool == COLLECTION:
 		open_tab("craft")
 	else:
 		hide()
@@ -141,15 +306,35 @@ func go_back() -> void:
 
 
 func open_tab(tab: String) -> void:
-	_tabs.select(tab)
+	_tool = tab
+	_result = ""
+	_scroll.scroll_vertical = 0
+	# "Fusionner" opens on a slot that has a fusion to do.
+	if tab == "fuse" and _state and not _can_fuse(_slot):
+		for slot: String in PlayerState.GEAR_SLOTS:
+			if _can_fuse(slot):
+				_slot = slot
+				break
 	_refresh()
 
 
-## The row of `key` becomes the one the bottom button acts on.
+func select_slot(slot: String) -> void:
+	_slot = slot
+	_result = ""
+	_scroll.scroll_vertical = 0
+	_refresh()
+
+
+func get_slot() -> String:
+	return _slot
+
+
+## The card of `key` becomes the one on the bench.
 func pick(key: String) -> void:
 	if not _actions.has(key):
 		return
 	_picked = key
+	_result = ""
 	_paint_picked()
 
 
@@ -157,24 +342,55 @@ func get_picked() -> String:
 	return _picked
 
 
+func get_tool() -> String:
+	return _tool
+
+
+func get_tool_button(tool: String) -> Button:
+	return _tool_buttons[tool]
+
+
+func get_slot_button(slot: String) -> Button:
+	return _slot_buttons[slot]
+
+
+## The slot filter of the collection.
 func get_slot_filter() -> FilterChips:
-	return _slots
+	return _filter
 
 
 func get_action_button() -> Button:
 	return _action
 
 
-## Why the bottom button cannot act on the picked row, "" when it can.
+func get_continue_button() -> Button:
+	return _continue
+
+
+func get_fuse_all_button() -> Button:
+	return _fuse_all_button
+
+
+## The words of the honey button, its price left out.
+func get_action_text() -> String:
+	return _verb.text
+
+
+## Why the button cannot act on the picked card, "" when it can.
 func get_reason_text() -> String:
-	return _reason_line.text if _reason_line.visible else ""
+	var line: Label = _parchment.find_child("Reason", true, false)
+	return "" if line == null else line.text
 
 
-func get_tabs() -> FilterChips:
-	return _tabs
+func get_parchment() -> AtelierParchment:
+	return _parchment
 
 
-## The rows of the open tab, in order.
+func get_show() -> AtelierShow:
+	return _show
+
+
+## The cards of the open tool, in order.
 func get_rows() -> Array[Control]:
 	var rows: Array[Control] = []
 	for child in _list.get_children():
@@ -182,7 +398,7 @@ func get_rows() -> Array[Control]:
 	return rows
 
 
-## The row of the model or stack `key`, null when the tab has none.
+## The card of the model or stack `key`, null when there is none.
 func get_row(key: String) -> Control:
 	for row in get_rows():
 		if row.get_meta(&"key", "") == key:
@@ -219,47 +435,70 @@ func _refresh() -> void:
 		child.queue_free()
 	_actions.clear()
 	_frames.clear()
-	var collection := _tabs.get_selected() == "collection"
+	var collection := _tool == COLLECTION
 	_title.text = tr("ui.atelier.tab.collection" if collection else "ui.atelier.title")
-	_owned.visible = not collection
-	_tabs.visible = not collection
+	for node: Control in [_pills, _stage, _tools_row, _slots_row, _picture, _bench, _halo, _floor]:
+		node.visible = not collection
+	_filter.visible = collection
+	_scroll.size_flags_vertical = SIZE_EXPAND_FILL if collection else SIZE_FILL
+	_list.columns = 1 if collection else COLUMNS
 	# Hidden but keeping its room, so the title stays centred.
 	_book.modulate.a = 0.0 if collection else 1.0
 	_book.disabled = collection
-	_scroll.scroll_vertical = 0 if collection else _scroll.scroll_vertical
-	match _tabs.get_selected():
+	for tool: String in _tool_buttons:
+		_tool_buttons[tool].theme_type_variation = &"SelectedButton" if tool == _tool else &""
+	for slot: String in _slot_buttons:
+		var button: Button = _slot_buttons[slot]
+		button.modulate = Color.WHITE if slot == _slot else Color(1, 1, 1, 0.6)
+		button.queue_redraw()
+	_fuse_all_button.visible = false
+	match _tool:
 		"craft":
 			_show_craft()
 		"fuse":
 			_show_fuse()
-		"forge":
-			_show_forge()
-		"recycle":
-			_show_recycle()
-		"collection":
+		"forge", "recycle":
+			_show_owned()
+		COLLECTION:
 			_show_collection()
+	# One row of cards; more scroll, a sliver of the next one showing.
+	_scroll.custom_minimum_size.y = 0.0 if collection else _card_height() \
+			+ (14.0 if _list.get_child_count() > COLUMNS else 0.0)
 	if not _actions.has(_picked):
 		_picked = "" if _actions.is_empty() else str(_actions.keys()[0])
 	_paint_picked()
 	AudioDirector.of(self).attach_buttons.call_deferred(self)
 
 
+func _is_short() -> bool:
+	return size.y < SHORT_HEIGHT
+
+
+func _card_height() -> float:
+	return 80.0 if _is_short() else 108.0
+
+
+func _models_of_slot() -> Array:
+	return Array(_rules.models()).filter(
+			func(model: String) -> bool: return _rules.slot_of(model) == _slot)
+
+
+func _owned_of_slot() -> Array:
+	return _state.get_gear().filter(
+			func(item: Dictionary) -> bool: return _rules.slot_of(item["model"]) == _slot)
+
+
 func _show_craft() -> void:
-	for slot: String in PlayerState.GEAR_SLOTS:
-		for model: String in _rules.models():
-			if _rules.slot_of(model) != slot or not _wanted(model):
-				continue
-			var recipe := _rules.recipe(model)
-			var card := _card(model, tr("gear.%s.name" % model), "common")
-			_add_effect(card, PlayerState.gear_key(model, "common", 0))
-			_add_cost(card, recipe)
-			_offer(model, "craft", model, {"action": "craft", "model": model}, recipe)
+	for model: String in _models_of_slot():
+		var recipe := _rules.recipe(model)
+		var key := PlayerState.gear_key(model, "common", 0)
+		_add_card(model, key, _effect_text(key))
+		_offer(model, {"action": "craft", "model": model}, recipe)
 
 
 func _show_fuse() -> void:
-	var stacks := {}  # "model:rarity" -> {model, rarity}
-	var possible := 0
-	for item: Dictionary in _state.get_gear():
+	var stacks := {}  # "model:rarity" -> item
+	for item: Dictionary in _owned_of_slot():
 		if _rules.next_rarity(item["rarity"]) != "":
 			stacks["%s:%s" % [item["model"], item["rarity"]]] = item
 	for key: String in stacks:
@@ -267,106 +506,207 @@ func _show_fuse() -> void:
 		var rarity: String = stacks[key]["rarity"]
 		var owned := _available(_state, model, rarity)
 		var needed := _rules.fusion_count(rarity)
-		if owned >= needed:
-			possible += 1
-		if not _wanted(model):
-			continue
-		var card := _card(key, tr("gear.%s.name" % model), rarity)
-		var into := tr("gear.rarity.%s" % _rules.next_rarity(rarity))
-		_add_effect(card, PlayerState.gear_key(model, rarity, 0))
-		card.add_child(_note(tr("ui.atelier.fusion_line") % [owned, needed, into]))
-		_offer(key, "fuse", model, {"action": "fuse", "model": model, "rarity": rarity}, {},
+		_add_card(key, PlayerState.gear_key(model, rarity, 0), "%d / %d" % [owned, needed])
+		_offer(key, {"action": "fuse", "model": model, "rarity": rarity}, {},
 				tr("ui.atelier.need_copies") % (needed - owned) if owned < needed else "")
+	var any := false
+	var possible := false
+	for item: Dictionary in _state.get_gear():
+		if _rules.next_rarity(item["rarity"]) != "":
+			any = true
+	for slot: String in PlayerState.GEAR_SLOTS:
+		possible = possible or _can_fuse(slot)
+	_fuse_all_button.visible = any
+	_fuse_all_button.disabled = not possible
 	if stacks.is_empty():
-		_list.add_child(_note(tr("ui.atelier.empty_fuse")))
-		return
-	var all := _button("ui.atelier.fuse_all")
-	all.name = "FuseAll"
-	all.disabled = possible == 0
-	all.pressed.connect(_fuse_all)
-	_list.add_child(all)
-	_list.move_child(all, 0)
+		_add_empty("ui.atelier.empty_fuse")
 
 
-func _show_forge() -> void:
-	var milestones := _rules.milestone_levels()
-	for item: Dictionary in _state.get_gear():
-		if not _wanted(item["model"]):
-			continue
+## Forge and recycle list the owned items of the slot.
+func _show_owned() -> void:
+	for item: Dictionary in _owned_of_slot():
 		var key := PlayerState.gear_key(item["model"], item["rarity"], item["plus"])
-		var next: int = item["plus"] + 1
-		var card := _card(key, _item_name(item), item["rarity"])
-		_add_effect(card, key)
-		var cost := _rules.forge_cost(next)
-		var ahead := milestones.filter(func(level: int) -> bool: return level >= next)
-		if not cost.is_empty() and not ahead.is_empty():
-			var names := ahead.map(func(level: int) -> String: return "+%d" % level)
-			card.add_child(_note(tr("ui.atelier.milestones") % ", ".join(names)))
-		_add_cost(card, cost)
-		_offer(key, "forge", item["model"], {"action": "forge", "model": item["model"],
-				"rarity": item["rarity"], "plus": item["plus"]}, cost,
-				tr("ui.atelier.forge_max") if cost.is_empty() else "")
+		var action := {"action": _tool, "model": item["model"], "rarity": item["rarity"],
+				"plus": item["plus"]}
+		var worn: bool = _state.get_equipped().get(_slot) == key
+		var line := tr("ui.atelier.worn_tag") if worn else _effect_text(key)
+		if item["count"] > 1:
+			line = "×%d · %s" % [item["count"], line]
+		_add_card(key, key, line)
+		if _tool == "forge":
+			var cost := _rules.forge_cost(item["plus"] + 1)
+			_offer(key, action, cost, tr("ui.atelier.forge_max") if cost.is_empty() else "")
+		else:
+			var held := _state.get_gear_available(item["model"], item["rarity"], item["plus"]) == 0
+			_offer(key, action, {}, tr("ui.atelier.worn") if held else "")
 	if _list.get_child_count() == 0:
-		_list.add_child(_note(tr("ui.atelier.empty")))
+		_add_empty("ui.atelier.empty")
 
 
-func _show_recycle() -> void:
-	for item: Dictionary in _state.get_gear():
-		if not _wanted(item["model"]):
-			continue
-		var key := PlayerState.gear_key(item["model"], item["rarity"], item["plus"])
-		var card := _card(key, "%s ×%d" % [_item_name(item), item["count"]], item["rarity"])
-		_add_effect(card, key)
-		card.add_child(_note(tr("ui.atelier.gives") % _amounts(
-				_rules.recycle_value(item["rarity"], item["plus"]))))
-		var worn := _state.get_gear_available(item["model"], item["rarity"], item["plus"]) == 0
-		_offer(key, "recycle", item["model"], {"action": "recycle", "model": item["model"],
-				"rarity": item["rarity"], "plus": item["plus"]}, {},
-				tr("ui.atelier.worn") if worn else "")
-	if _list.get_child_count() == 0:
-		_list.add_child(_note(tr("ui.atelier.empty")))
+func _add_empty(key: String) -> void:
+	_list.columns = 1
+	var note := _note(tr(key))
+	note.size_flags_horizontal = SIZE_EXPAND_FILL
+	note.custom_minimum_size.x = 1.0
+	_list.add_child(note)
 
 
-func _wanted(model: String) -> bool:
-	return _slots.get_selected() in [ALL, _rules.slot_of(model)]
+func _can_fuse(slot: String) -> bool:
+	return _state.get_gear().any(func(item: Dictionary) -> bool:
+		var rarity: String = item["rarity"]
+		return _rules.slot_of(item["model"]) == slot and _rules.next_rarity(rarity) != "" \
+				and _available(_state, item["model"], rarity) >= _rules.fusion_count(rarity))
 
 
-## What the bottom button does once the row `key` is picked. `why` forbids it; a `cost` not held
-## turns the button into the way to what is missing.
-func _offer(key: String, verb: String, model: String, action: Dictionary, cost: Dictionary,
-		why := "") -> void:
+## "+4 % critique".
+func _effect_text(key: String) -> String:
+	var parts := _rules.item_parts(key)
+	return "%s %s" % [GearLines.value_text(parts["effect"], parts["value"]),
+			tr("gear.stat_short.%s" % parts["effect"]).to_lower()]
+
+
+## What the button does once the card `key` is picked. `why` forbids it; a `cost` not held
+## turns the press into the way to what is missing.
+func _offer(key: String, action: Dictionary, cost: Dictionary, why := "") -> void:
 	var missing := ""
 	for currency: String in cost:
 		if why == "" and _state.get_currency(currency) < cost[currency]:
 			missing = currency
-			why = tr("ui.atelier.missing") % _currency_name(currency)
+			why = "%s · %s" % [tr("ui.atelier.missing") % _currency_name(currency),
+					tr("ui.atelier.source.%s" % currency)]
 			break
-	var named := tr("ui.atelier.the.%s" % _rules.slot_of(model)) % tr("gear.%s.name" % model)
-	_actions[key] = {"action": action, "why": why, "source": missing,
-			"text": tr("ui.atelier.do.%s" % verb) % named}
+	_actions[key] = {"action": action, "why": why, "source": missing, "cost": cost}
 
 
 func _paint_picked() -> void:
 	for key: String in _frames:
-		_frames[key].theme_type_variation = &"HighlightCard" if key == _picked else &"Card"
-	var offered: Dictionary = _actions.get(_picked, {})
-	_action.visible = not offered.is_empty()
-	_reason_line.visible = offered.get("why", "") != ""
-	if offered.is_empty():
-		return
-	_reason_line.text = offered["why"]
-	var source: String = offered["source"]
-	_action.theme_type_variation = &"PrimaryButton" if source == "" else &""
-	_action.text = offered["text"] if source == "" else tr("ui.atelier.source.%s" % source)
-	_action.disabled = source == "" and offered["why"] != ""
+		_frames[key].add_theme_stylebox_override(&"panel", _card_box(key == _picked))
+	_parchment.set_worn(_state.get_equipped())
+	var offered: Dictionary = {} if _tool == COLLECTION else _actions.get(_picked, {})
+	var result: bool = _result != "" and _tool != COLLECTION
+	var equip: bool = result and _state.get_equipped().get(_slot_of_key(_result)) != _result
+	_action.visible = equip if result else not offered.is_empty()
+	_continue.visible = result
+	if result:
+		_fuse_all_button.visible = false
+	_continue.theme_type_variation = &"" if equip else &"PrimaryButton"
+	var shown := ""
+	var data := {}
+	var verb := ""
+	var price := PackedStringArray()
+	var disabled := false
+	if result:
+		shown = _result
+		data = {"key": _result, "title": _item_name(_result), "compare": true, "keep": true,
+				"note": "%s %s" % [tr("ui.atelier.done.%s" % _result_by), _rarity_name(_result)]}
+		verb = tr("ui.conteur.equip")
+	elif not offered.is_empty():
+		var action: Dictionary = offered["action"]
+		shown = _shown_key(action)
+		data = _parchment_data(action, shown)
+		data["reason"] = offered["why"]
+		verb = tr("ui.atelier.tab.%s" % action["action"])
+		for currency: String in offered["cost"]:
+			var amount: int = offered["cost"][currency]
+			if amount > 0:
+				var part := "{%s} %s" % [currency, NumberFormat.compact(amount)]
+				if _state.get_currency(currency) < amount:
+					part = "[color=#%s]%s[/color]" % [AtelierParchment.LOSS.to_html(false), part]
+				price.append(part)
+		disabled = offered["source"] == "" and offered["why"] != ""
+	_parchment.show_data(data, _is_short())
+	_action.disabled = disabled
+	var ink := UiPalette.TEXT_DIM if disabled else UiPalette.PRIMARY_TEXT
+	_verb.text = verb
+	_verb.add_theme_font_override(&"font", _action.get_theme_font(&"font", &"PrimaryButton"))
+	_verb.add_theme_color_override(&"font_color", ink)
+	_price.add_theme_color_override(&"default_color", ink)
+	_price.visible = not price.is_empty()
+	_price.show_cost("  ".join(price))
+	_action.accessibility_name = verb
+	# The bench: the item picked, or the one a tap would work on.
+	var on_bench := _result if result else ""
+	if on_bench == "" and not offered.is_empty():
+		var action: Dictionary = offered["action"]
+		on_bench = shown if action["action"] == "craft" else PlayerState.gear_key(action["model"],
+				action["rarity"], action.get("plus", 0))
+	_bench.show_item(_slot, on_bench)
+	_halo.visible = on_bench != "" and _tool != COLLECTION
+	var rarity := on_bench.get_slice(":", 1)
+	_halo.self_modulate = HALO_WARM if rarity in ["", "common"] else GearTile.rarity_color(rarity)
+	_place_scene.call_deferred()
+
+
+## The item the parchment speaks of: what the action makes, else what it works on.
+func _shown_key(action: Dictionary) -> String:
+	var model: String = action["model"]
+	match action["action"]:
+		"craft":
+			return PlayerState.gear_key(model, "common", 0)
+		"fuse":
+			return PlayerState.gear_key(model, _rules.next_rarity(action["rarity"]), 0)
+		"forge":
+			var next: int = action["plus"] + 1
+			return PlayerState.gear_key(model, action["rarity"],
+					action["plus"] if _rules.forge_cost(next).is_empty() else next)
+	return PlayerState.gear_key(model, action["rarity"], action["plus"])
+
+
+func _parchment_data(action: Dictionary, key: String) -> Dictionary:
+	var model: String = action["model"]
+	var data := {"key": key, "title": _item_name(key), "compare": true,
+			"note": tr("ui.gear.best_for") % tr("gear.%s.best_for" % model)}
+	match action["action"]:
+		"fuse":
+			var rarity: String = action["rarity"]
+			data["note"] = tr("ui.atelier.fusion_line") % [_available(_state, model, rarity),
+					_rules.fusion_count(rarity),
+					tr("gear.rarity.%s" % _rules.next_rarity(rarity))]
+		"forge":
+			var ahead := _rules.milestone_levels().filter(
+					func(level: int) -> bool: return level > action["plus"])
+			if not ahead.is_empty():
+				data["keep_note"] = true
+				data["note"] = tr("ui.atelier.milestones") % ", ".join(
+						ahead.map(func(level: int) -> String: return "+%d" % level))
+		"recycle":
+			data["compare"] = false
+			var value := _rules.recycle_value(action["rarity"], action["plus"])
+			var parts := PackedStringArray()
+			for currency: String in value:
+				if value[currency] > 0:
+					parts.append("{%s} %s" % [currency, NumberFormat.compact(value[currency])])
+			data["gives"] = tr("ui.atelier.gives") % "  ".join(parts)
+	return data
 
 
 func _act() -> void:
+	if _result != "":
+		_equip_made()
+		return
 	var offered: Dictionary = _actions[_picked]
 	if offered["source"] != "":
 		source_requested.emit(offered["source"])
+		return
+	var action: Dictionary = offered["action"]
+	# Craft and forge act at once: the parchment already said everything. Spending an item above
+	# Common asks first.
+	if action["action"] in ["fuse", "recycle"] and action["rarity"] != PlayerState.GEAR_RARITIES[0]:
+		_confirm(action)
 	else:
-		_confirm(offered["action"])
+		_apply(action)
+
+
+func _equip_made() -> void:
+	var parts := _result.split(":")
+	_rules.equip(_state, parts[0], parts[1], int(parts[2]), clock.call())
+	_leave_result()
+	gear_changed.emit()
+
+
+func _leave_result() -> void:
+	_result = ""
+	_refresh()
 
 
 func _show_collection() -> void:
@@ -374,8 +714,10 @@ func _show_collection() -> void:
 	_list.add_child(view.found_card())
 	_list.add_child(view.reward_card())
 	for model: String in _rules.models():
-		if _wanted(model):
+		if _filter.get_selected() in [ALL, _rules.slot_of(model)]:
 			_list.add_child(view.model_card(model))
+	for card: Control in _list.get_children():
+		card.size_flags_horizontal = SIZE_EXPAND_FILL
 
 
 ## "Porté" against "Nouveau" for the slot and the team power gain, then the action on a second tap.
@@ -418,12 +760,30 @@ func _apply(action: Dictionary) -> void:
 			errors = _rules.forge(_state, model, rarity, plus, now)
 		"recycle":
 			errors = _rules.recycle(_state, model, rarity, plus, now)
+	var made := {} if not errors.is_empty() or action["action"] == "recycle" else _made(before)
+	if not made.is_empty():
+		_result_by = action["action"]
+		_result = PlayerState.gear_key(made["model"], made["rarity"], made["plus"])
+		# The next forge goes on with the same item.
+		if _result_by == "forge":
+			_picked = _result
 	_refresh()
 	if not errors.is_empty():
 		return
 	gear_changed.emit()
-	if action["action"] != "recycle":
-		_reveal(action["action"], _made(before))
+	if not made.is_empty():
+		_play_show()
+
+
+## The hammer blow; the buttons come once it is over.
+func _play_show() -> void:
+	_buttons.modulate.a = 0.0
+	_place_scene()
+	_show.play(_bench, _picture)
+
+
+func _end_show() -> void:
+	_buttons.modulate.a = 1.0
 
 
 ## Item key -> count.
@@ -443,39 +803,34 @@ func _made(before: Dictionary) -> Dictionary:
 	return {}
 
 
-## The new item, popping in its rarity color, with a button to wear it.
-func _reveal(action: String, item: Dictionary) -> void:
-	if item.is_empty():
+## "Fusionner tout" asks first when it would spend an item above Common.
+func _ask_fuse_all() -> void:
+	if not _fuse_all_spends_rare():
+		_fuse_all()
 		return
-	var popup := _open_popup(tr("ui.atelier.done.%s" % action))
-	var key := PlayerState.gear_key(item["model"], item["rarity"], item["plus"])
-	var icon := ItemIcon.from_key(_rules.slot_of(item["model"]), key)
-	icon.name = "Icon"
-	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	popup.add_content(icon)
-	var heading := _note(_item_name(item))
-	heading.name = "Item"
-	heading.theme_type_variation = &"SectionLabel"
-	heading.add_theme_color_override(&"font_color", StorytellerScreen.RARITY_COLORS[item["rarity"]])
-	popup.add_content(heading)
-	var parts := _rules.item_parts(key)
-	popup.add_content(GearLines.sentence(item["model"], parts))
-	popup.add_content(GearLines.best_for(item["model"]))
-	if _state.get_equipped().get(_rules.slot_of(item["model"])) != key:
-		popup.add_content(_compare(key))
-		popup.add_button(tr("ui.conteur.equip"), true).pressed.connect(func() -> void:
-			_rules.equip(_state, item["model"], item["rarity"], item["plus"], clock.call())
-			_close_popup()
-			_refresh()
-			gear_changed.emit())
-	popup.add_button(tr("ui.show.ok")).pressed.connect(_close_popup)
-	if not Motion.is_reduced():
-		Motion.pop_in(heading)
-		if item["rarity"] != "common" or item["plus"] in _rules.milestone_levels():
-			Motion.sparkle.call_deferred(heading)
+	var popup := _open_popup(tr("ui.atelier.confirm.fuse"))
+	popup.add_content(_note(tr("ui.atelier.fuse_all_rare")))
+	popup.add_button(tr("ui.atelier.confirm"), true).pressed.connect(_fuse_all)
+	popup.add_button(tr("ui.atelier.cancel")).pressed.connect(_close_popup)
+
+
+## Tried on a copy: the Commons first, then whether a higher fusion is left to make.
+func _fuse_all_spends_rare() -> bool:
+	var copy := PlayerState.from_dict(_state.to_dict())
+	for model: String in _rules.models():
+		while _rules.fuse(copy, model, PlayerState.GEAR_RARITIES[0], clock.call()).is_empty():
+			pass
+	for item: Dictionary in copy.get_gear():
+		var rarity: String = item["rarity"]
+		if rarity != PlayerState.GEAR_RARITIES[0] and _rules.next_rarity(rarity) != "" \
+				and _available(copy, item["model"], rarity) >= _rules.fusion_count(rarity):
+			return true
+	return false
 
 
 func _fuse_all() -> void:
+	_close_popup()
+	_result = ""
 	var made := _rules.fuse_all(_state, clock.call())
 	_refresh()
 	if made == 0:
@@ -502,105 +857,81 @@ func _close_popup() -> void:
 		_popup = null
 
 
-## A row of the list, picked by a tap; returns the column to fill.
-func _card(key: String, heading: String, rarity: String) -> VBoxContainer:
+## A card of the grid, picked by a tap: picture, short name, short line.
+func _add_card(id: String, key: String, line: String) -> void:
+	var parts := key.split(":")
 	var card := PanelContainer.new()
-	card.theme_type_variation = &"Card"
-	card.custom_minimum_size.y = ROW_HEIGHT
+	card.custom_minimum_size = Vector2(0, _card_height())
+	card.size_flags_horizontal = SIZE_EXPAND_FILL
 	card.mouse_filter = MOUSE_FILTER_PASS
-	card.set_meta(&"key", key)
-	_frames[key] = card
+	card.set_meta(&"key", id)
+	_frames[id] = card
 	var tap := IconTap.guard(card)
 	card.gui_input.connect(func(event: InputEvent) -> void:
 		var click := event as InputEventMouseButton
 		if click and not click.pressed and click.button_index == MOUSE_BUTTON_LEFT and tap.call():
-			pick(key))
-	var row := HBoxContainer.new()
-	row.mouse_filter = MOUSE_FILTER_IGNORE
-	row.add_theme_constant_override(&"separation", 8)
-	card.add_child(row)
-	var model := key.get_slice(":", 0)
-	if _rules.models().has(model):
-		var icon := ItemIcon.from_key(_rules.slot_of(model), key if key.contains(":") \
-				else "%s:%s:0" % [model, rarity])
-		icon.name = "Icon"
-		icon.custom_minimum_size = Vector2(56, 56)
-		row.add_child(icon)
+			pick(id))
 	var column := VBoxContainer.new()
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_theme_constant_override(&"separation", 0)
 	column.mouse_filter = MOUSE_FILTER_IGNORE
-	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	column.add_theme_constant_override(&"separation", 2)
-	row.add_child(column)
-	var label := _note(heading)
+	card.add_child(column)
+	var picture := PixelArt.new(2.0, 40.0 if _is_short() else 62.0)
+	picture.name = "Picture"
+	picture.show_item(_slot, key)
+	column.add_child(picture)
+	var label := _note(tr("gear.%s.short" % parts[0]) + ("" if parts[2] == "0" else " +" + parts[2]))
 	label.name = "Name"
 	label.theme_type_variation = &""
-	if rarity != "common":
-		label.text = "%s · %s" % [heading, tr("gear.rarity.%s" % rarity)]
-		label.add_theme_color_override(&"font_color", StorytellerScreen.RARITY_COLORS[rarity])
-	# Every line of a row reads from the left.
-	column.child_entered_tree.connect(func(child: Node) -> void:
-		if child is Label:
-			(child as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT)
+	label.add_theme_font_size_override(&"font_size", 13)
+	if parts[1] != "common":
+		label.add_theme_color_override(&"font_color", StorytellerScreen.RARITY_COLORS[parts[1]])
 	column.add_child(label)
+	var effect := _note(line)
+	effect.name = "Effect"
+	effect.add_theme_font_size_override(&"font_size", 11)
+	effect.add_theme_color_override(&"font_color", UiPalette.GOLD)
+	column.add_child(effect)
 	_list.add_child(card)
-	return column
+
+
+func _card_box(picked: bool) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = UiPalette.PANEL
+	box.border_color = UiPalette.GOLD if picked else UiPalette.MUTED
+	box.set_border_width_all(2)
+	box.set_corner_radius_all(6)
+	box.set_content_margin_all(2)
+	if picked:
+		box.shadow_color = Color(UiPalette.GOLD, 0.45)
+		box.shadow_size = 4
+	return box
 
 
 ## The worn item of the slot of `key` against it.
 func _compare(key: String) -> VBoxContainer:
-	var worn: Variant = _state.get_equipped().get(_rules.slot_of(key.get_slice(":", 0)))
+	var worn: Variant = _state.get_equipped().get(_slot_of_key(key))
 	return GearLines.compare({} if worn == null else _rules.item_stats(worn),
 			_rules.item_stats(key))
 
 
-## The sentence of the item `key` and its main stat, smaller.
-func _add_effect(card: VBoxContainer, key: String) -> void:
-	var parts := _rules.item_parts(key)
-	card.add_child(GearLines.sentence(key.get_slice(":", 0), parts))
-	card.add_child(GearLines.main_stat(parts))
-
-
-## The amounts of a recipe on one line, those not held in red.
-func _add_cost(card: VBoxContainer, cost: Dictionary) -> void:
-	var parts := PackedStringArray()
-	for currency: String in cost:
-		if cost[currency] <= 0:
-			continue
-		var part := "{%s} %s" % [currency, NumberFormat.compact(cost[currency])]
-		parts.append(CostLabel.danger(part, _state.get_currency(currency) < cost[currency]))
-	if parts.is_empty():
-		return
-	var line := CostLabel.new()
-	line.centered = false
-	line.name = "Cost"
-	line.add_theme_font_size_override(&"normal_font_size", 13)
-	line.show_cost("   ".join(parts))
-	card.add_child(line)
+func _slot_of_key(key: String) -> String:
+	return _rules.slot_of(key.get_slice(":", 0))
 
 
 func _currency_name(currency: String) -> String:
 	return tr("glossary.gold.title" if currency == "gold" else "gear.%s.name" % currency)
 
 
-## "120 Or, 4 Étoffe"; the look is not an amount.
-func _amounts(value: Dictionary) -> String:
-	var texts := PackedStringArray()
-	for currency: String in ["gold", "cloth", "mist_thread"]:
-		if value.get(currency, 0) > 0:
-			texts.append("%s %s" % [NumberFormat.compact(value[currency]), _currency_name(currency)])
-	return ", ".join(texts)
+## "Chapeau de l'Érudit +2".
+func _item_name(key: String) -> String:
+	var parts := key.split(":")
+	var name_text := tr("gear.%s.name" % parts[0])
+	return name_text if parts[2] == "0" else "%s +%s" % [name_text, parts[2]]
 
 
-func _item_name(item: Dictionary) -> String:
-	return "%s +%d" % [tr("gear.%s.name" % item["model"]), item["plus"]]
-
-
-func _button(key: String) -> Button:
-	var button := Button.new()
-	button.name = "Action"
-	button.text = tr(key)
-	button.custom_minimum_size = BUTTON_SIZE
-	return button
+func _rarity_name(key: String) -> String:
+	return tr("gear.rarity.%s" % key.get_slice(":", 1))
 
 
 func _note(text: String) -> Label:
