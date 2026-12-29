@@ -22,7 +22,9 @@ const HAND_ICONS: Array[String] = [
 		"nav_events", "nav_shop", "menu_settings", "menu_edit", "menu_ranking", "menu_pause",
 		"menu_mark_on", "menu_mark_off", "menu_letter", "menu_help", "note_new", "note_improved",
 		"note_fixed", "skill_passive", "skill_ultimate", "skill_attack", "result_replay",
-		"status_stun", "status_slow", "status_taunt", "lock"]
+		"status_stun", "status_slow", "status_taunt", "lock",
+		"star_off", "star_awakened", "plus", "mode_race",
+		"atelier_craft", "atelier_fuse", "atelier_forge", "atelier_recycle"]
 const STRIP_OUTPUT := "res://assets/sprites/%s.png"
 const OUTLINE := Color("181425")
 const COLORS := {
