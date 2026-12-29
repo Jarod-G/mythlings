@@ -1241,8 +1241,6 @@ ui.fishing.title,La Pêche
 ui.fishing.too_early,Trop tôt…
 ui.fishing.unknown,???
 ui.fishing.wait,Attendez qu'il morde…
-ui.friendship.and_one,et un autre
-ui.friendship.and_others,et %d autres
 ui.friendship.close,Fermer
 ui.friendship.most_loyal,Votre plus fidèle ami
 ui.friendship.next,Prochain cœur : %s
@@ -1256,7 +1254,9 @@ ui.friendship.petting_done,Caresse du jour : faite
 ui.friendship.petting_left,Caresse du jour : pas encore faite (+%d)
 ui.friendship.read_page,Lire sa page
 ui.friendship.title,Amitié
-ui.friendship.trusts,vous fait plus confiance
+ui.friendship.trusts,%s vous fait plus confiance.
+ui.friendship.trusts_and_one,%s et un autre monstre vous font plus confiance.
+ui.friendship.trusts_and_others,%s et %d autres monstres vous font plus confiance.
 ui.friendship.way,Vers le %de cœur : %s / %s
 ui.garden.cancel,Annuler
 ui.garden.empty,Planter

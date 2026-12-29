@@ -69,7 +69,8 @@ func test_the_result_line_tells_the_gain() -> void:
 	var line := HeartLine.new()
 	add_child_autofree(line)
 	line.show_gain({"monster_id": ID, "heart": 2, "others": 2}, "water")
-	assert_string_contains(line.get_text(), tr("ui.friendship.and_others") % 2)
+	assert_eq(line.get_text(),
+			tr("ui.friendship.trusts_and_others") % [tr("monster.%s.name" % ID), 2])
 	assert_eq(line.get_hearts().get_full(), 2)
 	line.show_gain({}, "")
 	assert_eq(line.get_text(), "")
