@@ -6,6 +6,10 @@ No line gives a gender to the Storyteller (the player).
 `chapter_intro` of `dunes_01`: « Chapitre 1 : les Dunes d'Ambre. La page 2. »
 The lines of `titan_intro` and `chapter_end` of chapter 1 go away.
 
+## La page 1
+
+One line per legendary. Chapter 1 gives bennu_phoenix: « Il était une fois quelqu'un qui racontait, »
+
 ## 1. La page 2 (`dunes_01`, before)
 
 [Backdrop: camp, night, small fire. Black at first, the fire crackles. Two yellow eyes open in the den.]

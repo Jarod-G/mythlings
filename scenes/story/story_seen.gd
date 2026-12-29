@@ -24,11 +24,23 @@ func is_seen(level_id: String, moment: String) -> bool:
 	return _key(level_id, moment) in _seen
 
 
-## Other sections of the file are kept.
 func mark_seen(level_id: String, moment: String) -> void:
 	if is_seen(level_id, moment):
 		return
 	_seen.append(_key(level_id, moment))
+	_save()
+
+
+## Takes a mark back.
+func forget(level_id: String, moment: String) -> void:
+	if not is_seen(level_id, moment):
+		return
+	_seen.remove_at(_seen.find(_key(level_id, moment)))
+	_save()
+
+
+## Other sections of the file are kept.
+func _save() -> void:
 	if _path == "":
 		return
 	var config := ConfigFile.new()
