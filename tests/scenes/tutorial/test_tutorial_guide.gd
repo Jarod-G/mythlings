@@ -411,9 +411,10 @@ func test_the_storyteller_sends_a_welcomed_player_off_once_the_first_level_up_is
 	assert_eq(_main.player.get_currency("souls"), souls + 500, "the reward is paid")
 	var button_y: float = _main.get_dialogue().get_next_button().global_position.y
 	_main.get_dialogue().next()
+	_main.get_dialogue().next()
 	await wait_process_frames(2)
 	assert_almost_eq(_main.get_dialogue().get_next_button().global_position.y, button_y, 0.5, "buttons stay put")
-	assert_eq(_main.get_dialogue().get_text_alignment(), VERTICAL_ALIGNMENT_CENTER, "text centred as before")
+	assert_eq(_main.get_dialogue().get_text_alignment(), VERTICAL_ALIGNMENT_TOP, "written from the top")
 	assert_eq(_main.get_dialogue().get_line_text(), "Pour votre départ : +500 !")
 	assert_true(_main.get_dialogue().get_line_markup().contains("[img"), "with the Souls icon")
 	_main.get_dialogue().skip()

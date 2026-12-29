@@ -23,7 +23,7 @@ The lines of `titan_intro` and `chapter_end` of chapter 1 go away.
 
 [Back to the camp. Nothing moves. "…" bubble over the storyteller.]
 > Bon. Et toi, tu es qui ?
-- ember_fox: Personne, tant que tu ne m'as pas noté. Alors écris-moi ! Ma queue, en grand, avec les étincelles.
+- ember_fox: Personne, tant que tu ne m'as pas noté. Alors écris-moi ! Et n'oublie pas les étincelles.
 
 ## 2. À gauche (`dunes_03`, after)
 

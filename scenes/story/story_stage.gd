@@ -11,11 +11,23 @@ const SPOTS := {"left": 80.0, "center": 180.0, "right": 280.0}
 ## Where the actors' feet stand.
 const GROUND_Y := 420.0
 const ACTOR_SCALE := 3
+const SKY_SHARE := 0.6
+const MIST_WIDTH := 200.0
+const MIST_COLOR := Color(0.42, 0.34, 0.62)
+## The burnt paper of `story_embers`, where a line writes itself.
+const PAPER_PICTURE := "picture:story_embers"
+const PAPER := Rect2(52, 222, 256, 144)
+const INK := Color("4a2c1c")
 const CLOSE_UP_SCALE := 6
 ## Seconds of a move by gait.
-const GAITS := {"jump": 0.45, "steps": 0.9, "slow": 1.6, "fast": 0.3}
-const ACT_SECONDS := 0.4
-const BUBBLE_SECONDS := 0.6
+const GAITS := {"jump": 0.7, "steps": 1.5, "slow": 2.2, "fast": 0.6}
+const ACT_SECONDS := 0.8
+const BUBBLE_SECONDS := 1.4
+## A new place comes out of the black; eyes and fire take a moment to be seen.
+const CURTAIN_SECONDS := 0.9
+const LOOK_SECONDS := 0.8
+## The actors that listen, while another speaks.
+const LISTENING := Color(0.7, 0.7, 0.8)
 const BUBBLES := {"alert": "!", "dots": "…", "heart": "♥", "drop": "💧"}
 const MIST_STEP := 48.0
 ## The den of the camp, where eyes open.
@@ -35,6 +47,9 @@ var _actors := Node2D.new()
 var _mist := TextureRect.new()
 var _front := Control.new()
 var _flash := ColorRect.new()
+var _curtain := ColorRect.new()
+## What was written on the paper, once the talk goes on.
+var _written := Label.new()
 var _cast := {}  # actor id -> Node2D, its origin at the feet
 var _tweens: Array[Tween] = []
 var _eyes := false
@@ -45,7 +60,7 @@ var _zoomed := {}
 func _init() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	clip_contents = true
-	for layer: Control in [_world, _ground, _mist, _front, _flash]:
+	for layer: Control in [_world, _ground, _mist, _front, _flash, _curtain]:
 		layer.mouse_filter = MOUSE_FILTER_IGNORE
 		layer.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 		layer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -54,13 +69,24 @@ func _init() -> void:
 	_world.add_child(_actors)
 	_world.add_child(_mist)
 	add_child(_front)
+	_written.theme_type_variation = &"TitleLabel"
+	_written.add_theme_font_size_override("font_size", 17)
+	_written.add_theme_color_override("font_color", INK)
+	_written.add_theme_constant_override("outline_size", 0)
+	_written.add_theme_constant_override("line_spacing", -7)
+	_written.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_written.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_written.hide()
+	add_child(_written)
 	add_child(_flash)
+	_curtain.color = Color.BLACK
+	add_child(_curtain)
 	_ground.draw.connect(_draw_backdrop)
 	_front.draw.connect(_draw_eyes)
 	var gradient := GradientTexture2D.new()
 	gradient.gradient = Gradient.new()
-	gradient.gradient.colors = PackedColorArray([Color(0.75, 0.78, 0.85, 0.0),
-			Color(0.75, 0.78, 0.85, 0.8)])
+	gradient.gradient.colors = PackedColorArray([Color(MIST_COLOR, 0.0),
+			Color(MIST_COLOR, 0.95)])
 	_mist.texture = gradient
 	_mist.stretch_mode = TextureRect.STRETCH_SCALE
 	_flash.color = Color.WHITE
@@ -80,6 +106,7 @@ func reset() -> void:
 	_eyes = false
 	_mist.hide()
 	_flash.modulate.a = 0.0
+	_curtain.modulate.a = 0.0
 	_world.position = Vector2.ZERO
 	_ground.queue_redraw()
 	_front.queue_redraw()
@@ -93,7 +120,26 @@ func get_actor(id: String) -> Node2D:
 	return _cast.get(id)
 
 
+func has_paper() -> bool:
+	return _backdrop == PAPER_PICTURE and _picture != null
+
+
+func paper_rect() -> Rect2:
+	return Rect2(PAPER.position + Vector2(_origin_x(), _origin_y()), PAPER.size)
+
+
+func keep_on_paper(line: String) -> void:
+	var paper := paper_rect()
+	_written.text = line
+	_written.position = paper.position + Vector2(14, 18)
+	_written.size = Vector2(paper.size.x - 28.0, 60)
+	_written.show()
+
+
 func set_backdrop(backdrop: String) -> void:
+	_written.hide()
+	if backdrop == "black":
+		_mist.hide()
 	_backdrop = backdrop
 	_picture = null
 	_house = null
@@ -129,8 +175,10 @@ func stand(id: String) -> void:
 
 
 ## Plays one stage direction; returns how long it lasts, 0 when it is done at once.
-func apply(action: String, id: String, value: String) -> float:
-	_tweens.clear()
+## `along`: together with the direction already started.
+func apply(action: String, id: String, value: String, along := false) -> float:
+	if not along:
+		_tweens.clear()
 	var still := Motion.is_reduced()
 	if action != "bubble":
 		for actor: Node2D in _zoomed:
@@ -140,18 +188,25 @@ func apply(action: String, id: String, value: String) -> float:
 	match action:
 		"backdrop":
 			set_backdrop(value)
+			if still:
+				return 0.0
+			_curtain.modulate.a = 1.0
+			return _move(_curtain, "modulate:a", 0.0, CURTAIN_SECONDS)
 		"fire":
 			if _backdrop.begins_with("camp"):
 				set_backdrop("camp" if value == "normal" else "camp_" + value)
+			return _look(still)
 		"eyes":
 			_eyes = value == "open"
 			_front.queue_redraw()
+			return _look(still)
 		"mist":
 			if not _mist.visible:
 				_mist.show()
 				_mist.set_anchors_preset(PRESET_TOP_LEFT)
-				_mist.size = Vector2(160, size.y)
+				_mist.size = Vector2(MIST_WIDTH + MIST_STEP * 4.0, size.y)
 				_mist.position = Vector2(size.x, 0)
+				return _move(_mist, "position:x", size.x - MIST_WIDTH, ACT_SECONDS * 2.0)
 			return _move(_mist, "position:x", _mist.position.x - MIST_STEP, ACT_SECONDS * 2.0)
 		"quake":
 			return 0.0 if still else _wobble(_world, "position:x", 6.0)
@@ -171,6 +226,19 @@ func apply(action: String, id: String, value: String) -> float:
 		"turn", "bow", "lean", "shake", "grow", "shrink", "close_up", "bubble":
 			return _act(action, id, value)
 	return 0.0
+
+
+func _look(still: bool) -> float:
+	if still:
+		return 0.0
+	_tween().tween_interval(LOOK_SECONDS)
+	return LOOK_SECONDS
+
+
+## `id` speaks: the others stand back in the shade. Nobody on stage speaks: all stay lit.
+func focus(id: String) -> void:
+	for other: String in _cast:
+		_cast[other].modulate = Color.WHITE if other == id or not _cast.has(id) else LISTENING
 
 
 ## Ends the current direction at once.
@@ -198,7 +266,7 @@ func _act(action: String, id: String, value: String) -> float:
 			var towards := 0.2 * signf(size.x / 2.0 - actor.position.x)
 			return _move(actor, "rotation", towards, ACT_SECONDS)
 		"shake":
-			return 0.0 if still else _wobble(actor, "position:x", 4.0)
+			return 0.0 if still else _wobble(actor, "position:x", 4.0, 5)
 		"grow", "shrink":
 			var scaled := Vector2(signf(actor.scale.x), 1.0) * int(value)
 			return _move(actor, "scale", scaled, ACT_SECONDS * 2.0)
@@ -223,6 +291,7 @@ func _walk(id: String, spot: String, gait: String, entering: bool) -> float:
 		actor.position = Vector2(-80.0 if from_left else size.x + 80.0, to.y)
 	actor.scale.x = absf(actor.scale.x) * (1.0 if to.x >= actor.position.x else -1.0)
 	var seconds: float = GAITS[gait]
+	var first := _tweens.size()
 	var duration := _move(actor, "position", to, seconds)
 	if duration > 0.0 and gait in ["jump", "steps"]:
 		var hop := _tween()
@@ -235,7 +304,7 @@ func _walk(id: String, spot: String, gait: String, entering: bool) -> float:
 			hop.tween_property(sprite, "position:y", rest, seconds / hops / 2.0)
 	# Once there, everybody faces the middle.
 	if duration > 0.0:
-		_tweens[0].tween_callback(_face_middle.bind(actor))
+		_tweens[first].tween_callback(_face_middle.bind(actor))
 	else:
 		_face_middle(actor)
 	return duration
@@ -262,7 +331,12 @@ func _face_middle(actor: Node2D) -> void:
 
 
 func _at(spot: String) -> Vector2:
-	return Vector2(_origin_x() + SPOTS[spot], GROUND_Y)
+	return Vector2(_origin_x() + SPOTS[spot], _origin_y() + GROUND_Y)
+
+
+## A taller screen adds sky, like Home: the actors stay close to what they say.
+func _origin_y() -> float:
+	return floorf(maxf(size.y - 640.0, 0.0) * SKY_SHARE / 2.0) * 2.0
 
 
 func _origin_x() -> float:
@@ -306,10 +380,13 @@ func _bubble(actor: Node2D, value: String) -> float:
 	bubble.text = BUBBLES[value]
 	bubble.theme_type_variation = &"ParchmentLabel"
 	bubble.add_theme_stylebox_override("normal", _bubble_box())
+	bubble.add_theme_color_override("font_color", Color("4a2c1c"))
+	bubble.add_theme_font_size_override("font_size", 22)
+	bubble.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	bubble.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_actors.add_child(bubble)
-	bubble.size = Vector2(36, 28)
-	bubble.position = actor.position + Vector2(-18.0, -MonsterSprites.FRAME_SIZE * absf(actor.scale.y))
+	bubble.size = Vector2(40, 34)
+	bubble.position = actor.position + Vector2(-20.0, -MonsterSprites.FRAME_SIZE * absf(actor.scale.y))
 	var tween := _tween()
 	tween.tween_interval(BUBBLE_SECONDS)
 	tween.tween_callback(bubble.queue_free)
@@ -358,13 +435,15 @@ func _draw_backdrop() -> void:
 	_ground.draw_rect(Rect2(Vector2.ZERO, area), Color.BLACK)
 	if _picture == null:
 		return
-	var at := Vector2(_origin_x(), 0.0)
+	var at := Vector2(_origin_x(), _origin_y())
 	# A small picture (an object shown close) stands in the upper half, over black.
 	if _picture.get_height() < 320:
 		var shown := _picture.get_size() * AmbiancePicture.SCALE
 		_ground.draw_texture_rect(_picture, Rect2(at + Vector2((360.0 - shown.x) / 2.0, 80.0), shown),
 				false)
 		return
+	if at.y > 0.0:
+		_ground.draw_texture_rect_region(_picture, Rect2(0, 0, area.x, at.y), Rect2(0, 0, 1, 1))
 	AmbiancePicture.cover(_ground, _picture, at, area)
 	if _house:
 		CampArt.draw_house(_ground, _house, house_frame, at)
@@ -373,6 +452,6 @@ func _draw_backdrop() -> void:
 func _draw_eyes() -> void:
 	if not _eyes:
 		return
-	var at := Vector2(_origin_x(), 0.0) + EYES_AT
+	var at := Vector2(_origin_x(), _origin_y()) + EYES_AT
 	for side: float in [-10.0, 6.0]:
 		_front.draw_rect(Rect2(at + Vector2(side, 0), Vector2(4, 4)), Color("ffd84a"))

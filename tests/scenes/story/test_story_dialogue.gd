@@ -84,7 +84,9 @@ func _read(lines: Array) -> void:
 		var text := _panel().get_line_text()
 		if read.is_empty() or read.back() != text:
 			read.append(text)
-		_panel().get_next_button().pressed.emit()
+		if _panel().is_writing():
+			_panel().next()
+		_panel().next()
 	assert_eq(read, lines.map(func(line: Dictionary) -> String: return tr(line["text_key"])))
 	assert_false(_panel().visible)
 
