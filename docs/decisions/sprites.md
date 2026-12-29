@@ -7,3 +7,4 @@
 | A sprite carries its element icon in the bottom left corner in combat and placement; the sheet shows the element badge; the large portraits of the sheet and monster screen are at 2x. | #41 |
 | Redrawn sprites (28/12): `amarok_wolf` and `reef_hippocamp`, generated with ElevenLabs by the human's choice, one take each, then reduced to 48x48 in the palette and retouched. The wolf may keep white. Agents still never generate monsters. | Jarod |
 | Every monster comes from a real myth or belief of a people of the world (Amarok: Inuit, hippocampus: Greek); a redraw keeps the traits of the myth. | Jarod, 28/12 |
+| The 15 item icons and the 8 story poses of the Storyteller come from two ElevenLabs sheets (one image each), reduced to 32x32 with the three key colours and to 48x48 in the palette, eyes retouched. The front view stays the one of the Conteur tab, Home and the map. | Jarod, 29/12 |

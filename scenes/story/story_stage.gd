@@ -38,6 +38,8 @@ const MARK_Z := 1
 const STAR_GAP := 5.0
 ## Source pixels from the feet up: over the head, under the bubble.
 const STAR_HEIGHT := 35.0
+## bubble -> pose of the Storyteller.
+const MOODS := {"alert": "surprised", "dots": "think", "heart": "happy", "drop": "sad"}
 ## The den of the camp, where eyes open.
 const EYES_AT := Vector2(178, 312)
 
@@ -65,6 +67,8 @@ var _tweens: Array[Tween] = []
 var _eyes := false
 ## Actors in a close-up -> the scale they go back to.
 var _zoomed := {}
+## The feeling a bubble gave the Storyteller, kept for their next line.
+var _mood := ""
 
 
 func _init() -> void:
@@ -110,6 +114,7 @@ func reset() -> void:
 		actor.queue_free()
 	_cast.clear()
 	_zoomed.clear()
+	_mood = ""
 	_picture = null
 	_house = null
 	_backdrop = ""
@@ -246,10 +251,22 @@ func _look(still: bool) -> float:
 	return LOOK_SECONDS
 
 
+## The Storyteller's pose, when they are on stage.
+func pose(value: String) -> void:
+	if _cast.has(Dialogues.STORYTELLER):
+		var doll: ConteurSprite = _cast[Dialogues.STORYTELLER].get_child(0)
+		doll.set_pose(value)
+
+
 ## `id` speaks: the others stand back in the shade. Nobody on stage speaks: all stay lit.
 func focus(id: String) -> void:
 	for other: String in _cast:
 		_cast[other].modulate = Color.WHITE if other == id or not _cast.has(id) else LISTENING
+	if id == Dialogues.STORYTELLER:
+		pose(_mood if _mood != "" else "talk")
+	else:
+		pose("listen")
+	_mood = ""
 
 
 ## Ends the current direction at once.
@@ -287,6 +304,9 @@ func _act(action: String, id: String, value: String) -> float:
 				actor.scale = Vector2(signf(actor.scale.x), 1.0) * CLOSE_UP_SCALE
 				actor.move_to_front.call_deferred()
 		"bubble":
+			if id == Dialogues.STORYTELLER:
+				_mood = MOODS[value]
+				pose(_mood)
 			return _bubble(actor, value)
 	return 0.0
 
@@ -370,6 +390,7 @@ func _actor(id: String) -> Node2D:
 		var doll := ConteurSprite.new()
 		doll.set_look(look)
 		doll.set_equipped(equipped)
+		doll.set_pose("listen")
 		doll.mouse_filter = MOUSE_FILTER_IGNORE
 		doll.size = Vector2(ConteurSprite.FRAME, ConteurSprite.FRAME)
 		doll.position = Vector2(-ConteurSprite.FRAME / 2.0, -ConteurSprite.FEET_ROW)
