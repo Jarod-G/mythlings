@@ -86,6 +86,7 @@ var _stat_values := {}  # stat -> Label
 var _stat_bars := {}  # stat -> ProgressBar
 var _stat_texts := {}  # stat -> String
 var _landscape := ScreenBanner.new(LANDSCAPE % "mist")
+var _living := LivingBackground.new()
 var _pinned := HBoxContainer.new()
 var _glow_color := UiPalette.MUTED
 var _glow := Control.new()
@@ -134,6 +135,7 @@ func _ready() -> void:
 	var art := Control.new()
 	art.mouse_filter = MOUSE_FILTER_IGNORE
 	art.add_child(_landscape)
+	art.add_child(_living)
 	add_child(art)
 	var margin := MarginContainer.new()
 	for side: String in ["left", "right"]:
@@ -218,6 +220,8 @@ func show_monster(definition: MonsterDef, state: PlayerState) -> void:
 	# A common has no glow: its grey read as a disc behind the monster.
 	_glow.visible = _max_awakened or definition.rarity != "common"
 	_glow.queue_redraw()
+	_living.set_element(definition.element,
+			_max_awakened and state.get_monster(id)["awakened_shown"])
 	_badge.element_id = definition.element
 	_stage.element_id = definition.element if known else ""
 	_role.texture = UiIcons.texture("role_%s" % definition.role, 24)
@@ -295,6 +299,10 @@ func set_neighbours(has_previous: bool, has_next: bool) -> void:
 ## Where the owner pins the level and awakening buttons.
 func get_pinned_box() -> HBoxContainer:
 	return _pinned
+
+
+func get_living() -> LivingBackground:
+	return _living
 
 
 func get_landscape_zoom() -> float:
@@ -524,6 +532,7 @@ func _fit_scene() -> void:
 	_glow.position.y = STAGE_HEIGHT / 2.0 + drop
 	var plate_y := _star_plate.global_position.y - global_position.y
 	_landscape.zoom(TALL_LANDSCAPE if plate_y > ScreenBanner.SIZE.y else 1.0)
+	_living.offset_bottom = ScreenBanner.SIZE.y * _landscape.get_zoom()
 
 
 ## The arrows around the islet and its glow, then the trait chips and the progress.
