@@ -293,6 +293,7 @@ notes.gear_effects,"Objets du Conteur · chacun a maintenant son propre effet, �
 notes.new_chapter,"Histoire · le chapitre 1 a été réécrit, avec de vraies scènes. Une carte au camp propose de le revoir."
 notes.home_goal,"Au camp · sous vos monnaies, votre prochain objectif. Un appui vous y mène."
 notes.one_honey_button,"Boutons · seul le bouton qui compte est couleur miel, l'onglet choisi est simplement encadré."
+notes.relics_screen,"Reliques · un nouvel écran : votre monstre, ses deux reliques et tout ce qu'elles donnent."
 notes.return_card,"De retour après une longue absence ? Une seule carte réunit ce qui vous attend, à prendre en un geste."
 notes.camp_visitor,"Au camp · une silhouette attend parfois à la lisière du bois. Lisez sa lettre pour la retrouver."
 notes.rank_sheet,"« Rang de Conteur requis » : touchez la plaque pour voir ce qui manque et comment l'obtenir."
@@ -1419,6 +1420,15 @@ ui.mode.well,Puits de l'Oubli
 ui.monster.level,Niveau %d / %d
 ui.monster.level_up,Niveau +1
 ui.monster.next_star,Prochaine étoile : %s
+ui.monster.relic_at_max,Au niveau +%d : %s
+ui.monster.relic_change,Changer
+ui.monster.relic_change_stat,Changer de stat : %s
+ui.monster.relic_question,Que doit-elle renforcer ?
+ui.monster.relic_title_atk,Relique d'attaque +%d
+ui.monster.relic_title_def,Relique de défense +%d
+ui.monster.relic_title_hp,Relique de vie +%d
+ui.monster.relic_title_spd,Relique de vitesse +%d
+ui.monster.socket_empty,Vide
 ui.monster.stars,Éveil %d / %d
 ui.monster.all_stats,Toutes stats +%s %%
 ui.monster.awaken,Éveiller
@@ -1436,21 +1446,18 @@ ui.monster.stat_atk,ATQ
 ui.monster.stat_def,DÉF
 ui.monster.stat_spd,VIT
 ui.monster.shard_cost,{fragments} %s + {awakening_shards} %s
-ui.monster.slot,Relique %d
-ui.monster.slot_empty,Emplacement vide : choisissez une statistique.
 ui.monster.relic,%s +%d
-ui.monster.bonus,Bonus : +%s %%
-ui.monster.bonus_next,"Bonus : +%s %% (ensuite : +%s %%)"
-ui.monster.gold_have,{gold} %s
 ui.monster.forge,Forger : %s
 ui.monster.reforge,Reforger : %s
+ui.monster.unique_bag,"%d dans votre sac, effet spécial"
+ui.monster.unique_elsewhere,Portées par d'autres monstres
+ui.monster.unique_none,Aucune pour l'instant
 ui.monster.unique_one,Un monstre ne porte qu'une relique unique.
 ui.monster.unique_pick,Relique unique
 ui.monster.unique_refund,La relique forgée de cet emplacement sera remboursée : %s or.
 ui.monster.unique_remove,Retirer
 ui.monster.unique_worn,Portée par %s
 ui.monster.upgrade,Améliorer : %s
-ui.monster.upgrade_none,Améliorer
 ui.monster.upgrade_max,Au maximum
 ui.monster.tier,Palier %d
 ui.monster.tier_level,Niveau %d requis
@@ -1458,6 +1465,10 @@ ui.monster.percent,%s %%
 ui.monster.chosen,choisi
 ui.monster.already,Ce talent est déjà choisi.
 ui.monster.level_next,Niveau %d
+ui.monster.why_atk,Pour frapper plus fort
+ui.monster.why_def,Pour encaisser les coups
+ui.monster.why_hp,Pour tenir plus longtemps
+ui.monster.why_spd,Pour agir plus souvent
 ui.name.label,Nom
 ui.name.title,Nom de conteur
 ui.name.info,Il s'affiche dans les classements.
