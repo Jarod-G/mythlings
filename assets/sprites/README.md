@@ -36,3 +36,7 @@ Over a sprite, combat and placement draw the element icon in the bottom left cor
 
 - `icon_element_<element>.png`: 16 × 16 element icons (C2), one per element, with `_24` and `_32` versions; drawn by `tools/icons/build_icons.gd`.
 - `ui/`: Kenney Pixel UI Pack 9-slices used by the theme (see `assets/LICENSES.md`).
+- `storyteller/outfits/<outfit>_<anim>.png`: the Conteur, strips of 8 frames of 64 × 64 px, feet on row 61, axis on column 32,
+  facing right. `night` (default) has `idle`, `walk`, `talk`, `joy`, `write`; the seven others have `idle` and `joy`.
+  About 7 frames a second; `joy` plays once.
+- `tailor/`: the weaver and the furniture of her shop.
