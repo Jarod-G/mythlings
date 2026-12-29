@@ -38,6 +38,7 @@ var _expeditions: Expeditions
 var _profiles: Array = []
 var _sweeps := 0
 var _growth := 0.0
+var _economy := {}
 
 
 ## `tables` holds the tables of Campaign (CombatEngine.TABLES and Campaign.OWN_TABLES) and
@@ -45,6 +46,7 @@ var _growth := 0.0
 func _init(loader: DataLoader, tables: Dictionary) -> void:
 	var balance: Dictionary = tables.get("balance", {})
 	var economy: Dictionary = tables.get("economy", {})
+	_economy = economy
 	_campaign = Campaign.new(loader, tables)
 	_catalog = MonsterCatalog.new(loader, tables.get("monsters", {}), tables.get("skills", {}),
 			balance)
@@ -70,6 +72,31 @@ static func load_from(loader: DataLoader, data_dir: String = DataLoader.DATA_DIR
 	for table: String in CombatEngine.TABLES + Campaign.OWN_TABLES + OWN_TABLES:
 		tables[table] = loader.load_table(table, data_dir)
 	return EconomySimulator.new(loader, tables)
+
+
+## {rarity: assumed share of the hooked fish landed on the bar} (#994, `sim_fishing_win_*`).
+func fishing_win_rates() -> Dictionary:
+	var rates := {}
+	for rarity in Fishing.RARITIES:
+		rates[rarity] = _number("sim_fishing_win_" + rarity)
+	return rates
+
+
+## {currency: amount} the least a day earns outside fishing: one full bench expedition (gold), the
+## quests and their chest (cloth, shards) and the Echo attempts (thread).
+func daily_floor() -> Dictionary:
+	return {
+		"gold": bench_size * _number("expedition_gold_per_monster_hour")
+				* _number("expedition_max_hours"),
+		"cloth": _number("daily_quest_count") * _number("cloth_quest")
+				+ _number("quest_chest_cloth"),
+		"mist_thread": _number("echo_daily_attempts") * _number("mist_thread_echo_attempt"),
+		"awakening_shards": _number("quest_chest_awakening_shards"),
+	}
+
+
+func _number(id: String) -> float:
+	return float(_economy.get(id, {}).get("value", 0.0))
 
 
 func profiles() -> Array:

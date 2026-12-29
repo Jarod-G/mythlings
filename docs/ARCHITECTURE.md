@@ -81,6 +81,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `side_games/mine.gd` | `Mine` | The mine side game (E17-3): weekly grid, daily picks, tools, sealed chest; state in `side_games.mine`. |
 | `side_games/lost_echoes.gd` | `LostEchoes` | The weekly mini-tower (E17-11): fixed floors, one modifier checked on the team, rewards once; state in `side_games.lost_echoes`. |
 | `side_games/fishing.gd` | `Fishing` | The fishing side game (E17-7): daily casts, bite delay and strike window, fish drawn by rarity and fishing level (`side_fishing*.csv`, #966); state in `side_games.fishing`. |
+| `side_games/fishing_bar.gd` | `FishingBar` | The fight after a strike (#994): marker, zone, catch gauge, stepped by a fixed time, seeded. |
 | `side_games/garden.gd` | `Garden` | The garden side game (E17-9): plant, real-time growth, harvest, plots by rank; state in `side_games.garden`. |
 | `combat/enemy_team.gd` | `EnemyTeam` | Parses an enemy team written in a CSV cell. |
 | `balance/balance_report.gd` | `BalanceReport` | Win rate, impact and boss damage per monster from seeded fights; command in `tools/balance/`. |
@@ -243,8 +244,9 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/garden/garden_screen` | The Jardin de Brume (E17-10), opened from its Jour card: 5 `GardenPlot`s, a seed sheet (cost, time, yield), tap a ripe plot to harvest (float-up reward, chips tick). Rules are `Garden`'s. |
 | `scenes/garden/garden_plot` | `GardenPlot`: one plot, locked with its rank, empty, sprout, leafy plant or the ripe reward with a "!". |
 | `ui/components/fireflies` | `Fireflies`: drifting lights over an ambiance picture, still with reduced motion (#718). |
-| `scenes/fishing/fishing_screen` | Pêche dans la Brume (E17-8), opened from its Jour card: tap a shadow, strike when the float goes under, tap to pull, catch shown with rays; the core `Fishing` judges the strike. `fishing_book`: odds of the level and the 12 fish; `fish_art`: their 16x9 pictures. |
-| `scenes/fishing/pond_scene` | `PondScene`: the moonlit pond of La Pêche (#717): shadows, Conteur and companion, line in an arc, float, pull gauge, leaping fish, drops, stars. |
+| `scenes/fishing/fishing_screen` | Pêche dans la Brume (E17-8), opened from its Jour card: tap a shadow, strike when the float goes under, keep the fish in the zone of the bar, catch shown with rays; the core `Fishing` judges the strike, `FishingBar` the fight. `fishing_book`: odds of the level and the 12 fish; `fish_art`: their 16x9 pictures. |
+| `scenes/fishing/fishing_bar_view` | `FishingBarView`: the bar of the fight (#994): honey zone, fish marker, catch gauge and percentage. |
+| `scenes/fishing/pond_scene` | `PondScene`: the moonlit pond of La Pêche (#717): shadows, Conteur and companion, line in an arc, float, rod bent by the fish, snapped line, leaping fish, drops, stars. |
 | `scenes/challenge/challenge_screen` | `ChallengeScreen`: the daily puzzle (E17-6): hint, enemies and skills, imposed team, "Placer"; `main.gd` runs the locked placement and the fight. |
 | `scenes/lost_echoes/lost_echoes_screen` | `LostEchoesScreen`: the weekly tower (E17-12): modifier, summit chest, 10 floors, placement button; `main.gd` greys the forbidden monsters and runs the fight. |
 | `scenes/lost_echoes/echo_floor` | `EchoFloor`: one floor of the Échos perdus tower (#732), its enemies on the balcony and its plate. |

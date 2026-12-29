@@ -1,5 +1,5 @@
 extends GutTest
-## E17-8: the fishing screen (#660), bite, strike and pull (#967).
+## E17-8: the fishing screen (#660), bite and strike (#967), the bar (#994).
 
 const MAIN := "res://scenes/main.tscn"
 # 2026-12-07 12:00 UTC.
@@ -53,13 +53,24 @@ func _miss(screen := _screen) -> void:
 	screen.tap()
 
 
-## Bites, strikes after `reaction_ms` and pulls the fish out.
+## Plays the bar to its end: holding the zone, or never tapping.
+func _fight(holds := true) -> void:
+	for i in 3000:
+		if _phase() != PondScene.Phase.PULL:
+			return
+		var bar := _screen.get_bar_view().get_bar()
+		if holds and bar.marker() < bar.zone_center() and bar.velocity() <= 0.0:
+			_screen.tap()
+		_ticks += 16
+		_screen._process(0.0)
+
+
+## Bites, strikes after `reaction_ms` and lands the fish.
 func _catch(reaction_ms: int) -> void:
 	_bite()
 	_ticks += reaction_ms
 	_screen.tap()
-	for i in _fishing.pull_taps():
-		_screen.tap()
+	_fight()
 
 
 func _phase() -> PondScene.Phase:
@@ -95,18 +106,25 @@ func test_the_float_dips_then_goes_under() -> void:
 	assert_eq(_screen.get_action_button().text, "Ferrez !")
 
 
-func test_a_quick_strike_and_five_taps_show_the_fish() -> void:
+func test_a_quick_strike_and_a_held_zone_show_the_fish() -> void:
 	_bite()
 	_ticks += 100
 	_screen.tap()
 	assert_eq(_screen.get_word(), "Parfait !")
 	assert_eq(_phase(), PondScene.Phase.PULL)
-	assert_eq(_screen.get_reveal_name(), "", "nothing told before the pull ends")
-	for i in 4:
-		_screen.tap()
-	assert_eq(_phase(), PondScene.Phase.PULL)
-	_screen.tap()
+	assert_eq(_screen.get_reveal_name(), "", "nothing told before the fish is landed")
+	assert_true(_screen.get_bar_view().visible)
+	assert_eq(_screen.get_casts_text(), "Lancers 4 / 5", "spent at the strike")
+	assert_eq(_screen.get_hint_text(), tr("ui.fishing.bar_hint"), "the first time")
+	var area := _screen.get_tap_area()
+	assert_true(area.visible)
+	assert_almost_eq(area.get_global_rect().position.y, 320.0, 1.0, "the lower half")
+	assert_almost_eq(area.get_global_rect().end.y, 640.0, 1.0)
+	assert_lte(_screen.get_bar_view().get_global_rect().end.y, 640.0 * 0.56, "out of the thumb's way")
+	_fight()
 	assert_eq(_phase(), PondScene.Phase.SHOW)
+	assert_false(_screen.get_bar_view().visible)
+	assert_false(area.visible)
 	assert_string_ends_with(_screen.get_reveal_name(), " !")
 	assert_string_contains(_screen.get_reveal_rarity(), "nouveau !")
 	assert_string_contains(_screen.get_reveal_reward(), "XP")
@@ -131,6 +149,38 @@ func test_the_fish_leaps_before_it_is_shown() -> void:
 	_screen._process(0.0)
 	assert_eq(_phase(), PondScene.Phase.SHOW)
 	assert_true(_screen.get_pond().is_splashing())
+
+
+func test_a_lost_fight_snaps_the_line_and_pays_nothing() -> void:
+	var before: Dictionary = _state.to_dict()["currencies"]
+	_bite()
+	_ticks += 100
+	_screen.tap()
+	_fight(false)
+	assert_eq(_phase(), PondScene.Phase.SNAPPED)
+	assert_true(_screen.get_pond().is_sad())
+	assert_eq(_screen.get_word(), tr("ui.fishing.snapped"))
+	assert_eq(_screen.get_reveal_reward(), tr("ui.fishing.snapped_kind"))
+	assert_eq(_screen.get_reveal_name(), "", "the lost fish is never named")
+	assert_eq(_state.to_dict()["currencies"], before)
+	assert_eq(_screen.get_casts_text(), "Lancers 4 / 5")
+	_ticks += FishingScreen.SHOW_GUARD_MS
+	_screen.tap()
+	assert_eq(_phase(), PondScene.Phase.IDLE)
+
+
+func test_leaving_during_the_fight_loses_the_fish() -> void:
+	_bite()
+	_ticks += 100
+	_screen.tap()
+	_screen.hide()
+	_screen._process(0.0)
+	_screen.show()
+	_screen.show_state(_state)
+	assert_eq(_phase(), PondScene.Phase.IDLE)
+	assert_false(_screen.get_tap_area().visible)
+	assert_eq(_screen.get_casts_text(), "Lancers 4 / 5", "no second try")
+	assert_eq(_state.get_fishing_log()["caught"], {})
 
 
 func test_too_early_the_fish_leaves() -> void:

@@ -12,3 +12,4 @@
 - With the switch off, a 5-star monster keeps the faint ring of 3 and 4 stars.
 | The 15 item icons and the 8 story poses of the Storyteller come from two ElevenLabs sheets (one image each), reduced to 32x32 with the three key colours and to 48x48 in the palette, eyes retouched. The front view stays the one of the Conteur tab, Home and the map. | Jarod, 29/12 |
 | Living background (#900): drawn by code, seeded particles, far bolt every 3.7 s; the awakening show closes onto it (no change to the show). | #900 |
+| `storm_hare` redrawn (29/12): one simple ElevenLabs take in the style of the fox, kodama and nixie (front view, 35 rows, few colours); a first, more detailed take was refused. New redraws follow this simple look. | Jarod, 29/12 |

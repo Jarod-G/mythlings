@@ -20,6 +20,15 @@ func _day(now := MONDAY) -> String:
 	return GameDay.of(now)
 
 
+## A strike, and the fish landed when one is hooked: the result of the landing, or of the miss.
+func _cast(reaction_ms: int, now: int, player_id := "") -> Dictionary:
+	var hooked := _fishing.strike(_state, reaction_ms, now, player_id)
+	if not hooked["errors"].is_empty() or hooked["catch"].is_empty():
+		hooked.merge({"rewards": {}, "xp": 0, "page": "", "new_fish": false, "level": 0})
+		return hooked
+	return _fishing.land(_state, hooked, now)
+
+
 ## A strike in the good window.
 const GOOD_MS := 600
 
@@ -42,7 +51,6 @@ func test_the_bite_comes_after_a_wait_of_its_own() -> void:
 		assert_eq(_fishing.bite_delay_ms(_day(), i), delay)
 		delays[delay] = true
 	assert_gt(delays.size(), 2)
-	assert_eq(_fishing.pull_taps(), 5)
 	assert_eq(_fishing.catalogue().size(), 12)
 
 
@@ -69,7 +77,7 @@ func test_the_odds_grow_in_a_straight_line_and_perfect_helps_the_rarest() -> voi
 
 
 func test_every_catch_gives_experience_and_levels() -> void:
-	var result := _fishing.cast(_state, 0, MONDAY, "ana")
+	var result := _cast(0, MONDAY, "ana")
 	var caught: Dictionary = result["catch"]
 	var xp: int = {"common": 1, "rare": 2, "epic": 4, "legendary": 8}[caught["rarity"]]
 	assert_eq(_state.get_fishing_log(), {"xp": xp, "caught": {caught["id"]: 1}})
@@ -77,20 +85,20 @@ func test_every_catch_gives_experience_and_levels() -> void:
 	assert_eq(_fishing.progress(_state), {"level": 1, "xp": xp, "needed": 6})
 	var levels := []
 	for i in range(1, 30):
-		var next := _fishing.cast(_state, 0, MONDAY + i * DAY, "ana")
+		var next := _cast(0, MONDAY + i * DAY, "ana")
 		if next["level"] > 0:
 			levels.append(next["level"])
 	assert_eq(levels.slice(0, 2), [2, 3])
 
 
 func test_a_catch_pays_and_a_miss_only_costs_the_cast() -> void:
-	var result := _fishing.cast(_state, 0, MONDAY)
+	var result := _cast(0, MONDAY)
 	assert_eq(result["errors"], PackedStringArray())
 	var caught: Dictionary = result["catch"]
 	assert_eq(result["rewards"], {caught["currency"]: caught["amount"]})
 	assert_eq(_state.get_currency(caught["currency"]),
 			PlayerState.new_game(MONDAY).get_currency(caught["currency"]) + caught["amount"])
-	var miss := _fishing.cast(_state, -1, MONDAY)
+	var miss := _cast(-1, MONDAY)
 	assert_eq([miss["tier"], miss["catch"], miss["rewards"]], ["", {}, {}])
 	assert_eq(_fishing.view(_state, _day())["casts_left"], _fishing.casts_per_day() - 2)
 	assert_eq(_fishing.view(_state, _day())["catches"], [caught["id"]])
@@ -100,7 +108,7 @@ func test_a_book_page_is_new_only_once() -> void:
 	var seen := {}
 	for i in 80:
 		var now := MONDAY + i * DAY
-		var result := _fishing.cast(_state, GOOD_MS, now, "ana")
+		var result := _cast(GOOD_MS, now, "ana")
 		var page: String = result["catch"].get("page", "")
 		if page == "":
 			assert_eq(result["page"], "")
@@ -113,10 +121,10 @@ func test_a_book_page_is_new_only_once() -> void:
 
 func test_five_casts_a_day_then_a_reset() -> void:
 	for i in _fishing.casts_per_day():
-		assert_eq(_fishing.cast(_state, GOOD_MS, MONDAY)["errors"], PackedStringArray())
-	assert_ne(_fishing.cast(_state, GOOD_MS, MONDAY)["errors"], PackedStringArray())
+		assert_eq(_cast(GOOD_MS, MONDAY)["errors"], PackedStringArray())
+	assert_ne(_cast(GOOD_MS, MONDAY)["errors"], PackedStringArray())
 	assert_eq(_fishing.view(_state, _day(MONDAY + DAY))["casts_left"], _fishing.casts_per_day())
-	assert_ne(_fishing.cast(_state, GOOD_MS, MONDAY - DAY)["errors"], PackedStringArray())
+	assert_ne(_cast(GOOD_MS, MONDAY - DAY)["errors"], PackedStringArray())
 
 
 ## #966: what one cast is worth, in gold (cloth 50, mist thread and awakening shard 300, as the
@@ -136,12 +144,14 @@ func _worth_of_a_cast(level: int, releases: Dictionary) -> float:
 				+ row["amount"] * WORTH[row["currency"]]
 		count[row["rarity"]] = count.get(row["rarity"], 0) + 1
 	var total := 0.0
+	# Only the fish landed on the bar pay (#994).
+	var wins := EconomySimulator.load_from(DataLoader.new()).fishing_win_rates()
 	for tier: String in releases:
 		if tier == "":
 			continue
 		var odds := _fishing.chances(level, tier)
 		for rarity: String in odds:
-			total += releases[tier] / 100.0 * odds[rarity] / 1000.0 \
+			total += releases[tier] / 100.0 * odds[rarity] / 1000.0 * wins[rarity] \
 					* per_rarity[rarity] / count[rarity]
 	return total
 
@@ -150,8 +160,8 @@ func test_balance_at_the_first_and_last_level() -> void:
 	var first := _worth_of_a_cast(1, RELEASES)
 	var last := _worth_of_a_cast(20, {"perfect": 100})
 	gut.p("worth of a cast: average at 1 %.1f, only perfect at 20 %.1f" % [first, last])
-	assert_gt(first, 103.5)
-	assert_between(last, 270.0, 300.0)
+	assert_gt(first, 98.0)
+	assert_between(last, 260.0, 300.0)
 
 
 func test_an_average_player_reaches_the_last_level_in_about_two_months() -> void:
@@ -162,8 +172,22 @@ func test_an_average_player_reaches_the_last_level_in_about_two_months() -> void
 		for i in _fishing.casts_per_day():
 			var roll := rng.int_range(1, 100)
 			var at: int = 200 if roll <= 20 else (600 if roll <= 55 else (1200 if roll <= 85 else 2000))
-			_fishing.cast(_state, at, now, "ana")
+			_cast(at, now, "ana")
 		days += 1
 	gut.p("level 20 after %d days" % days)
 	assert_between(days, 50, 70)
 	assert_eq(_state.get_fishing_log()["caught"].size(), 12)
+
+
+func test_the_catch_is_paid_only_once_landed() -> void:
+	var currencies: Dictionary = _state.to_dict()["currencies"]
+	var hooked := _fishing.strike(_state, GOOD_MS, MONDAY, "ana")
+	assert_false(hooked["catch"].is_empty())
+	assert_eq(_fishing.view(_state, _day())["casts_left"], _fishing.casts_per_day() - 1,
+			"spent at the strike: an escape or a leave cannot be retried")
+	assert_eq(_state.to_dict()["currencies"], currencies)
+	assert_eq(_state.get_fishing_log()["caught"], {})
+	var landed := _fishing.land(_state, hooked, MONDAY)
+	assert_eq(landed["errors"], PackedStringArray())
+	assert_ne(_state.to_dict()["currencies"], currencies)
+	assert_false(_fishing.land(_state, hooked, MONDAY)["errors"].is_empty(), "once")
