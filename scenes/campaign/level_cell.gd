@@ -106,7 +106,7 @@ func show_level(number: int, won_stars: int, unlocked: bool, current := false,
 	_guardian = guardian
 	story = unread_story and not locked
 	custom_minimum_size = GUARDIAN_SIZE if guardian else SIZE
-	theme_type_variation = &"PrimaryButton" if current else &""
+	theme_type_variation = &"SelectedButton" if current else &""
 	size = custom_minimum_size
 	# The circle is drawn here; the number sits in it, a little lower under a padlock.
 	var box := StyleBoxEmpty.new()
@@ -123,7 +123,7 @@ func show_level(number: int, won_stars: int, unlocked: bool, current := false,
 
 
 func is_current() -> bool:
-	return theme_type_variation == &"PrimaryButton"
+	return theme_type_variation == &"SelectedButton"
 
 
 func _draw() -> void:

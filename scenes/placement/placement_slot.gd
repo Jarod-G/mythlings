@@ -119,7 +119,7 @@ func show_monster(monster_index: int, element: String = "", id: String = "", lev
 
 
 func set_selected(selected: bool) -> void:
-	theme_type_variation = &"PrimaryButton" if selected else &""
+	theme_type_variation = &"SelectedButton" if selected else &""
 	queue_redraw()
 
 
@@ -129,7 +129,7 @@ func _draw() -> void:
 	var points := PackedVector2Array()
 	for i in 33:
 		points.append(centre + Vector2(cos(TAU * i / 32.0), sin(TAU * i / 32.0)) * radius)
-	var lit := theme_type_variation == &"PrimaryButton"
+	var lit := theme_type_variation == &"SelectedButton"
 	draw_colored_polygon(points.slice(0, 32), Color(RING_LIT, 0.35) if lit else RING_FILL)
 	draw_polyline(points, RING_LIT if lit else (RING_FOE if foe else RING), 4.0 if lit else 2.0)
 

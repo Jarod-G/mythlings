@@ -125,6 +125,7 @@ static func _add_buttons(theme: Theme) -> void:
 	_style_button(theme, "PrimaryButton", "button_primary", UiPalette.PRIMARY_TEXT)
 	theme.set_font("font", "PrimaryButton", _title_font())
 	theme.set_font_size("font_size", "PrimaryButton", TITLE_FONT_GRID)
+	_add_selected_button(theme)
 	_add_ghost_button(theme)
 	_add_camp_button(theme)
 	_add_card_button(theme)
@@ -193,6 +194,14 @@ static func _style_button(theme: Theme, type: String, art: String, text: Color,
 	theme.set_color("font_disabled_color", type, UiPalette.TEXT_DIM)
 	# A dark label needs no stroke around it.
 	_outline(theme, type, TEXT_OUTLINE if text.get_luminance() > 0.5 else 0)
+
+
+## The current tab, segment or filter (#932): framed, never the honey of the main button.
+static func _add_selected_button(theme: Theme) -> void:
+	theme.set_type_variation("SelectedButton", "Button")
+	_style_button(theme, "SelectedButton", "tab", SELECTED_TEXT)
+	for state: String in ["normal", "hover", "pressed", "hover_pressed"]:
+		theme.set_stylebox(state, "SelectedButton", _button_box("tab_selected", true))
 
 
 ## A quiet action: no frame until it is pressed.

@@ -56,8 +56,8 @@ func test_every_c1_order_has_an_icon_button_with_a_word() -> void:
 
 func test_defaults_are_highlighted() -> void:
 	_select(0)
-	assert_eq(_panel.get_button("closest").theme_type_variation, &"PrimaryButton")
-	assert_eq(_panel.get_button("asap").theme_type_variation, &"PrimaryButton")
+	assert_eq(_panel.get_button("closest").theme_type_variation, &"SelectedButton")
+	assert_eq(_panel.get_button("asap").theme_type_variation, &"SelectedButton")
 	assert_eq(_panel.get_button("weakest").theme_type_variation, &"")
 
 
@@ -66,7 +66,7 @@ func test_a_tap_sets_the_order_of_the_selected_monster_only() -> void:
 	_tap("weakest")
 	_tap("ally_below_30")
 	assert_eq(_screen.get_selected(), 1, "still selected")
-	assert_eq(_panel.get_button("weakest").theme_type_variation, &"PrimaryButton")
+	assert_eq(_panel.get_button("weakest").theme_type_variation, &"SelectedButton")
 	assert_eq(_screen.board.order_of(1, "target"), "weakest")
 	assert_eq(_screen.board.order_of(1, "ultimate"), "ally_below_30")
 	assert_eq(_screen.board.order_of(0, "target"), "closest")
