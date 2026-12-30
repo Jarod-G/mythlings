@@ -8,7 +8,7 @@ extends ProgressionPanel
 const PICKER_HEIGHT := 320.0
 const COUNT_SECONDS := 0.4
 const BUTTON_HEIGHT := 52.0
-const CARD_SIZE := Vector2(0, 64)
+const CARD_SIZE := Vector2(0, 56)
 const GAIN := Color("9be08a")
 const PARCHMENT_GAIN := Color("265c42")
 
@@ -284,8 +284,6 @@ func _build_empty(body: VBoxContainer) -> void:
 		var why := Label.new()
 		why.text = tr("ui.monster.why_%s" % stat)
 		why.theme_type_variation = &"SmallLabel"
-		why.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		why.add_theme_constant_override("line_spacing", -2)
 		lines.add_child(why)
 		_pass_taps(card)
 		_cards.add_child(card)

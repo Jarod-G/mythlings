@@ -82,14 +82,14 @@ func test_an_empty_slot_forges_the_chosen_stat() -> void:
 	panel.get_forge_button().long_pressed.emit()
 	assert_eq(_state.get_monster(ID)["relics"], [{"stat": "atk", "plus": 0}, null])
 	assert_eq(_state.get_currency("gold"), 100000 - _upgrades.forge_gold())
-	assert_eq(panel.get_relic_text(), "Relique d'attaque +0\n+5 %\n› +6.5 %\nAu niveau +10 : ATQ +20 %")
+	assert_eq(panel.get_relic_text(), "Relique d'attaque +0\n+5 %\n› +6,5 %\nAu niveau +10 : ATQ +20 %")
 
 
 func test_upgrading_a_relic() -> void:
 	await _open([null, {"stat": "hp", "plus": 3}])
 	var panel: RelicPanel = await _relics()
 	panel.get_slot_button(1).pressed.emit()
-	assert_eq(panel.get_relic_text(), "Relique de vie +3\n+9.5 %\n› +11 %\nAu niveau +10 : PV +20 %")
+	assert_eq(panel.get_relic_text(), "Relique de vie +3\n+9,5 %\n› +11 %\nAu niveau +10 : PV +20 %")
 	assert_eq(panel.get_upgrade_button().text, "Améliorer : %d" % _upgrades.upgrade_gold(3))
 	assert_eq(panel.get_upgrade_button().icon, UiIcons.texture("currency_gold"), "gold on the upgrade")
 	var gold := _state.get_currency("gold")
