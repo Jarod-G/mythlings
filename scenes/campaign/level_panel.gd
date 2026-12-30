@@ -71,6 +71,9 @@ func _init() -> void:
 	var frame := PanelContainer.new()
 	frame.theme_type_variation = &"OrnatePanel"
 	frame.size_flags_vertical = SIZE_EXPAND_FILL
+	# Under the title plate; never z_index, which would win over the other screens (#962).
+	frame.show_behind_parent = true
+	frame.mouse_filter = MOUSE_FILTER_IGNORE
 	layout.add_child(frame)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override(&"separation", 4)
@@ -253,7 +256,6 @@ func get_close_button() -> Button:
 
 func _build_header() -> Control:
 	var header := HBoxContainer.new()
-	header.z_index = 1
 	_close_button.text = "‹"
 	_close_button.custom_minimum_size = Vector2(48, 48)
 	header.add_child(_close_button)
@@ -279,9 +281,7 @@ func _build_preview(column: Control) -> void:
 	_team_button.set_anchors_and_offsets_preset(PRESET_CENTER_BOTTOM, PRESET_MODE_MINSIZE, 4)
 	_team_button.grow_horizontal = GROW_DIRECTION_BOTH
 	_team_button.grow_vertical = GROW_DIRECTION_BEGIN
-	# Over the monsters, which the preview adds after it.
-	_team_button.z_index = 1
-	_preview.add_child(_team_button)
+	_preview.set_overlay(_team_button)
 
 
 func _build_chips(column: Control) -> void:

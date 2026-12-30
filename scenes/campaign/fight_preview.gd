@@ -21,6 +21,7 @@ var monster_size := SIZE_TALL:
 		_place()
 
 var _ground := FightBackdrop.new()
+var _overlay: Control
 var _units: Array[Dictionary] = []  # {portrait, side, row, col, alone}
 
 
@@ -31,6 +32,12 @@ func _init() -> void:
 	_ground.set_reduce_motion(true)
 	add_child(_ground)
 	resized.connect(_place)
+
+
+## `control` stays over the monsters.
+func set_overlay(control: Control) -> void:
+	_overlay = control
+	add_child(control)
 
 
 ## `team` and `enemies` are C1 units (monster_id, row, col); either may be empty.
@@ -58,6 +65,8 @@ func show_sides(region: String, team: Array, enemies: Array, catalog: MonsterCat
 	order.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["col"] < b["col"])
 	for unit: Dictionary in order:
 		move_child(unit["portrait"], -1)
+	if _overlay:
+		move_child(_overlay, -1)
 	_place()
 
 

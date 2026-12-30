@@ -45,6 +45,17 @@ func _start(level_id: String) -> PlacementScreen:
 	return _main.get_placement()
 
 
+## A sheet part with a z_index would show through a screen opened over the campaign.
+func test_nothing_of_the_sheet_wins_over_another_screen() -> void:
+	await _open({"dunes_01": 3})
+	_screen.get_cell("dunes_01").pressed.emit()
+	for node: Node in _panel().find_children("*", "Control", true, false):
+		assert_eq((node as Control).z_index, 0, str(node.get_path()))
+	assert_eq(_panel().get_preview().get_child(-1), _panel().get_team_button())
+	_main.show_profile()
+	assert_eq(_main.get_profile_screen().offset_bottom, 0.0, "no navigation bar here")
+
+
 func _back() -> void:
 	_main.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 
