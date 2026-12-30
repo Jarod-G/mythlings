@@ -364,7 +364,7 @@ func _open_chest(rewards: Dictionary) -> void:
 	_popup = GamePopup.new()
 	_popup.set_title(tr("ui.mine.chest_title"))
 	var picture := TextureRect.new()
-	picture.texture = UiIcons.texture("mine_chest", 24)
+	picture.texture = load(MineCell.ART % "chest")
 	picture.custom_minimum_size = Vector2(96, 96)
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

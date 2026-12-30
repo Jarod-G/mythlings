@@ -54,6 +54,7 @@ var is_new: Callable = func(_id: String) -> bool: return false
 
 var _catalog: MonsterCatalog
 var _state: PlayerState
+var _friendship: Friendship
 var _cells := {}  # monster id -> Button
 ## #917: the levels each owned monster could gain, as of the last fill of the grid; only those above 0.
 var _ready_levels := {}
@@ -263,6 +264,8 @@ func _strip(index: int) -> PanelContainer:
 func setup(loader: DataLoader) -> void:
 	_catalog = MonsterCatalog.load_from(loader)
 	_sheet.setup(loader)
+	_sheet.clock = func() -> int: return clock.call()
+	_friendship = Friendship.load_from(loader)
 	_upgrade.setup(loader)
 	_upgrade.reparent(_sheet.get_upgrade_box())
 	_upgrade.owner = self
@@ -373,6 +376,7 @@ func _refresh_sections() -> void:
 func _refresh_badges() -> void:
 	for id: String in _cells:
 		(_cells[id] as MonsterCard).set_alert(_state.owns(id) and (is_new.call(id)
+				or _friendship.has_new_page(_state, id)
 				or _insight.can_improve(_state, id)))
 
 
@@ -541,7 +545,7 @@ func go_back() -> void:
 		_region_page.hide()
 		_duos_page.hide()
 		return
-	if _sheet.close_recap():
+	if _sheet.close_friendship() or _sheet.close_recap():
 		return
 	if _upgrade.visible and _upgrade.has_open_panel():
 		_upgrade.go_back()

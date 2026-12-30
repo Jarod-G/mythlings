@@ -202,6 +202,11 @@ func _draw_anvil() -> void:
 
 
 func _draw_hammer() -> void:
-	_hammer.draw_rect(Rect2(8, 24, 8, 56), UiPalette.PRIMARY_EDGE)
-	_hammer.draw_rect(Rect2(0, 0, 24, 26), UiPalette.TEXT_DIM)
-	_hammer.draw_rect(Rect2(0, 0, 24, 26), UiPalette.OUTLINE, false, 2.0)
+	draw_hammer(_hammer)
+
+
+## The forge hammer, 24x80, held at its foot (also the Atelier's craft show).
+static func draw_hammer(canvas: Control) -> void:
+	canvas.draw_rect(Rect2(8, 24, 8, 56), UiPalette.PRIMARY_EDGE)
+	canvas.draw_rect(Rect2(0, 0, 24, 26), UiPalette.TEXT_DIM)
+	canvas.draw_rect(Rect2(0, 0, 24, 26), UiPalette.OUTLINE, false, 2.0)
