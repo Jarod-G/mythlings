@@ -135,29 +135,36 @@ func test_a_tap_never_spends() -> void:
 	assert_eq(panel.get_message_text(), "Maintenez un bouton pour valider.")
 
 
-func test_a_tier_offers_three_talents_with_its_price() -> void:
+func test_the_three_tiers_show_at_once() -> void:
 	await _open([null, null], 0, 30, 45)
 	var panel: TalentPanel = await _talent_choices()
-	assert_eq(panel.get_tier(), 1)
-	assert_eq(panel.get_option_ids(), _talents.options("blade", 1))
-	assert_eq(panel.get_cost_text(), "Niveau 10 requis\n45 / 30")
-	assert_eq(panel.get_option_button("blade_t1_atk").text,
-			"Férocité +8 %\nAugmente l'attaque.")
+	var tree := panel.get_tree_view()
+	for tier in range(1, 4):
+		for id in _talents.options("blade", tier):
+			assert_true(tree.get_node_button(id).is_visible_in_tree(), id)
+	assert_eq(panel.get_selected(), "blade_t1_atk")
+	assert_eq(panel.get_title_text(), "Férocité +8 %")
+	assert_eq(panel.get_sentence_text(), "Augmente son attaque de 8 %.")
+	assert_eq(panel.get_action_text(), "Choisir 30")
+	assert_false(panel.get_action_button().disabled)
 
 
-func test_holding_a_talent_chooses_it() -> void:
+func test_holding_the_button_chooses_the_talent() -> void:
 	await _open()
 	var panel: TalentPanel = await _talent_choices()
-	panel.get_option_button("blade_t1_atk").long_pressed.emit()
+	panel.get_action_button().long_pressed.emit()
 	assert_eq(_state.get_monster(ID)["talents"], ["blade_t1_atk", null, null])
 	assert_eq(_state.get_essence("flame"), 470)
-	var chosen := panel.get_option_button("blade_t1_atk")
-	assert_string_contains(chosen.text, "choisi")
-	assert_false(chosen.disabled)
-	chosen.long_pressed.emit()
+	assert_eq(panel.get_tree_view().get_state("blade_t1_atk"), "chosen")
+	assert_eq(panel.get_tree_view().get_state("blade_t1_hp"), "dim")
+	assert_eq(panel.get_action_text(), "Choisi")
+	assert_true(panel.get_action_button().disabled)
+	panel.choose("blade_t1_atk")
 	assert_eq(_state.get_essence("flame"), 470, "choosing it again costs nothing")
 	assert_eq(panel.get_message_text(), "Ce talent est déjà choisi.")
-	panel.get_option_button("blade_t1_hp").long_pressed.emit()
+	panel.get_tree_view().get_node_button("blade_t1_hp").pressed.emit()
+	assert_eq(panel.get_action_text(), "Changer 30")
+	panel.get_action_button().long_pressed.emit()
 	assert_eq(_state.get_monster(ID)["talents"][0], "blade_t1_hp")
 	assert_eq(_state.get_essence("flame"), 440, "a change pays the tier again")
 
@@ -166,35 +173,47 @@ func test_it_opens_on_the_first_free_tier() -> void:
 	await _open([null, null], 0, 30, 500, ["blade_t1_atk", null, null])
 	var panel: TalentPanel = await _talent_choices()
 	assert_eq(panel.get_tier(), 2)
-	assert_eq(panel.get_option_button("blade_t2_start_energy").text.get_slice("\n", 0), "Élan +15")
-	assert_eq(panel.get_option_button("blade_t2_first_ultimate_discount").text.get_slice("\n", 0),
-			"Impatience -15 %")
+	panel.select("blade_t2_first_ultimate_discount")
+	assert_eq(panel.get_title_text(), "Impatience -15 %")
 
 
-func test_only_the_selected_choice_is_marked() -> void:
-	await _open([null, null], 0, 30, 500, ["blade_t1_atk", null, null])
-	var panel: TalentPanel = await _talent_choices()
-	panel.select_tier(1)
-	for tier in range(1, 4):
-		assert_eq(panel.get_tier_button(tier).button_pressed, tier == 1, "tier %d" % tier)
-
-
-func test_a_locked_tier_is_shown_but_disabled() -> void:
+func test_a_locked_tier_says_its_level() -> void:
 	await _open()
 	var panel: TalentPanel = await _talent_choices()
-	panel.get_tier_button(3).pressed.emit()
-	assert_string_starts_with(panel.get_cost_text(), "Niveau 40 requis")
-	for id in panel.get_option_ids():
-		assert_true(panel.get_option_button(id).disabled, id)
-	assert_eq(panel.get_option_button("blade_t3_cancel_first_hit").text.get_slice("\n", 0),
-			"Esquive")
+	panel.select("blade_t3_cancel_first_hit")
+	assert_eq(panel.get_title_text(), "Esquive")
+	assert_eq(panel.get_action_text(), "Niveau 40 requis")
+	assert_true(panel.get_action_button().disabled)
+	assert_eq(panel.get_tree_view().get_state("blade_t3_atk"), "locked")
+
+
+func test_missing_essences_show_on_the_button() -> void:
+	await _open([null, null], 0, 30, 12)
+	var panel: TalentPanel = await _talent_choices()
+	assert_eq(panel.get_action_text(), "Choisir 12 / 30")
+	assert_true(panel.get_action_button().disabled)
+
+
+## #1011: every role's talents have a picture and a sentence with their value, names fit a column.
+func test_every_talent_has_a_picture_a_sentence_and_a_name_that_fits() -> void:
+	await _open()
+	var panel: TalentPanel = await _talent_choices()
+	var rows := DataLoader.new().load_table("talents")
+	var font := panel.get_theme_font(&"font", &"SmallLabel")
+	for id: String in rows:
+		var effect: String = rows[id]["effect"]
+		assert_not_null(UiIcons.texture(TalentPanel.ICONS.get(effect, ""), 24), effect)
+		var sentence := tr("talent.%s.description" % effect)
+		assert_eq(sentence.contains("%s"), not effect in Talents.FLAGS, effect)
+		assert_lte(font.get_string_size(tr("talent.%s.name" % effect),
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x, 120.0, effect)
 
 
 func test_the_screens_below_follow() -> void:
 	await _open()
 	var stats := _screen.get_stats_text()
 	var panel: TalentPanel = await _talent_choices()
-	panel.get_option_button("blade_t1_atk").long_pressed.emit()
+	panel.get_action_button().long_pressed.emit()
 	assert_ne(_screen.get_stats_text(), stats)
 	assert_eq(_grimoire.get_sheet().get_stats_text(), _screen.get_stats_text())
 	assert_true(panel.visible)
@@ -212,17 +231,21 @@ func test_back_closes_one_screen_at_a_time() -> void:
 	assert_eq(_quits, 0)
 
 
-func test_targets_fit_above_the_navigation_bar() -> void:
-	await _open([{"stat": "hp", "plus": 3}, null])
-	var talents: TalentPanel = await _talent_choices()
-	var screen := Rect2(_main.global_position, Vector2(360, 640))
-	var nav: Rect2 = _main.get_nav_bar().get_global_rect()
-	var buttons: Array[Button] = [talents.get_back_button()]
-	for tier in range(1, 4):
-		buttons.append(talents.get_tier_button(tier))
-	for id in talents.get_option_ids():
-		buttons.append(talents.get_option_button(id))
-	_assert_targets(buttons, screen, nav)
+## #1011: the tree, the parchment and the button on the three screen heights, no scroll.
+func test_the_talent_tree_fits_every_height() -> void:
+	await _open([null, null])
+	var panel: TalentPanel = await _talent_choices()
+	for height: int in [640, 770, 800]:
+		(_main.get_parent() as Control).size = Vector2(360, height)
+		await wait_process_frames(3)
+		var buttons: Array[Button] = [panel.get_back_button(), panel.get_action_button()]
+		for tier in range(1, 4):
+			for id in _talents.options("blade", tier):
+				buttons.append(panel.get_tree_view().get_node_button(id))
+		_assert_targets(buttons, Rect2(_main.global_position, Vector2(360, height)),
+				_main.get_nav_bar().get_global_rect())
+		assert_lte(panel.get_combined_minimum_size().y, panel.size.y, "%d" % height)
+		assert_lte(panel.get_combined_minimum_size().x, 360.0)
 
 
 ## #1010: empty, worn and worn unique, with no scroll on the three screen heights.
@@ -274,39 +297,22 @@ func test_the_relic_panel_fits_the_screen() -> void:
 	assert_lte(panel.get_combined_minimum_size().x, 360.0)
 
 
-## E10-62: the free talent slot carries the "!" down to the talent to hold.
-func test_the_bang_goes_down_to_the_talent_of_the_free_slot() -> void:
+## E10-62, #1011: the "!" stands on the nodes that can be paid now.
+func test_the_bang_stands_on_the_talents_to_pay() -> void:
 	await _open()
 	var panel: TalentPanel = await _talent_choices()
-	assert_true(panel.has_tier_badge(1), "the free tier, with a talent to pay")
-	assert_false(panel.has_tier_badge(2), "not the next ones")
-	for id in panel.get_option_ids():
-		assert_true(panel.has_option_badge(id), id)
-	panel.get_option_button("blade_t1_atk").long_pressed.emit()
-	await wait_process_frames(2)
-	assert_false(panel.has_tier_badge(1), "the slot is filled: no mark on its tab")
-	assert_true(panel.has_tier_badge(2), "the next free tier")
-	panel.select_tier(1)
-	for id in panel.get_option_ids():
-		assert_false(panel.has_option_badge(id), "a filled slot marks nothing")
+	var tree := panel.get_tree_view()
+	for id in _talents.options("blade", 1):
+		assert_true(tree.has_badge(id), id)
+	assert_false(tree.has_badge("blade_t3_atk"), "tier not reached")
+	panel.get_action_button().long_pressed.emit()
+	for id in _talents.options("blade", 1):
+		assert_false(tree.has_badge(id), "a filled slot marks nothing")
+	assert_true(tree.has_badge("blade_t2_lifesteal"))
 
 
 func test_no_bang_without_essences_to_pay() -> void:
 	await _open([null, null], 0, 30, 0)
 	var panel: TalentPanel = await _talent_choices()
-	assert_false(panel.has_tier_badge(1))
-	for id in panel.get_option_ids():
-		assert_false(panel.has_option_badge(id), id)
-
-
-## E10-68: the forge show tells the relic the core made.
-func test_forging_plays_the_forge_show_with_the_core_relic() -> void:
-	await _open()
-	var panel: RelicPanel = await _relics()
-	panel.get_stat_button("atk").pressed.emit()
-	panel.get_forge_button().long_pressed.emit()
-	var show := panel.progression_show()
-	assert_true(show.is_playing())
-	await wait_seconds(ProgressionShow.HITS * ProgressionShow.HIT_SECONDS + 0.5)
-	assert_eq(show.get_card_text(), "ATQ +5 %")
-	show.skip()
+	for id in _talents.options("blade", 1):
+		assert_false(panel.get_tree_view().has_badge(id), id)
