@@ -1098,8 +1098,9 @@ func show_profile() -> void:
 		_profile_screen.account_requested.connect(show_account)
 		_profile_screen.team_requested.connect(show_team_editor)
 		_audio.attach_buttons(_profile_screen)
-	# The navigation bar stays under the sheet.
-	_profile_screen.offset_bottom = _nav.get_global_rect().position.y - get_global_rect().end.y
+	# The navigation bar stays under the sheet, where there is one.
+	_profile_screen.offset_bottom = _nav.get_global_rect().position.y - get_global_rect().end.y \
+			if _nav.is_visible_in_tree() else 0.0
 	_summary.refresh(player, clock.call())
 	_profile_screen.show_account(link)
 	_profile_screen.show_profile(player, profile, _summary.progress(player),

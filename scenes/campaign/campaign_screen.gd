@@ -28,8 +28,6 @@ const TITANS := {
 	"forest_lanterns": ["titan_sylve", "sylve"],
 	"granite_forges": ["titan_rock", "rock"],
 }
-const RARITIES: Array[String] = ["common", "rare", "epic", "legendary", "mythic"]
-
 ## Current Unix time in seconds, given by the owner.
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
 ## Seed of the next fight or sweep, swappable in tests.
@@ -175,6 +173,7 @@ func show_region(region: String) -> void:
 func open_level(level_id: String) -> void:
 	_chosen = level_id
 	_show_bar()
+	_campaign.reference_rank = rank_source.call()
 	_panel.show_level(level_id, _state, GameDay.of(clock.call()))
 
 
@@ -683,11 +682,7 @@ func _on_revealed() -> void:
 
 ## The Guardian's rarest capture stands on its level.
 func _show_guardian(level_id: String) -> void:
-	var rarest := ""
-	for id: String in _campaign.level(level_id)["captures"]:
-		if rarest == "" or RARITIES.find(_catalog.get_def(id).rarity) \
-				> RARITIES.find(_catalog.get_def(rarest).rarity):
-			rarest = id
+	var rarest := _campaign.guardian_of(level_id)
 	if rarest != "":
 		_cells[level_id].show_guardian(rarest, _catalog.get_def(rarest).element,
 				_state.owns(rarest))
@@ -717,6 +712,9 @@ func _open_titan(level_id: String) -> void:
 	var raised := _leveling.titan_cap(_leveling.titans_beaten(_state) + 1) \
 			if _plate_step(level_id) > 0 else 0
 	var left: int = level["number"] - _campaign.level(next)["number"]
+	_titan_panel.show_sides(level["region"], _state.get_team(), 
+			[{"monster_id": monster, "element": TITANS[_leveling.titan_region(level_id)][1]}],
+			_catalog)
 	_titan_panel.show_titan(tr("monster.%s.name" % monster), level["number"], cap, raised, left,
 			next, _campaign.level(next)["number"])
 

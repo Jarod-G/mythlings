@@ -264,6 +264,27 @@ func fight(state: PlayerState, level_id: String, rng: Rng, now: int) -> Dictiona
 	return result
 
 
+## The one a Guardian level is known by: the rarest monster it gives.
+func guardian_of(level_id: String) -> String:
+	var rarities: Array = MonsterDef.RARITIES
+	var rarest := ""
+	for id: String in _levels[level_id]["captures"]:
+		if rarest == "" or rarities.find(_catalog.get_def(id).rarity) \
+				> rarities.find(_catalog.get_def(rarest).rarity):
+			rarest = id
+	return rarest
+
+
+## What a win of `level_id` would give now: {gold, souls, xp (Storyteller), cloth}.
+func preview_gains(level_id: String, state: PlayerState) -> Dictionary:
+	var data: Dictionary = _levels[level_id]
+	var rank := state.get_storyteller_rank()
+	var souls := _catch_up.boost(data["souls"], rank, reference_rank)
+	return {"gold": _catch_up.boost(data["gold"], rank, reference_rank), "souls": souls,
+			"xp": souls,
+			"cloth": _cloth_first if state.get_level_stars(level_id) == 0 else _cloth_win}
+
+
 ## Sweeps still available on the game day `day` ("YYYY-MM-DD").
 func sweeps_left(state: PlayerState, day: String) -> int:
 	return maxi(_sweep_limit - state.get_sweeps_used(day), 0)
