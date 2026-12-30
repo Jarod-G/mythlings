@@ -175,6 +175,12 @@ var _idle := 0.0
 ## The player ticked Auto on the level panel: the next confirmed team starts a run.
 var _auto_wanted := false
 var _auto_restarting := false
+## The campaign fight on screen, for the "Auto" badge (#1013): its team, gains, outcome and
+## whether the run has counted it.
+var _badge_team: Array[Dictionary] = []
+var _badge_entries: Array = []
+var _badge_won := false
+var _badge_counted := false
 var _summary: ProfileSummary
 var _titles: Titles
 var _region_rewards: GrimoireRewards
@@ -776,6 +782,9 @@ func _on_veille_woken() -> void:
 
 ## The auto mode ends because the player or the app left (the result keeps its counter).
 func _stop_auto() -> void:
+	if _fight:
+		var badge := _fight.get_replay().get_auto_badge()
+		badge.show_run(false, _auto.get_runs())
 	if not _auto.is_on():
 		return
 	_auto.stop()
@@ -787,7 +796,13 @@ func _stop_auto() -> void:
 
 ## Counts the fight just played and sets the counter and countdown on its result.
 func _after_auto_fight(entries: Array, won: bool) -> void:
-	var reason := _auto.record(entries, won)
+	_auto.record(entries, won)
+	_show_auto_run()
+
+
+## The counter of the run on the result (and the battery saver), with why it ended if it did.
+func _show_auto_run() -> void:
+	var reason := "" if _auto.is_on() else _auto.get_reason()
 	var result_screen := _fight.get_result_screen()
 	if _in_veille():
 		_veille.show_progress(_auto.get_runs(), _auto.gains_text())
@@ -798,6 +813,40 @@ func _after_auto_fight(entries: Array, won: bool) -> void:
 		result_screen.show_auto_stopped(reason)
 	else:
 		result_screen.show_auto(_auto.get_runs(), _auto.gains_text(), true)
+
+
+## A campaign fight the run may take or leave: won with 3 stars before, or in a running auto.
+func _open_auto_badge(team: Array[Dictionary], entries: Array, won: bool, running: bool,
+		three_stars: bool) -> void:
+	_badge_team = team.duplicate(true)
+	_badge_entries = entries
+	_badge_won = won
+	_badge_counted = running
+	var result_screen := _fight.get_result_screen()
+	result_screen.auto_continue.connect(_auto_next_run)
+	result_screen.auto_stopped.connect(func() -> void:
+		_stop_auto())
+	result_screen.veille_requested.connect(enter_veille)
+	var badge := _fight.get_replay().get_auto_badge()
+	badge.open(running, _auto.get_runs(), three_stars)
+	badge.toggled.connect(_on_auto_badge_toggled)
+
+
+## On: the run starts from this fight, or takes back what it had counted of it. Off: the fight ends
+## as a normal one.
+func _on_auto_badge_toggled(on: bool) -> void:
+	if not on:
+		_auto.stop()
+		_fight.get_result_screen().hide_auto()
+	elif _badge_counted:
+		_auto.resume()
+		_show_auto_run()
+	else:
+		_auto.begin(_target, _badge_team)
+		_badge_counted = true
+		_after_auto_fight(_badge_entries, _badge_won)
+	_fight.get_replay().quiet_moments = _auto.is_on()
+	_fight.get_replay().get_auto_badge().show_run(on, _auto.get_runs())
 
 
 ## The countdown ran out: the same level again with the same team and orders, without placement.
@@ -3157,6 +3206,7 @@ func _on_team_confirmed(team: Array[Dictionary]) -> void:
 			show_tab(_target)
 		return
 	var unwon := player.get_level_stars(_target) == 0
+	var three_stars := player.get_level_stars(_target) >= Campaign.STARS_MAX
 	var result := _campaign_screen.fight(_target, team)
 	if result["errors"].is_empty():
 		_show_fight(result["input"])
@@ -3165,11 +3215,12 @@ func _on_team_confirmed(team: Array[Dictionary]) -> void:
 			_auto.begin(_target, team)
 		_auto_wanted = false
 		_show_rewards(before, result)
-		if _auto.is_on():
-			_after_auto_fight(_reward_summary.of(before, player, result), result["stars"] > 0)
-			_fight.get_result_screen().auto_continue.connect(_auto_next_run)
-			_fight.get_result_screen().auto_stopped.connect(_stop_auto)
-			_fight.get_result_screen().veille_requested.connect(enter_veille)
+		var running := _auto.is_on()
+		var entries := _reward_summary.of(before, player, result)
+		if running:
+			_after_auto_fight(entries, result["stars"] > 0)
+		if running or three_stars:
+			_open_auto_badge(team, entries, result["stars"] > 0, running, three_stars)
 		if unwon and result["stars"] > 0:
 			_won_level = _target
 		if result["stars"] > 0:

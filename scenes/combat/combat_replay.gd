@@ -56,6 +56,8 @@ var _shields := FightShields.new()
 var _flashes := FlashBudget.new()
 var _backdrop := FightBackdrop.new()
 var _boss_bar := BossBar.new()
+## The auto mode of this fight (#1013), hidden unless the owner opens it.
+var _auto_badge := AutoBadge.new()
 var _clock := Label.new()
 ## The total life of each team (#858), on either side of the clock.
 var _life := {"player": TeamLife.new("player"), "enemy": TeamLife.new("enemy")}
@@ -93,6 +95,9 @@ func _ready() -> void:
 	_boss_show.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_pause()
 	_build_top_line()
+	_auto_badge.hide()
+	_speed_button.get_parent().add_sibling(_auto_badge)
+	_auto_badge.visibility_changed.connect(_fit_badge)
 	add_child(_shields)
 	_shields.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_effects)
@@ -227,6 +232,19 @@ func set_reduce_motion(reduce: bool) -> void:
 
 func get_backdrop() -> FightBackdrop:
 	return _backdrop
+
+
+## The badge's row takes room: the screen tightens so both grids stay whole at 640 px.
+func _fit_badge() -> void:
+	var tight := _auto_badge.visible
+	var layout := _enemy_grid.get_parent()
+	layout.add_theme_constant_override("separation", 4 if tight else 8)
+	for side: String in ["margin_top", "margin_bottom"]:
+		layout.get_parent().add_theme_constant_override(side, 2 if tight else 8)
+
+
+func get_auto_badge() -> AutoBadge:
+	return _auto_badge
 
 
 func get_boss_bar() -> BossBar:

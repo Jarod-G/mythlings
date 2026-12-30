@@ -41,6 +41,14 @@ func stop(reason := PLAYER) -> void:
 	_on = false
 
 
+## Takes back a run the player put out, with its count and gains.
+func resume() -> void:
+	if not _on and _reason == PLAYER:
+		_reason = ""
+		_on = true
+		keep_on.call(true)
+
+
 ## Counts a finished fight from the entries `RewardSummary.of` made. Returns "" to go on, else the
 ## reason to stop (DEFEAT, CAPTURE of a new monster); the fight is counted either way.
 func record(entries: Array, won: bool) -> String:

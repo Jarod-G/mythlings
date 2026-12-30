@@ -19,7 +19,7 @@ const IDS: Array[String] = [
 	"skill_passive", "skill_ultimate", "skill_attack",
 	"result_replay",
 	"status_stun", "status_slow", "status_taunt",
-	"lock", "star_off", "star_awakened", "plus", "mode_race",
+	"lock", "star_off", "star_awakened", "plus", "mode_race", "mode_auto",
 	"atelier_craft", "atelier_fuse", "atelier_forge", "atelier_recycle",
 ]
 
