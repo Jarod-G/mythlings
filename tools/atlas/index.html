@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Mythlings, tous les écrans</title>
+<meta name="claude:search" content="Atlas des écrans et fenêtres du jeu mobile Mythlings en pixel art, avec une capture de chaque vue et un avis : à refaire, à améliorer ou bon. On filtre par avis ou par partie du jeu, on agrandit une vue, on coche ses priorités et on copie la liste. Audit visuel, galerie de captures, revue UI.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=Pixelify+Sans:wght@600&display=swap" rel="stylesheet">
+<style>
+body{color-scheme:dark;--bg:#17372f;--deep:#0f2620;--paper:#f3e6c4;--ink:#2c1c12;--red:#e4573d;--honey:#f2b04a;--leaf:#7ccf7a;margin:0;background:var(--bg);color:#fbf4df;font:500 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+*{box-sizing:border-box;min-width:0}
+h1,h2{font-family:"Pixelify Sans",Nunito,sans-serif;font-weight:600;line-height:1.05;margin:0}
+button{font:700 16px Nunito,sans-serif;color:inherit;border:0;cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid var(--honey);outline-offset:2px}
+.w{max-width:1240px;margin:0 auto;padding:0 16px}
+[data-v=refaire]{--v:var(--red)}[data-v=ameliorer]{--v:var(--honey)}[data-v=bon]{--v:var(--leaf)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<style>
+header{background:var(--deep);padding:28px 0 0}
+h1{font-size:clamp(32px,6vw,52px)}
+header p{margin:10px 0 18px;max-width:62ch}
+#pri{display:flex;align-items:flex-start;gap:12px;overflow-x:auto;padding:4px 0 20px;scroll-snap-type:x proximity}
+#pri button{flex:none;width:132px;background:none;padding:0;text-align:start;scroll-snap-align:start;font-size:14px;line-height:1.25}
+#pri img{display:block;width:132px;height:236px;object-fit:cover;object-position:top;border-radius:8px;border:3px solid var(--red);margin-bottom:6px}
+</style>
+<header><div class="w"><h1>Mythlings, tous les écrans</h1>
+<p id="sum">Chargement des captures…</p>
+<div id="pri" aria-label="Écrans à refaire en premier"></div></div></header>
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--deep);padding:10px 0}
+nav .w{display:grid;gap:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row button{background:var(--deep);border-radius:8px;padding:0 14px}
+.row button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+select{font:700 16px Nunito,sans-serif;min-height:44px;border-radius:8px;border:0;padding:0 12px;background:var(--deep);color:inherit;max-width:100%}
+i.d{display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--v);margin-inline-end:7px}
+</style>
+<nav><div class="w"><div class="row" id="fil"></div></div></nav>
+<style>
+section{padding:30px 0 6px}
+h2{font-size:32px;margin-bottom:16px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:24px 18px}
+@media(max-width:520px){.g{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}}
+article{display:flex;flex-direction:column}
+.im{display:block;padding:0;background:var(--deep);border-radius:10px;overflow:hidden;width:100%;border-bottom:6px solid var(--v)}
+.im img{display:block;width:100%;height:auto;aspect-ratio:360/800}
+h3{font-size:17px;line-height:1.25;margin:10px 0 2px}
+.v{font-weight:800;font-size:14px;color:var(--v)}
+article p{margin:4px 0 10px;font-size:15px;line-height:1.42}
+.pick{margin-top:auto;background:var(--deep);border-radius:8px;font-size:15px;padding:0 10px}
+.pick[aria-pressed=true]{background:var(--honey);color:var(--ink)}
+</style>
+<main class="w" id="m"></main>
+<style>
+#bar{position:sticky;bottom:0;background:var(--paper);color:var(--ink);padding:10px 0;margin-top:30px}
+#bar .w{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#bar b{flex:1 1 180px}
+#bar button{background:var(--ink);color:var(--paper);border-radius:8px;padding:0 16px}
+#bar button+button{background:none;color:var(--ink);text-decoration:underline}
+dialog{border:0;padding:0;background:var(--deep);color:inherit;border-radius:12px;max-width:min(96vw,860px);max-height:96dvh;overflow:auto}
+dialog::backdrop{background:#081511e0}
+.big{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;padding:16px}
+.big img{height:min(88dvh,800px);width:auto;border-radius:8px;image-rendering:pixelated}
+.big h2{margin:6px 0 4px}
+.big .row{margin-top:18px}.big .row button{background:var(--bg)}
+@media(max-width:640px){.big{grid-template-columns:1fr;justify-items:center}.big img{height:auto;width:min(100%,340px)}.big>div{width:100%}}
+</style>
+<div id="bar" hidden><div class="w"><b id="cnt"></b><button id="copy">Copier ma liste</button><button id="clr">Tout décocher</button></div></div>
+<dialog id="dlg" aria-label="Écran en grand"><div class="big"><img id="bi" alt=""><div><h2 id="bn"></h2><span class="v" id="bv"></span><p id="bt"></p><div class="row"><button id="prev">Précédent</button><button id="next">Suivant</button><button id="close">Fermer</button></div></div></div></dialog>
+<script>{
+const $=i=>document.getElementById(i),L={refaire:'À refaire',ameliorer:'À améliorer',bon:'Bon'};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let D,f='',sec='',cur=0,mine=new Set();
+try{mine=new Set(JSON.parse(localStorage.getItem('atlas-choix')||'[]'))}catch{}
+const save=()=>{try{localStorage.setItem('atlas-choix',JSON.stringify([...mine]))}catch{}};
+const shown=()=>D.ecrans.filter(e=>(!f||e.v===f)&&(!sec||e.s===sec));
+const bar=()=>{$('bar').hidden=!mine.size;$('cnt').textContent=mine.size+(mine.size>1?' écrans choisis':' écran choisi');$('copy').textContent='Copier ma liste'};
+const src=e=>/^data:image\/webp;base64,/.test(e.im)?e.im:'';
+const open=e=>{const l=shown();cur=Math.max(0,l.indexOf(e));e=l[cur]||e;$('bi').src=src(e);$('bi').alt=e.n;$('bn').textContent=e.n;$('bv').textContent=L[e.v]+(e.k?' · ticket '+e.k:'');$('bt').textContent=e.t;$('dlg').dataset.v=e.v;if(!$('dlg').open)$('dlg').showModal()};
+const step=n=>{const l=shown();open(l[(cur+n+l.length)%l.length])};
+function draw(){
+ const m=$('m');m.replaceChildren();const l=shown();
+ for(const [n,k] of D.sections){const s=l.filter(e=>e.s===k);if(!s.length)continue;
+  const S=el('section'),G=el('div','g');S.append(el('h2','',n),G);
+  for(const e of s){const a=el('article');a.dataset.v=e.v;
+   const b=el('button','im');b.setAttribute('aria-label','Agrandir : '+e.n);const i=el('img');i.loading='lazy';i.width=360;i.height=800;i.alt=e.n;i.src=src(e);b.append(i);b.onclick=()=>open(e);
+   const p=el('button','pick');const set=()=>{p.setAttribute('aria-pressed',mine.has(e.id));p.textContent=mine.has(e.id)?'Dans ma liste':'Ajouter à ma liste'};set();
+   p.onclick=()=>{mine.has(e.id)?mine.delete(e.id):mine.add(e.id);save();set();bar()};
+   a.append(b,el('h3','',e.n),el('span','v',L[e.v]+(e.k?' · '+e.k:'')),el('p','',e.t),p);G.append(a)}
+  m.append(S)}
+}
+function filters(){const F=$('fil');F.replaceChildren();const c=v=>D.ecrans.filter(e=>!v||e.v===v).length;
+ for(const [v,t] of [['','Tous'],...Object.entries(L)]){const b=el('button');if(v){b.dataset.v=v;b.append(el('i','d'))}b.append(t+' ('+c(v)+')');b.setAttribute('aria-pressed',f===v);b.onclick=()=>{f=v;filters();draw()};F.append(b)}
+ const s=el('select');s.id='sec';s.setAttribute('aria-label','Partie du jeu');s.append(new Option('Toutes les parties',''));for(const [n,k] of D.sections)s.append(new Option(n,k));s.value=sec;s.onchange=()=>{sec=s.value;draw()};F.append(s)}
+fetch('ecrans.json').then(r=>r.json()).then(d=>{D=d;const r=d.ecrans.filter(e=>e.v==='refaire');
+ $('sum').textContent=d.ecrans.length+' écrans et fenêtres, capturés dans le jeu le '+new Date(d.date+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})+(d.version?' (version '+d.version+')':'')+". Les "+r.length+" à refaire en premier sont juste en dessous. Coche ceux que tu veux changer, copie la liste et colle-la-moi dans le chat.";
+ for(const e of r){const b=el('button'),i=el('img');i.src=src(e);i.alt='';b.append(i,el('span','',e.n));b.onclick=()=>{f='refaire';sec='';filters();draw();open(e)};$('pri').append(b)}
+ filters();draw();bar()}).catch(()=>{$('sum').textContent='Les captures ne se chargent pas. Recharge la page.'});
+$('close').onclick=()=>$('dlg').close();$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
+$('dlg').onkeydown=e=>{if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)};
+$('clr').onclick=()=>{mine.clear();save();draw();bar()};
+$('copy').onclick=async()=>{const t='Écrans à changer :\n'+D.ecrans.filter(e=>mine.has(e.id)).map(e=>'- '+e.n+' ('+e.id+')').join('\n');try{await navigator.clipboard.writeText(t);$('copy').textContent='Copié'}catch{$('copy').textContent='Copie refusée par le navigateur'}};
+}</script></body></html>

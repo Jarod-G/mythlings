@@ -1,0 +1,1 @@
+cd /home/claude/wfix; timeout ${T:-560} xvfb-run -a -s '-screen 0 1000x1000x24' /tmp/gd/Godot_v4.7.2-stable_linux.x86_64 --resolution 360x800 --fixed-fps 30 --rendering-driver opengl3 --rendering-method gl_compatibility -s /home/claude/atlas/atlas.gd > /home/claude/atlas/log.txt 2>&1; echo END >> /home/claude/atlas/log.txt
