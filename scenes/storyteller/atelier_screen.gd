@@ -17,12 +17,19 @@ const SCENE := "res://assets/sprites/ambiance/bench.png"
 ## Where the item rests, in rows of the scene at 2x, and the height the scene then needs under it.
 const BENCH_Y := 214.0
 const SCENE_SIZE := Vector2(360, 264)
+## In the picture's own pixels: a patch of plain wall, and the top row of the chimney.
+const WALL := Rect2(0, 0, 45, 15)
+const FLUE := Rect2(58, 0, 64, 1)
 ## Under this height the parchment drops the name and "Idéal pour".
 const SHORT_HEIGHT := 620.0
 const TITLE_SIZE := 28
 const TOOL_HEIGHT := 48
 const SLOT_HEIGHT := 48
 const BUTTON_HEIGHT := 48
+const PARCHMENT_SHORT := 162.0
+const PARCHMENT_TALL := 184.0
+## Of the next row of cards, when there is one.
+const SLIVER := 14.0
 const HALO_SIZE := 200.0
 const HALO_WARM := Color("f7a440")
 ## Columns of the card grid.
@@ -46,6 +53,7 @@ var _chips := {}  # currency -> CurrencyChip
 var _tool_buttons := {}  # tool -> Button
 var _slot_buttons := {}  # slot -> Button
 var _picture := TextureRect.new()
+var _wall := Control.new()  # the scene's wall, up to the top of the screen
 var _halo := TextureRect.new()
 var _floor := ColorRect.new()  # hides the scene under the tools
 var _bench := PixelArt.new(3.0)
@@ -83,6 +91,10 @@ func setup(loader: DataLoader) -> void:
 	# Up under the status bar, where the Conteur page behind would show.
 	background.offset_top = -SafeArea.BLEED
 	add_child(background)
+	_wall.mouse_filter = MOUSE_FILTER_IGNORE
+	_wall.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_wall.draw.connect(_draw_wall)
+	add_child(_wall)
 	_picture.texture = load(SCENE)
 	_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -123,6 +135,7 @@ func setup(loader: DataLoader) -> void:
 	_parchment = AtelierParchment.new(_rules)
 	_column.add_child(_parchment)
 	_add_buttons()
+	_buttons.custom_minimum_size.y = BUTTON_HEIGHT
 	var back := Button.new()
 	back.pressed.connect(go_back)
 	_title.theme_type_variation = &"TitleLabel"
@@ -171,6 +184,9 @@ func _place_scene() -> void:
 	var front := 8.0 if _is_short() else SCENE_SIZE.y - BENCH_Y - 8.0
 	_picture.position = Vector2(roundf((size.x - SCENE_SIZE.x) / 2.0),
 			roundf(bottom - front - BENCH_Y))
+	_wall.position = Vector2(0, -SafeArea.BLEED)
+	_wall.size = Vector2(size.x, maxf(_picture.position.y + SafeArea.BLEED, 0.0))
+	_wall.queue_redraw()
 	var floor_top := roundf(bottom + 2.0)
 	_floor.position = Vector2(0, floor_top)
 	_floor.size = Vector2(size.x, maxf(size.y - floor_top, 0.0))
@@ -178,6 +194,20 @@ func _place_scene() -> void:
 	var drawn := Vector2.ZERO if _bench.texture == null else _bench.texture.get_size() * _bench.zoom
 	_bench.position = (rest - Vector2(_bench.size.x / 2.0, (_bench.size.y + drawn.y) / 2.0)).round()
 	_halo.position = rest - Vector2(_halo.size.x / 2.0, drawn.y / 2.0 + _halo.size.y / 2.0)
+
+
+## The picture goes on upwards: its bricks, and the flue of the chimney.
+func _draw_wall() -> void:
+	var zoom := SCENE_SIZE.x / _picture.texture.get_width()
+	var left := _picture.position.x
+	var y := _wall.size.y
+	while y > 0.0:
+		y -= WALL.size.y * zoom
+		for x in ceili(size.x / (WALL.size.x * zoom)):
+			_wall.draw_texture_rect_region(_picture.texture,
+					Rect2(Vector2(x * WALL.size.x * zoom, y), WALL.size * zoom), WALL)
+	_wall.draw_texture_rect_region(_picture.texture, Rect2(left + FLUE.position.x * zoom, 0.0,
+			FLUE.size.x * zoom, _wall.size.y), FLUE)
 
 
 func _add_tools() -> void:
@@ -438,7 +468,8 @@ func _refresh() -> void:
 	_frames.clear()
 	var collection := _tool == COLLECTION
 	_title.text = tr("ui.atelier.tab.collection" if collection else "ui.atelier.title")
-	for node: Control in [_pills, _stage, _tools_row, _slots_row, _picture, _bench, _halo, _floor]:
+	for node: Control in [_pills, _stage, _tools_row, _slots_row, _wall, _picture, _bench, _halo,
+			_floor]:
 		node.visible = not collection
 	_filter.visible = collection
 	_scroll.size_flags_vertical = SIZE_EXPAND_FILL if collection else SIZE_FILL
@@ -463,8 +494,9 @@ func _refresh() -> void:
 		COLLECTION:
 			_show_collection()
 	# One row of cards; more scroll, a sliver of the next one showing.
-	_scroll.custom_minimum_size.y = 0.0 if collection else _card_height() \
-			+ (14.0 if _list.get_child_count() > COLUMNS else 0.0)
+	# One height a screen size, whatever the tool offers: nothing moves under the finger.
+	_scroll.custom_minimum_size.y = 0.0 if collection else _card_height() + (0.0 if _is_short() else SLIVER)
+	_parchment.custom_minimum_size.y = 0.0 if collection else _parchment_height()
 	if not _actions.has(_picked):
 		_picked = "" if _actions.is_empty() else str(_actions.keys()[0])
 	_paint_picked()
@@ -477,6 +509,10 @@ func _is_short() -> bool:
 
 func _card_height() -> float:
 	return 80.0 if _is_short() else 108.0
+
+
+func _parchment_height() -> float:
+	return PARCHMENT_SHORT if _is_short() else PARCHMENT_TALL
 
 
 func _models_of_slot() -> Array:
@@ -880,13 +916,15 @@ func _add_card(id: String, key: String, line: String) -> void:
 	var picture := PixelArt.new(2.0, 40.0 if _is_short() else 62.0)
 	picture.name = "Picture"
 	picture.show_item(_slot, key)
+	# Never over the name under it.
+	picture.fit(picture.custom_minimum_size.y)
 	column.add_child(picture)
 	var label := _note(tr("gear.%s.short" % parts[0]) + ("" if parts[2] == "0" else " +" + parts[2]))
 	label.name = "Name"
 	label.theme_type_variation = &""
 	label.add_theme_font_size_override(&"font_size", 13)
 	if parts[1] != "common":
-		label.add_theme_color_override(&"font_color", StorytellerScreen.RARITY_COLORS[parts[1]])
+		label.add_theme_color_override(&"font_color", GearLines.name_color(parts[1]))
 	column.add_child(label)
 	var effect := _note(line)
 	effect.name = "Effect"

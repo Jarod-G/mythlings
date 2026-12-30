@@ -180,7 +180,7 @@ func test_recycle_spares_the_worn_item_and_says_what_it_gives() -> void:
 func test_an_empty_slot_has_no_button() -> void:
 	_screen.open_tab("forge")
 	assert_false(_screen.get_action_button().visible)
-	assert_false(_screen.get_parchment().visible)
+	assert_eq(_screen.get_parchment().modulate.a, 0.0, "unseen, its room kept")
 
 
 func test_collection_marks_what_was_made() -> void:
@@ -299,3 +299,59 @@ func test_android_back_steps_out_of_the_collection_then_the_atelier() -> void:
 	_main.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 	assert_false(_screen.visible)
 	assert_true(_conteur.visible)
+
+
+## Where the tools, the slots, the cards, the parchment and the button row stand.
+func _layout() -> Array:
+	var nodes: Array = [_screen.get_tool_button("craft"), _screen.get_slot_button("hat"),
+			_screen.get_rows()[0].get_parent().get_parent(), _screen.get_parchment(),
+			_screen.get_action_button().get_parent()]
+	return nodes.map(func(node: Control) -> Rect2: return node.get_global_rect())
+
+
+## #1019: one height a screen size, whatever the tool, the materials or a craft.
+func test_nothing_moves_between_tools_and_after_a_craft() -> void:
+	var frame: Control = _main.get_parent()
+	for height: float in [640.0, 770.0, 800.0]:
+		frame.size.y = height
+		_screen.open_tab("craft")
+		await wait_process_frames(10)
+		var still := _layout()
+		_action("scholar_hat").pressed.emit()
+		_screen.get_show().skip()
+		await wait_process_frames(3)
+		assert_eq(_layout(), still, "%s after a craft" % height)
+		for poor: bool in [false, true]:
+			if poor:
+				for currency: String in ["gold", "cloth", "mist_thread"]:
+					_state._data["currencies"][currency] = 0
+			for tool: String in AtelierScreen.TOOLS:
+				_screen.open_tab(tool)
+				for slot: String in PlayerState.GEAR_SLOTS:
+					_screen.select_slot(slot)
+					await wait_process_frames(3)
+					assert_eq(_layout(), still, "%s %s %s poor %s" % [height, tool, slot, poor])
+		for currency: String in ["gold", "cloth", "mist_thread"]:
+			_state.add_currency(currency, 5000, NOW)
+		assert_lte(still[4].end.y, _main.get_nav_bar().get_global_rect().position.y, "%s" % height)
+
+
+## #1019: the picture of a card never covers its words.
+func test_no_card_picture_runs_over_the_name() -> void:
+	for slot: String in PlayerState.GEAR_SLOTS:
+		_screen.select_slot(slot)
+		await wait_process_frames(3)
+		for row in _screen.get_rows():
+			var picture := row.find_child("Picture", true, false) as PixelArt
+			assert_lte(picture.texture.get_height() * picture.zoom, picture.size.y, str(row.get_meta(&"key")))
+
+
+## #1019: a name is in the colour of its picture, on every rarity.
+func test_an_item_name_has_the_colour_of_its_rarity() -> void:
+	_action("scholar_hat").pressed.emit()
+	for rarity: String in PlayerState.GEAR_RARITIES:
+		assert_eq(GearLines.name_color(rarity), ConteurSprite.PALETTES[rarity][2], rarity)
+	_state._data["gear"].append({"model": "scholar_hat", "rarity": "rare", "plus": 0, "count": 1})
+	_screen.open_tab("forge")
+	var label := _screen.get_row("scholar_hat:rare:0").find_child("Name", true, false) as Label
+	assert_eq(label.get_theme_color(&"font_color"), GearLines.name_color("rare"))

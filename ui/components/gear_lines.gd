@@ -8,6 +8,11 @@ const GAIN := UiPalette.SECONDARY
 const LOSS := UiPalette.DANGER
 
 
+## The colour of an item's name: the light step of the ramp its picture is painted in.
+static func name_color(rarity: String) -> Color:
+	return ConteurSprite.PALETTES.get(rarity, ConteurSprite.PALETTES["common"])[2]
+
+
 ## "+2,6 %" with a French decimal comma; the flat effects are points.
 static func value_text(stat: String, value: int) -> String:
 	var number := str(value) if stat in StorytellerGear.FLAT_EFFECTS \
