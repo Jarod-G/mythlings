@@ -47,8 +47,8 @@ func test_the_thanks_stay_through_a_refresh() -> void:
 	assert_true(home.get_visitor().visible)
 
 
-## #982: it stands just over the board at every height, on neither the Book nor the house.
-func test_its_feet_stay_over_the_board_at_every_height() -> void:
+## #982: it stands before the giant at every height, on neither the board, the Book nor the door.
+func test_its_feet_stay_on_the_clearing_at_every_height() -> void:
 	# One home: several at once leave the frame cap of the camp behind them.
 	var home := _home()
 	home.set_anchors_preset(Control.PRESET_TOP_LEFT)
@@ -57,10 +57,12 @@ func test_its_feet_stay_over_the_board_at_every_height() -> void:
 		home.show_visitor({"id": "moss_toad", "region": "forest_lanterns"}, "sylve")
 		await wait_process_frames(2)
 		var visitor := home.get_visitor()
-		assert_eq(visitor.position.y + VisitorSpot.FEET + 2.0, home.get_board_spot().position.y,
+		assert_eq(visitor.position.y + VisitorSpot.FEET,
+				home.get_board_spot().position.y + HomeScreen.VISITOR_DOWN,
 				str(height))
 		var shape := visitor.get_global_rect()
-		for spot: Control in [home.get_book_spot(), home.get_house_spot(), home.get_book_button()]:
+		for spot: Control in [home.get_book_spot(), home.get_house_spot(),
+				home.get_book_button(), home.get_board_spot()]:
 			assert_false(shape.intersects(spot.get_global_rect()), "%d %s" % [height, spot])
 
 

@@ -41,7 +41,9 @@ const STAR_HEIGHT := 35.0
 ## bubble -> pose of the Storyteller.
 const MOODS := {"alert": "surprised", "dots": "think", "heart": "happy", "drop": "sad"}
 ## The den of the camp, where eyes open.
-const EYES_AT := Vector2(178, 312)
+const EYES_AT := Vector2(178, 316)
+## The door of the giant, open on the dark while someone looks out.
+const DOOR := Rect2(-14, -14, 28, 38)
 
 ## The player's look, and the house of their camp (frame of the sheet).
 var look := ConteurSprite.DEFAULT_LOOK
@@ -97,6 +99,13 @@ func _init() -> void:
 	add_child(_curtain)
 	_ground.draw.connect(_draw_backdrop)
 	_front.draw.connect(_draw_eyes)
+	var flames := Timer.new()
+	flames.wait_time = 1.0 / CampArt.FLAMES_PER_SECOND
+	flames.autostart = true
+	flames.timeout.connect(func() -> void:
+		if _house:
+			_ground.queue_redraw())
+	add_child(flames)
 	var gradient := GradientTexture2D.new()
 	gradient.gradient = Gradient.new()
 	gradient.gradient.colors = PackedColorArray([Color(MIST_COLOR, 0.0),
@@ -514,11 +523,23 @@ func _draw_backdrop() -> void:
 		_ground.draw_rect(Rect2(Vector2.ZERO, area), DARK_VEIL)
 	if _house:
 		CampArt.draw_house(_ground, _house, house_frame, at)
+		CampArt.draw_fire(_ground, _flame(), at)
+
+
+## The fire of this backdrop: low, out, or alive.
+func _flame() -> int:
+	if _backdrop == "camp_low":
+		return CampArt.LOW
+	if _backdrop == "camp_out":
+		return CampArt.EMBERS
+	return CampArt.flame_at(0.0 if Motion.is_reduced() else Time.get_ticks_msec() / 1000.0)
 
 
 func _draw_eyes() -> void:
 	if not _eyes:
 		return
 	var at := Vector2(_origin_x(), _origin_y()) + EYES_AT
+	if _house:
+		_front.draw_rect(Rect2(at + DOOR.position, DOOR.size), Color("181425"))
 	for side: float in [-10.0, 6.0]:
 		_front.draw_rect(Rect2(at + Vector2(side, 0), Vector2(4, 4)), Color("ffd84a"))

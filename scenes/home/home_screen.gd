@@ -61,9 +61,9 @@ const GROWTH_TOP := 388.0
 ## What is tapped on the picture itself, in its screen pixels (the art at twice its size): the board
 ## opens "Quêtes", the book "Livre", the house the trophies.
 const PLACES := {
-	"board": Rect2(10, 308, 84, 98),
-	"book": Rect2(280, 332, 60, 80),
-	"house": Rect2(150, 270, 60, 58),
+	"board": Rect2(4, 326, 84, 84),
+	"book": Rect2(276, 334, 66, 68),
+	"house": Rect2(158, 288, 48, 56),
 }
 ## A plate of the sides, and "Coffre".
 const PLATE := Vector2(68, 60)
@@ -78,9 +78,10 @@ const PLAY_RECT := Rect2(84, 472, 268, PLAY_HEIGHT)
 const FADE_HEIGHT := 132.0
 ## Height kept under "Jouer" for the next level.
 const PLAY_DETAIL_ROOM := 28
-## The visitor's column, left of the house (its feet always just over the board, on the grass at the
-## edge of the wood), and how long its thanks stay (#872, #982).
-const VISITOR_X := 76.0
+## The visitor stands before the giant, between the board and the fire: its column, its feet under
+## the top of the board at every height, and how long its thanks stay (#872, #982).
+const VISITOR_X := 88.0
+const VISITOR_DOWN := 62.0
 const THANKS_SECONDS := 4.0
 ## Which house stages were already shown: kind of `StorySeen`.
 const SEEN_KIND := "home_camp"
@@ -927,7 +928,7 @@ func _place_camp() -> void:
 	_goal.position = Vector2(EDGE + PLATE.x + PLATES_GAP, PLATES_TOP)
 	_goal.size = Vector2(right - PLATES_GAP - _goal.position.x, GoalPlate.HEIGHT)
 	_visitor.position = Vector2(VISITOR_X + origin.x,
-			_board_spot.position.y - VisitorSpot.FEET - 2.0)
+			_board_spot.position.y + VISITOR_DOWN - VisitorSpot.FEET)
 	var bottom := size.y - EDGE
 	_chest.put(Vector2(EDGE, bottom - PLATE.y))
 	_play_button.set_anchors_preset(PRESET_TOP_LEFT)
