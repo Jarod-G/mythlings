@@ -27,6 +27,7 @@ func _init(rules: StorytellerGear) -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	_column.add_theme_constant_override(&"separation", 2)
 	_column.mouse_filter = MOUSE_FILTER_IGNORE
+	_column.alignment = BoxContainer.ALIGNMENT_CENTER
 	add_child(_column)
 
 
@@ -36,7 +37,8 @@ func show_data(data: Dictionary, short: bool) -> void:
 	for child in _column.get_children():
 		_column.remove_child(child)
 		child.queue_free()
-	visible = not data.is_empty()
+	# Out of sight with nothing to say, its room kept.
+	modulate.a = 0.0 if data.is_empty() else 1.0
 	if data.is_empty():
 		return
 	var key: String = data["key"]

@@ -31,6 +31,13 @@ func show_item(slot: String, key: String) -> void:
 	queue_redraw()
 
 
+## The largest whole scale, up to `zoom`, at which the art stays inside `box` px of height.
+func fit(box: float) -> void:
+	if texture:
+		zoom = clampf(floorf(box / texture.get_height()), 1.0, zoom)
+		queue_redraw()
+
+
 static func trim(source: Texture2D) -> Texture2D:
 	if not _trimmed.has(source):
 		var used := source.get_image().get_used_rect()
