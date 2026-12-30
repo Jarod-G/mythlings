@@ -1009,6 +1009,7 @@ ui.atelier.worn_tag,Porté
 ui.atelier.title,Atelier
 ui.auto.count,Combat %d
 ui.auto.gains,Gains cumulés : %s
+ui.auto.hint,Relance ce niveau en boucle.
 ui.auto.next,Prochain combat… %d
 ui.auto.stop,Arrêter
 ui.auto.stopped,Auto arrêté.
@@ -2369,4 +2370,5 @@ question.torn_page.clue,"Le renard accuse le vent, qui serait terrible par ici."
 question.torn_page.recap,"La dernière fois : sur la page arrachée, j'ai reconnu mon écriture."
 question.torn_page.text,Qui a arraché la première page ?
 notes.book_know,"Le Livre a un nouveau chapitre, « Ce que je sais », ouvert à la fin du chapitre 1."
+notes.auto_badge,"Auto oublié ? Sur un niveau à 3 étoiles, un bouton dans le combat le lance ou l'arrête."
 notes.level_sheet,"La fiche d'un niveau est refaite : les deux équipes face à face, les monstres à capturer et les gains en un coup d'œil."
