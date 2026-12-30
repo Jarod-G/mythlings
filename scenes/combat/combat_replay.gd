@@ -451,6 +451,7 @@ func _play_live(event: Dictionary, casting: Dictionary = {}) -> void:
 			if int(event.get("amount", 0)) > 0 and target:
 				target.react(event["type"], speed, delay, _flashes.allow(delay / speed))
 				if event["type"] == "heal":
+					_effects.heal(_center(target), speed, delay)
 					_pop_over(target, int(event["amount"]), CombatPopups.Style.HEAL, delay)
 				else:
 					_shields.gain(target, _facing(target.uid), speed, delay)
@@ -502,7 +503,8 @@ func _pop_blocked(view: CombatUnitView, amount: int, delay: float) -> void:
 ## big hit.
 func _show_hit(event: Dictionary, actor: CombatUnitView, target: CombatUnitView,
 		delay: float) -> void:
-	_effects.impact(_center(target), _element_of(actor if actor else target), speed, delay)
+	_effects.impact(_center(target), _element_of(actor if actor else target), speed, delay,
+			event.get("cause", "") == "basic")
 	var max_hp: int = _timeline.units.get(target.uid, {}).get("max_hp", 0)
 	if max_hp > 0 and int(event["amount"]) >= max_hp * BIG_HIT_SHARE:
 		_effects.shake(speed, delay)
@@ -593,7 +595,8 @@ func _ultimate_targets(event: Dictionary, events: Array[Dictionary]) -> Array[Di
 			var view: CombatUnitView = _views[uid]
 			var picture := view.get_picture().get_global_rect()
 			targets.append({"center": picture.get_center(),
-					"feet": Vector2(picture.get_center().x, picture.end.y), "boss": view.is_boss()})
+					"feet": Vector2(picture.get_center().x, picture.end.y), "boss": view.is_boss(),
+					"friend": _timeline.units[uid]["side"] == _timeline.units[event["actor"]["uid"]]["side"]})
 	return targets
 
 
