@@ -1,11 +1,14 @@
 extends SceneTree
 ## Device readability pass (E11-8): opens the main screens of a mid-game player and, for the window
 ## size it runs at, saves a capture of each and prints what breaks the rules: a visible button under
-## 48 px, a visible control leaving the screen, a label under 13 px.
-## godot --path . --resolution 360x800 -s res://tools/captures/readability_pass.gd -- <out dir>
+## 48 px, a visible control leaving the screen, a label under 13 px, texts on each other or cut by a
+## panel (LayoutCheck). A 30 px status bar is on, like on a phone.
+## godot --path . --resolution 360x800 -s res://tools/captures/readability_pass.gd -- <out dir> [calls]
+## `calls`: only these instead of the main screens, on `main`: `show_profile,show_tab:shop`.
 
 const NOW := 1796083200
 const MIN_TOUCH := 48.0
+const STATUS_BAR := 30.0
 const MIN_FONT := 13
 const TEAM := ["ember_fox", "tide_sprite", "granite_ram", "lantern_wisp", "storm_hare"]
 
@@ -23,11 +26,14 @@ func _initialize() -> void:
 	_main.player = _player()
 	_main.clock = func() -> int: return NOW
 	_main.quit_app = func() -> void: pass
+	_main.safe_area.mobile = true
+	_main.safe_area.source = func() -> Dictionary:
+		return {"safe": Rect2(0, STATUS_BAR, size.x, size.y - STATUS_BAR), "window": Vector2(size)}
 	root.add_child(_main)
 	await _frames(5)
 	var screens := {
 		"home": func() -> void: _main.show_home(),
-		"team": func() -> void: _main.show_tab("team"),
+		"team": func() -> void: _main.show_team_editor(),
 		"grimoire": func() -> void: _main.show_tab("grimoire"),
 		"events": func() -> void: _main.show_tab("events"),
 		"shop": func() -> void: _main.show_tab("shop"),
@@ -35,6 +41,12 @@ func _initialize() -> void:
 		"settings": func() -> void: _main.get_home().open_settings(),
 		"book": func() -> void: _main.show_book("fight"),
 	}
+	if args.size() > 1:
+		screens.clear()
+		for call_text in args[1].split(","):
+			var parts := Array(call_text.split(":"))
+			var method: String = parts.pop_front()
+			screens[call_text.replace(":", "_")] = func() -> void: _main.callv(method, parts)
 	for screen: String in screens:
 		_main.show_home()
 		await _frames(2)
@@ -42,6 +54,8 @@ func _initialize() -> void:
 		await _frames(12)
 		root.get_texture().get_image().save_png(folder.path_join("%s.png" % screen))
 		_scan(screen)
+		for problem in LayoutCheck.run(_main, root.get_visible_rect().size):
+			_findings.append("%s: %s" % [screen, problem])
 		if _main.get_book():
 			_main.get_book().hide()
 		if _main.get_home().is_settings_open():
