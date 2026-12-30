@@ -65,6 +65,12 @@ var _pause_button := Button.new()
 var _paused := false
 var _boss_uid := ""
 var _boss_show := BossShow.new()
+## Trial of the hand-fired ultimates; null in every other fight.
+var _hand: HandUltimates
+## Asked with the taps so far (uid -> times): gives the log of the fight they make.
+var resimulate := Callable()
+var _taps := {}
+var _cast_pending := {}  # uid -> tapped, not cast yet
 ## The boss entrance plays once per fight.
 var _entered := false
 ## The auto mode: ultimates keep their aura, effect and name, without slowdown or close-up (#750).
@@ -151,6 +157,7 @@ func setup(combat_log: Dictionary, elements: Dictionary = {}, allow_skip: bool =
 	_raise_start_shields()
 	_update_clock()
 	set_paused(false)
+	_start_hand()
 	_pause_button.show()
 	playing = true
 	_check_finished()
@@ -160,10 +167,59 @@ func setup(combat_log: Dictionary, elements: Dictionary = {}, allow_skip: bool =
 func step(delta: float) -> void:
 	if _timeline == null or _timeline.is_finished() or _paused:
 		return
+	var before := _timeline.time
 	_show_events(_timeline.advance(delta * speed
 			* minf(_moment.time_scale(), _duo_moment.time_scale())), true)
+	if _hand:
+		_hand.pass_time(_timeline.time - before)
+		_hand.show_ready(_waiting())
 	_update_clock()
 	_check_finished()
+
+
+func get_hand() -> HandUltimates:
+	return _hand
+
+
+## `chain_seconds` > 0: the player fires the ultimates (needs `resimulate`).
+var chain_seconds := 0.0
+
+
+func _start_hand() -> void:
+	_taps = {}
+	_cast_pending = {}
+	if _hand:
+		_hand.queue_free()
+		_hand = null
+	if chain_seconds <= 0.0:
+		return
+	speed = SPEEDS[0]
+	_speed_button.hide()
+	_skip_button.hide()
+	_hand = HandUltimates.new(chain_seconds)
+	add_child(_hand)
+	for uid: String in _views:
+		if _timeline.units[uid]["side"] == "player":
+			_hand.add_unit(uid, _views[uid])
+	_hand.cast_requested.connect(_cast_by_hand)
+
+
+## The living monsters of the player with a full gauge.
+func _waiting() -> Dictionary:
+	var waiting := {}
+	for uid: String in _timeline.units:
+		var unit: Dictionary = _timeline.units[uid]
+		if unit["side"] == "player" and unit["alive"] and not _cast_pending.has(uid) \
+				and unit["max_energy"] > 0 \
+				and unit["energy"] >= unit["max_energy"]:
+			waiting[uid] = true
+	return waiting
+
+
+func _cast_by_hand(uid: String) -> void:
+	_cast_pending[uid] = true
+	_taps[uid] = _taps.get(uid, []) + [_timeline.time]
+	_timeline.continue_with(resimulate.call(_taps))
 
 
 func cycle_speed() -> void:
@@ -321,6 +377,9 @@ func _show_events(events: Array[Dictionary], animate: bool) -> void:
 		if animate:
 			if event["type"] == "ultimate":
 				casting[event["actor"]["uid"]] = true
+				if _hand and event.has("chain"):
+					_cast_pending.erase(event["actor"]["uid"])
+					_hand.show_cast(event["actor"]["uid"], int(event["chain"]), event.has("blast"))
 			elif event["type"] == "duo":
 				_show_duo(event, not casting.is_empty())
 			_play_live(event, casting)
@@ -392,6 +451,7 @@ func _play_live(event: Dictionary, casting: Dictionary = {}) -> void:
 			if int(event.get("amount", 0)) > 0 and target:
 				target.react(event["type"], speed, delay, _flashes.allow(delay / speed))
 				if event["type"] == "heal":
+					_effects.heal(_center(target), speed, delay)
 					_pop_over(target, int(event["amount"]), CombatPopups.Style.HEAL, delay)
 				else:
 					_shields.gain(target, _facing(target.uid), speed, delay)
@@ -443,7 +503,8 @@ func _pop_blocked(view: CombatUnitView, amount: int, delay: float) -> void:
 ## big hit.
 func _show_hit(event: Dictionary, actor: CombatUnitView, target: CombatUnitView,
 		delay: float) -> void:
-	_effects.impact(_center(target), _element_of(actor if actor else target), speed, delay)
+	_effects.impact(_center(target), _element_of(actor if actor else target), speed, delay,
+			event.get("cause", "") == "basic")
 	var max_hp: int = _timeline.units.get(target.uid, {}).get("max_hp", 0)
 	if max_hp > 0 and int(event["amount"]) >= max_hp * BIG_HIT_SHARE:
 		_effects.shake(speed, delay)
@@ -534,7 +595,8 @@ func _ultimate_targets(event: Dictionary, events: Array[Dictionary]) -> Array[Di
 			var view: CombatUnitView = _views[uid]
 			var picture := view.get_picture().get_global_rect()
 			targets.append({"center": picture.get_center(),
-					"feet": Vector2(picture.get_center().x, picture.end.y), "boss": view.is_boss()})
+					"feet": Vector2(picture.get_center().x, picture.end.y), "boss": view.is_boss(),
+					"friend": _timeline.units[uid]["side"] == _timeline.units[event["actor"]["uid"]]["side"]})
 	return targets
 
 

@@ -18,3 +18,4 @@
 | Outfit texts name the garment and never gender the wearer: the Conteur is the player. | Jarod, #1016 |
 | Atelier (#1019): one height a screen size; the parchment keeps a fixed height (unseen when empty), the wall goes up to the top. A short screen shows no sliver of the next cards, and card art shrinks to its box. | #1019 |
 | An item name takes the light colour of its rarity's picture ramp (`GearLines.name_color`) everywhere. | #1019 |
+| The craft and forge show: two blows of a real hammer (ElevenLabs strips supplied by Jarod), sparks, then a light behind the item. | Jarod, 30/12 |

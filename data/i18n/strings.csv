@@ -341,6 +341,7 @@ notes.grimoire_ready,"Grimoire · les créatures prêtes à grandir sont en têt
 notes.quiet_fight,Combats · les messages attendent la fin pour ne plus cacher vos monstres.
 notes.home_sides,"Camp · nouvel écran d'accueil : boutons sur les côtés, équipe autour du feu, trophées dans la maison."
 notes.sheet_tall,"Fiche d'un monstre · sur les grands écrans, il se tient au centre du paysage."
+notes.spell_animations,"Ultimes, coups, soins et K.-O. : nouvelles animations pour chaque élément."
 notes.stats_no_scroll,"Fiche d'un monstre · les statistiques tiennent sur un seul écran, chaque bouton dit ce qu'il apporte."
 notes.night_sleep,"Au camp, la nuit, votre équipe dort autour du feu. L'un d'eux monte la garde."
 notes.popup_layering,Les pastilles et les étoiles ne passent plus par-dessus les fenêtres.
@@ -1781,6 +1782,7 @@ ui.settings.skip_tutorial,Passer le tutoriel
 ui.settings.sound,Sons
 ui.settings.music,Musique
 ui.settings.vibration,Vibrations
+ui.settings.trial,Essai : je lance les ultimes
 ui.settings.veille,Veille automatique en mode auto
 ui.settings.version,Version %s (%d)
 ui.settings.version_local,Version de développement
@@ -1943,6 +1945,9 @@ ui.title.cond.titan_top100,Entrer dans le top 100 d'un Titan
 ui.toast.id_copied,Identifiant copié
 ui.toast.name_saved,Nom enregistré
 ui.toast.reward,Récompense récupérée
+ui.trial.blast,Explosion !
+ui.trial.combo,Combo ×%d !
+ui.trial.result,"Essai : rien à gagner, rien à perdre."
 ui.tutorial.awakening,"Vous gagnez des fragments à chaque combat. Avec assez de fragments d'un monstre, vous l'éveillez : une étoile de plus, et il devient plus fort."
 ui.tutorial.chest,"Votre coffre se remplit tout seul, même quand vous êtes parti. Touchez-le pour récupérer."
 ui.tutorial.echo,"Écho du jour : frappez fort avant la fin du temps. Essais limités chaque jour."
@@ -2390,3 +2395,4 @@ notes.book_know,"Le Livre a un nouveau chapitre, « Ce que je sais », ouvert à
 notes.auto_badge,"Auto oublié ? Sur un niveau à 3 étoiles, un bouton dans le combat le lance ou l'arrête."
 notes.level_sheet,"La fiche d'un niveau est refaite : les deux équipes face à face, les monstres à capturer et les gains en un coup d'œil."
 notes.christmas_off,"Le camp range ses décorations de Noël, et le tableau des quêtes repasse devant le buisson."
+notes.star_hammer,"Une étoile ailée signale les monstres prêts à monter de niveau, et la forge a un vrai marteau."

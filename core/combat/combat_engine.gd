@@ -45,6 +45,7 @@ const TABLES: Array[String] = ["monsters", "skills", "skill_effects", "enemies",
 		"balance", "awakening", "relic_stats", "talents", "talent_tiers", "hidden_links", "duo_effects", "titans",
 		"boss_phases", "affixes", "unique_relics"]
 const OFFENSIVE_SIDE := "enemy"
+const BLAST: Array[String] = ["flame", "storm"]
 const TIME_DECIMALS := 0.0001
 ## Roles whose basic attack is a melee hit (GDD Â§8), the ones a counter-attack answers.
 const MELEE_ROLES: Array[String] = ["guardian", "blade", "stalker"]
@@ -71,6 +72,17 @@ var damage_min := 0
 var stat_growth := 0.0
 var boss_threshold := 0.0
 var ally_threshold := 0.0
+## Trial (Jarod, 30/12): with `by_hand`, the player's units keep a full gauge until `casts`
+## (uid -> times of the taps, in seconds) lets them go. Ultimates of the player that follow each
+## other within `combo_window` seconds make a chain: `combo_bonus` of their power per link, so a
+## lone one is weaker than usual. Off, nothing changes.
+var by_hand := false
+var casts := {}
+var combo_window := 0.0
+var combo_bonus := 0.0
+var combo_max := 0
+## A fire ultimate, then a storm one: the blast adds this on top.
+var blast_bonus := 0.0
 
 var _loader: DataLoader
 var _catalog: MonsterCatalog
@@ -102,6 +114,13 @@ var _rng: Rng
 var _gear := {}  # side -> {"main": {stat: per mille}, "effects": {id: value}, "element": ""}
 var _crit_multiplier := 1.0
 var _gear_regen_seconds := 0.0
+var _casts_done := {}  # uid -> taps already used
+var _held := {}  # uid -> energy gained while its gauge was full
+var _chain := 0
+var _chain_step := 0
+var _chain_uids := {}  # each monster counts once in a chain
+var _chain_element := ""
+var _chain_power := 1.0
 
 
 ## `tables` holds the DataLoader tables "monsters", "skills", "skill_effects", "enemies", "lineages"
@@ -121,6 +140,10 @@ func _init(loader: DataLoader, tables: Dictionary) -> void:
 	_boss_rules = BossRules.new(loader, tables)
 	_crit_multiplier = balance.get("crit_damage_multiplier", {}).get("value", 1.0)
 	_gear_regen_seconds = balance.get("gear_regen_seconds", {}).get("value", 0.0)
+	combo_window = balance.get("trial_combo_window", {}).get("value", 0.0)
+	combo_bonus = balance.get("trial_combo_bonus", {}).get("value", 0.0)
+	combo_max = int(balance.get("trial_combo_max", {}).get("value", 1))
+	blast_bonus = balance.get("trial_blast_bonus", {}).get("value", 0.0)
 	if tables.has("awakening") and tables.has("relic_stats"):
 		_upgrades = Upgrades.new(loader, tables["awakening"], tables["relic_stats"], balance)
 	if tables.has("talents") and tables.has("talent_tiers"):
@@ -160,6 +183,11 @@ func simulate(input: Dictionary) -> Dictionary:
 	if not errors.is_empty():
 		return {}
 	_events = []
+	_casts_done = {}
+	_held = {}
+	_chain = 0
+	_chain_uids = {}
+	_chain_power = 1.0
 	_step = 0
 	_t = 0.0
 	_mode = input["mode"]
@@ -475,13 +503,45 @@ func _ultimate(caster: CombatUnit) -> void:
 				all.append(target)
 	if all.is_empty():
 		all.append(caster)
-	_emit("ultimate", caster, all, {"skill_id": caster.definition.ultimate_id})
+	var cast := {"skill_id": caster.definition.ultimate_id}
+	_link_chain(caster, cast)
+	_emit("ultimate", caster, all, cast)
 	var outcome := Outcome.new()
 	for i in rows.size():
 		_apply(caster, rows[i], targets_by_row[i], "ultimate", outcome)
 	var cost := caster.ultimate_cost
 	caster.ultimate_cost = caster.max_energy
+	_chain_power = 1.0
+	cost -= mini(_held.get(caster.uid, 0), cost)
+	_held.erase(caster.uid)
 	_resolve(caster, outcome, -cost, "ultimate_cast")
+
+
+## By hand only: counts the chain this cast makes, and what it adds.
+func _link_chain(caster: CombatUnit, event: Dictionary) -> void:
+	if not by_hand or caster.side != "player":
+		return
+	_casts_done[caster.uid] = _casts_done.get(caster.uid, 0) + 1
+	var follows := _chain > 0 and not _chain_uids.has(caster.uid) \
+			and _step - _chain_step <= roundi(combo_window / tick)
+	_chain = mini(_chain + 1, combo_max) if follows else 1
+	_chain_step = _step
+	if not follows:
+		_chain_uids = {}
+	_chain_uids[caster.uid] = true
+	var blast := follows and _chain_element == BLAST[0] and caster.definition.element == BLAST[1]
+	_chain_element = caster.definition.element
+	_chain_power = combo_bonus * _chain + (blast_bonus if blast else 0.0)
+	event["chain"] = _chain
+	if blast:
+		event["blast"] = true
+
+
+## The tap that lets `unit` go now, if any.
+func _is_tapped(unit: CombatUnit) -> bool:
+	var taps: Array = casts.get(unit.uid, [])
+	var used: int = _casts_done.get(unit.uid, 0)
+	return used < taps.size() and float(taps[used]) < _t
 
 
 ## The living units an effect row affects. Enemy areas are centred on `focus` (the attacked or
@@ -504,7 +564,8 @@ func _apply(source: CombatUnit, row: Dictionary, targets: Array[CombatUnit], cau
 	var value: float = row["value"]
 	var power := roundi(_attack_of(source) * value)
 	if cause == "ultimate":
-		power = _per_mille(power, _skill_power(source))
+		power = roundi(_per_mille(power, _skill_power(source)) * _chain_power)
+		value *= _chain_power if row["type"] == SkillEffects.DAMAGE else 1.0
 	var area := targets.filter(func(unit: CombatUnit) -> bool: return unit.is_alive()).size() > 1
 	for target in targets:
 		if not target.is_alive():
@@ -581,6 +642,8 @@ func _basic_target(attacker: CombatUnit) -> CombatUnit:
 
 
 func _order_allows_ultimate(caster: CombatUnit) -> bool:
+	if by_hand and caster.side == "player":
+		return _is_tapped(caster)
 	return CombatOrders.allows_ultimate(caster, _side(caster.side), _side(_other(caster.side)),
 			boss_threshold, ally_threshold)
 
@@ -641,6 +704,10 @@ func _damage(attacker: CombatUnit, target: CombatUnit, multiplier: float, cause:
 func _gain_energy(source: CombatUnit, target: CombatUnit, delta: int, reason: String) -> void:
 	if delta > 0 and target.side == "player":
 		delta = roundi(delta * (1.0 - _player_mods.get(BossRules.PLAYER_ENERGY_CUT, 0.0)))
+	if by_hand and target.side == "player" and delta > 0:
+		# What a full gauge cannot take waits for the next one.
+		var over := maxi(target.energy + delta - target.max_energy, 0)
+		_held[target.uid] = mini(_held.get(target.uid, 0) + over, target.max_energy)
 	var before := target.energy
 	target.add_energy(delta)
 	if target.energy != before:

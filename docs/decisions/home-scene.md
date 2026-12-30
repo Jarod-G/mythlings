@@ -28,3 +28,4 @@
 | The fire is apart from the ground (`camp_fire.png`: three flames, embers) and is alive on Home and in the story. Morning, evening and night are made from the day picture. | reviewer-jarod, 29/12 |
 | The visitor stands before the giant, between the board and the fire. In the story the giant's door opens on the dark when someone looks out. | reviewer-jarod, 29/12 |
 | Christmas theme off: no row in `seasons.csv`. The scene code stays; to bring it back, add `christmas,12-01,01-01`. | Jarod, 30/12 |
+| Monsters ready to level up wear a small winged star instead of the green arrow. | Jarod, 30/12 |
