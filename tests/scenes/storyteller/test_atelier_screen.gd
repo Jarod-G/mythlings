@@ -242,7 +242,7 @@ func test_the_slot_shows_its_three_cards() -> void:
 	assert_eq(_screen.get_picked(), "wind_cape")
 	var card := _screen.get_row("wind_cape")
 	assert_eq((card.find_child("Name", true, false) as Label).text, tr("gear.wind_cape.short"))
-	assert_eq((card.find_child("Effect", true, false) as Label).text, "+4 % esquive")
+	assert_eq((card.find_child("Effect", true, false) as Label).text, "+4\u00a0% esquive")
 
 
 func test_the_collection_opens_from_the_header() -> void:

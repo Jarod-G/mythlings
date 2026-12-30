@@ -13,10 +13,10 @@ static func name_color(rarity: String) -> Color:
 	return ConteurSprite.PALETTES.get(rarity, ConteurSprite.PALETTES["common"])[2]
 
 
-## "+2,6 %" with a French decimal comma; the flat effects are points.
+## "+2,6 %" (no line break before the "%") with a French decimal comma; the flat effects are points.
 static func value_text(stat: String, value: int) -> String:
 	var number := str(value) if stat in StorytellerGear.FLAT_EFFECTS \
-			else "%s %%" % String.num(value / 10.0, 1).trim_suffix(".0").replace(".", ",")
+			else "%s\u00a0%%" % String.num(value / 10.0, 1).trim_suffix(".0").replace(".", ",")
 	return "%s%s" % ["+" if value >= 0 else "", number]
 
 

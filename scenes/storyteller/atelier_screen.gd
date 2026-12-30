@@ -182,6 +182,14 @@ func _place_scene() -> void:
 	_bench.queue_redraw()
 	var bottom := _column.position.y + _stage.position.y + _stage.size.y
 	var front := 8.0 if _is_short() else SCENE_SIZE.y - BENCH_Y - 8.0
+	# Never behind the counters: the bench runs under the tools, then the item gets smaller.
+	if _bench.texture and not _is_short():
+		var top := _pills.get_global_rect().end.y - global_position.y + 4.0
+		var tall := _bench.texture.get_height()
+		if bottom - front - tall * _bench.zoom < top:
+			front = 8.0
+		if bottom - front - tall * _bench.zoom < top:
+			_bench.zoom = 2.0
 	_picture.position = Vector2(roundf((size.x - SCENE_SIZE.x) / 2.0),
 			roundf(bottom - front - BENCH_Y))
 	_wall.position = Vector2(0, -SafeArea.BLEED)
