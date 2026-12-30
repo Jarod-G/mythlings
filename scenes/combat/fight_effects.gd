@@ -5,7 +5,7 @@ extends Control
 ## KOs. Small, never a flash; nothing at all with "reduce motion" on. One node draws everything.
 ## Durations are real seconds at x1, divided by the replay speed. Display only.
 
-enum Kind { TRAIL, IMPACT, CHARGE, KNOCKOUT }
+enum Kind { TRAIL, IMPACT, CHARGE, KNOCKOUT, HEAL }
 
 ## Element -> the shape of its particles, how they move and their color. No saturated red.
 const STYLES := {
@@ -19,8 +19,13 @@ const STYLES := {
 	"mist": {"shape": "puff", "gravity": -25.0, "color": Color("b55088")},
 }
 const PLAIN := {"shape": "chip", "gravity": 80.0, "color": Color("c9b89a")}
-const SECONDS := {Kind.TRAIL: 0.18, Kind.IMPACT: 0.4, Kind.CHARGE: 0.6, Kind.KNOCKOUT: 0.5}
-const PARTICLES := {Kind.TRAIL: 5, Kind.IMPACT: 7, Kind.CHARGE: 10, Kind.KNOCKOUT: 10}
+const SECONDS := {Kind.TRAIL: 0.18, Kind.IMPACT: 0.4, Kind.CHARGE: 0.6, Kind.KNOCKOUT: 0.5, Kind.HEAL: 0.6}
+const PARTICLES := {Kind.TRAIL: 5, Kind.IMPACT: 7, Kind.CHARGE: 10, Kind.KNOCKOUT: 10, Kind.HEAL: 0}
+## The pixel art strips played with the particles, once each.
+const STRIPS := {Kind.IMPACT: "hit", Kind.KNOCKOUT: "ko", Kind.HEAL: "heal"}
+const STRIP_PATH := "res://assets/sprites/fx/fx_%s.png"
+const STRIP_FRAME := 56
+const STRIP_SCALE := 2
 ## Oldest effects leave first, so that a crowded fight stays smooth.
 const MAX_ALIVE := 24
 const SPEED_PIXELS := 62.0
@@ -36,6 +41,7 @@ const SEED := 299
 ## Moved together by a shake.
 var shaken: Array[Control] = []
 
+var _strips := {}  # Kind -> Texture2D, loaded with the replay
 var _alive: Array[Dictionary] = []  # {kind, element, from, to, speed, age, seeds}
 var _shake_wait := 0.0
 var _shake_left := 0.0
@@ -46,6 +52,9 @@ var _rng := Rng.new(SEED)
 
 func _init() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	for kind: Kind in STRIPS:
+		_strips[kind] = load(STRIP_PATH % STRIPS[kind])
 	set_process(false)
 
 
@@ -66,6 +75,11 @@ func charge(at: Vector2, element: String, speed: float) -> void:
 
 func knockout(at: Vector2, element: String, speed: float, delay: float = 0.0) -> void:
 	_add(Kind.KNOCKOUT, element, at, at, speed, delay)
+
+
+## Life given back to a monster.
+func heal(at: Vector2, speed: float, delay: float = 0.0) -> void:
+	_add(Kind.HEAL, "", at, at, speed, delay)
 
 
 ## A short sideways shake of `shaken`; one at a time.
@@ -161,6 +175,7 @@ func _draw() -> void:
 			Kind.CHARGE:
 				_draw_charge(effect, style, share)
 			_:
+				_draw_strip(effect, share)
 				_draw_burst(effect, style, share)
 
 
@@ -186,6 +201,16 @@ func _draw_charge(effect: Dictionary, style: Dictionary, share: float) -> void:
 		var out := Vector2.from_angle(seed_point.x * TAU)
 		var reach := CHARGE_RADIUS * (1.0 - share) * (0.6 + seed_point.y * 0.6)
 		_draw_particle(style, center + out * reach, -out, Color(style["color"], swell), 4.5)
+
+
+func _draw_strip(effect: Dictionary, share: float) -> void:
+	var texture: Texture2D = _strips[effect["kind"]]
+	var frame := mini(int(share * texture.get_width() / STRIP_FRAME),
+			texture.get_width() / STRIP_FRAME - 1)
+	var side := STRIP_FRAME * STRIP_SCALE
+	draw_texture_rect_region(texture,
+			Rect2((effect["from"] - Vector2.ONE * side / 2.0).round(), Vector2.ONE * side),
+			Rect2(frame * STRIP_FRAME, 0, STRIP_FRAME, STRIP_FRAME))
 
 
 ## Particles thrown out from a point, falling or rising as their element does.

@@ -23,9 +23,10 @@ const AURA_RADIUS := 44.0
 ## Side of one block of the aura: no smooth line beside the pixel art.
 const AURA_PIXEL := 4.0
 const STRIPS := "res://assets/sprites/fx/fx_%s_%s.png"
-const CAST_FRAME := 48
+const CHARGE_FRAME := 64
+const CAST_FRAME := 64
 const CAST_FPS := 12.0
-const IMPACT_FRAME := 64
+const IMPACT_FRAME := 80
 const IMPACT_SECONDS := 0.4
 ## Whole scales of a strip: the units' own, and a boss's.
 const FX_SCALE := 2
@@ -33,8 +34,14 @@ const BOSS_FX_SCALE := 3
 ## The frame of an impact shown still with reduced motion.
 const STILL_FRAME := 2
 ## These come from above; these stand on the ground.
-const FALLING: PackedStringArray = ["rock", "storm", "frost"]
-const GROUNDED: PackedStringArray = ["tide", "rock"]
+const FALLING: PackedStringArray = ["rock", "frost"]
+## This one strikes at once, its foot on the target.
+const STRIKING := "storm"
+## The share of the flight after which it shows.
+const STRIKE_FROM := 0.4
+const GROUNDED: PackedStringArray = ["tide", "rock", "sylve"]
+## The middle of a standing strip over the feet, as a share of its side.
+const GROUND_LIFT := 0.4
 ## How far above its target a falling effect starts.
 const FALL_PIXELS := 220.0
 ## The name leaves once the hit has shown.
@@ -46,7 +53,7 @@ const LABEL_GAP := 2.0
 ## Under the units: the darkened ground and the auras.
 var ground := Control.new()
 
-## element -> {cast, impact}: loaded with the replay, so that the fight loads nothing.
+## element -> {charge, cast, impact}: loaded with the replay, so that the fight loads nothing.
 var _strips := {}
 var _casts: Array[Dictionary] = []  # {caster, targets, element, side, age, speed, full, still, label}
 var _last_full := -INF
@@ -58,8 +65,9 @@ func _init() -> void:
 	ground.mouse_filter = MOUSE_FILTER_IGNORE
 	ground.draw.connect(_draw_ground)
 	for element: String in FightEffects.STYLES:
-		_strips[element] = {"cast": load(STRIPS % [element, "cast"]),
-				"impact": load(STRIPS % [element, "impact"])}
+		_strips[element] = {}
+		for kind: String in ["charge", "cast", "impact"]:
+			_strips[element][kind] = load(STRIPS % [element, kind])
 	set_process(false)
 
 
@@ -72,14 +80,15 @@ func claim_full(fight_time: float) -> bool:
 
 
 ## `cast`: {caster (global point of its picture's centre), rect (global rect of its picture), targets ({center, feet (global points),
-## boss}), element, side, speed, full, still (reduced motion), name, texture (may be null), boss}.
+## boss, friend (of the caster: nothing is thrown at it, the ring of the element closes on it)}), element, side, speed, full, still (reduced motion), name, texture (may be null), boss}.
 func play(cast: Dictionary) -> void:
 	var entry := cast.duplicate()
 	entry["caster"] = cast["caster"] - global_position
 	var targets: Array[Dictionary] = []
 	for target: Dictionary in cast["targets"]:
 		targets.append({"center": target["center"] - global_position,
-				"feet": target["feet"] - global_position, "boss": target["boss"]})
+				"feet": target["feet"] - global_position, "boss": target["boss"],
+				"friend": target.get("friend", false)})
 	entry["targets"] = targets
 	entry["age"] = 0.0
 	entry["label"] = _build_label(entry["name"], entry["element"])
@@ -239,8 +248,14 @@ func _draw() -> void:
 		if cast["full"] and cast["texture"] != null:
 			_draw_close_up(cast)
 		var age: float = cast["age"]
+		if age < LANDS and not cast["still"]:
+			_draw_ring(cast, cast["caster"], cast["boss"], age / LANDS)
 		for target: Dictionary in cast["targets"]:
-			if cast["still"]:
+			if target["friend"]:
+				if cast["still"] or age >= LANDS:
+					_draw_ring(cast, target["center"], target["boss"],
+							1.0 if cast["still"] else (age - LANDS) / IMPACT_SECONDS, _presence(age))
+			elif cast["still"]:
 				_draw_impact(cast, target, STILL_FRAME, _presence(age))
 			elif age >= LANDS:
 				var frames := strip(cast["element"], "impact").get_width() / IMPACT_FRAME
@@ -263,10 +278,27 @@ func _draw_close_up(cast: Dictionary) -> void:
 	draw_texture_rect(texture, Rect2(at, drawn), false)
 
 
+## The power that gathers around the caster until its ultimate lands, then around its friends.
+func _draw_ring(cast: Dictionary, middle: Vector2, boss: bool, share: float,
+		alpha := 1.0) -> void:
+	var texture := strip(cast["element"], "charge")
+	var frames := texture.get_width() / CHARGE_FRAME
+	var side := CHARGE_FRAME * (BOSS_FX_SCALE if boss else FX_SCALE)
+	draw_texture_rect_region(texture,
+			Rect2((middle - Vector2.ONE * side / 2.0).round(), Vector2.ONE * side),
+			Rect2(mini(int(share * frames), frames - 1) * CHARGE_FRAME, 0,
+			CHARGE_FRAME, CHARGE_FRAME), Color(1, 1, 1, alpha))
+
+
 ## The element on its way: thrown from the caster or falling from above. The strip points up.
 func _draw_flight(cast: Dictionary, target: Dictionary, share: float) -> void:
 	var to: Vector2 = target["center"]
 	var from: Vector2 = cast["caster"]
+	if cast["element"] == STRIKING:
+		if share < STRIKE_FROM:
+			return
+		from = target["feet"] - Vector2(0, CAST_FRAME * FX_SCALE / 2.0)
+		to = from
 	if cast["element"] in FALLING:
 		from = to - Vector2(0, FALL_PIXELS)
 		share *= share
@@ -283,6 +315,9 @@ func _draw_flight(cast: Dictionary, target: Dictionary, share: float) -> void:
 func _draw_impact(cast: Dictionary, target: Dictionary, frame: int, alpha: float) -> void:
 	var side := IMPACT_FRAME * (BOSS_FX_SCALE if target["boss"] else FX_SCALE)
 	var middle: Vector2 = target["feet"] if cast["element"] in GROUNDED else target["center"]
+	if cast["element"] in GROUNDED:
+		# The strip stands on its last row, a little below the feet.
+		middle.y -= side * GROUND_LIFT
 	draw_texture_rect_region(strip(cast["element"], "impact"),
 			Rect2((middle - Vector2.ONE * side / 2.0).round(), Vector2.ONE * side),
 			Rect2(frame * IMPACT_FRAME, 0, IMPACT_FRAME, IMPACT_FRAME), Color(1, 1, 1, alpha))

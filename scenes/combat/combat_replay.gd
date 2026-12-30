@@ -392,6 +392,7 @@ func _play_live(event: Dictionary, casting: Dictionary = {}) -> void:
 			if int(event.get("amount", 0)) > 0 and target:
 				target.react(event["type"], speed, delay, _flashes.allow(delay / speed))
 				if event["type"] == "heal":
+					_effects.heal(_center(target), speed, delay)
 					_pop_over(target, int(event["amount"]), CombatPopups.Style.HEAL, delay)
 				else:
 					_shields.gain(target, _facing(target.uid), speed, delay)
@@ -534,7 +535,8 @@ func _ultimate_targets(event: Dictionary, events: Array[Dictionary]) -> Array[Di
 			var view: CombatUnitView = _views[uid]
 			var picture := view.get_picture().get_global_rect()
 			targets.append({"center": picture.get_center(),
-					"feet": Vector2(picture.get_center().x, picture.end.y), "boss": view.is_boss()})
+					"feet": Vector2(picture.get_center().x, picture.end.y), "boss": view.is_boss(),
+					"friend": _timeline.units[uid]["side"] == _timeline.units[event["actor"]["uid"]]["side"]})
 	return targets
 
 
