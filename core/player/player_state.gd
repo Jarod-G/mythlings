@@ -11,7 +11,9 @@ extends RefCounted
 signal changed
 
 ## Current version of the state shape. Bump it, with a migration, in a contract PR (C3 §4).
-const VERSION := 24
+const VERSION := 26
+## The outfit of the Conteur every player owns (C3 v26).
+const BASE_OUTFIT := "night"
 
 const CURRENCIES: Array[String] = ["gold", "scales", "mist_shards", "awakening_shards", "souls",
 		"cloth", "mist_thread"]
@@ -72,7 +74,7 @@ static func new_game(now: int) -> PlayerState:
 		"monsters": {},
 		"thread_of_fate": {},
 		"team": [],
-		"dailies": {"day": "", "quests": [], "chest": false},
+		"dailies": {"day": "", "quests": [], "chest": false, "duo_paid": ""},
 		"calendar": {"days": 0, "last_login_day": ""},
 		"expeditions": {"last_collected_at": now},
 		"campaign": _new_campaign(),
@@ -85,6 +87,7 @@ static func new_game(now: int) -> PlayerState:
 		"shop": _new_shop(),
 		"uniques": [],
 		"titles": _new_titles(),
+		"outfits": _new_outfits(),
 		"gear": [],
 		"gear_collection": [],
 		"arena_defense": [],
@@ -191,6 +194,8 @@ static func validate(data: Dictionary) -> PackedStringArray:
 
 		if not dailies.get("chest", false) is bool:
 			errors.append("dailies.chest must be a bool")
+		if dailies.get("duo_paid", "") != "":
+			_check_day(errors, "dailies.duo_paid", dailies["duo_paid"])
 
 	var calendar: Dictionary = _section(errors, data, "calendar", TYPE_DICTIONARY)
 	if not calendar.is_empty():
@@ -225,6 +230,7 @@ static func validate(data: Dictionary) -> PackedStringArray:
 		_check_shop(errors, shop)
 	_check_uniques(errors, data)
 	_check_titles(errors, data)
+	_check_outfits(errors, data)
 	_check_gear(errors, data)
 	var defense_errors := PackedStringArray()
 	_check_team(defense_errors, _section(errors, data, "arena_defense", TYPE_ARRAY), monsters)
@@ -362,6 +368,7 @@ func get_team() -> Array:
 func get_dailies() -> Dictionary:
 	var dailies: Dictionary = _data["dailies"].duplicate(true)
 	dailies["chest"] = dailies.get("chest", false)
+	dailies["duo_paid"] = dailies.get("duo_paid", "")
 	return dailies
 
 
@@ -656,6 +663,37 @@ func set_appearance(look: String, now: int) -> bool:
 	if not _is_snake_case(look):
 		return false
 	_data["storyteller"]["appearance"] = look
+	_commit(now)
+	return true
+
+
+## Copy of the owned outfit ids (C3 v26).
+func get_outfits() -> Array:
+	return _data["outfits"]["owned"].duplicate()
+
+
+## The worn outfit, the base one when the saved id is not owned. `Outfits.worn` also drops an id
+## unknown to the data.
+func get_outfit() -> String:
+	var id: String = _data["outfits"]["worn"]
+	return id if id in _data["outfits"]["owned"] else BASE_OUTFIT
+
+
+## False, with no change, for an invalid or owned id. The price is paid by the caller in the same
+## `batch` (Outfits).
+func add_outfit(id: String, now: int) -> bool:
+	if not _is_snake_case(id) or id in _data["outfits"]["owned"]:
+		return false
+	_data["outfits"]["owned"].append(id)
+	_commit(now)
+	return true
+
+
+## Wears an owned outfit, false otherwise.
+func set_outfit(id: String, now: int) -> bool:
+	if not id in _data["outfits"]["owned"]:
+		return false
+	_data["outfits"]["worn"] = id
 	_commit(now)
 	return true
 
@@ -1164,7 +1202,8 @@ func set_daily_quests(day: String, quest_ids: PackedStringArray, now: int) -> bo
 		if not _is_snake_case(id):
 			return false
 		quests.append({"id": id, "progress": 0, "claimed": false})
-	_data["dailies"] = {"day": day, "quests": quests, "chest": false}
+	_data["dailies"] = {"day": day, "quests": quests, "chest": false,
+			"duo_paid": _data["dailies"].get("duo_paid", "")}
 	_commit(now)
 	return true
 
@@ -1561,6 +1600,13 @@ static func _migrate_step(data: Dictionary) -> Dictionary:
 					if monster is Dictionary:
 						monster.merge({"awakened_shown": true})
 			data["version"] = 24
+		24:
+			if data.get("dailies") is Dictionary and not data["dailies"].is_empty():
+				data["dailies"].merge({"duo_paid": ""})
+			data["version"] = 25
+		25:
+			data["outfits"] = _new_outfits()
+			data["version"] = 26
 		_:
 			push_error("PlayerState: no migration from version %d" % data["version"])
 			data["version"] = VERSION
@@ -2070,6 +2116,29 @@ static func _check_list(errors: PackedStringArray, where: String, value: Variant
 static func _check_flag(errors: PackedStringArray, where: String, value: Variant) -> void:
 	if not value is bool:
 		errors.append("%s must be a bool" % where)
+
+
+static func _new_outfits() -> Dictionary:
+	return {"owned": [BASE_OUTFIT], "worn": BASE_OUTFIT}
+
+
+## Owned outfits are ids, each once; an unknown or not owned worn id is read as the base one.
+static func _check_outfits(errors: PackedStringArray, data: Dictionary) -> void:
+	var outfits: Dictionary = _section(errors, data, "outfits", TYPE_DICTIONARY)
+	if not data.get("outfits") is Dictionary:
+		return
+	_check_keys(errors, "outfits", outfits, ["owned", "worn"])
+	_check_id(errors, "outfits.worn", outfits.get("worn"))
+	var owned: Variant = outfits.get("owned")
+	if not owned is Array:
+		errors.append("outfits.owned must be an array")
+		return
+	var seen := {}
+	for id: Variant in owned:
+		_check_id(errors, "outfits.owned", id)
+		if seen.has(id):
+			errors.append("outfits.owned: \"%s\" twice" % str(id))
+		seen[id] = true
 
 
 static func _new_titles() -> Dictionary:

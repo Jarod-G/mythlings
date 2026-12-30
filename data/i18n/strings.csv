@@ -827,6 +827,22 @@ notes.veille,"Mode veille · en mode auto, l'écran s'assombrit, via le résulta
 notes.version_numbers,"Numéro de version · il avance à chaque mise à jour, dans les réglages et les nouveautés."
 notes.visitor_shape,"Au camp, le visiteur se reconnaît mieux : une silhouette sombre qui cligne des yeux."
 notes.welcome,"Bienvenue, Conteur · capturez des créatures et formez une équipe de cinq : les combats sont automatiques."
+outfit.druid.name,Habit du druide
+outfit.druid.story,La mousse a poussé sur ses épaules pendant une histoire trop longue.
+outfit.fox_keeper.name,Gardien des renards
+outfit.fox_keeper.story,"Au sanctuaire, les renards ne le laissent conter qu'à la nuit tombée."
+outfit.marigold.name,Fête des œillets
+outfit.marigold.story,"Une fois l'an, les disparus reviennent écouter. Il s'habille pour eux."
+outfit.night.name,Habit de nuit
+outfit.night.story,La cape qu'il portait le soir où la première page s'est ouverte.
+outfit.scribe.name,Scribe des sables
+outfit.scribe.story,"Dans le désert, chaque mot est tracé deux fois, avant que le vent passe."
+outfit.sea_wanderer.name,Errant des mers
+outfit.sea_wanderer.story,Ses poches sont pleines de sel et de récits de ports oubliés.
+outfit.skald.name,Scalde du Nord
+outfit.skald.story,"Là-haut, les histoires se chantent fort pour couvrir la tempête."
+outfit.star_reader.name,Liseur d'étoiles
+outfit.star_reader.story,Il jure que les constellations lui soufflent la fin.
 quest.flawless.name,Gagnez 2 combats sans aucun KO
 quest.ultimates.name,Lancez 10 ultimes
 quest.win_any.name,Gagnez 5 combats

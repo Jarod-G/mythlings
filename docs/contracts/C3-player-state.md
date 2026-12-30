@@ -4,8 +4,8 @@
 | --- | --- |
 | Owner | `jarod` (core) |
 | Consumers | `quentin` (local save E4-1, expeditions E4-6, monster screen E7-4, Grimoire E7-3, dailies screen E5-6, home E7-2) |
-| Version | 25 (adds `dailies.duo_paid`, §19; 24 `awakened_shown`, §18; 23 `fishing_log`, §17; 22 `guardian_wins`, §16; 21 `story_choices`, §15; 20 `friendship`, §14; 19 `duos_seen`, §13; 18 `arena_seasons`, §12; 17 `region_chests`, §11; 16 `dailies.chest`, §10; 15 `saved_teams`, §9; 14 the rare colours of a monster and `grimoire_rewards`, §8; 13 added `side_games`, §7; 12 added `mode_teams`, the saved team of the Titan and of the daily Echo; 11 added the Storyteller gear: `storyteller.appearance`, `.equipped`, `gear`, `gear_collection`, `arena_defense`, the materials `cloth` and `mist_thread`; 10 added `titles`; 9 added `uniques` and unique relic slot entries; 8 added `shop`; 7 added `currencies.souls`, removes per-monster `xp`; 6 added `profile_snapshot`; 5 added `legends`; 4 `titan_balanced` and the paid Titan rewards; 3 added `echo` and `titan`; 2 `campaign` and `well`) |
-| Status | Version 25 frozen once this contract PR is approved (see `docs/AGENTS.md`) |
+| Version | 26 (adds `outfits`, §20; 25 `dailies.duo_paid`, §19; 24 `awakened_shown`, §18; 23 `fishing_log`, §17; 22 `guardian_wins`, §16; 21 `story_choices`, §15; 20 `friendship`, §14; 19 `duos_seen`, §13; 18 `arena_seasons`, §12; 17 `region_chests`, §11; 16 `dailies.chest`, §10; 15 `saved_teams`, §9; 14 the rare colours of a monster and `grimoire_rewards`, §8; 13 added `side_games`, §7; 12 added `mode_teams`, the saved team of the Titan and of the daily Echo; 11 added the Storyteller gear: `storyteller.appearance`, `.equipped`, `gear`, `gear_collection`, `arena_defense`, the materials `cloth` and `mist_thread`; 10 added `titles`; 9 added `uniques` and unique relic slot entries; 8 added `shop`; 7 added `currencies.souls`, removes per-monster `xp`; 6 added `profile_snapshot`; 5 added `legends`; 4 `titan_balanced` and the paid Titan rewards; 3 added `echo` and `titan`; 2 `campaign` and `well`) |
+| Status | Version 26 frozen once this contract PR is approved (see `docs/AGENTS.md`) |
 
 `PlayerState` (`core/player/player_state.gd`) holds the player's whole progress. The core changes it; the
 screens and the save read it. This contract fixes its shape, its read API, its versioning and the format the
@@ -561,3 +561,18 @@ while `duo_paid < d`. A new draw of the daily quests keeps `duo_paid`. An earlie
 **API.** `get_dailies()` always returns the key. `pay_duo_bonus(day, rewards, now) -> bool` adds the amounts and
 writes `day` in one change; `false`, nothing changed, when `day` is not after `duo_paid` or an amount is negative.
 
+## 20. Version 26: outfits of the Conteur (#1015)
+
+Additive. Migration 25 to 26 adds `"outfits": {"owned": ["night"], "worn": "night"}`.
+
+| Key | Where | Type | Meaning |
+| --- | --- | --- | --- |
+| `outfits.owned` | top level | array of ids | Owned outfits (`outfits.csv`), each once. |
+| `outfits.worn` | top level | id | The worn one. Looks only: no stat. |
+
+**Rules (core).** `Outfits` buys (price and currency from data) and wears; nothing is ever removed. A worn id not
+owned, or unknown to the data, reads as `night`. When two saves conflict, the outfits owned by either are kept.
+
+**Validation.** Both keys present, ids in `snake_case`, no id twice.
+
+**API.** `get_outfits()`, `get_outfit()`, `add_outfit(id, now) -> bool`, `set_outfit(id, now) -> bool` (owned only).

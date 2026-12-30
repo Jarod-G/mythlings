@@ -298,6 +298,12 @@ const SCHEMAS := {
 		"value": TYPE_INT,
 		"rarity": TYPE_STRING,
 	},
+	"outfits": {
+		"id": TYPE_STRING,
+		"price": TYPE_INT,
+		"currency": TYPE_STRING,
+		"order": TYPE_INT,
+	},
 	"storyteller_gear": {
 		"id": TYPE_STRING,
 		"slot": TYPE_STRING,
