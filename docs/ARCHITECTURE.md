@@ -34,6 +34,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `combat/combat_log_validator.gd` | `CombatLogValidator` | Checks a C1 input and log. |
 | `player/mode_team.gd` | `ModeTeam` | The team a mode with its own saved team (Titan, daily Echo) opens with and remembers. |
 | `player/player_state.gd` | `PlayerState` | Whole player progress (contract C3 v15): collection, levels (paid in Souls), currencies, Thread of Fate, captures. Read API returns copies. |
+| `storyteller/outfits.gd` | `Outfits` | Conteur outfits (#1015): order, price, buy, wear, worn with fallback, from `outfits.csv`; state in C3 v26, both saves' outfits kept on a cloud conflict (`CloudSave`). |
 | `storyteller/storyteller_gear.gd` | `StorytellerGear` | Storyteller gear (E16): craft, fusion, forge, recycle, equip, looks, C1 v6 bonus and action preview, from the gear CSVs. |
 | `player/starter_team.gd` | `StarterTeam` | Grants the five starting monsters to a player who owns none. |
 | `progression/camp_hours.gd` | `CampHours` | Which camp picture an hour of the phone shows (`camp_hours.csv`, #869); display only. |
@@ -146,6 +147,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `relic_stats.csv` | Stat bonus of a relic, per stat and plus level. |
 | `talents.csv`, `talent_tiers.csv` | Talent options per role and tier; unlock level and essence cost of each tier. |
 | `unique_relics.csv` | Unique relics: element, effect, value, price in Mist Shards. |
+| `outfits.csv` | Conteur outfits (#1015): price, currency, order; texts `outfit.<id>.name` / `.story`. |
 | `titles.csv` | Player titles: goal kind and value, rarity (colour). |
 | `storyteller_gear.csv`, `gear_rarities.csv`, `gear_stats.csv`, `gear_forge.csv`, `gear_recipes.csv`, `gear_recycle.csv`, `gear_collection.csv` | Storyteller gear (E16-1): 15 models and unique stats, rarity main stat, slot main stat and scale, forge costs and milestones, recipes, recycle values, collection rewards. |
 | `economy.csv` | Currencies and economy values. |

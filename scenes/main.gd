@@ -1660,7 +1660,8 @@ func _start_cloud() -> void:
 	_audio.attach_buttons(_cloud_popup)
 	_cloud_popup.load_requested.connect(_load_cloud_save)
 	_cloud_popup.keep_requested.connect(func() -> void:
-		cloud.keep_local()
+		for outfit: String in cloud.keep_local():
+			player.add_outfit(outfit, clock.call())
 		_sync_cloud())
 	cloud.conflict_found.connect(_offer_cloud)
 	var timer := Timer.new()

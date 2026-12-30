@@ -92,7 +92,8 @@ func accept_cloud() -> void:
 	if _conflict.is_empty():
 		return
 	_memo["synced"] = _conflict["updated_at"]
-	_memo["dirty"] = false
+	# The merged outfits are not on the server yet.
+	_memo["dirty"] = _conflict["merged"]
 	_conflict = {}
 	_write()
 
@@ -108,15 +109,18 @@ static func without_team_names(data: Dictionary) -> Dictionary:
 	return copy
 
 
-## The player kept the phone's save: the next upload replaces the server's.
-func keep_local() -> void:
+## The player kept the phone's save: the next upload replaces the server's. Returns the outfits of
+## the server's save, which the caller adds to the phone's: a bought outfit is never lost (#1015).
+func keep_local() -> Array:
 	if _conflict.is_empty():
-		return
+		return []
+	var outfits: Array = _conflict["state"].get_outfits()
 	_memo["synced"] = _conflict["updated_at"]
 	_memo["dirty"] = true
 	_conflict = {}
 	_uploaded_at = 0
 	_write()
+	return outfits
 
 
 func _sync(now: bool) -> void:
@@ -155,8 +159,12 @@ func _check() -> void:
 	if state == null:
 		push_warning("cloud save: the server copy cannot be read")
 		return
+	# Either choice keeps the outfits of both saves (#1015).
+	var added := false
+	for id: String in _source.call().get("outfits", {}).get("owned", []):
+		added = state.add_outfit(id, state.get_updated_at()) or added
 	_conflict = {"state": state, "updated_at": updated_at, "level": state.get_storyteller_rank(),
-			"monsters": state.get_monster_ids().size()}
+			"monsters": state.get_monster_ids().size(), "merged": added}
 	_checked = true
 	conflict_found.emit()
 
