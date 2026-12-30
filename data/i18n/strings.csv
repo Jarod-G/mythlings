@@ -332,6 +332,7 @@ notes.new_chapter,"Histoire · le chapitre 1 a été réécrit, avec de vraies s
 notes.home_goal,"Au camp · sous vos monnaies, votre prochain objectif. Un appui vous y mène."
 notes.one_honey_button,"Boutons · seul le bouton qui compte est couleur miel, l'onglet choisi est simplement encadré."
 notes.relics_screen,"Reliques · un nouvel écran : votre monstre, ses deux reliques et tout ce qu'elles donnent."
+notes.auto_pause,"Mode Auto · après 15 combats sans un toucher, il s'arrête et attend : « Continuer » en relance 15."
 notes.return_card,"De retour après une longue absence ? Une seule carte réunit ce qui vous attend, à prendre en un geste."
 notes.camp_visitor,"Au camp · une silhouette attend parfois à la lisière du bois. Lisez sa lettre pour la retrouver."
 notes.rank_sheet,"« Rang de Conteur requis » : touchez la plaque pour voir ce qui manque et comment l'obtenir."
@@ -1007,10 +1008,11 @@ ui.atelier.tab.recycle,Recycler
 ui.atelier.worn,Porté : retirez-le d'abord.
 ui.atelier.worn_tag,Porté
 ui.atelier.title,Atelier
-ui.auto.count,Combat %d
+ui.auto.count,Combat %d / %d
 ui.auto.gains,Gains cumulés : %s
 ui.auto.hint,Relance ce niveau en boucle.
 ui.auto.next,Prochain combat… %d
+ui.auto.paused,%d combats faits. Touchez pour continuer.
 ui.auto.stop,Arrêter
 ui.auto.stopped,Auto arrêté.
 ui.auto.stopped_capture,Auto arrêté : nouveau monstre !

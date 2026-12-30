@@ -97,7 +97,7 @@ func test_turned_on_during_the_last_hit_counts_this_fight() -> void:
 	result.auto_continue.emit()
 	await wait_process_frames(2)
 	assert_true(_badge().is_on())
-	assert_eq(_badge().get_text(), tr("ui.auto.count") % 2, "the line shows once")
+	assert_eq(_badge().get_text(), tr("ui.auto.count") % [2, 15], "the line shows once")
 	assert_string_contains((await _finish()).get_auto_text(), "Combat 2")
 
 

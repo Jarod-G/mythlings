@@ -27,6 +27,9 @@ signal tip_requested(tip: Dictionary)
 signal auto_continue
 ## The player stopped the auto mode.
 signal auto_stopped
+## "Continuer" at the pause of the auto mode, and the pause coming on screen.
+signal auto_resumed
+signal auto_pause_shown
 ## The player asked for the battery saver.
 signal veille_requested
 
@@ -57,6 +60,10 @@ var _captures: Array = []
 ## True once this fight's reveal played: "Revoir" does not play it again.
 var _revealed := false
 var _auto_box := VBoxContainer.new()
+var _auto_resume := Button.new()
+var _auto_paused := false
+## The exits (and the chapter bar, for room) hidden while paused: only those shown come back.
+var _held_for_pause: Array[Control] = []
 var _auto_count := Label.new()
 var _auto_next := Label.new()
 var _auto_stop := Button.new()
@@ -512,9 +519,10 @@ func _offer_next(next_label: String) -> void:
 
 ## The counter of the auto mode under the gains: the fight number, the gains so far and, while it
 ## goes on, the countdown to the next fight with its "Arrêter" button.
-func show_auto(run: int, gains: String, going: bool) -> void:
+func show_auto(run: int, limit: int, gains: String, going: bool) -> void:
+	_end_pause()
 	_auto_box.show()
-	_auto_count.text = tr("ui.auto.count") % run + ("
+	_auto_count.text = tr("ui.auto.count") % [run, limit] + ("
 " + tr("ui.auto.gains") % gains if gains != "" else "")
 	_auto_next.visible = going
 	_auto_stop.visible = going
@@ -528,6 +536,7 @@ func show_auto(run: int, gains: String, going: bool) -> void:
 
 ## The auto mode ended: says why (`reason` is an AutoFarm constant) and offers nothing more.
 func show_auto_stopped(reason: String) -> void:
+	_end_pause()
 	_auto_going = false
 	_auto_timer.stop()
 	_auto_next.show()
@@ -538,7 +547,43 @@ func show_auto_stopped(reason: String) -> void:
 	_auto_box.show()
 
 
+## The run waits for a touch after `fights` fights: "Continuer" or "Arrêter", nothing else.
+func show_auto_paused(fights: int) -> void:
+	_auto_going = false
+	_auto_timer.stop()
+	_auto_paused = true
+	_auto_next.text = tr("ui.auto.paused") % fights
+	_auto_next.show()
+	_auto_resume.show()
+	_auto_stop.show()
+	_veille_button.hide()
+	_auto_box.show()
+	if visible:
+		_hold_for_pause()
+
+
+func get_auto_resume_button() -> Button:
+	return _auto_resume
+
+
+func _hold_for_pause() -> void:
+	for control: Control in [_next_button, _continue_button, _leave_button, _progress]:
+		if control.visible:
+			_held_for_pause.append(control)
+			control.hide()
+	auto_pause_shown.emit()
+
+
+func _end_pause() -> void:
+	_auto_paused = false
+	_auto_resume.hide()
+	for control in _held_for_pause:
+		control.show()
+	_held_for_pause.clear()
+
+
 func hide_auto() -> void:
+	_end_pause()
 	_auto_going = false
 	_auto_timer.stop()
 	_auto_box.hide()
@@ -566,12 +611,18 @@ func is_auto_counting() -> bool:
 
 func _build_auto(layout: Control) -> void:
 	_auto_box.hide()
-	_auto_box.add_theme_constant_override("separation", 4)
+	_auto_box.add_theme_constant_override("separation", 2)
 	for label: Label in [_auto_count, _auto_next]:
 		label.theme_type_variation = &"SmallLabel"
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_auto_box.add_child(label)
+	_auto_resume.text = tr("ui.result.continue")
+	_auto_resume.theme_type_variation = &"PrimaryButton"
+	_auto_resume.custom_minimum_size = Vector2(0, 48)
+	_auto_resume.pressed.connect(func() -> void: auto_resumed.emit())
+	_auto_resume.hide()
+	_auto_box.add_child(_auto_resume)
 	_auto_stop.text = tr("ui.auto.stop")
 	_auto_stop.custom_minimum_size = Vector2(0, 48)
 	_auto_stop.pressed.connect(_on_auto_stop)
@@ -635,6 +686,8 @@ func show_result(end_event: Dictionary) -> void:
 			_auto_left = AUTO_SECONDS
 			_show_countdown()
 			_auto_timer.start()
+		if _auto_paused:
+			_hold_for_pause()
 
 
 ## The team that fought, and where the "Bilan" is: with the best fighter after a victory, in the

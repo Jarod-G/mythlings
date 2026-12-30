@@ -752,7 +752,7 @@ func _on_level_fight_requested(level_id: String) -> void:
 ## Dims the screen while the auto mode goes on: the fight runs hidden, so nothing of it is drawn
 ## and the farming pace stays the same.
 func enter_veille() -> void:
-	if not _auto.is_on() or _in_veille():
+	if not _auto.is_on() or _auto.is_paused() or _in_veille():
 		return
 	if _veille == null:
 		_veille = VeilleScreen.new()
@@ -761,7 +761,8 @@ func enter_veille() -> void:
 	move_child(_veille, -1)
 	var level := _campaign.level(_auto.get_level())
 	_veille.start("%s · %s" % [tr(Campaign.region_key(level["region"], true)),
-			tr("ui.campaign.level") % level["number"]], _auto.get_runs(), _auto.gains_text())
+			tr("ui.campaign.level") % level["number"]], _auto.get_runs(), _auto.get_limit(),
+			_auto.gains_text())
 	if _fight:
 		_fight.hide()
 
@@ -784,7 +785,7 @@ func _on_veille_woken() -> void:
 func _stop_auto() -> void:
 	if _fight:
 		var badge := _fight.get_replay().get_auto_badge()
-		badge.show_run(false, _auto.get_runs())
+		badge.show_run(false, _auto.get_runs(), _auto.get_limit())
 	if not _auto.is_on():
 		return
 	_auto.stop()
@@ -805,14 +806,32 @@ func _show_auto_run() -> void:
 	var reason := "" if _auto.is_on() else _auto.get_reason()
 	var result_screen := _fight.get_result_screen()
 	if _in_veille():
-		_veille.show_progress(_auto.get_runs(), _auto.gains_text())
+		_veille.show_progress(_auto.get_runs(), _auto.get_limit(), _auto.gains_text())
 		if reason != "":
 			_veille.show_ended(reason)
 	if reason != "":
-		result_screen.show_auto(_auto.get_runs(), _auto.gains_text(), false)
+		result_screen.show_auto(_auto.get_runs(), _auto.get_limit(), _auto.gains_text(), false)
 		result_screen.show_auto_stopped(reason)
 	else:
-		result_screen.show_auto(_auto.get_runs(), _auto.gains_text(), true)
+		result_screen.show_auto(_auto.get_runs(), _auto.get_limit(), _auto.gains_text(),
+				not _auto.is_paused())
+		if _auto.is_paused():
+			result_screen.show_auto_paused(_auto.get_runs())
+
+
+## The pause is on screen: the phone may sleep, with one soft sound and one vibration (#1021).
+func _on_auto_pause_shown() -> void:
+	if not _auto.rest():
+		return
+	if _in_veille():
+		_veille.show_paused(_auto.get_runs())
+	_audio.play_sfx(&"heal")
+	_audio.vibrate(AudioCues.VIBRATE_KO_MS)
+
+
+func _on_auto_resumed() -> void:
+	_auto.go_on()
+	_auto_next_run()
 
 
 ## A campaign fight the run may take or leave: won with 3 stars before, or in a running auto.
@@ -827,8 +846,10 @@ func _open_auto_badge(team: Array[Dictionary], entries: Array, won: bool, runnin
 	result_screen.auto_stopped.connect(func() -> void:
 		_stop_auto())
 	result_screen.veille_requested.connect(enter_veille)
+	result_screen.auto_resumed.connect(_on_auto_resumed)
+	result_screen.auto_pause_shown.connect(_on_auto_pause_shown)
 	var badge := _fight.get_replay().get_auto_badge()
-	badge.open(running, _auto.get_runs(), three_stars)
+	badge.open(running, _auto.get_runs(), _auto.get_limit(), three_stars)
 	badge.toggled.connect(_on_auto_badge_toggled)
 
 
@@ -846,12 +867,12 @@ func _on_auto_badge_toggled(on: bool) -> void:
 		_badge_counted = true
 		_after_auto_fight(_badge_entries, _badge_won)
 	_fight.get_replay().quiet_moments = _auto.is_on()
-	_fight.get_replay().get_auto_badge().show_run(on, _auto.get_runs())
+	_fight.get_replay().get_auto_badge().show_run(on, _auto.get_runs(), _auto.get_limit())
 
 
 ## The countdown ran out: the same level again with the same team and orders, without placement.
 func _auto_next_run() -> void:
-	if not _auto.is_on() or _target != _auto.get_level():
+	if not _auto.is_on() or _auto.is_paused() or _target != _auto.get_level():
 		return
 	_auto_restarting = true
 	_on_team_confirmed(_auto.get_team())
@@ -2187,7 +2208,8 @@ func _help_chapter() -> String:
 
 ## The "?" follows whatever screen is shown.
 func _process(delta: float) -> void:
-	if _auto.is_on() and not _in_veille() and VeilleScreen.is_automatic():
+	if _auto.is_on() and not _auto.is_paused() and not _in_veille() \
+			and VeilleScreen.is_automatic():
 		_idle += delta
 		if _idle >= VeilleScreen.IDLE_SECONDS:
 			enter_veille()
