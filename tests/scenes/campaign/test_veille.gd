@@ -183,3 +183,67 @@ func test_nothing_moves_and_the_block_is_centred() -> void:
 		after.append([node.get_global_rect(), node.scale])
 	assert_eq(after, before)
 	assert_string_contains(veille.get_texts()[3], "0:3")
+
+
+## Plays the run, without a touch, up to its 15th fight.
+func _to_the_pause() -> ResultScreen:
+	var result := await _auto_fight()
+	for i in 14:
+		result.auto_continue.emit()
+		result = await _finish()
+	return result
+
+
+## #1021
+func test_after_15_fights_the_result_waits_for_a_touch() -> void:
+	await _open()
+	var result := await _to_the_pause()
+	assert_string_contains(result.get_auto_text(), "Combat 15 / 15")
+	assert_eq(result.get_auto_status_text(), "15 combats faits. Touchez pour continuer.")
+	assert_false(result.is_auto_counting())
+	assert_true(result.get_auto_resume_button().visible)
+	assert_true(result.get_auto_stop_button().visible)
+	assert_false(result.get_next_button().visible)
+	assert_false(result.get_continue_button().visible)
+	assert_eq(_kept.back(), false, "the phone may sleep")
+	_main._process(VeilleScreen.IDLE_SECONDS + 1.0)
+	assert_null(_main.get_veille(), "no dimming while paused")
+	var fight: Node = _main.get_fight()
+	result.auto_continue.emit()
+	assert_same(_main.get_fight(), fight, "no 16th fight by itself")
+	result.get_auto_resume_button().pressed.emit()
+	result = await _finish()
+	assert_string_contains(result.get_auto_text(), "Combat 16 / 30")
+	assert_true(result.is_auto_counting())
+	assert_false(result.get_auto_resume_button().visible)
+	assert_eq(_kept.back(), true)
+
+
+func test_stop_or_leaving_the_app_at_the_pause_ends_the_run() -> void:
+	await _open()
+	var result := await _to_the_pause()
+	var gains := result.get_auto_text()
+	_main.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	assert_eq(result.get_auto_status_text(), "Auto arrêté.")
+	assert_false(result.get_auto_resume_button().visible)
+	assert_true(result.get_next_button().visible or result.get_continue_button().visible,
+			"the exits are back")
+	assert_eq(result.get_auto_text(), gains, "nothing lost, nothing twice")
+	assert_eq(_kept, [false, true, false] as Array[bool])
+
+
+func test_in_the_dark_the_pause_waits_for_a_touch_that_only_wakes() -> void:
+	await _open()
+	var result := await _auto_fight()
+	var veille := _veille()
+	for i in 14:
+		result.auto_continue.emit()
+		result = await _finish()
+	assert_string_contains(veille.get_texts()[1], "Combat 15 / 15")
+	assert_eq(veille.get_texts()[4], "15 combats faits. Touchez pour continuer.")
+	assert_eq(_kept.back(), false)
+	var fight: Node = _main.get_fight()
+	veille.wake()
+	assert_same(_main.get_fight(), fight)
+	assert_true(result.get_auto_resume_button().visible)
+	assert_false(result.is_auto_counting())

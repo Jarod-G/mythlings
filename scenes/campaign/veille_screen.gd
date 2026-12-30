@@ -22,6 +22,8 @@ var _gains := Label.new()
 var _time := Label.new()
 var _end := Label.new()
 var _sprite := TextureRect.new()
+var _hint := Label.new()
+var _paused := false
 var _seconds := 0.0
 var _previous_fps := 0
 var _previous_low := false
@@ -68,18 +70,19 @@ func _init() -> void:
 		label.add_theme_color_override(&"font_color", TEXT_COLOR)
 		label.custom_minimum_size.x = 280
 		_column.add_child(label)
-	var hint := Label.new()
-	hint.text = tr("ui.veille.wake")
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.add_theme_color_override(&"font_color", TEXT_COLOR)
-	_column.add_child(hint)
+	_hint.text = tr("ui.veille.wake")
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hint.add_theme_color_override(&"font_color", TEXT_COLOR)
+	_column.add_child(_hint)
 
 
-func start(level: String, runs: int, gains: String) -> void:
+func start(level: String, runs: int, limit: int, gains: String) -> void:
 	_level.text = level
 	_end.hide()
+	_hint.show()
+	_paused = false
 	_seconds = 0.0
-	show_progress(runs, gains)
+	show_progress(runs, limit, gains)
 	_show_time()
 	_going = true
 	_active = true
@@ -91,9 +94,17 @@ func start(level: String, runs: int, gains: String) -> void:
 	show()
 
 
-func show_progress(runs: int, gains: String) -> void:
-	_count.text = tr("ui.auto.count") % runs
+func show_progress(runs: int, limit: int, gains: String) -> void:
+	_count.text = tr("ui.auto.count") % [runs, limit]
 	_gains.text = tr("ui.auto.gains") % gains if gains != "" else ""
+
+
+## The run waits for a touch after `fights` fights: the touch wakes on the choice.
+func show_paused(fights: int) -> void:
+	_paused = true
+	_end.text = tr("ui.auto.paused") % fights
+	_end.show()
+	_hint.hide()
 
 
 ## The auto mode is over: says why.
@@ -101,6 +112,7 @@ func show_ended(reason: String) -> void:
 	if not _going:
 		return
 	_going = false
+	_hint.show()
 	_end.text = tr("ui.auto.stopped_defeat" if reason == AutoFarm.DEFEAT
 			else "ui.auto.stopped_capture" if reason == AutoFarm.CAPTURE else "ui.auto.stopped")
 	_end.show()
@@ -130,7 +142,7 @@ func get_texts() -> PackedStringArray:
 func _process(delta: float) -> void:
 	if not _active:
 		return
-	if _going:
+	if _going and not _paused:
 		_seconds += delta
 		_show_time()
 
