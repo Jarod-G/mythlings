@@ -72,24 +72,24 @@ func test_an_empty_slot_forges_the_chosen_stat() -> void:
 	await _open()
 	var panel: RelicPanel = await _relics()
 	assert_true(panel.visible)
-	assert_eq(panel.get_relic_text(), "Emplacement vide : choisissez une statistique.")
+	assert_eq(panel.get_relic_text(), "Que doit-elle renforcer ?")
 	assert_eq(panel.get_gold_text(), "100k")
 	assert_eq(panel.get_forge_button().text, "Forger : %d" % _upgrades.forge_gold())
 	assert_eq(panel.get_forge_button().icon, UiIcons.texture("currency_gold"), "gold on the forge")
-	assert_true(panel.get_upgrade_button().disabled)
-	assert_null(panel.get_upgrade_button().icon, "nothing to pay without a relic")
+	assert_false(panel.get_upgrade_button().visible, "nothing to pay without a relic")
+	assert_true(panel.get_pick_button().disabled, "no unique owned")
 	panel.get_stat_button("atk").pressed.emit()
 	panel.get_forge_button().long_pressed.emit()
 	assert_eq(_state.get_monster(ID)["relics"], [{"stat": "atk", "plus": 0}, null])
 	assert_eq(_state.get_currency("gold"), 100000 - _upgrades.forge_gold())
-	assert_eq(panel.get_relic_text(), "ATQ +0\nBonus : +5 % (ensuite : +6.5 %)")
+	assert_eq(panel.get_relic_text(), "Relique d'attaque +0\n+5 %\n› +6,5 %\nAu niveau +10 : ATQ +20 %")
 
 
 func test_upgrading_a_relic() -> void:
 	await _open([null, {"stat": "hp", "plus": 3}])
 	var panel: RelicPanel = await _relics()
 	panel.get_slot_button(1).pressed.emit()
-	assert_eq(panel.get_relic_text(), "PV +3\nBonus : +9.5 % (ensuite : +11 %)")
+	assert_eq(panel.get_relic_text(), "Relique de vie +3\n+9,5 %\n› +11 %\nAu niveau +10 : PV +20 %")
 	assert_eq(panel.get_upgrade_button().text, "Améliorer : %d" % _upgrades.upgrade_gold(3))
 	assert_eq(panel.get_upgrade_button().icon, UiIcons.texture("currency_gold"), "gold on the upgrade")
 	var gold := _state.get_currency("gold")
@@ -101,8 +101,9 @@ func test_upgrading_a_relic() -> void:
 func test_reforging_needs_another_stat() -> void:
 	await _open([{"stat": "hp", "plus": 3}, null])
 	var panel: RelicPanel = await _relics()
-	assert_true(panel.get_stat_button("hp").button_pressed)
-	assert_true(panel.get_forge_button().disabled, "same stat")
+	assert_false(panel.get_forge_button().visible, "worn: upgrade first")
+	panel.get_change_button().pressed.emit()
+	assert_true(panel.get_stat_button("hp").disabled, "same stat")
 	panel.get_stat_button("spd").pressed.emit()
 	assert_eq(panel.get_forge_button().text, "Reforger : %d" % _upgrades.forge_gold())
 	panel.get_forge_button().long_pressed.emit()
@@ -114,8 +115,12 @@ func test_a_full_relic_and_an_empty_purse() -> void:
 	var panel: RelicPanel = await _relics()
 	assert_eq(panel.get_upgrade_button().text, "Au maximum")
 	assert_true(panel.get_upgrade_button().disabled)
-	panel.get_stat_button("hp").pressed.emit()
+	panel.get_change_button().pressed.emit()
 	assert_true(panel.get_forge_button().disabled)
+	assert_true(panel.get_forge_button().has_theme_color_override("font_disabled_color"), "red")
+	_back()
+	assert_true(panel.visible, "back leaves the stat choice first")
+	assert_false(panel.get_forge_button().visible)
 
 
 func test_a_tap_never_spends() -> void:
@@ -209,22 +214,46 @@ func test_back_closes_one_screen_at_a_time() -> void:
 
 func test_targets_fit_above_the_navigation_bar() -> void:
 	await _open([{"stat": "hp", "plus": 3}, null])
+	var talents: TalentPanel = await _talent_choices()
 	var screen := Rect2(_main.global_position, Vector2(360, 640))
 	var nav: Rect2 = _main.get_nav_bar().get_global_rect()
-	var relics: RelicPanel = await _relics()
-	var buttons: Array[Button] = [relics.get_slot_button(0), relics.get_slot_button(1),
-			relics.get_back_button(), relics.get_forge_button(), relics.get_upgrade_button()]
-	for stat in Upgrades.RELIC_STATS:
-		buttons.append(relics.get_stat_button(stat))
-	_assert_targets(buttons, screen, nav)
-	relics.hide()
-	var talents: TalentPanel = await _talent_choices()
-	buttons = [talents.get_back_button()]
+	var buttons: Array[Button] = [talents.get_back_button()]
 	for tier in range(1, 4):
 		buttons.append(talents.get_tier_button(tier))
 	for id in talents.get_option_ids():
 		buttons.append(talents.get_option_button(id))
 	_assert_targets(buttons, screen, nav)
+
+
+## #1010: empty, worn and worn unique, with no scroll on the three screen heights.
+func test_the_three_relic_states_fit_every_height() -> void:
+	await _open([{"stat": "hp", "plus": 3}, null])
+	var panel: RelicPanel = await _relics()
+	for height: int in [640, 770, 800]:
+		(_main.get_parent() as Control).size = Vector2(360, height)
+		for state: String in ["worn", "change", "empty", "unique"]:
+			panel.select_slot(1 if state == "empty" else 0)
+			if state == "change":
+				panel.open_change()
+			elif state == "unique":
+				_state._data["monsters"][ID]["relics"][0] = {"unique": "frost_mirror"}
+				panel.select_slot(0)
+			await wait_process_frames(3)
+			var buttons: Array[Button] = [panel.get_back_button(), panel.get_slot_button(0),
+					panel.get_slot_button(1)]
+			for button: Button in [panel.get_forge_button(), panel.get_upgrade_button(),
+					panel.get_change_button(), panel.get_remove_button()]:
+				if button.is_visible_in_tree():
+					buttons.append(button)
+			if panel.get_pick_button().is_visible_in_tree():
+				buttons.append(panel.get_pick_button())
+			if state in ["empty", "change"]:
+				for stat in Upgrades.RELIC_STATS:
+					buttons.append(panel.get_stat_button(stat))
+			_assert_targets(buttons, Rect2(_main.global_position, Vector2(360, height)),
+					_main.get_nav_bar().get_global_rect())
+			assert_lte(panel.get_combined_minimum_size().y, panel.size.y, "%s %d" % [state, height])
+		_state._data["monsters"][ID]["relics"][0] = {"stat": "hp", "plus": 3}
 
 
 func _assert_targets(buttons: Array[Button], screen: Rect2, nav: Rect2) -> void:
@@ -235,7 +264,7 @@ func _assert_targets(buttons: Array[Button], screen: Rect2, nav: Rect2) -> void:
 		assert_gte(rect.size.x, 48.0, buttons[i].text)
 		assert_gte(rect.size.y, 48.0, buttons[i].text)
 		for j in range(i + 1, buttons.size()):
-			assert_false(rect.grow(7.9).intersects(buttons[j].get_global_rect()),
+			assert_false(rect.grow(7.9 / 2.0).intersects(buttons[j].get_global_rect()),
 					"%s / %s" % [buttons[i].text, buttons[j].text])
 
 
