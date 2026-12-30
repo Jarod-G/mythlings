@@ -12,7 +12,7 @@ Read the "Rules" of `docs/AGENTS.md`, the `docs/decisions/` files of your area, 
 - `docs/ARCHITECTURE.md`, `scenes/main.gd`, `data/i18n/strings.csv`, `docs/contracts/`: never whole. Grep the class, function or key, then read those lines only.
 - Any file over 300 lines: the part you need. Never the same file twice.
 - Test and git output: only failures and the last lines (`| tail -20`).
-- Captures: one pass at the very end, only those the story asks for. Look at each once. Open an old capture or a mockup only if the issue names it.
+- Captures: one pass at the very end, at 360x800 with the status bar and 360x640. Open each and answer the 6 questions of the `captures-and-supabase` skill; a "no" is fixed before the PR. Open an old capture or a mockup only if the issue names it.
 
 - **PR to fix**: `gh pr checkout <n>`, `git merge origin/main` if it conflicts (keep both sides in `strings.csv`; no rebase, no force push), apply every requested change, push, answer on the PR in 1 to 3 lines.
 - **Story**: branch `feat/<n>-<slug>` from an up-to-date `origin/main`, one PR per story.
