@@ -198,6 +198,12 @@ func _ready() -> void:
 
 
 ## Call once, before `show_progress`.
+## Coming back to the camp, the friends wave.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and is_visible_in_tree():
+		_backdrop.wave()
+
+
 func setup(rules: UnlockRules) -> void:
 	_rules = rules
 
@@ -576,6 +582,11 @@ func show_team(monster_ids: PackedStringArray) -> void:
 
 
 ## The theme of the running season ("" for none, `Season.active`).
+## {hearts, lineage} of each team monster (#862).
+func show_bonds(bonds: Array) -> void:
+	_backdrop.set_bonds(bonds)
+
+
 func set_season(id: String) -> void:
 	if id == _season:
 		return

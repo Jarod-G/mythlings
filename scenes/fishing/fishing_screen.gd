@@ -126,6 +126,8 @@ func _init() -> void:
 	_action.size_flags_horizontal = SIZE_EXPAND_FILL
 	_action.theme_type_variation = &"PrimaryButton"
 	_action.focus_mode = FOCUS_NONE
+	# A long text wraps: it never widens the screen.
+	_action.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	# On the way down: the strike is timed, and the pull is a quick tapping.
 	_action.button_down.connect(func() -> void: tap())
 	controls.add_child(_action)

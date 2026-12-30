@@ -214,7 +214,7 @@ func test_five_casts_end_the_day() -> void:
 		_miss()
 	assert_eq(_screen.get_casts_text(), "Lancers 0 / 5")
 	assert_true(_screen.get_action_button().disabled)
-	assert_eq(_screen.get_action_button().text, "Plus de lancers. Revenez demain.")
+	assert_eq(_screen.get_action_button().text, "Revenez demain")
 	_screen.tap()
 	assert_eq(_phase(), PondScene.Phase.IDLE, "nothing happens without a cast")
 
@@ -276,3 +276,14 @@ func test_the_events_card_counts_the_casts_and_opens_the_pond() -> void:
 	await wait_process_frames(2)
 	assert_true(events.visible)
 	assert_string_contains(events.get_card_text("fishing"), "4 / 5 lancers")
+
+
+## Player report of 29/12: with no cast left, the text of the button pushed the screen out.
+func test_the_screen_fits_its_width_with_no_cast_left() -> void:
+	for i in 5:
+		_fishing.strike(_state, 200, NOW)
+	_screen.show_state(_state)
+	await wait_process_frames(2)
+	assert_eq(_screen.get_lit_fish(), 0)
+	assert_lte(_screen.get_combined_minimum_size().x, 360.0)
+	assert_lte(_screen.get_action_button().get_global_rect().end.x, 360.0)

@@ -181,15 +181,19 @@ garden.sun_bulb.name,Bulbe doré
 gear.scholar_hat.name,Chapeau de l'Érudit
 gear.scholar_hat.best_for,Les équipes qui frappent fort
 gear.scholar_hat.sentence,Vos monstres frappent plus souvent en critique.
+gear.scholar_hat.short,Érudit
 gear.duelist_hat.name,Chapeau du Duelliste
 gear.duelist_hat.best_for,Les ennemis très résistants
 gear.duelist_hat.sentence,Vos coups ignorent une partie de la défense.
+gear.duelist_hat.short,Duelliste
 gear.hunter_hat.name,Chapeau du Chasseur
 gear.hunter_hat.best_for,"Titans, Échos et Gardiens"
 gear.hunter_hat.sentence,Vos monstres blessent davantage les boss.
+gear.hunter_hat.short,Chasseur
 gear.healer_robe.name,Robe du Guérisseur
 gear.healer_robe.best_for,Les équipes avec un Soutien
 gear.healer_robe.sentence,Tous vos soins rendent plus de PV.
+gear.healer_robe.short,Guérisseur
 gear.stat.area_reduction,Dégâts de zone subis en moins
 gear.stat.armor_pierce,Perce-armure
 gear.stat.atk,ATQ
@@ -210,39 +214,70 @@ gear.stat.spd,VIT
 gear.stat.start_energy,Énergie de départ
 gear.stat.start_shield,Bouclier de départ
 gear.stat.status_resist,Résistance aux altérations
+gear.stat_short.area_reduction,Zone
+gear.stat_short.armor_pierce,Perce-armure
+gear.stat_short.atk,ATQ
+gear.stat_short.boss_damage,Aux boss
+gear.stat_short.counter_chance,Contre
+gear.stat_short.crit_chance,Critique
+gear.stat_short.def,DÉF
+gear.stat_short.dodge,Esquive
+gear.stat_short.effect_duration,Durée
+gear.stat_short.energy_per_hit,Énergie
+gear.stat_short.first_turn_speed,VIT au départ
+gear.stat_short.heal_bonus,Soins
+gear.stat_short.hp,PV
+gear.stat_short.main_element_damage,Élément
+gear.stat_short.regeneration,Régén.
+gear.stat_short.skill_power,Compétences
+gear.stat_short.spd,VIT
+gear.stat_short.start_energy,Énergie
+gear.stat_short.start_shield,Bouclier
+gear.stat_short.status_resist,Résistance
 gear.watcher_robe.name,Robe du Veilleur
 gear.watcher_robe.best_for,Tenir les premières secondes
 gear.watcher_robe.sentence,L'équipe commence le combat avec un bouclier.
+gear.watcher_robe.short,Veilleur
 gear.moss_robe.name,Robe de Mousse
 gear.moss_robe.best_for,Les combats longs
 gear.moss_robe.sentence,L'équipe regagne des PV peu à peu.
+gear.moss_robe.short,Mousse
 gear.wind_cape.name,Cape du Vent
 gear.wind_cape.best_for,Les équipes rapides
 gear.wind_cape.sentence,Vos monstres évitent parfois un coup.
+gear.wind_cape.short,Vent
 gear.pilgrim_cape.name,Cape du Pèlerin
 gear.pilgrim_cape.best_for,L'Arène et les Gardiens
 gear.pilgrim_cape.sentence,L'équipe résiste mieux aux ralentissements et étourdissements.
+gear.pilgrim_cape.short,Pèlerin
 gear.fog_cape.name,Cape du Brouillard
 gear.fog_cape.best_for,Les boss aux grosses attaques
 gear.fog_cape.sentence,Les attaques de zone vous blessent moins.
+gear.fog_cape.short,Brouillard
 gear.spark_boots.name,Bottes d'Étincelle
 gear.spark_boots.best_for,Finir vite un combat
 gear.spark_boots.sentence,Les ultimes sont prêts plus tôt.
+gear.spark_boots.short,Étincelle
 gear.courier_boots.name,Bottes du Messager
 gear.courier_boots.best_for,Frapper avant l'ennemi
 gear.courier_boots.sentence,L'équipe agit plus vite au début du combat.
+gear.courier_boots.short,Messager
 gear.dancer_boots.name,Bottes du Danseur
 gear.dancer_boots.best_for,Les Gardiens en première ligne
 gear.dancer_boots.sentence,Vos monstres rendent parfois le coup reçu.
+gear.dancer_boots.short,Danseur
 gear.chant_book.name,Grimoire du Chant
 gear.chant_book.best_for,Enchaîner les ultimes
 gear.chant_book.sentence,Chaque coup donne plus d'énergie.
+gear.chant_book.short,Chants
 gear.long_tale_book.name,Grimoire des Longs Récits
 gear.long_tale_book.best_for,Les Lieurs et les Soutiens
 gear.long_tale_book.sentence,Vos bonus et malus durent plus longtemps.
+gear.long_tale_book.short,Longs récits
 gear.chosen_book.name,Grimoire de l'Élu
 gear.chosen_book.best_for,Une équipe d'un seul élément
 gear.chosen_book.sentence,L'élément le plus présent de l'équipe frappe plus fort.
+gear.chosen_book.short,Élu
 gear.cloth.name,Étoffe
 gear.mist_thread.name,Fil de Brume
 gear.rarity.common,Commun
@@ -267,6 +302,7 @@ race.stone_pass.name,Col de Pierre
 race.storm_ridge.name,Crête des Orages
 race.tide_shore.name,Rivage des Marées
 notes.arena_colosseum,"Arène · un colisée, un emblème par grade et un podium pour les trois premiers."
+notes.atelier_bench,"L'Atelier fait peau neuve : l'objet choisi se pose sur l'établi, on le compare à celui porté, et le marteau le fabrique sous vos yeux."
 notes.atelier_layout,Atelier · nouvelle mise en page : filtre par emplacement et un seul bouton qui nomme l’objet.
 notes.awaken_sounds,Éveil · de nouveaux sons accompagnent la montée d'une étoile.
 notes.awakened_form,"À cinq étoiles, un monstre prend sa forme éveillée : flammes de son élément et liseré d'or."
@@ -288,8 +324,10 @@ notes.duos_moment,"Duos · un fil d'or relie les deux monstres en combat, et le 
 notes.echo_tower,"Les Échos perdus sont désormais une tour dans la brume : les ennemis attendent sur leur balcon, le coffre tout en haut."
 notes.events_tabs,"Événements · trois onglets, Jour, Semaine et Mois, avec une carte par événement."
 notes.fight_top_line,"Combat · une seule ligne en haut, avec la vie totale des deux équipes."
+notes.friendship,"Amitié · des cœurs, une page d'histoire et une place au camp pour vos monstres fidèles."
 notes.fishing_bar,"La Pêche · gardez le poisson dans la zone dorée pour le remonter, plus il est rare plus il résiste."
 notes.gear_effects,"Objets du Conteur · chacun a maintenant son propre effet, écrit en clair dès le rang Commun."
+notes.living_background,"Fiche à 5 étoiles · le décor de votre monstre s'anime selon son élément."
 notes.new_chapter,"Histoire · le chapitre 1 a été réécrit, avec de vraies scènes. Une carte au camp propose de le revoir."
 notes.home_goal,"Au camp · sous vos monnaies, votre prochain objectif. Un appui vous y mène."
 notes.one_honey_button,"Boutons · seul le bouton qui compte est couleur miel, l'onglet choisi est simplement encadré."
@@ -899,15 +937,9 @@ ui.account.unlinked,Votre progression n'est sauvegardée que sur ce téléphone.
 ui.atelier.all,Tous
 ui.atelier.cancel,Annuler
 ui.atelier.confirm,Valider
-ui.atelier.confirm.craft,Fabriquer ?
-ui.atelier.confirm.forge,Forger ?
 ui.atelier.confirm.fuse,Fusionner ?
 ui.atelier.confirm.recycle,Recycler ?
 ui.atelier.craft,Fabriquer
-ui.atelier.do.craft,Fabriquer %s
-ui.atelier.do.forge,Forger %s
-ui.atelier.do.fuse,Fusionner %s
-ui.atelier.do.recycle,Recycler %s
 ui.atelier.done.craft,Objet fabriqué !
 ui.atelier.done.forge,Objet forgé !
 ui.atelier.done.fuse,Fusion réussie !
@@ -919,6 +951,7 @@ ui.atelier.forge_max,Forge au maximum.
 ui.atelier.found,Objets trouvés
 ui.atelier.fuse,Fusionner
 ui.atelier.fuse_all,Fusionner tout
+ui.atelier.fuse_all_rare,Des objets au-dessus de Commun seront fusionnés.
 ui.atelier.fused_count,Fusions réalisées : %d
 ui.atelier.fusion_line,"%d / %d exemplaires, pour 1 %s"
 ui.atelier.get_by_craft,Fabriquez-le à l'Atelier.
@@ -928,6 +961,7 @@ ui.atelier.look_reward,tenue %s
 ui.atelier.milestones,Paliers bonus à venir : %s
 ui.atelier.missing,Pas assez de : %s
 ui.atelier.need_copies,Il manque des exemplaires libres : %d
+ui.atelier.new_tag,Nouveau
 ui.atelier.outfit,Tenue
 ui.atelier.power,Puissance de l'équipe : %s
 ui.atelier.rarity_short.common,Commun
@@ -941,6 +975,11 @@ ui.atelier.slot.cape,Capes
 ui.atelier.slot.grimoire,Grimoires
 ui.atelier.slot.hat,Chapeaux
 ui.atelier.slot.robe,Robes
+ui.atelier.slot_one.boots,Bottes
+ui.atelier.slot_one.cape,Cape
+ui.atelier.slot_one.grimoire,Grimoire
+ui.atelier.slot_one.hat,Chapeau
+ui.atelier.slot_one.robe,Robe
 ui.atelier.source.cloth,Aller en campagne
 ui.atelier.source.gold,Aller en campagne
 ui.atelier.source.mist_thread,Aller aux modes
@@ -949,12 +988,8 @@ ui.atelier.tab.craft,Fabriquer
 ui.atelier.tab.forge,Forger
 ui.atelier.tab.fuse,Fusionner
 ui.atelier.tab.recycle,Recycler
-ui.atelier.the.boots,les %s
-ui.atelier.the.cape,la %s
-ui.atelier.the.grimoire,le %s
-ui.atelier.the.hat,le %s
-ui.atelier.the.robe,la %s
 ui.atelier.worn,Porté : retirez-le d'abord.
+ui.atelier.worn_tag,Porté
 ui.atelier.title,Atelier
 ui.auto.count,Combat %d
 ui.auto.gains,Gains cumulés : %s
@@ -1225,7 +1260,7 @@ ui.fishing.hint,Touchez une ombre pour lancer la ligne
 ui.fishing.level,Pêche niveau %d
 ui.fishing.level_up,Pêche niveau %d !
 ui.fishing.new,nouveau !
-ui.fishing.no_casts,Plus de lancers. Revenez demain.
+ui.fishing.no_casts,Revenez demain
 ui.fishing.odds,Chances à votre niveau
 ui.fishing.page,Une page du Livre du Conteur !
 ui.fishing.pull,"Tapez, tapez !"
@@ -1241,6 +1276,23 @@ ui.fishing.title,La Pêche
 ui.fishing.too_early,Trop tôt…
 ui.fishing.unknown,???
 ui.fishing.wait,Attendez qu'il morde…
+ui.friendship.close,Fermer
+ui.friendship.most_loyal,Votre plus fidèle ami
+ui.friendship.next,Prochain cœur : %s
+ui.friendship.opens.camp_fire,il viendra plus près du feu
+ui.friendship.opens.camp_near,il viendra s'asseoir près de vous
+ui.friendship.opens.camp_wave,un salut à votre retour au camp
+ui.friendship.opens.page,sa page à lire
+ui.friendship.opens.pose,sa place au camp
+ui.friendship.pet,Caresser
+ui.friendship.petting_done,Caresse du jour : faite
+ui.friendship.petting_left,Caresse du jour : pas encore faite (+%d)
+ui.friendship.read_page,Lire sa page
+ui.friendship.title,Amitié
+ui.friendship.trusts,%s vous fait plus confiance.
+ui.friendship.trusts_and_one,%s et un autre monstre vous font plus confiance.
+ui.friendship.trusts_and_others,%s et %d autres monstres vous font plus confiance.
+ui.friendship.way,Vers le %de cœur : %s / %s
 ui.garden.cancel,Annuler
 ui.garden.empty,Planter
 ui.garden.growing,Ça pousse encore : prêt dans %s.
@@ -2278,8 +2330,10 @@ notes.story_next_label,"Histoire · les dialogues s'écrivent lettre par lettre,
 notes.story_theatre,"Les scènes de l'histoire prennent vie : décors, personnages qui bougent, et « Et après ? » pour continuer."
 notes.camp_hours,"Le camp suit l’heure de votre téléphone : matin, jour, soir et nuit."
 notes.report_problem,"Vous pouvez signaler un problème depuis les réglages ou le menu pause."
+notes.stars_and_fishing_fixed,"Les étoiles de victoire s'affichent de nouveau, et l'écran de pêche tient dans la largeur quand il n'y a plus de lancers."
 notes.icon_sheets,"Les icônes du jeu sont redessinées : navigation, modes, statistiques, compétences, monnaies et étoiles d'éveil."
 notes.storm_hare_art,Le Lièvre d'Orage est redessiné : grandes oreilles en éclair et petit col de nuage.
+notes.fishing_mine_art,"Pêche et mine redessinées : le Conteur tient enfin sa vraie canne, et les cristaux de la mine ont un visage."
 notes.storyteller_art,"Les quinze objets du Conteur sont redessinés. Dans l'histoire, le Conteur parle, écoute, réfléchit et sursaute."
 notes.story_stage_marks,"Dans l'histoire : des bruits de pas, les Dunes plongées dans le noir face au Titan, et les étoiles de vos monstres au-dessus d'eux."
 page1.bennu_phoenix.text,"Il était une fois quelqu'un qui racontait,"
