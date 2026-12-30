@@ -9,7 +9,8 @@ const HOUSE := "res://assets/sprites/ambiance/home_house_%s.png"
 const GROUND_SIZE := Vector2(180, 320)
 const FRAME := Vector2(180, 136)
 const COLUMNS := 7
-## Where the house frame goes on the ground picture.
+## Where the house frame goes on the ground picture. Its sheets are cut where the board stands: the
+## board is painted on the ground, and in front of the bush of the giant.
 const HOUSE_AT := Vector2(0, 38)
 ## The fire: three flames, then the embers.
 const FIRE := preload("res://assets/sprites/ambiance/camp_fire.png")
