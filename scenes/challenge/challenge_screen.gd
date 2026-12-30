@@ -9,7 +9,6 @@ signal back_requested
 ## "Placer": to the placement, team locked.
 signal place_requested
 
-const SPRITE := "res://assets/sprites/storyteller/base_default_south.png"
 const PORTRAIT_SIZE := Vector2(56, 56)
 
 ## Current Unix time in seconds, given by the owner.
@@ -53,12 +52,8 @@ func _init() -> void:
 	var intro := HBoxContainer.new()
 	intro.add_theme_constant_override(&"separation", 8)
 	content.add_child(intro)
-	var conteur := TextureRect.new()
-	conteur.texture = load(SPRITE)
+	var conteur := ConteurSprite.new()
 	conteur.custom_minimum_size = Vector2(80, 80)
-	conteur.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	conteur.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	conteur.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	intro.add_child(conteur)
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hint.size_flags_horizontal = SIZE_EXPAND_FILL
