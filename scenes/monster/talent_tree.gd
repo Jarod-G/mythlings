@@ -8,10 +8,10 @@ signal picked(talent_id: String)
 const PICTURE := "res://assets/sprites/ambiance/el_%s.png"
 const NODE := Vector2(48.0, 64.0)
 const CAPTION := 13.0
-const NAMES := 32.0
+const NAMES := 33.0
 ## Below the header: the rows never climb over the monster.
 const TOP := 50.0
-const MONSTER := 36.0
+const MONSTER := 33.0
 const LINK_WIDTH := 4.0
 const GROW_SECONDS := 0.3
 
@@ -60,7 +60,7 @@ func _init() -> void:
 			badge.offset_top = -4.0
 			_badges.append(badge)
 			var lines := VBoxContainer.new()
-			lines.add_theme_constant_override("separation", -3)
+			lines.add_theme_constant_override("separation", -7)
 			lines.mouse_filter = MOUSE_FILTER_IGNORE
 			for k in 2:
 				lines.add_child(_outlined(&"SmallLabel"))
