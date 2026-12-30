@@ -7,9 +7,9 @@ const SHORT_FROM := 10000
 const UNITS: Array[String] = ["k", "M", "B"]
 
 
-## A share as a percentage figure, one decimal at most: 0.095 -> "9.5".
+## A share as a percentage figure, one decimal at most, French comma: 0.095 -> "9,5".
 static func percent(share: float) -> String:
-	return ("%.1f" % (share * 100.0)).trim_suffix(".0")
+	return ("%.1f" % (share * 100.0)).trim_suffix(".0").replace(".", ",")
 
 
 static func compact(value: int) -> String:

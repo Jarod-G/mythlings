@@ -77,10 +77,11 @@ func setup(loader: DataLoader) -> void:
 	_power = TeamPower.new(loader, tables)
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_STOP
-	clip_contents = true
 	var background := ColorRect.new()
 	background.color = UiPalette.BACKGROUND
 	background.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	# Up under the status bar, where the Conteur page behind would show.
+	background.offset_top = -SafeArea.BLEED
 	add_child(background)
 	_picture.texture = load(SCENE)
 	_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

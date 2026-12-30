@@ -11,6 +11,9 @@ const MAX_WIDTH := 420.0
 ## (height over width at least `TALL`); the older 16:9 ones have square corners.
 const MOBILE_BOTTOM := 12.0
 const TALL := 1.9
+## How far a screen opened over another one draws above its top, to hide what the other one shows
+## under the status bar.
+const BLEED := 96.0
 
 ## Returns {"safe": Rect2, "window": Vector2}, in screen pixels; tests set their own.
 var source: Callable = _read_screen

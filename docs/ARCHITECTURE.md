@@ -34,6 +34,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `combat/combat_log_validator.gd` | `CombatLogValidator` | Checks a C1 input and log. |
 | `player/mode_team.gd` | `ModeTeam` | The team a mode with its own saved team (Titan, daily Echo) opens with and remembers. |
 | `player/player_state.gd` | `PlayerState` | Whole player progress (contract C3 v15): collection, levels (paid in Souls), currencies, Thread of Fate, captures. Read API returns copies. |
+| `storyteller/outfits.gd` | `Outfits` | Conteur outfits (#1015): order, price, buy, wear, worn with fallback, from `outfits.csv`; state in C3 v26, both saves' outfits kept on a cloud conflict (`CloudSave`). |
 | `storyteller/storyteller_gear.gd` | `StorytellerGear` | Storyteller gear (E16): craft, fusion, forge, recycle, equip, looks, C1 v6 bonus and action preview, from the gear CSVs. |
 | `player/starter_team.gd` | `StarterTeam` | Grants the five starting monsters to a player who owns none. |
 | `progression/camp_hours.gd` | `CampHours` | Which camp picture an hour of the phone shows (`camp_hours.csv`, #869); display only. |
@@ -146,6 +147,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `relic_stats.csv` | Stat bonus of a relic, per stat and plus level. |
 | `talents.csv`, `talent_tiers.csv` | Talent options per role and tier; unlock level and essence cost of each tier. |
 | `unique_relics.csv` | Unique relics: element, effect, value, price in Mist Shards. |
+| `outfits.csv` | Conteur outfits (#1015): price, currency, order; texts `outfit.<id>.name` / `.story`. |
 | `titles.csv` | Player titles: goal kind and value, rarity (colour). |
 | `storyteller_gear.csv`, `gear_rarities.csv`, `gear_stats.csv`, `gear_forge.csv`, `gear_recipes.csv`, `gear_recycle.csv`, `gear_collection.csv` | Storyteller gear (E16-1): 15 models and unique stats, rarity main stat, slot main stat and scale, forge costs and milestones, recipes, recycle values, collection rewards. |
 | `economy.csv` | Currencies and economy values. |
@@ -208,8 +210,10 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/monster/progression_show` | `ProgressionShow`: overlay of the forge (anvil, three hammer hits, result card) and star / max awakening shows; created by `ProgressionPanel.progression_show()`, tap to skip, instant under reduce motion. |
 | `scenes/monster/awaken_show` | `AwakenShow` (#851): the awakening animation and its result (star plate, stats old to new, next cost, "Continuer"), played inside `ProgressionShow`. |
 | `scenes/monster/monster_screen` | Progression of an owned monster (level, awakening), embedded in the sheet's stats tab; `relic_panel` and `talent_panel` open over it. All three extend `progression_panel`; every action is a `PlayerState` call. |
+| `scenes/monster/relic_stage`, `relic_steps` | (#1010) The relics screen: landscape, monster and its two round sockets; the ten steps of a relic. |
 | `scenes/campaign/campaign_screen` | Campaign map, opened by "Play": one illustrated map per region (#805): `level_path` draws it and places the round `level_cell` points, the Storyteller by the level to play; the region Titan medallion on level 20 (`titan_plate` « Niveau max +5 », `titan_panel` bottom panel, #899), region chooser, stars, bottom bar with Jouer, `level_panel` (captures, sweep, auto, fight), `auto_farm` (the auto mode: runs, summed gains, stop reasons; `main.gd` loops). Fights go through `Campaign`. |
 | `ui/components/auto_badge` | "Auto" badge of a campaign fight (#1013), held by `combat_replay`; `main` drives `AutoFarm` from it. |
+| `scenes/campaign/level_panel`, `fight_preview` | Level sheet over the darkened map (#1012); `fight_preview` draws both sides on the region ground, shared with `titan_panel`. |
 | `scenes/campaign/veille_screen` | Battery saver over the auto mode (#639): black screen, 5 fps, screen kept on; the fight runs hidden. |
 | `scenes/campaign/region_chooser`, `mist_view`, `mist_reveal`, `fog_layers` | The Mist (#807): choice of a region, a hidden region (never its picture), the once-only reveal, the drifting fog. |
 | `scenes/campaign/shadow_row` | `ShadowRow` (#905): a region to come under the chooser's cards: shadow, "? ? ?", one line; display only. |

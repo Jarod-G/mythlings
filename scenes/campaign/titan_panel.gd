@@ -5,6 +5,9 @@ extends GamePopup
 
 signal fight_requested(level_id: String)
 
+const PREVIEW_HEIGHT := 160.0
+
+var _preview := FightPreview.new()
 var _level := make_line(&"SmallLabel")
 var _brings := make_line()
 var _left := make_line(&"SmallLabel")
@@ -14,6 +17,9 @@ var _next := ""
 
 func _init() -> void:
 	super(Place.BOTTOM)
+	_card.theme_type_variation = &"OrnatePanel"
+	_preview.custom_minimum_size = Vector2(0, PREVIEW_HEIGHT)
+	add_content(_preview)
 	add_content(_level)
 	add_content(_brings)
 	add_content(_left)
@@ -24,6 +30,15 @@ func _init() -> void:
 		if click and not click.pressed:
 			hide())
 	hide()
+
+
+## The same preview as a level (#1012): the team against the Titan alone.
+func show_sides(region: String, team: Array, enemies: Array, catalog: MonsterCatalog) -> void:
+	_preview.show_sides(region, team, enemies, catalog)
+
+
+func get_preview() -> FightPreview:
+	return _preview
 
 
 ## `cap` is the level cap now and `raised` the one after it (0: nothing to gain); `left` levels

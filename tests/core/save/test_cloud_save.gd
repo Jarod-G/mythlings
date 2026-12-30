@@ -162,3 +162,23 @@ func test_a_save_over_the_cap_is_not_sent() -> void:
 	await cloud.sync(true)
 	assert_eq(_writes.size(), 0)
 	assert_true(cloud.is_pending())
+
+
+func test_either_choice_keeps_the_outfits_of_both_saves() -> void:
+	var server := PlayerState.new_game(NOW)
+	server.add_outfit("druid", NOW)
+	_server_write(server.to_dict())
+	_state.add_outfit("skald", NOW)
+	var cloud := _cloud()
+	await cloud.sync(true)
+	assert_eq(cloud.conflict()["state"].get_outfits(), ["night", "druid", "skald"])
+	assert_eq(cloud.keep_local(), ["night", "druid", "skald"])
+
+
+func test_a_loaded_save_with_merged_outfits_is_uploaded() -> void:
+	_server_write(PlayerState.new_game(NOW).to_dict())
+	_state.add_outfit("skald", NOW)
+	var cloud := _cloud()
+	await cloud.sync(true)
+	cloud.accept_cloud()
+	assert_true(cloud.is_pending())

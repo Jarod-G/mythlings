@@ -1,5 +1,5 @@
 {
-	"version": 24,
+	"version": 26,
 	"created_at": 1795651200,
 	"updated_at": 1796083200,
 	"storyteller": {"rank": 3, "xp": 140, "appearance": "default",
@@ -40,6 +40,7 @@
 	],
 	"dailies": {
 		"day": "2026-11-28",
+		"duo_paid": "",
 		"chest": false,
 		"quests": [
 			{"id": "win_fights_sylve", "progress": 1, "claimed": false},
@@ -61,6 +62,7 @@
 	"shop": {"week": "2026-W48", "bought": {"fragments_pack": 2, "gold_pack": 1}},
 	"uniques": [],
 	"titles": {"owned": ["first_week", "wanderer"], "worn": "wanderer"},
+	"outfits": {"owned": ["night", "skald"], "worn": "skald"},
 	"gear": [{"model": "scholar_hat", "rarity": "rare", "plus": 3, "count": 1}],
 	"gear_collection": ["scholar_hat:common", "scholar_hat:rare"],
 	"arena_defense": [],

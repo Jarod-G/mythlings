@@ -41,6 +41,7 @@ enabled=PackedStringArray("res://addons/gut/plugin.cfg", "res://addons/mythlings
 
 locale/translations=PackedStringArray("res://data/i18n/strings.fr.translation")
 locale/fallback="fr"
+locale/include_text_server_data=true
 
 [rendering]
 

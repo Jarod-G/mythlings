@@ -369,3 +369,14 @@ func test_an_older_win_or_another_level_records_nothing() -> void:
 	_with_stars(_won(20))
 	campaign.fight(state, "dunes_20", Rng.new(1), NOW)
 	assert_eq(state.get_guardian_win("amber_dunes"), {})
+
+
+func test_preview_gains_are_what_a_win_gives() -> void:
+	var first := campaign.preview_gains(FIRST, state)
+	_with_stars({FIRST: 3})
+	var again := campaign.preview_gains(FIRST, state)
+	var swept := campaign.sweep(state, FIRST, DAY, Rng.new(1), NOW)
+	assert_eq(again["gold"], swept["gold"])
+	assert_eq(again["souls"], swept["souls"])
+	assert_eq(again["xp"], swept["souls"])
+	assert_gt(first["cloth"], again["cloth"])

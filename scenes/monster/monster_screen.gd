@@ -404,6 +404,8 @@ func open_panel(panel: ProgressionPanel) -> void:
 func go_back() -> void:
 	for panel: ProgressionPanel in [_relics, _talent_panel]:
 		if panel.visible:
+			if panel is RelicPanel and panel.step_back():
+				return
 			panel.hide()
 			return
 	hide()

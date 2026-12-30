@@ -331,6 +331,7 @@ notes.living_background,"Fiche à 5 étoiles · le décor de votre monstre s'ani
 notes.new_chapter,"Histoire · le chapitre 1 a été réécrit, avec de vraies scènes. Une carte au camp propose de le revoir."
 notes.home_goal,"Au camp · sous vos monnaies, votre prochain objectif. Un appui vous y mène."
 notes.one_honey_button,"Boutons · seul le bouton qui compte est couleur miel, l'onglet choisi est simplement encadré."
+notes.relics_screen,"Reliques · un nouvel écran : votre monstre, ses deux reliques et tout ce qu'elles donnent."
 notes.return_card,"De retour après une longue absence ? Une seule carte réunit ce qui vous attend, à prendre en un geste."
 notes.camp_visitor,"Au camp · une silhouette attend parfois à la lisière du bois. Lisez sa lettre pour la retrouver."
 notes.rank_sheet,"« Rang de Conteur requis » : touchez la plaque pour voir ce qui manque et comment l'obtenir."
@@ -827,6 +828,22 @@ notes.veille,"Mode veille · en mode auto, l'écran s'assombrit, via le résulta
 notes.version_numbers,"Numéro de version · il avance à chaque mise à jour, dans les réglages et les nouveautés."
 notes.visitor_shape,"Au camp, le visiteur se reconnaît mieux : une silhouette sombre qui cligne des yeux."
 notes.welcome,"Bienvenue, Conteur · capturez des créatures et formez une équipe de cinq : les combats sont automatiques."
+outfit.druid.name,Cape des bois
+outfit.druid.story,La mousse a poussé dessus pendant une histoire trop longue.
+outfit.fox_keeper.name,Kimono du renard
+outfit.fox_keeper.story,"Au sanctuaire, les renards n'écoutent les contes qu'à la nuit tombée."
+outfit.marigold.name,Nuit des soucis
+outfit.marigold.story,"Une fois l'an, les disparus reviennent écouter."
+outfit.night.name,Cape de nuit
+outfit.night.story,Elle était là le soir où la première page s'est ouverte.
+outfit.scribe.name,Robe des sables
+outfit.scribe.story,"Dans le désert, chaque mot est tracé deux fois, avant que le vent passe."
+outfit.sea_wanderer.name,Cape des marées
+outfit.sea_wanderer.story,Ses poches sont pleines de sel et de récits de ports oubliés.
+outfit.skald.name,Fourrure du Nord
+outfit.skald.story,"Là-haut, les histoires se chantent fort pour couvrir la tempête."
+outfit.star_reader.name,Cape d'étoiles
+outfit.star_reader.story,"Les constellations y sont cousues, et la fin de l'histoire aussi."
 quest.flawless.name,Gagnez 2 combats sans aucun KO
 quest.ultimates.name,Lancez 10 ultimes
 quest.win_any.name,Gagnez 5 combats
@@ -1061,14 +1078,15 @@ ui.capture.status.seen,Rencontré
 ui.capture.status.unknown,Inconnu
 ui.campaign.all_captured,Tous capturés
 ui.campaign.back,Retour
-ui.campaign.captures,Captures
+ui.campaign.captures,À capturer
 ui.campaign.chest_got,Coffre ouvert : %s
 ui.campaign.chest_title,Coffre des %d étoiles
 ui.campaign.choose_region,Choisir la région
 ui.campaign.enemy_level,Ennemis niv. %d
 ui.campaign.fight,Combattre
+ui.campaign.fight_loop,Combattre en boucle
 ui.campaign.fragments,%s : {fragments} +%d
-ui.campaign.gained,{gold} +%d · {souls} +%d
+ui.campaign.gains,Gains
 ui.campaign.guardian,Gardien
 ui.campaign.level,Niveau %d
 ui.campaign.locked_level,Terminez le niveau %d pour ouvrir ce niveau.
@@ -1077,10 +1095,11 @@ ui.campaign.need_team,Équipe de %d monstres requise
 ui.campaign.new_monster,%s capturé !
 ui.campaign.play,Jouer
 ui.campaign.region_title,%s · Étoiles %d / %d
-ui.campaign.rewards,{gold} %d · {souls} %d
 ui.campaign.stars,Étoiles %d / %d
-ui.campaign.sweep,Balayer (%d / %d)
-ui.campaign.thread,Fil du Destin %d / %d
+ui.campaign.sweep,Balayer
+ui.campaign.sweep_left,reste %d / %d
+ui.campaign.team,Équipe ›
+ui.campaign.thread,Fil %d / %d
 ui.campaign.to_capture,%d à capturer
 ui.challenge.done,Réussi en %d tours
 ui.challenge.enemies,Adversaires
@@ -1472,6 +1491,15 @@ ui.mode.well,Puits de l'Oubli
 ui.monster.level,Niveau %d / %d
 ui.monster.level_up,Niveau +1
 ui.monster.next_star,Prochaine étoile : %s
+ui.monster.relic_at_max,Au niveau +%d : %s
+ui.monster.relic_change,Changer
+ui.monster.relic_change_stat,Changer de stat : %s
+ui.monster.relic_question,Que doit-elle renforcer ?
+ui.monster.relic_title_atk,Relique d'attaque +%d
+ui.monster.relic_title_def,Relique de défense +%d
+ui.monster.relic_title_hp,Relique de vie +%d
+ui.monster.relic_title_spd,Relique de vitesse +%d
+ui.monster.socket_empty,Vide
 ui.monster.stars,Éveil %d / %d
 ui.monster.all_stats,Toutes stats +%s %%
 ui.monster.awaken,Éveiller
@@ -1489,21 +1517,18 @@ ui.monster.stat_atk,ATQ
 ui.monster.stat_def,DÉF
 ui.monster.stat_spd,VIT
 ui.monster.shard_cost,{fragments} %s + {awakening_shards} %s
-ui.monster.slot,Relique %d
-ui.monster.slot_empty,Emplacement vide : choisissez une statistique.
 ui.monster.relic,%s +%d
-ui.monster.bonus,Bonus : +%s %%
-ui.monster.bonus_next,"Bonus : +%s %% (ensuite : +%s %%)"
-ui.monster.gold_have,{gold} %s
 ui.monster.forge,Forger : %s
 ui.monster.reforge,Reforger : %s
+ui.monster.unique_bag,"%d dans votre sac, effet spécial"
+ui.monster.unique_elsewhere,Portées par d'autres monstres
+ui.monster.unique_none,Aucune pour l'instant
 ui.monster.unique_one,Un monstre ne porte qu'une relique unique.
 ui.monster.unique_pick,Relique unique
 ui.monster.unique_refund,La relique forgée de cet emplacement sera remboursée : %s or.
 ui.monster.unique_remove,Retirer
 ui.monster.unique_worn,Portée par %s
 ui.monster.upgrade,Améliorer : %s
-ui.monster.upgrade_none,Améliorer
 ui.monster.upgrade_max,Au maximum
 ui.monster.tier,Palier %d
 ui.monster.tier_level,Niveau %d requis
@@ -1511,6 +1536,10 @@ ui.monster.percent,%s %%
 ui.monster.chosen,choisi
 ui.monster.already,Ce talent est déjà choisi.
 ui.monster.level_next,Niveau %d
+ui.monster.why_atk,Frapper fort
+ui.monster.why_def,Encaisser
+ui.monster.why_hp,Tenir longtemps
+ui.monster.why_spd,Agir souvent
 ui.name.label,Nom
 ui.name.title,Nom de conteur
 ui.name.info,Il s'affiche dans les classements.
@@ -2324,6 +2353,7 @@ notes.stone_giant_camp,"Le camp est entièrement redessiné : votre maison est m
 notes.stars_and_fishing_fixed,"Les étoiles de victoire s'affichent de nouveau, et l'écran de pêche tient dans la largeur quand il n'y a plus de lancers."
 notes.icon_sheets,"Les icônes du jeu sont redessinées : navigation, modes, statistiques, compétences, monnaies et étoiles d'éveil."
 notes.storm_hare_art,Le Lièvre d'Orage est redessiné : grandes oreilles en éclair et petit col de nuage.
+notes.behind_windows,"Le visiteur du campement ne passe plus devant les fenêtres, et le décor de l'atelier monte jusqu'en haut de l'écran."
 notes.fishing_mine_art,"Pêche et mine redessinées : le Conteur tient enfin sa vraie canne, et les cristaux de la mine ont un visage."
 notes.storyteller_art,"Les quinze objets du Conteur sont redessinés. Dans l'histoire, le Conteur parle, écoute, réfléchit et sursaute."
 notes.story_stage_marks,"Dans l'histoire : des bruits de pas, les Dunes plongées dans le noir face au Titan, et les étoiles de vos monstres au-dessus d'eux."
@@ -2341,3 +2371,4 @@ question.torn_page.recap,"La dernière fois : sur la page arrachée, j'ai reconn
 question.torn_page.text,Qui a arraché la première page ?
 notes.book_know,"Le Livre a un nouveau chapitre, « Ce que je sais », ouvert à la fin du chapitre 1."
 notes.auto_badge,"Auto oublié ? Sur un niveau à 3 étoiles, un bouton dans le combat le lance ou l'arrête."
+notes.level_sheet,"La fiche d'un niveau est refaite : les deux équipes face à face, les monstres à capturer et les gains en un coup d'œil."

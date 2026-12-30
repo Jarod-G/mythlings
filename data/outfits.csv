@@ -1,0 +1,9 @@
+id,price,currency,order
+night,0,gold,1
+skald,3000,gold,2
+scribe,5000,gold,3
+fox_keeper,8000,gold,4
+druid,12000,gold,5
+star_reader,18000,gold,6
+marigold,26000,gold,7
+sea_wanderer,40000,gold,8
