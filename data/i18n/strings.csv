@@ -992,7 +992,7 @@ ui.atelier.worn_tag,Porté
 ui.atelier.title,Atelier
 ui.auto.count,Combat %d
 ui.auto.gains,Gains cumulés : %s
-ui.auto.hint,"Auto : le même niveau s'enchaîne, avec la même équipe."
+ui.auto.hint,Relance ce niveau en boucle.
 ui.auto.next,Prochain combat… %d
 ui.auto.stop,Arrêter
 ui.auto.stopped,Auto arrêté.

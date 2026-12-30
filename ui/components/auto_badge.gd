@@ -8,6 +8,8 @@ signal toggled(on: bool)
 
 const DEFAULT_PATH := "user://auto_badge.cfg"
 const SIDE := 48.0
+## Room of the word under the arrow.
+const NAME_HEIGHT := 14.0
 ## Turns a second.
 const TURN_SPEED := 0.25
 const DIM := Color(1, 1, 1, 0.45)
@@ -18,6 +20,8 @@ static var path := DEFAULT_PATH
 
 var _button := Button.new()
 var _arrow := TextureRect.new()
+var _name := Label.new()
+var _plate := PanelContainer.new()
 var _text := Label.new()
 var _on := false
 var _run := 0
@@ -36,18 +40,32 @@ func _init() -> void:
 	_arrow.mouse_filter = MOUSE_FILTER_IGNORE
 	_arrow.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	_arrow.set_anchors_preset(PRESET_FULL_RECT)
+	_arrow.offset_bottom = -NAME_HEIGHT
 	_arrow.resized.connect(func() -> void: _arrow.pivot_offset = _arrow.size / 2.0)
 	_button.add_child(_arrow)
+	_name.mouse_filter = MOUSE_FILTER_IGNORE
+	_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_name.add_theme_font_size_override(&"font_size", 12)
+	_name.set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE)
+	_name.grow_vertical = GROW_DIRECTION_BEGIN
+	_button.add_child(_name)
+	var dark := StyleBoxFlat.new()
+	dark.bg_color = Color(UiPalette.OUTLINE, 0.85)
+	dark.set_corner_radius_all(4)
+	dark.set_content_margin_all(6)
+	_plate.add_theme_stylebox_override(&"panel", dark)
+	_plate.mouse_filter = MOUSE_FILTER_IGNORE
+	_plate.size_flags_vertical = SIZE_SHRINK_CENTER
+	_plate.add_child(_text)
 	_text.theme_type_variation = &"SmallLabel"
-	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_text.size_flags_horizontal = SIZE_EXPAND_FILL
 	_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	add_child(_text)
+	add_child(_plate)
 	_refresh()
 
 
 func _ready() -> void:
 	_button.tooltip_text = tr("ui.auto.toggle")
+	_name.text = tr("ui.auto.toggle")
 	_refresh()
 
 
@@ -91,6 +109,7 @@ func _refresh() -> void:
 		_text.text = tr("ui.auto.hint")
 	else:
 		_text.text = tr("ui.auto.count") % _run if _on and _run > 0 else ""
+	_plate.visible = _text.text != ""
 
 
 func _notification(what: int) -> void:
