@@ -1,6 +1,6 @@
 class_name HomeReadyArrows
 extends Control
-## The green arrows of Home (#907): over a team monster that can level up now, two at most, the
+## The winged stars of Home (#907, redrawn 30/12): over a team monster that can level up now, two at most, the
 ## lowest first. A tap asks for "Monter l'équipe"; the monster under it is still petted. Never over a
 ## tag, "Jouer" or another monster's face. Display only: who is ready comes from `TeamInsight`.
 
@@ -15,7 +15,11 @@ const FACE := Vector2(36, 32)
 const FACE_UP := Vector2(0, -40)
 const BOB_PIXELS := 3.0
 const BOB_SPEED := 4.0
-const GREEN := Color("6fd06f")
+const STAR := preload("res://assets/sprites/fx/fx_star.png")
+const STAR_FRAME := 24
+const STAR_SCALE := 2
+const STAR_FRAMES := 6
+const STAR_FPS := 8.0
 
 ## The global rects an arrow never covers.
 var avoid: Callable = func() -> Array[Rect2]: return []
@@ -41,6 +45,7 @@ func _init(backdrop: HomeBackdrop, petting: HomePetting) -> void:
 		button.size = TOUCH
 		for state: String in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
 			button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+		button.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		button.draw.connect(_draw_arrow.bind(button))
 		button.pressed.connect(func() -> void: tapped.emit())
 		button.hide()
@@ -120,8 +125,8 @@ func _is_clear(rect: Rect2, index: int, feet: PackedVector2Array, blocked: Array
 
 
 func _draw_arrow(button: Button) -> void:
-	var points := PackedVector2Array([Vector2(22, 8), Vector2(35, 22), Vector2(27, 22),
-			Vector2(27, 35), Vector2(17, 35), Vector2(17, 22), Vector2(9, 22)])
-	button.draw_colored_polygon(points, GREEN)
-	points.append(points[0])
-	button.draw_polyline(points, UiPalette.OUTLINE, 2.0)
+	var side := STAR_FRAME * STAR_SCALE
+	var frame := int(_time * STAR_FPS) % STAR_FRAMES
+	button.draw_texture_rect_region(STAR,
+			Rect2(((TOUCH - Vector2.ONE * side) / 2.0).round(), Vector2.ONE * side),
+			Rect2(frame * STAR_FRAME, 0, STAR_FRAME, STAR_FRAME))
