@@ -1781,6 +1781,7 @@ ui.settings.skip_tutorial,Passer le tutoriel
 ui.settings.sound,Sons
 ui.settings.music,Musique
 ui.settings.vibration,Vibrations
+ui.settings.trial,Essai : je lance les ultimes
 ui.settings.veille,Veille automatique en mode auto
 ui.settings.version,Version %s (%d)
 ui.settings.version_local,Version de développement
@@ -1943,6 +1944,9 @@ ui.title.cond.titan_top100,Entrer dans le top 100 d'un Titan
 ui.toast.id_copied,Identifiant copié
 ui.toast.name_saved,Nom enregistré
 ui.toast.reward,Récompense récupérée
+ui.trial.blast,Explosion !
+ui.trial.combo,Combo ×%d !
+ui.trial.result,"Essai : rien à gagner, rien à perdre."
 ui.tutorial.awakening,"Vous gagnez des fragments à chaque combat. Avec assez de fragments d'un monstre, vous l'éveillez : une étoile de plus, et il devient plus fort."
 ui.tutorial.chest,"Votre coffre se remplit tout seul, même quand vous êtes parti. Touchez-le pour récupérer."
 ui.tutorial.echo,"Écho du jour : frappez fort avant la fin du temps. Essais limités chaque jour."
