@@ -14,7 +14,9 @@ func test_load_all_reads_every_table_without_errors() -> void:
 	assert_eq(loader.errors, PackedStringArray(), "Erreurs : %s" % [loader.errors])
 	for table_name in DataLoader.SCHEMAS:
 		assert_has(tables, table_name)
-		assert_gt(tables[table_name].size(), 0, "%s est vide" % table_name)
+		# No season may run (the Christmas theme is off).
+		if table_name != "seasons":
+			assert_gt(tables[table_name].size(), 0, "%s est vide" % table_name)
 
 
 func test_monster_rows_are_typed() -> void:

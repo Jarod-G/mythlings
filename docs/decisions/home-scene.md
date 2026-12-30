@@ -27,3 +27,4 @@
 | The camp is redrawn from ElevenLabs sheets (ground, objects, giant): the house is a **sleeping stone giant** that grows with the rank, 10 drawings over the 21 stages with small additions between them (flowers, mushrooms, butterflies, lights). Three other ideas (hut on bird legs, caravan, book house) were not kept. | Jarod, 29/12 |
 | The fire is apart from the ground (`camp_fire.png`: three flames, embers) and is alive on Home and in the story. Morning, evening and night are made from the day picture. | reviewer-jarod, 29/12 |
 | The visitor stands before the giant, between the board and the fire. In the story the giant's door opens on the dark when someone looks out. | reviewer-jarod, 29/12 |
+| Christmas theme off: no row in `seasons.csv`. The scene code stays; to bring it back, add `christmas,12-01,01-01`. | Jarod, 30/12 |

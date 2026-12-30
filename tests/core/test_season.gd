@@ -2,14 +2,22 @@ extends GutTest
 ## E10-70: seasons by calendar date, both ends included, over the new year.
 
 
-func test_christmas_runs_from_the_first_of_december_to_the_first_of_january() -> void:
+func test_a_season_runs_over_the_new_year() -> void:
+	var loader := DataLoader.new()
+	var season := Season.new(loader, {"s": {"id": "s", "start": "12-01", "end": "01-01"}})
+	assert_eq(loader.errors, PackedStringArray())
+	for date: String in ["2026-12-01", "2026-12-25", "2026-12-31", "2027-01-01"]:
+		assert_eq(season.active(date), "s", date)
+	for date: String in ["2026-11-30", "2027-01-02", "2026-06-15"]:
+		assert_eq(season.active(date), "", date)
+
+
+## Jarod, 30/12: the Christmas theme is off.
+func test_no_season_is_on() -> void:
 	var loader := DataLoader.new()
 	var season := Season.load_from(loader)
 	assert_eq(loader.errors, PackedStringArray())
-	for date: String in ["2026-12-01", "2026-12-25", "2026-12-31", "2027-01-01"]:
-		assert_eq(season.active(date), "christmas", date)
-	for date: String in ["2026-11-30", "2027-01-02", "2026-06-15"]:
-		assert_eq(season.active(date), "", date)
+	assert_eq(season.active("2026-12-25"), "")
 
 
 func test_a_season_inside_one_year() -> void:
