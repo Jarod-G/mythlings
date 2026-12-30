@@ -18,6 +18,8 @@
 
 Farm (zones, expeditions) → Harvest (captures, fragments, essences) → Grow (level, awakening, relics) → Test yourself (Well, Echo, Titan) → milestones unlock what comes next.
 
+Auto mode (won campaign levels): 15 fights for one touch (`auto_fights_per_touch`), then the run pauses until "Continuer".
+
 | Mode | Session | Frequency | Rewards |
 | --- | --- | --- | --- |
 | Expeditions (offline) | 10 s | Each time the game opens, 8 h max | XP, gold, essences; uses bench monsters |

@@ -304,6 +304,7 @@ race.tide_shore.name,Rivage des Marées
 notes.arena_colosseum,"Arène · un colisée, un emblème par grade et un podium pour les trois premiers."
 notes.atelier_bench,"L'Atelier fait peau neuve : l'objet choisi se pose sur l'établi, on le compare à celui porté, et le marteau le fabrique sous vos yeux."
 notes.atelier_layout,Atelier · nouvelle mise en page : filtre par emplacement et un seul bouton qui nomme l’objet.
+notes.atelier_still,"Atelier · plus rien ne bouge sous le doigt, et chaque nom d'objet prend la couleur de sa rareté."
 notes.awaken_sounds,Éveil · de nouveaux sons accompagnent la montée d'une étoile.
 notes.awakened_form,"À cinq étoiles, un monstre prend sa forme éveillée : flammes de son élément et liseré d'or."
 notes.awakening_show,"Éveil · une animation dans le paysage du monstre : l'étoile gagnée vole à sa place, les stats montent."
@@ -333,6 +334,7 @@ notes.home_goal,"Au camp · sous vos monnaies, votre prochain objectif. Un appui
 notes.one_honey_button,"Boutons · seul le bouton qui compte est couleur miel, l'onglet choisi est simplement encadré."
 notes.relics_screen,"Reliques · un nouvel écran : votre monstre, ses deux reliques et tout ce qu'elles donnent."
 notes.conteur_moves,"Conteur · il bouge : il écrit au coin du feu la nuit, parle dans l'histoire et saute de joie à la victoire."
+notes.auto_pause,"Mode Auto · après 15 combats sans un toucher, il s'arrête et attend : « Continuer » en relance 15."
 notes.return_card,"De retour après une longue absence ? Une seule carte réunit ce qui vous attend, à prendre en un geste."
 notes.camp_visitor,"Au camp · une silhouette attend parfois à la lisière du bois. Lisez sa lettre pour la retrouver."
 notes.rank_sheet,"« Rang de Conteur requis » : touchez la plaque pour voir ce qui manque et comment l'obtenir."
@@ -762,6 +764,7 @@ notes.still_veille,"Écran de veille · il est immobile, avec les informations a
 notes.story_cards,Histoire des monstres · des cartes que vous ouvrez d'un toucher.
 notes.storyteller_buttons,"Conteur · « Apparence » et « Atelier » restent au-dessus de la barre du bas, même avec un équipement complet."
 notes.storyteller_map,"Carte · le Conteur, plus petit, se tient juste à côté du niveau à jouer."
+notes.talent_tree,"Talents · les trois paliers en un seul arbre, et chaque talent expliqué avec son chiffre."
 notes.team_auto,Bouton Auto · il place vos cinq monstres les plus puissants.
 notes.currency_pills,Monnaies · le « + » vous mène là où en gagner ; touchez-en une pour son usage.
 notes.filter_chips,Filtres · des boutons à faire glisser remplacent les listes déroulantes.
@@ -1008,10 +1011,11 @@ ui.atelier.tab.recycle,Recycler
 ui.atelier.worn,Porté : retirez-le d'abord.
 ui.atelier.worn_tag,Porté
 ui.atelier.title,Atelier
-ui.auto.count,Combat %d
+ui.auto.count,Combat %d / %d
 ui.auto.gains,Gains cumulés : %s
 ui.auto.hint,Relance ce niveau en boucle.
 ui.auto.next,Prochain combat… %d
+ui.auto.paused,%d combats faits. Touchez pour continuer.
 ui.auto.stop,Arrêter
 ui.auto.stopped,Auto arrêté.
 ui.auto.stopped_capture,Auto arrêté : nouveau monstre !
@@ -1513,6 +1517,8 @@ ui.monster.relics,Reliques
 ui.monster.talents,Talents
 ui.monster.talent_open,Choisir
 ui.monster.talent_locked,Niv. %d
+ui.monster.talent_tier,Niveau %d
+ui.monster.talent_change,Changer
 ui.monster.stat_hp,PV
 ui.monster.stat_atk,ATQ
 ui.monster.stat_def,DÉF
@@ -1531,10 +1537,9 @@ ui.monster.unique_remove,Retirer
 ui.monster.unique_worn,Portée par %s
 ui.monster.upgrade,Améliorer : %s
 ui.monster.upgrade_max,Au maximum
-ui.monster.tier,Palier %d
 ui.monster.tier_level,Niveau %d requis
 ui.monster.percent,%s %%
-ui.monster.chosen,choisi
+ui.monster.chosen,Choisi
 ui.monster.already,Ce talent est déjà choisi.
 ui.monster.level_next,Niveau %d
 ui.monster.why_atk,Frapper fort
@@ -2308,27 +2313,38 @@ skill.jormungandr_coil_passive.description,"Provoque les ennemis au début du co
 skill.jormungandr_coil_ultimate.name,Marée de venin
 skill.jormungandr_coil_ultimate.description,"Blesse des ennemis voisins et se soigne."
 talent.hp.name,Vitalité
-talent.hp.description,Augmente les points de vie.
+talent.hp.description,Augmente ses points de vie de %s.
+talent.hp.ideal,Idéal pour tenir plus longtemps
 talent.atk.name,Férocité
-talent.atk.description,Augmente l'attaque.
+talent.atk.description,Augmente son attaque de %s.
+talent.atk.ideal,Idéal pour frapper plus fort
 talent.def.name,Solidité
-talent.def.description,Augmente la défense.
+talent.def.description,Augmente sa défense de %s.
+talent.def.ideal,Idéal pour encaisser les coups
 talent.spd.name,Célérité
-talent.spd.description,Augmente la vitesse.
+talent.spd.description,Augmente sa vitesse de %s.
+talent.spd.ideal,Idéal pour agir plus souvent
 talent.start_energy.name,Élan
-talent.start_energy.description,Commence le combat avec de l'énergie.
+talent.start_energy.description,Commence le combat avec %s points d'énergie.
+talent.start_energy.ideal,Idéal pour lancer l'ultime plus tôt
 talent.start_shield.name,Égide
-talent.start_shield.description,Commence le combat avec un bouclier.
+talent.start_shield.description,Commence le combat avec un bouclier de %s de ses PV.
+talent.start_shield.ideal,Idéal contre les débuts violents
 talent.lifesteal.name,Soif de vie
-talent.lifesteal.description,Soigne une partie des dégâts infligés.
+talent.lifesteal.description,Récupère en PV %s des dégâts infligés.
+talent.lifesteal.ideal,Idéal pour les longs combats
 talent.heal_bonus.name,Mains douces
-talent.heal_bonus.description,Augmente les soins donnés.
+talent.heal_bonus.description,Ses soins rendent %s de PV en plus.
+talent.heal_bonus.ideal,Idéal pour garder l'équipe debout
 talent.first_ultimate_discount.name,Impatience
-talent.first_ultimate_discount.description,Le premier ultime coûte moins d'énergie.
+talent.first_ultimate_discount.description,Son premier ultime coûte %s d'énergie en moins.
+talent.first_ultimate_discount.ideal,Idéal pour les combats rapides
 talent.cancel_first_hit.name,Esquive
-talent.cancel_first_hit.description,Annule le premier coup reçu.
+talent.cancel_first_hit.description,Annule le premier coup reçu à chaque combat.
+talent.cancel_first_hit.ideal,Idéal contre un gros premier coup
 talent.dodge_first_control.name,Volonté
-talent.dodge_first_control.description,Résiste au premier étourdissement.
+talent.dodge_first_control.description,Résiste au premier étourdissement du combat.
+talent.dodge_first_control.ideal,Idéal contre les étourdisseurs
 title.first_week.name,Première semaine
 title.wanderer.name,Marcheur des Dunes
 title.collector.name,Collectionneur

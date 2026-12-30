@@ -1,6 +1,7 @@
 id,value,description
 expedition_max_hours,8,Hours of offline expedition gains kept at most (GDD 2).
 campaign_sweep_daily_limit,30,Sweeps of 3-star campaign levels allowed per day (GDD 2).
+auto_fights_per_touch,15,Fights the auto mode plays before it waits for a touch (#1021).
 catchup_cost_discount,0.3,Cost reduction for levels far below the level cap (GDD 6: -30 %).
 catchup_cost_discount_level_gap,20,Ranks below the cap from which the cost reduction applies (GDD 6).
 expedition_souls_per_monster_hour,20,Souls each bench monster brings back per hour of expedition (decision on #32).

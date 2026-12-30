@@ -99,9 +99,9 @@ func test_vos_effets_lists_the_sentence_of_each_worn_item() -> void:
 	_screen.show_state(_state)
 	var lines := _screen.get_effect_lines().map(_effect_text)
 	assert_eq(lines.size(), 3, "two sentences and the statistics")
-	assert_eq(lines[0], "%s +4 %%" % tr("gear.duelist_hat.sentence"))
+	assert_eq(lines[0], "%s +4\u00a0%%" % tr("gear.duelist_hat.sentence"))
 	assert_eq(lines[1], "%s +6" % tr("gear.spark_boots.sentence"))
-	assert_eq(lines[2], "Statistiques : ATQ +0,3 %, Puissance des compétences +0,5 %")
+	assert_eq(lines[2], "Statistiques : ATQ +0,3\u00a0%, Puissance des compétences +0,5\u00a0%")
 	assert_not_null(_screen.find_child("Info", true, false), "the round info button")
 
 

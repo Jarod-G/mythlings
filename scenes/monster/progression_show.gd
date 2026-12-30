@@ -205,7 +205,7 @@ func _draw_hammer() -> void:
 	draw_hammer(_hammer)
 
 
-## The forge hammer, 24x80, held at its foot (also the Atelier's craft show).
+## The forge hammer, 24x80, held at its foot.
 static func draw_hammer(canvas: Control) -> void:
 	canvas.draw_rect(Rect2(8, 24, 8, 56), UiPalette.PRIMARY_EDGE)
 	canvas.draw_rect(Rect2(0, 0, 24, 26), UiPalette.TEXT_DIM)
