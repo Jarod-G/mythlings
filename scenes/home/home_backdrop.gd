@@ -2,7 +2,7 @@ class_name HomeBackdrop
 extends Control
 ## The camp behind Home (#857): the picture of the hour (#869) with the druid's house of the stage, the team
 ## resting around the fire (it breathes, looks at the fire and hops now and then), and a light life
-## over it: flames, sparks, lantern glow, fireflies, clouds or mist by the hour, and gold popping
+## over it: flames, sparks, lantern glow, fireflies or mist by the hour, and gold popping
 ## from the chest while there is something to collect. A picture only: nothing is won here. Seeded, so a
 ## seed always plays the same loop. It runs only while shown, capped at `MAX_FPS`.
 
@@ -17,7 +17,7 @@ const SKY_SHARE := 0.6
 ## Screen pixels of the picture, before its offset.
 const FIRE := Vector2(180, 412)
 const CHEST_MOUTH := Vector2(58, 482)
-const LANTERNS: Array[Vector2] = [Vector2(12, 300), Vector2(348, 300)]
+const LANTERNS: Array[Vector2] = [Vector2(43, 298), Vector2(318, 298)]
 ## Feet of the five monsters, left to right in one gentle arc before the fire (#965).
 const TEAM_SPOTS: Array[Vector2] = [Vector2(52, 478), Vector2(116, 496), Vector2(180, 504),
 		Vector2(244, 496), Vector2(308, 478)]
@@ -43,9 +43,6 @@ const FADE_SECONDS := 1.4
 const HOUR_FADE_SECONDS := 1.0
 ## How often the clock of the phone is looked at.
 const HOUR_CHECK_SECONDS := 10.0
-const CLOUDS := 3
-const CLOUD := Color(1, 1, 1, 0.75)
-const CLOUD_SPEED := 6.0
 const MIST := Color(0.93, 0.95, 1.0, 0.10)
 const SPARK := Color("ffd27a")
 const FLAME := Color("ff9a3c")
@@ -513,21 +510,18 @@ func _draw_life(at: Vector2) -> void:
 		draw_circle(lantern + at, 18.0 + 3.0 * pulse, Color(GLOW, 0.10))
 	var fire := FIRE + at
 	draw_circle(fire, 30.0 + 4.0 * pulse, Color(FLAME, 0.10))
-	for i in 3:
-		var sway := sin(time * 7.0 + i * 2.1)
-		var tip := fire + Vector2((i - 1) * 8.0 + sway * 2.0, -14.0 - 5.0 * absf(sway))
-		draw_rect(Rect2(tip.round(), Vector2(4, 6)), Color(SPARK, 0.8))
+	CampArt.draw_fire(self, CampArt.flame_at(time), at)
 	var rng := Rng.new(SCENE_SEED)
 	for i in SPARKS:
 		var share := fposmod(time / SPARK_SECONDS + rng.next_float(), 1.0)
 		var from := fire + Vector2(rng.float_range(-12.0, 12.0) + sin(time * 2.0 + i) * 4.0,
-				-16.0 - share * 56.0)
+				-40.0 - share * 56.0)
 		draw_rect(Rect2(from.round(), Vector2(2, 2)), Color(SPARK, 1.0 - share))
 	match _hour:
 		"morning":
 			_draw_mist(at, time)
 		"day":
-			_draw_clouds(at, time)
+			pass  # the picture has its clouds
 		_:
 			_draw_fireflies(at, time, rng)
 
@@ -539,15 +533,6 @@ func _draw_mist(at: Vector2, time: float) -> void:
 		var x := sin(time * 0.15 + i * 1.9) * 40.0
 		draw_rect(Rect2(Vector2(x - 48.0, y).round(), Vector2(size.x + 96.0, 12)), MIST)
 		draw_rect(Rect2(Vector2(x * 2.0, y - 6.0).round(), Vector2(size.x * 0.5, 24)), MIST)
-
-
-## Small clouds crossing the sky.
-func _draw_clouds(at: Vector2, time: float) -> void:
-	for i in CLOUDS:
-		var x := fposmod(i * 150.0 + time * (CLOUD_SPEED + i * 2.0), size.x + 64.0) - 48.0
-		var from := Vector2(x, at.y + 112.0 + (i % 2) * 44.0 + i * 10.0).round()
-		draw_rect(Rect2(from + Vector2(8, 0), Vector2(16, 6)), CLOUD)
-		draw_rect(Rect2(from + Vector2(0, 6), Vector2(40, 8)), CLOUD)
 
 
 func _draw_fireflies(at: Vector2, time: float, rng: Rng) -> void:

@@ -1032,27 +1032,27 @@ ui.book.story_read,%d scène lue
 ui.book.story_read_many,%d scènes lues
 ui.book.story_titan_intro,Le Titan
 ui.book.title,Livre du Conteur
-ui.camp.new.house_01,Un terrier sous les branches. Deux yeux vous observent.
-ui.camp.new.house_02,Des racines et des herbes folles encadrent le terrier.
-ui.camp.new.house_03,Une lanterne veille à l'entrée.
-ui.camp.new.house_04,Une vraie porte et un toit de verdure.
-ui.camp.new.house_05,Une première fenêtre s'éclaire.
-ui.camp.new.house_06,Une cheminée fume : la maison vit.
-ui.camp.new.house_07,Un chêne a poussé : voici votre maison dans le tronc.
-ui.camp.new.house_08,Le chêne s'élargit et prend racine.
-ui.camp.new.house_09,Des pots de semis poussent près de la porte.
-ui.camp.new.house_10,Une fenêtre s'ouvre à l'étage.
-ui.camp.new.house_11,Des lueurs bleues courent sur l'écorce.
-ui.camp.new.house_12,Une maisonnette champignon s'installe à côté.
-ui.camp.new.house_13,Un balcon de bois ceinture le tronc.
-ui.camp.new.house_14,Des lanternes pendent aux branches.
-ui.camp.new.house_15,Une cabane se niche dans le feuillage.
-ui.camp.new.house_16,Une échelle monte jusqu'à la cabane.
-ui.camp.new.house_17,Des cristaux percent entre les racines.
-ui.camp.new.house_18,L'arbre se couvre de fleurs.
-ui.camp.new.house_19,Une rosace enchantée s'allume.
-ui.camp.new.house_20,Des esprits de lumière dansent autour de l'arbre.
-ui.camp.new.house_21,Le feuillage devient d'or. La maison du druide est complète.
+ui.camp.new.house_01,"Un gros rocher moussu, avec une petite porte. On dirait qu'il ronfle."
+ui.camp.new.house_02,Le rocher a deux yeux. Ils sont fermés.
+ui.camp.new.house_03,Des fleurs poussent contre sa joue.
+ui.camp.new.house_04,Une fenêtre s'allume : la pierre est habitée.
+ui.camp.new.house_05,Des champignons s'installent près de la porte.
+ui.camp.new.house_06,Deux mains de pierre se posent dans l'herbe.
+ui.camp.new.house_07,De petites fleurs blanches s'ouvrent sur sa mousse.
+ui.camp.new.house_08,Une cheminée fume sur son épaule.
+ui.camp.new.house_09,Sa mousse se couvre de fleurs roses.
+ui.camp.new.house_10,Des papillons viennent se poser autour de lui.
+ui.camp.new.house_11,"Le géant s'assoit, sans se réveiller. Il a un balcon sur le ventre."
+ui.camp.new.house_12,Son dos fleurit à son tour.
+ui.camp.new.house_13,"Un toit rouge, une lanterne, un oiseau sur la tête : il ne bouge plus."
+ui.camp.new.house_14,Des fleurs roses grimpent jusqu'à son front.
+ui.camp.new.house_15,Les papillons sont revenus.
+ui.camp.new.house_16,Il a fini de grandir. Des runes s'éveillent sur ses bras.
+ui.camp.new.house_17,Des lueurs bleues tournent autour de lui la nuit.
+ui.camp.new.house_18,"Une cascade coule de son épaule, des cristaux percent à ses pieds."
+ui.camp.new.house_19,Son jardin est en fleurs.
+ui.camp.new.house_20,Des esprits de lumière viennent dormir près de lui.
+ui.camp.new.house_21,De l'or coule dans sa pierre. Il sourit : le géant du camp est complet.
 ui.camp.next,Prochaine maison au rang %d
 ui.capture.chance,%s %% par victoire
 ui.capture.status.owned,Capturé
@@ -2319,6 +2319,7 @@ notes.story_next_label,"Histoire · les dialogues s'écrivent lettre par lettre,
 notes.story_theatre,"Les scènes de l'histoire prennent vie : décors, personnages qui bougent, et « Et après ? » pour continuer."
 notes.camp_hours,"Le camp suit l’heure de votre téléphone : matin, jour, soir et nuit."
 notes.report_problem,"Vous pouvez signaler un problème depuis les réglages ou le menu pause."
+notes.stone_giant_camp,"Le camp est entièrement redessiné : votre maison est maintenant un géant de pierre endormi, qui grandit avec votre rang."
 notes.stars_and_fishing_fixed,"Les étoiles de victoire s'affichent de nouveau, et l'écran de pêche tient dans la largeur quand il n'y a plus de lancers."
 notes.icon_sheets,"Les icônes du jeu sont redessinées : navigation, modes, statistiques, compétences, monnaies et étoiles d'éveil."
 notes.storm_hare_art,Le Lièvre d'Orage est redessiné : grandes oreilles en éclair et petit col de nuage.

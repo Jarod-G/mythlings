@@ -24,3 +24,6 @@
 | A new trophy shows as a dot on the house and drops on the shelf when first opened. Without a trophy the house is not tappable. | #965 |
 | Santa hats are gone (`season_hats.csv` removed); the season stays in the decor. | #965 |
 | Night sleep (#955): "night" is the camp hour; the watcher changes at noon, so it holds the whole night; a monster alone sleeps; woken for 4 s; sleepers do not hop. | #955 |
+| The camp is redrawn from ElevenLabs sheets (ground, objects, giant): the house is a **sleeping stone giant** that grows with the rank, 10 drawings over the 21 stages with small additions between them (flowers, mushrooms, butterflies, lights). Three other ideas (hut on bird legs, caravan, book house) were not kept. | Jarod, 29/12 |
+| The fire is apart from the ground (`camp_fire.png`: three flames, embers) and is alive on Home and in the story. Morning, evening and night are made from the day picture. | reviewer-jarod, 29/12 |
+| The visitor stands before the giant, between the board and the fire. In the story the giant's door opens on the dark when someone looks out. | reviewer-jarod, 29/12 |
