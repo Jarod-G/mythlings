@@ -191,7 +191,9 @@ func _ready() -> void:
 	_build_growth()
 	_build_trophy_card()
 	_build_visitor()
-	move_child(_settings, -1)
+	# Over the visitor and the monsters: a popup is always the last thing drawn.
+	for popup: Control in [_shelf, _trophy_card, _visitor_popup, _settings]:
+		move_child(popup, -1)
 	close_settings()
 	resized.connect(_place_camp)
 	visibility_changed.connect(_show_house)
