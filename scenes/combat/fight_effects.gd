@@ -24,7 +24,7 @@ const PARTICLES := {Kind.TRAIL: 5, Kind.IMPACT: 7, Kind.CHARGE: 10, Kind.KNOCKOU
 ## The pixel art strips played with the particles, once each.
 const STRIPS := {Kind.IMPACT: "hit", Kind.KNOCKOUT: "ko", Kind.HEAL: "heal"}
 const STRIP_PATH := "res://assets/sprites/fx/fx_%s.png"
-const STRIP_FRAME := 56
+const STRIP_FRAME := 44
 const STRIP_SCALE := 2
 ## Oldest effects leave first, so that a crowded fight stays smooth.
 const MAX_ALIVE := 24
@@ -63,9 +63,12 @@ func trail(from: Vector2, to: Vector2, element: String, speed: float) -> void:
 	_add(Kind.TRAIL, element, from, to, speed, 0.0)
 
 
-## Where a hit lands, after `delay`.
-func impact(at: Vector2, element: String, speed: float, delay: float = 0.0) -> void:
+## Where a hit lands, after `delay`. `slash`: with the strip of a basic hit.
+func impact(at: Vector2, element: String, speed: float, delay: float = 0.0,
+		slash := true) -> void:
 	_add(Kind.IMPACT, element, at, at, speed, delay)
+	if not slash and not _alive.is_empty():
+		_alive[-1]["bare"] = true
 
 
 ## The power an ultimate gathers on its caster.
@@ -175,7 +178,8 @@ func _draw() -> void:
 			Kind.CHARGE:
 				_draw_charge(effect, style, share)
 			_:
-				_draw_strip(effect, share)
+				if not effect.has("bare"):
+					_draw_strip(effect, share)
 				_draw_burst(effect, style, share)
 
 

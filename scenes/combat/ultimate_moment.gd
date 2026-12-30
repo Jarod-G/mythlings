@@ -23,10 +23,13 @@ const AURA_RADIUS := 44.0
 ## Side of one block of the aura: no smooth line beside the pixel art.
 const AURA_PIXEL := 4.0
 const STRIPS := "res://assets/sprites/fx/fx_%s_%s.png"
-const CHARGE_FRAME := 64
-const CAST_FRAME := 64
+## The frames stay near the size of a cell (104 px at 2x): the monsters and their bars must show.
+const CHARGE_FRAME := 52
+const CAST_FRAME := 44
 const CAST_FPS := 12.0
-const IMPACT_FRAME := 80
+const IMPACT_FRAME := 56
+## The monster hit is still seen through.
+const IMPACT_ALPHA := 0.85
 const IMPACT_SECONDS := 0.4
 ## Whole scales of a strip: the units' own, and a boss's.
 const FX_SCALE := 2
@@ -63,6 +66,7 @@ func _init() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	ground.mouse_filter = MOUSE_FILTER_IGNORE
+	ground.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	ground.draw.connect(_draw_ground)
 	for element: String in FightEffects.STYLES:
 		_strips[element] = {}
@@ -225,6 +229,7 @@ func _draw_ground() -> void:
 					Color(0, 0, 0, DIM_ALPHA * _presence(cast["age"])))
 	for cast in _casts:
 		_draw_aura(cast)
+		_draw_rings(cast)
 
 
 ## A flat ring of blocks under the caster's feet.
@@ -248,20 +253,16 @@ func _draw() -> void:
 		if cast["full"] and cast["texture"] != null:
 			_draw_close_up(cast)
 		var age: float = cast["age"]
-		if age < LANDS and not cast["still"]:
-			_draw_ring(cast, cast["caster"], cast["boss"], age / LANDS)
 		for target: Dictionary in cast["targets"]:
 			if target["friend"]:
-				if cast["still"] or age >= LANDS:
-					_draw_ring(cast, target["center"], target["boss"],
-							1.0 if cast["still"] else (age - LANDS) / IMPACT_SECONDS, _presence(age))
-			elif cast["still"]:
+				continue
+			if cast["still"]:
 				_draw_impact(cast, target, STILL_FRAME, _presence(age))
 			elif age >= LANDS:
 				var frames := strip(cast["element"], "impact").get_width() / IMPACT_FRAME
 				var frame := int((age - LANDS) / IMPACT_SECONDS * frames)
 				if frame < frames:
-					_draw_impact(cast, target, frame, 1.0)
+					_draw_impact(cast, target, frame, IMPACT_ALPHA)
 			elif age >= GATHER:
 				_draw_flight(cast, target, (age - GATHER) / (LANDS - GATHER))
 
@@ -278,13 +279,24 @@ func _draw_close_up(cast: Dictionary) -> void:
 	draw_texture_rect(texture, Rect2(at, drawn), false)
 
 
-## The power that gathers around the caster until its ultimate lands, then around its friends.
+## Behind the monsters: the power gathers around the caster until its ultimate lands, then around
+## the friends it helps.
+func _draw_rings(cast: Dictionary) -> void:
+	var age: float = cast["age"]
+	if age < LANDS and not cast["still"]:
+		_draw_ring(cast, cast["caster"], cast["boss"], age / LANDS)
+	for target: Dictionary in cast["targets"]:
+		if target["friend"] and (cast["still"] or age >= LANDS):
+			_draw_ring(cast, target["center"], target["boss"],
+					1.0 if cast["still"] else (age - LANDS) / IMPACT_SECONDS, _presence(age))
+
+
 func _draw_ring(cast: Dictionary, middle: Vector2, boss: bool, share: float,
 		alpha := 1.0) -> void:
 	var texture := strip(cast["element"], "charge")
 	var frames := texture.get_width() / CHARGE_FRAME
 	var side := CHARGE_FRAME * (BOSS_FX_SCALE if boss else FX_SCALE)
-	draw_texture_rect_region(texture,
+	ground.draw_texture_rect_region(texture,
 			Rect2((middle - Vector2.ONE * side / 2.0).round(), Vector2.ONE * side),
 			Rect2(mini(int(share * frames), frames - 1) * CHARGE_FRAME, 0,
 			CHARGE_FRAME, CHARGE_FRAME), Color(1, 1, 1, alpha))

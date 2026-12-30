@@ -444,7 +444,8 @@ func _pop_blocked(view: CombatUnitView, amount: int, delay: float) -> void:
 ## big hit.
 func _show_hit(event: Dictionary, actor: CombatUnitView, target: CombatUnitView,
 		delay: float) -> void:
-	_effects.impact(_center(target), _element_of(actor if actor else target), speed, delay)
+	_effects.impact(_center(target), _element_of(actor if actor else target), speed, delay,
+			event.get("cause", "") == "basic")
 	var max_hp: int = _timeline.units.get(target.uid, {}).get("max_hp", 0)
 	if max_hp > 0 and int(event["amount"]) >= max_hp * BIG_HIT_SHARE:
 		_effects.shake(speed, delay)
