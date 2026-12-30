@@ -31,6 +31,13 @@ func test_a_tap_opens_the_letter_which_leads_to_the_region() -> void:
 	assert_false(home.get_visitor_letter().visible)
 
 
+## 30/12: on the phone it stood before the trophies.
+func test_the_popups_are_drawn_over_the_visitor() -> void:
+	var home := _home()
+	for popup: Control in [home.get_shelf(), home.get_visitor_letter()]:
+		assert_gt(popup.get_index(), home.get_visitor().get_index())
+
+
 func test_back_closes_the_letter() -> void:
 	var home := _home()
 	home.show_visitor({"id": "moss_toad", "region": "forest_lanterns"}, "sylve")
