@@ -25,6 +25,7 @@ var _plate := PanelContainer.new()
 var _text := Label.new()
 var _on := false
 var _run := 0
+var _limit := 0
 var _hint := false
 
 
@@ -33,7 +34,7 @@ func _init() -> void:
 	_button.custom_minimum_size = Vector2(SIDE, SIDE)
 	_button.pressed.connect(func() -> void:
 		_hint = false
-		show_run(not _on, _run)
+		show_run(not _on, _run, _limit)
 		toggled.emit(_on))
 	add_child(_button)
 	_arrow.texture = UiIcons.texture("mode_auto", 24)
@@ -70,15 +71,16 @@ func _ready() -> void:
 
 
 ## Shows the badge for a fight; `explain` writes what it does, the first time only.
-func open(on: bool, run: int, explain: bool) -> void:
+func open(on: bool, run: int, limit: int, explain: bool) -> void:
 	show()
 	_hint = explain and _first_time()
-	show_run(on, run)
+	show_run(on, run, limit)
 
 
-func show_run(on: bool, run: int) -> void:
+func show_run(on: bool, run: int, limit: int) -> void:
 	_on = on
 	_run = run
+	_limit = limit
 	_refresh()
 
 
@@ -108,7 +110,7 @@ func _refresh() -> void:
 	if _hint:
 		_text.text = tr("ui.auto.hint")
 	else:
-		_text.text = tr("ui.auto.count") % _run if _on and _run > 0 else ""
+		_text.text = tr("ui.auto.count") % [_run, _limit] if _on and _run > 0 else ""
 	_plate.visible = _text.text != ""
 
 

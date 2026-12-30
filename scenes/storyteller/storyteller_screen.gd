@@ -24,13 +24,6 @@ const SKY_TOP := -150.0
 ## How far the sky reaches behind the slots, and the height over which it fades into the background.
 const SKY_UNDER_SLOTS := 40.0
 const SKY_FADE := 72.0
-const RARITY_COLORS := {
-	"common": UiPalette.TEXT_DIM,
-	"rare": UiPalette.SECONDARY,
-	"epic": UiPalette.ELEMENTS["mist"],
-	"legendary": UiPalette.PRIMARY,
-	"mythic": UiPalette.DANGER,
-}
 
 ## Current Unix time in seconds, given by the owner.
 var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
@@ -306,7 +299,7 @@ func _item_row(item: Dictionary, key: String, worn: bool, worn_stats: Dictionary
 	heading.name = "Name"
 	heading.text = "%s · %s +%d" % [tr("gear.%s.name" % item["model"]),
 			tr("gear.rarity.%s" % item["rarity"]), item["plus"]]
-	heading.add_theme_color_override(&"font_color", RARITY_COLORS[item["rarity"]])
+	heading.add_theme_color_override(&"font_color", GearLines.name_color(item["rarity"]))
 	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	words.add_child(heading)
 	var parts := _rules.item_parts(key)

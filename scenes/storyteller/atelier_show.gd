@@ -10,19 +10,24 @@ const RAISE_SECONDS := 0.3
 const HIT_SECONDS := 0.15
 const AFTER_SECONDS := 0.6
 const SHAKE_PIXELS := 3.0
+## The hammer of the Craft tool, four times its size, held at the end of its handle.
+const HAMMER := 96.0
+const GRIP := Vector2(84, 84)
 
 var _playing := false
-var _hammer := Control.new()
+var _hammer := TextureRect.new()
 var _tween: Tween
 
 
 func _init() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_STOP
-	_hammer.size = Vector2(24, 80)
-	_hammer.pivot_offset = Vector2(12, 76)
+	_hammer.texture = UiIcons.texture("atelier_craft", 24)
+	_hammer.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_hammer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_hammer.size = Vector2(HAMMER, HAMMER)
+	_hammer.pivot_offset = GRIP
 	_hammer.mouse_filter = MOUSE_FILTER_IGNORE
-	_hammer.draw.connect(func() -> void: ProgressionShow.draw_hammer(_hammer))
 	add_child(_hammer)
 	hide()
 
@@ -37,7 +42,7 @@ func play(item: Control, scene: Control) -> void:
 	_playing = true
 	show()
 	_hammer.show()
-	_hammer.position = item.position + Vector2(item.size.x / 2.0 + 20.0, item.size.y / 2.0 - 70.0)
+	_hammer.position = item.position + item.size / 2.0 + Vector2(72.0, -12.0) - GRIP
 	_hammer.rotation_degrees = 0.0
 	_tween = create_tween()
 	_tween.tween_property(_hammer, "rotation_degrees", 35.0, RAISE_SECONDS)

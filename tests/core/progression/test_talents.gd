@@ -64,7 +64,7 @@ func test_every_talent_effect_has_french_texts() -> void:
 		if line.size() >= 2:
 			keys[line[0]] = line[1]
 	for row: Dictionary in loader.load_table("talents").values():
-		for field: String in ["name", "description"]:
+		for field: String in ["name", "description", "ideal"]:
 			var key := "talent.%s.%s" % [row["effect"], field]
 			assert_false(keys.get(key, "").is_empty(), key)
 

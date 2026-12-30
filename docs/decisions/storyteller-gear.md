@@ -16,3 +16,5 @@
 | Outfits (#1015), prices in gold against ~2250 gold a day for a 5-minute player: skald 3000, scribe 5000, fox_keeper 8000, druid 12000, star_reader 18000, marigold 26000, sea_wanderer 40000 (112000 in all, about 50 days of every gold). | #1015 |
 | Outfits are apart from the gear looks (`storyteller.appearance`), untouched. State in top-level `outfits` (C3 v26); a cloud conflict keeps both saves' outfits. The v25 save field `duo_paid` (#944) was migrated here; its rules stay in #944. | #1015 |
 | Outfit texts name the garment and never gender the wearer: the Conteur is the player. | Jarod, #1016 |
+| Atelier (#1019): one height a screen size; the parchment keeps a fixed height (unseen when empty), the wall goes up to the top. A short screen shows no sliver of the next cards, and card art shrinks to its box. | #1019 |
+| An item name takes the light colour of its rarity's picture ramp (`GearLines.name_color`) everywhere. | #1019 |
