@@ -1060,14 +1060,15 @@ ui.capture.status.seen,Rencontré
 ui.capture.status.unknown,Inconnu
 ui.campaign.all_captured,Tous capturés
 ui.campaign.back,Retour
-ui.campaign.captures,Captures
+ui.campaign.captures,À capturer
 ui.campaign.chest_got,Coffre ouvert : %s
 ui.campaign.chest_title,Coffre des %d étoiles
 ui.campaign.choose_region,Choisir la région
 ui.campaign.enemy_level,Ennemis niv. %d
 ui.campaign.fight,Combattre
+ui.campaign.fight_loop,Combattre en boucle
 ui.campaign.fragments,%s : {fragments} +%d
-ui.campaign.gained,{gold} +%d · {souls} +%d
+ui.campaign.gains,Gains
 ui.campaign.guardian,Gardien
 ui.campaign.level,Niveau %d
 ui.campaign.locked_level,Terminez le niveau %d pour ouvrir ce niveau.
@@ -1076,10 +1077,11 @@ ui.campaign.need_team,Équipe de %d monstres requise
 ui.campaign.new_monster,%s capturé !
 ui.campaign.play,Jouer
 ui.campaign.region_title,%s · Étoiles %d / %d
-ui.campaign.rewards,{gold} %d · {souls} %d
 ui.campaign.stars,Étoiles %d / %d
-ui.campaign.sweep,Balayer (%d / %d)
-ui.campaign.thread,Fil du Destin %d / %d
+ui.campaign.sweep,Balayer
+ui.campaign.sweep_left,reste %d / %d
+ui.campaign.team,Équipe ›
+ui.campaign.thread,Fil %d / %d
 ui.campaign.to_capture,%d à capturer
 ui.challenge.done,Réussi en %d tours
 ui.challenge.enemies,Adversaires
@@ -2338,3 +2340,4 @@ question.torn_page.clue,"Le renard accuse le vent, qui serait terrible par ici."
 question.torn_page.recap,"La dernière fois : sur la page arrachée, j'ai reconnu mon écriture."
 question.torn_page.text,Qui a arraché la première page ?
 notes.book_know,"Le Livre a un nouveau chapitre, « Ce que je sais », ouvert à la fin du chapitre 1."
+notes.level_sheet,"La fiche d'un niveau est refaite : les deux équipes face à face, les monstres à capturer et les gains en un coup d'œil."

@@ -97,8 +97,7 @@ func test_the_panel_lists_captures_with_their_thread() -> void:
 	assert_eq(_panel().get_capture_ids(), ["ember_fox", "moss_toad"])
 	var text := _panel().get_capture_text("moss_toad")
 	assert_string_contains(text, "10 % par victoire")
-	assert_string_contains(text, "Fil du Destin 0 / 30")
-	assert_string_contains(text, "Inconnu")
+	assert_string_contains(text, "Fil 0 / 30")
 	assert_false(_panel().get_sweep_button().visible)
 
 
@@ -111,7 +110,8 @@ func test_sweep_a_three_star_level() -> void:
 	sweep.pressed.emit()
 	assert_string_contains(sweep.text, "29 / 30")
 	assert_eq(_state.get_currency("gold"), 24)
-	assert_string_contains(_panel().get_result_text(), "+24")
+	await wait_seconds(LevelPanel.COUNT_SECONDS + 0.2)
+	assert_eq(_panel().get_gain_text("gold"), "+24")
 
 
 func test_sweep_is_disabled_with_none_left() -> void:
@@ -125,8 +125,10 @@ func test_sweep_is_disabled_with_none_left() -> void:
 func test_an_incomplete_team_cannot_start() -> void:
 	await _open({}, 1, 4)
 	_screen.get_cell("dunes_01").pressed.emit()
-	assert_true(_panel().get_fight_button().disabled)
-	assert_string_contains(_panel().get_result_text(), "Équipe de 5")
+	assert_string_contains(_panel().get_fight_button().text, "Équipe de 5")
+	assert_true(_panel().get_auto_button().disabled)
+	_panel().get_fight_button().pressed.emit()
+	assert_true(_main.get_placement().visible, "the button leads to the team")
 
 
 func test_fight_goes_through_placement_with_the_saved_team() -> void:
@@ -181,3 +183,37 @@ func test_a_titan_shows_the_cap_it_brings() -> void:
 	state.record_level_stars("dunes_20", 1, 0)
 	panel.show_level("dunes_20", state, "2026-12-23")
 	assert_eq(panel.get_info_text().find(tr("ui.level_cap.promise") % 35), -1)
+
+
+func test_the_panel_shows_both_sides_and_the_gains() -> void:
+	await _open()
+	_screen.get_cell("dunes_01").pressed.emit()
+	assert_eq(_panel().get_preview().get_portraits(0).size(), 5)
+	assert_eq(_panel().get_preview().get_portraits(1).size(), 2)
+	assert_eq(_panel().get_gain_text("gold"), "24")
+	assert_eq(_panel().get_gain_text("souls"), _panel().get_gain_text("xp"))
+	assert_false(_panel().get_auto_button().get_parent().visible, "not won: no choice")
+
+
+func test_auto_turns_the_button_into_a_loop() -> void:
+	await _open({"dunes_01": 1})
+	_screen.get_cell("dunes_01").pressed.emit()
+	assert_eq(_panel().get_fight_button().text, tr("ui.campaign.fight"))
+	_panel().get_auto_button().button_pressed = true
+	assert_eq(_panel().get_fight_button().text, tr("ui.campaign.fight_loop"))
+	_panel().get_team_button().pressed.emit()
+	assert_true(_main.get_placement().visible)
+
+
+func test_the_panel_never_overflows() -> void:
+	var stars := {}
+	var levels := Campaign.load_from(DataLoader.new()).level_ids()
+	for id: String in levels:
+		stars[id] = 3
+	await _open(stars)
+	for id: String in levels:
+		_panel().show_level(id, _state, GameDay.of(NOW))
+		await wait_process_frames(1)
+		var least := _panel().get_combined_minimum_size()
+		assert_lt(least.x, 360.1, "%s is too wide: %s" % [id, least])
+		assert_lt(least.y, 640.1, "%s is too tall: %s" % [id, least])
