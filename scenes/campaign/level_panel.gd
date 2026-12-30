@@ -137,7 +137,8 @@ func show_level(level_id: String, state: PlayerState, day: String) -> void:
 	_title.text = tr("ui.campaign.level") % level["number"]
 	_stars.earned = state.get_level_stars(level_id)
 	_stars.queue_redraw()
-	var about := PackedStringArray([tr(Campaign.region_key(level["region"], true)),
+	var open := _campaign.is_region_open(level["region"], state)
+	var about := PackedStringArray([tr(Campaign.region_key(level["region"], open, true)),
 			tr("ui.campaign.enemy_level") % level["enemy_level"]])
 	if level["guardian"]:
 		about.insert(0, tr("ui.campaign.guardian"))
