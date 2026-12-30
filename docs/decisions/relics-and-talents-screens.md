@@ -10,3 +10,6 @@
 | Forging keeps the anvil show, then the socket jumps; an upgrade jumps the socket and counts the bonus up. Still with reduced motion. | #1010 |
 | "N dans votre sac" counts the unique relics nobody wears; the row stays, disabled, when none is owned. | #1010 |
 | Monster stands on its element islet, 2x to 2.5x with the height; stat cards say their "why" in one line; percentages use a French comma everywhere. | #1010 |
+| Unique relics (#1031): a display screen replaces the list popup; back returns to the relics screen. The pick button stays disabled while none is owned, as before. | #1031 |
+| "Prendre à" names the first word of the monster (the full name if 3 letters or fewer), so the button holds one line. | #1031 |
+| A unique relic worn in the other slot of the same monster shows "Équiper", disabled, with the one-per-monster line. | #1031 |

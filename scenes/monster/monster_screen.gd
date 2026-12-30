@@ -5,6 +5,9 @@ extends ProgressionPanel
 ## its relics and talents (E7-6). Embedded in the sheet's stats tab (E10-31): holding "Niveau +1"
 ## goes on level after level, and the next level's gain shows under its cost.
 
+## The relics screen asks for the unique relics shop (#1031).
+signal shop_requested
+
 const LEVEL_GROWTH_ID := "stat_growth_per_level"
 const STATS: Array[String] = ["hp", "atk", "def", "spd"]
 ## Seconds between two levels while the button stays held.
@@ -102,6 +105,7 @@ func _ready() -> void:
 	_action_badges["talent"] = Badge.attach_alert(_talents_button)
 	_hold_to_confirm(_awaken_button, awaken)
 	_relics_button.pressed.connect(open_panel.bind(_relics))
+	_relics.shop_requested.connect(shop_requested.emit)
 	_talents_button.pressed.connect(open_panel.bind(_talent_panel))
 	for panel: ProgressionPanel in [_relics, _talent_panel]:
 		panel.upgraded.connect(_on_panel_upgraded)

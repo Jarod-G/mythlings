@@ -2719,6 +2719,10 @@ func _open_well() -> void:
 
 ## Where a top-bar currency is earned (`HomeScreen.EARN_PLACES`).
 func _open_earn_place(currency: String) -> void:
+	# The relics screen asks for its own shop (#1031).
+	if currency == "unique_relics":
+		show_tab(currency)
+		return
 	match HomeScreen.EARN_PLACES.get(currency, "campaign" if currency == "souls" else ""):
 		"campaign":
 			show_campaign()
