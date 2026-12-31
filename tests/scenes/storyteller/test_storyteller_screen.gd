@@ -111,16 +111,19 @@ func test_the_row_has_the_atelier_button() -> void:
 	assert_eq(button.size.y, 48.0)
 
 
-func test_the_conteur_is_big_and_breathes_unless_motion_is_reduced() -> void:
+func test_the_conteur_is_big_and_moves_unless_motion_is_reduced() -> void:
 	var sprite := _screen.get_stage().get_sprite()
 	assert_gte(sprite.size.x, 48.0 * 3.0, "integer scale of at least x3")
 	assert_eq(fmod(sprite.size.x, 48.0), 0.0)
+	var base := sprite.get_layer("base")
 	Motion.set_reduced(false)
-	await wait_seconds(1.0)
-	assert_ne(sprite.get_body().scale.y, 1.0, "breathing")
+	var first := base.texture
+	await wait_seconds(0.3)
+	assert_ne(base.texture, first, "idle animation")
 	Motion.set_reduced(true)
 	await wait_process_frames(3)
-	assert_eq(sprite.get_body().scale.y, 1.0, "still")
+	assert_eq(base.texture, first, "still")
+	assert_eq(sprite.get_body().scale.y, 1.0)
 	assert_eq(_screen.get_stage().get_float_offset(), 0.0)
 	Motion.set_reduced(false)
 

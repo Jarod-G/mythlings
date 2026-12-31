@@ -149,6 +149,7 @@ func is_writing() -> bool:
 func _show_all() -> void:
 	_letters = -1
 	_text.visible_characters = -1
+	_stage.hush()
 
 
 ## A finger on the button or the screen: shows the whole text, else goes on. The directions play on.
@@ -356,6 +357,7 @@ func _write(page: String) -> void:
 	if Motion.is_reduced():
 		_show_all()
 		return
+	_stage.speak()
 	_letters = 0
 	_hold = BOX_FADE
 	_text.visible_characters = 0
