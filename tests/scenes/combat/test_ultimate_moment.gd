@@ -64,8 +64,10 @@ func test_two_casts_at_once_do_not_overlap() -> void:
 
 func test_every_element_has_its_strips_before_the_fight() -> void:
 	for element: String in FightEffects.STYLES:
+		assert_eq(_moment.strip(element, "charge").get_size(),
+				Vector2(6 * UltimateMoment.CHARGE_FRAME, UltimateMoment.CHARGE_FRAME), element)
 		assert_eq(_moment.strip(element, "cast").get_size(),
-				Vector2(4 * UltimateMoment.CAST_FRAME, UltimateMoment.CAST_FRAME), element)
+				Vector2(6 * UltimateMoment.CAST_FRAME, UltimateMoment.CAST_FRAME), element)
 		assert_eq(_moment.strip(element, "impact").get_size(),
 				Vector2(6 * UltimateMoment.IMPACT_FRAME, UltimateMoment.IMPACT_FRAME), element)
 	assert_almost_eq(UltimateMoment.LANDS + UltimateMoment.IMPACT_SECONDS, UltimateMoment.LENGTH, 0.001)
@@ -80,6 +82,14 @@ func test_x3_and_the_auto_mode_keep_the_effect_without_slowdown() -> void:
 		assert_false(_moment.get_casts()[0]["full"])
 		assert_eq(_moment.time_scale(), 1.0)
 		assert_eq(_moment.get_label_texts(), ["Vague de braises"])
+
+
+func test_nothing_is_thrown_at_a_friend() -> void:
+	var cast := _ultimate("p0")
+	cast["targets"] = [{"uid": "p0"}, {"uid": "e0"}]
+	_replay._show_events([cast], true)
+	assert_eq(_moment.get_casts()[0]["targets"].map(func(target: Dictionary) -> bool:
+		return target["friend"]), [true, false])
 
 
 func test_a_hidden_fight_has_no_moment() -> void:

@@ -31,6 +31,12 @@ func advance(delta: float) -> Array[Dictionary]:
 	return _apply_until(time)
 
 
+## Goes on with another log of the same fight, the same up to now.
+func continue_with(combat_log: Dictionary) -> void:
+	_events = combat_log["events"]
+	_end = _events[-1]
+
+
 ## Applies every remaining event at once.
 func skip_to_end() -> Array[Dictionary]:
 	time = maxf(time, duration())

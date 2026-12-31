@@ -203,6 +203,7 @@ func _ready() -> void:
 	_sheet.step_requested.connect(_step)
 	_sheet.book_requested.connect(func(chapter: String) -> void: book_requested.emit(chapter))
 	# The sheet under the progression screen shows the new level and stats at once.
+	_upgrade.shop_requested.connect(earn_requested.emit.bind("unique_relics"))
 	_upgrade.upgraded.connect(func() -> void: _show_sheet(_upgrade_id))
 	_upgrade.rank_requested.connect(func(rank: int) -> void: rank_requested.emit(rank))
 	_upgrade.titan_requested.connect(func(level_id: String) -> void: titan_requested.emit(level_id))

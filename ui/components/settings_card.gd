@@ -1,7 +1,7 @@
 class_name SettingsCard
 extends PanelContainer
 ## A card of the settings (#775): rows one under another with a thin line between those shown, the
-## gold title of a group, and the amber pill switches. Display only.
+## gold title of a group, and the round switches: a flame on green for on, a moon on dark for off. Display only.
 
 const ROW_HEIGHT := 48.0
 const GAP := 9

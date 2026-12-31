@@ -29,6 +29,8 @@ signal letter_requested
 signal account_requested
 ## "Revoir le prologue" of the settings.
 signal prologue_requested
+## Trial of the hand-fired ultimates.
+signal trial_requested
 ## "Passer le tutoriel" in the settings, for players who know the game (E12-10).
 signal tutorial_skip_requested
 ## The player tapped the AFK chest.
@@ -137,6 +139,7 @@ var _report_button := Button.new()
 var _account_button := Button.new()
 var _news_button := Button.new()
 var _prologue_button := Button.new()
+var _trial_button := Button.new()
 var _book_button := CampEntry.new()
 var _backdrop := HomeBackdrop.new()
 var _trophies := CampTrophies.new()
@@ -1045,7 +1048,7 @@ func _build_settings() -> void:
 			_speed_row.refresh()
 			_save_label.text = save_state.call()
 			_id_row.refresh())
-	for entry: Array in [[_news_button, "ui.home.letter", letter_requested],
+	for entry: Array in [[_trial_button, "ui.settings.trial", trial_requested], [_news_button, "ui.home.letter", letter_requested],
 			[_prologue_button, "ui.settings.prologue", prologue_requested]]:
 		var button: Button = entry[0]
 		button.text = tr(entry[1])
@@ -1096,6 +1099,10 @@ func get_save_text() -> String:
 
 func get_news_button() -> Button:
 	return _news_button
+
+
+func get_trial_button() -> Button:
+	return _trial_button
 
 
 func get_prologue_button() -> Button:

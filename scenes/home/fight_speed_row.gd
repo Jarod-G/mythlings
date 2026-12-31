@@ -27,7 +27,7 @@ func _ready() -> void:
 		var button := Button.new()
 		button.text = "x%d" % speed
 		button.toggle_mode = true
-		button.theme_type_variation = &"NavButton"
+		button.theme_type_variation = &"SegmentButton"
 		button.button_group = _group
 		button.custom_minimum_size = Vector2(48, 48)
 		button.pressed.connect(func() -> void: store.save_speed(speed))

@@ -60,6 +60,16 @@ func start(input: Dictionary, engine: CombatEngine, elements: Dictionary = {}) -
 	return play()
 
 
+## Trial (30/12): the player fires the ultimates of this fight. Call before `start`.
+func play_by_hand(engine: CombatEngine) -> void:
+	engine.by_hand = true
+	_replay.chain_seconds = engine.combo_window
+	_replay.resimulate = func(taps: Dictionary) -> Dictionary:
+		_engine.casts = taps
+		_log = _engine.simulate(_input)
+		return _log
+
+
 ## Closed in any way: the notices kept back play.
 func _exit_tree() -> void:
 	Toast.release(get_tree())
@@ -70,6 +80,7 @@ func _exit_tree() -> void:
 func play() -> bool:
 	if _engine == null:
 		return false
+	_engine.casts = {}
 	var combat_log := _engine.simulate(_input)
 	if combat_log.is_empty():
 		push_error("FightScreen: %s" % "; ".join(_engine.errors))
@@ -181,6 +192,8 @@ func _on_replay_finished(end_event: Dictionary) -> void:
 ## Shows the result of fight number `run`, unless the fight restarted since.
 func _show_result(end_event: Dictionary, run: int) -> void:
 	if run == _run:
+		if _engine.by_hand:
+			_result.set_summary(FightSummary.of(_log), _input.get("mode") == "boss", _elements)
 		_result.set_reward_speed(_replay.speed)
 		_result.show_result(end_event)
 		Toast.release(get_tree())

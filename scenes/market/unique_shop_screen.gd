@@ -24,7 +24,7 @@ var _list := VBoxContainer.new()
 var _message := Label.new()
 var _back := Button.new()
 var _sheet := PurchaseSheet.new()
-var _cards := {}  # id -> {button, price, plate, icon}
+var _cards := {}  # id -> {button, price, plate, icon, wearer}
 
 
 func _init() -> void:
@@ -89,6 +89,7 @@ func show_state(state: PlayerState) -> void:
 				else UiPalette.TEXT_DIM if poor else UiPalette.PRIMARY_TEXT)
 		card["plate"].theme_type_variation = &"Plate" if owned or poor else &"AmberPlate"
 		card["button"].disabled = owned or poor
+		card["wearer"].show_monster(WearerPortrait.wearer_of(state, item["id"]) if owned else "")
 
 
 func get_back_button() -> Button:
@@ -98,6 +99,10 @@ func get_back_button() -> Button:
 ## The purchase sheet.
 func get_popup() -> PurchaseSheet:
 	return _sheet
+
+
+func get_wearer(id: String) -> WearerPortrait:
+	return _cards[id]["wearer"]
 
 
 func get_stall() -> ShopStall:
@@ -214,5 +219,9 @@ func _build_card(item: Dictionary) -> Button:
 	price.size_flags_vertical = SIZE_SHRINK_CENTER
 	price.add_theme_constant_override(&"outline_size", 0)
 	holder.add_child(price)
-	_cards[id] = {"button": button, "price": price, "plate": holder, "icon": icon}
+	# On the corner of the picture: who wears it (#1031).
+	var wearer := WearerPortrait.new(28)
+	wearer.position = Vector2(14 + ICON_SIZE - 20, 6)
+	button.add_child(wearer)
+	_cards[id] = {"button": button, "price": price, "plate": holder, "icon": icon, "wearer": wearer}
 	return button

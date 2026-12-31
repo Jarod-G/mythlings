@@ -55,6 +55,7 @@ const SCORE_FLUSH_SECONDS := 30.0
 ## `_target` while a Well floor is placed or fought.
 const WELL_TARGET := "well"
 const CHALLENGE_TARGET := "challenge"
+const TRIAL_TARGET := "trial"
 const RACE_TAB := "race"
 const LOST_TARGET := "lost_echoes"
 const ARENA_TARGET := "arena"
@@ -386,6 +387,7 @@ func _ready() -> void:
 	_home.letter_requested.connect(show_letter)
 	_home.tutorial_skip_requested.connect(skip_tutorials)
 	_home.prologue_requested.connect(play_intro)
+	_home.trial_requested.connect(play_trial)
 	_home.goal_requested.connect(_open_goal)
 	_friendship = Friendship.load_from(DataLoader.new())
 	_home.get_petting().petted.connect(_pet_at_camp)
@@ -2727,6 +2729,10 @@ func _open_well() -> void:
 
 ## Where a top-bar currency is earned (`HomeScreen.EARN_PLACES`).
 func _open_earn_place(currency: String) -> void:
+	# The relics screen asks for its own shop (#1031).
+	if currency == "unique_relics":
+		show_tab(currency)
+		return
 	match HomeScreen.EARN_PLACES.get(currency, "campaign" if currency == "souls" else ""):
 		"campaign":
 			show_campaign()
@@ -3268,6 +3274,19 @@ func _on_team_confirmed(team: Array[Dictionary]) -> void:
 		_leave_level_placement()
 
 
+## Trial of the hand-fired ultimates (Jarod, 30/12): the team against the current level. Gives
+## nothing, costs nothing, changes no save.
+func play_trial() -> void:
+	var level := _campaign.current_level(player)
+	if level == "":
+		level = _campaign.level_ids()[-1]
+	var input := _campaign.combat_input(level, player, clock.call())
+	_target = TRIAL_TARGET
+	_show_fight(input)
+	if _target == TRIAL_TARGET and _fight:
+		_fight.get_result_screen().set_goal(tr("ui.trial.result"))
+
+
 func _show_fight(input: Dictionary) -> void:
 	_close_fight()
 	_fight = FIGHT_SCENE.instantiate()
@@ -3296,7 +3315,10 @@ func _show_fight(input: Dictionary) -> void:
 	_fight.get_replay().new_duos = seen.filter(
 			func(id: String) -> bool: return not id in _duos_told)
 	_duos_told = seen
-	if not _fight.start(input, FightScreen.load_engine(), elements):
+	var engine := FightScreen.load_engine()
+	if _target == TRIAL_TARGET:
+		_fight.play_by_hand(engine)
+	if not _fight.start(input, engine, elements):
 		_edit_team()
 
 
@@ -3304,7 +3326,7 @@ func _show_fight(input: Dictionary) -> void:
 ## element of its boss.
 func _set_fight_place(input: Dictionary, elements: Dictionary) -> void:
 	_audio.play_music(_fight_track())
-	if _target in ["", CHALLENGE_TARGET, LOST_TARGET, ARENA_TARGET]:
+	if _target in ["", CHALLENGE_TARGET, LOST_TARGET, ARENA_TARGET, TRIAL_TARGET]:
 		return
 	if _is_boss_target():
 		_fight.set_place(_target, elements.get(input["teams"]["enemy"][0]["monster_id"], ""))
@@ -3488,6 +3510,10 @@ func _offer_retry(boss: String) -> void:
 
 ## The second button of a result: the Well or the map after a win there, else home.
 func _leave_result() -> void:
+	if _target == TRIAL_TARGET:
+		_target = ""
+		show_home()
+		return
 	if _is_boss_target():
 		show_tab("events")
 		return
@@ -3508,6 +3534,9 @@ func _leave_result() -> void:
 ## The placement of the level after the one just won, of the next Well floor with the same board, or
 ## of another attempt against the boss.
 func _play_next() -> void:
+	if _target == TRIAL_TARGET:
+		_leave_result()
+		return
 	if _is_boss_target():
 		show_boss_placement(_target)
 		return
@@ -3528,6 +3557,9 @@ func _play_next() -> void:
 
 ## From a fight back to its placement.
 func _edit_team() -> void:
+	if _target == TRIAL_TARGET:
+		_leave_result()
+		return
 	if _target == ARENA_TARGET:
 		# The fight is counted: there is no other placement of it.
 		show_tab(ARENA_TARGET)
