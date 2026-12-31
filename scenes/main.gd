@@ -170,6 +170,7 @@ var _swipe := SwipeTabs.new()
 ## The way of the swipe being shown, 0 for a tap on the bar.
 var _slide_way := 0
 var _auto := AutoFarm.new()
+var _outfits: Outfits
 ## The battery saver over the auto mode (#639) and the seconds without a touch.
 var _veille: VeilleScreen
 var _idle := 0.0
@@ -292,9 +293,16 @@ func _form_of(id: String) -> int:
 	return AwakenedForm.stage_of(monster["stars"], PlayerState.STARS_MAX, monster["awakened_shown"])
 
 
+func _worn_outfit() -> String:
+	if _outfits == null:
+		_outfits = Outfits.load_from(DataLoader.new())
+	return _outfits.worn(player) if player != null else PlayerState.BASE_OUTFIT
+
+
 func _ready() -> void:
 	MonsterSprites.rare_shown = _shows_rare
 	MonsterSprites.awakened_form = _form_of
+	ConteurArt.worn_source = _worn_outfit
 	# Android back is handled here instead of closing the app.
 	get_tree().quit_on_go_back = false
 	# The engine holds the screen on by default: only an auto run does (#672).
@@ -2726,6 +2734,10 @@ func _open_well() -> void:
 
 ## Where a top-bar currency is earned (`HomeScreen.EARN_PLACES`).
 func _open_earn_place(currency: String) -> void:
+	# The relics screen asks for its own shop (#1031).
+	if currency == "unique_relics":
+		show_tab(currency)
+		return
 	match HomeScreen.EARN_PLACES.get(currency, "campaign" if currency == "souls" else ""):
 		"campaign":
 			show_campaign()

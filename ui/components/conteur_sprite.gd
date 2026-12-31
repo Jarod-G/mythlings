@@ -1,14 +1,18 @@
 class_name ConteurSprite
 extends Control
-## The Storyteller as a paper doll (E16-12): the base look and one layer per gear slot, all on the
-## same 48x48 frames (docs/ART_CONTEUR.md). Display only. A worn item shows only once its art exists
-## (`<slot>_<model>.png`); `placeholders` draws a simple shape instead, for the prototype captures.
-## With a one-frame base, the whole doll breathes as one block, unless "reduce motion" is on.
+## The Storyteller as a paper doll (E16-12): the base and one layer per gear slot. Display only. The
+## base is the worn outfit, animated (#1017, `ConteurArt`); its 64 frames stand with their feet on
+## those of the 48 canvas of the gear and poses (docs/ART_CONTEUR.md). A worn item shows only once
+## its art exists (`<slot>_<model>.png`); `placeholders` draws a simple shape instead, for the
+## prototype captures. A one-frame base breathes, the whole doll as one block. With "reduce motion"
+## or `still`, every strip stays on its first picture.
 
 const FRAME := 48
 const DIR := "res://assets/sprites/storyteller"
 const SHADER := preload("res://ui/components/conteur_sprite.gdshader")
 const DEFAULT_LOOK := "default"
+## Story poses with an animation of their own; the others are drawings in the base clothes only.
+const POSE_ANIMATIONS := {"talk": ConteurArt.TALK, "happy": ConteurArt.JOY}
 const IDLE_FPS := 6.0
 const BREATH_SECONDS := 2.5
 ## Vertical stretch and rise (in art pixels) at the top of a breath.
@@ -45,7 +49,15 @@ const SPARKS := {
 }
 
 var placeholders := false
+var still := false
 
+## "" = the worn outfit.
+var _outfit := ""
+var _shown_outfit := ""
+var _animation := ConteurArt.IDLE
+## A look or a pose with its own 48 drawing, instead of the outfit.
+var _look_art: Texture2D
+var _pose_art: Texture2D
 var _layers := {}
 var _frames := {}
 ## Holds the layers: the breath moves it, the bounce moves the whole control.
@@ -74,23 +86,53 @@ func _init() -> void:
 	_sparks.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_sparks.draw.connect(_draw_sparks)
 	_body.add_child(_sparks)
-	set_look(DEFAULT_LOOK)
+	resized.connect(_place_base)
+	_show_base()
 
 
-## A look without its own art shows the default one.
+## A look without its own art shows the outfit.
 func set_look(look: String) -> void:
-	var texture := _art("base_%s_south" % look)
-	if texture == null:
-		texture = _art("base_%s_south" % DEFAULT_LOOK)
-	_set_frames("base", texture)
+	_look_art = null if look == DEFAULT_LOOK else _art("base_%s_south" % look)
+	_show_base()
 
 
-## `pose_<pose>.png`, seen from three quarters and facing right (docs/ART_CONTEUR.md). An unknown
-## pose changes nothing.
+## Shows `outfit` instead of the worn one ("" = the worn one again).
+func set_outfit(outfit: String) -> void:
+	_outfit = outfit
+	_show_base()
+
+
+func get_outfit() -> String:
+	return _shown_outfit
+
+
+## `animation` is one of `ConteurArt`'s.
+func play(animation: String) -> void:
+	_pose_art = null
+	if animation != _animation:
+		_time = 0.0
+	_animation = animation
+	_show_base()
+
+
+func get_animation() -> String:
+	return _animation
+
+
+## A story pose: an animation when it has one, else `pose_<pose>.png` (three quarters, facing right,
+## docs/ART_CONTEUR.md) in the base outfit; another outfit keeps idle. An unknown pose changes
+## nothing.
 func set_pose(pose: String) -> void:
 	var texture := _art("pose_%s" % pose)
-	if texture:
-		_set_frames("base", texture)
+	if texture == null:
+		return
+	if POSE_ANIMATIONS.has(pose):
+		play(POSE_ANIMATIONS[pose])
+		return
+	play(ConteurArt.IDLE)
+	if _shown_outfit == PlayerState.BASE_OUTFIT:
+		_pose_art = texture
+		_show_base()
 
 
 ## `equipped`: slot -> item key "model:rarity:plus" or null (PlayerState.get_equipped()).
@@ -144,12 +186,24 @@ func get_sparkling() -> Array[String]:
 	return _mythic.duplicate()
 
 
+func _notification(what: int) -> void:
+	# A size set before the tree sends no `resized`.
+	if what == NOTIFICATION_ENTER_TREE or what == NOTIFICATION_READY:
+		_place_base()
+	# The player may have changed clothes since this screen was last shown.
+	if (what == NOTIFICATION_VISIBILITY_CHANGED or what == NOTIFICATION_ENTER_TREE) \
+			and _outfit == "" and ConteurArt.worn() != _shown_outfit:
+		_show_base()
+
+
 func _process(delta: float) -> void:
 	_time += delta
+	var held := still or Motion.is_reduced()
 	for layer: String in _frames:
 		var frames: Array = _frames[layer]
 		if frames.size() > 1:
-			_layers[layer].texture = frames[int(_time * IDLE_FPS) % frames.size()]
+			var fps: float = ConteurArt.FPS[_animation] if layer == "base" else IDLE_FPS
+			_layers[layer].texture = frames[0 if held else int(_time * fps) % frames.size()]
 	if not _mythic.is_empty():
 		_sparks.queue_redraw()
 	_breathe()
@@ -157,7 +211,7 @@ func _process(delta: float) -> void:
 
 func _breathe() -> void:
 	var wave := 0.0
-	if _frames.get("base", []).size() == 1 and not Motion.is_reduced():
+	if _frames.get("base", []).size() == 1 and not still and not Motion.is_reduced():
 		wave = 0.5 - 0.5 * cos(TAU * _time / BREATH_SECONDS)
 	var unit := minf(_body.size.x, _body.size.y) / FRAME
 	var top := (_body.size.y - FRAME * unit) / 2.0
@@ -176,6 +230,35 @@ func _draw_sparks() -> void:
 		var color := Color(1, 0.97, 0.85, 0.5 + 0.5 * absf(sin(_time * 4.0 + i)))
 		_sparks.draw_rect(Rect2(centre - Vector2(0.5, 1.5) * unit, Vector2(1, 3) * unit), color)
 		_sparks.draw_rect(Rect2(centre - Vector2(1.5, 0.5) * unit, Vector2(3, 1) * unit), color)
+
+
+## The base layer: the pose or look drawing if there is one, else the outfit's strip.
+func _show_base() -> void:
+	_shown_outfit = _outfit if _outfit != "" else ConteurArt.worn()
+	var own := _pose_art if _pose_art else _look_art
+	if own:
+		_set_frames("base", own)
+	else:
+		var frames := ConteurArt.frames(_shown_outfit, _animation)
+		_frames["base"] = frames
+		_layers["base"].texture = frames[0]
+		_layers["base"].visible = true
+	_place_base()
+
+
+## A 64 frame overflows the control, its feet on the ones of the 48 canvas; a 48 drawing fills it.
+func _place_base() -> void:
+	var rect: TextureRect = _layers["base"]
+	if _pose_art or _look_art:
+		rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		return
+	var side := size if size != Vector2.ZERO else custom_minimum_size
+	var unit := minf(side.x, side.y) / FRAME
+	var at := (side - Vector2(FRAME, FRAME) * unit) / 2.0 + Vector2(
+			(FRAME - ConteurArt.FRAME) / 2.0, FEET_ROW - ConteurArt.FEET_ROW) * unit
+	rect.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	rect.position = at
+	rect.size = Vector2.ONE * ConteurArt.FRAME * unit
 
 
 ## A strip of FRAME-wide frames is an idle animation.

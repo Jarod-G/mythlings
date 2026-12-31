@@ -23,7 +23,7 @@ func _pose() -> String:
 func test_talks_and_listens() -> void:
 	assert_eq(_pose(), "pose_listen")
 	_stage.focus(Dialogues.STORYTELLER)
-	assert_eq(_pose(), "pose_talk")
+	assert_eq(_pose(), "night_talk")
 	_stage.focus("ember_fox")
 	assert_eq(_pose(), "pose_listen")
 
@@ -32,9 +32,10 @@ func test_a_bubble_colours_the_next_line_only() -> void:
 	for bubble: String in StoryStage.MOODS:
 		_stage.apply("bubble", Dialogues.STORYTELLER, bubble)
 		_stage.focus(Dialogues.STORYTELLER)
-		assert_eq(_pose(), "pose_" + StoryStage.MOODS[bubble])
+		var mood: String = StoryStage.MOODS[bubble]
+		assert_eq(_pose(), "night_joy" if mood == "happy" else "pose_" + mood)
 		_stage.focus(Dialogues.STORYTELLER)
-		assert_eq(_pose(), "pose_talk")
+		assert_eq(_pose(), "night_talk")
 
 
 func test_every_bubble_has_a_pose() -> void:
@@ -44,3 +45,24 @@ func test_every_bubble_has_a_pose() -> void:
 func test_an_unknown_pose_changes_nothing() -> void:
 	_stage.pose("dance")
 	assert_eq(_pose(), "pose_listen")
+
+
+## #1017
+func test_the_mouth_rests_once_the_text_is_written() -> void:
+	_stage.focus(Dialogues.STORYTELLER)
+	_stage.hush()
+	assert_eq(_pose(), "night_idle")
+	_stage.speak()
+	assert_eq(_pose(), "night_talk")
+
+
+func test_another_outfit_never_shows_the_default_clothes() -> void:
+	ConteurArt.worn_source = func() -> String: return "druid"
+	var doll: ConteurSprite = _stage.get_actor(Dialogues.STORYTELLER).get_child(0)
+	doll.set_outfit("")
+	for pose: String in ["talk", "listen", "think"]:
+		_stage.pose(pose)
+		assert_eq(_pose(), "druid_idle", pose)
+	_stage.pose("happy")
+	assert_eq(_pose(), "druid_joy")
+	ConteurArt.worn_source = Callable()

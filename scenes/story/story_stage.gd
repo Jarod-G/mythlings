@@ -84,6 +84,8 @@ var _curtain := ColorRect.new()
 ## What was written on the paper, once the talk goes on.
 var _written := Label.new()
 var _cast := {}  # actor id -> Node2D, its origin at the feet
+## The Storyteller says the line: they talk while it is written.
+var _talking := false
 var _tweens: Array[Tween] = []
 var _eyes := false
 ## Actors in a close-up -> the scale they go back to.
@@ -363,7 +365,20 @@ func focus(id: String) -> void:
 		pose(_mood if _mood != "" else "talk")
 	else:
 		pose("listen")
+	_talking = id == Dialogues.STORYTELLER and _mood == ""
 	_mood = ""
+
+
+## A box of the Storyteller's line starts being written.
+func speak() -> void:
+	if _talking:
+		pose("talk")
+
+
+## The text is all there: the Storyteller's mouth rests.
+func hush() -> void:
+	if _talking and _cast.has(Dialogues.STORYTELLER):
+		(_cast[Dialogues.STORYTELLER].get_child(0) as ConteurSprite).play(ConteurArt.IDLE)
 
 
 ## Ends the current direction at once.
