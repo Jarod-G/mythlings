@@ -333,6 +333,7 @@ notes.new_chapter,"Histoire · le chapitre 1 a été réécrit, avec de vraies s
 notes.home_goal,"Au camp · sous vos monnaies, votre prochain objectif. Un appui vous y mène."
 notes.one_honey_button,"Boutons · seul le bouton qui compte est couleur miel, l'onglet choisi est simplement encadré."
 notes.relics_screen,"Reliques · un nouvel écran : votre monstre, ses deux reliques et tout ce qu'elles donnent."
+notes.relic_display,"Reliques uniques · une vitrine pour choisir, avec le monstre qui porte chacune."
 notes.auto_pause,"Mode Auto · après 15 combats sans un toucher, il s'arrête et attend : « Continuer » en relance 15."
 notes.return_card,"De retour après une longue absence ? Une seule carte réunit ce qui vous attend, à prendre en un geste."
 notes.camp_visitor,"Au camp · une silhouette attend parfois à la lisière du bois. Lisez sa lettre pour la retrouver."
@@ -1534,7 +1535,6 @@ ui.monster.unique_one,Un monstre ne porte qu'une relique unique.
 ui.monster.unique_pick,Relique unique
 ui.monster.unique_refund,La relique forgée de cet emplacement sera remboursée : %s or.
 ui.monster.unique_remove,Retirer
-ui.monster.unique_worn,Portée par %s
 ui.monster.upgrade,Améliorer : %s
 ui.monster.upgrade_max,Au maximum
 ui.monster.tier_level,Niveau %d requis
@@ -1671,6 +1671,12 @@ ui.region.secret,La Brume garde ses secrets
 ui.region.shadow.holds,La Brume résiste encore
 ui.region.shadow.peaks,Battez le Titan des Forges
 ui.region.shadow.tundra,On dirait qu'il neige…
+ui.relics.equip,Équiper
+ui.relics.free,"Libre, dans votre sac."
+ui.relics.market,Au Marché ›
+ui.relics.take,Prendre à %s
+ui.relics.wears,la porte
+ui.relics.worn,Portée par %s.
 ui.reminder.section,Rappels
 ui.reminder.on,Activer les rappels
 ui.reminder.titan.switch,Dernier soir du Titan
