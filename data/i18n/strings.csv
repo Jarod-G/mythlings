@@ -499,17 +499,31 @@ link.sea_chariot.lore,"Le cheval des mers portait les messages du fond. Un jour 
 link.solar_court.duo,Soigne toute l'équipe
 link.solar_court.name,La cour du soleil
 link.solar_court.lore,"Le cobra veillait au front du soleil, le héron chantait son retour. À deux, ils se rappellent encore le matin."
-dialogue.dunes_01_chapter_intro_1.text,Chapitre 1 : les Dunes d'Ambre. La page 2.
-dialogue.dunes_01_before.title,La page 2
-dialogue.dunes_01_before_6.text,Un feu. Un livre. Et rien d'autre. Je ne me souviens de rien d'autre.
-dialogue.dunes_01_before_10.text,Ah ! Te voilà ! Enfin… bonjour. On ne se connaît pas.
-dialogue.dunes_01_before_11.text,Tu as dit « te voilà ».
-dialogue.dunes_01_before_12.text,"Je dis ça à tout le monde. Dis, tu écris ?"
-dialogue.dunes_01_before_13.text,"On dirait bien. C'est curieux, mon livre commence à la page 2."
-dialogue.dunes_01_before_15.text,Qui a arraché cette page ?
-dialogue.dunes_01_before_16.text,"Le vent. Il est terrible, par ici."
-dialogue.dunes_01_before_22.text,"Bon. Et toi, tu es qui ?"
-dialogue.dunes_01_before_23.text,"Personne, tant que tu ne m'as pas noté. Alors écris-moi ! Et n'oublie pas les étincelles."
+dialogue.dunes_01_before.title,Le camp
+dialogue.dunes_01_after.title,Après le combat
+dialogue.dunes_01_chapter_intro_3.text,"Autrefois, chaque soir, les gens se racontaient des histoires. Et chaque histoire racontée donnait vie à un petit esprit : un Mythling."
+dialogue.dunes_01_chapter_intro_4.text,"Le renard qui garde les braises. Le scarabée qui pousse le soleil. Tant qu'on parlait d'eux, ils vivaient."
+dialogue.dunes_01_chapter_intro_7.text,"Puis on a cessé de raconter. Et la Brume est venue. Ceux qu'elle touche oublient leur nom. Ils deviennent des Creux : ils ne parlent plus, ils attaquent."
+dialogue.dunes_01_chapter_intro_8.text,"Une seule personne peut encore les sauver, en écrivant leur histoire dans un livre. On l'appelle le Conteur."
+dialogue.dunes_01_chapter_intro_12.text,"Le Conteur, c'est vous. Et vous venez de vous réveiller."
+dialogue.dunes_01_before_4.text,Où suis-je ?
+dialogue.dunes_01_before_5.text,Aux Dunes d'Ambre. Tu dormais près de mon feu.
+dialogue.dunes_01_before_6.text,Je ne me souviens de rien.
+dialogue.dunes_01_before_7.text,"C'est la Brume. Elle prend les souvenirs. Mais elle t'a laissé ton livre, regarde."
+dialogue.dunes_01_before_9.text,Le Grimoire… La première page est arrachée.
+dialogue.dunes_01_before_10.text,Alors commence à la deuxième. Écris-moi !
+dialogue.dunes_01_before_15.text,"Ah ! Ça chatouille. Voilà, tant que je suis dans ton livre, la Brume ne peut plus m'avoir."
+dialogue.dunes_01_before_20.text,Qu'est-ce que c'est ?
+dialogue.dunes_01_before_21.text,"Un Creux. Avant, c'était quelqu'un comme moi. Je vais me battre, et toi, reste derrière !"
+dialogue.dunes_01_after_7.text,"Tu vois ? On ne les tue pas, on les réveille. Ensuite, tu les écris, et ils viennent avec nous."
+dialogue.dunes_01_after_8.text,"Il y en a beaucoup, des Creux ?"
+dialogue.dunes_01_after_9.text,"Toutes les Dunes. Et au bout, il y a le Titan. C'est lui qui garde la Brume ici."
+dialogue.dunes_01_after_10.text,"Si on le bat, la Brume s'en va ?"
+dialogue.dunes_01_after_11.text,"D'ici, oui. Et peut-être que tu retrouveras ta première page."
+dialogue.dunes_01_after_12.text,"Alors, en route."
+dialogue.dunes_01_after_16.text,Comme la dernière fois.
+dialogue.dunes_01_after_17.text,Quelle dernière fois ?
+dialogue.dunes_01_after_18.text,"Rien. Allez, viens !"
 dialogue.dunes_03_after.title,À gauche
 dialogue.dunes_03_after_3.text,Tu montes ?
 dialogue.dunes_03_after_4.text,Sur quoi ?
@@ -2388,7 +2402,6 @@ question.known.text,Pourquoi me connaissent-ils ?
 question.mist_voice.clue,"Elle a demandé « Et après ? ». Le renard dit qu'il n'y avait personne."
 question.mist_voice.text,"Qui a parlé, dans la Brume ?"
 question.torn_page.answer,« C'est mon écriture. »
-question.torn_page.clue,"Le renard accuse le vent, qui serait terrible par ici."
 question.torn_page.recap,"La dernière fois : sur la page arrachée, j'ai reconnu mon écriture."
 question.torn_page.text,Qui a arraché la première page ?
 notes.book_know,"Le Livre a un nouveau chapitre, « Ce que je sais », ouvert à la fin du chapitre 1."
@@ -2397,3 +2410,4 @@ notes.level_sheet,"La fiche d'un niveau est refaite : les deux équipes face à 
 notes.settings_controls,"Réglages : interrupteurs et volumes redessinés, on voit tout de suite ce qui est allumé."
 notes.christmas_off,"Le camp range ses décorations de Noël, et le tableau des quêtes repasse devant le buisson."
 notes.star_hammer,"Une étoile ailée signale les monstres prêts à monter de niveau, et la forge a un vrai marteau."
+notes.clear_opening,"Le début de l'histoire est plus clair : on sait qui vous êtes, où vous êtes et quoi faire."

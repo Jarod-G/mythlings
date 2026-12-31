@@ -44,6 +44,14 @@ const MOODS := {"alert": "surprised", "dots": "think", "heart": "happy", "drop":
 const EYES_AT := Vector2(178, 316)
 ## The door of the giant, open on the dark while someone looks out.
 const DOOR := Rect2(-14, -14, 28, 38)
+## The people of the village (#1036): where their silhouettes stand around the fire, x and feet.
+const PEOPLE: Array[Vector2] = [Vector2(34, 402), Vector2(98, 392), Vector2(262, 390),
+		Vector2(326, 404), Vector2(70, 438), Vector2(292, 440)]
+const SILHOUETTE := Color("181425")
+## Seconds of one person leaving.
+const LEAVE_SECONDS := 0.5
+## A Hollow, before it is woken.
+const SHADOW := Color(0.08, 0.05, 0.14)
 
 ## The player's look, and the house of their camp (frame of the sheet).
 var look := ConteurSprite.DEFAULT_LOOK
@@ -58,6 +66,7 @@ var _house: Texture2D
 var _world := Control.new()
 var _ground := Control.new()
 var _actors := Node2D.new()
+var _people := Node2D.new()
 var _mist := TextureRect.new()
 var _front := Control.new()
 var _flash := ColorRect.new()
@@ -82,6 +91,7 @@ func _init() -> void:
 		layer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(_world)
 	_world.add_child(_ground)
+	_world.add_child(_people)
 	_world.add_child(_actors)
 	_world.add_child(_mist)
 	add_child(_front)
@@ -122,6 +132,8 @@ func reset() -> void:
 	for actor: Node2D in _cast.values():
 		actor.queue_free()
 	_cast.clear()
+	for person in _people.get_children():
+		person.free()
 	_zoomed.clear()
 	_mood = ""
 	_picture = null
@@ -183,7 +195,14 @@ func set_backdrop(backdrop: String) -> void:
 	# A new place: the actors of the last one are gone.
 	for actor: Node2D in _cast.values():
 		actor.visible = not backdrop.begins_with("picture:") and backdrop != "black"
+	_people.visible = backdrop.begins_with("camp")
 	_ground.queue_redraw()
+
+
+## How many silhouettes are still there.
+func people_count() -> int:
+	return _people.get_children().filter(func(person: Node) -> bool:
+		return not person.has_meta(&"gone")).size()
 
 
 ## Puts `id` on stage without a move, for the scenes without stage directions.
@@ -244,6 +263,14 @@ func apply(action: String, id: String, value: String, along := false) -> float:
 			var wait := _tween()
 			wait.tween_interval(float(value))
 			return float(value)
+		"people":
+			return _crowd(int(value))
+		"shadow":
+			var sprite: CanvasItem = _actor(id).get_child(0)
+			if value == "on":
+				sprite.modulate = SHADOW
+				return 0.0
+			return _move(sprite, "modulate", Color.WHITE, ACT_SECONDS * 2.0)
 		"enter", "move":
 			return _walk(id, value.get_slice(":", 0), value.get_slice(":", 1), action == "enter")
 		"leave":
@@ -258,6 +285,47 @@ func _look(still: bool) -> float:
 		return 0.0
 	_tween().tween_interval(LOOK_SECONDS)
 	return LOOK_SECONDS
+
+
+## `count` people around the fire: more stand there at once, the others leave one by one.
+func _crowd(count: int) -> float:
+	while _people.get_child_count() < count:
+		var person := _silhouette()
+		person.position = Vector2(_origin_x(), _origin_y()) + PEOPLE[_people.get_child_count()]
+		_people.add_child(person)
+	var leaving := _people.get_children().slice(count)
+	if Motion.is_reduced() or not is_inside_tree():
+		for person: Node2D in leaving:
+			person.free()
+		return 0.0
+	for i in leaving.size():
+		var person: Node2D = leaving[i]
+		person.set_meta(&"gone", true)
+		var out := 40.0 if person.position.x > size.x / 2.0 else -40.0
+		var tween := _tween()
+		tween.tween_interval(LEAVE_SECONDS * i)
+		tween.tween_property(person, "position:x", person.position.x + out, LEAVE_SECONDS)
+		tween.parallel().tween_property(person, "modulate:a", 0.0, LEAVE_SECONDS)
+		tween.tween_callback(person.queue_free)
+	return LEAVE_SECONDS * leaving.size()
+
+
+## A plain dark shape: a round head over a cloak, the origin at the feet.
+static func _silhouette() -> Node2D:
+	var person := Node2D.new()
+	var body := Polygon2D.new()
+	body.polygon = PackedVector2Array([Vector2(-16, 0), Vector2(-10, -34), Vector2(10, -34),
+			Vector2(16, 0)])
+	body.color = SILHOUETTE
+	person.add_child(body)
+	var head := Polygon2D.new()
+	var points := PackedVector2Array()
+	for point in 8:
+		points.append(Vector2(0, -44) + Vector2.from_angle(TAU * point / 8.0) * 10.0)
+	head.polygon = points
+	head.color = SILHOUETTE
+	person.add_child(head)
+	return person
 
 
 ## The Storyteller's pose, when they are on stage.

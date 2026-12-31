@@ -94,7 +94,7 @@ func _read(lines: Array) -> void:
 func test_an_unwon_level_opens_with_its_lines() -> void:
 	await _start()
 	var lines := _scene("dunes_01", Dialogues.BEFORE_LEVEL)
-	assert_eq(lines[0]["text_key"], "dialogue.dunes_01_chapter_intro_1.text", "the chapter opens first")
+	assert_eq(lines[0]["text_key"], "dialogue.dunes_01_chapter_intro_3.text", "the chapter opens first")
 	assert_true(_panel().visible)
 	_read(lines)
 
@@ -124,10 +124,11 @@ func test_the_first_win_is_followed_by_its_lines_after_the_fight() -> void:
 	_fight(placement)
 	assert_gt(_state.get_level_stars("dunes_01"), 0)
 	assert_false(_panel().visible, "not over the replay")
-	_back()
+	_main.show_home()
 	var lines := _dialogues.scene("dunes_01", "after")
-	assert_eq(_panel().visible, not lines.is_empty())
-	assert_false(lines.is_empty() and _panel().visible)
+	assert_true(_panel().visible, "the scene after the win")
+	_read(_scene("dunes_01", ["after"] as Array[String]))
+	assert_false(lines.is_empty())
 
 
 func test_leaving_a_won_fight_for_home_shows_the_after_lines_of_level_5() -> void:
@@ -157,7 +158,9 @@ func test_a_level_with_a_story_to_read_shows_a_scroll() -> void:
 	await _start()
 	var map: CampaignScreen = _main.get_campaign()
 	map.show_state(_state)
-	assert_false(map.get_cell("dunes_01").story, "read at once by the placement")
+	_main.story_seen.mark_seen("dunes_01", "after")
+	map.show_state(_state)
+	assert_false(map.get_cell("dunes_01").story, "all read")
 	var fresh := StorySeen.new()
 	map.story_seen = fresh
 	map.show_state(_state)
@@ -166,6 +169,7 @@ func test_a_level_with_a_story_to_read_shows_a_scroll() -> void:
 	map.show_state(_state)
 	assert_true(map.get_cell("dunes_01").story, "the chapter intro is still to read")
 	fresh.mark_seen("dunes_01", "chapter_intro")
+	fresh.mark_seen("dunes_01", "after")
 	map.show_state(_state)
 	assert_false(map.get_cell("dunes_01").story)
 	assert_false(map.get_cell("dunes_02").story, "no lines, no scroll")

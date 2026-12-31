@@ -308,6 +308,11 @@ func _direct(step: Dictionary) -> float:
 			_set_backdrop_sound()
 		"mist":
 			_audio.play_sfx(&"story_notch")
+		"crackle":
+			_audio.play_loop(&"story_fire", -6.0)
+		"shadow":
+			if step["value"] == "on":
+				_audio.play_sfx(&"story_mist")
 	return seconds
 
 
@@ -437,14 +442,15 @@ func _hide_box() -> void:
 ## The box, the plate and, in a plain scene, the speaker on stage.
 func _dress(step: Dictionary) -> void:
 	_show_box()
-	_speaker.text = tr(step["speaker_key"])
+	var narrator: bool = step["speaker_key"] == ""
+	_speaker.text = "" if narrator else tr(step["speaker_key"])
 	if _plain and _stage.get_backdrop() != "":
 		_stage.stand(step.get("speaker", ""))
 	_stage.focus(step.get("speaker", ""))
 	# A choice is only as tall as its buttons; alone on black, it stands in the middle, without a box.
 	var alone := _choice.size() == 1 and _stage.get_backdrop() == "black"
 	_panel.self_modulate.a = 0.0 if alone or _on_paper else 1.0
-	_plate.visible = not alone and not _on_paper
+	_plate.visible = not alone and not _on_paper and not narrator
 	_text.visible = _choice.is_empty()
 	var height := BOX_HEIGHT if _choice.is_empty() else 0.0
 	if not _choice.is_empty():
