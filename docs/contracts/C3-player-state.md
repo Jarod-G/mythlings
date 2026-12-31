@@ -4,8 +4,8 @@
 | --- | --- |
 | Owner | `jarod` (core) |
 | Consumers | `quentin` (local save E4-1, expeditions E4-6, monster screen E7-4, Grimoire E7-3, dailies screen E5-6, home E7-2) |
-| Version | 26 (adds `outfits`, §20; 25 `dailies.duo_paid`, §19; 24 `awakened_shown`, §18; 23 `fishing_log`, §17; 22 `guardian_wins`, §16; 21 `story_choices`, §15; 20 `friendship`, §14; 19 `duos_seen`, §13; 18 `arena_seasons`, §12; 17 `region_chests`, §11; 16 `dailies.chest`, §10; 15 `saved_teams`, §9; 14 the rare colours of a monster and `grimoire_rewards`, §8; 13 added `side_games`, §7; 12 added `mode_teams`, the saved team of the Titan and of the daily Echo; 11 added the Storyteller gear: `storyteller.appearance`, `.equipped`, `gear`, `gear_collection`, `arena_defense`, the materials `cloth` and `mist_thread`; 10 added `titles`; 9 added `uniques` and unique relic slot entries; 8 added `shop`; 7 added `currencies.souls`, removes per-monster `xp`; 6 added `profile_snapshot`; 5 added `legends`; 4 `titan_balanced` and the paid Titan rewards; 3 added `echo` and `titan`; 2 `campaign` and `well`) |
-| Status | Version 26 frozen once this contract PR is approved (see `docs/AGENTS.md`) |
+| Version | 27 (adds `vigil`, §21; 26 adds `outfits`, §20; 25 `dailies.duo_paid`, §19; 24 `awakened_shown`, §18; 23 `fishing_log`, §17; 22 `guardian_wins`, §16; 21 `story_choices`, §15; 20 `friendship`, §14; 19 `duos_seen`, §13; 18 `arena_seasons`, §12; 17 `region_chests`, §11; 16 `dailies.chest`, §10; 15 `saved_teams`, §9; 14 the rare colours of a monster and `grimoire_rewards`, §8; 13 added `side_games`, §7; 12 added `mode_teams`, the saved team of the Titan and of the daily Echo; 11 added the Storyteller gear: `storyteller.appearance`, `.equipped`, `gear`, `gear_collection`, `arena_defense`, the materials `cloth` and `mist_thread`; 10 added `titles`; 9 added `uniques` and unique relic slot entries; 8 added `shop`; 7 added `currencies.souls`, removes per-monster `xp`; 6 added `profile_snapshot`; 5 added `legends`; 4 `titan_balanced` and the paid Titan rewards; 3 added `echo` and `titan`; 2 `campaign` and `well`) |
+| Status | Version 27 frozen once this contract PR is approved (see `docs/AGENTS.md`) |
 
 `PlayerState` (`core/player/player_state.gd`) holds the player's whole progress. The core changes it; the
 screens and the save read it. This contract fixes its shape, its read API, its versioning and the format the
@@ -576,3 +576,22 @@ owned, or unknown to the data, reads as `night`. When two saves conflict, the ou
 **Validation.** Both keys present, ids in `snake_case`, no id twice.
 
 **API.** `get_outfits()`, `get_outfit()`, `add_outfit(id, now) -> bool`, `set_outfit(id, now) -> bool` (owned only).
+
+## 21. Version 27: the Veillée run (#1039)
+
+Additive. Migration 26 to 27 adds `"vigil": {"paid_day": "", "run": {}}`.
+
+| Key | Type | Meaning |
+| --- | --- | --- |
+| `vigil.paid_day` | day or `""` | Game day of the last finished run paid triple. |
+| `vigil.run` | object | `{}` outside a run, else the run below, saved after each fight. |
+| `run.seed`, `.level` | int | Seed of the run; average team level when it started. |
+| `run.team` | array | The 5 units chosen at the start (`team` format). |
+| `run.foes` | array of level ids | The campaign level whose enemy team each of the fights takes. |
+| `run.fight` | int | Fights won. |
+| `run.health` | monster id -> int | HP left, per mille of max HP (1 to 1000). |
+| `run.powers` | power id -> 1 or 2 | Powers taken (`vigil_powers.csv`). |
+| `run.offer` | array of power ids | Choice waiting; `[]` when the next step is a fight. |
+| `run.gold`, `.souls`, `.fragments` | int, int, monster id -> int | Rewards of the fights won, already credited; used by the daily triple. |
+
+**API.** `get_vigil() -> {paid_day, run}`, `set_vigil(vigil, now) -> bool` (used by `Vigil` only).

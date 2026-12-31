@@ -2381,6 +2381,42 @@ notes.storyteller_art,"Les quinze objets du Conteur sont redessinés. Dans l'his
 notes.story_stage_marks,"Dans l'histoire : des bruits de pas, les Dunes plongées dans le noir face au Titan, et les étoiles de vos monstres au-dessus d'eux."
 page1.bennu_phoenix.text,"Il était une fois quelqu'un qui racontait,"
 page1.unwritten,"Une ligne qui reste encore à écrire,"
+vigil.power.all_burns.desc,Trois Flammes : les ennemis brûlent toutes les 5 secondes.
+vigil.power.all_burns.name,Tout brûle
+vigil.power.blood_pact.desc,Deux Lames : vos monstres se soignent en frappant.
+vigil.power.blood_pact.name,Pacte de sang
+vigil.power.dawn_ward.desc,Vos monstres commencent sous un grand bouclier.
+vigil.power.dawn_ward.name,Garde de l'aube
+vigil.power.iron_vow.desc,Deux Gardiens : vos monstres rendent les coups.
+vigil.power.iron_vow.name,Serment de fer
+vigil.power.last_breath.desc,Chaque monstre survit une fois au coup qui devait l'abattre.
+vigil.power.last_breath.name,Dernier souffle
+vigil.power.many_skies.desc,Quatre éléments : tout ce que valent vos monstres monte.
+vigil.power.many_skies.name,Mille ciels
+vigil.power.restless_spark.desc,Les ultimes sont presque prêtes dès le début.
+vigil.power.restless_spark.name,Étincelle vive
+vigil.power.shared_grief.desc,Chaque mort soigne l'équipe.
+vigil.power.shared_grief.name,Deuil partagé
+vigil.power.sharp_claws.desc,Vos monstres frappent bien plus fort.
+vigil.power.sharp_claws.name,Griffes aiguisées
+vigil.power.stone_skin.desc,Vos monstres encaissent bien mieux.
+vigil.power.stone_skin.name,Peau de pierre
+vigil.power.swift_paws.desc,Vos monstres agissent bien plus vite.
+vigil.power.swift_paws.name,Pattes vives
+vigil.power.thick_hide.desc,Vos monstres ont beaucoup plus de vie.
+vigil.power.thick_hide.name,Cuir épais
+vigil.power.true_aim.desc,Les coups critiques deviennent fréquents.
+vigil.power.true_aim.name,Œil sûr
+vigil.power.twice_struck.desc,Les ultimes frappent deux fois.
+vigil.power.twice_struck.name,Double éclat
+vigil.power.vengeance.desc,"Quand un allié tombe, les autres gagnent de l'énergie."
+vigil.power.vengeance.name,Vengeance
+vigil.power.war_cry.desc,Chaque ultime donne de l'énergie aux alliés.
+vigil.power.war_cry.name,Cri de guerre
+vigil.power.warm_embers.desc,Vos monstres se soignent au fil du combat.
+vigil.power.warm_embers.name,Braises douces
+vigil.power.wide_swing.desc,Les attaques touchent aussi les voisins de la cible.
+vigil.power.wide_swing.name,Grand balayage
 question.fox_secret.clue,"« Il fait vraiment très chaud », répond-il en regardant ailleurs."
 question.fox_secret.text,Que cache le renard ?
 question.known.clue,"D'après le Scarabée, vous demandez toujours. Toujours ?"

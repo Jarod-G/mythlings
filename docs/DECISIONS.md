@@ -19,6 +19,7 @@ Every design decision that `docs/GDD.md` does not state, so agents don't have to
 - [Campaign screen](decisions/campaign-screen.md)
 - [Well](decisions/well.md)
 - [Daily Echo](decisions/daily-echo.md)
+- [Vigil (La Veillée)](decisions/vigil.md)
 - [Well screen](decisions/well-screen.md)
 - [Catch-up shop](decisions/catch-up-shop.md)
 - [Friendship](decisions/friendship.md)

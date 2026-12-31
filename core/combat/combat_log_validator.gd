@@ -10,7 +10,13 @@ extends RefCounted
 ## Version of the log.
 const VERSION := 1
 ## Accepted input versions, and the version that adds each optional unit key.
-const INPUT_VERSIONS: Array[int] = [1, 2, 3, 4, 5, 6, 7]
+const INPUT_VERSIONS: Array[int] = [1, 2, 3, 4, 5, 6, 7, 8]
+## Input version of a Veillée fight: the `vigil` powers and the `health` of player units.
+const VIGIL_VERSION := 8
+const VIGIL_EFFECTS: Array[String] = ["atk", "hp", "def", "spd", "all_stats", "start_shield",
+		"start_energy", "regeneration", "crit_chance", "counter_chance", "lifesteal",
+		"double_ultimate", "death_heal", "cheat_death", "death_energy", "splash", "ultimate_share",
+		"burn"]
 ## Input version that adds the `storyteller` key (the gear bonus of each side).
 const STORYTELLER_VERSION := 6
 ## Turns duos on (C1 §3.5).
@@ -41,10 +47,10 @@ const TIME_EPSILON := 0.0001
 const EVENT_TYPES: Array[String] = [
 	"spawn", "action", "damage", "heal", "shield", "status", "energy", "ultimate", "death", "phase", "end", "duo",
 ]
-const CAUSES: Array[String] = ["basic", "ultimate", "passive", "lineage", "link", "affix", "phase", "relic", "gear", "duo"]
+const CAUSES: Array[String] = ["basic", "ultimate", "passive", "lineage", "link", "affix", "phase", "relic", "gear", "duo", "vigil"]
 const ENERGY_REASONS: Array[String] = [
 	"basic_attack", "hit_taken", "ultimate_cast", "drain", "skill", "passive", "lineage",
-	"affix", "phase", "relic", "gear", "duo",
+	"affix", "phase", "relic", "gear", "duo", "vigil",
 ]
 const EFFECTIVENESS: Array[String] = ["advantage", "neutral", "disadvantage"]
 const STATUSES: Array[String] = ["stun", "slow", "taunt"]
@@ -101,6 +107,10 @@ func validate_input(input: Dictionary) -> PackedStringArray:
 		if not known or int(version) < STORYTELLER_VERSION:
 			errors.append("input: storyteller needs version %d" % STORYTELLER_VERSION)
 		_validate_storyteller(errors, input["storyteller"])
+	if input.has("vigil"):
+		if not known or int(version) < VIGIL_VERSION:
+			errors.append("input: vigil needs version %d" % VIGIL_VERSION)
+		_validate_vigil(errors, input["vigil"])
 	var teams: Variant = input.get("teams")
 	if not teams is Dictionary:
 		errors.append("input: teams missing")
@@ -121,6 +131,9 @@ func validate_input(input: Dictionary) -> PackedStringArray:
 			_validate_unit(errors, where, team[i], used)
 			if team[i] is Dictionary:
 				_validate_upgrades(errors, where, team[i], int(version) if known else 0)
+				if team[i].has("health") and (side != "player" or not known
+						or int(version) < VIGIL_VERSION or not _is_integer_in(team[i]["health"], 1, 1000)):
+					errors.append("%s: health is 1 to 1000, a player unit of version %d" % [where, VIGIL_VERSION])
 	return errors
 
 
@@ -268,6 +281,16 @@ func _validate_storyteller(errors: PackedStringArray, value: Variant) -> void:
 
 
 ## uid -> {side, row, col, monster_id, level}, in input order.
+func _validate_vigil(errors: PackedStringArray, value: Variant) -> void:
+	if not value is Array:
+		errors.append("input: vigil is a list of powers")
+		return
+	for power: Variant in value:
+		if not power is Dictionary or not power.get("effect") in VIGIL_EFFECTS \
+				or not _is_integer_in(power.get("value"), 1, 1000):
+			errors.append("input: invalid vigil power %s" % str(power))
+
+
 func _expected_spawns(input: Dictionary) -> Dictionary:
 	var spawns := {}
 	var teams: Dictionary = input.get("teams", {})
@@ -278,6 +301,7 @@ func _expected_spawns(input: Dictionary) -> Dictionary:
 			spawns["%s%d" % [UID_PREFIX[side], i]] = {
 				"side": side, "row": int(unit.get("row", -1)), "col": int(unit.get("col", -1)),
 				"monster_id": unit.get("monster_id"), "level": int(unit.get("level", 0)),
+				"health": int(unit.get("health", 1000)),
 			}
 	return spawns
 
@@ -359,8 +383,8 @@ func _apply_spawn(errors: PackedStringArray, where: String, event: Dictionary,
 		errors.append("%s: spawn cell of %s differs from the input" % [where, uid])
 	if event["monster_id"] != spec["monster_id"] or int(event["level"]) != spec["level"]:
 		errors.append("%s: spawn of %s differs from the input" % [where, uid])
-	if event["hp"] != event["max_hp"]:
-		errors.append("%s: %s must spawn at full HP" % [where, uid])
+	if int(event["hp"]) != maxi(1, int(event["max_hp"]) * spec["health"] / 1000):
+		errors.append("%s: %s must spawn at full HP, or at its input health" % [where, uid])
 	if int(event["max_energy"]) <= 0 or int(event["energy"]) < 0 or int(event["energy"]) > int(event["max_energy"]):
 		errors.append("%s: %s must spawn with 0 <= energy <= max_energy" % [where, uid])
 	units[uid] = {
