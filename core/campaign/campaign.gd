@@ -11,12 +11,14 @@ extends RefCounted
 ## DataLoader tables the campaign needs on top of the engine's.
 const OWN_TABLES: Array[String] = ["campaign_levels", "capture", "economy", "quests",
 		"catchup_wind",
-		"mode_unlocks", "friendship"]
+		"mode_unlocks", "friendship", "level_rules"]
 const SWEEP_LIMIT_ID := "campaign_sweep_daily_limit"
 ## balance.csv ids: the most KO of the player team for each star count.
 const TWO_STAR_KO_ID := "campaign_two_star_max_ko"
 const THREE_STAR_KO_ID := "campaign_three_star_max_ko"
 const STARS_MAX := PlayerState.LEVEL_STARS_MAX
+## The mode team of the levels that take fewer monsters (the `bridge` rule).
+const BRIDGE_TEAM := "bridge"
 
 var _engine: CombatEngine
 var _dailies: Dailies  # null without the quest tables
@@ -59,6 +61,7 @@ func _init(loader: DataLoader, tables: Dictionary) -> void:
 		var parsed := _parse_level(loader, rows[id])
 		if parsed.is_empty():
 			continue
+		_add_rule(loader, parsed, tables.get("level_rules", {}).get(id, {}))
 		_levels[id] = parsed
 		if not _regions.has(parsed["region"]):
 			_regions[parsed["region"]] = PackedStringArray()
@@ -130,7 +133,19 @@ func level_ids() -> PackedStringArray:
 	return PackedStringArray(_levels.keys())
 
 
-## Copy of a level, {} if unknown: {id, region, number, guardian, enemy_level,
+## The units `state` brings to `level_id`: the saved team; on a bridge level the team saved for it
+## (else the saved one), cut to what the bridge takes.
+func team_for(level_id: String, state: PlayerState) -> Array:
+	var data: Dictionary = _levels.get(level_id, {})
+	if data.get("rule", "") != CombatLogValidator.RULE_BRIDGE:
+		return state.get_team()
+	var team := state.get_mode_team(BRIDGE_TEAM)
+	if team.is_empty():
+		team = state.get_team()
+	return team.slice(0, data["rule_value"])
+
+
+## Copy of a level, {} if unknown: {rule ("" without one), rule_value, base_level, id, region, number, guardian, enemy_level,
 ## enemies: [{monster_id, row, col}], captures: [monster id], gold, souls (per win)}.
 func level(level_id: String) -> Dictionary:
 	return _levels.get(level_id, {}).duplicate(true)
@@ -203,14 +218,14 @@ func stars_for(combat_log: Dictionary) -> int:
 	return 2 if ko <= _two_star_max_ko else 1
 
 
-## The C1 input of `level_id` for the saved team, with each monster's level, stars, relics and
+## The C1 input of `level_id` for the saved team (`team_for`), with each monster's level, stars, relics and
 ## talents. {} for an unknown level; an incomplete team gives an input the engine refuses.
 func combat_input(level_id: String, state: PlayerState, fight_seed: int) -> Dictionary:
 	if not _levels.has(level_id):
 		return {}
 	var data: Dictionary = _levels[level_id]
 	var player := []
-	for unit: Dictionary in state.get_team():
+	for unit: Dictionary in team_for(level_id, state):
 		var owned := state.get_monster(unit["monster_id"])
 		for key: String in ["level", "stars", "relics", "talents"]:
 			unit[key] = owned[key]
@@ -223,6 +238,9 @@ func combat_input(level_id: String, state: PlayerState, fight_seed: int) -> Dict
 	var input := {"version": CombatLogValidator.input_version(player, 3), "mode": "tower",
 			"seed": fight_seed, "teams": {"player": player, "enemy": enemy}}
 	CombatLogValidator.add_storyteller(input, state.get_storyteller_bonus())
+	if data["rule"] != "":
+		input["rule"] = {"id": data["rule"], "value": data["rule_value"]}
+		input["version"] = maxi(input["version"], CombatLogValidator.RULE_VERSION)
 	return input
 
 
@@ -310,9 +328,9 @@ func sweep(state: PlayerState, level_id: String, day: String, rng: Rng, now: int
 		state.add_currency("cloth", _cloth_win, now)
 		_reward(state, _levels[level_id], result, rng, now)
 		if _dailies:
-			_dailies.record_sweep(state, state.get_team(), now)
+			_dailies.record_sweep(state, team_for(level_id, state), now)
 		if _friendship:
-			result["hearts"] = _friendship.after_fight(state, state.get_team().map(
+			result["hearts"] = _friendship.after_fight(state, team_for(level_id, state).map(
 					func(unit: Dictionary) -> String: return unit["monster_id"]), true, 1, now))
 	return result
 
@@ -336,6 +354,22 @@ func _reward(state: PlayerState, data: Dictionary, result: Dictionary, rng: Rng,
 		var capture := state.roll_capture(_catalog.get_def(monster_id), _capture,
 				data["guardian"], rng, now)
 		result["captures"].append(capture)
+
+
+## The rule of a level (`level_rules.csv`), which also gives the enemy level the level has with it.
+func _add_rule(loader: DataLoader, parsed: Dictionary, row: Dictionary) -> void:
+	parsed["base_level"] = parsed["enemy_level"]  # how hard the level is, rule included
+	parsed["rule"] = ""
+	parsed["rule_value"] = 0
+	if row.is_empty():
+		return
+	if not row["rule"] in CombatLogValidator.RULES or row["value"] < 1 or row["value"] > 60 \
+			or row["enemy_level"] < 1 or row["enemy_level"] > parsed["enemy_level"]:
+		loader.errors.append("level_rules: invalid rule of \"%s\"" % parsed["id"])
+		return
+	parsed["rule"] = row["rule"]
+	parsed["rule_value"] = row["value"]
+	parsed["enemy_level"] = row["enemy_level"]
 
 
 static func _value(loader: DataLoader, table: Dictionary, table_name: String, id: String) -> int:

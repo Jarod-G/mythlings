@@ -34,7 +34,7 @@ const TALENT_TIERS := 3
 const TEAM_SIZE_MAX := 5
 const GRID_ROWS := 2
 ## The modes that keep their own saved team (C3 v12).
-const TEAM_MODES: Array[String] = ["titan", "echo"]
+const TEAM_MODES: Array[String] = ["titan", "echo", "bridge"]
 ## The teams the player keeps to load from the placement (#747), and the length of their name.
 const SAVED_TEAM_SLOTS := 3
 const SAVED_TEAM_NAME_MAX := 16

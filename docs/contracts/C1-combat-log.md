@@ -4,7 +4,7 @@
 | --- | --- |
 | Owner | `jarod` (core) |
 | Consumers | `quentin` (placement E2-2, orders UI E2-5, replay scene E2-1, simulator E9-1, server re-simulation later) |
-| Version | 7 (input: 7 turns duos on and the log gains the `duo` event; 6 adds the Storyteller bonus; 2 added `stars` and `relics`, 3 `talents`, 4 `affix`, 5 unique relics; 4 also adds the `phase` event; the log stays version 1) |
+| Version | 9 (input: 9 adds the level `rule` and the events `wind`, `hide`, `reveal`; 7 turns duos on and the log gains the `duo` event; 6 adds the Storyteller bonus; 2 added `stars` and `relics`, 3 `talents`, 4 `affix`, 5 unique relics; 4 also adds the `phase` event; the log stays version 1) |
 | Status | Version 4 frozen once its contract PR is approved; changes go through a contract PR (see `docs/AGENTS.md`) |
 
 The core takes a **combat input**, simulates the fight, and returns a **combat log**. The display never
@@ -135,6 +135,8 @@ Integers only. `main` values are **per mille** added to 1000 (`70` = +7 %); each
 | `main_element_damage` | damage | Extra damage for the units of the element most present in that side's team (ties: flame, tide, sylve, rock, storm, frost, light, mist). |
 
 *Determinism*: rolls use the fight's `Rng` in event order, and only when the matching value is above 0, so a fight without a `storyteller` key, or with one that holds none of these effects, is identical to the same fight at version 5. Same seed and same input give the same fight; replays and score checks are unchanged. New optional event keys `crit`, `dodged`, `counter` and the cause `"gear"` are ignored by a replay that does not know them: the `<log>` keeps `"version": 1`. The numbers behind each effect are balance data (E16-8).
+
+**Version 9** (#1041). The optional top-level key `rule` is `{"id", "value"}` (int 1 to 60), the rule of a campaign level. `wind`: every `value` s the living player units swap rows; a `wind` event (`actor` null, `targets` = the units moved, each with its **new** cell) comes before anything that uses the new cells; later refs carry them. `hidden`: the last enemy cannot be targeted for `value` s; a `hide` event at `t = 0` and a `reveal` event when it shows (time up, a hit on its cell, or no other enemy left), both with `actor` null and one target. `bridge`: the player team has 1 to `value` units (at most 5). The `<log>` keeps `"version": 1`; a replay may ignore the three events.
 
 Later versions come through a new contract PR that bumps `version`.
 

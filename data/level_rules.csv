@@ -1,0 +1,17 @@
+id,rule,value,enemy_level
+dunes_12,bridge,3,5
+dunes_15,hidden,12,12
+dunes_16,wind,10,18
+dunes_19,bridge,3,9
+archipelago_06,wind,10,26
+archipelago_11,hidden,12,26
+archipelago_14,wind,10,27
+archipelago_17,bridge,3,24
+forest_05,hidden,12,37
+forest_09,bridge,3,28
+forest_12,wind,10,37
+forest_17,bridge,3,30
+forges_05,wind,10,49
+forges_07,hidden,12,52
+forges_08,bridge,3,34
+forges_09,wind,10,52

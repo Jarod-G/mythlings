@@ -34,6 +34,7 @@ Unlocks: campaign and expeditions from the start; quests at Storyteller Rank 3; 
 ### Campaign
 - 6 regions × 20 levels; each level has its own list of capturable monsters.
 - Sweep (instant result) of a 3-star level, limited to 30 per day.
+- Level rules (`level_rules.csv`, 4 levels per region, one rule each, never a Guardian): **wind** (the player's two rows swap every 10 s), **hidden** (one enemy cannot be targeted for 12 s; an area hit on its cell reveals it), **bridge** (3 monsters only). The enemy level is lowered so that the default placement loses and a good one wins.
 
 ### Daily
 - Daily reset at 04:00 Europe/Paris (quests, Echo, daily counters). Weekly reset on Monday at 04:00 Europe/Paris (Titan).

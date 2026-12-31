@@ -35,6 +35,8 @@ var phase := 0
 var boss_bonus := {}
 var cancels_hit := false
 var dodges_control := false
+## Cannot be targeted (the `hidden` level rule).
+var hidden := false
 var ultimate_cost: int
 
 

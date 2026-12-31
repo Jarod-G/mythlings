@@ -169,6 +169,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `starter_team.csv` | The new player's monsters and their cells. |
 | `sim_profiles.csv` | Play profiles and catch-up targets of the economy simulator. |
 | `campaign_levels.csv` | Campaign levels: region, enemy team, capture list, rewards. |
+| `level_rules.csv` | Campaign levels with a rule (wind, hidden, bridge) and their lowered enemy level; applied by `CombatEngine` from the C1 v9 `rule` key. |
 | `well_floors.csv` | Well floors: enemy team and level, Guardian rewards and capture. |
 | `pseudo_blocklist.csv` | Words refused in player names; copied in the server migration. |
 | `kit_values.csv` | Power-budget value of each monster's kit (GDD §7), core-internal. |
@@ -305,6 +306,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `tools/balance/run_well.gd` | Well difficulty command: the enemy level of floors 20 and 50 for the target clear days of the 45 min profile; `--write` updates `well_floors.csv`. |
 | `.github/scripts/build_site.py` | Writes the site at deploy time (#756): latest patch notes, published build and counts into `site/index.html` (`site/README.md`); run by `pages.yml`. |
 | `tools/sim/mass_simulator.gd` | `MassSimulator`: matchups and seeds → core fights → CSV rows with the damage of each monster. |
+| `tools/sim/run_level_rules.gd` | Balance check of the level rules (`core/balance/level_rule_check.gd`, `LevelRuleCheck`); `--search` finds the enemy level of each. |
 | `tools/sim/run_sim.gd` | Its headless command; usage in `tools/sim/README.md`, sample in `example_spec.json`. |
 | `tools/captures/readability_pass.gd` | Device readability pass: captures of the main screens at the window size it runs at, and the touch, off-screen and font-size findings. |
 

@@ -20,6 +20,8 @@ Relative paths start at the repo root. The exit code is `0` on success and `1` o
 spec, unknown monster, invalid team…); no CSV is left behind after an error. `build/` is ignored
 by git. Keep outputs in a subfolder, not at the repo root.
 
+`run_level_rules.gd -- [--search]` checks every level with a rule (#1041): the default placement loses, others win.
+
 ## Spec
 
 ```json

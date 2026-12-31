@@ -224,6 +224,12 @@ const SCHEMAS := {
 		"next": TYPE_STRING,
 		"forced": TYPE_INT,
 	},
+	"level_rules": {
+		"id": TYPE_STRING,
+		"rule": TYPE_STRING,
+		"value": TYPE_INT,
+		"enemy_level": TYPE_INT,
+	},
 	"mode_unlocks": {
 		"id": TYPE_STRING,
 		"rank": TYPE_INT,
