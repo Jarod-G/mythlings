@@ -114,6 +114,8 @@ var _rng: Rng
 var _gear := {}  # side -> {"main": {stat: per mille}, "effects": {id: value}, "element": ""}
 var _crit_multiplier := 1.0
 var _gear_regen_seconds := 0.0
+var _rule := ""  # the level rule of the fight (C1 version 9), "" without one
+var _rule_ticks := 0  # wind: ticks between two swaps; hidden: tick the enemy shows at
 var _vigil := {}  # effect -> value: the powers of a Veillée run (C1 version 8), player side
 var _spared := {}  # uid -> the cheat_death power already saved it
 var _casts_done := {}  # uid -> taps already used
@@ -208,6 +210,7 @@ func simulate(input: Dictionary) -> Dictionary:
 	_start_links(input)
 	_start_affix_shields()
 	_setup_duos(input)
+	_setup_level_rule(input)
 	_run()
 	return {"version": CombatLogValidator.VERSION, "events": _events}
 
@@ -221,6 +224,7 @@ func _run() -> void:
 		unit.gauge = threshold * _gear_value(unit, "first_turn_speed") / 1000
 	for step in range(1, steps):
 		_advance_to(step, snappedf(step * tick, TIME_DECIMALS))
+		_apply_level_rule(step)
 		_recharge_shields(step, steps)
 		_regenerate(step)
 		_regenerate_gear(step)
@@ -559,6 +563,9 @@ func _effect_targets(caster: CombatUnit, row: Dictionary, focus: Vector2i) -> Ar
 	var offensive: bool = row["side"] == OFFENSIVE_SIDE
 	var pool := _living(_other(caster.side) if offensive else caster.side)
 	var center := focus if offensive else caster.cell
+	# A hit aimed at one enemy cannot find a hidden one; an area that covers its cell does.
+	if offensive and row["shape"] == "single":
+		pool = pool.filter(func(unit: CombatUnit) -> bool: return not unit.hidden)
 	if not offensive and row["shape"] == "single":
 		center = _most_hurt(pool).cell
 	var targets: Array[CombatUnit] = []
@@ -578,6 +585,8 @@ func _apply(source: CombatUnit, row: Dictionary, targets: Array[CombatUnit], cau
 	for target in targets:
 		if not target.is_alive():
 			continue
+		if source.side != target.side:
+			_reveal(target)
 		match row["type"]:
 			SkillEffects.DAMAGE:
 				_damage(source, target, value, cause, outcome, area)
@@ -633,7 +642,8 @@ func _resolve(source: CombatUnit, outcome: Outcome, source_energy: int, reason: 
 ## lineage, if it can reach it; otherwise the target order of the attacker, within the targeting
 ## rules (CombatOrders, Grid).
 func _basic_target(attacker: CombatUnit) -> CombatUnit:
-	var foes := _living(_other(attacker.side))
+	var foes := _living(_other(attacker.side)).filter(
+			func(foe: CombatUnit) -> bool: return not foe.hidden)
 	var stalker := attacker.definition.role == CombatOrders.STALKER_ROLE
 	var reachable := Grid.reachable(_cells(foes), stalker)
 	var taunting: Array[Vector2i] = []
@@ -735,6 +745,11 @@ func _gain_energy(source: CombatUnit, target: CombatUnit, delta: int, reason: St
 func _death(unit: CombatUnit, by: CombatUnit) -> void:
 	_emit("death", unit, [], {"by": by.uid if by != null else null})
 	_after_death(unit)
+	# Nobody else left to aim at: the hidden enemy shows itself.
+	var foes := _living("enemy")
+	if foes.all(func(foe: CombatUnit) -> bool: return foe.hidden):
+		for foe in foes:
+			_reveal(foe)
 
 
 func _ended_by_ko() -> bool:
@@ -817,6 +832,37 @@ func _regenerate_gear(step: int) -> void:
 
 static func _per_mille(amount: int, bonus: int) -> int:
 	return (amount * (1000 + bonus) + 500) / 1000
+
+
+# --- level rules (C1 version 9) ------------------------------------------------------
+
+## `hidden` hides the last enemy of the team; `wind` counts the ticks between two swaps.
+func _setup_level_rule(input: Dictionary) -> void:
+	var rule: Dictionary = input.get("rule", {})
+	_rule = rule.get("id", "")
+	_rule_ticks = roundi(float(rule.get("value", 0)) / tick)
+	var enemies := _side("enemy")
+	if _rule == CombatLogValidator.RULE_HIDDEN and enemies.size() > 1:
+		enemies.back().hidden = true
+		_emit("hide", null, [enemies.back()])
+
+
+func _apply_level_rule(step: int) -> void:
+	if _rule == CombatLogValidator.RULE_HIDDEN and step == _rule_ticks:
+		for unit in _living("enemy"):
+			_reveal(unit)
+	elif _rule == CombatLogValidator.RULE_WIND and _rule_ticks > 0 and step % _rule_ticks == 0:
+		var moved := _living("player")
+		for unit in moved:
+			unit.cell.y = Grid.BACK - unit.cell.y
+		if not moved.is_empty():
+			_emit("wind", null, moved)
+
+
+func _reveal(unit: CombatUnit) -> void:
+	if unit.hidden:
+		unit.hidden = false
+		_emit("reveal", null, [unit])
 
 
 # --- Veillée powers (C1 version 8) ---------------------------------------------------

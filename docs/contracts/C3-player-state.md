@@ -94,7 +94,7 @@ a valid state copied at the end of this document. `PlayerState.validate()` check
 | `gear_collection` | Version 11. The `<model>:<rarity>` pairs already made once, each once; their one-time reward is already paid. |
 | `currencies.cloth`, `.mist_thread` | Version 11. The gear materials Étoffe and Fil de Brume. |
 | `arena_defense` | Version 11. The Arena defense team: same unit shape and rules as `team` (0 to 5 owned monsters, each once, one unit per cell), empty until set, independent of `team`. |
-| `mode_teams` | Version 12. The team saved for one mode: `titan` (Free and Balanced) and `echo` (daily Echo), independent of `team`. Same unit shape and rules as `team` (0 to 5 owned monsters, each once, one unit per cell). A missing or empty entry means nothing saved for that mode: the screen starts from `team`. No other key is allowed. Exhausted monsters (`legends`) stay in the saved team. |
+| `mode_teams` | Version 12. The team saved for one mode: `titan` (Free and Balanced), `echo` (daily Echo) and `bridge` (campaign levels with the bridge rule, #1041), independent of `team`. Same unit shape and rules as `team` (0 to 5 owned monsters, each once, one unit per cell). A missing or empty entry means nothing saved for that mode: the screen starts from `team`. No other key is allowed. Exhausted monsters (`legends`) stay in the saved team. |
 | `uniques` | Version 9. Unique relics owned (E13-8), each once, ids from the unique relic data. Bought with Mist Shards; price and effect are data and core rules. |
 
 `<owned monster>`:
@@ -138,7 +138,7 @@ All read methods return **copies**: changing what they return never changes the 
 | `get_gear()`, `get_gear_count(model, rarity, plus)` | Version 11. Copy of the stacks; the count of one stack, 0 if none. `get_gear_available(model, rarity, plus)` is that count minus the worn unit. |
 | `get_gear_collection()`, `get_arena_defense()` | Version 11. Copies. |
 | `get_storyteller_bonus()` | Version 11. What the equipped items give the fight team, derived from `equipped` and the gear data, never stored: the bonus input of C1 v6 (#589), a `Dictionary` bonus id -> value. Empty when nothing is worn. |
-| `get_mode_team(mode)` | Version 12. Copy of the units saved for `mode` (`"titan"` or `"echo"`, the const `PlayerState.TEAM_MODES`), `[]` if none or unknown mode. |
+| `get_mode_team(mode)` | Version 12. Copy of the units saved for `mode` (`"titan"`, `"echo"` or `"bridge"`, the const `PlayerState.TEAM_MODES`), `[]` if none or unknown mode. |
 | `get_uniques()` | Version 9. Copy of the owned unique relic ids. |
 | `get_titles()` | Version 10. Copy of `{owned, worn}`. `owns_title(id)`, `add_title(id, now)` and `wear_title(id, now)` change it. |
 | `get_fragments(monster_id)` | `int`, 0 if none |

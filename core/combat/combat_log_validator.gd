@@ -10,7 +10,13 @@ extends RefCounted
 ## Version of the log.
 const VERSION := 1
 ## Accepted input versions, and the version that adds each optional unit key.
-const INPUT_VERSIONS: Array[int] = [1, 2, 3, 4, 5, 6, 7, 8]
+const INPUT_VERSIONS: Array[int] = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+## Input version that adds the `rule` of a campaign level.
+const RULE_VERSION := 9
+const RULE_WIND := "wind"
+const RULE_HIDDEN := "hidden"
+const RULE_BRIDGE := "bridge"
+const RULES: Array[String] = [RULE_WIND, RULE_HIDDEN, RULE_BRIDGE]
 ## Input version of a Veillée fight: the `vigil` powers and the `health` of player units.
 const VIGIL_VERSION := 8
 const VIGIL_EFFECTS: Array[String] = ["atk", "hp", "def", "spd", "all_stats", "start_shield",
@@ -46,6 +52,7 @@ const TIME_EPSILON := 0.0001
 
 const EVENT_TYPES: Array[String] = [
 	"spawn", "action", "damage", "heal", "shield", "status", "energy", "ultimate", "death", "phase", "end", "duo",
+	"wind", "hide", "reveal",
 ]
 const CAUSES: Array[String] = ["basic", "ultimate", "passive", "lineage", "link", "affix", "phase", "relic", "gear", "duo", "vigil"]
 const ENERGY_REASONS: Array[String] = [
@@ -60,6 +67,9 @@ const END_REASONS: Array[String] = ["all_ko", "time_limit", "scoring_end"]
 
 ## Extra keys each event type must carry, on top of `t`, `type`, `actor`, `targets`.
 const REQUIRED_KEYS := {
+	"wind": [],
+	"hide": [],
+	"reveal": [],
 	"spawn": ["monster_id", "level", "hp", "max_hp", "energy", "max_energy", "shield"],
 	"action": [],
 	"ultimate": ["skill_id"],
@@ -107,6 +117,14 @@ func validate_input(input: Dictionary) -> PackedStringArray:
 		if not known or int(version) < STORYTELLER_VERSION:
 			errors.append("input: storyteller needs version %d" % STORYTELLER_VERSION)
 		_validate_storyteller(errors, input["storyteller"])
+	var bridge := 0  # the most player units a bridge takes, 0 without one
+	if input.has("rule"):
+		var rule: Variant = input["rule"]
+		if not known or int(version) < RULE_VERSION or not rule is Dictionary \
+				or not rule.get("id") in RULES or not _is_integer_in(rule.get("value"), 1, 60):
+			errors.append("input: a rule is {id, value}, from version %d" % RULE_VERSION)
+		elif rule["id"] == RULE_BRIDGE:
+			bridge = mini(int(rule["value"]), PLAYER_TEAM_SIZE)
 	if input.has("vigil"):
 		if not known or int(version) < VIGIL_VERSION:
 			errors.append("input: vigil needs version %d" % VIGIL_VERSION)
@@ -121,7 +139,10 @@ func validate_input(input: Dictionary) -> PackedStringArray:
 			errors.append("input: team %s missing" % side)
 			continue
 		var size: int = team.size()
-		if side == "player" and size != PLAYER_TEAM_SIZE:
+		if side == "player" and bridge > 0:
+			if size > bridge:
+				errors.append("input: a bridge takes %d units, has %d" % [bridge, size])
+		elif side == "player" and size != PLAYER_TEAM_SIZE:
 			errors.append("input: player team must have %d units, has %d" % [PLAYER_TEAM_SIZE, size])
 		if size < 1 or size > ROWS * COLS - 1:
 			errors.append("input: team %s must have 1 to %d units" % [side, ROWS * COLS - 1])
@@ -171,6 +192,8 @@ func validate_log(combat_log: Dictionary, input: Dictionary, time_limit: float) 
 			continue
 		if units.size() < expected_spawns.size():
 			errors.append("%s: %s before every unit has spawned" % [where, type])
+		if type == "wind":
+			_apply_wind(event, units)
 		var refs_ok := true
 		for ref: Variant in _refs(event):
 			refs_ok = _check_ref(errors, where, ref, units) and refs_ok
@@ -185,7 +208,8 @@ func validate_log(combat_log: Dictionary, input: Dictionary, time_limit: float) 
 		if type == "phase":
 			_check_phase(errors, where, event, units, input)
 			continue
-		_apply_effect(errors, where, event, units)
+		if not type in ["wind", "hide", "reveal"]:
+			_apply_effect(errors, where, event, units)
 
 	if not ended:
 		errors.append("log: no end event")
@@ -338,6 +362,10 @@ func _check_shape(errors: PackedStringArray, where: String, event: Variant) -> b
 			if not has_actor or target_count != 0:
 				errors.append("%s: %s needs an actor and no targets" % [where, event["type"]])
 				return false
+		"wind":
+			if has_actor or target_count == 0:
+				errors.append("%s: wind moves units, without an actor" % where)
+				return false
 		"action", "ultimate", "duo":
 			if not has_actor or target_count == 0:
 				errors.append("%s: %s needs an actor and targets" % [where, event["type"]])
@@ -347,6 +375,14 @@ func _check_shape(errors: PackedStringArray, where: String, event: Variant) -> b
 				errors.append("%s: %s needs exactly one target" % [where, event["type"]])
 				return false
 	return true
+
+
+## The units a wind moves swap rows: their new cell is the one of the event.
+func _apply_wind(event: Dictionary, units: Dictionary) -> void:
+	for ref: Variant in event["targets"]:
+		if ref is Dictionary and units.has(ref.get("uid")):
+			var cell: Dictionary = units[ref["uid"]]["cell"]
+			cell["row"] = 1 - cell["row"]
 
 
 func _refs(event: Dictionary) -> Array:

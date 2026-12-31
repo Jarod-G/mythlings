@@ -224,6 +224,12 @@ const SCHEMAS := {
 		"next": TYPE_STRING,
 		"forced": TYPE_INT,
 	},
+	"level_rules": {
+		"id": TYPE_STRING,
+		"rule": TYPE_STRING,
+		"value": TYPE_INT,
+		"enemy_level": TYPE_INT,
+	},
 	"vigil_powers": {
 		"id": TYPE_STRING,
 		"kind": TYPE_STRING,

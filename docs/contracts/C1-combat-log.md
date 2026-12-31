@@ -4,7 +4,7 @@
 | --- | --- |
 | Owner | `jarod` (core) |
 | Consumers | `quentin` (placement E2-2, orders UI E2-5, replay scene E2-1, simulator E9-1, server re-simulation later) |
-| Version | 8 (input: 8 adds the Veillée `vigil` powers and unit `health`; 7 turns duos on and the log gains the `duo` event; 6 adds the Storyteller bonus; 2 added `stars` and `relics`, 3 `talents`, 4 `affix`, 5 unique relics; 4 also adds the `phase` event; the log stays version 1) |
+| Version | 9 (input: 9 adds the level `rule` and the events `wind`, `hide`, `reveal`; 8 adds the Veillée `vigil` powers and unit `health`; 7 turns duos on and the log gains the `duo` event; 6 adds the Storyteller bonus; 2 added `stars` and `relics`, 3 `talents`, 4 `affix`, 5 unique relics; 4 also adds the `phase` event; the log stays version 1) |
 | Status | Version 4 frozen once its contract PR is approved; changes go through a contract PR (see `docs/AGENTS.md`) |
 
 The core takes a **combat input**, simulates the fight, and returns a **combat log**. The display never
@@ -48,7 +48,7 @@ document. The fixture files are the canonical copy.
 
 | Key | Type | Values |
 | --- | --- | --- |
-| `version` | int | `1` to `8`. Version 8 adds the top-level `vigil` and the unit key `health` (§2, below). Version 7 turns duos on (§3.5); lower versions have none. Version 6 adds the optional top-level key `storyteller`. Version 5 allows `{"unique": <id>}` in `relics`. Version 2 adds the optional unit keys `stars` and `relics`, version 3 adds `talents`. Lower versions stay valid and never carry the later keys. Version 4 adds `affix` and boss phases. |
+| `version` | int | `1` to `9`. Version 9 adds the optional top-level `rule` (below). Version 8 adds the top-level `vigil` and the unit key `health` (§2, below). Version 7 turns duos on (§3.5); lower versions have none. Version 6 adds the optional top-level key `storyteller`. Version 5 allows `{"unique": <id>}` in `relics`. Version 2 adds the optional unit keys `stars` and `relics`, version 3 adds `talents`. Lower versions stay valid and never carry the later keys. Version 4 adds `affix` and boss phases. |
 | `mode` | string | `"tower"`: reaching the time limit is a defeat. `"boss"`: reaching the time limit ends scoring and the `end` event carries a `score`. Which game mode uses which rule is decided on the core side, not by this contract. |
 | `affix` | string, optional | Version 4, `"boss"` mode only: id of the week's Mist affix, from the affix data (E6-7). |
 | `storyteller` | object, optional | Version 6. The Storyteller gear bonus of each side, below. Absent = no bonus (Balanced modes, PvE enemies). |
@@ -135,6 +135,8 @@ Integers only. `main` values are **per mille** added to 1000 (`70` = +7 %); each
 | `main_element_damage` | damage | Extra damage for the units of the element most present in that side's team (ties: flame, tide, sylve, rock, storm, frost, light, mist). |
 
 *Determinism*: rolls use the fight's `Rng` in event order, and only when the matching value is above 0, so a fight without a `storyteller` key, or with one that holds none of these effects, is identical to the same fight at version 5. Same seed and same input give the same fight; replays and score checks are unchanged. New optional event keys `crit`, `dodged`, `counter` and the cause `"gear"` are ignored by a replay that does not know them: the `<log>` keeps `"version": 1`. The numbers behind each effect are balance data (E16-8).
+
+**Version 9** (#1041). The optional top-level key `rule` is `{"id", "value"}` (int 1 to 60), the rule of a campaign level. `wind`: every `value` s the living player units swap rows; a `wind` event (`actor` null, `targets` = the units moved, each with its **new** cell) comes before anything that uses the new cells; later refs carry them. `hidden`: the last enemy cannot be targeted for `value` s; a `hide` event at `t = 0` and a `reveal` event when it shows (time up, a hit on its cell, or no other enemy left), both with `actor` null and one target. `bridge`: the player team has 1 to `value` units (at most 5). The `<log>` keeps `"version": 1`; a replay may ignore the three events.
 
 **Version 8** (#1039). A Veillée fight. A player unit may carry `"health"` (int 1 to 1000, per mille of max HP): it spawns with `hp = max(1, max_hp * health / 1000)`, so `hp` may be below `max_hp` in its `spawn`. The top-level key `vigil` is a list of `{"effect", "value"}` (int 1 to 1000) applied to the player side only: stats and gear effects (`atk`, `hp`, `def`, `spd`, `all_stats`, `start_shield`, `start_energy`, `regeneration`, `crit_chance`, `counter_chance`) resolve like the version 6 ones; `lifesteal`, `double_ultimate`, `death_heal`, `cheat_death`, `death_energy`, `splash`, `ultimate_share` and `burn` use the existing events with the cause or reason `"vigil"`. A `burn` is a `damage` with a `null` actor, and the death it causes has `by: null`. No new event type: the `<log>` keeps `"version": 1`.
 

@@ -86,3 +86,4 @@ vigil_reward_share,0.6,Gold and Souls of a run fight: share of the best campaign
 vigil_boss_reward_share,1.2,Gold and Souls of the run boss: share of the best campaign level won.
 vigil_fragments,1,Fragments of one monster met after each won fight of a run.
 vigil_daily_multiplier,3,The first finished run of a game day pays its rewards times this.
+level_rules_on,0,Level rules of the campaign (level_rules.csv): 0 off; 1 on with the screens that explain them (#1042).

@@ -226,7 +226,7 @@ func _farm_level(state: PlayerState, team: Array) -> Dictionary:
 	var with_target := {}
 	for level_id in _campaign.level_ids():
 		var level := _campaign.level(level_id)
-		if not best.is_empty() and level["enemy_level"] > lowest - level_margin:
+		if not best.is_empty() and level["base_level"] > lowest - level_margin:
 			continue
 		best = level
 		if target in level["captures"]:
