@@ -1966,9 +1966,25 @@ ui.title.cond.titan_top100,Entrer dans le top 100 d'un Titan
 ui.toast.id_copied,Identifiant copié
 ui.toast.name_saved,Nom enregistré
 ui.toast.reward,Récompense récupérée
-ui.trial.blast,Explosion !
+ui.trial.blast,Explosion ×%d !
+ui.trial.blast_why,Orage juste après Flamme : encore plus fort !
+ui.trial.charging,Vos ultimes se chargent…
 ui.trial.combo,Combo ×%d !
+ui.trial.damage,%d dégâts en tout
+ui.trial.done,Combo ×%d réussi !
+ui.trial.guide_end,"Le 2e ultime est 2 fois plus fort, le 3e est 3 fois plus fort. Attendez d'en avoir plusieurs, puis enchaînez !"
+ui.trial.guide_first,"Deux ultimes sont prêts. Touchez-en un !"
+ui.trial.guide_second,"Vite, touchez l'autre pour faire un combo !"
+ui.trial.guide_title,Combo réussi !
+ui.trial.power,Cet ultime est %d fois plus fort !
+ui.trial.quick,"Vite, touchez-en un autre !"
+ui.trial.ready,Prêt !
 ui.trial.result,"Essai : rien à gagner, rien à perdre."
+ui.trial.running,Combo en cours…
+ui.trial.sent,Lancé
+ui.trial.tap,"Un ultime est prêt : lancez-le, ou attendez"
+ui.trial.tap_many,"%d ultimes prêts : touchez-les à la suite !"
+ui.trial.understood,Compris
 ui.tutorial.awakening,"Vous gagnez des fragments à chaque combat. Avec assez de fragments d'un monstre, vous l'éveillez : une étoile de plus, et il devient plus fort."
 ui.tutorial.chest,"Votre coffre se remplit tout seul, même quand vous êtes parti. Touchez-le pour récupérer."
 ui.tutorial.echo,"Écho du jour : frappez fort avant la fin du temps. Essais limités chaque jour."
@@ -2417,5 +2433,6 @@ notes.level_sheet,"La fiche d'un niveau est refaite : les deux équipes face à 
 notes.settings_controls,"Réglages : interrupteurs et volumes redessinés, on voit tout de suite ce qui est allumé."
 notes.christmas_off,"Le camp range ses décorations de Noël, et le tableau des quêtes repasse devant le buisson."
 notes.star_hammer,"Une étoile ailée signale les monstres prêts à monter de niveau, et la forge a un vrai marteau."
+notes.trial_clear,"L'essai des ultimes est plus clair : une carte par monstre, un guide, et chaque combo affiche sa force et ses dégâts."
 notes.clear_opening,"Le début de l'histoire est plus clair : on sait qui vous êtes, où vous êtes et quoi faire."
 notes.fight_grounds,"Quatre nouveaux décors de combat : Dunes, Archipel, Forêt et Forges."
