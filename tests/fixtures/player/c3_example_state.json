@@ -1,5 +1,5 @@
 {
-	"version": 26,
+	"version": 27,
 	"created_at": 1795651200,
 	"updated_at": 1796083200,
 	"storyteller": {"rank": 3, "xp": 140, "appearance": "default",
@@ -63,6 +63,7 @@
 	"uniques": [],
 	"titles": {"owned": ["first_week", "wanderer"], "worn": "wanderer"},
 	"outfits": {"owned": ["night", "skald"], "worn": "skald"},
+  "vigil": {"paid_day": "", "run": {}},
 	"gear": [{"model": "scholar_hat", "rarity": "rare", "plus": 3, "count": 1}],
 	"gear_collection": ["scholar_hat:common", "scholar_hat:rare"],
 	"arena_defense": [],

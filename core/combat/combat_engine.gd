@@ -114,6 +114,8 @@ var _rng: Rng
 var _gear := {}  # side -> {"main": {stat: per mille}, "effects": {id: value}, "element": ""}
 var _crit_multiplier := 1.0
 var _gear_regen_seconds := 0.0
+var _vigil := {}  # effect -> value: the powers of a Veillée run (C1 version 8), player side
+var _spared := {}  # uid -> the cheat_death power already saved it
 var _casts_done := {}  # uid -> taps already used
 var _held := {}  # uid -> energy gained while its gauge was full
 var _chain := 0
@@ -179,6 +181,7 @@ func simulate(input: Dictionary) -> Dictionary:
 	if not errors.is_empty():
 		return {}
 	_setup_gear(input)
+	_setup_vigil(input)
 	_units = _build_units(input)
 	if not errors.is_empty():
 		return {}
@@ -221,6 +224,8 @@ func _run() -> void:
 		_recharge_shields(step, steps)
 		_regenerate(step)
 		_regenerate_gear(step)
+		if _burn(step):
+			return
 		if _cast_ready_ultimates():
 			return
 		var ready: Array[CombatUnit] = []
@@ -455,6 +460,7 @@ func _basic_attack(attacker: CombatUnit, countered: CombatUnit = null) -> void:
 	_emit("action", attacker, [target], {} if countered == null else {"counter": true})
 	var outcome := Outcome.new()
 	_damage(attacker, target, 1.0, "basic", outcome)
+	_splash(attacker, target, outcome)
 	for row: Dictionary in _effects.rows(attacker.definition.passive_id, "attack"):
 		_apply(attacker, row, _effect_targets(attacker, row, target.cell), "passive", outcome)
 	var hit := target in outcome.damaged
@@ -509,12 +515,14 @@ func _ultimate(caster: CombatUnit) -> void:
 	var outcome := Outcome.new()
 	for i in rows.size():
 		_apply(caster, rows[i], targets_by_row[i], "ultimate", outcome)
+	_strike_again(caster, rows, targets_by_row, outcome)
 	var cost := caster.ultimate_cost
 	caster.ultimate_cost = caster.max_energy
 	_chain_power = 1.0
 	cost -= mini(_held.get(caster.uid, 0), cost)
 	_held.erase(caster.uid)
 	_resolve(caster, outcome, -cost, "ultimate_cast")
+	_share_energy(caster)
 
 
 ## By hand only: counts the chain this cast makes, and what it adds.
@@ -674,6 +682,11 @@ func _damage(attacker: CombatUnit, target: CombatUnit, multiplier: float, cause:
 			crit = true
 			amount = roundi(amount * _crit_multiplier)
 	var absorbed := mini(target.shield, amount)
+	var spared := _vigil_value(target, "cheat_death") > 0 and not _spared.has(target.uid) \
+			and amount - absorbed >= target.hp
+	if spared:
+		_spared[target.uid] = true
+		amount = absorbed + target.hp - 1
 	var hp_before := target.hp
 	target.shield -= absorbed
 	target.take_damage(amount - absorbed)
@@ -688,12 +701,17 @@ func _damage(attacker: CombatUnit, target: CombatUnit, multiplier: float, cause:
 	if dodged:
 		event["dodged"] = true
 	_emit("damage", attacker, [target], event)
+	if spared:
+		_heal(target, target, target.max_hp * _vigil_value(target, "cheat_death") / 1000, "vigil")
 	if not cancelled and not dodged and not target in outcome.damaged:
 		outcome.damaged.append(target)
 	if not target.is_alive():
 		target.statuses.clear()
 		outcome.killed.append(target)
 	var dealt := absorbed + hp_before - target.hp
+	var vigil_stolen := dealt * _vigil_value(attacker, "lifesteal") / 1000
+	if vigil_stolen > 0 and attacker.is_alive():
+		_heal(attacker, attacker, vigil_stolen, "vigil")
 	var stolen := roundi(dealt * _bonus(attacker, Lineages.LIFESTEAL))
 	if stolen > 0:
 		var source := "lineage" if attacker.synergy.has(Lineages.LIFESTEAL) \
@@ -715,7 +733,8 @@ func _gain_energy(source: CombatUnit, target: CombatUnit, delta: int, reason: St
 
 
 func _death(unit: CombatUnit, by: CombatUnit) -> void:
-	_emit("death", unit, [], {"by": by.uid})
+	_emit("death", unit, [], {"by": by.uid if by != null else null})
+	_after_death(unit)
 
 
 func _ended_by_ko() -> bool:
@@ -800,6 +819,92 @@ static func _per_mille(amount: int, bonus: int) -> int:
 	return (amount * (1000 + bonus) + 500) / 1000
 
 
+# --- Veillée powers (C1 version 8) ---------------------------------------------------
+
+## The stat and gear powers join the gear bonus of the player; the others are read where they act.
+func _setup_vigil(input: Dictionary) -> void:
+	_vigil = {}
+	_spared = {}
+	for power: Dictionary in input.get("vigil", []):
+		_vigil[power["effect"]] = _vigil.get(power["effect"], 0) + int(power["value"])
+	if _vigil.is_empty():
+		return
+	var gear: Dictionary = _gear.get("player", {"main": {}, "effects": {}, "element": ""})
+	var main: Dictionary = gear["main"].duplicate()
+	for stat: String in ["hp", "atk", "def", "spd"]:
+		main[stat] = int(main.get(stat, 0)) + _vigil.get(stat, 0) + _vigil.get("all_stats", 0)
+	gear["main"] = main
+	for effect: String in CombatLogValidator.STORYTELLER_EFFECTS:
+		if _vigil.has(effect):
+			gear["effects"][effect] = gear["effects"].get(effect, 0) + _vigil[effect]
+	_gear["player"] = gear
+
+
+func _vigil_value(unit: CombatUnit, effect: String) -> int:
+	return _vigil.get(effect, 0) if unit.side == "player" else 0
+
+
+## Basic attacks also hit the enemies beside the target.
+func _splash(attacker: CombatUnit, target: CombatUnit, outcome: Outcome) -> void:
+	var share := _vigil_value(attacker, "splash")
+	if share <= 0:
+		return
+	var foes := _living(_other(attacker.side))
+	for cell in Grid.units_hit("adjacent", target.cell, attacker.cell, _cells(foes)):
+		if cell != target.cell:
+			_damage(attacker, _at(foes, cell), share / 1000.0, "vigil", outcome, true)
+
+
+## The damage, healing and shields of an ultimate come a second time, at a share of their value.
+func _strike_again(caster: CombatUnit, rows: Array, targets_by_row: Array, outcome: Outcome) -> void:
+	var share := _vigil_value(caster, "double_ultimate")
+	if share <= 0:
+		return
+	for i in rows.size():
+		if rows[i]["type"] in [SkillEffects.DAMAGE, SkillEffects.HEAL, SkillEffects.SHIELD]:
+			var again: Dictionary = rows[i].duplicate()
+			again["value"] *= share / 1000.0
+			_apply(caster, again, targets_by_row[i], "ultimate", outcome)
+
+
+func _share_energy(caster: CombatUnit) -> void:
+	var amount := _vigil_value(caster, "ultimate_share")
+	for ally in _living(caster.side):
+		if amount > 0 and ally != caster:
+			_gain_energy(caster, ally, amount, "vigil")
+
+
+func _after_death(dead: CombatUnit) -> void:
+	for unit in _living("player"):
+		var heal := unit.max_hp * _vigil_value(unit, "death_heal") / 1000
+		if heal > 0:
+			_heal(unit, unit, heal, "vigil")
+		if dead.side == "player":
+			_gain_energy(null, unit, _vigil_value(unit, "death_energy"), "vigil")
+
+
+## Every few seconds each enemy loses a share of its max HP. True when the fight ended.
+func _burn(step: int) -> bool:
+	var share: int = _vigil.get("burn", 0)
+	var period := roundi(_gear_regen_seconds / tick)
+	if share <= 0 or period <= 0 or step % period != 0:
+		return false
+	for unit in _living("enemy"):
+		var amount := unit.max_hp * share / 1000
+		var absorbed := mini(unit.shield, amount)
+		var hp_before := unit.hp
+		unit.shield -= absorbed
+		unit.take_damage(amount - absorbed)
+		_score += absorbed + hp_before - unit.hp
+		_emit("damage", null, [unit], {"cause": "vigil", "amount": amount, "absorbed": absorbed,
+				"hp": unit.hp, "shield": unit.shield, "effectiveness": "neutral"})
+		if not unit.is_alive():
+			unit.statuses.clear()
+			_death(unit, null)
+	_check_phases()
+	return _ended_by_ko()
+
+
 # --- boss rules (C1 version 4) -------------------------------------------------------
 
 ## Marks the Titans, and applies the affix to them or to the player's team. False, with an error,
@@ -881,6 +986,8 @@ func _build_units(input: Dictionary) -> Array[CombatUnit]:
 				stats[stat] = _per_mille(definition.get(stat), int(main.get(stat, 0)))
 			definition = definition.with_stats(stats)
 			var unit := CombatUnit.new(definition, _catalog.energy_max)
+			# A Veillée run carries HP from one fight to the next (C1 version 8).
+			unit.hp = maxi(1, unit.max_hp * int(spec.get("health", 1000)) / 1000)
 			if talented:
 				unit.talent_effects = _talents.combat_effects(definition.role, chosen)
 			if not _check_unique(spec.get("relics", [])):

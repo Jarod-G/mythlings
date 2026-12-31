@@ -30,6 +30,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `combat/lineages.gd` | `Lineages` | Lineage synergy bonuses at 2 and 4, from `lineages.csv`. |
 | `combat/boss_rules.gd` | `BossRules` | Titan phases and weekly Mist affixes (C1 version 4). |
 | `combat/hidden_links.gd` | `HiddenLinks` | Pairs of the same myth, active when adjacent; their start shield and their duo rows (#799). `seen_in(log)` feeds `PlayerState.record_duos`. |
+| `vigil/vigil.gd` | `Vigil` | La Veillée (#1039): the run (start, fight, offer, choose, rewards); its powers are applied by `CombatEngine` from the C1 v8 `vigil` key. |
 | `combat/combat_engine.gd` | `CombatEngine` | The deterministic fight loop: C1 input → C1 log. |
 | `combat/combat_log_validator.gd` | `CombatLogValidator` | Checks a C1 input and log. |
 | `player/mode_team.gd` | `ModeTeam` | The team a mode with its own saved team (Titan, daily Echo) opens with and remembers. |
@@ -169,6 +170,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `starter_team.csv` | The new player's monsters and their cells. |
 | `sim_profiles.csv` | Play profiles and catch-up targets of the economy simulator. |
 | `campaign_levels.csv` | Campaign levels: region, enemy team, capture list, rewards. |
+| `vigil_powers.csv` | The 18 powers of the Veillée: kind, effect, value, value taken twice, team needed. |
 | `well_floors.csv` | Well floors: enemy team and level, Guardian rewards and capture. |
 | `pseudo_blocklist.csv` | Words refused in player names; copied in the server migration. |
 | `kit_values.csv` | Power-budget value of each monster's kit (GDD §7), core-internal. |
@@ -307,6 +309,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `tools/balance/run_well.gd` | Well difficulty command: the enemy level of floors 20 and 50 for the target clear days of the 45 min profile; `--write` updates `well_floors.csv`. |
 | `.github/scripts/build_site.py` | Writes the site at deploy time (#756): latest patch notes, published build and counts into `site/index.html` (`site/README.md`); run by `pages.yml`. |
 | `tools/sim/mass_simulator.gd` | `MassSimulator`: matchups and seeds → core fights → CSV rows with the damage of each monster. |
+| `tools/sim/run_vigil.gd` | Balance check of the Veillée: share of runs finished and of wins per power. |
 | `tools/sim/run_sim.gd` | Its headless command; usage in `tools/sim/README.md`, sample in `example_spec.json`. |
 | `tools/captures/readability_pass.gd` | Device readability pass: captures of the main screens at the window size it runs at, and the touch, off-screen and font-size findings. |
 

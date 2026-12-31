@@ -38,6 +38,8 @@ by git. Keep outputs in a subfolder, not at the repo root.
 | `matchups[].mode` | `"tower"` (default) or `"boss"`. |
 | `matchups[].player`, `.enemy` | Units in the format of contract C1 (`docs/contracts/C1-combat-log.md` §2): `monster_id`, `level`, `row`, `col`, and optionally `source`, `orders`, `stars`, `relics`, `talents`. |
 
+`run_vigil.gd -- [--runs=200] [--level=20]` plays whole Veillée runs (#1039) and prints the share finished and of the wins per power.
+
 Fights run in order: every seed of the first matchup, then of the next. `example_spec.json` holds
 two placements of the same team. The seed only breaks exact ties (GDD §5), so many seeds of one
 matchup often give the same fight: vary teams and placements to measure balance.
