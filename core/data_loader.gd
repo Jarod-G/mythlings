@@ -230,6 +230,15 @@ const SCHEMAS := {
 		"value": TYPE_INT,
 		"enemy_level": TYPE_INT,
 	},
+	"vigil_powers": {
+		"id": TYPE_STRING,
+		"kind": TYPE_STRING,
+		"effect": TYPE_STRING,
+		"value": TYPE_INT,
+		"upgrade": TYPE_INT,
+		"need": TYPE_STRING,
+		"count": TYPE_INT,
+	},
 	"mode_unlocks": {
 		"id": TYPE_STRING,
 		"rank": TYPE_INT,

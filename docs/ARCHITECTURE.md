@@ -30,6 +30,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `combat/lineages.gd` | `Lineages` | Lineage synergy bonuses at 2 and 4, from `lineages.csv`. |
 | `combat/boss_rules.gd` | `BossRules` | Titan phases and weekly Mist affixes (C1 version 4). |
 | `combat/hidden_links.gd` | `HiddenLinks` | Pairs of the same myth, active when adjacent; their start shield and their duo rows (#799). `seen_in(log)` feeds `PlayerState.record_duos`. |
+| `vigil/vigil.gd` | `Vigil` | La Veillée (#1039): the run (start, fight, offer, choose, rewards); its powers are applied by `CombatEngine` from the C1 v8 `vigil` key. |
 | `combat/combat_engine.gd` | `CombatEngine` | The deterministic fight loop: C1 input → C1 log. |
 | `combat/combat_log_validator.gd` | `CombatLogValidator` | Checks a C1 input and log. |
 | `player/mode_team.gd` | `ModeTeam` | The team a mode with its own saved team (Titan, daily Echo) opens with and remembers. |
@@ -170,6 +171,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `sim_profiles.csv` | Play profiles and catch-up targets of the economy simulator. |
 | `campaign_levels.csv` | Campaign levels: region, enemy team, capture list, rewards. |
 | `level_rules.csv` | Campaign levels with a rule (wind, hidden, bridge) and their lowered enemy level; applied by `CombatEngine` from the C1 v9 `rule` key. |
+| `vigil_powers.csv` | The 18 powers of the Veillée: kind, effect, value, value taken twice, team needed. |
 | `well_floors.csv` | Well floors: enemy team and level, Guardian rewards and capture. |
 | `pseudo_blocklist.csv` | Words refused in player names; copied in the server migration. |
 | `kit_values.csv` | Power-budget value of each monster's kit (GDD §7), core-internal. |
@@ -212,6 +214,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `scenes/monster/awaken_show` | `AwakenShow` (#851): the awakening animation and its result (star plate, stats old to new, next cost, "Continuer"), played inside `ProgressionShow`. |
 | `scenes/monster/monster_screen` | Progression of an owned monster (level, awakening), embedded in the sheet's stats tab; `relic_panel` (socket stage `relic_stage`) and `talent_panel` (#1011: the whole tree `talent_tree`) open over it. All three extend `progression_panel`; every action is a `PlayerState` call. |
 | `scenes/monster/relic_stage`, `relic_steps` | (#1010) The relics screen: landscape, monster and its two round sockets; the ten steps of a relic. |
+| `scenes/monster/relic_display` | (#1031) The unique relics of a socket: pedestal, parchment, grid of six and one button; wearer portraits by `ui/components/wearer_portrait.gd` (also in the unique shop). |
 | `scenes/campaign/campaign_screen` | Campaign map, opened by "Play": one illustrated map per region (#805): `level_path` draws it and places the round `level_cell` points, the Storyteller by the level to play; the region Titan medallion on level 20 (`titan_plate` « Niveau max +5 », `titan_panel` bottom panel, #899), region chooser, stars, bottom bar with Jouer, `level_panel` (captures, sweep, auto, fight), `auto_farm` (the auto mode: runs, summed gains, stop reasons, pause every `auto_fights_per_touch`; `main.gd` loops). Fights go through `Campaign`. |
 | `ui/components/auto_badge` | "Auto" badge of a campaign fight (#1013), held by `combat_replay`; `main` drives `AutoFarm` from it. |
 | `scenes/campaign/level_panel`, `fight_preview` | Level sheet over the darkened map (#1012); `fight_preview` draws both sides on the region ground, shared with `titan_panel`. |
@@ -288,6 +291,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `ui/components/` | `long_press_button` and `hold_fill_box` (the fill of a held button), `safe_area` (insets Main from the notch and gesture bar, max width on tablets), `swipe_tabs` (reads a horizontal swipe; `main.gd` goes along the bar), `element_backdrop` (element-colored backdrop and motif for Grimoire cells and the sheet), `scroll_fade` (scrollbars show only while scrolling; attached by `motion_director`), `screen_template` (shared menu layout: margins, header with back and title, primary button last), `header_banner`, `label_value_row`, `wind_label`, `ui_icons`, `currency_chip`, `badge`, `section_header` (UI kit, `docs/UI.md`), `glossary` terms, `info_button`, `side_scroll` (sideways drag with edge fades), `info_tooltip`, `glossary_row` (definitions on a tap), `nav_bar` (six bottom icon tabs, locks and "!" badges), `monster_portrait` (still portrait or silhouette), `long_press_button`, `number_format` (12.4k), `element_chart` and `element_triangle` (the two element triangles from `TypeChart`, tap an icon to light its arrows; Book elements chapter and monster recap), `avatars` (one avatar portrait per monster, the 4 starters first), `boss_stage` (a boss large on its platform), `skill_card` (a skill with its kind icon, line and number chips), `motion` (squash, pop, hop, breath, sparkles and the reduce motion setting), `motion_director` (gives them to every screen), `monster_placeholder` (shape + icon + colour, HP/energy bars), `monster_effects` (combat shader: flash, dissolve, pulse, Hollow), `element_badge`, `cost_label` (rich text with `{gold}`/`{element:flame}` tokens turned into inline currency icons), `monster_sprites` (sprite strips → SpriteFrames centred on their visible pixels, feet on the bottom row; placeholder fallback). |
 | `ui/components/living_background` | `LivingBackground` (#900): particles of the element over the picture of a 5 star monster sheet (awakened form on, no reduce motion, shown). |
 | `ui/components/conteur_sprite` | `ConteurSprite`: the Storyteller as layers (base look, one per gear slot when its art exists), rarity palette and forge glow shader, mythic sparkles, equip bounce. Art: `docs/ART_CONTEUR.md`, `assets/sprites/storyteller/base_<look>_south.png`, `<slot>_<model>.png`. |
+| `ui/components/conteur_art` | `ConteurArt`: the one place giving the outfit strip of an animation (idle, walk, talk, joy, write) with the idle fallback (#1017); `conteur_sprite` plays it, `main` gives the worn outfit. |
 
 ## Tools (`tools/`, owner: quentin)
 
@@ -307,6 +311,7 @@ Where things live, in one screen. Read this before opening files. Details are in
 | `.github/scripts/build_site.py` | Writes the site at deploy time (#756): latest patch notes, published build and counts into `site/index.html` (`site/README.md`); run by `pages.yml`. |
 | `tools/sim/mass_simulator.gd` | `MassSimulator`: matchups and seeds → core fights → CSV rows with the damage of each monster. |
 | `tools/sim/run_level_rules.gd` | Balance check of the level rules (`core/balance/level_rule_check.gd`, `LevelRuleCheck`); `--search` finds the enemy level of each. |
+| `tools/sim/run_vigil.gd` | Balance check of the Veillée: share of runs finished and of wins per power. |
 | `tools/sim/run_sim.gd` | Its headless command; usage in `tools/sim/README.md`, sample in `example_spec.json`. |
 | `tools/captures/readability_pass.gd` | Device readability pass: captures of the main screens at the window size it runs at, and the touch, off-screen and font-size findings. |
 

@@ -14,6 +14,8 @@ const BANNED := {
 }
 ## Here "Mythlings" is the name of the game.
 const GAME_NAME_KEYS: Array[String] = ["ui.update.permission"]
+## The prologue names the little spirits once, in the words validated by the human (#1036).
+const SPIRIT_NAME_KEYS: Array[String] = ["dialogue.dunes_01_chapter_intro_3.text"]
 ## The words of the characters keep their own voice.
 const VOICE_AREAS: Array[String] = ["dialogue.", "link.", "monster."]
 
@@ -22,7 +24,7 @@ func test_no_banned_variant() -> void:
 	var texts := _texts()
 	for key: String in texts:
 		for variant: String in BANNED:
-			if variant == "Mythling" and key in GAME_NAME_KEYS:
+			if variant == "Mythling" and key in GAME_NAME_KEYS + SPIRIT_NAME_KEYS:
 				continue
 			assert_false(texts[key].contains(variant),
 					"%s: \"%s\" -> \"%s\"" % [key, variant, BANNED[variant]])

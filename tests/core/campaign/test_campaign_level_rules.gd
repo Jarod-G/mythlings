@@ -12,7 +12,22 @@ var campaign: Campaign
 func before_each() -> void:
 	loader = DataLoader.new()
 	check = LevelRuleCheck.load_from(loader)
-	campaign = Campaign.load_from(loader)
+	campaign = _campaign(true)
+
+
+func _campaign(rules_on: bool) -> Campaign:
+	var tables := {}
+	for table: String in CombatEngine.TABLES + Campaign.OWN_TABLES:
+		tables[table] = loader.load_table(table)
+	tables["balance"][Campaign.RULES_ON_ID]["value"] = 1.0 if rules_on else 0.0
+	return Campaign.new(loader, tables)
+
+
+func test_off_every_level_is_as_before() -> void:
+	campaign = _campaign(false)
+	assert_eq(campaign.level("dunes_12")["rule"], "")
+	assert_eq(campaign.level("dunes_12")["enemy_level"], campaign.level("dunes_12")["base_level"])
+	assert_eq(campaign.combat_input("dunes_12", _state(), 1)["teams"]["player"].size(), 5)
 
 
 func test_four_levels_per_region_never_the_first_three_nor_a_guardian() -> void:

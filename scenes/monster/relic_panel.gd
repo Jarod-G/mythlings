@@ -2,10 +2,11 @@ class_name RelicPanel
 extends ProgressionPanel
 ## The relics screen of a monster (E7-6, #1010): its two relics around it, and under them what the
 ## picked socket can do. Empty: forge a relic of a chosen stat or wear a unique one (E13-8). Worn:
-## raise it up to +10, change its stat, or swap it.
+## raise it up to +10, change its stat, or swap it. Unique relics are picked on `RelicDisplay`.
 
-## The tallest the list of the picker gets, in px.
-const PICKER_HEIGHT := 320.0
+## The player wants the unique relics shop.
+signal shop_requested
+
 const COUNT_SECONDS := 0.4
 const BUTTON_HEIGHT := 52.0
 const CARD_SIZE := Vector2(0, 56)
@@ -47,7 +48,7 @@ var _swap_button := Button.new()
 var _pick_button := Button.new()
 var _pick_icon := TextureRect.new()
 var _pick_detail := Label.new()
-var _picker := ShopPopup.new()
+var _display := RelicDisplay.new()
 
 
 func _ready() -> void:
@@ -75,12 +76,19 @@ func _ready() -> void:
 	body.add_child(_pick_button)
 	_build_buttons(body)
 	_message.reparent(body, false)
-	add_child(_picker)
+	add_child(_display)
+	_display.equip_requested.connect(equip_unique)
+	_display.remove_requested.connect(func() -> void:
+		_display.hide()
+		remove_unique())
+	_display.shop_requested.connect(shop_requested.emit)
+	hidden.connect(_display.hide)
 
 
 func setup(loader: DataLoader) -> void:
 	_upgrades = Upgrades.load_from(loader)
 	_uniques = UniqueRelics.load_from(loader)
+	_display.setup(_upgrades, _uniques)
 
 
 func select_slot(slot: int) -> void:
@@ -108,6 +116,9 @@ func open_change() -> void:
 
 ## One step back inside the screen; false when the screen itself is to close.
 func step_back() -> bool:
+	if _display.visible:
+		_display.hide()
+		return true
 	if not _changing:
 		return false
 	select_slot(_slot)
@@ -142,44 +153,13 @@ func upgrade() -> void:
 	create_tween().tween_method(_show_bonus, before, after, COUNT_SECONDS)
 
 
-## The owned unique relics, to wear one in the selected slot.
+## The unique relics, to wear one in the selected slot.
 func open_picker() -> void:
-	var list := VBoxContainer.new()
-	list.add_theme_constant_override("separation", 8)
-	var refused := false
-	for id: String in _state.get_uniques():
-		var button := Button.new()
-		button.name = id
-		var wearer := _wearer(id)
-		button.text = "%s\n%s" % [tr("relic.%s.name" % id), tr("relic.%s.desc" % id)]
-		if wearer != "":
-			button.text += "\n" + tr("ui.monster.unique_worn") % tr("monster.%s.name" % wearer)
-		button.custom_minimum_size = Vector2(0, 56)
-		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		button.add_theme_font_size_override("font_size", 13)
-		button.disabled = not _copy().equip_unique(_definition.id, _slot, id, _upgrades,
-				clock.call()).is_empty()
-		refused = refused or _other_slot_unique()
-		button.pressed.connect(equip_unique.bind(id))
-		list.add_child(button)
-	var lines := PackedStringArray()
-	var refund := _refund()
-	if refused:
-		lines.append(tr("ui.monster.unique_one"))
-	elif refund > 0:
-		lines.append(tr("ui.monster.unique_refund") % NumberFormat.compact(refund))
-	# Six relics are taller than the screen: they scroll.
-	var scroll := ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.custom_minimum_size.y = minf(PICKER_HEIGHT, list.get_child_count() * 72.0)
-	list.size_flags_horizontal = SIZE_EXPAND_FILL
-	scroll.add_child(list)
-	_picker.open(tr("shop.unique_relics.name"), "\n".join(lines),
-			[{"text": tr("ui.shop.cancel")}], scroll)
+	_display.open(_state, _definition, _slot, clock.call())
 
 
 func equip_unique(id: String) -> void:
-	_picker.close()
+	_display.hide()
 	_changing = false
 	_apply(_state.equip_unique(_definition.id, _slot, id, _upgrades, clock.call()))
 
@@ -226,8 +206,8 @@ func get_remove_button() -> Button:
 	return _remove_button
 
 
-func get_picker() -> ShopPopup:
-	return _picker
+func get_display() -> RelicDisplay:
+	return _display
 
 
 func _build_header() -> void:
@@ -391,35 +371,6 @@ func _icon(texture: Texture2D, side: int) -> TextureRect:
 	return icon
 
 
-## The gold the forged relic of the selected slot gives back when a unique takes its place.
-func _refund() -> int:
-	var relic: Variant = _current()
-	var uniques := _state.get_uniques()
-	if relic == null or not relic.has("stat") or uniques.is_empty():
-		return 0
-	var trial := _copy()
-	if not trial.equip_unique(_definition.id, _slot, uniques[0], _upgrades, clock.call()).is_empty():
-		return 0
-	return trial.get_currency("gold") - _state.get_currency("gold")
-
-
-func _other_slot_unique() -> bool:
-	var relics: Array = _state.get_monster(_definition.id)["relics"]
-	for i in relics.size():
-		if i != _slot and relics[i] != null and relics[i].has("unique"):
-			return true
-	return false
-
-
-## The monster wearing `id`, "" none.
-func _wearer(id: String) -> String:
-	for monster_id in _state.get_monster_ids():
-		for relic: Variant in _state.get_monster(monster_id)["relics"]:
-			if relic != null and relic.get("unique") == id:
-				return monster_id
-	return ""
-
-
 ## The stat the choices start on: the forged relic's, else the first one.
 func _stat_of(relic: Variant) -> String:
 	return relic["stat"] if relic != null and relic.has("stat") else Upgrades.RELIC_STATS[0]
@@ -496,7 +447,7 @@ func _show_socket(slot: int, relic: Variant) -> void:
 
 func _show_pick() -> void:
 	var uniques := _state.get_uniques()
-	var free := uniques.filter(func(id: String) -> bool: return _wearer(id) == "")
+	var free := uniques.filter(func(id: String) -> bool: return WearerPortrait.wearer_of(_state, id) == "")
 	_pick_button.disabled = uniques.is_empty()
 	_pick_icon.texture = null if uniques.is_empty() \
 			else load(UniqueShopScreen.ICON % (uniques if free.is_empty() else free)[0])

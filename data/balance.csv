@@ -74,3 +74,16 @@ trial_combo_window,2,Trial of the hand-fired ultimates: seconds to chain the nex
 trial_combo_bonus,0.9,"Trial: power of each link of the chain (a lone ultimate has one, so it is weaker than usual)."
 trial_combo_max,5,Trial: longest chain.
 trial_blast_bonus,1,Trial: power added when a storm ultimate follows a flame one.
+vigil_open_level,10,The Veillée opens once this campaign level (in play order) is won: dunes_10 (#1039).
+vigil_fights,8,Fights of a Veillée run; the last one is the boss (#1039).
+vigil_level_offset,-5,Enemy level of the first fight of a run: average team level plus this.
+vigil_level_step,2.5,Enemy levels gained at each fight of a run.
+vigil_boss_level_bonus,3,Enemy levels added to the boss fight of a run.
+vigil_health_regain,250,HP a living monster regains after a won fight of a run (per mille of max HP).
+vigil_health_revive,300,HP of a fallen monster after a won fight of a run (per mille of max HP).
+vigil_offer_size,3,Powers offered after a won fight of a run.
+vigil_reward_share,0.6,Gold and Souls of a run fight: share of the best campaign level won.
+vigil_boss_reward_share,1.2,Gold and Souls of the run boss: share of the best campaign level won.
+vigil_fragments,1,Fragments of one monster met after each won fight of a run.
+vigil_daily_multiplier,3,The first finished run of a game day pays its rewards times this.
+level_rules_on,0,Level rules of the campaign (level_rules.csv): 0 off; 1 on with the screens that explain them (#1042).

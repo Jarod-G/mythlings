@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Checks of the comparison of db_push_check.py (#954)."""
+import json
 import unittest
+from unittest import mock
 
 import db_push_check as check
 
@@ -40,6 +42,17 @@ class Compare(unittest.TestCase):
         self.assertEqual(["20260103000000_applied_migrations.sql"], result["missing"])
         body = check.issue_body(result, ["arena_submit"], False)
         self.assertIn("functions deploy arena_submit", body)
+
+
+class OpenIssue(unittest.TestCase):
+    def test_finds_its_own_issue_by_title(self):
+        found = [{"number": 1, "title": "other"}, {"number": 995, "title": check.TITLE}]
+        with mock.patch.object(check, "run", return_value=json.dumps(found)):
+            self.assertEqual("995", check.open_issue())
+
+    def test_none_open(self):
+        with mock.patch.object(check, "run", return_value="[]"):
+            self.assertIsNone(check.open_issue())
 
 
 if __name__ == "__main__":

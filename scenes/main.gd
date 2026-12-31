@@ -170,6 +170,7 @@ var _swipe := SwipeTabs.new()
 ## The way of the swipe being shown, 0 for a tap on the bar.
 var _slide_way := 0
 var _auto := AutoFarm.new()
+var _outfits: Outfits
 ## The battery saver over the auto mode (#639) and the seconds without a touch.
 var _veille: VeilleScreen
 var _idle := 0.0
@@ -246,6 +247,8 @@ var _step_baseline := {}
 var _levelable_key := []
 var _levelable := ""
 var _intro: IntroPlayer
+## The intro of a new player is followed by the opening story of the first level (#1036).
+var _opening := false
 var _dialogues: Dialogues
 var _notebook: Notebook
 var _recap_after := 0
@@ -290,9 +293,16 @@ func _form_of(id: String) -> int:
 	return AwakenedForm.stage_of(monster["stars"], PlayerState.STARS_MAX, monster["awakened_shown"])
 
 
+func _worn_outfit() -> String:
+	if _outfits == null:
+		_outfits = Outfits.load_from(DataLoader.new())
+	return _outfits.worn(player) if player != null else PlayerState.BASE_OUTFIT
+
+
 func _ready() -> void:
 	MonsterSprites.rare_shown = _shows_rare
 	MonsterSprites.awakened_form = _form_of
+	ConteurArt.worn_source = _worn_outfit
 	# Android back is handled here instead of closing the app.
 	get_tree().quit_on_go_back = false
 	# The engine holds the screen on by default: only an auto run does (#672).
@@ -1379,6 +1389,9 @@ func _welcome() -> void:
 	if tutorial.is_done() or story_seen.is_seen(WELCOME_SCENE, "first") 			or player.get_level_stars(_campaign.level_ids()[0]) > 0:
 		return
 	story_seen.mark_seen(WELCOME_SCENE, "first")
+	# The opening story that follows the intro video replaces the two lines (#1036).
+	if intro_seen != null and not intro_seen.is_seen():
+		return
 	var lines: Array = []
 	for key in ["dialogue.welcome_1.text", "dialogue.welcome_2.text"]:
 		lines.append({"speaker": Dialogues.STORYTELLER, "speaker_key": "speaker.storyteller.name",
@@ -2721,6 +2734,10 @@ func _open_well() -> void:
 
 ## Where a top-bar currency is earned (`HomeScreen.EARN_PLACES`).
 func _open_earn_place(currency: String) -> void:
+	# The relics screen asks for its own shop (#1031).
+	if currency == "unique_relics":
+		show_tab(currency)
+		return
 	match HomeScreen.EARN_PLACES.get(currency, "campaign" if currency == "souls" else ""):
 		"campaign":
 			show_campaign()
@@ -3657,6 +3674,7 @@ func _start_intro() -> void:
 	if player.get_level_stars(_campaign.level_ids()[0]) > 0:
 		intro_seen.mark_seen()
 		return
+	_opening = true
 	play_intro()
 
 
@@ -3679,3 +3697,8 @@ func _on_intro_finished() -> void:
 	_audio.pause_music(false)
 	if intro_seen:
 		intro_seen.mark_seen()
+	# Seen or skipped, the story starts at once and leads to the first fight.
+	if _opening:
+		_opening = false
+		show_campaign()
+		show_level_placement(_campaign.level_ids()[0])

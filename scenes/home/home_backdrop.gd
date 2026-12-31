@@ -29,6 +29,13 @@ const TEAM_SCALE := 2.0
 ## The spots a team of N takes.
 const TEAM_PLACES := {1: [2], 2: [1, 3], 3: [1, 2, 3], 4: [0, 1, 3, 4], 5: [0, 1, 2, 3, 4]}
 const TEAM_SHADOW := 28.0
+## The Storyteller's feet by hour (picture pixels): by the door by day, on the log by the fire at
+## night, where he writes (#1017).
+const CONTEUR_DAY := Vector2(238, 434)
+const CONTEUR_NIGHT := Vector2(122, 440)
+const CONTEUR_SIDE := 96.0
+const WALK_SPEED := 70.0
+const NIGHT := "night"
 const HOP_EVERY := Vector2(3.0, 7.0)
 ## A monster ready to level up waits this share of the usual time between two hops (#907).
 const EAGER_WAIT := 0.5
@@ -62,6 +69,8 @@ var _coins: Array[float] = []  # age of each coin in the air
 var _team := PackedStringArray()
 var _colours_drawn: Array = []
 var _bodies: Array[Control] = []
+var _conteur := ConteurSprite.new()
+var _walking: Tween
 ## Friendship of each body (`CampBonds`), and the hops of a wave still to play.
 var _bonds: Array = []
 var _waves := {}
@@ -91,6 +100,9 @@ func _init() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	clip_contents = true
+	_conteur.mouse_filter = MOUSE_FILTER_IGNORE
+	_conteur.size = Vector2.ONE * CONTEUR_SIDE
+	add_child(_conteur)
 
 
 func _ready() -> void:
@@ -157,7 +169,40 @@ func refresh_hour() -> void:
 	_ground = CampArt.ground_of(hour)
 	_house = CampArt.house_of(hour)
 	_edges.clear()
+	_move_conteur(fades)
 	queue_redraw()
+
+
+func get_conteur() -> ConteurSprite:
+	return _conteur
+
+
+## Where the Storyteller stands at this hour, on this screen.
+func _conteur_spot() -> Vector2:
+	var feet := CONTEUR_NIGHT if _hour == NIGHT else CONTEUR_DAY
+	return (picture_offset() + feet - Vector2(CONTEUR_SIDE / 2.0,
+			ConteurSprite.FEET_ROW * CONTEUR_SIDE / ConteurSprite.FRAME)).round()
+
+
+## He goes to his spot of the hour, walking when `walks`.
+func _move_conteur(walks := false) -> void:
+	if _walking:
+		_walking.kill()
+		_walking = null
+	var spot := _conteur_spot()
+	var far := _conteur.position.distance_to(spot)
+	if not walks or far < 1.0:
+		_conteur.position = spot
+		_settle_conteur()
+		return
+	_conteur.play(ConteurArt.WALK)
+	_walking = create_tween()
+	_walking.tween_property(_conteur, "position", spot, far / WALK_SPEED)
+	_walking.finished.connect(_settle_conteur)
+
+
+func _settle_conteur() -> void:
+	_conteur.play(ConteurArt.WRITE if _hour == NIGHT else ConteurArt.IDLE)
 
 
 func get_hour() -> String:
@@ -412,6 +457,7 @@ func _spot(index: int) -> Vector2:
 
 ## The team around the fire, each one looking at it, the lowest in front.
 func _place_team() -> void:
+	_move_conteur()
 	for i in _bodies.size():
 		_bodies[i].position = _spot(i)
 		if _bodies[i].get_child_count() > 0:

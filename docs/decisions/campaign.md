@@ -20,3 +20,4 @@
 | Level rules (#1041): `level_rules.csv` is `id` (the level), `rule`, `value`, `enemy_level` (the level with the rule). Hidden enemy = the last one of the level's team. Levels chosen among those where placement decides (dunes 12, 15, 16, 19; archipelago 6, 11, 14, 17; forest 5, 9, 12, 17; forges 5, 7, 8, 9). | #1041 |
 | Bridge: the team saved for mode `bridge`, else the first 3 of the saved team, so auto and sweep keep working; the screen is #1042. | #1041 |
 | "Team of the right level" is the reference team per region of `LevelRuleCheck` at the level without the rule; `tools/sim/run_level_rules.gd` checks all 16 (the tests only the 3 teaching ones). The economy simulator farms on `base_level`, the level without the rule. | #1041 |
+| The rules stay off (`level_rules_on` 0 in `balance.csv`) until #1042 shows them; the tests and the sim turn them on. | review of #1068 |

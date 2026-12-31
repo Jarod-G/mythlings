@@ -785,6 +785,8 @@ func _stand() -> void:
 		_conteur.position = _spot(from)
 		_walk = create_tween()
 		_walk.tween_property(_conteur, "position", _spot(at), WALK_SECONDS).set_delay(0.3)
+		_conteur.play(ConteurArt.WALK)
+		_walk.finished.connect(_conteur.play.bind(ConteurArt.IDLE))
 	else:
 		_conteur.position = _spot(at)
 	# A hidden screen walks at its next visit.

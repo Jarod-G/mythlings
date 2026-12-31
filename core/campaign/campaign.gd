@@ -16,6 +16,8 @@ const SWEEP_LIMIT_ID := "campaign_sweep_daily_limit"
 ## balance.csv ids: the most KO of the player team for each star count.
 const TWO_STAR_KO_ID := "campaign_two_star_max_ko"
 const THREE_STAR_KO_ID := "campaign_three_star_max_ko"
+## balance.csv: the rules stay off (0) until the screens that explain them (#1042).
+const RULES_ON_ID := "level_rules_on"
 const STARS_MAX := PlayerState.LEVEL_STARS_MAX
 ## The mode team of the levels that take fewer monsters (the `bridge` rule).
 const BRIDGE_TEAM := "bridge"
@@ -57,11 +59,14 @@ func _init(loader: DataLoader, tables: Dictionary) -> void:
 	_two_star_max_ko = _value(loader, balance, "balance", TWO_STAR_KO_ID)
 	_three_star_max_ko = _value(loader, balance, "balance", THREE_STAR_KO_ID)
 	var rows: Dictionary = tables.get("campaign_levels", {})
+	var rules: Dictionary = {}
+	if tables.get("balance", {}).get(RULES_ON_ID, {}).get("value", 0.0) > 0.0:
+		rules = tables.get("level_rules", {})
 	for id: String in rows:
 		var parsed := _parse_level(loader, rows[id])
 		if parsed.is_empty():
 			continue
-		_add_rule(loader, parsed, tables.get("level_rules", {}).get(id, {}))
+		_add_rule(loader, parsed, rules.get(id, {}))
 		_levels[id] = parsed
 		if not _regions.has(parsed["region"]):
 			_regions[parsed["region"]] = PackedStringArray()

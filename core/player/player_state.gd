@@ -11,7 +11,7 @@ extends RefCounted
 signal changed
 
 ## Current version of the state shape. Bump it, with a migration, in a contract PR (C3 §4).
-const VERSION := 26
+const VERSION := 27
 ## The outfit of the Conteur every player owns (C3 v26).
 const BASE_OUTFIT := "night"
 
@@ -88,6 +88,7 @@ static func new_game(now: int) -> PlayerState:
 		"uniques": [],
 		"titles": _new_titles(),
 		"outfits": _new_outfits(),
+		"vigil": _new_vigil(),
 		"gear": [],
 		"gear_collection": [],
 		"arena_defense": [],
@@ -231,6 +232,7 @@ static func validate(data: Dictionary) -> PackedStringArray:
 	_check_uniques(errors, data)
 	_check_titles(errors, data)
 	_check_outfits(errors, data)
+	_check_vigil(errors, data)
 	_check_gear(errors, data)
 	var defense_errors := PackedStringArray()
 	_check_team(defense_errors, _section(errors, data, "arena_defense", TYPE_ARRAY), monsters)
@@ -1607,6 +1609,9 @@ static func _migrate_step(data: Dictionary) -> Dictionary:
 		25:
 			data["outfits"] = _new_outfits()
 			data["version"] = 26
+		26:
+			data["vigil"] = _new_vigil()
+			data["version"] = 27
 		_:
 			push_error("PlayerState: no migration from version %d" % data["version"])
 			data["version"] = VERSION
@@ -2139,6 +2144,56 @@ static func _check_outfits(errors: PackedStringArray, data: Dictionary) -> void:
 		if seen.has(id):
 			errors.append("outfits.owned: \"%s\" twice" % str(id))
 		seen[id] = true
+
+
+static func _new_vigil() -> Dictionary:
+	return {"paid_day": "", "run": {}}
+
+
+## `run` is {} outside a run. Which powers, monsters and levels it names is checked by `Vigil`.
+static func _check_vigil(errors: PackedStringArray, data: Dictionary) -> void:
+	var vigil: Dictionary = _section(errors, data, "vigil", TYPE_DICTIONARY)
+	if not data.get("vigil") is Dictionary:
+		return
+	_check_keys(errors, "vigil", vigil, ["paid_day", "run"])
+	var day: Variant = vigil.get("paid_day")
+	if not day is String or (day != "" and not is_day(day)):
+		errors.append("vigil.paid_day must be a day or \"\"")
+	var run: Variant = vigil.get("run")
+	if not run is Dictionary:
+		errors.append("vigil.run must be an object")
+		return
+	if run.is_empty():
+		return
+	_check_keys(errors, "vigil.run", run, ["seed", "level", "team", "foes", "fight", "health",
+			"powers", "offer", "gold", "souls", "fragments"])
+	for key: String in ["seed", "level", "fight", "gold", "souls"]:
+		_check_count(errors, "vigil.run." + key, run.get(key))
+	for key: String in ["team", "foes", "offer"]:
+		if not run.get(key) is Array:
+			errors.append("vigil.run.%s must be an array" % key)
+	for key: String in ["health", "powers", "fragments"]:
+		if not run.get(key) is Dictionary:
+			errors.append("vigil.run.%s must be an object" % key)
+			continue
+		for id: Variant in run[key]:
+			_check_count(errors, "vigil.run.%s.%s" % [key, id], run[key][id])
+
+
+## Copy of the Veillée section (C3 §21): {paid_day, run}.
+func get_vigil() -> Dictionary:
+	return _data["vigil"].duplicate(true)
+
+
+## Replaces the Veillée section; only `Vigil` writes it. False, with no change, when it is invalid.
+func set_vigil(vigil: Dictionary, now: int) -> bool:
+	var errors: PackedStringArray = []
+	_check_vigil(errors, {"vigil": vigil})
+	if not errors.is_empty():
+		return false
+	_data["vigil"] = vigil.duplicate(true)
+	_commit(now)
+	return true
 
 
 static func _new_titles() -> Dictionary:

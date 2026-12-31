@@ -28,8 +28,9 @@ Auto mode (won campaign levels): 15 fights for one touch (`auto_fights_per_touch
 | Daily Echo (daily boss) | 1 to 2 min | 3 attempts/day | Essences of the element of the day, daily leaderboard |
 | Titan of the week (weekly boss) | ~2 min | 3 attempts/day, stackable up to 6 | Leaderboard, unique relics, titles |
 | Well of Oblivion (endless tower) | 1 to 3 min/floor | Unlimited | Milestone rewards every 10 floors, leaderboard |
+| La Veillée (`vigil`, run with powers) | ~10 min | Unlimited | Gold, Souls, fragments; first finished run of the day pays triple |
 
-Unlocks: campaign and expeditions from the start; quests at Storyteller Rank 3; Well at rank 5; Echo at rank 10; Titan after chapter 1; Balanced modes and seasonal Well after chapter 3.
+Unlocks: campaign and expeditions from the start; quests at Storyteller Rank 3; Well at rank 5; Echo at rank 10; Titan after chapter 1; Balanced modes and seasonal Well after chapter 3; La Veillée after `dunes_10`.
 
 ### Campaign
 - 6 regions × 20 levels; each level has its own list of capturable monsters.

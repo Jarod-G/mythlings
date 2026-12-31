@@ -31,7 +31,13 @@ static func load_from(loader: DataLoader) -> LevelRuleCheck:
 	var tables := {}
 	for table: String in CombatEngine.TABLES + Campaign.OWN_TABLES:
 		tables[table] = loader.load_table(table)
+	turn_on(tables)
 	return LevelRuleCheck.new(loader, tables)
+
+
+## The rules as the players will have them, even while `level_rules_on` is 0.
+static func turn_on(tables: Dictionary) -> void:
+	tables["balance"][Campaign.RULES_ON_ID]["value"] = 1.0
 
 
 func level_ids() -> PackedStringArray:

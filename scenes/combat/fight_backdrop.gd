@@ -27,8 +27,9 @@ const GROUNDS := {"amber_dunes": "res://assets/sprites/ambiance/ground_dunes.png
 		"granite_forges": "res://assets/sprites/ambiance/ground_forges.png"}
 const ART_SIZE := Vector2(180, 320)
 const ART_SCALE := 2.0
-## Where the stone lanterns stand on the forest picture, in its own pixels.
-const LANTERNS: Array[Vector2] = [Vector2(170, 162), Vector2(12, 234), Vector2(168, 248)]
+## Where the lanterns are on the forest picture, in its own pixels.
+const LANTERNS: Array[Vector2] = [Vector2(9, 90), Vector2(172, 107), Vector2(7, 189),
+		Vector2(167, 260), Vector2(77, 59), Vector2(103, 59)]
 const SPOTS := 64
 ## The floor tile of each stone place, wider than tall (the 3/4 view): cobbles, slabs, blocks.
 const TILES := {"well": Vector2(36, 28), "echo": Vector2(72, 54), "titan": Vector2(60, 44)}

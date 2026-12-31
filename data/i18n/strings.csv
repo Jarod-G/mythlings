@@ -333,6 +333,8 @@ notes.new_chapter,"Histoire · le chapitre 1 a été réécrit, avec de vraies s
 notes.home_goal,"Au camp · sous vos monnaies, votre prochain objectif. Un appui vous y mène."
 notes.one_honey_button,"Boutons · seul le bouton qui compte est couleur miel, l'onglet choisi est simplement encadré."
 notes.relics_screen,"Reliques · un nouvel écran : votre monstre, ses deux reliques et tout ce qu'elles donnent."
+notes.conteur_moves,"Conteur · il bouge : il écrit au coin du feu la nuit, parle dans l'histoire et saute de joie à la victoire."
+notes.relic_display,"Reliques uniques · une vitrine pour choisir, avec le monstre qui porte chacune."
 notes.auto_pause,"Mode Auto · après 15 combats sans un toucher, il s'arrête et attend : « Continuer » en relance 15."
 notes.return_card,"De retour après une longue absence ? Une seule carte réunit ce qui vous attend, à prendre en un geste."
 notes.camp_visitor,"Au camp · une silhouette attend parfois à la lisière du bois. Lisez sa lettre pour la retrouver."
@@ -499,17 +501,31 @@ link.sea_chariot.lore,"Le cheval des mers portait les messages du fond. Un jour 
 link.solar_court.duo,Soigne toute l'équipe
 link.solar_court.name,La cour du soleil
 link.solar_court.lore,"Le cobra veillait au front du soleil, le héron chantait son retour. À deux, ils se rappellent encore le matin."
-dialogue.dunes_01_chapter_intro_1.text,Chapitre 1 : les Dunes d'Ambre. La page 2.
-dialogue.dunes_01_before.title,La page 2
-dialogue.dunes_01_before_6.text,Un feu. Un livre. Et rien d'autre. Je ne me souviens de rien d'autre.
-dialogue.dunes_01_before_10.text,Ah ! Te voilà ! Enfin… bonjour. On ne se connaît pas.
-dialogue.dunes_01_before_11.text,Tu as dit « te voilà ».
-dialogue.dunes_01_before_12.text,"Je dis ça à tout le monde. Dis, tu écris ?"
-dialogue.dunes_01_before_13.text,"On dirait bien. C'est curieux, mon livre commence à la page 2."
-dialogue.dunes_01_before_15.text,Qui a arraché cette page ?
-dialogue.dunes_01_before_16.text,"Le vent. Il est terrible, par ici."
-dialogue.dunes_01_before_22.text,"Bon. Et toi, tu es qui ?"
-dialogue.dunes_01_before_23.text,"Personne, tant que tu ne m'as pas noté. Alors écris-moi ! Et n'oublie pas les étincelles."
+dialogue.dunes_01_before.title,Le camp
+dialogue.dunes_01_after.title,Après le combat
+dialogue.dunes_01_chapter_intro_3.text,"Autrefois, chaque soir, les gens se racontaient des histoires. Et chaque histoire racontée donnait vie à un petit esprit : un Mythling."
+dialogue.dunes_01_chapter_intro_4.text,"Le renard qui garde les braises. Le scarabée qui pousse le soleil. Tant qu'on parlait d'eux, ils vivaient."
+dialogue.dunes_01_chapter_intro_7.text,"Puis on a cessé de raconter. Et la Brume est venue. Ceux qu'elle touche oublient leur nom. Ils deviennent des Creux : ils ne parlent plus, ils attaquent."
+dialogue.dunes_01_chapter_intro_8.text,"Une seule personne peut encore les sauver, en écrivant leur histoire dans un livre. On l'appelle le Conteur."
+dialogue.dunes_01_chapter_intro_12.text,"Le Conteur, c'est vous. Et vous venez de vous réveiller."
+dialogue.dunes_01_before_4.text,Où suis-je ?
+dialogue.dunes_01_before_5.text,Aux Dunes d'Ambre. Tu dormais près de mon feu.
+dialogue.dunes_01_before_6.text,Je ne me souviens de rien.
+dialogue.dunes_01_before_7.text,"C'est la Brume. Elle prend les souvenirs. Mais elle t'a laissé ton livre, regarde."
+dialogue.dunes_01_before_9.text,Le Grimoire… La première page est arrachée.
+dialogue.dunes_01_before_10.text,Alors commence à la deuxième. Écris-moi !
+dialogue.dunes_01_before_15.text,"Ah ! Ça chatouille. Voilà, tant que je suis dans ton livre, la Brume ne peut plus m'avoir."
+dialogue.dunes_01_before_20.text,Qu'est-ce que c'est ?
+dialogue.dunes_01_before_21.text,"Un Creux. Avant, c'était quelqu'un comme moi. Je vais me battre, et toi, reste derrière !"
+dialogue.dunes_01_after_7.text,"Tu vois ? On ne les tue pas, on les réveille. Ensuite, tu les écris, et ils viennent avec nous."
+dialogue.dunes_01_after_8.text,"Il y en a beaucoup, des Creux ?"
+dialogue.dunes_01_after_9.text,"Toutes les Dunes. Et au bout, il y a le Titan. C'est lui qui garde la Brume ici."
+dialogue.dunes_01_after_10.text,"Si on le bat, la Brume s'en va ?"
+dialogue.dunes_01_after_11.text,"D'ici, oui. Et peut-être que tu retrouveras ta première page."
+dialogue.dunes_01_after_12.text,"Alors, en route."
+dialogue.dunes_01_after_16.text,Comme la dernière fois.
+dialogue.dunes_01_after_17.text,Quelle dernière fois ?
+dialogue.dunes_01_after_18.text,"Rien. Allez, viens !"
 dialogue.dunes_03_after.title,À gauche
 dialogue.dunes_03_after_3.text,Tu montes ?
 dialogue.dunes_03_after_4.text,Sur quoi ?
@@ -1534,7 +1550,6 @@ ui.monster.unique_one,Un monstre ne porte qu'une relique unique.
 ui.monster.unique_pick,Relique unique
 ui.monster.unique_refund,La relique forgée de cet emplacement sera remboursée : %s or.
 ui.monster.unique_remove,Retirer
-ui.monster.unique_worn,Portée par %s
 ui.monster.upgrade,Améliorer : %s
 ui.monster.upgrade_max,Au maximum
 ui.monster.tier_level,Niveau %d requis
@@ -1671,6 +1686,12 @@ ui.region.secret,La Brume garde ses secrets
 ui.region.shadow.holds,La Brume résiste encore
 ui.region.shadow.peaks,Battez le Titan des Forges
 ui.region.shadow.tundra,On dirait qu'il neige…
+ui.relics.equip,Équiper
+ui.relics.free,"Libre, dans votre sac."
+ui.relics.market,Au Marché ›
+ui.relics.take,Prendre à %s
+ui.relics.wears,la porte
+ui.relics.worn,Portée par %s.
 ui.reminder.section,Rappels
 ui.reminder.on,Activer les rappels
 ui.reminder.titan.switch,Dernier soir du Titan
@@ -1945,9 +1966,25 @@ ui.title.cond.titan_top100,Entrer dans le top 100 d'un Titan
 ui.toast.id_copied,Identifiant copié
 ui.toast.name_saved,Nom enregistré
 ui.toast.reward,Récompense récupérée
-ui.trial.blast,Explosion !
+ui.trial.blast,Explosion ×%d !
+ui.trial.blast_why,Orage juste après Flamme : encore plus fort !
+ui.trial.charging,Vos ultimes se chargent…
 ui.trial.combo,Combo ×%d !
+ui.trial.damage,%d dégâts en tout
+ui.trial.done,Combo ×%d réussi !
+ui.trial.guide_end,"Le 2e ultime est 2 fois plus fort, le 3e est 3 fois plus fort. Attendez d'en avoir plusieurs, puis enchaînez !"
+ui.trial.guide_first,"Deux ultimes sont prêts. Touchez-en un !"
+ui.trial.guide_second,"Vite, touchez l'autre pour faire un combo !"
+ui.trial.guide_title,Combo réussi !
+ui.trial.power,Cet ultime est %d fois plus fort !
+ui.trial.quick,"Vite, touchez-en un autre !"
+ui.trial.ready,Prêt !
 ui.trial.result,"Essai : rien à gagner, rien à perdre."
+ui.trial.running,Combo en cours…
+ui.trial.sent,Lancé
+ui.trial.tap,"Un ultime est prêt : lancez-le, ou attendez"
+ui.trial.tap_many,"%d ultimes prêts : touchez-les à la suite !"
+ui.trial.understood,Compris
 ui.tutorial.awakening,"Vous gagnez des fragments à chaque combat. Avec assez de fragments d'un monstre, vous l'éveillez : une étoile de plus, et il devient plus fort."
 ui.tutorial.chest,"Votre coffre se remplit tout seul, même quand vous êtes parti. Touchez-le pour récupérer."
 ui.tutorial.echo,"Écho du jour : frappez fort avant la fin du temps. Essais limités chaque jour."
@@ -2364,7 +2401,6 @@ title.star_forger.name,Forgeur d'étoiles
 title.mist_keeper.name,Gardien de la Brume
 title.titan_slayer.name,Terreur des Titans
 ui.wind,Vent des Anciens : XP et or x%s
-notes.level_rules,"Certains niveaux ont désormais leur règle : le vent échange vos rangs, un ennemi reste caché, ou un pont ne laisse passer que trois monstres."
 notes.wood_everywhere,"Nouvelle interface · bois sur tous les écrans, parchemin pour les récits, pierre pour la Brume."
 notes.wood_kit,Interface · des boutons et des panneaux de bois et de laiton.
 notes.story_next_label,"Histoire · les dialogues s'écrivent lettre par lettre, au bon rythme, et les choix ont une boîte à leur taille."
@@ -2382,6 +2418,42 @@ notes.storyteller_art,"Les quinze objets du Conteur sont redessinés. Dans l'his
 notes.story_stage_marks,"Dans l'histoire : des bruits de pas, les Dunes plongées dans le noir face au Titan, et les étoiles de vos monstres au-dessus d'eux."
 page1.bennu_phoenix.text,"Il était une fois quelqu'un qui racontait,"
 page1.unwritten,"Une ligne qui reste encore à écrire,"
+vigil.power.all_burns.desc,Trois Flammes : les ennemis brûlent toutes les 5 secondes.
+vigil.power.all_burns.name,Tout brûle
+vigil.power.blood_pact.desc,Deux Lames : vos monstres se soignent en frappant.
+vigil.power.blood_pact.name,Pacte de sang
+vigil.power.dawn_ward.desc,Vos monstres commencent sous un grand bouclier.
+vigil.power.dawn_ward.name,Garde de l'aube
+vigil.power.iron_vow.desc,Deux Gardiens : vos monstres rendent les coups.
+vigil.power.iron_vow.name,Serment de fer
+vigil.power.last_breath.desc,Chaque monstre survit une fois au coup qui devait l'abattre.
+vigil.power.last_breath.name,Dernier souffle
+vigil.power.many_skies.desc,Quatre éléments : tout ce que valent vos monstres monte.
+vigil.power.many_skies.name,Mille ciels
+vigil.power.restless_spark.desc,Les ultimes sont presque prêts dès le début.
+vigil.power.restless_spark.name,Étincelle vive
+vigil.power.shared_grief.desc,Chaque mort soigne l'équipe.
+vigil.power.shared_grief.name,Deuil partagé
+vigil.power.sharp_claws.desc,Vos monstres frappent bien plus fort.
+vigil.power.sharp_claws.name,Griffes aiguisées
+vigil.power.stone_skin.desc,Vos monstres encaissent bien mieux.
+vigil.power.stone_skin.name,Peau de pierre
+vigil.power.swift_paws.desc,Vos monstres agissent bien plus vite.
+vigil.power.swift_paws.name,Pattes vives
+vigil.power.thick_hide.desc,Vos monstres ont beaucoup plus de vie.
+vigil.power.thick_hide.name,Cuir épais
+vigil.power.true_aim.desc,Les coups critiques deviennent fréquents.
+vigil.power.true_aim.name,Œil sûr
+vigil.power.twice_struck.desc,Les ultimes frappent deux fois.
+vigil.power.twice_struck.name,Double éclat
+vigil.power.vengeance.desc,"Quand un allié tombe, les autres gagnent de l'énergie."
+vigil.power.vengeance.name,Vengeance
+vigil.power.war_cry.desc,Chaque ultime donne de l'énergie aux alliés.
+vigil.power.war_cry.name,Cri de guerre
+vigil.power.warm_embers.desc,Vos monstres se soignent au fil du combat.
+vigil.power.warm_embers.name,Braises douces
+vigil.power.wide_swing.desc,Les attaques touchent aussi les voisins de la cible.
+vigil.power.wide_swing.name,Grand balayage
 question.fox_secret.clue,"« Il fait vraiment très chaud », répond-il en regardant ailleurs."
 question.fox_secret.text,Que cache le renard ?
 question.known.clue,"D'après le Scarabée, vous demandez toujours. Toujours ?"
@@ -2389,7 +2461,6 @@ question.known.text,Pourquoi me connaissent-ils ?
 question.mist_voice.clue,"Elle a demandé « Et après ? ». Le renard dit qu'il n'y avait personne."
 question.mist_voice.text,"Qui a parlé, dans la Brume ?"
 question.torn_page.answer,« C'est mon écriture. »
-question.torn_page.clue,"Le renard accuse le vent, qui serait terrible par ici."
 question.torn_page.recap,"La dernière fois : sur la page arrachée, j'ai reconnu mon écriture."
 question.torn_page.text,Qui a arraché la première page ?
 notes.book_know,"Le Livre a un nouveau chapitre, « Ce que je sais », ouvert à la fin du chapitre 1."
@@ -2398,3 +2469,6 @@ notes.level_sheet,"La fiche d'un niveau est refaite : les deux équipes face à 
 notes.settings_controls,"Réglages : interrupteurs et volumes redessinés, on voit tout de suite ce qui est allumé."
 notes.christmas_off,"Le camp range ses décorations de Noël, et le tableau des quêtes repasse devant le buisson."
 notes.star_hammer,"Une étoile ailée signale les monstres prêts à monter de niveau, et la forge a un vrai marteau."
+notes.trial_clear,"L'essai des ultimes est plus clair : une carte par monstre, un guide, et chaque combo affiche sa force et ses dégâts."
+notes.clear_opening,"Le début de l'histoire est plus clair : on sait qui vous êtes, où vous êtes et quoi faire."
+notes.fight_grounds,"Quatre nouveaux décors de combat : Dunes, Archipel, Forêt et Forges."

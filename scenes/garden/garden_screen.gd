@@ -10,7 +10,6 @@ signal back_requested
 const CURRENCIES: Array[String] = ["gold", "cloth", "mist_thread"]
 const REFRESH_SECONDS := 1.0
 const BACKGROUND := preload("res://assets/sprites/ambiance/garden_bg.png")
-const CONTEUR := preload("res://assets/sprites/storyteller/base_default_south.png")
 ## The picture at 2x.
 const WORLD := Vector2(360, 640)
 ## The five empty beds of the picture.
@@ -51,12 +50,9 @@ func _init() -> void:
 	_world.offset_bottom = WORLD.y
 	_world.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(_world)
-	var conteur := TextureRect.new()
-	conteur.texture = CONTEUR
+	var conteur := ConteurSprite.new()
 	conteur.position = CONTEUR_AT
 	conteur.size = Vector2.ONE * CONTEUR_SIDE
-	conteur.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	conteur.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	conteur.mouse_filter = MOUSE_FILTER_IGNORE
 	_world.add_child(conteur)
 	_world.add_child(Fireflies.new(FIREFLIES))

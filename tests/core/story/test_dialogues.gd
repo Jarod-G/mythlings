@@ -35,7 +35,8 @@ func test_every_line_and_speaker_has_its_french_text() -> void:
 		for moment: String in Dialogues.MOMENTS:
 			for line: Dictionary in dialogues.scene(id, moment):
 				for key: String in [line["speaker_key"], line["text_key"]]:
-					assert_string_contains(text, "\n%s," % key)
+					if key != "":  # the narrator has no name
+						assert_string_contains(text, "\n%s," % key)
 
 
 func test_bad_rows_are_reported() -> void:
@@ -134,7 +135,7 @@ func test_chapter_one_has_its_ten_scenes_of_forty_seconds_at_most() -> void:
 func test_catch_up_gives_the_reached_scenes_in_order_with_a_black_between() -> void:
 	var found := dialogues.catch_up(campaign.level_ids(),
 			func(id: String) -> bool: return id in ["dunes_01", "dunes_03"])
-	assert_eq(found["read"], [["dunes_01", "chapter_intro"], ["dunes_01", "before"],
+	assert_eq(found["read"], [["dunes_01", "chapter_intro"], ["dunes_01", "before"], ["dunes_01", "after"],
 			["dunes_03", "after"]])
 	assert_eq(found["steps"].filter(func(step: Dictionary) -> bool:
-			return step["scene"].begins_with("pause_")).size(), 2)
+			return step["scene"].begins_with("pause_")).size(), 3)
