@@ -247,6 +247,8 @@ var _step_baseline := {}
 var _levelable_key := []
 var _levelable := ""
 var _intro: IntroPlayer
+## The intro of a new player is followed by the opening story of the first level (#1036).
+var _opening := false
 var _dialogues: Dialogues
 var _notebook: Notebook
 var _recap_after := 0
@@ -1387,6 +1389,9 @@ func _welcome() -> void:
 	if tutorial.is_done() or story_seen.is_seen(WELCOME_SCENE, "first") 			or player.get_level_stars(_campaign.level_ids()[0]) > 0:
 		return
 	story_seen.mark_seen(WELCOME_SCENE, "first")
+	# The opening story that follows the intro video replaces the two lines (#1036).
+	if intro_seen != null and not intro_seen.is_seen():
+		return
 	var lines: Array = []
 	for key in ["dialogue.welcome_1.text", "dialogue.welcome_2.text"]:
 		lines.append({"speaker": Dialogues.STORYTELLER, "speaker_key": "speaker.storyteller.name",
@@ -3669,6 +3674,7 @@ func _start_intro() -> void:
 	if player.get_level_stars(_campaign.level_ids()[0]) > 0:
 		intro_seen.mark_seen()
 		return
+	_opening = true
 	play_intro()
 
 
@@ -3691,3 +3697,8 @@ func _on_intro_finished() -> void:
 	_audio.pause_music(false)
 	if intro_seen:
 		intro_seen.mark_seen()
+	# Seen or skipped, the story starts at once and leads to the first fight.
+	if _opening:
+		_opening = false
+		show_campaign()
+		show_level_placement(_campaign.level_ids()[0])

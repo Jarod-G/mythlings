@@ -44,6 +44,24 @@ const MOODS := {"alert": "surprised", "dots": "think", "heart": "happy", "drop":
 const EYES_AT := Vector2(178, 316)
 ## The door of the giant, open on the dark while someone looks out.
 const DOOR := Rect2(-14, -14, 28, 38)
+## The people of the village (#1036): one column each, sitting, amazed, walking away. They look to
+## the right in the sheet, to the left when they leave.
+const VILLAGERS := preload("res://assets/sprites/ambiance/villagers.png")
+const VILLAGER := Vector2(40, 40)
+const VILLAGER_SCALE := 2.0
+const PAGE_WIDTH := 360.0
+const SITS := 0
+const AMAZED := 1
+const LEAVES := 2
+## Where they sit around the fire: x and feet, on both sides.
+const PEOPLE: Array[Vector2] = [Vector2(112, 398), Vector2(250, 396), Vector2(86, 432),
+		Vector2(276, 434), Vector2(118, 470), Vector2(244, 470)]
+## Seconds between two small moves of one of them.
+const LISTEN_SECONDS := 1.6
+## Seconds of one person leaving.
+const LEAVE_SECONDS := 0.5
+## A Hollow, before it is woken.
+const SHADOW := Color(0.08, 0.05, 0.14)
 
 ## The player's look, and the house of their camp (frame of the sheet).
 var look := ConteurSprite.DEFAULT_LOOK
@@ -58,6 +76,7 @@ var _house: Texture2D
 var _world := Control.new()
 var _ground := Control.new()
 var _actors := Node2D.new()
+var _people := Node2D.new()
 var _mist := TextureRect.new()
 var _front := Control.new()
 var _flash := ColorRect.new()
@@ -84,6 +103,7 @@ func _init() -> void:
 		layer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(_world)
 	_world.add_child(_ground)
+	_world.add_child(_people)
 	_world.add_child(_actors)
 	_world.add_child(_mist)
 	add_child(_front)
@@ -124,6 +144,8 @@ func reset() -> void:
 	for actor: Node2D in _cast.values():
 		actor.queue_free()
 	_cast.clear()
+	for person in _people.get_children():
+		person.free()
 	_zoomed.clear()
 	_mood = ""
 	_picture = null
@@ -185,7 +207,14 @@ func set_backdrop(backdrop: String) -> void:
 	# A new place: the actors of the last one are gone.
 	for actor: Node2D in _cast.values():
 		actor.visible = not backdrop.begins_with("picture:") and backdrop != "black"
+	_people.visible = backdrop.begins_with("camp")
 	_ground.queue_redraw()
+
+
+## How many silhouettes are still there.
+func people_count() -> int:
+	return _people.get_children().filter(func(person: Node) -> bool:
+		return not person.has_meta(&"gone")).size()
 
 
 ## Puts `id` on stage without a move, for the scenes without stage directions.
@@ -246,6 +275,14 @@ func apply(action: String, id: String, value: String, along := false) -> float:
 			var wait := _tween()
 			wait.tween_interval(float(value))
 			return float(value)
+		"people":
+			return _crowd(int(value))
+		"shadow":
+			var sprite: CanvasItem = _actor(id).get_child(0)
+			if value == "on":
+				sprite.modulate = SHADOW
+				return 0.0
+			return _move(sprite, "modulate", Color.WHITE, ACT_SECONDS * 2.0)
 		"enter", "move":
 			return _walk(id, value.get_slice(":", 0), value.get_slice(":", 1), action == "enter")
 		"leave":
@@ -260,6 +297,57 @@ func _look(still: bool) -> float:
 		return 0.0
 	_tween().tween_interval(LOOK_SECONDS)
 	return LOOK_SECONDS
+
+
+## `count` people around the fire: more sit there at once, the others leave one by one.
+func _crowd(count: int) -> float:
+	while _people.get_child_count() < count:
+		_people.add_child(_villager(_people.get_child_count()))
+	var leaving := _people.get_children().slice(count)
+	if Motion.is_reduced() or not is_inside_tree():
+		for person: Node2D in leaving:
+			person.free()
+		return 0.0
+	for i in leaving.size():
+		var person: Sprite2D = leaving[i]
+		person.set_meta(&"gone", true)
+		var right := person.position.x > size.x / 2.0
+		var tween := _tween()
+		tween.tween_interval(LEAVE_SECONDS * i)
+		tween.tween_callback(func() -> void:
+			person.frame_coords.y = LEAVES
+			person.flip_h = right)
+		tween.tween_property(person, "position:x", person.position.x + (70.0 if right else -70.0),
+				LEAVE_SECONDS * 2.0)
+		tween.parallel().tween_property(person, "modulate:a", 0.0, LEAVE_SECONDS * 2.0)
+		tween.tween_callback(person.queue_free)
+	return LEAVE_SECONDS * (leaving.size() + 1)
+
+
+## The villager of column `index`, on its place, turned to the fire. One of them moves at a time.
+func _villager(index: int) -> Sprite2D:
+	var person := Sprite2D.new()
+	person.texture = VILLAGERS
+	person.hframes = PEOPLE.size()
+	person.vframes = 3
+	person.frame_coords = Vector2i(index, SITS)
+	person.scale = Vector2.ONE * VILLAGER_SCALE
+	person.offset.y = -VILLAGER.y / 2.0
+	person.position = Vector2(_origin_x(), _origin_y()) + PEOPLE[index]
+	person.flip_h = PEOPLE[index].x > PAGE_WIDTH / 2.0
+	if not Motion.is_reduced():
+		var tween := person.create_tween().set_loops()
+		tween.tween_interval(LISTEN_SECONDS * (index + 1))
+		tween.tween_callback(_listen.bind(person, AMAZED))
+		tween.tween_interval(LISTEN_SECONDS)
+		tween.tween_callback(_listen.bind(person, SITS))
+		tween.tween_interval(LISTEN_SECONDS * (PEOPLE.size() - index))
+	return person
+
+
+static func _listen(person: Sprite2D, row: int) -> void:
+	if not person.has_meta(&"gone"):
+		person.frame_coords.y = row
 
 
 ## The Storyteller's pose, when they are on stage.

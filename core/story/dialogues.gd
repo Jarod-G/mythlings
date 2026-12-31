@@ -1,8 +1,8 @@
 class_name Dialogues
 extends RefCounted
 ## The story dialogue (E3-4, GDD §3): `dialogues.csv` places each line before or after a campaign
-## level, in file order, with its speaker ("storyteller" or a monster or enemy id). The text of a
-## line is `dialogue.<id>.text`.
+## level, in file order, with its speaker ("storyteller" or a monster or enemy id, "" for the narrator).
+## The text of a line is `dialogue.<id>.text`.
 ## Moments (E12-9): `before` (first try of a level, before placement), `after` (first win, before
 ## rewards), and three that frame a region: `chapter_intro` (its first level, before `before`),
 ## `titan_intro` (its guardian level, before `before`) and `chapter_end` (its last level, after
@@ -29,12 +29,14 @@ const EYES: Array[String] = ["open", "closed"]
 const PLAIN_BACKDROPS: Array[String] = ["camp", "camp_low", "camp_out", "black"]
 ## The stage actions done by an actor; the others act on the scene itself.
 const ACTOR_ACTIONS: Array[String] = ["enter", "move", "leave", "turn", "bow", "lean", "shake",
-		"close_up", "grow", "shrink", "bubble"]
+		"close_up", "grow", "shrink", "bubble", "shadow"]
 const SCENE_ACTIONS: Array[String] = ["backdrop", "fire", "eyes", "mist", "quake", "light",
-		"silence", "write"]
+		"silence", "write", "people", "crackle"]
 const SCALE_MIN := 1
 const SCALE_MAX := 8
 const SILENCE_MAX := 2.0
+const SHADOWS: Array[String] = ["on", "off"]
+const PEOPLE_MAX := 6
 ## Between two scenes played in a row.
 const PAUSE_SECONDS := 1.0
 
@@ -67,7 +69,8 @@ func _init(loader: DataLoader, tables: Dictionary) -> void:
 				and _fits(levels[row["level_id"]], row["moment"], last_number)
 		match kind:
 			LINE, CHOICE:
-				valid = valid and is_actor and row.get("action", "") == "" and row.get("value", "") == ""
+				valid = valid and (is_actor or (kind == LINE and speaker == "")) \
+						and row.get("action", "") == "" and row.get("value", "") == ""
 			STAGE:
 				var action: String = row.get("action", "")
 				valid = valid and _value_fits(action, row.get("value", ""), regions) \
@@ -122,6 +125,10 @@ static func _value_fits(action: String, value: String, regions: Dictionary) -> b
 			return value in BUBBLES
 		"fire":
 			return value in FIRES
+		"shadow":
+			return value in SHADOWS
+		"people":
+			return value.is_valid_int() and int(value) >= 0 and int(value) <= PEOPLE_MAX
 		"eyes":
 			return value in EYES
 		"silence":

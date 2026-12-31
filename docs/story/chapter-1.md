@@ -3,31 +3,60 @@
 Exact player text (French). Stage directions between [brackets], in English. `>` = choice of the player and its answer.
 No line gives a gender to the Storyteller (the player).
 
-`chapter_intro` of `dunes_01`: « Chapitre 1 : les Dunes d'Ambre. La page 2. »
 The lines of `titan_intro` and `chapter_end` of chapter 1 go away.
 
 ## La page 1
 
 One line per legendary. Chapter 1 gives bennu_phoenix: « Il était une fois quelqu'un qui racontait, »
 
-## 1. La page 2 (`dunes_01`, before)
+## Prologue (`dunes_01`, chapter_intro; after the intro video, skipped or not)
 
-[Backdrop: camp, night, small fire. Black at first, the fire crackles. Two yellow eyes open in the den.]
-- storyteller: Un feu. Un livre. Et rien d'autre. Je ne me souviens de rien d'autre.
+[Backdrop: a village at night (the camp with silhouettes), people around a fire. Narrator lines, no speaker.]
+- Autrefois, chaque soir, les gens se racontaient des histoires. Et chaque histoire racontée donnait vie à un petit esprit : un Mythling.
+- Le renard qui garde les braises. Le scarabée qui pousse le soleil. Tant qu'on parlait d'eux, ils vivaient.
 
-[The fox jumps out of the den into the light; the eyes are gone. "!" bubble.]
-- ember_fox: Ah ! Te voilà ! Enfin… bonjour. On ne se connaît pas.
-- storyteller: Tu as dit « te voilà ».
-- ember_fox: Je dis ça à tout le monde. Dis, tu écris ?
-- storyteller: On dirait bien. C'est curieux, mon livre commence à la page 2.
+[The people leave one by one. The fire goes low.]
+- Puis on a cessé de raconter. Et la Brume est venue. Ceux qu'elle touche oublient leur nom. Ils deviennent des Creux : ils ne parlent plus, ils attaquent.
+- Une seule personne peut encore les sauver, en écrivant leur histoire dans un livre. On l'appelle le Conteur.
+
+[Black. The fire crackles.]
+- Le Conteur, c'est vous. Et vous venez de vous réveiller.
+
+## 1. Le camp (`dunes_01`, before, follows at once)
+
+[Backdrop: camp, night, small fire. The fox is beside it.]
+- storyteller: Où suis-je ?
+- ember_fox: Aux Dunes d'Ambre. Tu dormais près de mon feu.
+- storyteller: Je ne me souviens de rien.
+- ember_fox: C'est la Brume. Elle prend les souvenirs. Mais elle t'a laissé ton livre, regarde.
 
 [Close-up: `story_book_torn`.]
-> Qui a arraché cette page ?
-- ember_fox: Le vent. Il est terrible, par ici.
+- storyteller: Le Grimoire… La première page est arrachée.
+- ember_fox: Alors commence à la deuxième. Écris-moi !
 
-[Back to the camp. Nothing moves. "…" bubble over the storyteller.]
-> Bon. Et toi, tu es qui ?
-- ember_fox: Personne, tant que tu ne m'as pas noté. Alors écris-moi ! Et n'oublie pas les étincelles.
+[The storyteller writes. The fox lights up.]
+- ember_fox: Ah ! Ça chatouille. Voilà, tant que je suis dans ton livre, la Brume ne peut plus m'avoir.
+
+[A growl. A shadow comes out of the fog.]
+- storyteller: Qu'est-ce que c'est ?
+- ember_fox: Un Creux. Avant, c'était quelqu'un comme moi. Je vais me battre, et toi, reste derrière !
+
+[The first fight starts.]
+
+## 1 bis. Après le combat (`dunes_01`, after)
+
+[Backdrop: Dunes. The shadow clears, a small Mythling (moss_toad) blinks.]
+- ember_fox: Tu vois ? On ne les tue pas, on les réveille. Ensuite, tu les écris, et ils viennent avec nous.
+- storyteller: Il y en a beaucoup, des Creux ?
+- ember_fox: Toutes les Dunes. Et au bout, il y a le Titan. C'est lui qui garde la Brume ici.
+- storyteller: Si on le bat, la Brume s'en va ?
+- ember_fox: D'ici, oui. Et peut-être que tu retrouveras ta première page.
+- storyteller: Alors, en route.
+
+[The fox walks ahead, then stops.]
+- ember_fox: Comme la dernière fois.
+- storyteller: Quelle dernière fois ?
+- ember_fox: Rien. Allez, viens !
 
 ## 2. À gauche (`dunes_03`, after)
 

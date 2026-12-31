@@ -82,8 +82,10 @@ func _show_questions(known: Array) -> void:
 				BookScreen.PAGE_TITLE)
 		for question: Dictionary in part:
 			_add(tr("question.%s.text" % question["id"]), TEXT_SIZE, UiPalette.PRIMARY_TEXT)
-			_add(tr("question.%s.%s" % [question["id"], "answer" if answered else "clue"]),
-					NOTE_SIZE, BookScreen.PAGE_NOTE)
+			# A question may have no clue: the key then has no text.
+			var key := "question.%s.%s" % [question["id"], "answer" if answered else "clue"]
+			if tr(key) != key:
+				_add(tr(key), NOTE_SIZE, BookScreen.PAGE_NOTE)
 
 
 func _show_page_one(lines: Array) -> void:

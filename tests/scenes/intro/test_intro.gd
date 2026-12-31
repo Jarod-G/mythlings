@@ -72,7 +72,10 @@ func test_android_back_skips_it_once() -> void:
 	await _start()
 	_main.go_back()
 	assert_false(_main.get_intro().is_playing())
-	assert_true(_main.is_home_shown())
+	assert_true(_main.get_dialogue().visible, "the opening story")
+	_main.go_back()
+	assert_false(_main.get_dialogue().visible)
+	assert_true(_main.get_placement().visible)
 
 
 func test_the_music_waits_for_the_video() -> void:
@@ -118,4 +121,32 @@ func test_the_tutorial_guide_waits_for_the_end_of_the_intro() -> void:
 	await _start()
 	assert_eq(_main._guided_screen(), "", "no guide step over the video")
 	_main.get_intro().skip()
-	assert_ne(_main._guided_screen(), "", "the guide follows Home once the intro is over")
+	assert_eq(_main._guided_screen(), "", "nor over the opening story")
+	_main.get_dialogue().skip()
+	await wait_process_frames(3)
+	assert_eq(_main._guided_screen(), "placement", "the first fight is taught")
+
+
+## #1036: seen or skipped, the video leads to the prologue, the camp, then the first fight.
+func test_the_opening_story_follows_the_intro_and_leads_to_the_first_fight() -> void:
+	await _start()
+	_main.get_intro().skip()
+	var panel: DialoguePanel = _main.get_dialogue()
+	assert_true(panel.visible)
+	for i in 100:
+		if panel.get_next_button().visible:
+			break
+		panel.next()
+	assert_eq(panel.get_line_text(), tr("dialogue.dunes_01_chapter_intro_3.text"))
+	assert_eq(panel.get_speaker_text(), "", "the narrator has no plate")
+	assert_eq(panel.get_stage().people_count(), 6)
+	panel.skip()
+	assert_true(_main.get_placement().visible)
+
+
+func test_a_replayed_intro_opens_nothing() -> void:
+	_seen.mark_seen()
+	await _start()
+	_main.play_intro()
+	_main.get_intro().skip()
+	assert_false(_main.get_dialogue().visible)
