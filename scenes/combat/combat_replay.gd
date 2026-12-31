@@ -169,12 +169,17 @@ func step(delta: float) -> void:
 		return
 	var before := _timeline.time
 	_show_events(_timeline.advance(delta * speed
-			* minf(_moment.time_scale(), _duo_moment.time_scale())), true)
+			* minf(_moment.time_scale(), _duo_moment.time_scale())
+			* (_hand.time_scale() if _hand else 1.0)), true)
 	if _hand:
 		_hand.pass_time(_timeline.time - before)
-		_hand.show_ready(_waiting())
+		_hand.show_ready(_waiting(), _timeline.units)
 	_update_clock()
 	_check_finished()
+
+
+func get_unit_views() -> Array:
+	return _views.values()
 
 
 func get_hand() -> HandUltimates:
@@ -200,7 +205,8 @@ func _start_hand() -> void:
 	add_child(_hand)
 	for uid: String in _views:
 		if _timeline.units[uid]["side"] == "player":
-			_hand.add_unit(uid, _views[uid])
+			var id: String = _timeline.units[uid]["monster_id"]
+			_hand.add_unit(uid, _views[uid], id, _element_of(_views[uid]))
 	_hand.cast_requested.connect(_cast_by_hand)
 
 
@@ -380,6 +386,9 @@ func _show_events(events: Array[Dictionary], animate: bool) -> void:
 				if _hand and event.has("chain"):
 					_cast_pending.erase(event["actor"]["uid"])
 					_hand.show_cast(event["actor"]["uid"], int(event["chain"]), event.has("blast"))
+			elif _hand and event["type"] == "damage" and event.get("cause", "") == "ultimate" \
+					and event["actor"]["side"] == "player":
+				_hand.add_damage(int(event["amount"]))
 			elif event["type"] == "duo":
 				_show_duo(event, not casting.is_empty())
 			_play_live(event, casting)
