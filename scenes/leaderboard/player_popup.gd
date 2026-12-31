@@ -167,6 +167,8 @@ func _show_storyteller(storyteller: Dictionary) -> void:
 		if key != null:
 			_gear_list.add_child(_gear_row(slot, key))
 	_islet.set_look(storyteller["look"])
+	# Another player's outfit is not known: not this player's.
+	_islet.get_sprite().set_outfit(PlayerState.BASE_OUTFIT)
 	_islet.set_equipped(equipped)
 	_islet.set_aura(_gear.aura_rarity(equipped))
 

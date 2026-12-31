@@ -333,6 +333,8 @@ notes.new_chapter,"Histoire · le chapitre 1 a été réécrit, avec de vraies s
 notes.home_goal,"Au camp · sous vos monnaies, votre prochain objectif. Un appui vous y mène."
 notes.one_honey_button,"Boutons · seul le bouton qui compte est couleur miel, l'onglet choisi est simplement encadré."
 notes.relics_screen,"Reliques · un nouvel écran : votre monstre, ses deux reliques et tout ce qu'elles donnent."
+notes.conteur_moves,"Conteur · il bouge : il écrit au coin du feu la nuit, parle dans l'histoire et saute de joie à la victoire."
+notes.relic_display,"Reliques uniques · une vitrine pour choisir, avec le monstre qui porte chacune."
 notes.auto_pause,"Mode Auto · après 15 combats sans un toucher, il s'arrête et attend : « Continuer » en relance 15."
 notes.return_card,"De retour après une longue absence ? Une seule carte réunit ce qui vous attend, à prendre en un geste."
 notes.camp_visitor,"Au camp · une silhouette attend parfois à la lisière du bois. Lisez sa lettre pour la retrouver."
@@ -499,17 +501,31 @@ link.sea_chariot.lore,"Le cheval des mers portait les messages du fond. Un jour 
 link.solar_court.duo,Soigne toute l'équipe
 link.solar_court.name,La cour du soleil
 link.solar_court.lore,"Le cobra veillait au front du soleil, le héron chantait son retour. À deux, ils se rappellent encore le matin."
-dialogue.dunes_01_chapter_intro_1.text,Chapitre 1 : les Dunes d'Ambre. La page 2.
-dialogue.dunes_01_before.title,La page 2
-dialogue.dunes_01_before_6.text,Un feu. Un livre. Et rien d'autre. Je ne me souviens de rien d'autre.
-dialogue.dunes_01_before_10.text,Ah ! Te voilà ! Enfin… bonjour. On ne se connaît pas.
-dialogue.dunes_01_before_11.text,Tu as dit « te voilà ».
-dialogue.dunes_01_before_12.text,"Je dis ça à tout le monde. Dis, tu écris ?"
-dialogue.dunes_01_before_13.text,"On dirait bien. C'est curieux, mon livre commence à la page 2."
-dialogue.dunes_01_before_15.text,Qui a arraché cette page ?
-dialogue.dunes_01_before_16.text,"Le vent. Il est terrible, par ici."
-dialogue.dunes_01_before_22.text,"Bon. Et toi, tu es qui ?"
-dialogue.dunes_01_before_23.text,"Personne, tant que tu ne m'as pas noté. Alors écris-moi ! Et n'oublie pas les étincelles."
+dialogue.dunes_01_before.title,Le camp
+dialogue.dunes_01_after.title,Après le combat
+dialogue.dunes_01_chapter_intro_3.text,"Autrefois, chaque soir, les gens se racontaient des histoires. Et chaque histoire racontée donnait vie à un petit esprit : un Mythling."
+dialogue.dunes_01_chapter_intro_4.text,"Le renard qui garde les braises. Le scarabée qui pousse le soleil. Tant qu'on parlait d'eux, ils vivaient."
+dialogue.dunes_01_chapter_intro_7.text,"Puis on a cessé de raconter. Et la Brume est venue. Ceux qu'elle touche oublient leur nom. Ils deviennent des Creux : ils ne parlent plus, ils attaquent."
+dialogue.dunes_01_chapter_intro_8.text,"Une seule personne peut encore les sauver, en écrivant leur histoire dans un livre. On l'appelle le Conteur."
+dialogue.dunes_01_chapter_intro_12.text,"Le Conteur, c'est vous. Et vous venez de vous réveiller."
+dialogue.dunes_01_before_4.text,Où suis-je ?
+dialogue.dunes_01_before_5.text,Aux Dunes d'Ambre. Tu dormais près de mon feu.
+dialogue.dunes_01_before_6.text,Je ne me souviens de rien.
+dialogue.dunes_01_before_7.text,"C'est la Brume. Elle prend les souvenirs. Mais elle t'a laissé ton livre, regarde."
+dialogue.dunes_01_before_9.text,Le Grimoire… La première page est arrachée.
+dialogue.dunes_01_before_10.text,Alors commence à la deuxième. Écris-moi !
+dialogue.dunes_01_before_15.text,"Ah ! Ça chatouille. Voilà, tant que je suis dans ton livre, la Brume ne peut plus m'avoir."
+dialogue.dunes_01_before_20.text,Qu'est-ce que c'est ?
+dialogue.dunes_01_before_21.text,"Un Creux. Avant, c'était quelqu'un comme moi. Je vais me battre, et toi, reste derrière !"
+dialogue.dunes_01_after_7.text,"Tu vois ? On ne les tue pas, on les réveille. Ensuite, tu les écris, et ils viennent avec nous."
+dialogue.dunes_01_after_8.text,"Il y en a beaucoup, des Creux ?"
+dialogue.dunes_01_after_9.text,"Toutes les Dunes. Et au bout, il y a le Titan. C'est lui qui garde la Brume ici."
+dialogue.dunes_01_after_10.text,"Si on le bat, la Brume s'en va ?"
+dialogue.dunes_01_after_11.text,"D'ici, oui. Et peut-être que tu retrouveras ta première page."
+dialogue.dunes_01_after_12.text,"Alors, en route."
+dialogue.dunes_01_after_16.text,Comme la dernière fois.
+dialogue.dunes_01_after_17.text,Quelle dernière fois ?
+dialogue.dunes_01_after_18.text,"Rien. Allez, viens !"
 dialogue.dunes_03_after.title,À gauche
 dialogue.dunes_03_after_3.text,Tu montes ?
 dialogue.dunes_03_after_4.text,Sur quoi ?
@@ -1534,7 +1550,6 @@ ui.monster.unique_one,Un monstre ne porte qu'une relique unique.
 ui.monster.unique_pick,Relique unique
 ui.monster.unique_refund,La relique forgée de cet emplacement sera remboursée : %s or.
 ui.monster.unique_remove,Retirer
-ui.monster.unique_worn,Portée par %s
 ui.monster.upgrade,Améliorer : %s
 ui.monster.upgrade_max,Au maximum
 ui.monster.tier_level,Niveau %d requis
@@ -1671,6 +1686,12 @@ ui.region.secret,La Brume garde ses secrets
 ui.region.shadow.holds,La Brume résiste encore
 ui.region.shadow.peaks,Battez le Titan des Forges
 ui.region.shadow.tundra,On dirait qu'il neige…
+ui.relics.equip,Équiper
+ui.relics.free,"Libre, dans votre sac."
+ui.relics.market,Au Marché ›
+ui.relics.take,Prendre à %s
+ui.relics.wears,la porte
+ui.relics.worn,Portée par %s.
 ui.reminder.section,Rappels
 ui.reminder.on,Activer les rappels
 ui.reminder.titan.switch,Dernier soir du Titan
@@ -2404,7 +2425,6 @@ question.known.text,Pourquoi me connaissent-ils ?
 question.mist_voice.clue,"Elle a demandé « Et après ? ». Le renard dit qu'il n'y avait personne."
 question.mist_voice.text,"Qui a parlé, dans la Brume ?"
 question.torn_page.answer,« C'est mon écriture. »
-question.torn_page.clue,"Le renard accuse le vent, qui serait terrible par ici."
 question.torn_page.recap,"La dernière fois : sur la page arrachée, j'ai reconnu mon écriture."
 question.torn_page.text,Qui a arraché la première page ?
 notes.book_know,"Le Livre a un nouveau chapitre, « Ce que je sais », ouvert à la fin du chapitre 1."
@@ -2414,3 +2434,5 @@ notes.settings_controls,"Réglages : interrupteurs et volumes redessinés, on vo
 notes.christmas_off,"Le camp range ses décorations de Noël, et le tableau des quêtes repasse devant le buisson."
 notes.star_hammer,"Une étoile ailée signale les monstres prêts à monter de niveau, et la forge a un vrai marteau."
 notes.trial_clear,"L'essai des ultimes est plus clair : une carte par monstre, un guide, et chaque combo affiche sa force et ses dégâts."
+notes.clear_opening,"Le début de l'histoire est plus clair : on sait qui vous êtes, où vous êtes et quoi faire."
+notes.fight_grounds,"Quatre nouveaux décors de combat : Dunes, Archipel, Forêt et Forges."

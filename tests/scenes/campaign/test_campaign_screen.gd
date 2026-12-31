@@ -172,6 +172,7 @@ func test_back_goes_up_one_screen() -> void:
 	_main.get_fight().get_replay().skip_to_result()
 	_back()
 	assert_null(_main.get_fight())
+	_main.get_dialogue().skip()  # and its first win is followed by more (#1036)
 	assert_true(_main.get_placement().visible)
 	_back()
 	assert_true(_screen.visible)

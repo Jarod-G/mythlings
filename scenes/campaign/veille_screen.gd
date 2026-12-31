@@ -13,7 +13,6 @@ const SECTION := "veille"
 ## The active screen is in this group: decors stop what they draw in the air (#751).
 const DIMMED_GROUP := "veille_dimmed"
 const KEY := "auto"
-const SPRITE := "res://assets/sprites/storyteller/base_default_south.png"
 
 var _column := VBoxContainer.new()
 var _level := Label.new()
@@ -21,7 +20,7 @@ var _count := Label.new()
 var _gains := Label.new()
 var _time := Label.new()
 var _end := Label.new()
-var _sprite := TextureRect.new()
+var _sprite := ConteurSprite.new()
 var _hint := Label.new()
 var _paused := false
 var _seconds := 0.0
@@ -56,10 +55,8 @@ func _init() -> void:
 	_column.mouse_filter = MOUSE_FILTER_IGNORE
 	_column.add_theme_constant_override(&"separation", 12)
 	centre.add_child(_column)
-	_sprite.texture = load(SPRITE)
-	_sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_sprite.still = true
+	_sprite.mouse_filter = MOUSE_FILTER_IGNORE
 	_sprite.custom_minimum_size = Vector2(96, 96)
 	_sprite.size_flags_horizontal = SIZE_SHRINK_CENTER
 	_sprite.modulate = TEXT_COLOR

@@ -64,6 +64,7 @@ func test_the_palette_follows_the_rarity_and_the_glow_the_forge() -> void:
 func test_a_one_frame_base_breathes_as_one_block() -> void:
 	var sprite := _sprite(false)
 	sprite.size = Vector2(96, 96)
+	sprite.set_pose("listen")
 	sprite.set_process(false)
 	sprite._process(ConteurSprite.BREATH_SECONDS / 2.0)
 	assert_almost_eq(sprite.get_body().scale.y, 1.0 + ConteurSprite.BREATH_STRETCH, 0.001)
@@ -77,7 +78,43 @@ func test_reduce_motion_stops_the_breath() -> void:
 	config.save(SETTINGS)
 	Motion.load_setting()
 	var sprite := _sprite(false)
+	sprite.set_pose("listen")
 	sprite.set_process(false)
 	sprite._process(ConteurSprite.BREATH_SECONDS / 2.0)
 	assert_eq(sprite.get_body().scale, Vector2.ONE)
 	assert_eq(sprite.get_body().position, Vector2.ZERO)
+
+
+## #1017
+func _file(sprite: ConteurSprite) -> String:
+	var texture: AtlasTexture = sprite.get_layer("base").texture
+	return texture.atlas.resource_path.get_file().get_basename()
+
+
+func test_it_wears_the_outfit_and_keeps_its_idle_picture_without_an_animation() -> void:
+	ConteurArt.worn_source = func() -> String: return "druid"
+	var sprite: ConteurSprite = add_child_autofree(ConteurSprite.new())
+	assert_eq(_file(sprite), "druid_idle")
+	sprite.play(ConteurArt.WALK)
+	assert_eq(_file(sprite), "druid_idle")
+	sprite.play(ConteurArt.JOY)
+	assert_eq(_file(sprite), "druid_joy")
+	ConteurArt.worn_source = func() -> String: return "night"
+	sprite.hide()
+	sprite.show()
+	assert_eq(_file(sprite), "night_joy", "new clothes show at the next visit")
+	sprite.set_outfit("skald")
+	assert_eq(_file(sprite), "skald_joy")
+	ConteurArt.worn_source = Callable()
+
+
+func test_its_feet_stand_on_the_48_canvas_ones_and_it_holds_the_first_picture_when_still() -> void:
+	var sprite: ConteurSprite = add_child_autofree(ConteurSprite.new())
+	sprite.size = Vector2(96, 96)
+	var base := sprite.get_layer("base")
+	assert_eq(base.position.y + ConteurArt.FEET_ROW * 2.0, ConteurSprite.FEET_ROW * 2.0)
+	assert_eq(base.position.x + base.size.x / 2.0, 48.0)
+	sprite.still = true
+	sprite.play(ConteurArt.WALK)
+	sprite._process(0.35)
+	assert_eq((base.texture as AtlasTexture).region.position.x, 0.0)

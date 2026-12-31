@@ -114,8 +114,10 @@ def read_applied():
 
 def open_issue():
     # Only the workflow's own issue: anyone can open one with this title.
-    found = json.loads(run("gh", "issue", "list", "--state", "open", "--author",
-                           "app/github-actions", "--limit", "100", "--json", "number,title"))
+    # REST: `gh issue list --author app/github-actions` found nothing in CI, so #995 stayed open.
+    found = json.loads(run("gh", "api", "-X", "GET", "repos/{owner}/{repo}/issues",
+                           "-f", "state=open", "-f", "creator=github-actions[bot]",
+                           "-f", "per_page=100"))
     return next((str(i["number"]) for i in found if i["title"] == TITLE), None)
 
 
