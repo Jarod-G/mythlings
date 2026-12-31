@@ -26,6 +26,7 @@ const BORDER := 2
 const KIT := "res://assets/sprites/ui/kit/%s.png"
 const KNOB := "res://assets/sprites/ui/kit/knob.png"
 const KIT_MARGIN := 20
+const GROOVE := 16
 const BAR_MARGIN := 2
 ## Half of the lower edge of a button (2 px): the face sits this much higher than the box.
 const EDGE_HALF := 1
@@ -130,6 +131,7 @@ static func _add_buttons(theme: Theme) -> void:
 	_add_camp_button(theme)
 	_add_card_button(theme)
 	_add_nav_button(theme)
+	_add_segment_button(theme)
 	_add_round_button(theme)
 
 
@@ -173,6 +175,20 @@ static func _add_nav_button(theme: Theme) -> void:
 		theme.set_color(state, "NavButton", SELECTED_TEXT)
 	theme.set_font_size("font_size", "NavButton", FONT_SIZE_SMALL)
 	theme.set_constant("outline_size", "NavButton", 0)
+
+
+## One choice of a few side by side (settings): the current one is filled with amber.
+static func _add_segment_button(theme: Theme) -> void:
+	theme.set_type_variation("SegmentButton", "Button")
+	_style_button(theme, "SegmentButton", "tab", UiPalette.TEXT)
+	for state: String in ["pressed", "hover_pressed"]:
+		theme.set_stylebox(state, "SegmentButton", _button_box("button_primary", true))
+		theme.set_color("font_%s_color" % state, "SegmentButton", UiPalette.PRIMARY_TEXT)
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		var box := theme.get_stylebox(state, "SegmentButton")
+		box.content_margin_left = NAV_MARGIN_H
+		box.content_margin_right = NAV_MARGIN_H
+	theme.set_constant("outline_size", "SegmentButton", 0)
 
 
 ## The six states of a button in the kit's `art`; the pressed picture moves the content down.
@@ -243,11 +259,22 @@ static func _add_bars(theme: Theme) -> void:
 	for kind: Array in [["HpBar", "bar_hp"], ["EnergyBar", "bar_energy"], ["ReadyBar", "bar_ready"]]:
 		theme.set_type_variation(kind[0], "ProgressBar")
 		theme.set_stylebox("fill", kind[0], _bar(kind[1]))
-	theme.set_stylebox("slider", "HSlider", _bar("bar_back", 4))
-	theme.set_stylebox("grabber_area", "HSlider", _bar("bar_amber", 4))
-	theme.set_stylebox("grabber_area_highlight", "HSlider", _bar("bar_amber", 4))
+	theme.set_stylebox("slider", "HSlider", _groove("slider_back"))
+	theme.set_stylebox("grabber_area", "HSlider", _groove("slider_fill"))
+	theme.set_stylebox("grabber_area_highlight", "HSlider", _groove("slider_fill"))
 	for icon: String in ["grabber", "grabber_highlight", "grabber_disabled"]:
 		theme.set_icon(icon, "HSlider", load(KNOB))
+
+
+## The groove of a slider, 16 px high with round ends.
+static func _groove(art: String) -> StyleBoxTexture:
+	var box := StyleBoxTexture.new()
+	box.texture = load(KIT % art)
+	box.texture_margin_left = GROOVE / 2.0
+	box.texture_margin_right = GROOVE / 2.0
+	box.content_margin_top = GROOVE / 2.0
+	box.content_margin_bottom = GROOVE / 2.0
+	return box
 
 
 static func _bar(art: String, height := 0) -> StyleBoxTexture:

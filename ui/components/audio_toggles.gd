@@ -4,6 +4,7 @@ extends SettingsCard
 ## one line, then vibrations, saved on the device through AudioDirector / AudioSettings.
 
 const LABEL_WIDTH := 72.0
+const DIMMED := 0.35
 
 ## Set it before the node enters the tree to inject one (tests); otherwise the shared director.
 var audio: AudioDirector
@@ -59,13 +60,21 @@ func _add_volume_row(key: String, button: CheckButton) -> void:
 	row.add_child(button)
 	add_row(row)
 	_sliders[key] = slider
+	_dim(key)
 
 
 func get_toggle(key: String) -> CheckButton:
 	return _buttons.get(key)
 
 
+## The volume of a sound turned off is dimmed: it does nothing.
+func _dim(key: String) -> void:
+	if _sliders.has(key):
+		_sliders[key].modulate.a = 1.0 if _buttons[key].button_pressed else DIMMED
+
+
 func _on_toggled(on: bool, key: String) -> void:
+	_dim(key)
 	match key:
 		"sound":
 			audio.set_sound(on)
