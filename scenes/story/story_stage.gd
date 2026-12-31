@@ -44,10 +44,20 @@ const MOODS := {"alert": "surprised", "dots": "think", "heart": "happy", "drop":
 const EYES_AT := Vector2(178, 316)
 ## The door of the giant, open on the dark while someone looks out.
 const DOOR := Rect2(-14, -14, 28, 38)
-## The people of the village (#1036): where their silhouettes stand around the fire, x and feet.
-const PEOPLE: Array[Vector2] = [Vector2(34, 402), Vector2(98, 392), Vector2(262, 390),
-		Vector2(326, 404), Vector2(70, 438), Vector2(292, 440)]
-const SILHOUETTE := Color("181425")
+## The people of the village (#1036): one column each, sitting, amazed, walking away. They look to
+## the right in the sheet, to the left when they leave.
+const VILLAGERS := preload("res://assets/sprites/ambiance/villagers.png")
+const VILLAGER := Vector2(40, 40)
+const VILLAGER_SCALE := 2.0
+const PAGE_WIDTH := 360.0
+const SITS := 0
+const AMAZED := 1
+const LEAVES := 2
+## Where they sit around the fire: x and feet, on both sides.
+const PEOPLE: Array[Vector2] = [Vector2(112, 398), Vector2(250, 396), Vector2(86, 432),
+		Vector2(276, 434), Vector2(118, 470), Vector2(244, 470)]
+## Seconds between two small moves of one of them.
+const LISTEN_SECONDS := 1.6
 ## Seconds of one person leaving.
 const LEAVE_SECONDS := 0.5
 ## A Hollow, before it is woken.
@@ -287,45 +297,55 @@ func _look(still: bool) -> float:
 	return LOOK_SECONDS
 
 
-## `count` people around the fire: more stand there at once, the others leave one by one.
+## `count` people around the fire: more sit there at once, the others leave one by one.
 func _crowd(count: int) -> float:
 	while _people.get_child_count() < count:
-		var person := _silhouette()
-		person.position = Vector2(_origin_x(), _origin_y()) + PEOPLE[_people.get_child_count()]
-		_people.add_child(person)
+		_people.add_child(_villager(_people.get_child_count()))
 	var leaving := _people.get_children().slice(count)
 	if Motion.is_reduced() or not is_inside_tree():
 		for person: Node2D in leaving:
 			person.free()
 		return 0.0
 	for i in leaving.size():
-		var person: Node2D = leaving[i]
+		var person: Sprite2D = leaving[i]
 		person.set_meta(&"gone", true)
-		var out := 40.0 if person.position.x > size.x / 2.0 else -40.0
+		var right := person.position.x > size.x / 2.0
 		var tween := _tween()
 		tween.tween_interval(LEAVE_SECONDS * i)
-		tween.tween_property(person, "position:x", person.position.x + out, LEAVE_SECONDS)
-		tween.parallel().tween_property(person, "modulate:a", 0.0, LEAVE_SECONDS)
+		tween.tween_callback(func() -> void:
+			person.frame_coords.y = LEAVES
+			person.flip_h = right)
+		tween.tween_property(person, "position:x", person.position.x + (70.0 if right else -70.0),
+				LEAVE_SECONDS * 2.0)
+		tween.parallel().tween_property(person, "modulate:a", 0.0, LEAVE_SECONDS * 2.0)
 		tween.tween_callback(person.queue_free)
-	return LEAVE_SECONDS * leaving.size()
+	return LEAVE_SECONDS * (leaving.size() + 1)
 
 
-## A plain dark shape: a round head over a cloak, the origin at the feet.
-static func _silhouette() -> Node2D:
-	var person := Node2D.new()
-	var body := Polygon2D.new()
-	body.polygon = PackedVector2Array([Vector2(-16, 0), Vector2(-10, -34), Vector2(10, -34),
-			Vector2(16, 0)])
-	body.color = SILHOUETTE
-	person.add_child(body)
-	var head := Polygon2D.new()
-	var points := PackedVector2Array()
-	for point in 8:
-		points.append(Vector2(0, -44) + Vector2.from_angle(TAU * point / 8.0) * 10.0)
-	head.polygon = points
-	head.color = SILHOUETTE
-	person.add_child(head)
+## The villager of column `index`, on its place, turned to the fire. One of them moves at a time.
+func _villager(index: int) -> Sprite2D:
+	var person := Sprite2D.new()
+	person.texture = VILLAGERS
+	person.hframes = PEOPLE.size()
+	person.vframes = 3
+	person.frame_coords = Vector2i(index, SITS)
+	person.scale = Vector2.ONE * VILLAGER_SCALE
+	person.offset.y = -VILLAGER.y / 2.0
+	person.position = Vector2(_origin_x(), _origin_y()) + PEOPLE[index]
+	person.flip_h = PEOPLE[index].x > PAGE_WIDTH / 2.0
+	if not Motion.is_reduced():
+		var tween := person.create_tween().set_loops()
+		tween.tween_interval(LISTEN_SECONDS * (index + 1))
+		tween.tween_callback(_listen.bind(person, AMAZED))
+		tween.tween_interval(LISTEN_SECONDS)
+		tween.tween_callback(_listen.bind(person, SITS))
+		tween.tween_interval(LISTEN_SECONDS * (PEOPLE.size() - index))
 	return person
+
+
+static func _listen(person: Sprite2D, row: int) -> void:
+	if not person.has_meta(&"gone"):
+		person.frame_coords.y = row
 
 
 ## The Storyteller's pose, when they are on stage.
